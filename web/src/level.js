@@ -60,12 +60,27 @@ export const ZONES_INSIDE = [
   { name: 'the library',     from: 25000, mul: { ...OUTSIDERS, gallery: 0.3, guard: 0.7, grabber: 1.2, bat: 1.5, web: 2.4, ghost: 1.9, cat: 1.0, bell: 1.6, cloak: 1.4 } },
   // The belfry: bells to bounce on, scaffold boards, and the bats' home.
   { name: 'the belfry',      from: 40000, mul: { ...OUTSIDERS, gallery: 0.3, guard: 0.7, grabber: 1.2, bat: 1.9, web: 1.2, ghost: 1.0, cat: 0.6, bell: 3.0, board: 2.0, stairs: 0.5, feather: 1.5 } },
+  // Above the belfry the witch's own rooms (rooms.js has their looks; `room`
+  // is the key they go by there and in a stage's theme). Nobody new lives
+  // in them yet: each leans on two or three of the tower's creatures, as
+  // the floors below do, and has its own thing on the chain and its own
+  // spring (the bell's slot).
+  // The greenhouse: webs between the plants and the cat among the pots; long ledges, few guards.
+  { name: 'the greenhouse',  room: 'greenhouse', from: 55000, mul: { ...OUTSIDERS, gallery: 0.4, guard: 0.6, grabber: 0.8, bat: 0.9, web: 2.4, ghost: 0.5, cat: 1.4, bell: 2.2, stairs: 0.6, long: 1.3, feather: 1.3 } },
+  // The kitchen: the cat's home, guards on the galleries (where the food is), the back stairs.
+  { name: 'the kitchen',     room: 'kitchen', from: 70000, mul: { ...OUTSIDERS, gallery: 0.5, guard: 0.8, grabber: 1.0, bat: 0.8, web: 0.8, ghost: 0.4, cat: 1.3, bell: 1.6, stairs: 1.2 } },
+  // The potion room: bats in the fumes, webs in every corner, the cat; the cloak helps.
+  { name: 'the potion room', room: 'potions', from: 85000, mul: { ...OUTSIDERS, gallery: 0.3, guard: 0.6, grabber: 1.0, bat: 1.8, web: 1.6, ghost: 1.2, cat: 1.2, bell: 2.0, cloak: 1.4 } },
+  // The observatory, under the roof: ghosts by starlight, pikes from the hatches, moons to bounce on, staging boards.
+  { name: 'the observatory', room: 'observatory', from: 100000, mul: { ...OUTSIDERS, gallery: 0.5, guard: 0.8, grabber: 1.4, bat: 1.3, web: 0.8, ghost: 2.0, cat: 0.5, bell: 2.4, board: 1.6, stairs: 0.8, feather: 1.5 } },
 ];
 export function zoneAt(y, zones = ZONES) {
   let z = zones[0];
   for (const c of zones) if (y >= c.from) z = c;
   return z;
 }
+// The inside's rooms by their keys (stages.js: a theme may name its room).
+const ROOM_ZONE = Object.fromEntries(ZONES_INSIDE.filter((z) => z.room).map((z) => [z.room, z]));
 
 // Pacing waves: every PACE_CYCLE px the climb builds up to a peak and then
 // gets a breather (no enemies, no crumbling branches, closer platforms,
@@ -192,6 +207,7 @@ export class Level {
     this.endNext = null;         // the next row is the door over a stage's last floor: 'gateL' or 'gateR'
     this.place = placeOf('outside');   // where this tower is climbed (places.js); the world sets it before reset()
     this.zones = ZONES;
+    this.forceRoom = null;       // dev: inside, every height is this room (a zone's `room`)
     this.forceLen = null;        // dev: every branch gets this length class
     this.forceLayout = null;     // dev: the next row that is picked gets this layout
   }
@@ -200,8 +216,14 @@ export class Level {
   // squirrel's moods), seeded from the geometry stream so it replays too.
   child(r = this.rng) { return new RNG(r.int(0, 0x7fffffff)); }
 
+  // The room every height of the inside is just now, or null: the tower's
+  // floors by height. A stage's theme may name its room (stages.js `room`),
+  // so that a room can be climbed with another height's light in its windows.
+  get room() { return this.place.inside && !this.place.vault ? this.forceRoom || (this.stage && this.stage.room) || null : null; }
+  // The zone at height y in this place: who lives there, what one stands on.
+  zone(y) { const room = this.room; return (room && ROOM_ZONE[room]) || zoneAt(y, this.zones); }
   // An element's zone multiplier at height y in this place (1 when the zone does not name it).
-  zoneMul(y, element) { const m = zoneAt(y, this.zones).mul[element]; return m == null ? 1 : m; }
+  zoneMul(y, element) { const m = this.zone(y).mul[element]; return m == null ? 1 : m; }
 
   reset() {
     this.zones = this.place.inside ? ZONES_INSIDE : ZONES;
@@ -634,7 +656,7 @@ export class Level {
         if (canBeDry && r.chance(T.dry * P.dry)) { opts.dry = true; opts.variant = 4; }
       }
       if (slot === 'chandelier' && dark) opts.unlit = true;                                    // its candles are out until he lands on it
-      if (slot === 'bell' && zoneAt(y, this.zones).name === 'the library') kind = 'tome';      // the library's spring is a chained book
+      if (slot === 'bell' && this.zone(y).name === 'the library') kind = 'tome';      // the library's spring is a chained book
       if (slot === 'gateL' || slot === 'gateR') {
         kind = 'gate';
         opts.side = slot[4];

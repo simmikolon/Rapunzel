@@ -901,7 +901,7 @@ function drawCoil(t) {
 // toward the room above it, the boards' ends, brackets back to the wall
 // below. Wood in shade, and no lit top to it: it stands at the back wall
 // and is nothing to land on (what he stands on has a pale, lit top).
-const SHADE = { hi: '#a07a5c', base: '#7d5c49', dark: '#583f37', deep: '#3b2a2a' };
+export const SHADE = { hi: '#a07a5c', base: '#7d5c49', dark: '#583f37', deep: '#3b2a2a' };
 function drawWalkway(t) {
   const { p, line } = t;
   // brackets and beam ends under the floor

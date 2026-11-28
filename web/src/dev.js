@@ -20,6 +20,7 @@
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
+//   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
 //   ?veil=0.5        how strongly the tower's wall is set back outside (0 not at all, up to 0.9; background.js TOWER_VEIL)
 //   ?wall=ivy        one recipe of the tower's wall all the way up: what it is built of (stone|worn|mended|slate|timber), what
@@ -44,7 +45,6 @@
 //   ?letters=0       paint every text with the browser as before the letter sheets (gfx/renderer.js _sheet), to compare
 import { PX_PER_METER, PARALLAX_TOWER } from './config.js';
 import { Platform, BRANCH_LEN, GALLERY_X } from './platforms.js';
-import { zoneAt } from './level.js';
 import { TREELINE_Y } from './altitude.js';
 import { Lightning, Guard, Flowerpot, Grabber, Ghost } from './enemies.js';
 import { windowsBetween } from './windows.js';
@@ -57,7 +57,7 @@ import { POWERS } from './powerups.js';
 export function devParams() {
   const q = new URLSearchParams(location.search);
   return { at: +q.get('at') || 0, spawn: q.get('spawn') || '', dev: q.get('dev') === '1', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
-    stages: q.get('stages') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), lives: q.get('lives') || '', story: q.get('story') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '' };
+    stages: q.get('stages') || '', room: q.get('room') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), lives: q.get('lives') || '', story: q.get('story') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '' };
 }
 
 // Teleport a fresh round to an altitude (in metres) before it starts.
@@ -190,5 +190,5 @@ export function spawnNear(world, element) {
 
 export function devLabel(world) {
   const st = world.route && world.level.stage;
-  return `${world.heightM} m  ${world.vault ? 'the treasury' : zoneAt(world.player.maxY, world.level.zones).name}  e${world.enemies.length}${st ? `  stage ${st.n + 1} ${st.key}: at ${Math.round(world.player.maxY / PX_PER_METER)} of ${Math.round(st.from / PX_PER_METER)}-${Math.round(st.to / PX_PER_METER)} m` : ''}${world.place.inside || world.vault ? '' : `  wall ${world.bg.wallName(world.cam, world.player.y - world.cam.y)}`}`;
+  return `${world.heightM} m  ${world.vault ? 'the treasury' : world.level.zone(world.player.maxY).name}  e${world.enemies.length}${st ? `  stage ${st.n + 1} ${st.key}: at ${Math.round(world.player.maxY / PX_PER_METER)} of ${Math.round(st.from / PX_PER_METER)}-${Math.round(st.to / PX_PER_METER)} m` : ''}${world.place.inside || world.vault ? '' : `  wall ${world.bg.wallName(world.cam, world.player.y - world.cam.y)}`}`;
 }

@@ -25,6 +25,10 @@ import { buildHud } from './hud.js';
 import { buildHung } from './hung.js';
 import { buildOutline } from './outline.js';
 import { buildDarkwood } from './darkwood.js';
+import { buildGreenhouse } from './greenhouse.js';
+import { buildKitchen } from './kitchen.js';
+import { buildPotions } from './potions.js';
+import { buildObservatory } from './observatory.js';
 
 // A life in the HUD (the tower in stages): the prince's head with its crown, cut from his standing sprite.
 function lifeIcon(prince) {
@@ -64,5 +68,9 @@ export function buildAllArt() {
     hung: buildHung(),
     darkwood: buildDarkwood(),
     outline: buildOutline(),
+    greenhouse: buildGreenhouse(),
+    kitchen: buildKitchen(),
+    potions: buildPotions(),
+    observatory: buildObservatory(),
   };
 }

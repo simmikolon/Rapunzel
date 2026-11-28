@@ -6,6 +6,7 @@ import { INSIDE, PICTURES } from './art/interior.js';
 import { pillarTile, hasDoor, PILLAR_X, TORCH_Y, TORCH } from './pillars.js';
 import { drawVaultBack, vaultLighting } from './vault.js';
 import { drawChimneyBack, chimneyLighting } from './chimney.js';
+import { ROOMS, ROOM_PIECES, ROOM_SMALLS } from './rooms.js';
 
 // The painter for the inside of the tower (places.js); the background hands
 // over to it when the round is climbed in there. Back to front:
@@ -25,6 +26,8 @@ import { drawChimneyBack, chimneyLighting } from './chimney.js';
 const PARALLAX_BRAID = 0.8;
 const WINDOW_EVERY = 3;            // wall tiles from one window to the next
 const WINDOW_FIRST = 3;            // the first window's lower tile (the hall's door takes tiles 0 and 1)
+const BAND_AT = 512;               // a room's band (rooms.js) runs this high over its storey's walkway
+const SILL = 72;                   // from that tile's foot up to the top of the window's sill
 const CHAIN_END = 280;             // the chain's loose end hangs this high above the hall's floor
 
 // The floors of the tower as the painter sees them (level.js has the same
@@ -36,7 +39,11 @@ const FLOORS = [
   { from: 12000, tint: '#dde3ff', ambient: '#8286c8', dim: 0.36, decor: [['rack', 3], ['shield', 3], ['banner', 2], ['helmets', 2], ['table', 2], ['poster', 2], ['pictures', 1], ['tapestry', 1]], fill: 82, small: ['sconce', 'keys', 'horn', 'sconce'], galleried: 'guard' },      // the guard rooms: cool stone; a wall-walk with arms and the watch's things   // the guard rooms: cool stone, arms on the walls
   { from: 25000, tint: '#ffe8d0', ambient: '#a28cb2', dim: 0.31, decor: [['pictures', 1]], small: ['sconce', 'scroll', 'pile', 'sconce', 'scroll', 'herbs'], galleried: 'library' },    // the library: warm stone; furnished by storey, on walkways (storeyOn)
   { from: 40000, tint: '#cfe3da', ambient: '#7a88c0', dim: 0.38, decor: [['cog', 4], ['ropes', 3], ['truss', 3], ['dial', 2], ['bells', 2], ['clock', 1], ['banner', 1]], fill: 82, small: ['sconce', 'coil', 'gear', 'herbs'], galleried: 'belfry' },         // the belfry: weathered stone; staging, ropes, clockwork                  // the belfry: weathered stone, clockwork
+  // above the belfry: the witch's own rooms, each a row of rooms.js
+  ...ROOMS.map((r) => ({ from: r.from, tint: r.tint, ambient: r.ambient, dim: r.dim, small: r.small, galleried: r.key, room: r })),
 ];
+const ROOM_FLOOR = {};             // a room's row in FLOORS, by its key
+FLOORS.forEach((f, i) => { if (f.room) ROOM_FLOOR[f.room.key] = i; });
 // (`decor` and `fill` are a floor's open wall, the hall's way; a floor with
 // `galleried` is laid out by storey instead and keeps them only so that
 // taking `galleried` off brings the open wall back.)
@@ -46,8 +53,15 @@ const IVY_TO = 40000;
 const LIBRARY = 2;                 // the library's row in FLOORS: its books fly
 const libraryAmount = (y) => { const f = floorsAt(y); return (f.a === LIBRARY ? 1 - f.t : 0) + (f.b === LIBRARY ? f.t : 0); };
 const BOOK_TINTS = ['#ffffff', '#cfe6ff', '#fff0c8'];               // ivy comes in at the windows up to where the trees end
+// How much of the picture at height y is FLOORS' row i (0 to 1, as its floor fades in and out).
+const floorAmount = (i, y) => { const f = floorsAt(y); return (f.a === i ? 1 - f.t : 0) + (f.b === i ? f.t : 0); };
+// A room that is named for every height just now (level.js `room`: a
+// stage's theme may name its room): its row in FLOORS, or -1 for the floors
+// by height. The painter sets it for the frame (drawBack).
+let named = -1;
 // Which floors meet at height y (the prince's plane): { a, b, t }.
 function floorsAt(y) {
+  if (named >= 0) return { a: named, b: named, t: 0 };
   for (let i = 1; i < FLOORS.length; i++) {
     const b = FLOORS[i].from;
     if (y < b - FLOOR_FADE) return { a: i - 1, b: i - 1, t: 0 };
@@ -99,6 +113,8 @@ const GALLERIES = {
     furniture: [['ropes', 4], ['cog', 3], ['clock', 2], ['none', 2]], top: { ropes: 262, cog: 224, clock: 236 },
     hung: [['truss', 3], ['dial', 2], ['bells', 2], ['cog', 2], ['banner', 1], ['none', 2]] },
 };
+// (the rooms above the belfry bring their own, and their walkway is in their own art)
+for (const r of ROOMS) GALLERIES[r.key] = { ...r.gallery, room: r.key };
 function storeyOn(kb, floor) {
   const G = GALLERIES[floor.galleried], L = kb * TILE_H, sides = [];
   for (const side of [-1, 1]) {
@@ -111,7 +127,7 @@ function storeyOn(kb, floor) {
       small: (h2 >>> 3) % 100 < 55 ? { kind: floor.small[(h2 >>> 20) % floor.small.length], lit: (h2 >>> 4) % 100 < 65, x: side * 104, ly: L + G.smallAt, h: h2 } : null,
     });
   }
-  return { L, walk: G.walk, sides };
+  return { L, walk: G.walk, room: G.room, sides };
 }
 
 // What hangs on the back wall, by hash, left and right of the window column
@@ -199,6 +215,11 @@ export class Interior {
     const camF = cam.layerY(PARALLAX_TOWER);
     const first = Math.max(0, Math.floor(camF / TILE_H)), last = Math.ceil((camF + H) / TILE_H);
     for (let k = first; k <= last; k++) g.blit(A.wall[wallTile(k, this.walled(k))], W / 2 + cam.ox, H - (k * TILE_H - camF) + cam.oy, tintAt(k * TILE_H / PARALLAX_TOWER));
+    // what a room has at its windows (rooms.js): glazing bars, curtains, bottles on the sill
+    for (let k = Math.max(WINDOW_FIRST, Math.floor((first - 2) / WINDOW_EVERY) * WINDOW_EVERY); k <= last; k += WINDOW_EVERY) {
+      const room = floorOfStorey(k).room;
+      if (room && room.window && !this.walled(k)) room.window(this, g, this.art[room.key], W / 2 + cam.ox, H - (k * TILE_H + SILL - camF) + cam.oy, k, time, hash(k * 37 + 11));
+    }
     // banners, shields, the gallery, books, clockwork
     const gates = world ? world.platforms.filter((p) => p.kind === 'gate') : [];
     const behindGate = (side, ly) => gates.some((q) => (q.x < 0 ? -1 : 1) === side && ly > q.ly - 30 && ly < q.ly + 350);   // nothing hangs where a gate's door is
@@ -218,6 +239,8 @@ export class Interior {
       const floor = floorOfStorey(kb);
       if (!floor.galleried) continue;
       const st = storeyOn(kb, floor), wy = H - (st.L - camF) + cam.oy, cx = W / 2 + cam.ox;
+      const band = st.room && this.art[st.room].band;      // (a room's band across the wall, high up: its hung pieces hang from it)
+      if (band) g.blit(band, cx, wy - BAND_AT, tintAt(st.L / PARALLAX_TOWER));
       for (const sd of st.sides) {
         for (const d of [sd.hung, sd.furniture]) {
           if (!d || behindGate(sd.side, d.ly)) continue;
@@ -225,13 +248,14 @@ export class Interior {
         }
         if (sd.small && !behindGate(sd.side, sd.small.ly)) this.drawSmall(g, sd.small, W / 2 + sd.small.x + cam.ox, H - (sd.small.ly - camF) + cam.oy, kb, time);
       }
-      g.blit(A[st.walk], cx, wy, tintAt(st.L / PARALLAX_TOWER));
+      g.blit((st.room ? this.art[st.room] : A)[st.walk], cx, wy, tintAt(st.L / PARALLAX_TOWER));
       g.rect(TRUNK_W + cam.ox, wy + 64, W - 2 * TRUNK_W, 16, 'rgba(0,0,0,0.16)');                                  // its shadow on the wall
     }
     // Ivy has come in at some of the windows, as long as there are trees
     // outside: over the sill, or up the wall beside it.
     for (let k = Math.max(WINDOW_FIRST, Math.floor((first - 2) / WINDOW_EVERY) * WINDOW_EVERY); k <= last; k += WINDOW_EVERY) {
-      if (k * TILE_H / PARALLAX_TOWER > IVY_TO) break;
+      const grown = floorOfStorey(k).room;
+      if (k * TILE_H / PARALLAX_TOWER > IVY_TO && !(grown && grown.ivy)) continue;      // (or in a room that grows its own)
       const h = hash(k * 29 + 13), sill = H - ((k + 1) * TILE_H - 120 - camF) + cam.oy, cx = W / 2 + cam.ox;
       if (h % 100 >= 55 || this.walled(k)) continue;
       const side = (h >>> 7) % 2 ? 1 : -1, what = (h >>> 9) % 3;                // over the sill, up the wall, or both
@@ -257,6 +281,11 @@ export class Interior {
         const by = H + 100 - (((i * 331 + time * (14 + i * 3) + camF * 0.6) % span) + span) % span + Math.sin(time * 2 + i) * 6 + cam.oy;
         g.blit(A.flyingBook[Math.floor(time * (5 + i) + i) % 2], bx, by, { alpha: 0.85 * lib, tint: BOOK_TINTS[i % 3] });
       }
+    }
+    // What moves in the air of a room above the belfry (rooms.js): butterflies, steam, bubbles, stars.
+    for (let i = FLOORS.length - ROOMS.length; i < FLOORS.length; i++) {
+      const amount = floorAmount(i, cam.y + H / 2), room = FLOORS[i].room;
+      if (amount > 0.02 && room.life) room.life(this, g, this.art[room.key], cam, time, amount, camF);
     }
     // the pillars' shadow on the wall behind them
     g.rect(TRUNK_W + cam.ox, 0, 18, H, 'rgba(0,0,0,0.2)');
@@ -344,13 +373,15 @@ export class Interior {
     } else if (d.kind === 'clock') {
       g.blit(A.pendulum, dx, dy + 76, { rot: Math.sin(time * 2.6 + k) * 0.32 });
       g.blit(A.clock, dx, dy);
-    } else this.drawHanging(g, d, dx, dy, time, k, princeX);
+    } else if (ROOM_PIECES[d.kind]) { const P = ROOM_PIECES[d.kind]; P.draw(this, g, this.art[P.room], d, dx, dy, side, k, time, world); }
+    else this.drawHanging(g, d, dx, dy, time, k, princeX);
   }
 
   // One small thing on the wall.
   drawSmall(g, d, dx, dy, k, time) {
     const A = this.art.interior;
-    if (d.kind === 'keys') g.blit(A.keys, dx, dy);
+    if (ROOM_SMALLS[d.kind]) { const P = ROOM_SMALLS[d.kind]; P.draw(this, g, this.art[P.room], d, dx, dy, k, time); }
+    else if (d.kind === 'keys') g.blit(A.keys, dx, dy);
     else if (d.kind === 'scroll') g.blit(A.scroll, dx, dy, { rot: Math.sin(time * 0.8 + k) * 0.03 });
     else if (d.kind === 'pile') g.blit(A.pile, dx, dy);
     else if (d.kind === 'horn') g.blit(A.horn, dx, dy);
@@ -428,6 +459,8 @@ export class Interior {
   drawBack(g, cam, time, world) {
     // how dark it is at a height (the level's dark stretches)
     this.darkAt = world && world.level && world.place && world.place.inside && !world.place.vault ? (y) => world.level.darkAt(y) : NO_DARK;
+    const room = world && world.level ? world.level.room : null;      // a room named for every height (a stage's theme)
+    named = room && ROOM_FLOOR[room] != null ? ROOM_FLOOR[room] : -1;
     const bg = this.bg;
     this.glows.length = 0;
     // in the treasury the room is another (vault.js)

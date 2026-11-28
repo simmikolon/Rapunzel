@@ -52,6 +52,14 @@ import { clamp } from './util.js';
 //           what has a light of its own (world.js WOOD; for the eye, the
 //           stage is built as ever). No theme says so for now: it was
 //           found nearly impossible to play as dark as it is
+//   room    (inside) the room it is, of those above the belfry (rooms.js:
+//           'greenhouse', 'kitchen', 'potions', 'observatory'), whatever
+//           the floor at its height. In the endless tower those rooms come
+//           only from 550 m on, where it is dusk and then night outside; a
+//           stage that names its room takes only the light in the windows
+//           and what is seen through them from `at`, so the greenhouse can
+//           be climbed by day. Who lives in it and what one stands on are
+//           the room's (level.js ZONES_INSIDE).
 //   dark    (inside) the lights are out for the whole stage; in the others
 //           they stay on
 //   vault   (inside) a golden door to the treasury stands in it
@@ -78,13 +86,20 @@ export const THEMES = {
   dark:      { name: 'the dark rooms', place: 'inside', at: 136, len: 95, dark: true },
   library:   { name: 'the library', place: 'inside', at: 254, len: 130, vault: true },
   belfry:    { name: 'the belfry', place: 'inside', at: 404, len: 105 },
+  // (the witch's own rooms, each with the light of a height that suits it: the forest's dusk and the oven's fire,
+  // the morning through the leaves, the sunset, the night)
+  kitchen:     { name: 'the kitchen', place: 'inside', room: 'kitchen', at: 30, len: 100 },
+  greenhouse:  { name: 'the greenhouse', place: 'inside', room: 'greenhouse', at: 262, len: 105 },
+  potions:     { name: 'the potion room', place: 'inside', room: 'potions', at: 560, len: 105 },
+  observatory: { name: 'the observatory', place: 'inside', room: 'observatory', at: 706, len: 110, vault: true },
 };
 
 export const STAGES = {
   // the stages of a round, first to last (the places take turns) ...
-  route: ['lawn', 'hall', 'roses', 'guards', 'deep', 'dark', 'site', 'library', 'sky', 'belfry'],
+  // (outside from the forest's floor up into the night; inside a room of the tower's and one of the witch's own in turn)
+  route: ['lawn', 'hall', 'roses', 'kitchen', 'ivy', 'guards', 'deep', 'greenhouse', 'site', 'library', 'crumbling', 'potions', 'sky', 'belfry', 'night', 'observatory'],
   // ... and after the last of them these, round and round, for as long as he lasts
-  loop: ['crumbling', 'hall', 'deep', 'dark', 'night', 'guards', 'ivy', 'library', 'sky', 'belfry', 'roses', 'dark', 'site', 'guards'],
+  loop: ['crumbling', 'dark', 'deep', 'hall', 'night', 'kitchen', 'ivy', 'guards', 'sky', 'greenhouse', 'roses', 'library', 'site', 'potions', 'deep', 'belfry', 'sky', 'observatory'],
   calmAfter: 500,         // nobody waits right behind a door: no creatures for this far into a stage
   calmBefore: 1200,       // and its last stretch is a breather before the door
   doorGap: 270,           // the door's landing this far above the floor at a stage's end: an easy jump
