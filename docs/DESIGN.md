@@ -806,8 +806,9 @@ is a pool to draw from, not a promise.
   its place, the height of the endless tower it is taken from (`at`:
   the zone and its creatures, the trees, the forest behind, the sky
   and the light, the floor of the tower inside all come with that
-  height), how long it is, the look of the tower's wall (one look for
-  the whole stage; the looks no longer mix), whether the lights are
+  height), how long it is, the tower's wall (a recipe for the whole
+  stage: what it is built of and what grows on it, see "the wall in
+  sections" under FX and atmosphere), whether the lights are
   out (inside: the dark is a stage of its own, the other stages stay
   lit) and whether a golden door stands in it. `STAGES.route` is the
   order of a round's first stages and `STAGES.loop` what follows,
@@ -821,21 +822,24 @@ is a pool to draw from, not a promise.
   |---|---|---|---|---|---|---|
   | 1 | the forest floor | outside | 0 m | 60 m | plain, the stone foot | the lawn |
   | 2 | the hall | inside | 4 m | 114 m | | golden door |
-  | 3 | the rose wall | outside | 18 m | 95 m | briar, red roses | |
+  | 3 | the rose wall | outside | 18 m | 95 m | briar, red roses; niches; teeth under the courses | |
   | 4 | the guard rooms | inside | 124 m | 100 m | | |
-  | 5 | the deep forest | outside | 128 m | 105 m | moss | |
+  | 5 | the deep forest | outside | 128 m | 105 m | old stone, moss; torches, gargoyles; a blind arcade | |
   | 6 | the dark rooms | inside | 136 m | 95 m | | the lights are out |
-  | 7 | the masons' site | outside | 256 m | 100 m | mended | |
+  | 7 | the masons' site | outside | 256 m | 100 m | mended; galleries | |
   | 8 | the library | inside | 254 m | 130 m | | golden door |
-  | 9 | above the trees | outside | 468 m | 105 m | old stone | |
+  | 9 | above the trees | outside | 468 m | 105 m | slates; banners, gargoyles; glazed tiles; oriels, galleries, stair turrets and clocks in turn | |
   | 10 | the belfry | inside | 404 m | 105 m | | |
 
-  After these: the crumbling tower (outside, 262 m, crumbling wall),
-  the hall, the deep forest, the dark rooms, the night sky (outside,
-  705 m, briar with white roses), the guard rooms, the ivy wall
-  (outside, 24 m), the library, above the trees, the belfry, the rose
-  wall, the dark rooms, the masons' site, the guard rooms, and round
-  again.
+  After these: the crumbling tower (outside, 262 m, crumbling wall,
+  banners, gargoyles), the hall, the deep forest, the dark rooms, the
+  night sky (outside, 705 m, old stone, briar with white roses,
+  lanterns, oriels), the guard rooms, the ivy
+  wall (outside, 24 m, built in timber), the library, above the trees, the belfry, the
+  rose wall, the dark rooms, the masons' site, the guard rooms, and
+  round again. From here on a theme's wall is not as it was the first
+  time: the part its recipe leaves open is rolled from the round's
+  seed (the ivy wall on old stone, the crumbling tower mossy).
   **Hearts and lives.** The three hearts are the health inside a
   stage. A round has three lives on top (`STAGES.lives`, shown as
   three little princes under the stage's number): a fall or the last
@@ -955,11 +959,10 @@ is a pool to draw from, not a promise.
   broken), old big stones (rough blocks two courses high), and mossy
   (moss in the joints in patches, cushions, water marks). Down in the
   forest it is mostly ivy and moss, higher up crumbling wall and old
-  stone, and above the trees only the roses (below) still grow. The
-  plan is fixed, like
-  the windows: the tower is the same in every round. An area thins out
-  into the plain wall at both ends; ivy and moss lie over the plain
-  tiles, and the windows are cut into them.
+  stone. An area thins out into the plain wall at both ends; ivy and
+  moss lie over the tiles under them, and the windows are cut into
+  them. Which area is where, and which two share a stretch, is rolled
+  for every round (the wall in sections, below).
 - ✅ the masons' site, a fifth look of the wall (`mended`): somebody is
   mending the tower, or was. Holes where the facing has come away with
   boards nailed over them (two crossed, three that are none of them
@@ -997,6 +1000,169 @@ is a pool to draw from, not a promise.
   beside a window it is left out, not moved. The canes and leaves lie
   over the plain tiles like the ivy. Purely for the eye: nothing in
   the simulator.
+- ✅ the wall in sections (`src/towerwall.js`; `element/tower-sections`):
+  a stretch of the wall is a section, and a section is a recipe with
+  two parts that know nothing of each other: what the wall is built
+  of there (old big stones, crumbling, the masons' site; or the plain
+  bricks) and what grows on it (ivy, moss, briar roses; or nothing).
+  What grows is laid over what is built, whatever that is, so the six
+  looks are fifteen walls and not a sprite was added: ivy on old
+  stone, moss in a crumbling wall, white roses on old stone, the
+  masons' site overgrown. The two parts do not begin and end
+  together: ivy does not know where the masonry changes. The endless
+  tower rolls its sections from the round's seed, so every round
+  climbs another tower; only its foot is always the same (old stone
+  from the lawn up, and plain wall above it for as far as one sees
+  from the lawn). What a height can have is a table (`RECIPES`: ivy
+  and moss down in the forest, crumbling walls, repairs and old stone
+  higher up; above the trees ivy still climbs, and moss is only where
+  old stone or a crumbling wall holds the damp), how well two parts
+  go together another (`PAIRS`: old walls are what things like to
+  grow on, a site somebody works on is mostly kept clear), and no
+  section has the skin or the growth of the one before it. About
+  half the wall is plain between them. In stages a theme has a recipe
+  (`wall`, `growth` in `THEMES`): the deep forest is old stone with
+  moss, the night sky old stone with white roses, and when a theme
+  comes round again after the last stage the part it leaves open is
+  rolled. `?wall=stone+ivy` shows a recipe all the way up, `?dev=1`
+  names the wall at the prince's height. It is the frame for what
+  comes next, more parts to a recipe: what hangs on the wall (below),
+  💡 the windows' looks, a landmark, and the weather on the tower
+  itself. Purely for the eye: nothing in the simulator.
+- ✅ what hangs on the wall and stands out from it (`art/hung.js`,
+  `src/towerwall.js`, `background.js` drawHung and drawEdge;
+  `element/tower-fixtures`): two more parts of a recipe, which go by
+  storeys (a storey is a window). On the side of a storey that has no
+  window hangs a lantern on an iron arm or a banner on a rod. The
+  lantern is dark by day and lit when it gets dark, each at its own
+  moment: toward sunset and at night, in the deep forest's shade,
+  under a storm; lit, it has a halo and throws a pool of warm light
+  on the wall, the braid and whoever passes. The banner is the
+  witch's (her hat before the full moon on violet: faded, holed, its
+  tails in rags) or the guards' (red with gold chevrons and a
+  fringe), a run of one and the next run of the other; it has four
+  frames from hanging to blown far and takes the one the wind asks
+  for, the rain's breeze, the forest's gusts or a storm's blow, from
+  the side it blows from. At the wall's edges: a pair of gargoyles at
+  the ends of every second string course, little stone dragons that
+  lean out and down past the wall with an ear, a folded wing and an
+  open mouth (the right one in shade); when it rains the course's
+  water runs out of them. Where it snows, snow lies on the lantern's
+  roof, the banner's rod and the gargoyles' heads and backs. Each
+  part comes in runs of 3 to 7 storeys with bare storeys between,
+  fewer the higher one gets: above the trees the wall stands free
+  before the sky. None where a balcony or a gate sits; no lantern or
+  banner where the masons are at work. In stages a theme names them
+  (`hung`, `edge`): gargoyles in the deep forest (it rains there),
+  banners and gargoyles on the crumbling tower (its storm) and above
+  the trees, lanterns in the night sky; when a theme comes round
+  again, what it leaves open is rolled in two stages of three.
+  `?wall=lanterns+gargoyles` shows them all the way up. Purely for
+  the eye: nothing in the simulator. 💡 more for these two parts:
+  shields, a clock, a washing line, nests; a flagpole, a hoist;
+  icicles, and dripping in a thaw.
+- ✅ landmarks that change the tower's outline (`art/outline.js`,
+  `src/towerwall.js` `mark`, `background.js` drawMarks;
+  `element/tower-outline`): above the trees the tower stands before
+  the sky and its edge is what one sees of it, a straight line until
+  now. Two things break it, each at a single storey with many storeys
+  between. A gallery round the tower (a ring): a skirt of slates,
+  violet like the tower's own roof, that leans against the wall under
+  a storey's sill where the string course was, under its eaves a wall
+  of upright boards with small hatches, the beam its floor lies on
+  and the brackets that carry it; it stands 8 art px proud of the
+  wall at either side. And an oriel: a turret of its own that hangs
+  on one edge, a cone of slates with a golden ball on its tip, a
+  round body of the tower's brick between two bands of dressed stone
+  with a small arched window, and rings of stone under it that step
+  in to a point; once it is dark there is a light in its window.
+  Where it snows, snow lies on both roofs. Both end in a roof and not
+  in a floor: nothing here is to be stood on. Above the trees a
+  landmark every 5 to 9 storeys (25 to 45 m), three oriels to two
+  galleries; among the trees a gallery every 9 to 16 storeys and no
+  oriel (it would hang behind a trunk). None where a balcony or a
+  gate sits. In stages a theme names them (`mark`: rings, oriels or
+  both in turn, one at every fourth storey): galleries on the masons'
+  site, both above the trees, oriels in the night sky.
+  `?wall=both` (or `rings`, `oriels`). Purely for the eye: nothing in
+  the simulator. 💡 a half-timbered storey that stands out all round;
+  a dormer on the gallery's roof; pigeons on its ridge.
+- ✅ more detail on the wall (`art/cladding.js` friezes, `art/hung.js`,
+  `art/outline.js`; `element/tower-details`): what was the same at
+  every storey gets kinds, and the wall's face and edge get more to
+  look at. Friezes (`course`, a sixth part of the recipe, in runs of 4
+  to 9 storeys): under the string course a blind arcade (round arches
+  on piers with corbels, the wall in shade behind them), teeth, a
+  chequer of light and dark stone, or a band of glazed tiles in the
+  prince's blue and the braid's gold; none where the course is broken
+  or a beam. Niches (`hung: 'niches'`): an arched recess with a figure
+  of stone, a knight, the frog king or an owl, a different one storey
+  by storey. The tower's clock (`mark` 'clock'): a dial on a storey's
+  blind side whose hands show the time it really is, the long one by
+  five minutes (three hand sprites each, turned by quarters, so a hand
+  stays on the grid). A stair turret (`mark` 'turret', above the trees
+  only): the oriel's cone and corbel with a shaft for every storey
+  between, 3 to 5 of them, slits climbing round it with the stair.
+  Doves: on some storeys one to three sit on the string course and fly
+  up and away when somebody climbs to within 4 m; gone for the round
+  then. In stages: the rose wall has niches and teeth, the deep forest
+  an arcade, above the trees tiles and all four landmarks in turn, the
+  night sky a chequer. `?wall=arches+niches+all`. Purely for the eye:
+  nothing in the simulator. No sound (a clock that strikes, wings).
+  💡 more figures (the witch, Rapunzel, a dragon); a clock with a
+  moon's face; doves that come back; swallows' nests under a course.
+- ✅ the dark wood (built, and in no round for now: `?at=150&spawn=dark`
+  shows it; `world.js` WOOD and drawDarkness, `background.js`
+  `wood` and woodLamps, `art/darkwood.js`; `element/dark-wood`; a
+  trial): a stretch of the deep forest where no light comes through
+  the leaves. The frame is made dark as in the tower's dark rooms
+  (`g.dark`, a little less deep and toward green-black, so what is
+  not lit is still there as a shape) and brought back around every
+  light. The prince carries his own: a lantern that hangs from his
+  forward hand and swings against the way he goes. The wood has
+  lights too, and they draw it: mushrooms that glow stand on the
+  branches (one to three on each, so the next branch is seen) and
+  grow in shelves from the trees' inner sides, the string lights'
+  bulbs, the fireflies, the owls' eyes, the lit windows, the lanterns
+  and torches on the wall (lit there whatever the hour), what one
+  picks up, a shimmer down the braid, and every creature has a light
+  of its own. In the endless tower one stretch of 45 to 55 m would
+  begin between 145 and 175 m, by the round's seed, if `WOOD.endless`
+  said so (it does not); in stages a theme can
+  say `gloom` (its middle is the dark wood then, from 15 m above its
+  door to its last breather), and none does for now: Simon found it
+  nearly impossible to play as dark as it is. It says its name as he comes up to it.
+  `?at=150&spawn=dark` puts it above the start. Nothing is built
+  differently in it and the simulator's bots do not see: its numbers
+  are as they were, and what the dark does to somebody who plays is
+  not measured. No sound of its own. 💡 the lantern lit with a
+  little flare as he enters; eyes that open in the black between the
+  trees and close when his light comes near; moths round his lantern;
+  a second dark place above the trees (a night without a moon).
+- ✅ more of what the wall is made of (`art/cladding.js`,
+  `art/hung.js`; `element/tower-material`): two skins, a growth and a
+  thing that hangs, which the recipes take like the others. Slates:
+  the wall hung with them against the weather as the roofs are, small
+  scales in courses with a line of shadow under each, violet and dark
+  where the bricks are light and green; some lighter or darker, a few
+  with lichen, one gone and showing its batten, one slipped. Timber:
+  posts two bricks apart round the tower and a rail every 24 rows, of
+  dark oak, the fields between plastered; in some fields a brace
+  toward the tower's middle, in some a cross or a short rail of their
+  own, the plaster patchy, cracked and stained; where the wall is
+  timber the string course is a beam with the floor's beam ends under
+  it. Wisteria: three grey stems that wind up the wall, twigs to
+  either side with leaves in pairs, and under every twig its flowers
+  hanging in violet tails; it lets go of petals as the roses do.
+  Torches (`hung: 'torches'`): a wooden torch in two iron rings on the
+  storey's blind side, burning all day (a flame of three frames, a
+  halo, sparks rising), and once it is dark its light lies on the
+  wall. In stages: above the trees is hung with slates, the ivy wall
+  is built in timber, the deep forest has torches.
+  `?wall=timber+wisteria+torches`. Purely for the eye: nothing in the
+  simulator. 💡 more material of this kind: a frieze of small arches
+  under a string course, a stair turret up an edge over several
+  storeys, a clock, niches with figures, doves on the courses.
 - ✅ the tower's foot (`art/tower.js` drawFoot; `element/tower-foot`):
   where the tower stands on the lawn. A plinth of dressed stone, round
   as the wall is: a footing in the grass, two courses of smooth blocks
@@ -1225,7 +1391,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The weather | rain: 90 / 96 / 30 streaks far, mid, near (a storm half as many again); snow: 200 / 160 / 42 flakes; layers go by at 0.7, 0.95 and 1.25 to 1.3 of the camera's climb; a weather fades out and in over 2.2 s; a storm's gust: 3.5 to 6.5 s calm, 0.9 s in which the curls already show, 1.8 to 2.8 s of blow that carries the prince at up to 230 px/s (200 to 320 px a gust, by its length, if he does not steer against it); a storm takes half the colour out of the picture; lightning every 5 to 14 s, black and white for some 0.2 s; a storm over an outside stage from the third on with a chance of 0.3, drawing up 25 to 50 % into the stage and gone 15 m under its end (some 45 to 50 m of storm); one weather goes over into the next in 3 s, a storm draws up and passes in 5; the endless tower's storms by the clock: first after 35 to 60 s, 18 to 28 s long, 16 to 24 s of sun after, 50 to 100 s calm between; winter: 1 December to 6 January; fronts in the endless tower are 90 m high, the first always clear |
 | The opening story | the tower ends 342 tiles up (about 730 m), Rapunzel's sill 432 px below; the witch circles from 0.4 to 3.7 s, "Rescue me!" from 1.5 to 3.9 s, the braid is let down at 4.1 s; its end is at 700 m after 0.8 s, 564 to 551 m from 1.9 to 2.7 s, 314 to 302 m from 3.8 to 4.6 s, 214 to 202 m from 5.5 to 6.3 s, 13 m at 7.7 s and down at 8.6 s, kept 62 % down the picture; the prince answers 0.2 s later, the title follows 1.5 s after the braid is down (14.2 s in all); the last 10 m are the round's own world; told again at a start: in the app every start, in a browser never (`STORY.again`, hours since it was last told) |
 | Stages (trial) | themes, route and loop in `src/stages.js` (the table in section 7); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
-| The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); areas: plain wall for 6–14 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), then an area of its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times); what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar, each falling 300 px in 6–10 s; `?wall=ivy|worn|stone|moss|mended|briar|plain` shows one look all the way up (the briar in each of its colours in turn) |
+| The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | Sky / light keyframes | floor 0, deep forest 120, dawn at the windows 250, open sky 400, sunset 550, night 700 m |
@@ -3363,3 +3529,290 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   merged). Simon: all of it fits; merge. Nothing was changed after his
   look. The branch stays. Left open, and on the status page: snow on
   the tower itself, and the landing page's tower, which has no foot.
+- 2026-11-28: The wall in sections (`element/tower-sections`). Simon:
+  the tower wants more variation outside, most of all in the endless
+  game and for those who get far, from parts that can be put together
+  anew into sections, into stages, and with the weather. A look at
+  what there is found three things. The variety gets less with the
+  height: above the trees ivy and moss ended, four looks were left,
+  no trees, and the tower a straight column before the sky; from
+  700 m on it is night and nothing new comes. The wall could have one
+  look at a time. And everything hangs on the height: a stage chooses
+  a height, one look and a weather. The plan, in this order (Simon:
+  all of it, in steps, for the eye only for now): this frame; things
+  that hang on the wall above the trees and answer to the weather and
+  the time of day (lanterns, banners, gargoyles); the tower's outline
+  (a gallery ring, an oriel); the sky past 700 m. Also noted: more
+  looks for the windows, weather on the tower itself (snow on sills
+  and string courses), the trees (carved hearts, a tree house, a
+  blossom or autumn stretch, a tree growing out of the wall with a
+  branch to land on).
+  - A section is a recipe of two parts, what the wall is built of and
+    what grows on it. What grows was laid over the plain tiles
+    already, so it lies over old stone, a crumbling wall or the
+    masons' site as well: fifteen walls from six looks and no new
+    sprite. Tried first with a hook that was thrown away, then built.
+  - Rolled from the round's seed, from the lawn up: every round climbs
+    another tower. The plan used to be fixed, chosen by looking (roses
+    the first thing one meets, the masons' site the second), so that
+    the tower is a place the youngest get to know; Simon set that
+    aside for now. What is not rolled is the foot and the wall one
+    sees from the lawn, so the title and a round's first picture are
+    the same wall whatever comes above.
+  - The wall's seed is a stream of its own (`hash(seed + 13)`), so the
+    simulator's rounds are what they were.
+  - Above the trees ivy climbs again, and moss is where old stone or a
+    crumbling wall holds the damp. Before, only the roses grew there
+    (the sun is on the wall); but that is where the wall was poorest.
+  - No section has the skin or the growth of the one before it, which
+    is the old rule (never the look of the area before) for two parts.
+  - Plain wall between two sections for 5 to 11 tiles (6 to 14 before):
+    24 sections and 55 % of the wall in the first 1000 m. The plain
+    wall stays about half of it: it is what the sections are seen
+    against.
+  - Stages: a theme says `wall` (what it is built of) and `growth`
+    (what grows). The deep forest is old stone with moss now and the
+    night sky old stone with white roses; the other themes are laid
+    tile for tile as they were. When a theme comes round again after
+    the last stage, the part it leaves open is rolled and never left
+    open, so the loop is not the same wall twice.
+  - The opening story's tower is its own world's rolled wall, with
+    the roses under her window as before.
+  - Nothing new is drawn per frame and no sprite was added: the atlas
+    and the 60 MB at the start are as they were.
+  - Checks: the five reports on fixed seeds are exactly as they were
+    (`identity.sh`: the wall is not in the simulator); `flow`,
+    `stages`, `story`, `settings` and `atlas` pass.
+  - Seen in still pictures of a headless browser only: ten sections of
+    one rolled tower from 95 to 895 m, and ten stages at their doors.
+- 2026-11-28: What hangs on the wall and stands out from it
+  (`element/tower-fixtures`, on top of `element/tower-sections`): the
+  second step. Lanterns, banners and gargoyles first, because above
+  the trees the wall was barest, and because each of the three answers
+  to something the game has already: the hour, the wind, the rain.
+  - They go by storeys, not by tiles. A storey has its window on one
+    side, so the other side is free, and the string course under it
+    has two ends: that is where a builder would put such things, and
+    nothing has to get out of a window's way.
+  - Two parts of their own in the recipe (`hung`, `edge`), in runs with
+    bare storeys between, on streams of their own: a seed's sections
+    are what they were before there was anything to hang on them.
+  - A lantern's body is under the wall's veil with the windows; its
+    light is drawn after the veil, and its pool in the light layer as
+    the string lights' is, so that at night the wall is lit around it.
+  - Banners after all. At the gate it was shields, because cloth out
+    of doors for a hundred years would be rags: so the witch's banners
+    are rags (faded, holed, the tails torn), and the whole ones are
+    the guards', who live here now. Drawn 11 art px wide at first: too
+    small to be seen for what they are beside a window of 22; now 15
+    by 30.
+  - A banner is one flat picture hung row by row, the lower rows
+    carried further by the wind, with two folds that wander: four
+    frames from one drawing, and no rotation (a sprite turned about
+    its rod is a board, not cloth).
+  - The gargoyle was a blob at first (a fish's head). Now it leans out
+    and down with a neck, an ear, a wing and an open mouth with two
+    fangs, and is read by its outline before the sky. It is drawn
+    after the veil with the veil mixed into its tones, since it stands
+    out past the wall's edge; the right one is the left one mirrored
+    and tinted darker, round the tower from the light.
+  - Neither something to stand on nor something that hurts: a gargoyle
+    is small, grey as the wall and hangs under a course; a balcony is
+    big, lighter than the wall and has a railing. To be watched when
+    it is played.
+  - Cost: 11 sprites, the atlas 1024 x 1115 (1106 before), the
+    canvases at the start 61 MB of the 80. A frame draws a handful of
+    them at the most, and seven drops to a gargoyle while it rains.
+  - Checks: the five reports on fixed seeds are exactly as they were
+    (`identity.sh`); `flow`, `stages`, `story`, `settings` and `atlas`
+    pass.
+  - Seen in still pictures of a headless browser only (day, rain,
+    storm, dusk, night and snow, and the stages that have them). How
+    the banners move, how the lanterns come on one after another and
+    how the water falls was not seen moving.
+- 2026-11-28: The tower's outline (`element/tower-outline`, on top of
+  `element/tower-fixtures`): the third step. A gallery round the tower
+  and an oriel on its edge.
+  - Landmarks are single storeys with many between, not runs: a thing
+    one notices and remembers ("the turret with the light on") wants to
+    be rare. A fifth part of the recipe (`mark`), on a stream of its
+    own.
+  - Both end in a roof. A band that stands out round the tower with a
+    flat top would be taken for something to land on, and so would a
+    turret with a platform: slates say no. The gallery's wood is the
+    plank swing's with the wall's veil in it, duller than anything one
+    stands on. Whether a gallery is still taken for a platform is to
+    be watched when it is played: it is the widest thing on the wall.
+  - The slates are the story's roof's (`SLATE`, violet): the tower has
+    little roofs like its big one.
+  - The oriel is drawn for either side with the light where it is, not
+    mirrored (a body that size shows which side is lit), the right one
+    a step darker; the gargoyle, a quarter its size, is mirrored and
+    tinted.
+  - The gallery hangs under the sill where the string course was, so
+    the storey's window sits on its roof and nothing has to move.
+    Gargoyles leave that course out, and an oriel's side.
+  - A mistake found by looking: bricks and boards came out black,
+    because `mixHex` gives an `rgb()` string and cannot mix what it
+    has mixed; `art/outline.js` has a mix of its own that stays hex.
+  - Cost: 3 sprites, the atlas 1024 x 1119, the canvases at the start
+    61 MB of the 80.
+  - Checks: the five reports on fixed seeds are exactly as they were
+    (`identity.sh`); `stages`, `story`, `settings` and `atlas` pass.
+    `flow` failed once at `inside spawn=bat` (three random rounds
+    inside with no ledge that suits a bat, no error in the page:
+    nothing this branch touches) and passed when it was run again.
+  - Seen in still pictures of a headless browser only: by day, at
+    dusk, at night in snow, and a gallery among the birches in rain.
+- 2026-11-28: More of what the wall is made of
+  (`element/tower-material`, on top of `element/tower-outline`). Simon
+  played the three steps and said what he is after: not the sky, the
+  light or the weather, but drawn material for the tower itself, which
+  repeats and is too plain; the rhythm can come later. (A plan for
+  scenes of the night sky past 700 m was dropped before anything of it
+  was built.) He also said where the game is at its best: the deep
+  forest, with its fog and its leaves; higher up it gets thin.
+  - So: new looks a whole stretch of the tower can have, not more
+    small things. Two skins, slates and timber, chosen because nothing
+    on the tower looks like them (dark violet scales; cream fields in a
+    dark frame), a growth in a colour the wall did not have (wisteria,
+    violet, hanging where ivy climbs), and a fire (torches).
+  - They are areas like the others (`TOWER_AREAS`), so the recipes, the
+    stages and `?wall=` take them with nothing new to learn: the ten
+    looks are 29 walls now (the six were 15).
+  - The timber was first drawn with thin posts and rails and read as a
+    ruled grid (which docs/ART.md warns of): heavier beams, braces in
+    three widths, crosses, short rails, and plaster that is not of one
+    tone. The plaster is a step darker than drawn at first, so that a
+    cloud platform still stands out before it.
+  - Violet wisteria is lost on violet slates (`PAIRS` 0.2); on plaster
+    it shows best (1.6).
+  - A torch burns by day too: a lantern that is out by day is right, a
+    torch that is out is only a stick.
+  - `art/cladding.js` is handed the wall's measures by `art/tower.js`
+    and imports nothing from it (the two would import each other).
+  - Cost: 16 tiles and 5 small sprites, 66 MB of the 80 at the start
+    (61 before), the atlas 1024 x 1205.
+  - Checks: `identity.sh` same for all five reports (the simulator does
+    not know the wall), `atlas.mjs`, `flow.mjs`, `stages.mjs`,
+    `story.mjs` and `settings.mjs` pass.
+  - Seen in still pictures of a headless browser only; the flames, the
+    sparks and the petals were not seen moving.
+- 2026-11-28: The dark wood (`element/dark-wood`, on top of
+  `element/tower-material`; a trial). Simon: "an area in the forest
+  that has no light, in the deep forest if you like; the prince would
+  carry his own light. What would that look like? You are free."
+  - What it rests on is there: the tower's dark rooms (`g.dark`,
+    `g.lamp`). Out here the same frame, less deep (0.84 for 0.86) and
+    toward green-black instead of violet.
+  - The dark is the light's chance, so the wood is given lights of its
+    own and they are what one sees it by: the best of them are the
+    mushrooms on the branches, which are for the eye and say where the
+    next branch is at the same time. Shelves of them on the trunks give
+    the trees a shape. The braid shimmers faintly all the way: the way
+    up is never lost.
+  - His light is a thing he carries (a lantern in his hand), not a
+    glow round him as in the dark rooms: Simon's word was "carry". It
+    was first 620 px wide, which lit most of the picture; 500 and 300
+    now, so that the wood's own lights matter.
+  - For the eye only on purpose: the stretch has a stream of its own
+    (`hash(seed + 14)`), nothing is built differently in it, and a
+    stage's `gloom` is not the inside's `dark` (which the generator
+    reads). `identity.sh` says the same for all five reports. But a
+    person who plays sees less: whether the flow holds in the dark is
+    for Simon to say on the phone.
+  - Every round of the endless tower has one for now, and the deep
+    forest's stage has it in its middle: it is there to be tried. How
+    often it should come is the rhythm's question, later.
+  - Cost: 8 small sprites; the dark is the full-screen pass the dark
+    rooms have, only while the wood is dark, and some 70 lamps.
+  - Seen in still pictures of a headless browser only.
+- 2026-11-28: More detail on the wall (`element/tower-details`, on top
+  of `element/dark-wood`). Simon, of the dark wood: "a little too hard
+  on the eyes, but leave it in the code and in the game for now, it can
+  be used otherwise later"; and of what comes next: "I think much
+  detail is better than effects, so let us go on with that" (the list
+  proposed after the wall's material: friezes, a stair turret, a clock
+  and niches, doves).
+  - The dark wood is left exactly as it was.
+  - Cloud wisps before the wall were on that list and are not built:
+    they are an effect.
+  - The string course was the one thing that is at every storey and
+    always the same, so it gets kinds, as a part of the recipe of its
+    own (`course`). The arcade was first 8 art px high with arches half
+    a brick wide and read as teeth; 12 high and a brick wide now.
+  - The clock shows the real time: a thing one notices once and is
+    glad of. It is a landmark (one, rarely), not a thing that hangs in
+    runs: seven clocks in a row would be a joke.
+  - The stair turret is the oriel's parts with a shaft between, so it
+    cost one new drawing. It only goes where the oriel goes (no tree
+    before it).
+  - Doves are the first thing on the wall that answers to the prince.
+    They sit under the wall's veil like everything on its face, and
+    are not white but grey there, which keeps them from being taken
+    for something to stomp or to collect.
+  - Checks: `identity.sh` same for all five reports, `atlas.mjs`,
+    `flow.mjs`, `stages.mjs`, `story.mjs`, `settings.mjs` pass (see the
+    commit).
+  - Seen in still pictures of a headless browser only; the doves were
+    not seen flying, only in single frames of it.
+- 2026-11-28: The wall's six steps read through for mistakes before a
+  merge (Simon asked for it; a review by fresh eyes of the whole diff
+  against `master`, then each finding looked at in the code and
+  mended on `element/tower-details`).
+  - The dark wood was never there in the deep forest's stage when one
+    came to it through its door: `setWood` asked the level for its
+    stage before the level had entered the new one, so it saw the
+    stage being left. It had only been looked at with `?stage=5`,
+    which sets the stage first. It is given the stage now.
+  - The opening story's tower had a dark wood too (its world is an
+    endless round), and the ride down went dark for 50 m with nobody
+    there to carry a light. The story's world has none now.
+  - The story's three slow looks were at whatever a random tower had
+    there, plain bricks nearly half the time. The story's tower is one
+    tower now (`STORY.wall`, seed 2826), found by asking 6000 seeds
+    for a section with something growing before each look and three
+    different ones: roses on the crumbling wall, ivy, moss on old
+    stone. It also has the friezes (`courseAt` was missing).
+  - A stair turret went straight through a balcony, a gate or a
+    stage's door on its edge, and in the story could end flat under
+    Rapunzel's window. A turret cannot be left out whole (a round is
+    built 900 px ahead of the picture, a turret is up to 2300 high: it
+    would vanish while one looks at it), so it gives way storey by
+    storey (`turretOk`): no storey where that storey or the one above
+    is taken, a cone on the last one below, a foot on the first above.
+  - Doves: gone for good where a later stage is built at heights
+    climbed before (cleared with every stage now); and they flew by a
+    height worked out wrongly, all of them at once after a jump of the
+    camera (by where they and he are in the picture now, and not if he
+    is past them). None from storey 3, which the tallest screens show
+    from the lawn.
+  - Two loose colours named (the niche's glint, the oriel's pane);
+    `dev.js`'s list of helpers brought up to `CLAUDE.md`'s.
+  - Run to see: thirty stages by their doors and seven towers drawn at
+    every height to 1000 m, no error in the page; the dark wood is set
+    in the deep forest's stage each lap and nowhere else.
+  - Not found by this and still open: nothing of the wall was seen
+    moving or on a phone.
+- 2026-11-28: The dark wood is taken out of the stages. Once the
+  mistake that kept it out of the deep forest's stage was mended, that
+  stage would have been dark for everybody who plays the tower in
+  stages, which is what the title offers first. Simon, who had found
+  the dark "a little too hard on the eyes" in the endless tower: "yes
+  please, it is nearly impossible to play otherwise." The theme's
+  `gloom` is gone; the word stays in `stages.js` for a wood that is
+  softer. The endless tower still has its stretch in every round, as
+  he left it ("leave it in the code and in the game for now").
+- 2026-11-28: ... and out of the endless tower's rounds, before the
+  merge. Asked whether it should go from there too, since OUTSIDE is on
+  the title for everybody: "yes please, and then merge." `WOOD.endless`
+  is off; `?at=150&spawn=dark` still puts the wood above the start. So
+  the dark wood is in the code and in no round: what is left of it in
+  play is that the wall's lanterns and torches, the mushrooms and the
+  prince's lantern are drawn and ready for a wood that is softer (less
+  deep, or the picture dimmed and not blacked out).
+- 2026-11-28: Merged into `master` (`element/tower-details`, which has
+  the six steps: `tower-sections`, `tower-fixtures`, `tower-outline`,
+  `tower-material`, `dark-wood`, `tower-details`). Simon had played the
+  first three ("it fits quite well") and seen pictures of the rest
+  ("all super"); nothing of the last three was played before the merge.

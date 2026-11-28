@@ -2,6 +2,7 @@ import { makeSprite } from './sprite.js';
 import { PAL as C } from '../palette.js';
 import { PX } from '../config.js';
 import { RNG, mixHex } from '../util.js';
+import { CLADDING_AREAS, FRIEZES, claddingDraws } from './cladding.js';
 
 // The tower's wall, outside: its plain tiles, the string course, and the
 // areas that take turns with the plain wall on the way up (overgrown with
@@ -28,7 +29,7 @@ const rng = new RNG(1337);
 // border. Nothing is graded and nothing is dithered.
 export const TOWER_W = 440;   // the tower spans x = -220 .. 220
 const TOWER_A = TOWER_W / PX;
-const ROUND = { edge: 72 * Math.PI / 180, light: -36 * Math.PI / 180, brick: 14 };
+export const ROUND = { edge: 72 * Math.PI / 180, light: -36 * Math.PI / 180, brick: 14 };
 const xOf = (a) => TOWER_A / 2 * (1 + Math.sin(a) / Math.sin(ROUND.edge));
 const BRICK_ANGLE = ROUND.brick * Math.sin(ROUND.edge) / (TOWER_A / 2);        // a brick's angle, so that one facing us is ROUND.brick wide
 // The planes, from the lit one to the one in shade: how squarely a brick
@@ -44,7 +45,7 @@ const PLANES = [
 ];
 // The same planes for dressed stone (the string course).
 const STONE_PLANES = ['stoneHi', 'stoneLight', 'stone', 'stoneDark', 'stoneShade'];
-const planeAt = (a) => { const l = Math.cos(a - ROUND.light); return PLANES.findIndex((q) => l >= q.from); };
+export const planeAt = (a) => { const l = Math.cos(a - ROUND.light); return PLANES.findIndex((q) => l >= q.from); };
 // The upright joints of a course: where they stand and which plane the brick to the right of each is in.
 function joints(odd) {
   const out = [], n = Math.ceil(ROUND.edge / BRICK_ANGLE) + 1;
@@ -151,6 +152,7 @@ export const TOWER_AREAS = {
   moss: { loop: 3, overlay: true },
   mended: { loop: 4, overlay: false, band: 'worn' },
   briar: { loop: 5, overlay: true },
+  ...CLADDING_AREAS,      // slate, timber, wisteria (art/cladding.js)
 };
 const DEEP = 'wallDeep';                // an opening into the wall, a crack: darker than any joint
 const OLD = ['oldHi', 'oldLight', 'oldMid', 'oldDark', 'oldShade'];        // the old stones' ramp, by plane as STONE_PLANES
@@ -890,7 +892,11 @@ function drawFoot(t) {
   }
 }
 
-const AREA_DRAW = { ivy: drawIvy, worn: drawWorn, stone: drawStone, moss: drawMoss, mended: drawMended, briar: drawBriar };
+const CLAD = claddingDraws({
+  A: TOWER_A, E: ROUND.edge, brick: BRICK_ANGLE, xOf, planeAt, layWall, stone: STONE_PLANES.map((n) => C[n]), joint: C.mortar,
+  glaze: { blue: [C.tunicHi, C.tunic, C.tunicDark], gold: [C.braidHi, C.braid, C.goldDark] },
+});
+const AREA_DRAW = { ivy: drawIvy, worn: drawWorn, stone: drawStone, moss: drawMoss, mended: drawMended, briar: drawBriar, ...CLAD.areas };
 
 // The wall's sprites: its plain tiles, the string courses (`bands`: the
 // plain one and the others by name), and every area's tiles with what hangs
@@ -907,6 +913,10 @@ export function buildTower() {
   const plain = [0, 1, 2, 3, 4].map((v) => tile((t) => drawTower(t, v)));
   const band = makeSprite(TOWER_A, 6, (t) => drawTowerBand(t), { ax: 0.5, ay: 0 });
   const bandWorn = makeSprite(TOWER_A, 6, (t) => drawTowerBandWorn(t), { ax: 0.5, ay: 0 });
+  const bandTimber = makeSprite(TOWER_A, 6, (t) => CLAD.bands.timber(t), { ax: 0.5, ay: 0 });
+  // what runs under a string course (art/cladding.js): strips that hang from its foot, by name
+  const friezes = {};
+  for (const [name, h] of Object.entries(FRIEZES)) friezes[name] = makeSprite(TOWER_A, h, (t) => CLAD.friezes[name](t), { ax: 0.5, ay: 0 });
   const things = buildThings();
   const hung = (f) => {
     const s = f.what === 'sign' || f.what === 'rose' ? null : things.boards[f.what] || things[f.what];
@@ -926,5 +936,5 @@ export function buildTower() {
     free.forEach((f, n) => { f.slot = n; f.slots = free.length; });
   }
   const foot = makeSprite(FOOT_W, FOOT_H, (t) => drawFoot(t), { ax: 0.5, ay: 0 }, { ayPx: FOOT.up * PX });
-  return { plain, band, bandWorn, bands: { worn: bandWorn }, areas, foot };
+  return { plain, band, bandWorn, bands: { worn: bandWorn, timber: bandTimber }, friezes, areas, foot };
 }

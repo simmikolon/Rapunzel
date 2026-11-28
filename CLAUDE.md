@@ -72,7 +72,11 @@ which only copies the two folders together). The design document
 - `background.js` sky, tower, forest, trees and the drawing order;
   `atmosphere.js` fog, leaves, forest life; `weather.js` rain, snow,
   storm, golden hour; `interior.js` the inside of the tower;
-  `towerwall.js` and `art/tower.js` the wall's looks.
+  `towerwall.js` (the wall in sections: what it is built of, what grows
+  on it, what hangs on it and stands out from it, rolled for every round),
+  `art/tower.js` the wall's looks, `art/cladding.js` more of them (slates, timber, wisteria),
+  `art/hung.js` lanterns, torches, banners, niches, the clock, doves, gargoyles,
+  `art/outline.js` the gallery round the tower, the oriel and the stair turret.
 - `stages.js` the stages' themes and order; `story.js` the opening story;
   `settings.js` the settings and their sign; `input.js` keys, touch
   (hold, slide), tilt; `hud.js`, `title.js`, `sign.js` what is on screen
@@ -83,7 +87,7 @@ which only copies the two folders together). The design document
   synthesised; `platform.js` the iOS shell's bridge; `perf.js` the
   readout; `dev.js` the URL helpers.
 - `web/dev/sim.js` the simulator's bots; `tools/checks/` the checks;
-  `docs/DESIGN.md` is long (2800 lines): read the section that is needed,
+  `docs/DESIGN.md` is long (3800 lines): read the section that is needed,
   not all of it.
 
 ## Run and test
@@ -109,9 +113,13 @@ which only copies the two folders together). The design document
   `?spawn=bat` hangs a bat under the next branch, `?at=170&spawn=flock` builds a
   flock of starlings a dozen metres above the start,
   `?len=stub|short|long` makes every branch that class, `?dev=1` shows
-  altitude and zone, `?fx=off|bloom|lines|full` (the glow, the scan lines, both), `?veil=0.3` sets how strongly the
-  tower's wall is set back outside (0 to 0.9), `?wall=ivy|worn|stone|moss|mended|briar|plain`
-  shows one look of the tower's wall all the way up, `?place=inside|outside` picks
+  altitude, zone and the wall's recipe, `?fx=off|bloom|lines|full` (the glow, the scan lines, both), `?veil=0.3` sets how strongly the
+  tower's wall is set back outside (0 to 0.9), `?wall=stone+ivy+lanterns+gargoyles+both` shows one
+  recipe of the tower's wall all the way up (what it is built of, `stone|worn|mended|slate|timber`, what
+  grows on it, `ivy|moss|briar|wisteria`, what hangs on it, `lanterns|banners|torches|niches`, what runs under its
+  string courses, `arches|dentils|checker|tiles`, what stands out at its
+  edges, `gargoyles`, its landmarks, `rings|oriels|both|clocks|turrets|all`; any of them alone, or `plain`;
+  `web/src/towerwall.js`), `?place=inside|outside` picks
   where the round is climbed whatever the title's selector says (inside,
   `?spawn=guard` stands on the next gallery, `?spawn=grabber` in the
   nearest hatch of a pillar, `?spawn=bat` hangs under the next ledge,
@@ -120,7 +128,9 @@ which only copies the two folders together). The design document
   other place above the start, in either place;
   `?place=inside&at=50&spawn=vault` puts a golden door to the treasury
   above the start (`vault1` to `vault6` pick the room's first section);
-  `?place=inside&at=200&spawn=dark` puts the lights out above the start.
+  `?place=inside&at=200&spawn=dark` puts the lights out above the start;
+  outside, `?at=150&spawn=dark` puts the dark wood there (no light through the
+  leaves, the prince carries a lantern; `world.js` WOOD, `art/darkwood.js`).
   `?weather=rain|storm|snow|blizzard|golden|clear` sets the weather outside for a
   visit (`web/src/weather.js`), `?season=winter|summer` whether the lawn
   is snowed in as around Christmas, `?storm=8` brings the endless tower's

@@ -1,16 +1,19 @@
 import { W, H, PX, PARALLAX_FAR, PARALLAX_TOWER, CAMERA_START_Y } from './config.js';
 import { BACKDROP } from './art/backdrop.js';
 import { TILE_H, TOWER_W } from './art/tiles.js';
-import { WINDOW_FIRST, WINDOW_STOREY, WINDOW_W, WINDOW_H } from './windows.js';
+import { WINDOW_FIRST, WINDOW_STOREY, WINDOW_W, WINDOW_H, WINDOW_X, windowAt, blockedBy } from './windows.js';
+import { LANTERN, BANNER, GARGOYLE, TORCH, NICHE } from './art/hung.js';
+import { WISTERIA_PETAL } from './art/cladding.js';
+import { RING, ORIEL, TURRET } from './art/outline.js';
 import { TOWER_AREAS, ROSES, COURSE, FOOT } from './art/tower.js';
-import { towerAreaAt, towerAreaForced, stageWall } from './towerwall.js';
-import { RNG, invLerp, smoothstep, lerp, mixHex, TAU, approach } from './util.js';
+import { TowerPlan, stageWall, stageRecipe, forcedWall } from './towerwall.js';
+import { RNG, invLerp, smoothstep, lerp, mixHex, TAU, approach, clamp } from './util.js';
 import { PAL as C } from './palette.js';
 import { forestAlpha, cloudAlpha, nightAlpha, deepForestAmount, hash, treeStyleAt, TREELINE_Y, cloudAmount, lanternAmount } from './altitude.js';
 import { TRUNK_W } from './art/tiles.js';
 import { TREE_FOOT } from './art/trees.js';
 import { Atmosphere } from './atmosphere.js';
-import { Weather, WEATHER } from './weather.js';
+import { Weather, WEATHER, RAIN_COLOR, SNOW_COLOR } from './weather.js';
 import { StringLights } from './lights.js';
 import { Interior } from './interior.js';
 import { windowsBetween } from './windows.js';
@@ -109,13 +112,57 @@ const HUNG_CLEAR = 8, HUNG_BELOW = 32;
 const PETALS = { each: 2, fall: 300, time: [6, 10] };
 // A liana's lower end keeps this far above the lawn (px): clear of the trees' feet.
 const LIANA_CLEAR = 150;
+// What hangs on the wall storey by storey (towerwall.js `hung`, art/hung.js), on the side that has no window: how far
+// above the storey's sill a lantern's plate is fixed and a banner's rod hangs (layer px); a lantern's light (its halo,
+// and the pool it throws on the wall once the time of day has darkened the picture); how hard the wind must blow for
+// a banner's four frames, and how fast it flaps (per second, calm .. storm).
+const HUNG = { lanternUp: 96, bannerUp: 150, halo: [76, 0.24], pool: [150, 0.2, '#ffb65c'], flap: [1.1, 7] };
+// A torch (`hung: 'torches'`): how far above the sill its plate is, how fast its flame goes through its frames (per
+// second), its halo (how wide, how strong by day and what the dark adds), its pool on the wall (how wide, how strong
+// once it is dark, and the share of that it has by day), and the sparks that rise from it (how many, how far, px).
+const FIRE = { up: 92, fps: 9, halo: [58, 0.1, 0.18], pool: [170, 0.24, 0.25, '#ffa24c'], sparks: [2, 84] };
+// What stands out at the wall's edges (`edge`): a pair of gargoyles at every second storey's string course. When it
+// rains the course's water runs out of them: so many drops in the air, falling this far (px) in this long (s).
+const SPOUT = { drops: 7, fall: 300, time: 0.62 };
+// A landmark (`mark`, art/outline.js): the light in an oriel's window once it is dark (its halo: how wide, how strong).
+const MARK = { halo: [90, 0.2] };
+// The dark wood (setWood; world.js says where it is and makes the frame dark): how far its dark fades in and out at
+// either end (px), the share of a trunk's tiles that have glowing shelves on them, and what the wood's own lights are
+// worth as lamps in the dark, each [radius, strength]: a shelf of mushrooms, a lit window, an owl's eyes, a bulb of the
+// string lights, a lantern and a torch on the wall, a firefly, and the braid's shimmer (one every `braidStep` px).
+const WOOD = { fade: 600, shelves: 0.62, shelf: [120, 0.8], window: [150, 0.7], owl: [64, 0.8], bulb: [130, 0.55], lantern: [210, 0.85], torch: [240, 0.9], firefly: [56, 0.6], braid: [84, 0.2], braidStep: 200 };
+const GLOWS = ['#8ff5dc', '#ffd596', '#ffd34a'];      // the colours of what goes into `glows`: mushrooms, a window, an owl
+// More on the wall's face (art/hung.js): a niche's sill and the clock's middle this far above the storey's sill (layer
+// px). Doves (DOVES): the share of storeys that have some on their string course (below the treeline, above it), how
+// near somebody must climb before they fly up (px under their course in the picture; if he is `past` them by more
+// than that already, they stay), how fast they go (px/s sideways and up), how
+// fast their wings beat (frames a second) and for how long one sees them go (s).
+const FACE = { nicheUp: 52, clockUp: 156 };
+const DOVES = { share: [0.16, 0.34], near: 420, past: 160, fly: [150, 210], beat: 9, time: 2.6 };
+const QUARTER = Math.PI / 2;
+const FIRST_DOVE = 4;             // the lowest storey doves sit on: above the lawn's picture on the tallest screen (as towerwall.js FIRST_STOREY)
+const SIDES = [-1, 1], FLIP = { flip: true }, FLIP_SHADE = { flip: true, tint: '#a6b0b6' }, SOFT_ADD = { soft: true, blend: 'add' }, HALO_GLOW = { glow: 0.5 };      // (the right gargoyle is round the tower from the light)
 
 export class Background {
   constructor(art) {
     this.art = art;
     this.towerVeil = { ...TOWER_VEIL };
-    this.forceWall = null;       // dev (?wall=): one look of the wall all the way up, or 'plain' for none
-    this.wall = null;            // in stages: the wall of the stage he is in, tile by tile (setWall); null: the tower's own plan
+    this.plan = new TowerPlan();   // the endless tower's wall, section by section (towerwall.js): rolled anew for every round (rollWall)
+    this.wall = null;            // in stages: the wall of the stage he is in (setWall); null: the tower's own plan
+    this.forceWall = null;       // dev (?wall=): one recipe all the way up instead of either (forceRecipe)
+    this.lamps = [];             // the wall's lanterns that are lit in this frame, five numbers each: where its sprite is, mirrored or not, how far it is on, how bright it is now
+    this.litOpt = { flip: false, alpha: 1, glow: 0.7 };
+    this.fires = [];             // the wall's torches in this frame, three numbers each: where its flame's foot is, and its storey
+    this.fireOpt = { flip: false, glow: 0.8 };
+    this.fireTime = 0;
+    this.doves = new Map();      // the doves that have flown up in this round: the storey they sat on -> when they went
+    this.handOpt = { rot: 0 };
+    this.clock = { at: -1, long: 0, short: 0 };      // the tower's clock: the second it was last read in, and its two hands' places of twelve
+    this.wood = null;            // the dark wood: { from, to } (px), the stretch of the forest where no light comes through the leaves; null: none (setWood)
+    this.gloom = 0;              // how dark the wood is where the camera is, 0..1
+    this.glows = [];             // what shines in the dark wood in this frame, five numbers each: where, how wide, how strong, which of GLOWS
+    this.shelfOpt = { alpha: 1, glow: 0.5 };
+    this.dark = 0;               // how dark it is where the camera is, 0..1: lanterns and an oriel's window are lit by it (drawHung works it out)
     this.top = null;             // the opening story (story.js): where the tower ends, { ly: the wall's upper edge, sill: Rapunzel's window, look: { dy, blink } } (layer px); null: it has no end
     const r = new RNG(42);
     this.stars = Array.from({ length: 90 }, () => ({ x: r.range(0, W), y: r.range(0, H), s: r.chance(0.2) ? 6 : 4, ph: r.range(0, TAU) }));
@@ -134,14 +181,34 @@ export class Background {
 
   // Where the round is climbed (places.js): the world says so before every reset.
   setPlace(place) { this.place = place; }
-  // In stages: the look of the tower's wall for the stage that begins with the camera where it is (towerwall.js
-  // stageWall; `kind` undefined is plain wall). setWall(null) gives the tower its own plan back.
-  setWall(kind, cam, seed = 0, n = 0) { this.wall = kind === null ? null : stageWall(kind, Math.floor(cam.layerY(PARALLAX_TOWER) / TILE_H), seed, n); }
+  // The endless tower's wall for a round: another tower from every seed (towerwall.js TowerPlan).
+  rollWall(seed) { this.plan = new TowerPlan(seed); this.wallSeed = seed; }
+  // In stages: the tower's wall for the stage `st` that begins with the camera where it is (towerwall.js stageWall:
+  // its theme's recipe, and when the theme comes round again what that leaves open is rolled from the round's seed).
+  // setWall(null) gives the tower its own plan back.
+  setWall(st, cam) {
+    this.doves.clear();      // (a stage is another piece of the tower, though it may be built at heights he has climbed before)
+    if (!st) { this.wall = null; return; }
+    const R = stageRecipe(st, this.wallSeed || 0);
+    this.wall = stageWall(R, Math.floor(cam.layerY(PARALLAX_TOWER) / TILE_H), st.n, R.roses);
+  }
+  // dev (?wall=stone+ivy+lanterns+gargoyles, ?wall=ivy, ?wall=plain): that recipe all the way up.
+  forceRecipe(name) { this.forceWall = name ? forcedWall(name) : null; }
+  // The dark wood: the stretch of the forest between two heights (px) where no light comes through the leaves, so that
+  // one sees what has a light of its own (world.js drawDarkness); null: there is none.
+  setWood(span) { this.wood = span ? { from: span.from, to: span.to, said: false } : null; }
+  // How dark the wood is at a height, 0..1.
+  woodAt(y) { const w = this.wood; return w && !this.inside ? clamp(Math.min((y - w.from + WOOD.fade) / WOOD.fade, (w.to + WOOD.fade - y) / WOOD.fade), 0, 1) : 0; }
+  // dev (?dev=1): the wall's recipe `up` px above the picture's lower edge, in words ('stone+ivy+lanterns', 'plain').
+  wallName(cam, up) {
+    const wall = this.forceWall || this.wall || this.plan, ly = cam.layerY(PARALLAX_TOWER) + up, k = Math.floor(ly / TILE_H), i = Math.round((ly - WINDOW_FIRST) / WINDOW_STOREY);
+    return [wall.skinAt(k), wall.growthAt(k), wall.hungAt(i), wall.edgeAt(i), wall.markAt(i), wall.courseAt && wall.courseAt(i)].filter(Boolean).map((c) => c.kind).join('+') || 'plain';
+  }
   get inside() { return !!this.place && this.place.inside; }
   skyColors(cam) { return skyAt(cam.y); }
 
   // A new round reseeds what can touch gameplay (the gusts that swing the braid).
-  reset(rng) { this.atmo.reset(rng); this.lights.reset(); }
+  reset(rng) { this.atmo.reset(rng); this.lights.reset(); this.doves.clear(); }
 
   // Horizontal offset of the braid at world height y (a slow travelling wave).
   braidX(y, time) {
@@ -224,27 +291,32 @@ export class Background {
     const camF = cam.layerY(PARALLAX_TOWER);
     const first = Math.max(0, Math.floor(camF / TILE_H)), last = Math.ceil((camF + H) / TILE_H);
     const t = this.art.tiles;
-    // the wall, tile by tile: plain, or the look of the area it is in (towerwall.js); what grows on it is laid over it below
-    const areaAt = (k) => (this.forceWall && TOWER_AREAS[this.forceWall] ? towerAreaForced(this.forceWall, k) : this.forceWall ? null : this.wall ? this.wall(k) : towerAreaAt(k));
+    // the wall, tile by tile (towerwall.js): what it is built of there (the plain bricks, or its section's skin) and what
+    // grows on it, which is laid over that below
+    const wall = this.forceWall || this.wall || this.plan;
     const of = (A, a) => (typeof a.tile === 'number' ? A.loop[a.tile] : A[a.tile]);
     const spriteOf = (a) => of(t.towerAreas[a.kind], a);
     const grown = [], hung = [];
     const topTile = this.top ? Math.floor(this.top.ly / TILE_H) - 1 : Infinity;      // (the story's tower has a top: no wall above it)
     for (let k = Math.max(0, first - 1); k <= Math.min(last + 1, topTile); k++) {      // (a tile more at each end: a thing that hangs on it may reach into the picture)
-      const h = hash(k + 7), a = areaAt(k), sy = H - (k * TILE_H - camF) + cam.oy;
+      const h = hash(k + 7), skin = wall.skinAt(k), growth = wall.growthAt(k), sy = H - (k * TILE_H - camF) + cam.oy;
       let v = 0;
       if (k > 0) { const r = h % 100; v = r < 56 ? 0 : r < 70 ? 1 : r < 82 ? 2 : r < 92 ? 3 : 4; }
-      if (a && !TOWER_AREAS[a.kind].overlay) g.blit(spriteOf(a), W / 2 + cam.ox, sy);
-      else g.blit(t.tower[v], W / 2 + cam.ox, sy);
-      if (a && TOWER_AREAS[a.kind].overlay) grown.push([spriteOf(a), sy]);
-      if (a) for (const f of of(t.towerAreas[a.kind].fix, a)) hung.push([f, k, sy, a]);
+      g.blit(skin ? spriteOf(skin) : t.tower[v], W / 2 + cam.ox, sy);
+      if (growth) grown.push([spriteOf(growth), sy]);
+      if (skin) for (const f of of(t.towerAreas[skin.kind].fix, skin)) hung.push([f, k, sy, skin]);
+      if (growth) for (const f of of(t.towerAreas[growth.kind].fix, growth)) hung.push([f, k, sy, growth]);
     }
     // a string course runs round the tower under every row of windows (broken where the wall is crumbling or being mended)
     for (let i = Math.max(0, Math.floor((camF - STRING_COURSE - WINDOW_FIRST) / WINDOW_STOREY)); ; i++) {
       const ly = WINDOW_FIRST + i * WINDOW_STOREY + STRING_COURSE;
       if (ly > camF + H + 30 || (this.top && ly > this.top.ly - 60)) break;
-      const a = areaAt(Math.floor((ly - 12) / TILE_H));
-      g.blit((a && t.towerBands[TOWER_AREAS[a.kind].band]) || t.towerBand, W / 2 + cam.ox, H - (ly - camF) + cam.oy);
+      const a = wall.skinAt(Math.floor((ly - 12) / TILE_H));
+      const own = a && t.towerBands[TOWER_AREAS[a.kind].band], sy = H - (ly - camF) + cam.oy;
+      g.blit(own || t.towerBand, W / 2 + cam.ox, sy);
+      // ... and under it, for some storeys running, a frieze (not where the course is a broken one or a beam)
+      const c = !own && wall.courseAt && wall.courseAt(i);
+      if (c) g.blit(t.towerFriezes[c.kind], W / 2 + cam.ox, sy + COURSE - PX);
     }
     // what grows on the wall, over its bricks and its string courses; the windows are cut into it
     for (const [sprite, sy] of grown) g.blit(sprite, W / 2 + cam.ox, sy);
@@ -267,13 +339,16 @@ export class Background {
       g.blit(s, W / 2 + f.dx + cam.ox, sy - f.dy - up, o);
     }
     this.drawWindows(g, cam, camF, time, world);
+    const blockers = world ? world.platforms.filter((p) => p.kind === 'balcony' || p.kind === 'gate') : [];
+    this.drawHung(g, cam, camF, time, wall, blockers);
+    this.drawDoves(g, cam, camF, time, wall, blockers, world);
     // the tower's foot (art/tower.js): its plinth, the witch's gate and her arms, over the lowest tiles and the first string course
     if (camF < FOOT.up * PX + 20) g.blit(t.towerFoot, W / 2 + cam.ox, H + camF + cam.oy);
-    // petals the roses let go of: two to a tile of briar, each falling a few metres down the wall, turning, and beginning again
+    // petals the roses let go of, and the wisteria: two to a tile of either, each falling a few metres down the wall, turning, and beginning again
     for (let k = first; k <= last + 2; k++) {
-      const a = areaAt(k);
-      if (!a || a.kind !== 'briar' || typeof a.tile !== 'number') continue;
-      const R = ROSES[a.n % ROSES.length], top = H - ((k + 1) * TILE_H - camF) + cam.oy;
+      const a = wall.growthAt(k);
+      if (!a || (a.kind !== 'briar' && a.kind !== 'wisteria') || typeof a.tile !== 'number') continue;
+      const R = a.kind === 'briar' ? ROSES[a.n % ROSES.length] : WISTERIA_PETAL, top = H - ((k + 1) * TILE_H - camF) + cam.oy;
       for (let i = 0; i < PETALS.each; i++) {
         const h = hash(k * 7 + i * 3 + 1), period = PETALS.time[0] + (h % 1000) / 1000 * (PETALS.time[1] - PETALS.time[0]);
         const f = ((time + ((h >>> 10) % 1000) / 1000 * period) % period) / period;                           // 0 as it lets go .. 1 where it is gone
@@ -284,7 +359,227 @@ export class Background {
     // set the wall back (TOWER_VEIL): what is played on is drawn after this and keeps its colours
     const wallTop = this.top ? Math.max(0, H - (this.top.ly - camF) + cam.oy) : 0;
     if (this.towerVeil.alpha > 0 && wallTop < H) g.rect(W / 2 - TOWER_W / 2 + cam.ox, wallTop, TOWER_W, H - wallTop, this.towerVeil.color, this.towerVeil.alpha);
+    this.drawHungLights(g);
+    this.fireTime = time; this.drawFires(g, time);
+    this.drawMarks(g, cam, camF, time, wall, blockers);
+    this.drawEdge(g, cam, camF, time, wall, blockers);
     this.drawTowerTop(g, cam, time);
+  }
+
+  // What hangs on the wall storey by storey (towerwall.js `hung`, art/hung.js): a lantern on its arm or a banner on
+  // its rod, on the side of a storey that has no window; none where a balcony or a gate sits, where the masons are at
+  // work, or beside Rapunzel's own window. Under the wall's veil, as the windows are. A lantern is lit when it gets
+  // dark (toward sunset and at night, in the deep forest's shade, under a storm), each at its own moment, and its
+  // light is drawn after the veil (drawHungLights). A banner blows in whatever wind there is: the rain's breeze, the
+  // forest's gusts, a storm's blow. Where it snows, snow lies on a lantern's roof and on a banner's rod.
+  drawHung(g, cam, camF, time, wall, blockers) {
+    const A = this.art.hung, lamps = this.lamps, weather = this.weather;
+    lamps.length = 0; this.fires.length = 0;
+    const dark = this.dark = Math.max(lanternAmount(cam.y), deepForestAmount(cam.y), Math.min(1, weather.num('grey') * 2), this.gloom);
+    const slant = weather.slant, wind = Math.min(1, Math.abs(slant) * 1.5 + this.atmo.gustEnv() * 0.55 + 0.1), caps = weather.has('caps');
+    for (let i = Math.max(0, Math.floor((camF - 180 - WINDOW_FIRST) / WINDOW_STOREY)); ; i++) {
+      const ly = WINDOW_FIRST + i * WINDOW_STOREY;
+      if (ly > camF + H + 40) break;
+      const m = wall.markAt(i), clock = m && m.kind === 'clock', c = clock ? m : wall.hungAt(i);      // (the tower's clock takes the place of whatever would hang there)
+      if (!c || (this.top && ly > this.top.sill - 420)) continue;
+      const w = windowAt(i), side = w.side === 'L' ? 'R' : 'L', flip = side === 'R';
+      if (blockedBy({ side, ly }, blockers)) continue;
+      if (clock) { this.drawClock(g, W / 2 - w.x + cam.ox, H - (ly - camF) + cam.oy - FACE.clockUp); continue; }
+      const skin = wall.skinAt(Math.floor((ly + 60) / TILE_H));
+      if (skin && skin.kind === 'mended') continue;
+      const x = W / 2 - w.x + cam.ox, base = H - (ly - camF) + cam.oy;
+      if (c.kind === 'lanterns') {
+        const sx = x + (flip ? 1 : -1) * LANTERN.w * PX / 2, sy = base - HUNG.lanternUp, left = flip ? sx - LANTERN.w * PX : sx, top = sy - 5 * PX;
+        g.blit(A.lantern, sx, sy, flip ? FLIP : undefined);
+        if (caps > 0.01) { g.rect(flip ? left : left + 6 * PX, top + 4 * PX, 6 * PX, PX, SNOW_COLOR, caps); g.rect(flip ? left + PX : left + 7 * PX, top + 3 * PX, 4 * PX, PX, SNOW_COLOR, caps); }
+        const at = 0.15 + 0.5 * ((hash(i * 13 + 5) % 100) / 100), on = smoothstep(invLerp(at, at + 0.12, dark));
+        if (on > 0.01) lamps.push(sx, sy, flip ? 1 : 0, on, on * (0.85 + 0.15 * Math.sin(time * 9 + i * 1.7) * Math.sin(time * 2.3 + i)));
+      } else if (c.kind === 'niches') {
+        const sy = base - FACE.nicheUp;
+        g.blit(A.niches[(i + c.n) % A.niches.length], x, sy, flip ? FLIP : undefined);
+        if (caps > 0.01) g.rect(x - NICHE.w * PX / 2, sy - 3 * PX - PX, NICHE.w * PX, PX, SNOW_COLOR, caps);
+      } else if (c.kind === 'torches') {
+        const sx = x + (flip ? 1 : -1) * TORCH.w * PX / 2, sy = base - FIRE.up;
+        g.blit(A.torch, sx, sy, flip ? FLIP : undefined);
+        this.fires.push(sx + (flip ? -1 : 1) * TORCH.fire[0] * PX, sy + (TORCH.fire[1] - TORCH.at) * PX, i);
+      } else if (c.kind === 'banners') {
+        const sy = base - HUNG.bannerUp, flutter = 0.5 + 0.5 * Math.sin(time * lerp(HUNG.flap[0], HUNG.flap[1], Math.min(1, wind * 1.2)) + i * 2.1) * Math.sin(time * 1.7 + i);
+        const frame = Math.max(0, Math.min(3, Math.floor(wind * 3 - 0.3 + flutter * 1.1)));
+        g.blit(A.banners[c.n % A.banners.length][frame], x, sy, slant < -0.02 ? FLIP : undefined);
+        if (caps > 0.01) g.rect(x - BANNER.rod * PX / 2, sy - PX, BANNER.rod * PX, PX, SNOW_COLOR, caps);
+      }
+    }
+  }
+  // The tower's clock (towerwall.js `mark` 'clock', art/hung.js): its dial, and its two hands where the time it really
+  // is puts them, the long one by five minutes, the short one by the hour. A hand is one of three sprites turned by
+  // quarters.
+  drawClock(g, x, y) {
+    const A = this.art.hung, c = this.clock, now = Math.floor(Date.now() / 1000);
+    if (c.at !== now) { const d = new Date(); c.at = now; c.long = Math.floor(d.getMinutes() / 5); c.short = d.getHours() % 12; }
+    g.blit(A.clock, x, y);
+    const o = this.handOpt;
+    o.rot = Math.floor(c.short / 3) * QUARTER; g.blit(A.hands.short[c.short % 3], x, y, o);
+    o.rot = Math.floor(c.long / 3) * QUARTER; g.blit(A.hands.long[c.long % 3], x, y, o);
+  }
+  // Doves on the string courses (art/hung.js): on some storeys one to three sit on the course, on the side that has
+  // no window, and fly up and away from the tower when somebody climbs near. Once flown they are gone for the round.
+  // None where a gallery, a balcony or a gate is.
+  drawDoves(g, cam, camF, time, wall, blockers, world) {
+    const A = this.art.hung, pl = world && world.player;
+    for (let i = Math.max(FIRST_DOVE, Math.floor((camF - 80 - WINDOW_FIRST) / WINDOW_STOREY)); ; i++) {
+      const sill = WINDOW_FIRST + i * WINDOW_STOREY, ly = sill + STRING_COURSE;
+      if (ly > camF + H + 60 || (this.top && ly > this.top.sill - 520)) break;
+      const h = hash(i * 41 + 7);
+      if ((h % 1000) / 1000 >= DOVES.share[ly / PARALLAX_TOWER < TREELINE_Y ? 0 : 1]) continue;
+      const m = wall.markAt(i), w = windowAt(i), side = w.side === 'L' ? 'R' : 'L', dir = side === 'L' ? -1 : 1;
+      if ((m && m.kind === 'ring') || blockedBy({ side, ly: sill }, blockers)) continue;
+      const sy = H - (ly - camF) + cam.oy;
+      let t0 = this.doves.get(i);
+      if (t0 === undefined && pl && pl.alive) {      // (by where both are in the picture: the wall goes by more slowly than he climbs)
+        const under = cam.sy(pl.y + pl.h) - sy;
+        if (under < DOVES.near && under > -DOVES.past) { t0 = time; this.doves.set(i, time); }
+      }
+      const t = t0 === undefined ? -1 : time - t0;
+      if (t > DOVES.time) continue;
+      for (let n = 0, count = 1 + ((h >>> 10) % 3); n < count; n++) {
+        const hn = hash(h + n * 13), x = W / 2 + dir * (62 + n * 44 + (hn % 22)) + cam.ox, left = (hn & 4) > 0;
+        if (t < 0) { g.blit(A.dove, x, sy, left ? FLIP : undefined); continue; }
+        const lag = n * 0.12, u = t - lag;
+        if (u <= 0) { g.blit(A.dove, x, sy, left ? FLIP : undefined); continue; }
+        const fx = x + dir * (DOVES.fly[0] + (hn % 60)) * u, fy = sy - 16 - (DOVES.fly[1] + (hn % 50)) * u + 40 * u * u - Math.abs(Math.sin(u * 7 + n)) * 6;
+        g.blit(A.doveFly[Math.floor(u * DOVES.beat + n) % 2], fx, fy, dir < 0 ? FLIP : undefined);
+      }
+    }
+  }
+  // The light of the lanterns that are lit, over the wall's veil: the lit lantern faded in over the dark one, and a halo.
+  drawHungLights(g) {
+    const A = this.art.hung, L = this.lamps, o = this.litOpt;
+    for (let n = 0; n < L.length; n += 5) {
+      const flip = L[n + 2] > 0, px = L[n] + (flip ? -1 : 1) * LANTERN.pane[0] * PX, py = L[n + 1] + (LANTERN.pane[1] - 5) * PX;
+      o.flip = flip; o.alpha = L[n + 3];
+      g.blit(A.lanternLit, L[n], L[n + 1], o);
+      g.halo(px, py, HUNG.halo[0], '#ffb347', HUNG.halo[1] * L[n + 4], HALO_GLOW);
+    }
+  }
+  // The torches' flames, over the veil too: each in its own frame of three, turned about now and then, a halo round
+  // it and a spark or two rising from it.
+  drawFires(g, time) {
+    const A = this.art.hung, F = this.fires, o = this.fireOpt, dark = this.dark;
+    for (let n = 0; n < F.length; n += 3) {
+      const x = F[n], y = F[n + 1], i = F[n + 2], beat = Math.floor(time * FIRE.fps + i * 1.7), h = hash(beat + i * 31);
+      o.flip = (h & 8) > 0;
+      g.blit(A.flames[h % A.flames.length], x, y, o);
+      g.halo(x, y - 18, FIRE.halo[0] + (h % 3) * 4, '#ffb347', FIRE.halo[1] + FIRE.halo[2] * dark, HALO_GLOW);
+      for (let k = 0; k < FIRE.sparks[0]; k++) {
+        const hk = hash(i * 7 + k * 13), f = (time * (0.55 + (hk % 100) / 260) + (hk % 1000) / 1000) % 1;
+        g.rect(x - 2 + Math.sin(time * 2.3 + hk) * 9 + f * 10, y - 34 - f * FIRE.sparks[1], 4, 4, f < 0.5 ? '#ffe07a' : '#ffa23a', Math.min(1, (1 - f) * 1.6), HALO_GLOW);
+      }
+    }
+  }
+  // ... and the pool each throws on the wall, the braid and whoever passes, in the light layer (after the time of day
+  // has darkened the picture, as the string lights' is).
+  drawHungGlow(g) {
+    const F = this.fires, [fr, fa, day, fc] = FIRE.pool, lit = fa * (day + (1 - day) * this.dark);
+    for (let n = 0; n < F.length; n += 3) g.puff(F[n], F[n + 1] - 14, fr, fr, fc, lit * (0.88 + 0.12 * Math.sin(this.fireTime * 11 + F[n + 2] * 2.1)), SOFT_ADD);
+    const L = this.lamps, [r, a, color] = HUNG.pool;
+    for (let n = 0; n < L.length; n += 5) g.puff(L[n] + (L[n + 2] > 0 ? -1 : 1) * LANTERN.pane[0] * PX, L[n + 1] + (LANTERN.pane[1] - 5) * PX, r, r, color, a * L[n + 4], SOFT_ADD);
+  }
+
+  // The landmarks (towerwall.js `mark`, art/outline.js), which change the tower's outline: a roofed gallery round it,
+  // hung under a storey's sill where the string course was, or an oriel on one edge, standing on the course. After
+  // the wall's veil (they stand out past the wall and have the veil in their tones). None where a balcony or a gate
+  // sits on that side (a gallery: on either). Once it is dark there is a light in the oriel's window; where it snows,
+  // snow lies on the roofs.
+  drawMarks(g, cam, camF, time, wall, blockers) {
+    const A = this.art.outline, caps = this.weather.has('caps');
+    for (let i = Math.max(0, Math.floor((camF - 580 - WINDOW_FIRST) / WINDOW_STOREY)); ; i++) {
+      const sill = WINDOW_FIRST + i * WINDOW_STOREY, ly = sill + STRING_COURSE;
+      if (ly > camF + H + 160 || (this.top && ly > this.top.sill - 520)) break;
+      const m = wall.markAt(i);
+      if (!m) continue;
+      const sy = H - (ly - camF) + cam.oy;
+      if (m.kind === 'ring') {
+        if (blockedBy({ side: 'L', ly: sill }, blockers) || blockedBy({ side: 'R', ly: sill }, blockers)) continue;
+        const x = W / 2 + cam.ox;
+        g.blit(A.ring, x, sy);
+        if (caps > 0.01) {      // snow on the slates: thick where the roof meets the wall, a line along the eaves
+          g.rect(x - TOWER_W / 2 - PX, sy, TOWER_W + 2 * PX, 2 * PX, SNOW_COLOR, caps); g.rect(x - TOWER_W / 2 - 4 * PX, sy + 2 * PX, TOWER_W * 0.56, PX, SNOW_COLOR, caps);
+          g.rect(x - RING.w * PX / 2, sy + (RING.roof - 1) * PX, RING.w * PX, PX, SNOW_COLOR, caps * 0.9);
+        }
+      } else if (m.kind === 'turret') {
+        // a stair turret: its foot under the first of its storeys, a shaft for each, its cone over the last
+        // (where a balcony or a gate is in its way it ends under it with a cone and begins again above it: turretOk)
+        if (!this.turretOk(m, i, blockers)) continue;
+        const left = m.side === 'L', P = left ? A.turret.L : A.turret.R, x = W / 2 + (left ? -1 : 1) * TOWER_W / 2 + cam.ox, top = sy - WINDOW_STOREY;
+        if (m.j === 0 || !this.turretOk(m, i - 1, blockers)) g.blit(P.foot, x, sy);
+        g.blit(P.shaft, x, sy);
+        if (m.j === m.n - 1 || !this.turretOk(m, i + 1, blockers)) {
+          g.blit(P.cap, x, top);
+          if (caps > 0.01) { const cx = x - P.cap.ax + TURRET.w * PX / 2, y0 = top - P.cap.ay; g.rect(cx - 2 * PX, y0 + 5 * PX, 4 * PX, 3 * PX, SNOW_COLOR, caps); g.rect(cx - 4 * PX, y0 + 8 * PX, 6 * PX, 2 * PX, SNOW_COLOR, caps); g.rect(cx - 7 * PX, y0 + 12 * PX, 5 * PX, 2 * PX, SNOW_COLOR, caps); g.rect(cx - 14 * PX, y0 + 23 * PX, 9 * PX, PX, SNOW_COLOR, caps); }
+        }
+      } else if (m.kind === 'oriel' && !blockedBy({ side: m.side, ly: sill }, blockers)) {
+        const left = m.side === 'L', s = left ? A.oriel.L : A.oriel.R, x = W / 2 + (left ? -1 : 1) * TOWER_W / 2 + cam.ox;
+        g.blit(s, x, sy);
+        const x0 = x - s.ax, y0 = sy - s.ay, px = x0 + ORIEL.pane[0] * PX, py = y0 + ORIEL.pane[1] * PX;
+        const at = 0.2 + 0.4 * ((hash(i * 17 + 3) % 100) / 100), on = smoothstep(invLerp(at, at + 0.12, this.dark));
+        if (on > 0.01) {
+          const b = on * (0.85 + 0.15 * Math.sin(time * 8 + i * 1.3) * Math.sin(time * 2.1 + i));
+          g.rect(px - 3 * PX, py - 3 * PX, 3 * PX, 8 * PX, C.lanternGlow, b, HALO_GLOW); g.rect(px + PX, py - 3 * PX, 2 * PX, 8 * PX, C.lanternGlow, b, HALO_GLOW);
+          g.rect(px - 2 * PX, py + PX, 2 * PX, 3 * PX, C.sun1, b);
+          g.halo(px, py, MARK.halo[0], '#ffb347', MARK.halo[1] * b, HALO_GLOW);
+        }
+        if (caps > 0.01) {      // snow on its cone: a cap, and down the side the weather comes from
+          const cx = x0 + ORIEL.w * PX / 2;
+          g.rect(cx - 2 * PX, y0 + 5 * PX, 4 * PX, 3 * PX, SNOW_COLOR, caps); g.rect(cx - 4 * PX, y0 + 8 * PX, 6 * PX, 2 * PX, SNOW_COLOR, caps);
+          g.rect(cx - 7 * PX, y0 + 12 * PX, 5 * PX, 2 * PX, SNOW_COLOR, caps); g.rect(cx - 10 * PX, y0 + 17 * PX, 5 * PX, 2 * PX, SNOW_COLOR, caps); g.rect(cx - 14 * PX, y0 + 23 * PX, 9 * PX, PX, SNOW_COLOR, caps);
+        }
+      }
+    }
+  }
+
+  // Whether storey i of a stair turret stands: not where a balcony or a gate sits on its side at that storey or at
+  // the one above (its shaft runs up to that one's course, and its cone would stand there), and in the opening story
+  // not so near the tower's top that its cone would reach Rapunzel's window. So a turret keeps clear of them storey
+  // by storey: it ends under a balcony and begins again above it. (Only these two storeys are asked: both are built
+  // by the time the storey comes into the picture, so a turret never changes while one looks at it.)
+  turretOk(m, i, blockers) {
+    for (let k = i; k <= i + 1; k++) {
+      const sill = WINDOW_FIRST + k * WINDOW_STOREY;
+      if ((this.top && sill + TURRET.cap * PX > this.top.sill - 520) || blockedBy({ side: m.side, ly: sill }, blockers)) return false;
+    }
+    return true;
+  }
+
+  // What stands out at the wall's edges (towerwall.js `edge`): a pair of gargoyles at the ends of every second
+  // storey's string course, none on a side where a balcony or a gate sits. After the wall's veil: they stand out past
+  // the wall's edge, and have the veil in their tones. When it rains, the course's water runs out of their mouths;
+  // where it snows, snow lies on their heads and backs.
+  drawEdge(g, cam, camF, time, wall, blockers) {
+    const A = this.art.hung.gargoyle, G = GARGOYLE, rain = Math.min(1, this.weather.num('rain')), caps = this.weather.has('caps');
+    for (let i = Math.max(0, Math.floor((camF - 80 - WINDOW_FIRST) / WINDOW_STOREY)); ; i++) {
+      const sill = WINDOW_FIRST + i * WINDOW_STOREY, ly = sill + STRING_COURSE;
+      if (ly > camF + H + 60 || (this.top && ly > this.top.ly - 60)) break;
+      const c = wall.edgeAt(i), m = wall.markAt(i);
+      if (!c || c.j % 2 || (m && m.kind === 'ring')) continue;      // (a gallery has taken the course's place)
+      const sy = H - (ly - camF) + cam.oy;
+      for (const dir of SIDES) {
+        const side = dir < 0 ? 'L' : 'R';
+        if ((m && m.side === side && m.kind === 'oriel') || blockedBy({ side, ly: sill }, blockers)) continue;
+        const up = wall.markAt(i - 1);      // (a turret begins on this course, goes on past it, or its cone stands on it)
+        if ((m && m.kind === 'turret' && m.side === side && this.turretOk(m, i, blockers)) || (up && up.kind === 'turret' && up.side === side && this.turretOk(up, i - 1, blockers))) continue;
+        const sx = W / 2 + dir * TOWER_W / 2 + cam.ox;
+        g.blit(A, sx, sy, dir < 0 ? undefined : FLIP_SHADE);
+        if (caps > 0.01) for (const [x, y, w] of G.snow) g.rect(dir < 0 ? sx - (G.edge - x) * PX : sx + (G.edge - x - w) * PX, sy + (y - G.top - 1) * PX, w * PX, PX, SNOW_COLOR, caps);
+        if (rain > 0.05) {
+          const mx = sx + dir * ((G.edge - G.mouth[0]) * PX - 2), my = sy + (G.mouth[1] - G.top) * PX;
+          g.rect(mx - 2, my, 4, 12, RAIN_COLOR, 0.75 * rain);
+          for (let n = 0; n < SPOUT.drops; n++) {
+            const f = (time / SPOUT.time + n / SPOUT.drops + i * 0.37) % 1;
+            g.rect(Math.round(mx + dir * (4 + 14 * f)) - 2, my + 10 + f * f * SPOUT.fall, 4, 10 + 16 * f, RAIN_COLOR, 0.7 * rain * (1 - f));
+          }
+        }
+      }
+    }
   }
 
   // The tower's top (the opening story sets `top`): the cornice and the roof
@@ -323,6 +618,7 @@ export class Background {
         const fl = 0.8 + 0.2 * Math.sin(time * 9 + w.i * 1.7) * Math.sin(time * 2.3 + w.i);
         g.rect(sx - 4, sy - 60, 8, 12, C.lanternGlow, fl, { glow: 0.8 });
         g.halo(sx, sy - 52, 64, '#ffb347', 0.16 * fl, { glow: 0.5 });
+        if (this.gloom > 0.01) this.glows.push(sx, sy - 52, WOOD.window[0], WOOD.window[1] * fl, 1);
       }
     }
   }
@@ -484,8 +780,43 @@ export class Background {
           g.rect(cx + dx - 4 + look, cy - 4, 8, 8, '#ffd34a', amount, { glow: 0.9 });
           g.rect(cx + dx - 1 + look, cy - 1, 3, 3, '#2a1a10', amount);
         }
+        if (this.gloom > 0.01) this.glows.push(cx, cy, WOOD.owl[0], WOOD.owl[1], 2);
       }
     }
+  }
+
+  // In the dark wood shelves of glowing mushrooms grow from the trees' inner sides (art/darkwood.js), on most of a
+  // trunk's tiles, each where its tile's number puts it: they give the trees a shape in the dark.
+  drawFungi(g, cam, time) {
+    if (!this.wood || this.inside) return;
+    const A = this.art.darkwood, o = this.shelfOpt;
+    for (let k = Math.max(0, Math.floor(cam.y / TILE_H) - 1); k <= Math.ceil(cam.top / TILE_H); k++) {
+      for (let side = 0; side < 2; side++) {
+        const h = hash(k * 29 + side * 7 + 3);
+        if (h % 100 >= WOOD.shelves * 100) continue;
+        const y = k * TILE_H + 24 + ((h >>> 8) % (TILE_H - 48)), a = this.woodAt(y);
+        if (a <= 0.02 || y > TREELINE_Y - 400) continue;
+        const sx = (side ? W - TRUNK_W + 8 : TRUNK_W - 8) + cam.ox, sy = cam.sy(y), pulse = 0.84 + 0.16 * Math.sin(time * 1.3 + (h % 10));
+        o.alpha = a;
+        g.blit((side ? A.shelfR : A.shelfL)[(h >>> 4) % A.shelfL.length], sx, sy, o);
+        this.glows.push(sx + (side ? -18 : 18), sy, WOOD.shelf[0], WOOD.shelf[1] * a * pulse, 0);
+      }
+    }
+  }
+  // The lights of the dark wood, for a frame that is dark (world.js drawDarkness has said g.dark): everything out here
+  // that shines brings the picture back around itself. The mushrooms, the lit windows and the owls' eyes of this frame
+  // (`glows`), the string lights' bulbs, the lanterns and torches on the wall, the fireflies, and a shimmer down the
+  // braid, whose gold catches what light there is: it shows the way up.
+  woodLamps(g, cam, time) {
+    const G = this.glows;
+    for (let n = 0; n < G.length; n += 5) g.lamp(G[n], G[n + 1], G[n + 2], GLOWS[G[n + 4]], G[n + 3]);
+    for (const b of this.lights.glows) g.lamp(b[0], b[1], WOOD.bulb[0], b[2], WOOD.bulb[1] * Math.min(1.3, b[3]));
+    const L = this.lamps, F = this.fires;
+    for (let n = 0; n < L.length; n += 5) g.lamp(L[n] + (L[n + 2] > 0 ? -1 : 1) * LANTERN.pane[0] * PX, L[n + 1] + (LANTERN.pane[1] - 5) * PX, WOOD.lantern[0], '#ffd596', WOOD.lantern[1] * L[n + 3]);
+    for (let n = 0; n < F.length; n += 3) g.lamp(F[n], F[n + 1] - 14, WOOD.torch[0], '#ffc27a', WOOD.torch[1]);
+    for (const f of this.fireflies) g.lamp(cam.sx(f.x), cam.sy(f.y), WOOD.firefly[0], '#d8ff9a', WOOD.firefly[1] * (0.25 + 0.75 * Math.abs(Math.sin(time * 1.6 * f.sp + f.ph))));
+    const camF = cam.layerY(PARALLAX_TOWER);
+    for (let ly = Math.floor(camF / WOOD.braidStep) * WOOD.braidStep; ly < camF + H + WOOD.braidStep; ly += WOOD.braidStep) g.lamp(W / 2 + this.braidX(ly, time) + cam.ox, H - (ly - camF) + cam.oy, WOOD.braid[0], '#ffe9a8', WOOD.braid[1]);
   }
 
   // The braid hangs down the tower, so it scrolls with the tower layer.
@@ -538,6 +869,7 @@ export class Background {
 
   drawBack(g, cam, time, world) {
     if (this.inside) return this.interior.drawBack(g, cam, time, world);
+    this.glows.length = 0; this.gloom = this.woodAt(cam.y + H * 0.45);
     this.drawSky(g, cam);
     this.drawFar(g, cam, time);
     this.drawForest(g, cam);
@@ -555,6 +887,7 @@ export class Background {
     this.weather.drawGround(g, cam);
     this.atmo.drawLawnMist(g, cam, time);
     this.drawTrees(g, cam, time);
+    this.drawFungi(g, cam, time);
     this.drawOwls(g, cam, time);
     this.lights.draw(g, cam, time, this.atmo.gustEnv());
     this.atmo.drawLife(g, cam, time);
@@ -655,6 +988,7 @@ export class Background {
     if (l.alpha > 0.001) g.lighting(l.color, l.alpha);
     this.weather.drawLight(g);
     this.lights.drawGlow(g);      // lamps shine through the time of day
+    this.drawHungGlow(g);
   }
 
   drawVignette(g) { g.vignette(); }

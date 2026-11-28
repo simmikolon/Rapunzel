@@ -10,7 +10,7 @@
 //   ?spawn=scissors  with ?at: plan a braid cut right above the start (the witch comes at once)
 //   ?spawn=star      that power-up right above the prince (star|cloak|spring|magnet|feather)
 //   ?spawn=bat       a bat under the next healthy branch above the prince
-//   ?spawn=dark      (inside) with ?at: a dark stretch begins five metres above the start
+//   ?spawn=dark      with ?at: inside, a dark stretch begins five metres above the start; outside, the dark wood does (world.js WOOD)
 //   ?spawn=gate      with ?at (below 400 m): a gate to the other place right above the start
 //   ?spawn=vault     (inside) with ?at: a golden door to the treasury right above the start (vault1 to vault6: the room begins with that section)
 //   ?spawn=chimney   (inside) with ?at: a fireplace right above the start, the way into Lord Springalot's chimney (chimney.js)
@@ -20,9 +20,13 @@
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
-//   ?dev=1           show altitude and zone in the corner
+//   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
 //   ?veil=0.5        how strongly the tower's wall is set back outside (0 not at all, up to 0.9; background.js TOWER_VEIL)
-//   ?wall=ivy        one look of the tower's wall all the way up (ivy|worn|stone|moss|mended|briar; plain: none of them)
+//   ?wall=ivy        one recipe of the tower's wall all the way up: what it is built of (stone|worn|mended|slate|timber), what
+//                    grows on it (ivy|moss|briar|wisteria), what hangs on it (lanterns|banners|torches|niches), what runs
+//                    under its string courses (arches|dentils|checker|tiles), what stands out at its edges (gargoyles), its
+//                    landmarks (rings|oriels|both|clocks|turrets|all), or several (stone+ivy+lanterns+gargoyles+both);
+//                    plain: none of them (towerwall.js)
 //   ?len=stub        every branch gets that length class (stub|short|normal|long)
 //   ?stages=1        the tower in stages for this visit (0: the endless game), whatever the title's choice (stages.js)
 //   ?stage=3         start at the door into that stage (the first is 1)
@@ -63,6 +67,7 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
   const y = Math.max(0, metres) * PX_PER_METER;
   if (!y) return;
   if (spawn === 'scissors') world.level.nextCutY = y - 400;
+  if (spawn === 'dark' && !world.place.inside) world.bg.setWood({ from: y + 500, to: y + 5500 });   // outside: the dark wood begins five metres above the start
   if (spawn === 'dark' && world.place.inside) world.level.nextDarkY = y + 500;          // the lights go out five metres above the start
   else if (world.level.nextDarkY < y + 2500) world.level.nextDarkY = y + 2500 + world.level.rngDark.range(0, 6000);   // not on top of the start (a dark stretch that was due below it)
   if (spawn === 'gate') world.level.nextGateY = y + 100;                               // the first row above the start is a gate's
@@ -110,7 +115,8 @@ export function startStage(world, n) {
   world.level.beginStage();
   startAt(world, st.from / PX_PER_METER, '', true);
   world.scoreBase = base; world.scoreFrom = st.from; world.topY = st.from;
-  world.bg.setWall(st.wall, world.cam, st.n, st.roses);
+  world.bg.setWall(st, world.cam);
+  world.setWood();
   world.nextMilestone = Math.floor(world.heightM / 100) * 100 + 100;
   // the branch startAt put under him stands in for the door
   const start = world.platforms.find((q) => q.kind !== 'ground' && Math.abs(q.y - (st.from - 10)) < 1);
@@ -184,5 +190,5 @@ export function spawnNear(world, element) {
 
 export function devLabel(world) {
   const st = world.route && world.level.stage;
-  return `${world.heightM} m  ${world.vault ? 'the treasury' : zoneAt(world.player.maxY, world.level.zones).name}  e${world.enemies.length}${st ? `  stage ${st.n + 1} ${st.key}: at ${Math.round(world.player.maxY / PX_PER_METER)} of ${Math.round(st.from / PX_PER_METER)}-${Math.round(st.to / PX_PER_METER)} m` : ''}`;
+  return `${world.heightM} m  ${world.vault ? 'the treasury' : zoneAt(world.player.maxY, world.level.zones).name}  e${world.enemies.length}${st ? `  stage ${st.n + 1} ${st.key}: at ${Math.round(world.player.maxY / PX_PER_METER)} of ${Math.round(st.from / PX_PER_METER)}-${Math.round(st.to / PX_PER_METER)} m` : ''}${world.place.inside || world.vault ? '' : `  wall ${world.bg.wallName(world.cam, world.player.y - world.cam.y)}`}`;
 }
