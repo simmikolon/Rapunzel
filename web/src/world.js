@@ -32,12 +32,14 @@ import { STONE_STYLE, INSIDE } from './art/interior.js';
 const DARK_DEPTH = 0.86, DARK_COLOR = '#07061a';
 // The dark wood (outside; background.js `wood` and woodLamps, art/darkwood.js): a stretch of the deep forest where no
 // light comes through the leaves, so the prince carries a lantern and one sees what has a light of its own. In the
-// endless tower it begins between `from` and is `len` long (px, by the round's seed); in stages it is the middle of a
+// endless tower a round has one only if `endless` says so (it does not for now: the wood was found nearly impossible to
+// play as dark as it is; `?at=150&spawn=dark` still puts one above the start); it would begin between `from` and be
+// `len` long (px, by the round's seed). In stages it is the middle of a
 // stage whose theme says `gloom`, from `stage[0]` px above its door to `stage[1]` under its last breather. `depth`
 // and `color`: how dark the frame is made and toward what (less than in the tower's dark rooms: what is not lit is
 // still there as a shape). `lamp`: his lantern's two rings of light, each [radius, strength]; `hand`: where it hangs
 // from, as shares of his height forward and up; `creature`: the light every creature out there is given.
-const WOOD = { from: [14500, 17500], len: [4500, 5500], stage: [1500, 300], depth: 0.84, color: '#03100e', lamp: [[500, 0.38], [300, 0.92]], hand: [0.27, 0.6], creature: [120, 0.6] };
+const WOOD = { endless: false, from: [14500, 17500], len: [4500, 5500], stage: [1500, 300], depth: 0.84, color: '#03100e', lamp: [[500, 0.38], [300, 0.92]], hand: [0.27, 0.6], creature: [120, 0.6] };
 
 // Through a gate: the door takes GATE_OPEN to open, then the picture closes
 // in on the prince and opens again, GATE_IRIS each way.
@@ -120,7 +122,8 @@ export class World {
     this.player.reset(0, 0);
     this.level.reset();
     this.bg.setWall(this.route ? this.level.stage : null, this.cam);      // a stage has a wall of its own
-    { const r = new RNG(seed == null ? undefined : hash(seed + 14)), from = r.range(WOOD.from[0], WOOD.from[1]); this.woodSpan = { from, to: from + r.range(WOOD.len[0], WOOD.len[1]) }; }      // the dark wood of this round (for the eye: a stream of its own)
+    this.woodSpan = null;      // the dark wood of this round, if the endless tower has one (for the eye: a stream of its own)
+    if (WOOD.endless) { const r = new RNG(seed == null ? undefined : hash(seed + 14)), from = r.range(WOOD.from[0], WOOD.from[1]); this.woodSpan = { from, to: from + r.range(WOOD.len[0], WOOD.len[1]) }; }
     this.setWood();
     // the weather (weather.js): its fronts in the endless tower and its gusts come from the round's seed
     this.weatherSeed = seed == null ? (Math.random() * 0x7fffffff) | 0 : hash(seed + 10);

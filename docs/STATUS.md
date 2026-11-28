@@ -6,8 +6,9 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-11-28, `master` at "Merge element/tower-foot" (the tower's
-foot: a plinth, the witch's gate and her arms, and a foot for each tree).
+As of 2026-11-28, `master` at "Merge element/tower-details" (the tower's
+wall: another tower every round, out of ten looks and what hangs on them,
+runs round them and stands out from them).
 
 ## The game
 
@@ -24,6 +25,26 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
 
+- **The tower's wall** (`towerwall.js`; `art/cladding.js`, `art/hung.js`,
+  `art/outline.js`): no two rounds climb the same tower. A stretch of wall
+  is a recipe of parts that know nothing of each other: what it is built
+  of (old stone, crumbling, the masons' site, slates, timber), what grows
+  on it (ivy, moss, briar roses, wisteria), what hangs on a storey's blind
+  side (lanterns that are lit when it gets dark, torches, banners in the
+  wind, niches with figures), what runs under its string course (an
+  arcade, teeth, a chequer, glazed tiles), gargoyles at its edges (they
+  spout when it rains), and landmarks (a gallery round it, an oriel, a
+  stair turret, a clock that shows the time it is). Doves sit on the
+  courses and fly up. The endless tower rolls all of it from the round's
+  seed (the lawn's picture is as it was); a stage's theme names its parts,
+  and what it leaves open is rolled when the theme comes round again.
+  `?wall=timber+wisteria+torches+tiles+all` shows any of it. Purely for
+  the eye: nothing in the simulator.
+- **The dark wood, in no round** (`world.js` WOOD, `art/darkwood.js`): a
+  stretch of forest with no light, where the prince carries a lantern and
+  mushrooms glow on the branches and trunks. Simon found it nearly
+  impossible to play as dark as it is, so it is in the code and only
+  `?at=150&spawn=dark` shows it.
 - **The tower's foot** (`art/tower.js` drawFoot, `art/trees.js`
   drawTreeFoot): the tower stands on a plinth of dressed stone, in its
   middle the witch's gate (a round arch, the portcullis let down, a chain
@@ -73,6 +94,15 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The tower's wall, what is left:** how often what comes at which
+  height (`RECIPES`, `STOREYS`, `LANDMARKS` in `towerwall.js`) is a first
+  guess: Simon wanted the material first and the rhythm later. Nothing of
+  it has a sound (a torch, a clock that strikes, wings). Noted: more
+  figures for the niches, swallows' nests, snow on sills and courses, a
+  timber storey that stands out all round. He prefers detail to effects.
+- **The dark wood wants to be softer** before it comes into a round
+  (`WOOD.endless`, or a theme's `gloom`): less deep, or the picture dimmed
+  and not blacked out.
 - **Lord Springalot, what is left:** he is free to choose; Simon wants the
   characters unlocked once the game's shape is settled. The rocket has no
   sound of its own (the boost's when it is lit, nothing while it burns).
@@ -110,6 +140,13 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
+- The tower's wall was seen here in still pictures of a headless browser
+  only, none of it moving (banners, flames, petals, doves, the clock's
+  hands). Simon played its first three steps (the sections; lanterns,
+  banners, gargoyles; gallery and oriel) and found them good; slates,
+  timber, wisteria, torches, friezes, niches, the clock, the stair turret
+  and the doves he had seen in pictures only when they were merged. Frame
+  times with a wall full of them were not read on a phone.
 - The tower's foot and the trees' feet were seen here in still pictures
   of a headless browser only (summer and winter, the title, a round's
   start, the story's end); Simon has seen them and said yes.

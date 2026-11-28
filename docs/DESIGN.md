@@ -1111,7 +1111,8 @@ is a pool to draw from, not a promise.
   nothing in the simulator. No sound (a clock that strikes, wings).
   💡 more figures (the witch, Rapunzel, a dragon); a clock with a
   moon's face; doves that come back; swallows' nests under a course.
-- ✅ the dark wood (`world.js` WOOD and drawDarkness, `background.js`
+- ✅ the dark wood (built, and in no round for now: `?at=150&spawn=dark`
+  shows it; `world.js` WOOD and drawDarkness, `background.js`
   `wood` and woodLamps, `art/darkwood.js`; `element/dark-wood`; a
   trial): a stretch of the deep forest where no light comes through
   the leaves. The frame is made dark as in the tower's dark rooms
@@ -1125,8 +1126,9 @@ is a pool to draw from, not a promise.
   bulbs, the fireflies, the owls' eyes, the lit windows, the lanterns
   and torches on the wall (lit there whatever the hour), what one
   picks up, a shimmer down the braid, and every creature has a light
-  of its own. In the endless tower one stretch of 45 to 55 m begins
-  between 145 and 175 m, by the round's seed; in stages a theme can
+  of its own. In the endless tower one stretch of 45 to 55 m would
+  begin between 145 and 175 m, by the round's seed, if `WOOD.endless`
+  said so (it does not); in stages a theme can
   say `gloom` (its middle is the dark wood then, from 15 m above its
   door to its last breather), and none does for now: Simon found it
   nearly impossible to play as dark as it is. It says its name as he comes up to it.
@@ -3801,3 +3803,16 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   `gloom` is gone; the word stays in `stages.js` for a wood that is
   softer. The endless tower still has its stretch in every round, as
   he left it ("leave it in the code and in the game for now").
+- 2026-11-28: ... and out of the endless tower's rounds, before the
+  merge. Asked whether it should go from there too, since OUTSIDE is on
+  the title for everybody: "yes please, and then merge." `WOOD.endless`
+  is off; `?at=150&spawn=dark` still puts the wood above the start. So
+  the dark wood is in the code and in no round: what is left of it in
+  play is that the wall's lanterns and torches, the mushrooms and the
+  prince's lantern are drawn and ready for a wood that is softer (less
+  deep, or the picture dimmed and not blacked out).
+- 2026-11-28: Merged into `master` (`element/tower-details`, which has
+  the six steps: `tower-sections`, `tower-fixtures`, `tower-outline`,
+  `tower-material`, `dark-wood`, `tower-details`). Simon had played the
+  first three ("it fits quite well") and seen pictures of the rest
+  ("all super"); nothing of the last three was played before the merge.
