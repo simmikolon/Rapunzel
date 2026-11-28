@@ -824,7 +824,7 @@ is a pool to draw from, not a promise.
   | 2 | the hall | inside | 4 m | 114 m | | golden door |
   | 3 | the rose wall | outside | 18 m | 95 m | briar, red roses; niches; teeth under the courses | |
   | 4 | the guard rooms | inside | 124 m | 100 m | | |
-  | 5 | the deep forest | outside | 128 m | 105 m | old stone, moss; torches, gargoyles; a blind arcade | its middle is the dark wood |
+  | 5 | the deep forest | outside | 128 m | 105 m | old stone, moss; torches, gargoyles; a blind arcade | |
   | 6 | the dark rooms | inside | 136 m | 95 m | | the lights are out |
   | 7 | the masons' site | outside | 256 m | 100 m | mended; galleries | |
   | 8 | the library | inside | 254 m | 130 m | | golden door |
@@ -1126,9 +1126,10 @@ is a pool to draw from, not a promise.
   and torches on the wall (lit there whatever the hour), what one
   picks up, a shimmer down the braid, and every creature has a light
   of its own. In the endless tower one stretch of 45 to 55 m begins
-  between 145 and 175 m, by the round's seed; in stages the middle of
-  the deep forest (theme `gloom`), from 15 m above its door to its
-  last breather. It says its name as he comes up to it.
+  between 145 and 175 m, by the round's seed; in stages a theme can
+  say `gloom` (its middle is the dark wood then, from 15 m above its
+  door to its last breather), and none does for now: Simon found it
+  nearly impossible to play as dark as it is. It says its name as he comes up to it.
   `?at=150&spawn=dark` puts it above the start. Nothing is built
   differently in it and the simulator's bots do not see: its numbers
   are as they were, and what the dark does to somebody who plays is
@@ -3791,3 +3792,12 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     in the deep forest's stage each lap and nowhere else.
   - Not found by this and still open: nothing of the wall was seen
     moving or on a phone.
+- 2026-11-28: The dark wood is taken out of the stages. Once the
+  mistake that kept it out of the deep forest's stage was mended, that
+  stage would have been dark for everybody who plays the tower in
+  stages, which is what the title offers first. Simon, who had found
+  the dark "a little too hard on the eyes" in the endless tower: "yes
+  please, it is nearly impossible to play otherwise." The theme's
+  `gloom` is gone; the word stays in `stages.js` for a wood that is
+  softer. The endless tower still has its stretch in every round, as
+  he left it ("leave it in the code and in the game for now").
