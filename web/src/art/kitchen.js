@@ -260,12 +260,12 @@ function drawPotRack(t, frame) {
   const { p, line, disc } = t;
   line(15, 1, 3, 8, K.chainDark); line(15, 1, 27, 8, K.chainDark); p(14, 1, 2, 8, K.chain); p(14, 0, 2, 2, K.chainHi);
   // what hangs under the hoop
-  p(5, 12, 1, 3, K.iron); disc(5, 18, 3, COPPER.base); disc(5, 18, 2, COPPER.shade); p(3, 16, 3, 1, COPPER.hi); p(2, 17, 1, 2, COPPER.hi);
+  p(5, 13, 1, 2, K.iron); disc(5, 18, 3, COPPER.base); disc(5, 18, 2, COPPER.shade); p(3, 16, 3, 1, COPPER.hi); p(2, 17, 1, 2, COPPER.hi);
   p(12, 12, 1, 2, K.iron); p(10, 14, 6, 6, COPPER.base); p(10, 14, 2, 5, COPPER.hi); p(14, 15, 2, 5, COPPER.shade); p(9, 14, 8, 1, COPPER.hi); p(10, 20, 6, 1, COPPER.dark);
   p(19, 12, 1, 9, K.chain); p(18, 21, 3, 3, K.chain); p(18, 21, 1, 2, K.chainHi); p(19, 23, 2, 1, K.chainDark);
   p(24, 12, 1, 3, K.iron); p(22, 15, 5, 5, COPPER.base); p(22, 15, 2, 4, COPPER.hi); p(25, 16, 2, 4, COPPER.shade); p(22, 20, 5, 1, COPPER.dark);
   // the hoop
-  p(1, 9, 28, 3, K.iron); p(0, 9, 30, 1, K.ironHi); p(1, 11, 28, 1, K.wallMortar); for (const x of [7, 15, 22]) p(x, 10, 1, 1, K.ironHi);
+  p(1, 9, 28, 3, K.chain); p(0, 9, 30, 1, K.chainHi); p(1, 11, 28, 1, K.chainDark); p(2, 12, 26, 1, K.iron); for (const x of [7, 15, 22]) p(x, 10, 1, 1, K.chainHi);      // (pewter, as the chandeliers: what he lands on is bright)
   [4, 14, 25].forEach((x, i) => {
     p(x, 6, 2, 3, K.candle); p(x, 6, 1, 3, C.white);
     if (frame === 2) { p(x, 5, 1, 1, K.iron); return; }

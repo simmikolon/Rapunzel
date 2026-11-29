@@ -116,7 +116,7 @@ const KITCHEN = {
   key: 'kitchen', from: 70000, tint: '#ffe2c6', ambient: '#b0909c', dim: 0.32,
   small: ['spoons', 'garlic', 'herbs', 'sconce', 'spoons', 'sconce'],
   gallery: { walk: 'walkway', smallAt: 200,
-    furniture: [['oven', 4], ['dresser', 3], ['stores', 3], ['baking', 3], ['none', 1]], top: { oven: 208, dresser: 232, stores: 144, baking: 128 },
+    furniture: [['oven', 3], ['dresser', 3], ['stores', 3], ['baking', 3], ['none', 1]], top: { oven: 208, dresser: 232, stores: 144, baking: 128 },
     hung: [['pans', 4], ['strings', 3], ['plateRack', 3], ['none', 2]] },
   pieces: {
     dresser: blit('dresser'), stores: blit('stores'), pans: blit('pans'), strings: blit('strings'), plateRack: blit('plateRack'),

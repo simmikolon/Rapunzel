@@ -96,8 +96,9 @@ export const THEMES = {
 
 export const STAGES = {
   // the stages of a round, first to last (the places take turns) ...
-  // (outside from the forest's floor up into the night; inside a room of the tower's and one of the witch's own in turn)
-  route: ['lawn', 'hall', 'roses', 'kitchen', 'ivy', 'guards', 'deep', 'greenhouse', 'site', 'library', 'crumbling', 'potions', 'sky', 'belfry', 'night', 'observatory'],
+  // (outside from the forest's floor up into the night; inside, after the hall and the guard rooms, one of the witch's own rooms
+  // and one of the tower's in turn. The guard rooms stay fourth: their guards and pikes hit a good deal harder two stages on.)
+  route: ['lawn', 'hall', 'roses', 'guards', 'ivy', 'kitchen', 'deep', 'greenhouse', 'site', 'library', 'crumbling', 'potions', 'sky', 'belfry', 'night', 'observatory'],
   // ... and after the last of them these, round and round, for as long as he lasts
   loop: ['crumbling', 'dark', 'deep', 'hall', 'night', 'kitchen', 'ivy', 'guards', 'sky', 'greenhouse', 'roses', 'library', 'site', 'potions', 'deep', 'belfry', 'sky', 'observatory'],
   calmAfter: 500,         // nobody waits right behind a door: no creatures for this far into a stage

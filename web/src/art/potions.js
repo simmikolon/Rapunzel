@@ -284,7 +284,7 @@ function drawFlaskHoop(t, frame) {
   p(12, 12, 1, 2, C.ropeDark); p(11, 14, 3, 6, C.leaf); p(11, 14, 1, 5, C.moss); p(12, 20, 1, 2, C.grassDark);
   p(19, 12, 1, 3, C.ropeDark); p(18, 15, 3, 4, VIOLET.base); p(18, 15, 1, 3, VIOLET.hi); p(19, 14, 1, 1, GLASS.base);
   p(25, 12, 1, 5, C.ropeDark); p(24, 18, 3, 1, C.gold); p(25, 17, 1, 3, C.gold);
-  p(1, 9, 28, 3, POT.base); p(0, 9, 30, 1, POT.hi); p(1, 11, 28, 1, POT.dark); for (const x of [8, 15, 21]) p(x, 10, 1, 1, POT.hi);
+  p(1, 9, 28, 3, K.chain); p(0, 9, 30, 1, K.chainHi); p(1, 11, 28, 1, K.chainDark); p(2, 12, 26, 1, K.iron); for (const x of [8, 15, 21]) p(x, 10, 1, 1, K.chainHi);      // (pewter, as the chandeliers: what he lands on is bright)
   [3, 13, 23].forEach((x, i) => {
     const lit = frame !== 2, L = lit ? BREW : { hi: '#5f7388', base: '#4a5a70', shade: '#3a465a' };
     disc(x + 2, 6, 2, lit ? GLASS.hi : GLASS.shade); p(x + 1, 5, 3, 4, L.base); p(x + 1, 5, 1, 3, L.hi); p(x + 3, 7, 1, 2, L.shade); p(x + 2, 2, 1, 2, lit ? GLASS.base : GLASS.shade);
@@ -304,12 +304,14 @@ function drawSpringPot(t, frame) {
   rows.forEach(([x0, x1], i) => { const y = top + i, w = x1 - x0 + 1; p(x0, y, w, 1, BREW.base); p(x0, y, Math.round(w * 0.3), 1, BREW.lit); p(x1 - 2, y, 3, 1, BREW.shade); });
   if (frame) { for (const [x, y] of [[1, 3], [4, 1], [21, 2], [24, 4], [12, 3]]) p(x, y, 1, 2, BREW.lit); }
   else { p(10, 1, 4, 1, BREW.hi); p(7, 3, 3, 2, BREW.hi); p(8, 3, 1, 1, C.white); p(6, 5, 1, 2, BREW.hi); }
-  p(1, 9, 24, 2, POT.base); p(1, 9, 24, 1, POT.hi); p(1, 10, 24, 1, POT.dark);
+  // (the pot in a lighter iron than the room's great cauldron: it hangs before the wall and has to show on it)
+  const I = { hi: K.chainHi, lit: K.chain, base: K.chainDark, dark: K.pilDeep };
+  p(1, 9, 24, 2, I.lit); p(1, 9, 24, 1, I.hi); p(1, 10, 24, 1, I.base);
   const belly = [[2, 23], [1, 24], [1, 24], [1, 24], [1, 24], [2, 23], [3, 22], [4, 21], [6, 19], [8, 17]];
-  belly.forEach(([x0, x1], i) => { const y = 11 + i; p(x0, y, x1 - x0 + 1, 1, POT.base); p(x0, y, 3, 1, POT.lit); p(x1 - 3, y, 4, 1, POT.dark); });
-  p(4, 12, 2, 5, POT.hi); p(18, 11, 2, 5, BREW.base); p(18, 11, 1, 4, BREW.lit); p(19, 16, 1, 2, BREW.shade);
-  for (const x of [5, 18]) { p(x, 21, 3, 3, POT.base); p(x, 21, 1, 3, POT.lit); }
-  p(0, 12, 1, 4, POT.lit); p(25, 12, 1, 4, POT.dark);
+  belly.forEach(([x0, x1], i) => { const y = 11 + i; p(x0, y, x1 - x0 + 1, 1, I.base); p(x0, y, 6, 1, I.lit); p(x1 - 3, y, 4, 1, I.dark); });
+  p(3, 12, 2, 5, I.hi); p(18, 11, 2, 5, BREW.base); p(18, 11, 1, 4, BREW.lit); p(19, 16, 1, 2, BREW.shade);
+  for (const x of [5, 18]) { p(x, 21, 3, 3, I.base); p(x, 21, 1, 3, I.lit); }
+  p(0, 12, 1, 4, I.lit); p(25, 12, 1, 4, I.dark);
 }
 // What hangs under a ledge in here (world.js; the anchor the slab's
 // underside): a small bottle on a string, 5 x 13 art px.

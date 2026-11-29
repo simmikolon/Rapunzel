@@ -890,9 +890,9 @@ is a pool to draw from, not a promise.
   | 1 | the forest floor | outside | 0 m | 60 m | plain, the stone foot | the lawn |
   | 2 | the hall | inside | 4 m | 114 m | | golden door |
   | 3 | the rose wall | outside | 18 m | 95 m | briar, red roses; niches; teeth under the courses | |
-  | 4 | the kitchen | inside | 30 m | 100 m | | the room named (`room`), the forest in its windows |
+  | 4 | the guard rooms | inside | 124 m | 100 m | | |
   | 5 | the ivy wall | outside | 24 m | 95 m | built in timber, ivy | rain |
-  | 6 | the guard rooms | inside | 124 m | 100 m | | |
+  | 6 | the kitchen | inside | 30 m | 100 m | | the room named (`room`), the forest in its windows |
   | 7 | the deep forest | outside | 128 m | 105 m | old stone, moss; torches, gargoyles; a blind arcade | |
   | 8 | the greenhouse | inside | 262 m | 105 m | | the room named, by day |
   | 9 | the masons' site | outside | 256 m | 100 m | mended; galleries | |
@@ -904,11 +904,12 @@ is a pool to draw from, not a promise.
   | 15 | the night sky | outside | 705 m | 105 m | old stone, briar with white roses; lanterns, oriels | snow |
   | 16 | the observatory | inside | 706 m | 110 m | | the room named, at night; golden door |
 
-  (Until `element/tower-rooms` the route was ten stages: the guard
-  rooms fourth, the dark rooms sixth, the library eighth, the belfry
-  tenth. Now a room of the tower's and one of the witch's own take
-  turns inside, and outside the route goes from the forest's floor up
-  into the night.)
+  (Until `element/tower-rooms` the route was ten stages: the dark
+  rooms sixth, the library eighth, the belfry tenth. Now, after the
+  hall and the guard rooms, one of the witch's own rooms and one of
+  the tower's take turns inside, and outside the route goes from the
+  forest's floor up into the night. The first four stages are the four
+  they were.)
   After these: the crumbling tower, the dark rooms (inside, 136 m: the
   guard rooms with the lights out), the deep forest, the hall, the
   night sky, the kitchen, the ivy wall, the guard rooms, above the
@@ -3952,16 +3953,23 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     is climbed with the forest's dusk in its windows (30 m), the
     greenhouse by day (262 m), the potion room at sunset (560 m), the
     observatory at night (706 m, with a golden door).
-  - The route is sixteen stages for ten: inside, a room of the tower's
-    and one of the witch's own in turn (the hall, the kitchen, the
-    guard rooms, the greenhouse, the library, the potion room, the
-    belfry, the observatory); outside every theme once, from the
+  - The route is sixteen stages for ten: inside the hall, the guard
+    rooms, the kitchen, the greenhouse, the library, the potion room,
+    the belfry, the observatory; outside every theme once, from the
     forest's floor up into the night. The dark rooms are no longer in
     the first sixteen (they are the second stage of the lap after).
+    The first four stages are the four they were. The kitchen had
+    been fourth and the guard rooms sixth at first: measured, the
+    guard rooms hit 2.4 times per 100 m two stages on (1.4 where they
+    were: their guards and pikes grow with the tiers), more than any
+    stretch of the old route (2.0), so they went back.
     Measured in stages: a good bold run with lives without end to 900
-    m, 60 runs: 0.97 hits per 100 m for 1.06, 1.1 times on from a door
-    for 1.5; a bold kid with three lives: median 207 m as before, the
-    same runs up to the fourth stage (13 % get into it).
+    m, 60 runs: 0.92 hits per 100 m for 1.06, on from a door 1.3
+    times a run for 1.5, by 100 m of climb 0.13, 0.42, 0.52, 1.38,
+    0.57, 1.43 (the kitchen), 1.62, 1.32 (the greenhouse), 0.93 for
+    0.13, 0.42, 0.52, 1.37, 1.70, 1.78, 2.02, 0.80, 0.80; a bold kid
+    with three lives: the same runs as before (median 207 m; 13 % get
+    into the fourth stage, none beyond).
   - `?room=greenhouse|kitchen|potions|observatory` makes every height
     inside that room; `tools/checks/rooms.mjs` draws each and climbs
     into each as a stage.
