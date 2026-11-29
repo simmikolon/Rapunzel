@@ -1415,7 +1415,10 @@ is a pool to draw from, not a promise.
   on her balcony carried up and away; on the lawn the braid comes down
   again and he answers "On my way!" as in the opening story. In a round
   it follows the landing on the balcony at a tower's top and the next
-  tower's countdown follows it; `?scene=finale` shows it by itself.
+  tower's countdown follows it; `?scene=finale` shows it by itself. It
+  is another scene from tower to tower: the witch has five tricks (a
+  bubble, a shove, a frog, lightning, a puff of smoke), every second
+  tower the picture is mirrored, and what is said changes.
 - 💡 the last tower's end: the witch beaten, the way down the braid
   together.
 
@@ -4271,3 +4274,51 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     climbed); the seventh tower ends as the others do; a first tower
     played by a person. Seen in still pictures of a headless browser,
     its clock stepped by hand: not played, not on a phone.
+- 2026-11-29: The finale is another scene from tower to tower, and the
+  tower grows harder (`element/rescue`). Simon played the towers: "It
+  is really good." And: the same scene comes with every tower, the
+  scenes want variations; the witch could do other things to him than
+  put him in a bubble (teleport him, push him, hit him with lightning,
+  bewitch him); the tower's growing is great and may be wilder, higher,
+  with more speed. What was built:
+  - Five tricks of the witch's (`TRICKS`), one after the other from
+    tower to tower: the bubble; the shove (she dives at him on her
+    broom, he goes head over heels and sees stars on the lawn); the
+    frog (he is one, crown and all, hops onto the rail, "Ribbit?", and
+    on the lawn hops twice and is himself again); the bolt (a storm
+    cloud, her lightning, he stands there sooty and goes up like a
+    cork; the soot wears off on the lawn); the puff (gone in smoke, out
+    of smoke). Each has its word ("Shoo!", "Ribbit!", "Zap!",
+    "Begone!") and its own arrival on the lawn. None costs a heart;
+    each ends with him hopping.
+  - Every second tower the picture is mirrored, and five rows of lines
+    (`LINES`) each go on by one from tower to tower. The rows are 4, 3,
+    4, 4 and 4 long, the tricks 5, the sides 2: the same scene comes
+    back after sixty towers.
+  - The growing. It was the wall sliding up out of a picture that
+    stood still, faster and faster, for three seconds. Now its top goes
+    up by what the next tower is higher (90 m after the first, 220 m
+    after the fourth) in 2.8 s, slowly, then very fast (three times its
+    mean speed at the middle), then it stands with a thud; and the
+    picture goes up with it, 300 px behind at the most. So what one
+    sees is the forest dropping away, the canopy, the sky turning to
+    evening and night, with streaks of air, sparks down the wall's
+    edges, a shake that follows the speed, and a counter in the HUD's
+    figures running from the old height to the new one, which turns
+    gold when the tower stands. Rapunzel calls from her balcony the
+    whole way and can be read; the witch rides along.
+  - The scene's own figure is drawn turned, tinted or as the frog
+    (`drawFigure`), at the top and on the lawn alike; on the lawn he is
+    the scene's until the trick is over and the round's own from then
+    on (before, the round's prince sat in the bubble).
+  - Its own sounds for the first time, written unheard: the spell, the
+    frog's croak, the tower growing (a rumble and a rush of air for as
+    long as it grows) and standing.
+  - The art: the frog, two frames of 14 x 12 art px (75 MB of the
+    budget of 80 still). The storm cloud, the lightning, the wind's
+    curls, the stars and the puffs are the game's.
+  - Measured: nothing of it touches a round's play (the endless
+    climbs' five reports are exactly as they were); `finale.mjs` goes
+    through every trick at the top and on the lawn. Seen in still
+    pictures, its clock stepped by hand: not moving, not heard, not on
+    a phone. About nineteen seconds a scene; a tap skips to the lawn.

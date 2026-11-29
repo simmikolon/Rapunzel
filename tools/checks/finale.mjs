@@ -1,6 +1,7 @@
 // A tower's finale (web/src/finale.js; ?scene=finale shows it by itself): he lands on Rapunzel's balcony, she
-// comes out to him; the witch comes, he is in a bubble, the tower rises out of the picture; the picture opens on
-// the lawn, the bubble sets him down, the braid comes down again; the title follows. A tap skips to the lawn.
+// comes out to him; the witch comes and gets him off it with one of her tricks, the tower grows and the picture
+// goes up with its top; the picture opens on the lawn, he arrives as her trick left him, the braid comes down
+// again; the title follows. A tap skips to the lawn. The scene is another one from tower to tower.
 // Pictures of its moments go to check-out/ (the scene's clock is stepped by hand for them, so they do not depend
 // on this machine's speed).
 //   node tools/checks/finale.mjs      (needs tools/serve.py; FX=full DSF=2 for pictures to show)
@@ -17,8 +18,9 @@ const stepTo = (page, t) => page.evaluate(([t, texts]) => {
   while (s.t < t && !s.done) s.update(1 / 60);
   g.draw();
   const pl = g.world.player, cut = g.world.braidCut;
-  return { t: +s.t.toFixed(2), lawn: s.lawn, rise: Math.round(s.rise), camRise: Math.round(s.show.cam.rise), rapunzel: s.rap.seen && s.rap.pose, behind: s.prince.behind, bubble: s.prince.bubble > 0, witch: s.witch.seen,
-    popped: s.popped, y: Math.round(pl.y), loose: !!cut.loose, done: s.done, texts: eval(texts) };
+  const P = s.prince, f = s.fig2;
+  return { t: +s.t.toFixed(2), lawn: s.lawn, rise: Math.round(s.rise), camRise: Math.round(s.show.cam.rise), camUp: Math.round(s.show.cam.y - s.cam0), metres: s.metres, rapunzel: s.rap.pose, behind: P.behind, bubble: P.bubble > 0, form: P.form, rot: +P.rot.toFixed(2), tint: P.tint, witch: s.witch.seen,
+    popped: s.popped, y: Math.round(pl.y), fig: f ? { form: f.form, y: Math.round(f.y), pose: f.pose, tint: f.tint, dizzy: f.dizzy, bubble: f.bubble > 0 } : null, loose: !!cut.loose, done: s.done, texts: eval(texts) };
 }, [t, TEXTS]);
 const release = (page) => page.evaluate(() => { const g = window.game; if (g.heldUpdate) { g.update = g.heldUpdate; g.heldUpdate = null; } });
 const open = async (url) => {
@@ -35,16 +37,17 @@ const fromTheStart = (page) => page.evaluate(() => {
   const g = window.game, s = g.scene;
   if (!g.heldUpdate) { g.heldUpdate = g.update; g.update = () => {}; }
   g.seenFinale = false;
-  g.showFinale({ tower: s.tower, at: s.at });
+  g.showFinale({ tower: s.tower, at: s.at, trick: g.dev.trick });
 });
+// What the scene's clock goes by: FINALE and TRICKS, and when this scene's picture closes and he lands.
+const clock = (page) => page.evaluate(async () => { const { FINALE, TRICKS } = await import('/src/finale.js'); const s = window.game.scene; return { F: FINALE, cut: s.cut, land: TRICKS[s.trick].land, trick: s.trick, m: s.m, grow: s.growPx }; });
 const fx = process.env.FX || 'off';
 {
   // the moments, one picture each
   const page = await open(`${GAME}/?scene=finale&fx=${fx}`);
-  const F = await page.evaluate(async () => (await import('/src/finale.js')).FINALE);
-  const lawn = F.cut + F.black;
   await fromTheStart(page);
-  const at = { up: 0.4, reached: 2.8, witch: F.path[1][0], halt: F.notSoFast[0] + 0.6, bubble: F.zap + 0.5, spell: F.growSay[0] + 0.4, rising: F.call + 0.5, gone: F.cut - 0.5, down: lawn + 1.0, board: lawn + F.down[1] + 0.4, braid: lawn + F.braid[1] - 0.3, answer: lawn + F.answer + 0.5 };
+  const { F, cut, land, grow } = await clock(page), lawn = cut + F.black;
+  const at = { up: 0.4, reached: 2.8, witch: F.path[1][0], halt: F.halt[0] + 0.6, bubble: F.zap + 0.5, spell: F.growSay[0] + 0.4, rising: F.grow + F.growT * 0.5, stands: F.grow + F.growT + 0.6, down: lawn + 1.0, board: lawn + land + 0.4, braid: lawn + F.braid[1] - 0.3, answer: lawn + F.answer + 0.5 };
   const told = {};
   for (const [name, t] of Object.entries(at)) {
     told[name] = await stepTo(page, t);
@@ -55,9 +58,12 @@ const fx = process.env.FX || 'off';
   report('he comes up over the rail and lands on her balcony', !q.up.behind && q.reached.behind && !q.reached.bubble && !q.up.lawn, JSON.stringify([q.up, q.reached].map((m) => [m.t, m.behind])));
   report('Rapunzel comes out to him and is glad', q.up.rapunzel === 'stand' && q.reached.rapunzel === 'cheer' && says(q.reached, 'My hero!') && says(q.reached, 'climbed!'), JSON.stringify(q.reached));
   report('the witch comes and stops them', !q.reached.witch && q.witch.witch && q.witch.rapunzel === 'fright' && says(q.halt, 'Not so fast!') && !q.halt.bubble, JSON.stringify(q.halt));
-  report('her spell puts him in a bubble, and the tower grows out of the picture', q.bubble.bubble && q.bubble.rise === 0 && says(q.spell, 'Grow, tower, grow!') && q.rising.rise > 100 && q.rising.camRise === q.rising.rise && q.rising.rapunzel === 'call' && says(q.rising, 'Rescue me!') && q.gone.rise > 1500 && !q.gone.behind,
-    JSON.stringify([q.bubble, q.spell, q.rising, q.gone].map((m) => [m.t, m.rise, m.bubble, m.rapunzel])));
-  report('the picture opens on the lawn, and the bubble sets him down', q.down.lawn && !q.down.popped && q.down.y > 200 && q.down.loose && q.board.popped && q.board.y < 200 && says(q.board, 'TOWER 2'), JSON.stringify([q.down, q.board].map((m) => [m.t, m.lawn, m.popped, m.y, m.texts])));
+  report('her trick puts him in a bubble', q.bubble.bubble && q.bubble.form === 'prince' && q.bubble.rise === 0 && says(q.bubble, 'Bubble!') && says(q.spell, 'Grow, tower, grow!'), JSON.stringify([q.bubble, q.spell].map((m) => [m.t, m.rise, m.bubble, m.texts])));
+  // (the tower's top goes up by what the next tower is higher, and the picture with it: it is in the picture when it stands)
+  report('the tower grows, and the picture goes up with its top', q.rising.rise > 1000 && q.rising.camRise === q.rising.rise && q.rising.camUp > 1000 && q.rising.camUp < grow && q.rising.metres > 60 && q.rising.metres < 150 && q.rising.rapunzel === 'call' && says(q.rising, 'Rescue me!')
+    && q.stands.metres === 150 && says(q.stands, '150 m') && Math.abs(q.stands.camUp - grow) < 20 && Math.abs(q.stands.rise - grow * 0.9) < 2 && !q.stands.behind,
+    JSON.stringify({ grow, rising: [q.rising.t, q.rising.rise, q.rising.camUp, q.rising.metres], stands: [q.stands.t, q.stands.rise, q.stands.camUp, q.stands.metres, q.stands.texts] }));
+  report('the picture opens on the lawn, and the bubble sets him down', q.down.lawn && !q.down.popped && q.down.fig.bubble && q.down.fig.y > 200 && q.down.loose && q.board.popped && q.board.y < 200 && says(q.board, 'TOWER 2'), JSON.stringify([q.down, q.board].map((m) => [m.t, m.lawn, m.popped, m.y, m.fig, m.texts])));
   report('the braid comes down again and he answers', q.braid.loose && !q.answer.loose && says(q.answer, 'On my way!') && !page.errors.length, JSON.stringify({ braid: q.braid.loose, answer: q.answer, errors: page.errors }));
   // let it run out: the title follows, on the lawn, the braid whole, he hopping
   await release(page);
@@ -88,17 +94,49 @@ const fx = process.env.FX || 'off';
 {
   // another tower's, with its top above the trees, and Lord Springalot the one who has climbed it
   const page = await open(`${GAME}/?scene=finale&tower=5&who=lord&fx=${fx}`);
-  const F = await page.evaluate(async () => (await import('/src/finale.js')).FINALE);
   await fromTheStart(page);
+  const { F, cut, land } = await clock(page);
   const a = await stepTo(page, 2.8);
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${OUT}/finale_tower5_reached.png` });
-  const b = await stepTo(page, F.cut + F.black + F.down[1] + 0.4);
+  const b = await stepTo(page, cut + F.black + land + 0.4);
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${OUT}/finale_tower5_board.png` });
   const who = await page.evaluate(() => ({ fig: window.game.scene.fig.art, who: window.game.world.who, at: window.game.scene.at, next: window.game.scene.next }));
   const heights = await page.evaluate(async () => { const { STAGES, towerHeight } = await import('/src/stages.js'); return STAGES.towers.map((_, t) => towerHeight(STAGES, t)); });
   report('the fifth tower, climbed by Lord Springalot', who.fig === 'lord' && who.who === 'lord' && who.at === heights[4] && who.next === heights[5] && a.texts.includes('My hero!') && b.texts.includes('TOWER 6') && b.texts.includes(`now ${heights[5]} m high`) && !page.errors.length, JSON.stringify({ who, a: a.texts, b: b.texts, errors: page.errors }));
+  await page.close();
+}
+{
+  // The witch's tricks, each by itself (the second tower's picture, which is the first one's mirrored): what it makes
+  // of him at the top, and how he arrives on the lawn and is the round's own again.
+  const want = {
+    shove: { top: (q) => q.form === 'prince' && q.rot !== 0 && !q.behind, word: 'Shoo!', lawn: (f) => f.form === 'prince' && f.pose === 'hurt' && f.dizzy && f.y === 0 },
+    frog: { top: (q) => q.form === 'frog', word: 'Ribbit!', lawn: (f) => f.form === 'frog' },
+    bolt: { top: (q) => q.form === 'prince' && !!q.tint, word: 'Zap!', lawn: (f) => f.form === 'prince' && !!f.tint && f.tint !== '#ffffff' && f.y === 0 },
+    poof: { top: (q) => q.form === 'none', word: 'Begone!', lawn: (f) => f.form === 'prince' && f.y > 0 },
+  };
+  for (const [trick, w] of Object.entries(want)) {
+    const page = await open(`${GAME}/?scene=finale&tower=2&trick=${trick}&fx=${fx}`);
+    await fromTheStart(page);
+    const { F, cut, land, m } = await clock(page), lawn = cut + F.black;
+    const top = await stepTo(page, F.zap + 0.75);
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${OUT}/finale_${trick}_top.png` });
+    const down = await stepTo(page, lawn + land - 0.12);
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${OUT}/finale_${trick}_lawn.png` });
+    const after = await stepTo(page, lawn + land + 0.6);
+    report(`her trick: ${trick}`, m === -1 && w.top(top) && top.texts.includes(w.word) && down.lawn && !down.popped && w.lawn(down.fig) && after.popped && after.y >= 0 && after.y < 300 && !page.errors.length, JSON.stringify({ top: [top.form, top.rot, top.tint, top.texts], down: down.fig, after: [after.popped, after.y], errors: page.errors }));
+    await page.close();
+  }
+}
+{
+  // From tower to tower it is another scene: her trick, the side they stand on, what is said
+  const page = await open(`${GAME}/?scene=finale&fx=${fx}`);
+  const scenes = await page.evaluate(() => { const g = window.game, out = []; g.update = () => {}; for (let n = 1; n <= 7; n++) { g.showFinale({ tower: n }); const s = g.scene; out.push([s.trick, s.m, s.line('hero'), s.line('halt'), s.line('grow'), s.line('call'), s.line('answer')].join('|')); } return out; });
+  const tricks = scenes.map((q) => q.split('|')[0]), sides = scenes.map((q) => +q.split('|')[1]);
+  report('another scene from tower to tower', new Set(scenes).size === 7 && new Set(tricks.slice(0, 5)).size === 5 && tricks[0] === 'bubble' && sides.every((v, i) => v === (i % 2 ? -1 : 1)) && scenes.every((q, i) => i === 0 || q.split('|').slice(2).every((line, k) => line !== scenes[i - 1].split('|')[k + 2])) && !page.errors.length, JSON.stringify({ scenes, errors: page.errors }));
   await page.close();
 }
 {

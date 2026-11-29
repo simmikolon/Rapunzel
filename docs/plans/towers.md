@@ -109,10 +109,11 @@ children, at 45 m by 97 %. The second is too hard for a child as it is.
 ## The scene at the top (`web/src/finale.js`, art in `art/finale.js`)
 
 Told in the game's own world, as the opening story is, and with its
-words: it ends where the story ends, on the lawn with "On my way!".
-`?scene=finale` shows it by itself (`&tower=2` for another tower's
-number, `&top=300` for another height of the top, `&who=lord` for the
-son); `tools/checks/finale.mjs` goes through it.
+words: it ends where the story ends, on the lawn with the braid coming
+down and his answer. `?scene=finale` shows it by itself (`&tower=2` for
+another tower's, `&top=300` for another height of the top, `&who=lord`
+for the son, `&trick=frog` for one of the witch's tricks);
+`tools/checks/finale.mjs` goes through it.
 
 The tower's top is the opening story's (the slate roof with its pennant,
 the cornice, roses up to it), but where her window is in the story, the
@@ -124,23 +125,48 @@ with a bow. The balcony is what he lands on: the goal.
    of her door, throws her arms up: "My hero!" They hop together, hearts
    rise between them, the sky's lanterns rise round the tower, a ribbon
    says which tower was climbed.
-2. **The witch** (about 8 s). A cackle, the light turns violet. She
+2. **The witch** (about 5 s). A cackle, the light turns violet. She
    sweeps round the roof on her broom and stops before the wall, right
    over Rapunzel (there she reads, dark on the light stone): "Not so
-   fast!" A flash of her magic, and he is in a soap bubble that lifts
-   him off the balcony (nobody is hurt: the bubble is the treasury's,
-   which carries and does not harm). "Grow, tower, grow!": the ground
-   shakes and the tower pushes up out of the earth, the balcony with
-   Rapunzel on it, the roof and then the wall, storey after storey, up
-   and out of the picture. She calls "Rescue me!" from above; the witch
-   flies after her, laughing. His bubble sinks.
-3. **The lawn again** (about 5 s). The tower's foot. The bubble sets him
-   down and bursts. A board says "TOWER 2" and how high it is now. The
-   braid comes tumbling down as in the opening story, and he answers as
-   he did then: "On my way!" Then the next tower's countdown (for now,
-   shown by itself, the title).
+   fast!" Then one of her tricks gets him off the balcony (below).
+3. **The tower grows** (about 4 s). "Grow, tower, grow!" Its top goes up
+   by what the next tower is higher, slowly, then very fast, then it
+   stands with a thud; and the picture goes up with it, a little behind,
+   so that the forest drops away, the air rushes past, the sky changes
+   and a counter runs from the old height to the new. Rapunzel calls
+   down from her balcony all the way; the witch rides along and is off.
+4. **The lawn again** (about 5 s). The tower's foot. He arrives as the
+   trick left him. A board says which tower is next and how high it is
+   now. The braid comes tumbling down as in the opening story, and he
+   answers. Then the next tower's countdown (shown by itself, the title).
 
 A tap skips to the lawn.
+
+**It is another scene from tower to tower** (Simon, having played three
+towers: the same scene comes every time; and the witch could do other
+things to him than a bubble). Three things change, each on a round of
+its own length, so the same scene does not come back for a long while:
+
+- **The witch's trick** (`TRICKS`, five, in this order):
+  - the bubble: a soap bubble closes round him and carries him off; on
+    the lawn it sets him down and bursts;
+  - the shove: she dives at him on her broom and sweeps him off, head
+    over heels; he comes down the same way, sits there red in the face
+    and sees stars;
+  - the frog: she turns him into a frog, which has kept his crown; it
+    hops onto the rail, says "Ribbit?" and is off; on the lawn the frog
+    hops twice toward the tower and is himself again in a puff;
+  - the bolt: a storm cloud over him, her lightning; he stands there
+    black with soot and goes up like a cork; he comes down as fast, and
+    the soot wears off;
+  - the puff: gone in a puff of smoke, and out of another on the lawn.
+  Nobody is hurt in any of them: no heart is lost, and each ends with
+  him hopping on the lawn.
+- **The side**: every second tower the picture is mirrored, he on the
+  right and she on the left, the witch from the other side.
+- **What is said** (`LINES`): Rapunzel's welcome, the witch's two lines,
+  Rapunzel's call from above, his answer; and the witch's word to her
+  trick ("Bubble!", "Shoo!", "Ribbit!", "Zap!", "Begone!").
 
 Rapunzel is drawn as a whole figure for the first time (the title's
 portrait and the story's window show her head and shoulders): a little
@@ -159,8 +185,12 @@ countdown follows.
 
 What is left:
 
-- Sounds of its own: it borrows the game's (the witch's cackle, thunder
-  for the spell and the rumble, the treasury's bubble, the round's
-  jingle for the cheer).
+- Its sounds were written without anybody hearing them: the spell, the
+  frog, the tower growing and standing are its own (`audio.js`), the
+  rest is borrowed (the witch's cackle, thunder, the treasury's bubble,
+  the round's jingle).
+- More tricks, if five are too few (bats that carry him off; a broom
+  that sweeps by itself), and more of the celebration (it is the same
+  hearts and lanterns every time).
 - The seventh tower ends as the others do; its own end is to come.
 - Nothing is kept between rounds: which towers were climbed, how well.

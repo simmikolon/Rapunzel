@@ -162,7 +162,8 @@ which only copies the two folders together). The design document
   A tower's finale (`web/src/finale.js`; in a round it follows the landing
   on Rapunzel's balcony): `?scene=finale` shows it by itself, `&tower=3`
   another tower's, `&top=300` its top at another height, `&who=lord` with
-  Lord Springalot.
+  Lord Springalot; `?trick=bubble|shove|frog|bolt|poof` is the witch's
+  trick in every finale of a visit (they take turns from tower to tower).
   Performance (`docs/plans/performance.md`): `?perf=1` shows frame times,
   where they go and the longest frames (`web/src/perf.js`; a tap on its
   numbers takes the next drawing resolution, a tap on its graph hard or

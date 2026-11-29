@@ -140,6 +140,30 @@ function drawRail(t) {
   for (const [x, y] of [[2, 1], [8, 6], [3, 9], [74, 4], [76, 8]]) rose(x, y);
 }
 
+// The frog the witch turns him into (one of her tricks, finale.js), 14 x 12
+// art px, looking right, anchor its feet: sitting, and stretched in a leap.
+// It has kept his crown.
+const FROG = { hi: '#8fe37a', base: '#4ab94a', shade: '#2c7d3a', belly: '#d8f2b0' };
+function drawFrog(t, leap) {
+  const { p, ellipse } = t;
+  const y = leap ? -1 : 0;
+  if (leap) {
+    ellipse(6, 7, 5, 2, FROG.base); p(4, 8, 6, 1, FROG.belly); p(3, 5, 4, 1, FROG.hi);
+    p(0, 9, 3, 1, FROG.shade); p(0, 10, 2, 1, FROG.base); p(1, 8, 2, 1, FROG.base);      // the hind legs, stretched
+    p(11, 8, 2, 1, FROG.base); p(12, 9, 2, 1, FROG.shade);                               // a hand ahead
+  } else {
+    ellipse(6, 8, 5, 3, FROG.base); ellipse(7, 9, 3, 2, FROG.belly); p(3, 6, 3, 1, FROG.hi);
+    p(1, 9, 4, 2, FROG.shade); p(0, 11, 5, 1, FROG.base);                                // the hind leg, folded
+    p(10, 10, 2, 2, FROG.base); p(10, 11, 3, 1, FROG.shade);
+  }
+  // the head: two eyes that stand up, a wide mouth
+  ellipse(9, 6 + y, 4, 2, FROG.base); p(7, 3 + y, 3, 3, FROG.base); p(10, 3 + y, 3, 3, FROG.base);
+  p(7, 3 + y, 2, 1, FROG.hi); p(8, 4 + y, 1, 1, C.white); p(11, 4 + y, 1, 1, C.white); p(9, 4 + y, 1, 1, C.black); p(12, 4 + y, 1, 1, C.black);
+  p(8, 7 + y, 5, 1, FROG.shade);
+  // his crown
+  p(8, 2 + y, 4, 1, C.gold); p(8, 1 + y, 1, 1, C.gold); p(10, 1 + y, 1, 1, C.gold); p(11, 1 + y, 1, 1, C.goldDark); p(9, 2 + y, 1, 1, C.gem);
+}
+
 // Its width and its rail's height (px), and how far from its middle the two of them stand on it.
 export const BALCONY = { w: 80 * 4, rail: 14 * 4, stand: 76 };
 export const RAPUNZEL_H = 50 * 4;
@@ -152,5 +176,6 @@ export function buildFinale() {
     door: makeSprite(44, 72, drawDoor, feet),
     slab: makeSprite(80, 15, drawSlab, { ax: 0.5, ay: 0 }),
     rail: makeSprite(80, 14, drawRail, feet),
+    frog: [false, true].map((leap) => makeSprite(14, 12, (t) => drawFrog(t, leap), feet)),
   };
 }

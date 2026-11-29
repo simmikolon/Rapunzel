@@ -119,14 +119,18 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   outside, the second 150 m into the deep forest, doors and the inside
   from the third, the seventh eleven stages); a tower's last stage ends
   at Rapunzel's balcony under the roof, landing on it shows the finale
-  (`finale.js`: the witch's spell, the tower grows out of the picture),
-  and the next tower begins at its foot with a countdown.
+  (`finale.js`: the witch gets him off the balcony with one of five
+  tricks, the tower grows and the picture goes up with its top; another
+  scene from tower to tower), and the next tower begins at its foot
+  with a countdown.
   `?tower=3` begins at a tower's foot, `?scene=finale` shows the scene
   alone. Open, and Simon's to say: what a lost round costs (as built it
   begins again at the first tower), what a tower's score is, and the
   tuning (a child bot climbs the first tower in 93 % of its runs and
-  the second in a third of them). Not played by anybody yet, seen in
-  still pictures only.
+  the second in a third of them). Simon has played the first towers
+  and found them really good; the finale's tricks, its mirrored side
+  and the new growing came after that and were seen in still pictures
+  only, its sounds heard by nobody.
 - **The rooms, what is left:** none has a sound of its own (their springs
   sound as the bow does, the moon as the bell; the fires, the brew, the
   frog, the bird and the cuckoo are silent). Nobody new lives in them.
