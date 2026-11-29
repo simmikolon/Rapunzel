@@ -901,7 +901,7 @@ function drawCoil(t) {
 // toward the room above it, the boards' ends, brackets back to the wall
 // below. Wood in shade, and no lit top to it: it stands at the back wall
 // and is nothing to land on (what he stands on has a pale, lit top).
-const SHADE = { hi: '#a07a5c', base: '#7d5c49', dark: '#583f37', deep: '#3b2a2a' };
+export const SHADE = { hi: '#a07a5c', base: '#7d5c49', dark: '#583f37', deep: '#3b2a2a' };
 function drawWalkway(t) {
   const { p, line } = t;
   // brackets and beam ends under the floor
@@ -1047,6 +1047,32 @@ export function recede(sprite, k, toward = K.wall) {
   for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; for (let c = 0; c < 3; c++) d[i + c] += (to[c] - d[i + c]) * k; }
   ctx.putImageData(img, 0, 0);
   return sprite;
+}
+
+// --- cladding ------------------------------------------------------------------------
+// A room may cover the wall's stone (rooms.js: the parlour's panelling). The
+// wall's tiles are the biggest thing in the atlas, so a room does not get
+// tiles of its own: its cladding is laid over the stone in pieces that
+// leave the window and its frame of dressed stone free. `paint(t, w, h, x0,
+// y0, seed)` paints a piece of w x h art px whose top left corner is at
+// (x0, y0) of a wall tile (150 x 48), so that one pattern runs through all
+// of them. The pieces: `side`, the 57 columns left of the window's frame
+// (drawn mirrored on its right: one for every seed), `mid`, the 36 columns
+// of the window's own over a plain tile, `sill`, the 14 rows under a sill,
+// and `arch`, the 19 rows around an arch, the arch and its keystone cut out.
+export function buildCladding(paint, seeds = [1, 2]) {
+  const SIDE = WIN_X0 - 3, MID = WIN_W + 6, top = 6, spring = 19;
+  const cutArch = (t) => {
+    const S = t.ctx.canvas.width / MID, cx = MID / 2;
+    for (let y = top - 3; y < spring; y++) { const d = (spring - y) / (spring - top + 3), hw = Math.round((WIN_W / 2 + 3) * Math.sqrt(Math.max(0, 1 - d * d))); t.ctx.clearRect((cx - hw) * S, y * S, hw * 2 * S, S); }
+    t.ctx.clearRect((cx - 2) * S, (top - 4) * S, 4 * S, 3 * S);
+  };
+  return {
+    side: seeds.map((seed) => makeSprite(SIDE, 48, (t) => paint(t, SIDE, 48, 0, 0, seed), { ax: 0, ay: 1 })),
+    mid: makeSprite(MID, 48, (t) => paint(t, MID, 48, SIDE, 0, 11), { ax: 0.5, ay: 1 }),
+    sill: makeSprite(MID, 14, (t) => paint(t, MID, 14, SIDE, 34, 12), { ax: 0.5, ay: 1 }),
+    arch: makeSprite(MID, spring, (t) => { paint(t, MID, spring, SIDE, 0, 13); cutArch(t); }, { ax: 0.5, ay: 1 }),
+  };
 }
 
 export function buildInterior() {

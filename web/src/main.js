@@ -15,6 +15,7 @@ import { STAGES } from './stages.js';
 import { Story, STORY } from './story.js';
 import { Perf, RES } from './perf.js';
 import { CLIMBERS } from './player.js';
+import { ROOM } from './rooms.js';
 
 // Sir Bouncealot - browser port of the SpriteKit prototype (which was called Rapunzel).
 // Logical resolution is fixed at 768 x 1364 (portrait phone); CSS scales the
@@ -77,11 +78,12 @@ class Game {
     this.world.gusts = true;                                                          // a storm's gusts lean on the prince (weather.js)
     this.loadSave();
     if (PLACES[this.dev.place]) this.round.place = this.dev.place;                    // ?place= for this visit
+    if (ROOM[this.dev.room]) { this.world.level.forceRoom = this.dev.room; this.round.place = 'inside'; }      // ?room= for this visit: inside, and every height is that room
     if (CLIMBERS.includes(this.dev.who)) this.round.who = this.dev.who;               // ?who= for this visit
     // ?stages=1|0 picks the mode for this visit, ?stage=3 starts at that stage; the helpers that put something into
     // the endless tower (?place=, ?at=, ?spawn=) mean the endless game unless stages are asked for.
     if (this.dev.stages === '1' || this.dev.stage) this.round.mode = 'stages';
-    else if (this.dev.stages === '0' || this.dev.place || this.dev.at || this.dev.spawn) this.round.mode = 'endless';
+    else if (this.dev.stages === '0' || this.dev.place || this.dev.at || this.dev.spawn || ROOM[this.dev.room]) this.round.mode = 'endless';
     this.route = { ...STAGES };
     if (this.dev.lives === 'inf') this.route.lives = Infinity;                                                       // ?lives=5 (or inf) for this visit
     else if (this.dev.lives && isFinite(+this.dev.lives)) this.route.lives = Math.max(1, Math.floor(+this.dev.lives));

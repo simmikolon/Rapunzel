@@ -5,7 +5,7 @@ import { Player } from './player.js';
 import { Platform, fallDist } from './platforms.js';
 import { cloudAmount } from './altitude.js';
 import { Updraft } from './updraft.js';
-import { Level, CUT_ROOM, FLOCK_LEAD, zoneAt } from './level.js';
+import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
 import { BEAT } from './config.js';
 import { Background } from './background.js';
@@ -26,6 +26,7 @@ import { furnishChimney } from './chimney.js';
 import { CHIMNEY_LOOK } from './art/chimney.js';
 import { VAULT_LOOK } from './art/vault.js';
 import { STONE_STYLE, INSIDE } from './art/interior.js';
+import { ROOM } from './rooms.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
@@ -53,6 +54,7 @@ const RESCUE_MIN = 100;
 const LORD_LEFT = { flip: true }, LORD_ON_MANTEL = 112;      // (the mantel's top over the fireplace's landing, art/chimney.js)
 
 // Before the round starts the prince hops on the lawn by himself.
+const UNDER_AT = 0.08;      // what hangs under a ledge in a room above the belfry (rooms.js): this far from the ledge's middle toward its tip, in its lengths
 const IDLE_INPUT = { axis: 0, usingTilt: false, boostHeld: false, consumeBoost: () => false };
 
 // One round of the game: entities, collisions, generation, FX callbacks.
@@ -435,7 +437,7 @@ export class World {
     this.level.generateUpTo(this.cam.top + 900);
     this.bg.weather.want(this.weatherKind(), true);      // through a gate: the weather out there is there when the picture opens
     this.nextWitchY = Math.max(this.nextWitchY, pl.maxY + 3000);
-    this.floorName = zoneAt(pl.maxY, this.level.zones).name;      // the place is said, not the floor
+    this.floorName = this.level.zone(pl.maxY).name;      // the place is said, not the floor
     this.toast(this.place.arrive, '#fff2a8', 2);
     this.onGatePass(pl, gate);
   }
@@ -472,7 +474,7 @@ export class World {
     this.level.generateUpTo(this.cam.top + 900);
     this.nextWitchY = Math.max(12000, y + 3000);      // she and the storks keep to the heights they have in the endless tower
     this.nextStorkY = Math.max(47000, y + 400);
-    this.floorName = zoneAt(y, this.level.zones).name;
+    this.floorName = this.level.zone(y).name;
     this.checkpoint = { door, camY: this.cam.y };      // from here he goes on after a fall
     this.toast(`Stage ${st.n + 1}: ${st.name}`, '#fff2a8', 2.4);
     this.onStage(pl, this.level.stage);
@@ -782,7 +784,7 @@ export class World {
     if (st && st.end && !st.end.said && pl.maxY > st.end.floorY - 700) { st.end.said = true; this.toast('To the door!', '#fff2a8', 2); }
     // Inside the tower a new floor says its name (in stages the stage has said it).
     if (this.place.inside && !this.route) {
-      const floor = zoneAt(pl.maxY, this.level.zones).name;
+      const floor = this.level.zone(pl.maxY).name;
       if (floor !== this.floorName) { this.floorName = floor; this.toast(floor[0].toUpperCase() + floor.slice(1), '#e9e6f7', 2.2); }
     }
     this.milestones();
@@ -840,13 +842,24 @@ export class World {
       return;
     }
     if (p.kind === 'bow') { this.audio.spring(); this.particles.petals(pl.x, pl.y, 10); this.particles.sparkles(pl.x, pl.y, 6, '#ffd1e3'); }
-    else if (p.kind === 'bell') { this.audio.bell(); p.rungAt = this.time; this.particles.sparkles(pl.x, pl.y, 8, '#ffe9a0'); return; }
+    else if (p.kind === 'bell') {
+      // (in a room above the belfry the spring is the room's own: a mushroom, a jelly, the cauldron, the moon)
+      const R = this.roomOf(p);
+      p.rungAt = this.time;
+      if (!R) { this.audio.bell(); this.particles.sparkles(pl.x, pl.y, 8, '#ffe9a0'); return; }
+      this.audio[R.spring.sound]();
+      if (R.spring.puff) this.particles.cloudPuff(pl.x, pl.y, 60, 6);
+      if (R.spring.feathers) this.particles.feathers(pl.x, pl.y, true, 6);
+      this.particles.sparkles(pl.x, pl.y, 8, R.spring.spark);
+      return;
+    }
     else if (p.kind === 'tome') { this.audio.tome(); this.particles.pages(pl.x, pl.y + 10, 8); this.particles.sparkles(pl.x, pl.y, 8, '#d9c8ff'); return; }
     else if (p.kind === 'chandelier') {
       this.audio.bounce(pl.combo); this.audio.clink();
       // where the lights are out, a landing lights its candles: he brings the light back as he climbs
-      if (p.unlit) { p.unlit = false; this.audio.candleLit(); this.particles.sparkles(pl.x, pl.y + 20, 14, INSIDE.candleLight); }
-      else this.particles.sparkles(pl.x, pl.y + 8, 5, INSIDE.candleLight);
+      const R = this.roomOf(p), light = R ? R.lamp.light : INSIDE.candleLight;
+      if (p.unlit) { p.unlit = false; this.audio.candleLit(); this.particles.sparkles(pl.x, pl.y + 20, 14, light); }
+      else this.particles.sparkles(pl.x, pl.y + 8, 5, light);
       return;
     }
     else if (p.kind === 'cloud') { this.audio.poof(p.dry); this.particles.cloudPuff(pl.x, pl.y, 70, p.dry ? 6 : 9); return; }
@@ -915,6 +928,9 @@ export class World {
   onPlayerDie(pl, cause) { if (this.canRetry) this.audio.hurt(); else this.audio.gameOver(); this.cam.shake(14, 0.5); }      // (no game-over tune while he goes on from a door)
 
   // ------------------------------------------------------------------- draw
+  // The room above the belfry a platform belongs to (rooms.js), or null: the
+  // tower's own chandeliers, bells and ledges. (The treasury keeps its own.)
+  roomOf(p) { return this.vault || !this.place.inside ? null : ROOM[this.level.zone(p.y).room] || null; }
   // The slope of the shaft's chain at height y, as a rotation for what hangs on it.
   chainLean(y) { const c = this.bg.interior; return (c.chainX(y + 30, this.time) - c.chainX(y - 30, this.time)) / 60; }
 
@@ -925,16 +941,21 @@ export class World {
     const opts = {};
     // a ledge inside the tower is a branch in stone: the same lengths and variants
     const stone = p.style === STONE_STYLE;
+    const R = stone || p.kind === 'chandelier' || p.kind === 'bell' ? this.roomOf(p) : null, RA = R && this.art[R.key];
+    let under = null;      // what hangs under a ledge in a room above the belfry
     switch (p.kind) {
       case 'branchL': case 'branchR': {
         // one drawing for both sides: what grows from the left tree (or pillar) is the right one's, mirrored
         const dry = stone ? I.stone.dryR : T.branchRDry;
         s = p.dry ? (dry[p.len] || dry.normal) : (stone ? I.stone : T.styles[p.style]).branchR[p.len][p.variant];
         if (p.kind === 'branchL') opts.flip = true;
+        // In a room above the belfry the ledges that have a pennant or moss elsewhere are plain,
+        // with something of the room's hanging under them, where nobody hangs or sits already.
+        if (R && R.under && stone && !p.dry && p.len !== 'stub' && (p.variant === 3 || p.variant === 5) && !this.enemies.some((e) => e.platform === p)) { s = I.stone.branchR[p.len][0]; under = RA.under; }
         break;
       }
-      case 'chandelier': s = p.unlit ? I.chandelierOut : I.chandelier[Math.floor(this.time * 8 + p.id) % 2]; break;
-      case 'bell': s = I.bell; break;
+      case 'chandelier': s = R ? RA.lamp[p.unlit ? 2 : Math.floor(this.time * 8 + p.id) % 2] : p.unlit ? I.chandelierOut : I.chandelier[Math.floor(this.time * 8 + p.id) % 2]; break;
+      case 'bell': s = R ? RA.spring[p.squash > 0.4 ? 1 : 0] : I.bell; break;
       case 'tome': s = I.tome[p.squash > 0.4 ? 1 : 0]; break;
       case 'gallery': s = I.gallery[p.side][p.variant % 2]; break;
       case 'gate': {
@@ -1004,8 +1025,9 @@ export class World {
       const sx = cam.sx(p.x), sy = cam.sy(p.y) + dip;
       const fl = 0.88 + 0.12 * Math.sin(this.time * 9 + p.id) * Math.sin(this.time * 2.7 + p.id * 2);
       if (!p.unlit) {
-        g.halo(sx, sy - 14, 96, INSIDE.candleLight, 0.42 * fl, { glow: 0.45 });
-        this.bg.interior.glow(sx, sy - 10, 300, INSIDE.candleLight, 0.2 * fl);
+        const light = R ? R.lamp.light : INSIDE.candleLight;
+        g.halo(sx, sy - 14, 96, light, 0.42 * fl, { glow: 0.45 });
+        this.bg.interior.glow(sx, sy - 10, 300, light, 0.2 * fl);
         opts.glow = 0.25;
       }
       opts.rot = this.chainLean(p.y) * 0.5;              // it leans a little the way the chain hangs there
@@ -1041,6 +1063,8 @@ export class World {
       opts.rot = this.chainLean(p.y) * 0.5 + (dt < 3 ? Math.sin(dt * 13) * 0.2 * Math.exp(-dt * 1.8) : 0);
     }
     g.blit(s, cam.sx(p.x), cam.sy(p.y) + dip, Object.keys(opts).length ? opts : undefined);
+    // (under the slab, two fifths of the way out from the pillar: where the pennant hangs elsewhere)
+    if (under) g.blit(under, cam.sx(p.x + p.def.dir * UNDER_AT * p.w), cam.sy(p.y) + dip + 28, { rot: Math.sin(this.time * 1.1 + p.id) * 0.05, flip: p.kind === 'branchL' });
     if (p.kind === 'gate' && p.chimney) this.drawLordAt(g, p);
   }
 

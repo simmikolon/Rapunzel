@@ -72,6 +72,11 @@ which only copies the two folders together). The design document
 - `background.js` sky, tower, forest, trees and the drawing order;
   `atmosphere.js` fog, leaves, forest life; `weather.js` rain, snow,
   storm, golden hour; `interior.js` the inside of the tower;
+  `rooms.js` (the rooms above the belfry: greenhouse, kitchen, parlour,
+  potion room, observatory; what each brings, its art in
+  `art/greenhouse.js`, `art/kitchen.js`, `art/parlour.js`,
+  `art/potions.js`, `art/observatory.js`; the parlour is a light room,
+  its wall clad in panelling);
   `towerwall.js` (the wall in sections: what it is built of, what grows
   on it, what hangs on it and stands out from it, rolled for every round),
   `art/tower.js` the wall's looks, `art/cladding.js` more of them (slates, timber, wisteria),
@@ -87,7 +92,7 @@ which only copies the two folders together). The design document
   synthesised; `platform.js` the iOS shell's bridge; `perf.js` the
   readout; `dev.js` the URL helpers.
 - `web/dev/sim.js` the simulator's bots; `tools/checks/` the checks;
-  `docs/DESIGN.md` is long (3800 lines): read the section that is needed,
+  `docs/DESIGN.md` is long (4100 lines): read the section that is needed,
   not all of it.
 
 ## Run and test
@@ -129,6 +134,9 @@ which only copies the two folders together). The design document
   `?place=inside&at=50&spawn=vault` puts a golden door to the treasury
   above the start (`vault1` to `vault6` pick the room's first section);
   `?place=inside&at=200&spawn=dark` puts the lights out above the start;
+  `?room=greenhouse|kitchen|parlour|potions|observatory` makes every height inside
+  that room (`web/src/rooms.js`; in the endless tower they come from 550 m
+  on, in stages a theme names its room);
   outside, `?at=150&spawn=dark` puts the dark wood there (no light through the
   leaves, the prince carries a lantern; `world.js` WOOD, `art/darkwood.js`).
   `?weather=rain|storm|snow|blizzard|golden|clear` sets the weather outside for a
@@ -179,7 +187,7 @@ which only copies the two folders together). The design document
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `settings.mjs` through the
-  settings' sign and the ways to steer, `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `rooms.mjs` through the rooms above the belfry, `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).

@@ -6,9 +6,9 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-11-28, `master` at "Merge element/tower-details" (the tower's
-wall: another tower every round, out of ten looks and what hangs on them,
-runs round them and stands out from them).
+As of 2026-11-29, `master` at "Merge element/tower-rooms" (five more
+rooms inside the tower, above the belfry; the tower in stages is twenty
+stages for ten).
 
 ## The game
 
@@ -25,6 +25,23 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
 
+- **The rooms above the belfry** (`rooms.js`; `art/greenhouse.js`,
+  `kitchen.js`, `parlour.js`, `potions.js`, `observatory.js`): five more
+  floors inside, the witch's own: the greenhouse, the kitchen, the
+  parlour, the potion room, the observatory. A room brings its own
+  walkway with what stands on it and hangs above it, a band across the
+  wall, something at its windows, a life in its air, its own thing on
+  the chain where a chandelier hangs elsewhere (a planter, a pot rack, a
+  wagon wheel, a hoop of flasks, a hoop of planets) and its own spring
+  where the bell is (a mushroom, a jelly, a cushion, a cauldron's
+  bubble, the moon). The parlour is a light room: its wall is clad in
+  panelling, laid over the stone in pieces. No new enemies: each room
+  leans on two or three of the tower's. In the endless tower the rooms
+  come from 550 m on; in stages a theme names its room (`room` in
+  `stages.js`) and takes only the light in its windows from its height.
+  The route is twenty stages, with two themes more outside (the
+  wisteria wall, the evening sky). `?room=kitchen` shows a room at any
+  height; `tools/checks/rooms.mjs` goes through them.
 - **The tower's wall** (`towerwall.js`; `art/cladding.js`, `art/hung.js`,
   `art/outline.js`): no two rounds climb the same tower. A stretch of wall
   is a recipe of parts that know nothing of each other: what it is built
@@ -88,12 +105,19 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   the atlas at art size (1024 x 1106 now), the sprites' own canvases given
   back once it is packed. On the iPhone Air frames over 20 ms went from
   6.1 % to 1.8 % of a round; `?perf=1` shows a readout.
-- **The tower in stages** (`stages.js`): thirteen themes with their own
-  wall, weather, length and lives; still called a trial in the design
-  document.
+- **The tower in stages** (`stages.js`): nineteen themes with their own
+  wall or room, weather, length and lives, twenty stages in a round's
+  route; still called a trial in the design document.
 
 ## Open
 
+- **The rooms, what is left:** none has a sound of its own (their springs
+  sound as the bow does, the moon as the bell; the fires, the brew, the
+  frog, the bird and the cuckoo are silent). Nobody new lives in them.
+  Where each stands, in the route and in the endless tower, is a first
+  order. A bath with a wall of pale tiles was built and taken out again
+  (too light for the tower's atmosphere; decision log, 2026-11-29): a
+  next light room wants to be warm, as the parlour's wood is.
 - **The tower's wall, what is left:** how often what comes at which
   height (`RECIPES`, `STOREYS`, `LANDMARKS` in `towerwall.js`) is a first
   guess: Simon wanted the material first and the rhythm later. Nothing of
@@ -118,9 +142,14 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   figure leave storms out. To do: switch it on in `web/dev/sim.js`, teach
   the bots to hold against it, measure, and set the baselines anew on
   purpose.
-- **Performance, what is left:** the sprites' own canvases (60 MB) are
-  given back once the atlas is packed, but are all there while the game
-  starts (`tools/checks/atlas.mjs` keeps a budget of 80 MB on that), and
+- **Performance, what is left:** the sprites' own canvases (74 MB now)
+  are given back once the atlas is packed, but are all there while the
+  game starts. `tools/checks/atlas.mjs` keeps a budget of 80 MB on that:
+  the budget is ours and nearly used (the atlas itself is 1024 x 1339
+  of a possible 4096 x 4096). Before more rooms or big art: draw the
+  sprites at art size from the start (a sixteenth; it reaches into the
+  drawing tools, the landing page and the social pictures), or raise
+  the budget on purpose. And
   what the phone gains was not read (Xcode's memory gauge, before and
   after; a headless browser gave back 103 MB; Simon has played it on
   the iPhone Air and all was as before); a whole round's reading to
@@ -140,6 +169,13 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
+- The rooms above the belfry were seen in still pictures of a headless
+  browser only, here and by Simon, who chose from the pictures (the
+  bath out, the rest in). None of them was played before the merge,
+  none seen moving or on a phone; that the twenty stages play well is
+  the simulator's word. To look at: whether what rides on the chain
+  reads at once as something to land on, and whether the wooden
+  galleries and the board stand off the parlour's panelling.
 - The tower's wall was seen here in still pictures of a headless browser
   only, none of it moving (banners, flames, petals, doves, the clock's
   hands). Simon played its first three steps (the sections; lanterns,
