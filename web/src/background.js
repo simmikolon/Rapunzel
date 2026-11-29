@@ -164,6 +164,7 @@ export class Background {
     this.shelfOpt = { alpha: 1, glow: 0.5 };
     this.dark = 0;               // how dark it is where the camera is, 0..1: lanterns and an oriel's window are lit by it (drawHung works it out)
     this.top = null;             // the opening story (story.js): where the tower ends, { ly: the wall's upper edge, sill: Rapunzel's window, look: { dy, blink } } (layer px); null: it has no end
+                                 // (a tower's finale, finale.js: { ly, sill: her balcony's floor, balcony: true, on: who stands on it, drawn })
     const r = new RNG(42);
     this.stars = Array.from({ length: 90 }, () => ({ x: r.range(0, W), y: r.range(0, H), s: r.chance(0.2) ? 6 : 4, ph: r.range(0, TAU) }));
     this.clouds = Array.from({ length: 9 }, (_, i) => ({ x: r.range(-60, W + 60), y: r.range(0, 2 * H), v: i % 3, drift: r.range(4, 12) }));
@@ -595,6 +596,17 @@ export class Background {
     const A = this.art.story, S = this.art.sign, look = T.look || {};
     g.blit(A.cornice, x, sy(T.ly) - 12);
     g.blit(A.roof, x, sy(T.ly) - 8);
+    if (T.balcony) {
+      // a tower's finale (finale.js): her door and her balcony where the story has her window; who stands on the
+      // balcony is drawn between its slab and its rail (`on`)
+      const F = this.art.finale, fy = sy(T.sill);
+      g.halo(x, fy - 150, 300, '#ffb347', 0.2 + 0.04 * Math.sin(time * 2.3), { glow: 0.5 });
+      g.blit(F.door, x, fy);
+      g.blit(F.slab, x, fy);
+      if (T.on) T.on(g, x, fy, time);
+      g.blit(F.rail, x, fy);
+      return;
+    }
     const wy = sy(T.sill), dy = look.dy || 0;
     g.halo(x, wy - 80, 260, '#ffb347', 0.2 + 0.04 * Math.sin(time * 2.3), { glow: 0.5 });
     g.blit(A.windowBack, x, wy);
@@ -825,7 +837,9 @@ export class Background {
   // away, shifted down by fallDist(t) like the ribbons riding them.
   // In the opening story (story.js) the braid has an upper end too
   // (`cut.top`: Rapunzel's sill) and its lower end is not cut but let down
-  // (`cut.loose`): it comes down the tower with a bow on it.
+  // (`cut.loose`): it comes down the tower with a bow on it. At a tower's
+  // top (finale.js) its upper end is tied round her balcony's rail with a
+  // bow (`cut.tied`).
   drawBraid(g, cam, time, cut) {
     const t = this.art.tiles;
     const step = 40;
@@ -837,6 +851,7 @@ export class Background {
     for (let ly = start; ly >= bottom; ly -= step) {
       g.blit(t.braid, W / 2 + this.braidX(ly, time) + cam.ox, H - (ly + step - camF) + cam.oy);
     }
+    if (cut && cut.tied && top > camF - 40 && top < camF + H + 40) g.blit(this.art.sign.bow, W / 2 + this.braidX(top, time) + cam.ox, H - (top - camF) + cam.oy + 8);
     if (cut && cut.loose) {
       // the end that is let down: the braid runs on to it, and it carries a bow that swings
       if (cutLy <= top - step && cutLy > camF - 120 && cutLy < camF + H + 80) {

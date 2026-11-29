@@ -1,4 +1,4 @@
-import { W, H, CAMERA_PLAYER_OFFSET, CAMERA_SMOOTH, CAMERA_START_Y, PLAYER_H } from './config.js';
+import { W, H, CAMERA_PLAYER_OFFSET, CAMERA_SMOOTH, CAMERA_START_Y, PLAYER_H, PARALLAX_TOWER } from './config.js';
 import { approach } from './util.js';
 
 // The camera only ever climbs (like Doodle Jump). `y` is the world height of
@@ -18,7 +18,7 @@ export class Camera {
     this.reset();
   }
 
-  reset() { this.y = CAMERA_START_Y; this.target = CAMERA_START_Y; this.shakeT = 0; this.shakeMag = 0; this.maxY = CAMERA_START_Y; this.ox = this.oy = 0; this.room = null; this.cap = null; }
+  reset() { this.y = CAMERA_START_Y; this.target = CAMERA_START_Y; this.shakeT = 0; this.shakeMag = 0; this.maxY = CAMERA_START_Y; this.ox = this.oy = 0; this.room = null; this.cap = null; this.rise = 0; }
 
   // To another height at once (back to the door he goes on from): the picture is shut while this happens.
   jumpTo(y) { this.y = y; this.target = y; this.shakeT = 0; this.ox = this.oy = 0; }
@@ -34,8 +34,11 @@ export class Camera {
   }
 
   // View bottom of a parallax layer with factor f, anchored so every layer
-  // lines up with the lawn at the start.
-  layerY(f) { return CAMERA_START_Y + (this.y - CAMERA_START_Y) * f; }
+  // lines up with the lawn at the start. `rise`: how far the tower has been
+  // pushed up out of the ground while the camera stood still (px of its
+  // layer; a tower's finale, finale.js: the witch makes it grow), so its
+  // layer alone is seen that much further down.
+  layerY(f) { return CAMERA_START_Y + (this.y - CAMERA_START_Y) * f - (f === PARALLAX_TOWER ? this.rise : 0); }
 
   follow(player, dt) {
     const want = player.y - CAMERA_PLAYER_OFFSET;

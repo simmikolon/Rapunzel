@@ -13,6 +13,7 @@ import { platform } from './platform.js';
 import { PLACES } from './places.js';
 import { STAGES } from './stages.js';
 import { Story, STORY } from './story.js';
+import { Finale } from './finale.js';
 import { Perf, RES } from './perf.js';
 import { CLIMBERS } from './player.js';
 import { ROOM } from './rooms.js';
@@ -37,10 +38,13 @@ class Game {
     if (platform.isNative) audio.unlock();
     this.hud = new HUD(this);
     this.world = new World(this);
-    // intro -> title -> countdown -> playing -> paused | gameover; MENU leads back.
+    // intro -> title -> countdown -> playing -> paused | gameover; MENU leads back. ('scene': a tower's finale is
+    // shown, finale.js; the title follows.)
     this.mode = 'title';
     this.intro = null;      // { from, dur, t, ease } while the camera rides down to the lawn
     this.story = null;      // the opening story while it is told instead of that ride (story.js)
+    this.scene = null;      // a tower's finale while it is shown (finale.js)
+    this.seenFinale = false; // one has been shown since the game was opened (the next offers "tap to skip")
     this.seenStory = false; // it has been told on this device (Rapunzel on the title sign tells it again)
     this.storyAt = 0;       // when it was last told (ms; 0: a save from before this was kept)
     this.tellStory = false; // the next intro tells it
@@ -121,7 +125,9 @@ class Game {
     document.addEventListener('visibilitychange', () => { this.perf.skip = 3; if (document.hidden) hide(); });      // (the frame after a pause is not the game's)
     platform.onPause(() => { this.perf.skip = 3; hide(); });
     // the dev teleport goes straight to the title; everyone else rides down to the lawn first
-    this.setMode((this.dev.at || this.dev.spawn || this.dev.stage) && this.dev.story !== '1' ? 'title' : 'intro');
+    // (?scene=finale shows a tower's finale by itself: &tower=2 another tower's, &top=300 its top at another height)
+    if (this.dev.scene === 'finale') this.showFinale({ tower: this.dev.tower || 1, at: this.dev.top });
+    else this.setMode((this.dev.at || this.dev.spawn || this.dev.stage) && this.dev.story !== '1' ? 'title' : 'intro');
     requestAnimationFrame((t) => this.frame(t));
   }
 
@@ -229,6 +235,14 @@ class Game {
     this.mode = m; this.modeT = 0;
     if (m === 'title' || m === 'intro') this.world.hop();
     if (m === 'intro') this.startIntro();
+  }
+
+  // A tower's finale (finale.js): he has reached Rapunzel's balcony, the witch makes the tower grow, and the
+  // scene ends on the lawn of the next one. (Shown by itself for now, ?scene=finale: the towers are to come.)
+  showFinale(opts) {
+    this.intro = null; this.story = null;
+    this.scene = new Finale(this, opts);
+    this.mode = 'scene'; this.modeT = 0;
   }
 
   // The ride down: the camera is drawn INTRO_FROM px above the lawn and eases
@@ -378,6 +392,13 @@ class Game {
         if (this.intro.t >= this.intro.dur) { this.intro = null; this.setMode('title'); }
         break;
       }
+      case 'scene': {
+        // (the scene moves the worlds it shows itself)
+        if (input.consumeTap() || input.consumeBoost() || input.consumePause()) this.scene.skip();
+        this.scene.update(dt);
+        if (this.scene.done) { this.scene = null; this.setMode('title'); }
+        break;
+      }
       case 'title': {
         this.stepWorld(dt);
         input.consumeBoost();            // clicks, space and tilt-taps queue boosts; none belongs to the title
@@ -435,7 +456,8 @@ class Game {
     const g = this.gfx, cam = this.world.cam;
     g.begin();
     const camY = cam.y;
-    if (this.mode === 'intro' && this.story) this.story.draw(g);   // the opening story draws the world itself
+    if (this.mode === 'scene') this.scene.draw(g);                 // a tower's finale draws the worlds it shows
+    else if (this.mode === 'intro' && this.story) this.story.draw(g);   // the opening story draws the world itself
     else {
       if (this.mode === 'intro') cam.y = camY + this.introLift();   // the ride is a drawing offset only
       this.world.draw(g);

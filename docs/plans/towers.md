@@ -81,7 +81,8 @@ for whoever wants more: the stages' `loop`, as now.
 Told in the game's own world, as the opening story is, and with its
 words: it ends where the story ends, on the lawn with "On my way!".
 `?scene=finale` shows it by itself (`&tower=2` for another tower's
-number, `&at=300` for another height of the top).
+number, `&top=300` for another height of the top, `&who=lord` for the
+son); `tools/checks/finale.mjs` goes through it.
 
 The tower's top is the opening story's (the slate roof with its pennant,
 the cornice, roses up to it), but where her window is in the story, the
@@ -93,24 +94,40 @@ with a bow. The balcony is what he lands on: the goal.
    of her door, throws her arms up: "My hero!" They hop together, hearts
    rise between them, the sky's lanterns rise round the tower, a ribbon
    says which tower was climbed.
-2. **The witch** (about 6 s). A cackle, the light turns violet. She
-   sweeps round the roof on her broom and stops beside it: "Not so
-   fast!" A flash from her wand, and he is in a soap bubble that lifts
+2. **The witch** (about 8 s). A cackle, the light turns violet. She
+   sweeps round the roof on her broom and stops before the wall, right
+   over Rapunzel (there she reads, dark on the light stone): "Not so
+   fast!" A flash of her magic, and he is in a soap bubble that lifts
    him off the balcony (nobody is hurt: the bubble is the treasury's,
    which carries and does not harm). "Grow, tower, grow!": the ground
    shakes and the tower pushes up out of the earth, the balcony with
    Rapunzel on it, the roof and then the wall, storey after storey, up
    and out of the picture. She calls "Rescue me!" from above; the witch
    flies after her, laughing. His bubble sinks.
-3. **The lawn again** (about 4 s). The tower's foot. The bubble sets him
+3. **The lawn again** (about 5 s). The tower's foot. The bubble sets him
    down and bursts. A board says "TOWER 2" and how high it is now. The
    braid comes tumbling down as in the opening story, and he answers as
-   he did then: "On my way!" Then the next tower's countdown.
+   he did then: "On my way!" Then the next tower's countdown (for now,
+   shown by itself, the title).
 
 A tap skips to the lawn.
 
 Rapunzel is drawn as a whole figure for the first time (the title's
-portrait and the story's window show her head and shoulders): the
-prince's size, in the portrait's pink dress, her plait down her back.
-Neither a kiss nor a wedding: the son climbs too, and it has to be right
-for whoever comes up.
+portrait and the story's window show her head and shoulders): a little
+shorter than the prince on his pogo stick, in the portrait's pink dress,
+her plait down her side, in four poses (standing, cheering, frightened,
+calling down from the rail). Neither a kiss nor a wedding: the son
+climbs too, and it has to be right for whoever comes up.
+
+What is left before it is in a round:
+
+- The balcony as something to land on (a platform of its own at a
+  tower's end, where a stage has its door), and the scene taking over
+  from there with the round's own tower, wall and weather. The scene
+  draws him behind the rail; the game draws him in front of everything
+  he stands on, so the hand-over wants to happen as he comes down over
+  the rail.
+- The lawn it ends on is the next tower's, and its countdown follows.
+- Sounds of its own: it borrows the game's (the witch's cackle, thunder
+  for the spell and the rumble, the treasury's bubble, the round's
+  jingle for the cheer).

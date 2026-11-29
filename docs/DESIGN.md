@@ -4172,3 +4172,49 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     her away again, then the first tower. The plan, a first table of
     seven towers and what is open (what a lost round costs, what a
     tower's score is) are in `docs/plans/towers.md`.
+- 2026-11-29: A tower's finale, a trial (`element/rescue`;
+  `src/finale.js`, `art/finale.js`, `?scene=finale`). Simon: design
+  and draw the scene at the top, the roof and Rapunzel reached, and
+  one in which she is taken away again; a free hand. What was decided
+  in building it:
+  - One scene of three parts, in the game's own world as the opening
+    story is, and closing on that story's words. Reached: he comes up
+    over the rail of her balcony, she runs out of her door ("My
+    hero!"), they hop, hearts rise, the sky's lanterns rise, a ribbon
+    says "TOWER 1 climbed!". The witch: a cackle, her light over the
+    picture, she sweeps round the roof and stops before the wall over
+    Rapunzel ("Not so fast!"), a flash, he is in a soap bubble; "Grow,
+    tower, grow!", and the tower pushes up out of the ground and out of
+    the picture, Rapunzel calling "Rescue me!" from her balcony, the
+    witch after it. The lawn: the bubble sets him down, a board says
+    "TOWER 2, now 180 m high", the braid comes down, "On my way!".
+    About eighteen seconds; a tap skips to the lawn.
+  - The tower grows out of the ground, it is not built on at the top:
+    the whole wall slides up past the trees with the roof on it, which
+    reads at once and costs nothing (`rise` on the camera: the tower's
+    layer alone is seen that much further down).
+  - Nobody is hurt and nobody is carried off: the bubble is the
+    treasury's, which a child knows as the thing that carries and does
+    not harm, in the witch's violet. Rapunzel stays on her balcony and
+    goes up with it.
+  - Her balcony instead of the story's window. A window shows a head;
+    reaching her wants the two of them side by side, and he is as tall
+    as the window. So the towers' top has an arched door, a slab on
+    corbels and a balustrade, and what stands on it is drawn between
+    slab and rail: the rail hides his pogo stick and her hem, and one
+    sees at once that they stand on it. The braid is tied round the
+    rail with a bow. The story keeps its window.
+  - Rapunzel as a whole figure (26 x 50 art px, four poses), the
+    portrait's head on a pink dress, a little shorter than the prince
+    on his stick. No kiss: Lord Springalot climbs too, and the scene
+    is the same for him.
+  - The witch hovers before the wall, not beside the roof where she
+    was first put: dark on violet slates she was lost.
+  - The art: 1 MB at the start (75 MB of the budget of 80; 980
+    sprites; the atlas 1024 x 1349). The roof, the cornice, the roses,
+    the witch, the bubble, the lanterns and the hearts are what there
+    was.
+  - Not done: it is in no round (the towers are to come, and with them
+    the balcony as something to land on); no sound of its own. Seen in
+    still pictures of a headless browser only, not moving, not on a
+    phone, not heard. `tools/checks/finale.mjs` goes through it.

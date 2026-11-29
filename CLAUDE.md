@@ -83,6 +83,9 @@ which only copies the two folders together). The design document
   `art/hung.js` lanterns, torches, banners, niches, the clock, doves, gargoyles,
   `art/outline.js` the gallery round the tower, the oriel and the stair turret.
 - `stages.js` the stages' themes and order; `story.js` the opening story;
+  `finale.js` a tower's finale (he reaches Rapunzel's balcony, the witch
+  makes the tower grow; art in `art/finale.js`; the towers it closes are
+  planned in `docs/plans/towers.md`);
   `settings.js` the settings and their sign; `input.js` keys, touch
   (hold, slide), tilt; `hud.js`, `title.js`, `sign.js` what is on screen
   beside the game.
@@ -152,6 +155,9 @@ which only copies the two folders together). The design document
   The opening story (`web/src/story.js`, told before the title: once per
   device in a browser, at every start in the iOS shell): `?story=1` tells
   it on a visit, `?story=0` does not.
+  A tower's finale (`web/src/finale.js`; in no round yet): `?scene=finale`
+  shows it by itself, `&tower=3` another tower's, `&top=300` its top at
+  another height, `&who=lord` with Lord Springalot.
   Performance (`docs/plans/performance.md`): `?perf=1` shows frame times,
   where they go and the longest frames (`web/src/perf.js`; a tap on its
   numbers takes the next drawing resolution, a tap on its graph hard or
@@ -186,7 +192,7 @@ which only copies the two folders together). The design document
   reports in `tools/checks/baseline/`: a change that is only for the eye
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
-  its door and a fall, `story.mjs` through the opening story, `settings.mjs` through the
+  its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `settings.mjs` through the
   settings' sign and the ways to steer, `rooms.mjs` through the rooms above the belfry, `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where

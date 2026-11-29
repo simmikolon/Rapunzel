@@ -69,8 +69,30 @@ function monotone(points) {
     return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
   };
 }
-const toLayer = (y) => CAMERA_START_Y + (y - CAMERA_START_Y) * PARALLAX_TOWER;      // a height in the prince's plane, on the tower's layer
-const toWorld = (ly) => CAMERA_START_Y + (ly - CAMERA_START_Y) / PARALLAX_TOWER;
+export const toLayer = (y) => CAMERA_START_Y + (y - CAMERA_START_Y) * PARALLAX_TOWER;      // a height in the prince's plane, on the tower's layer
+export const toWorld = (ly) => CAMERA_START_Y + (ly - CAMERA_START_Y) / PARALLAX_TOWER;
+
+// Roses have climbed to her window: `bg`'s wall is its tower's own plan up to the last plain stretch below
+// tile `topTile`, and briar with red roses from there. (A tower's finale has the same roses, finale.js.)
+export function rosesToTheTop(bg, topTile) {
+  let k0 = topTile - 12;
+  const plan = bg.plan, plain = (k) => !plan.skinAt(k) && !plan.growthAt(k);
+  while (k0 > 0 && !(plain(k0) && plain(k0 - 1))) k0--;
+  const roses = stageWall({ growth: 'briar' }, k0, 3, 0);
+  bg.wall = { skinAt: (k) => (k >= k0 ? null : plan.skinAt(k)), growthAt: (k) => (k >= k0 ? roses.growthAt(k) : plan.growthAt(k)), hungAt: (i) => plan.hungAt(i), edgeAt: (i) => plan.edgeAt(i), markAt: (i) => plan.markAt(i), courseAt: (i) => plan.courseAt(i) };
+}
+
+// A speech bubble with its middle at (x, y) and its tail toward (tx, ty); `k` pops it up, `out` fades it.
+export function speech(g, text, x, y, tx, ty, k, out) {
+  const a = Math.min(1, k * 1.5) * out, pop = easeOutBack(k), w = 26 * text.length + 44, h = 64;
+  const l = Math.round(x - (w / 2) * pop), top = Math.round(y - (h / 2) * pop), ww = Math.round(w * pop), hh = Math.round(h * pop);
+  // the tail: three steps toward whoever speaks
+  for (let i = 1; i <= 3; i++) { const f = i / 4, s = 16 - i * 4; g.rect(Math.round(x + (tx - x) * f * 0.9 - s / 2 - 4), Math.round(y + (ty - y) * f - s / 2 - 4), s + 8, s + 8, INK, a); }
+  for (let i = 1; i <= 3; i++) { const f = i / 4, s = 16 - i * 4; g.rect(Math.round(x + (tx - x) * f * 0.9 - s / 2), Math.round(y + (ty - y) * f - s / 2), s, s, PAPER, a); }
+  g.rect(l + 8, top - 4, ww - 16, hh + 8, INK, a); g.rect(l - 4, top + 8, ww + 8, hh - 16, INK, a); g.rect(l, top, ww, hh, INK, a);
+  g.rect(l + 8, top, ww - 16, hh, PAPER, a); g.rect(l, top + 8, ww, hh - 16, PAPER, a); g.rect(l + 4, top + 4, ww - 8, hh - 8, PAPER, a);
+  if (k > 0.6) g.text(text, x, y + 2, 22, INK, 'center', false, { alpha: a });
+}
 
 export class Story {
   constructor(game) {
@@ -112,12 +134,7 @@ export class Story {
     show.pickups.push(...real.pickups);
     show.player.y = -1e6; show.player.prevY = -1e6;      // nobody is in it
     show.bg.top = { ly: this.topLy, sill: this.sillLy, look: this.look };
-    // Roses have climbed to her window: the tower's own wall up to the last plain stretch below it, briar with red roses from there.
-    let k0 = STORY.topTile - 12;
-    const plan = show.bg.plan, plain = (k) => !plan.skinAt(k) && !plan.growthAt(k);
-    while (k0 > 0 && !(plain(k0) && plain(k0 - 1))) k0--;
-    const roses = stageWall({ growth: 'briar' }, k0, 3, 0);
-    show.bg.wall = { skinAt: (k) => (k >= k0 ? null : plan.skinAt(k)), growthAt: (k) => (k >= k0 ? roses.growthAt(k) : plan.growthAt(k)), hungAt: (i) => plan.hungAt(i), edgeAt: (i) => plan.edgeAt(i), markAt: (i) => plan.markAt(i), courseAt: (i) => plan.courseAt(i) };
+    rosesToTheTop(show.bg, STORY.topTile);
   }
 
   // Where the view's lower edge is (the prince's plane, px) with the braid's end at layer height `end`.
@@ -209,15 +226,5 @@ export class Story {
     if (black > 0) g.rect(0, 0, W, H, '#0b0a12', black);
   }
 
-  // A speech bubble with its middle at (x, y) and its tail toward (tx, ty); `k` pops it up, `out` fades it.
-  bubble(g, text, x, y, tx, ty, k, out) {
-    const a = Math.min(1, k * 1.5) * out, pop = easeOutBack(k), w = 26 * text.length + 44, h = 64;
-    const l = Math.round(x - (w / 2) * pop), top = Math.round(y - (h / 2) * pop), ww = Math.round(w * pop), hh = Math.round(h * pop);
-    // the tail: three steps toward whoever speaks
-    for (let i = 1; i <= 3; i++) { const f = i / 4, s = 16 - i * 4; g.rect(Math.round(x + (tx - x) * f * 0.9 - s / 2 - 4), Math.round(y + (ty - y) * f - s / 2 - 4), s + 8, s + 8, INK, a); }
-    for (let i = 1; i <= 3; i++) { const f = i / 4, s = 16 - i * 4; g.rect(Math.round(x + (tx - x) * f * 0.9 - s / 2), Math.round(y + (ty - y) * f - s / 2), s, s, PAPER, a); }
-    g.rect(l + 8, top - 4, ww - 16, hh + 8, INK, a); g.rect(l - 4, top + 8, ww + 8, hh - 16, INK, a); g.rect(l, top, ww, hh, INK, a);
-    g.rect(l + 8, top, ww - 16, hh, PAPER, a); g.rect(l, top + 8, ww, hh - 16, PAPER, a); g.rect(l + 4, top + 4, ww - 8, hh - 8, PAPER, a);
-    if (k > 0.6) g.text(text, x, y + 2, 22, INK, 'center', false, { alpha: a });
-  }
+  bubble(g, text, x, y, tx, ty, k, out) { speech(g, text, x, y, tx, ty, k, out); }
 }

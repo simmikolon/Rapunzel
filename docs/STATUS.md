@@ -111,6 +111,17 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The towers, begun** (`element/rescue`, not merged; the plan is
+  `docs/plans/towers.md`): reaching Rapunzel becomes a goal on the way.
+  It is always the same tower; each time he reaches her the witch makes
+  it higher, and each tower brings something new (the first short,
+  outside only). Decided with Simon on 2026-11-29; open are what a lost
+  round costs and what a tower's score is. Built so far: a tower's
+  finale as a scene by itself (`finale.js`, `?scene=finale`): Rapunzel's
+  balcony under the roof, Rapunzel as a whole figure, the witch's spell,
+  the tower growing out of the picture, the lawn again. Seen in still
+  pictures only. Next: the first tower, with the balcony as what he
+  lands on.
 - **The rooms, what is left:** none has a sound of its own (their springs
   sound as the bow does, the moon as the bell; the fires, the brew, the
   frog, the bird and the cuckoo are silent). Nobody new lives in them.

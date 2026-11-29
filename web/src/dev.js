@@ -33,6 +33,8 @@
 //   ?stage=3         start at the door into that stage (the first is 1)
 //   ?lives=5         how many lives a round of stages has (stages.js STAGES.lives; inf: he goes on for ever)
 //   ?story=1         tell the opening story on this visit (0: not; none given: once per device; story.js)
+//   ?scene=finale    show a tower's finale by itself (finale.js): he reaches Rapunzel's balcony, the witch makes the tower
+//                    grow; &tower=2 for another tower's number, &top=300 for its top at another height (m)
 //   ?perf=1          the performance readout: frame times, where they go, the longest frames; a tap on its numbers takes the next
 //                    resolution, a tap on its graph scales the picture up with hard pixels or smoothly (perf.js)
 //   ?res=1.5         the drawing resolution in pixels per logical pixel (1.5, 1.25, 1, 0.75 or 0.5; screen: the screen's own;
@@ -57,7 +59,7 @@ import { POWERS } from './powerups.js';
 export function devParams() {
   const q = new URLSearchParams(location.search);
   return { at: +q.get('at') || 0, spawn: q.get('spawn') || '', dev: q.get('dev') === '1', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
-    stages: q.get('stages') || '', room: q.get('room') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), lives: q.get('lives') || '', story: q.get('story') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '' };
+    stages: q.get('stages') || '', room: q.get('room') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '' };
 }
 
 // Teleport a fresh round to an altitude (in metres) before it starts.
