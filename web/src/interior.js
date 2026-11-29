@@ -26,6 +26,8 @@ import { ROOMS, ROOM_PIECES, ROOM_SMALLS } from './rooms.js';
 const PARALLAX_BRAID = 0.8;
 const WINDOW_EVERY = 3;            // wall tiles from one window to the next
 const WINDOW_FIRST = 3;            // the first window's lower tile (the hall's door takes tiles 0 and 1)
+const CLAD_X = 300, CLAD_ARCH = 116;      // a room's cladding (rooms.js): its side panels are anchored at the wall tile's edges, the piece around a window's arch this high over its tile's foot
+const FLIPPED = { flip: true };
 const BAND_AT = 512;               // a room's band (rooms.js) runs this high over its storey's walkway
 const SILL = 72;                   // from that tile's foot up to the top of the window's sill
 const CHAIN_END = 280;             // the chain's loose end hangs this high above the hall's floor
@@ -215,6 +217,19 @@ export class Interior {
     const camF = cam.layerY(PARALLAX_TOWER);
     const first = Math.max(0, Math.floor(camF / TILE_H)), last = Math.ceil((camF + H) / TILE_H);
     for (let k = first; k <= last; k++) g.blit(A.wall[wallTile(k, this.walled(k))], W / 2 + cam.ox, H - (k * TILE_H - camF) + cam.oy, tintAt(k * TILE_H / PARALLAX_TOWER));
+    // A room's cladding over the stone (rooms.js; `art[key].cladding`): tiles, panelling. A panel to either side
+    // of the window's column (the one drawing, mirrored), and in the column itself a piece that leaves the window
+    // and its stone frame free: all of it over a plain tile, the wall under the sill, or the wall around the arch.
+    for (let k = Math.max(first, WINDOW_FIRST); k <= last; k++) {
+      const room = floorOfStorey(k).room, clad = room && this.art[room.key].cladding;
+      if (!clad) continue;
+      const cx = W / 2 + cam.ox, y = H - (k * TILE_H - camF) + cam.oy, m = k % WINDOW_EVERY, v = hash(k * 41 + 7), tint = tintAt(k * TILE_H / PARALLAX_TOWER);
+      g.blit(clad.side[v % clad.side.length], cx - CLAD_X, y, tint);
+      g.blit(clad.side[(v >>> 4) % clad.side.length], cx + CLAD_X, y, tint ? { flip: true, tint: tint.tint } : FLIPPED);
+      if (m === 2) g.blit(clad.mid, cx, y, tint);
+      else if (m === 0) g.blit(clad.sill, cx, y, tint);
+      else g.blit(clad.arch, cx, y - CLAD_ARCH, tint);
+    }
     // what a room has at its windows (rooms.js): glazing bars, curtains, bottles on the sill
     for (let k = Math.max(WINDOW_FIRST, Math.floor((first - 2) / WINDOW_EVERY) * WINDOW_EVERY); k <= last; k += WINDOW_EVERY) {
       const room = floorOfStorey(k).room;

@@ -5,9 +5,11 @@ import { GREENHOUSE_LOOK } from './art/greenhouse.js';
 import { KITCHEN_LOOK } from './art/kitchen.js';
 import { POTIONS_LOOK, EYE, CIRCLE } from './art/potions.js';
 import { OBSERVATORY_LOOK, SPHERE, DESK_CANDLE } from './art/observatory.js';
+import { BATH_LOOK, BOILER_FIRE } from './art/bath.js';
+import { PARLOUR_LOOK, STOVE_FIRE, TEA, PENDULUM, WHEEL, CUCKOO_DOOR } from './art/parlour.js';
 
-// The witch's own rooms, above the belfry: the greenhouse, the kitchen, the
-// potion room and the observatory. Each is a floor of the tower like the
+// The witch's own rooms, above the belfry: the greenhouse, the bath, the
+// kitchen, the parlour, the potion room and the observatory. Each is a floor of the tower like the
 // four below (the painter, interior.js, takes its row from here; level.js
 // ZONES_INSIDE says who lives in it), and each brings what makes a room
 // another room: its own walkway and what stands on it and hangs over it,
@@ -32,9 +34,12 @@ import { OBSERVATORY_LOOK, SPHERE, DESK_CANDLE } from './art/observatory.js';
 //   lamp     what rides on the chain in a chandelier's place (`art[key].lamp`: two frames lit, one out):
 //            the colour of its light
 //   spring   the bell's place (`art[key].spring`: at rest, pressed): `sound` (an audio.js call), `spark`
-//            (the colour of what flies up) and `puff` (a cloud of it)
+//            (the colour of what flies up), `puff` (a cloud of it) and `feathers` (it loses some)
 //   under    some of its ledges have `art[key].under` hanging under them (world.js)
-//   (and `art[key].band`, if it has one, runs across the wall of every storey, high up: what hangs high hangs from it)
+//   (and `art[key].band`, if it has one, runs across the wall of every storey, high up: what hangs high hangs from it;
+//   `art[key].cladding`, if it has one, covers the wall's stone: { side: [panels left of the window's column, drawn
+//   mirrored on its right], mid: over a plain tile of the column, sill: the wall under a window's sill, arch: the
+//   wall around its arch }. A room so clad is a light room: its art steps back toward its cladding, not the stone.)
 const sway = (time, k, speed = 0.8, amp = 0.03) => Math.sin(time * speed + k) * amp;
 const ARCH = 240;      // from a window's sill up to where its arch begins: a curtain's rod hangs there
 const blit = (name) => (I, g, A, d, dx, dy) => g.blit(A[name], dx, dy);
@@ -113,7 +118,7 @@ function steam(g, x, y, time, k, n = 3) {
 const drift = (cam, camF, i, moved, span = H + 200) => H + 100 - (((i * 311 + moved + camF * 0.7) % span) + span) % span + cam.oy;
 
 const KITCHEN = {
-  key: 'kitchen', from: 70000, tint: '#ffe2c6', ambient: '#b0909c', dim: 0.32,
+  key: 'kitchen', from: 85000, tint: '#ffe2c6', ambient: '#b0909c', dim: 0.32,
   small: ['spoons', 'garlic', 'herbs', 'sconce', 'spoons', 'sconce'],
   gallery: { walk: 'walkway', smallAt: 200,
     furniture: [['oven', 3], ['dresser', 3], ['stores', 3], ['baking', 3], ['none', 1]], top: { oven: 208, dresser: 232, stores: 144, baking: 128 },
@@ -152,7 +157,7 @@ const KITCHEN = {
 };
 
 const POTIONS = {
-  key: 'potions', from: 85000, tint: '#d4bcf0', ambient: '#7d70b8', dim: 0.4,
+  key: 'potions', from: 115000, tint: '#d4bcf0', ambient: '#7d70b8', dim: 0.4,
   small: ['flask', 'hourglass', 'herbs', 'flask', 'sconce', 'flask'],
   gallery: { walk: 'walkway', smallAt: 204,
     furniture: [['cauldron', 4], ['still', 3], ['shelves', 3], ['orb', 2], ['none', 1]], top: { cauldron: 184, still: 184, shelves: 232, orb: 160 },
@@ -225,7 +230,7 @@ const POTIONS = {
 };
 
 const OBSERVATORY = {
-  key: 'observatory', from: 100000, tint: '#bcc8ff', ambient: '#6f7cc8', dim: 0.4,
+  key: 'observatory', from: 130000, tint: '#bcc8ff', ambient: '#6f7cc8', dim: 0.4,
   small: ['starLamp', 'charts', 'starLamp', 'hourglass', 'sconce', 'starLamp'],
   gallery: { walk: 'walkway', smallAt: 204,
     furniture: [['telescope', 4], ['armillary', 3], ['globe', 3], ['desk', 3], ['none', 1]], top: { telescope: 200, armillary: 192, globe: 168, desk: 144 },
@@ -279,11 +284,119 @@ const OBSERVATORY = {
   under: true,
 };
 
-export const ROOMS = [GREENHOUSE, KITCHEN, POTIONS, OBSERVATORY];
+// The bath: one of the two light rooms (its wall is tiled, art/bath.js `cladding`), so its dusk is slight.
+const BATH = {
+  key: 'bath', from: 70000, tint: '#e6f2f4', ambient: '#a9c6d2', dim: 0.15,
+  small: ['sponge', 'soap', 'sconce', 'sponge', 'herbs', 'soap'],
+  gallery: { walk: 'walkway', smallAt: 204,
+    furniture: [['tub', 4], ['washstand', 3], ['boiler', 3], ['screen', 3], ['none', 1]], top: { tub: 144, washstand: 192, boiler: 208, screen: 216 },
+    hung: [['towelRail', 3], ['brushes', 3], ['salts', 3], ['mirror', 2], ['none', 2]] },
+  pieces: {
+    washstand: blit('washstand'), screen: blit('screen'), towelRail: blit('towelRail'), brushes: blit('brushes'), salts: blit('salts'),
+    // the duck rides the foam, the tap drips into it, the bath steams
+    tub(I, g, A, d, dx, dy, side, k, time) {
+      g.blit(A.tub, dx, dy);
+      g.blit(A.duckling, dx - 20 + Math.sin(time * 0.5 + k) * 14, dy + 24 + Math.round(Math.sin(time * 2.1 + k)) * 4, Math.cos(time * 0.5 + k) < 0 ? { flip: true } : undefined);
+      const u = (time * 0.7 + k * 0.31) % 1;
+      if (u < 0.5) g.blit(A.drop, dx + 56, dy + 32 + Math.round(u * 5) * 4);
+      steam(g, dx - 6, dy + 14, time, k);
+    },
+    // the fire behind the boiler's door, and what it lets off
+    boiler(I, g, A, d, dx, dy, side, k, time) {
+      const fl = 0.8 + 0.2 * Math.sin(time * 9 + k * 1.7) * Math.sin(time * 2.3 + k), fx = dx + (BOILER_FIRE.x - 14) * 4, fy = dy + BOILER_FIRE.y * 4;
+      g.blit(A.boiler, dx, dy);
+      g.halo(fx, fy, 40, BATH_LOOK.fireLight, 0.45 * fl, { glow: 0.5 });
+      I.glow(fx, fy, 200, BATH_LOOK.fireLight, 0.14 * fl);
+      steam(g, dx + 46, dy + 108, time, k + 3, 2);
+    },
+  },
+  smalls: { sponge: (I, g, A, d, dx, dy, k, time) => g.blit(A.sponge, dx, dy, { rot: sway(time, k, 0.7) }), soap: (I, g, A, d, dx, dy) => g.blit(A.soap, dx, dy) },
+  // a half curtain of lace in every window
+  window(I, g, A, cx, sill) { g.blit(A.lace, cx, sill); },
+  // drops from the pipes above, and the room's steam
+  life(I, g, A, cam, time, amount, camF) {
+    for (let i = 0; i < 4; i++) {
+      const u = (time * (0.5 + i * 0.07) + i * 0.37) % 1;
+      if (u < 0.6) g.blit(A.drop, W / 2 + Math.sin(i * 12.9898 + Math.floor(time * (0.5 + i * 0.07) + i * 0.37) * 7.1) * 240 + cam.ox, Math.round(u / 0.6 * H / 4) * 4 + cam.oy, { alpha: 0.8 * amount });
+    }
+    for (let i = 0; i < 3; i++) g.puff(W / 2 + Math.sin(time * 0.2 + i * 2.3) * 70 + (i - 1) * 150 + cam.ox, drift(cam, camF, i, time * (22 + i * 5)), 40, 26, BATH_LOOK.steam, 0.1 * amount, { soft: true });
+  },
+  lamp: { light: BATH_LOOK.lampLight },
+  spring: { sound: 'spring', spark: BATH_LOOK.water },
+  under: true,
+};
+
+// The parlour: the other light room (its wall is panelled, art/parlour.js `cladding`), warm where the bath is cool.
+const PARLOUR = {
+  key: 'parlour', from: 100000, tint: '#ffe6cc', ambient: '#c8a48a', dim: 0.2,
+  small: ['plate', 'silhouette', 'sconce', 'keys', 'plate', 'sconce'],
+  gallery: { walk: 'walkway', smallAt: 204,
+    furniture: [['stove', 3], ['armchair', 4], ['longcase', 3], ['spinning', 3], ['none', 1]], top: { stove: 224, armchair: 168, longcase: 240, spinning: 160 },
+    hung: [['cuckooClock', 3], ['sampler', 2], ['lute', 2], ['pictures', 3], ['tapestry', 1], ['mirror', 1], ['none', 2]] },
+  pieces: {
+    sampler: blit('sampler'),
+    // the fire behind the stove's door
+    stove(I, g, A, d, dx, dy, side, k, time) {
+      const fl = 0.8 + 0.2 * Math.sin(time * 9 + k * 1.7) * Math.sin(time * 2.3 + k), fx = dx + (STOVE_FIRE.x - 18) * 4, fy = dy + STOVE_FIRE.y * 4;
+      g.blit(A.stove, dx, dy);
+      g.halo(fx, fy, 44, PARLOUR_LOOK.fireLight, 0.45 * fl, { glow: 0.5 });
+      I.glow(fx, fy, 220, PARLOUR_LOOK.fireLight, 0.15 * fl);
+    },
+    // the tea beside the chair is still hot, and the candle by it burns
+    armchair(I, g, A, d, dx, dy, side, k, time) {
+      g.blit(A.armchair, dx, dy);
+      steam(g, dx + (TEA.x - 20) * 4, dy + TEA.y * 4, time, k, 2);
+      g.halo(dx + 74, dy + 54, 26, INSIDE.candleLight, 0.35 + 0.08 * Math.sin(time * 9 + k), { glow: 0.4 });
+    },
+    // the pendulum behind the long case clock's glass
+    longcase(I, g, A, d, dx, dy, side, k, time) {
+      g.blit(A.clock, dx, dy);
+      g.blit(A.pendulum, dx + (PENDULUM.x - 11) * 4, dy + PENDULUM.y * 4, { rot: Math.sin(time * 2.6 + k) * 0.14 });
+    },
+    // the wheel turns by itself, between its uprights
+    spinning(I, g, A, d, dx, dy, side, k, time) {
+      const flip = side > 0;
+      g.blit(A.wheel, dx + (flip ? -1 : 1) * (WHEEL.x - 19) * 4, dy + WHEEL.y * 4, { rot: time * 1.3 * (flip ? -1 : 1) });
+      g.blit(A.spinning, dx, dy, flip ? { flip: true } : undefined);
+    },
+    // every so often the cuckoo comes out of its door, and nods
+    cuckooClock(I, g, A, d, dx, dy, side, k, time) {
+      g.blit(A.cuckooClock, dx, dy);
+      const u = (time * 0.12 + k * 0.37) % 1;
+      if (u < 0.14) g.blit(A.cuckoo, dx + (CUCKOO_DOOR.x - 11) * 4, dy + (CUCKOO_DOOR.y + 1) * 4 + (Math.floor(u * 60) % 2) * 4);
+    },
+    lute(I, g, A, d, dx, dy, side, k, time) { g.blit(A.lute, dx, dy, { rot: sway(time, k, 0.6, 0.02) }); },
+  },
+  smalls: { plate: (I, g, A, d, dx, dy) => g.blit(A.plate, dx, dy), silhouette: (I, g, A, d, dx, dy) => g.blit(A.silhouette, dx, dy) },
+  // curtains to the sill at every window; on some sills a plant in a pot
+  window(I, g, A, cx, sill, k, time, h) {
+    g.blit(A.drapes, cx, sill - ARCH);
+    if (h % 100 < 55) g.blit(A.plant, cx + ((h >>> 8) % 2 ? 20 : -20), sill);
+  },
+  // dust in the light
+  life(I, g, A, cam, time, amount, camF) {
+    for (let i = 0; i < 9; i++) {
+      const a = (0.25 + 0.25 * Math.sin(time * (0.7 + i * 0.11) + i * 2.1)) * amount;
+      g.rect(Math.round((W / 2 + Math.sin(i * 12.9898) * 230 + Math.sin(time * 0.3 + i) * 20 + cam.ox) / 4) * 4, Math.round(drift(cam, camF, i, -time * (5 + i)) / 4) * 4, 4, 4, PARLOUR_LOOK.mote, a);
+    }
+  },
+  lamp: { light: INSIDE.candleLight },
+  spring: { sound: 'spring', spark: '#8fb4f0', feathers: true },
+  under: true,
+};
+
+export const ROOMS = [GREENHOUSE, BATH, KITCHEN, PARLOUR, POTIONS, OBSERVATORY];
 export const ROOM = Object.fromEntries(ROOMS.map((r) => [r.key, r]));
-// Every room's pieces and small things in one table each, by name: { room, draw }.
+// Every room's pieces and small things in one table each, by name: { room, draw }. A name is one room's, and none
+// of the tower's own (interior.js drawPiece and drawSmall know those: a room may list them in its gallery, as the
+// potion room hangs the tower's niches, but a piece of its own by such a name would never be drawn: the parlour's
+// long case clock is `longcase` because the belfry has a `clock`).
 export const ROOM_PIECES = {}, ROOM_SMALLS = {};
 for (const r of ROOMS) {
-  for (const [name, draw] of Object.entries(r.pieces)) ROOM_PIECES[name] = { room: r.key, draw };
-  for (const [name, draw] of Object.entries(r.smalls)) ROOM_SMALLS[name] = { room: r.key, draw };
+  for (const [table, own] of [[ROOM_PIECES, r.pieces], [ROOM_SMALLS, r.smalls]]) {
+    for (const [name, draw] of Object.entries(own)) {
+      if (table[name]) throw new Error(`rooms.js: ${name} is in ${table[name].room} and in ${r.key}`);
+      table[name] = { room: r.key, draw };
+    }
+  }
 }

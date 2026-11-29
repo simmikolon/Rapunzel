@@ -662,8 +662,8 @@ is a pool to draw from, not a promise.
     small wheels between.
   - ✅ the witch's own rooms, above the belfry (`src/rooms.js`; their
     art in `src/art/greenhouse.js`, `kitchen.js`, `potions.js`,
-    `observatory.js`; `element/tower-rooms`): four more floors, each a
-    room of its own. What makes a room another room: the stone's tint
+    `observatory.js`, `bath.js`, `parlour.js`; `element/tower-rooms`):
+    six more floors, each a room of its own. What makes a room another room: the stone's tint
     and the room's dusk; a walkway of its own build with what stands on
     it and what hangs above it; a band across the wall of every storey,
     high up, that the hung pieces hang from; something at its windows;
@@ -674,6 +674,13 @@ is a pool to draw from, not a promise.
     ones that have a pennant or moss elsewhere, where nobody hangs or
     sits). Nobody new lives in them yet: each leans on two or three of
     the tower's creatures, as the floors below do.
+    Two of the six are light rooms: their wall is clad (`cladding` in a
+    room's art: tiles in the bath, panelling in the parlour), their dusk
+    is slight, and what stands at the wall steps back toward the
+    cladding and not toward the tower's stone. The cladding is laid
+    over the stone in pieces (a panel either side of the window's
+    column, and pieces that leave the window and its frame of dressed
+    stone free), not a set of wall tiles of its own.
     - The greenhouse (550 m): the rampion the tale began with, in pots.
       A potting bench, a lemon tree in a tub, a fan trellis with a bean
       up it, a rain barrel with a frog on its rim that blinks and
@@ -686,7 +693,24 @@ is a pool to draw from, not a promise.
       outside. On the chain a planter with two lights in jars; the
       spring is a great mushroom in a pot (it has a face, and shuts its
       eyes when he lands). Webs and the cat, long ledges, few guards.
-    - The kitchen (700 m): a stone oven with a fire in its mouth and a
+    - The bath (700 m), a light room: square tiles of a pale blue, a
+      glint on each and one in nine with a small blue picture (light,
+      but a step under the pale stone he stands on: on white tiles a
+      ledge, a ghost and a web were all but gone). A copper tub heaped
+      with foam, a duck riding on it and the tap dripping into it; a
+      washstand with a jug and a looking glass; the boiler, a copper
+      drum on a stove with a fire behind its door; a folding screen
+      with herons on it, her dress thrown over it, her striped
+      stockings and her hat. Towels on a brass rail, the brushes, a
+      shelf of bath salts, the tower's gilt mirror; a railing of iron
+      painted white, a frieze of white tiles with a wave in blue as
+      its band; a half curtain of lace in every window; drops from the
+      pipes and steam. On the chain a brass hoop with three lamps of
+      milk glass; the spring is a great rubber duck in a basin (pressed,
+      its eyes go wide and its beak opens). Bats, pikes, guards; no
+      webs (silk is lost on the tiles) and no cat (it will not go near
+      the water).
+    - The kitchen (850 m): a stone oven with a fire in its mouth and a
       kettle steaming on the mantel, a dresser of blue and white
       crockery, the stores (a barrel, a cheese, a sack, a crate), a
       table with the baking on it and a mouse that crosses under it now
@@ -697,7 +721,22 @@ is a pool to draw from, not a promise.
       chain a pot rack with three candles; the spring is a green jelly
       on a plate. The cat's home, guards on the galleries, the back
       stairs.
-    - The potion room (850 m): a cauldron on a green fire whose brew
+    - The parlour (1000 m), the other light room: panelling in a warm
+      brown, a rail across every wall tile and fields set back between
+      stiles. A green tiled stove with a fire behind its door and her
+      socks drying beside it; a wing chair in blue velvet with her
+      knitting on it and a cup of tea steaming on the table by it; a
+      long case clock, its pendulum going behind the glass; a spinning
+      wheel that turns by itself. A cuckoo clock (the cuckoo comes out
+      now and then, and nods), a sampler, a lute, the tower's pictures,
+      tapestry and mirror; a gallery of carved boards with a heart cut
+      out of every one, a board painted with flowers as its band;
+      curtains to the sill at every window and on some sills a plant
+      in a glazed pot; dust in the light. On the chain a wagon wheel
+      with four candles; the spring is a fat velvet cushion (feathers
+      fly). The cat by the stove, a ghost or two, the back stairs: a
+      gentle room.
+    - The potion room (1150 m): a cauldron on a green fire whose brew
       seethes (bubbles rise from it), the still with its copper worm,
       shelves of bottles with a jar in which an eye floats and looks at
       the prince, her crystal ball; a stuffed crocodile, a slate with a
@@ -708,7 +747,7 @@ is a pool to draw from, not a promise.
       flasks (the room's light is the brew's green); the spring is a
       small cauldron whose brew has risen into one great bubble. Bats,
       webs, the cat; the cloak helps.
-    - The observatory (1000 m, and from there up): a telescope on its
+    - The observatory (1300 m, and from there up): a telescope on its
       tripod, turned toward the window, an armillary sphere a planet
       goes round, a globe of the heavens, a desk of charts with a
       candle; a star chart with the Plough, a mobile of sun, moon and
@@ -723,8 +762,9 @@ is a pool to draw from, not a promise.
     dusk and then night in the windows. In stages each is a theme that
     names its room (`room` in `stages.js`) and takes only the light in
     its windows and what is seen through them from its height, so the
-    kitchen is climbed with the forest outside and the greenhouse by
-    day. `?room=kitchen` shows a room at any height.
+    kitchen is climbed with the forest outside, the greenhouse by day,
+    the bath under the open sky and the parlour in the evening's gold.
+    `?room=kitchen` shows a room at any height.
     Purely visual but for the rosters; no sound of their own yet (the
     springs sound as the bow does, the moon as the bell).
   - ✅ where the lights are out (from 150 m, a stretch of 32 to 42 m
@@ -892,29 +932,37 @@ is a pool to draw from, not a promise.
   | 3 | the rose wall | outside | 18 m | 95 m | briar, red roses; niches; teeth under the courses | |
   | 4 | the guard rooms | inside | 124 m | 100 m | | |
   | 5 | the ivy wall | outside | 24 m | 95 m | built in timber, ivy | rain |
-  | 6 | the kitchen | inside | 30 m | 100 m | | the room named (`room`), the forest in its windows |
+  | 6 | the bath | inside | 410 m | 100 m | | the room named (`room`), a light room; the open sky in its windows |
   | 7 | the deep forest | outside | 128 m | 105 m | old stone, moss; torches, gargoyles; a blind arcade | |
-  | 8 | the greenhouse | inside | 262 m | 105 m | | the room named, by day |
+  | 8 | the kitchen | inside | 30 m | 100 m | | the room named, the forest in its windows |
   | 9 | the masons' site | outside | 256 m | 100 m | mended; galleries | |
-  | 10 | the library | inside | 254 m | 130 m | | golden door |
+  | 10 | the parlour | inside | 545 m | 100 m | | the room named, a light room; the evening's gold |
   | 11 | the crumbling tower | outside | 262 m | 100 m | crumbling; banners, gargoyles | a storm |
-  | 12 | the potion room | inside | 560 m | 105 m | | the room named, at sunset |
-  | 13 | above the trees | outside | 468 m | 105 m | slates; banners, gargoyles; glazed tiles; oriels, galleries, stair turrets and clocks in turn | |
-  | 14 | the belfry | inside | 404 m | 105 m | | |
-  | 15 | the night sky | outside | 705 m | 105 m | old stone, briar with white roses; lanterns, oriels | snow |
-  | 16 | the observatory | inside | 706 m | 110 m | | the room named, at night; golden door |
+  | 12 | the greenhouse | inside | 262 m | 105 m | | the room named, by day |
+  | 13 | the wisteria wall | outside | 330 m | 100 m | plain bricks, wisteria; lanterns; a blind arcade; stair turrets | among the birches |
+  | 14 | the library | inside | 254 m | 130 m | | golden door |
+  | 15 | above the trees | outside | 468 m | 105 m | slates; banners, gargoyles; glazed tiles; oriels, galleries, stair turrets and clocks in turn | |
+  | 16 | the potion room | inside | 560 m | 105 m | | the room named, at sunset |
+  | 17 | the evening sky | outside | 560 m | 100 m | built in timber; torches; teeth under the courses; clocks | the sunset, the sky's lanterns rising |
+  | 18 | the belfry | inside | 404 m | 105 m | | |
+  | 19 | the night sky | outside | 705 m | 105 m | old stone, briar with white roses; lanterns, oriels | snow |
+  | 20 | the observatory | inside | 706 m | 110 m | | the room named, at night; golden door |
 
   (Until `element/tower-rooms` the route was ten stages: the dark
   rooms sixth, the library eighth, the belfry tenth. Now, after the
-  hall and the guard rooms, one of the witch's own rooms and one of
-  the tower's take turns inside, and outside the route goes from the
-  forest's floor up into the night. The first four stages are the four
-  they were.)
+  hall and the guard rooms, the witch's own rooms with the library
+  and the belfry among them, a light room after every dark one; and
+  outside the route goes from the forest's floor up into the night,
+  with two themes more, made of parts of the wall no theme had shown
+  (wisteria, and the evening with its lanterns), so that the outside
+  has a stage for every room. The first four stages are the four they
+  were.)
   After these: the crumbling tower, the dark rooms (inside, 136 m: the
   guard rooms with the lights out), the deep forest, the hall, the
   night sky, the kitchen, the ivy wall, the guard rooms, above the
-  trees, the greenhouse, the rose wall, the library, the masons' site,
-  the potion room, the deep forest, the belfry, above the trees, the
+  trees, the bath, the rose wall, the greenhouse, the masons' site,
+  the parlour, the wisteria wall, the library, the evening sky, the
+  potion room, the deep forest, the belfry, above the trees, the
   observatory, and round again. From here on a theme's wall is not as it was the first
   time: the part its recipe leaves open is rolled from the round's
   seed (the ivy wall on old stone, the crumbling tower mossy).
@@ -1458,14 +1506,14 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Sun magnet | reach 380 px around his middle; a pulled pickup flies at 500 → 1800 px/s |
 | Feather | 40 % gravity and at most 600 px/s while falling |
 | String lights | at most one per 768 px of trunk, 65 % of the slots × the deep forest's amount; knots 8 px inside the trunks' inner edge, the right one up to 120 px higher or lower; sag 80–150 px; 8–10 bulbs of 7 × 9 art px; bounce a damped spring (about 1.3 Hz); wave of light 1.3 s; birds on 30 %, a dormouse on 25 % |
-| Inside the tower | floors: the hall 0 m (no stubs, long ledges × 2, bats × 0.8, gallery guards × 0.6, no pikes, no ghost), the guard rooms 120 m (galleries × 0.8, guards × 1.2, pikes × 2.4, bats × 1.2, ghost × 0.6, stairs × 1.5), the library 250 m (webs × 2.4, ghost × 1.9, bats × 1.5, pikes × 1.2, guards × 0.7, the chained book × 1.6 of the bow's chance), the belfry 400 m (bells × 3, boards × 2, bats × 1.9, pikes × 1.2, stairs × 0.5), and above it the witch's own rooms (`rooms.js`): the greenhouse 550 m (webs × 2.4, the cat × 1.4, long ledges × 1.3, the mushroom × 2.2 of the bow's chance, bats × 0.9, pikes × 0.8, guards × 0.6, ghost × 0.5), the kitchen 700 m (the cat × 1.3, galleries × 0.5, guards × 0.8, stairs × 1.2, the jelly × 1.6, bats × 0.8, webs × 0.8, ghost × 0.4), the potion room 850 m (bats × 1.8, webs × 1.6, the cat × 1.2, ghost × 1.2, the cauldron × 2, guards × 0.6), the observatory 1000 m (ghost × 2, pikes × 1.4, bats × 1.3, the moon × 2.4, boards × 1.6, guards × 0.8, the cat × 0.5); a stage may name its room whatever its height (`room`); a floor's stone tint, dusk and wall decor fade over 30 m; chandelier 112 px, bell 104 px (the bow's bounce), gallery 160 px at ± 204; the chain sways with the braid's amplitude (12–68 px) in a wave of 2640 px; a window every 576 px of wall, a torch every 576 px of pillar, a hatch in half of the tiles that may have one (one per 640 px of climb); the pike is 165–195 px inside (130–160 outside) |
+| Inside the tower | floors: the hall 0 m (no stubs, long ledges × 2, bats × 0.8, gallery guards × 0.6, no pikes, no ghost), the guard rooms 120 m (galleries × 0.8, guards × 1.2, pikes × 2.4, bats × 1.2, ghost × 0.6, stairs × 1.5), the library 250 m (webs × 2.4, ghost × 1.9, bats × 1.5, pikes × 1.2, guards × 0.7, the chained book × 1.6 of the bow's chance), the belfry 400 m (bells × 3, boards × 2, bats × 1.9, pikes × 1.2, stairs × 0.5), and above it the witch's own rooms (`rooms.js`): the greenhouse 550 m (webs × 2.4, the cat × 1.4, long ledges × 1.3, the mushroom × 2.2 of the bow's chance, bats × 0.9, pikes × 0.8, guards × 0.6, ghost × 0.5), the bath 700 m (bats × 1.5, pikes × 1.3, galleries × 0.5, guards × 0.8, the duck × 2.2, boards × 1.2, long ledges × 1.2, ghost × 0.3, no webs, no cat), the kitchen 850 m (the cat × 1.3, galleries × 0.5, guards × 0.8, stairs × 1.2, the jelly × 1.6, bats × 0.8, webs × 0.8, ghost × 0.4), the parlour 1000 m (the cat × 1.4, ghost × 1.0, stairs × 1.2, long ledges × 1.3, the cushion × 2, pikes × 0.9, bats × 0.7, guards × 0.7, webs × 0.6), the potion room 1150 m (bats × 1.8, webs × 1.6, the cat × 1.2, ghost × 1.2, the cauldron × 2, guards × 0.6), the observatory 1300 m (ghost × 2, pikes × 1.4, bats × 1.3, the moon × 2.4, boards × 1.6, guards × 0.8, the cat × 0.5); a stage may name its room whatever its height (`room`); a floor's stone tint, dusk and wall decor fade over 30 m; chandelier 112 px, bell 104 px (the bow's bounce), gallery 160 px at ± 204; the chain sways with the braid's amplitude (12–68 px) in a wave of 2640 px; a window every 576 px of wall, a torch every 576 px of pillar, a hatch in half of the tiles that may have one (one per 640 px of climb); the pike is 165–195 px inside (130–160 outside) |
 | Spider's web | 120 × 136 px quarter under a ledge (normal or long, healthy, no bat on it), from 65 m; the spider's tier chance × pacing × 1.0 in the hall, × 1.6 above; 3 tugs free him, the spider bites after 2.2 s; freed he is tossed 320 px up, onto the ledge |
 | Ghost | from 120 m, the crow's tier chance × pacing; 45 % of the crow's speed (60–190 px/s), turns 48 px before the pillars; there 2–3.2 s, out 0.5 s, gone 1.4–2.4 s, in 0.8 s; 56 × 64 px box; drifts toward his height at up to 46 px/s from tier 2 |
 | Stairs (inside) | layout weight 0.3 a side (a branch is 1.0), never within two rows of a gallery; 4 treads of 64 px, 48 px rise, from 28 px beside the middle to the pillar; the next row 314–444 px above the lowest tread |
 | Gates | the first between 120 and 170 m, then every 100–160 m of climb, none from 400 m up; the landing 180 px at ± 134 on the tower layer, a normal branch opposite; the door opens in 0.28 s, the picture closes and opens in 0.3 s each; 0.8 s without hits after it; the first row on the other side 270 px above the landing |
 | The dark (inside) | the first stretch between 150 and 210 m, then every 140–220 m of climb, 32–42 m long, fading in and out over 5.2 m; the picture multiplied down by 86 % toward `#07061a`; the prince's light 340 px (and a faint 560 px); in its rows no dry or short ledges, creatures × 0.7, lanterns × 2.2; chandeliers unlit until landed on |
 | The treasury | golden doors inside the tower only: the first between 40 and 70 m, then every 200–300 m above the last one's way out; never in the dark or at a swarm's floors, 15 m from a gate; a room is its floor, three of six sections (940 to 1250 px each) and its top: the door out 3950 to 4270 px above the floor, the ceiling 720 px over that (a bounce off the highest platform stays under it); some 80 suns, 20 cut stones (3 suns each), 8 goblets (5), the crown (10), three or four chests (8), one heart: about 220 suns' worth; the tower's camera, starting with the floor 100 px above the picture's bottom edge and stopping when 60 px of the ceiling show; the bubble takes a prince whose head is 10 px under the bottom edge (where the tower ends the round), carries him at 240–760 px/s to 130 px above the lowest platform that is at least 100 px above the edge and lets him go there |
-| The witch's cat | the squirrel's tier chance × pacing × 0 in the hall, 0.5 in the guard rooms, 1.0 in the library, 0.6 in the belfry (1.4 in the greenhouse, 1.3 in the kitchen, 1.2 in the potion room, 0.5 in the observatory); on a healthy normal or long ledge without a bat or a web; sees him within 210 px on or up to 3 m over its ledge; wiggle 0.55 s (0.4 s at the top), pounce 0.3 s over at most 150 px, 1.7 s (1.2 s) before the next; 60 × 56 px box |
+| The witch's cat | the squirrel's tier chance × pacing × 0 in the hall, 0.5 in the guard rooms, 1.0 in the library, 0.6 in the belfry (1.4 in the greenhouse, none in the bath, 1.3 in the kitchen, 1.4 in the parlour, 1.2 in the potion room, 0.5 in the observatory); on a healthy normal or long ledge without a bat or a web; sees him within 210 px on or up to 3 m over its ledge; wiggle 0.55 s (0.4 s at the top), pounce 0.3 s over at most 150 px, 1.7 s (1.2 s) before the next; 60 × 56 px box |
 | The weather | rain: 90 / 96 / 30 streaks far, mid, near (a storm half as many again); snow: 200 / 160 / 42 flakes; layers go by at 0.7, 0.95 and 1.25 to 1.3 of the camera's climb; a weather fades out and in over 2.2 s; a storm's gust: 3.5 to 6.5 s calm, 0.9 s in which the curls already show, 1.8 to 2.8 s of blow that carries the prince at up to 230 px/s (200 to 320 px a gust, by its length, if he does not steer against it); a storm takes half the colour out of the picture; lightning every 5 to 14 s, black and white for some 0.2 s; a storm over an outside stage from the third on with a chance of 0.3, drawing up 25 to 50 % into the stage and gone 15 m under its end (some 45 to 50 m of storm); one weather goes over into the next in 3 s, a storm draws up and passes in 5; the endless tower's storms by the clock: first after 35 to 60 s, 18 to 28 s long, 16 to 24 s of sun after, 50 to 100 s calm between; winter: 1 December to 6 January; fronts in the endless tower are 90 m high, the first always clear |
 | The opening story | the tower ends 342 tiles up (about 730 m), Rapunzel's sill 432 px below; the witch circles from 0.4 to 3.7 s, "Rescue me!" from 1.5 to 3.9 s, the braid is let down at 4.1 s; its end is at 700 m after 0.8 s, 564 to 551 m from 1.9 to 2.7 s, 314 to 302 m from 3.8 to 4.6 s, 214 to 202 m from 5.5 to 6.3 s, 13 m at 7.7 s and down at 8.6 s, kept 62 % down the picture; the prince answers 0.2 s later, the title follows 1.5 s after the braid is down (14.2 s in all); the last 10 m are the round's own world; told again at a start: in the app every start, in a browser never (`STORY.again`, hours since it was last told) |
 | Stages (trial) | themes, route and loop in `src/stages.js` (the table in section 7); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
@@ -3979,3 +4027,84 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     does, the moon as the bell; the fire, the brew, the frog and the
     bird are silent). Seen in still pictures of a headless browser
     only, none of it moving and none of it on a phone.
+- 2026-11-29: Two light rooms (`element/tower-rooms`, before it was
+  merged). Simon, of the four rooms: "I wonder whether for variety we
+  should not make two more rooms, each with a lighter theme, one with
+  (white) tiles and one with a lot of wood (like a living room)." The
+  four were all the tower's dark stone in another tint; these two are
+  the contrast. Built: the bath (tiles) and the parlour (panelling);
+  catalogue, section 7. What was decided:
+  - Light, and how light. Inside, the rule has been: the wall is dark,
+    and what is light is what he stands on or what bites. A ledge's
+    pale stone, a ghost and a web's silk are nearly white, so on white
+    tiles they are all but gone (tried, and shown to Simon in a
+    picture of the same frame with both). The bath's tiles are a pale
+    blue a step under the ledges' stone and cool where that is warm; a
+    ledge is still the brightest thing before them. The parlour's
+    panelling is a warm brown a step under the planks one lands on (a
+    gallery, a board), so those still stand off it. Simon to the
+    recommendation: "go on, it all fits."
+  - A light room is three things: a cladding over the wall, a slight
+    dusk (the bath dims by 0.15 and the parlour by 0.20, where the
+    stone rooms dim by 0.27 to 0.40), and art that steps back toward
+    the cladding's colour and not toward the stone's (`recede` with a
+    colour to go toward).
+  - The cladding is not a wall of its own. A set of wall tiles for a
+    room would be 2.8 MB at the start, and the budget had 8 left for
+    everything. It is laid over the stone in pieces
+    (`buildCladding` in `art/interior.js`): a panel either side of the
+    window's column (one drawing, mirrored), a piece over a plain tile
+    of that column, one under a sill and one round an arch with the
+    arch cut out, so that the windows keep their frames of dressed
+    stone. 0.5 MB a room. The pillars stay the tower's stone.
+  - The rosters follow from the wall. The bath has no webs (silk is
+    lost on its tiles; the web's rings more than its rim) and no cat
+    (it will not go near the water), few ghosts; bats, pikes and
+    guards read well on it. The parlour is a gentle room: the cat by
+    the stove, a ghost or two, the back stairs.
+  - The parlour's spinning wheel and its long case clock are of the
+    wall's own stuff: the wheel is dark walnut and the clock has a
+    dark line down its sides, plank on panelling was not to be seen.
+    A piece of a room must not go by a name of the tower's own: the
+    parlour's clock was `clock` at first and the belfry's wall clock
+    was drawn in its place; it is `longcase`, a room's names are
+    checked against each other when the game starts and against the
+    tower's in `rooms.mjs`.
+  - Where they are. In the endless tower a light room after every
+    dark one: the greenhouse 550 m, the bath 700, the kitchen 850, the
+    parlour 1000, the potion room 1150, the observatory 1300 (the last
+    three were at 700, 850 and 1000). Measured as before (good bold,
+    60 runs through each room): the bath 1.11 hits per 100 m and no
+    fall, the parlour 1.04; the kitchen 1.44 where it is now (1.37
+    150 m lower), the potion room 1.10, the observatory 1.27. The
+    outside's reports and a kid's inside are exactly as before; a good
+    bold run inside is another from 685 m up and its baseline is set
+    anew again (median 500 m, mean 631 for 616, 1.04 hits per 100 m as
+    before, falls 24 % of the deaths for 27).
+  - In stages the bath is the sixth stage and the parlour the tenth:
+    after the hall and the guard rooms a light room and a dark one in
+    turn (the bath, the kitchen, the parlour, the greenhouse), then
+    the library, the potion room, the belfry and the observatory. The
+    bath is climbed under the open sky (410 m), the parlour in the
+    evening's gold (545 m). Ten rooms inside want ten stages outside
+    and there were eight themes; rather than climb two of them twice,
+    two more were made of parts of the wall no theme had shown: the
+    wisteria wall (330 m, among the birches: wisteria on the plain
+    bricks, lanterns, a blind arcade, stair turrets) and the evening
+    sky (560 m: timber, torches, clocks, the sunset and the sky's
+    lanterns rising). The route is twenty stages for sixteen.
+    Measured in stages (good bold, lives without end, 60 runs to 1100
+    m): 1.03 hits per 100 m for 0.91, on from a door 1.6 times a run
+    for 1.7; by 100 m of climb 0.13, 0.42, 0.52, 1.38, 0.57, 1.50 (the
+    bath), 1.63, 1.38 (the kitchen), 1.48, 1.10 (the parlour), 1.27
+    for 0.13, 0.42, 0.52, 1.38, 0.57, 1.43, 1.62, 1.32, 0.93, 0.92,
+    0.80: the stretch from 800 m on is harder than it was because the
+    library (0.8, the bots' easiest room) now comes four stages later.
+    A bold kid with three lives has exactly the runs he had.
+  - The art: 4 MB at the start for the two rooms (76 MB of the budget
+    of 80, 72 before; 998 sprites; the atlas 1024 x 1375). The budget
+    is nearly used: another room has to find its megabytes somewhere
+    (the chimney, which is in no round, is 4 % of the art).
+  - Not done: no sound of their own (the duck does not squeak: it
+    sounds as the bow does, as the cushion does). Seen in still
+    pictures of a headless browser only.

@@ -20,7 +20,7 @@
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
-//   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|potions|observatory (rooms.js)
+//   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|bath|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
 //   ?veil=0.5        how strongly the tower's wall is set back outside (0 not at all, up to 0.9; background.js TOWER_VEIL)
 //   ?wall=ivy        one recipe of the tower's wall all the way up: what it is built of (stone|worn|mended|slate|timber), what

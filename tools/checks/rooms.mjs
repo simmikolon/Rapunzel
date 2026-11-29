@@ -1,12 +1,14 @@
-// The rooms above the belfry (web/src/rooms.js): the greenhouse, the kitchen, the potion room, the observatory.
+// The rooms above the belfry (web/src/rooms.js): the greenhouse, the bath, the kitchen, the parlour, the potion room,
+// the observatory.
 //   node tools/checks/rooms.mjs        (needs tools/serve.py running)
 // Each room is drawn at a height of the endless tower where another floor would be (?room=), with its own thing on the
 // chain, its spring (at rest and pressed) and a ledge with something hanging under it, lit and with the lights out;
 // the endless tower has each at its own height and says its name there; in stages the themes that name a room are
 // climbed as that room, whatever the floor at their height. No error in the page, and a picture of each.
 import { launch, GAME, OUT } from './lib.mjs';
-const ROOMS = { greenhouse: 'the greenhouse', kitchen: 'the kitchen', potions: 'the potion room', observatory: 'the observatory' };
-const AT = { greenhouse: 600, kitchen: 750, potions: 900, observatory: 1050 };      // a height inside each room's floor of the endless tower
+const ROOMS = { greenhouse: 'the greenhouse', bath: 'the bath', kitchen: 'the kitchen', parlour: 'the parlour', potions: 'the potion room', observatory: 'the observatory' };
+const AT = { greenhouse: 600, bath: 750, kitchen: 900, parlour: 1050, potions: 1200, observatory: 1350 };      // a height inside each room's floor of the endless tower
+const CLAD = ['bath', 'parlour'];      // the light rooms: their wall is clad (tiles, panelling)
 let failed = 0;
 const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) failed++; };
 const browser = await launch();
@@ -33,7 +35,8 @@ const stage = (page, opts) => page.evaluate(async ({ pressed, unlit }) => {
   w.player.x = -150; w.player.y = y0 - 250; w.player.vy = 0;
   window.game.update = () => {};
   const R = w.roomOf(bell);
-  return { room: R && R.key, zone: w.level.zone(bell.y).name, lamp: !!(R && w.art[R.key].lamp.length === 3), spring: !!(R && w.art[R.key].spring.length === 2), under: !!(R && w.art[R.key].under) };
+  const clad = R && w.art[R.key].cladding;
+  return { room: R && R.key, zone: w.level.zone(bell.y).name, lamp: !!(R && w.art[R.key].lamp.length === 3), spring: !!(R && w.art[R.key].spring.length === 2), under: !!(R && w.art[R.key].under), clad: !!(clad && clad.side.length && clad.mid && clad.sill && clad.arch) };
 }, opts);
 
 for (const [key, name] of Object.entries(ROOMS)) {
@@ -43,6 +46,7 @@ for (const [key, name] of Object.entries(ROOMS)) {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/room_${key}.png` });
   ok(a.room === key && a.zone === name && a.lamp && a.spring && a.under, `?room=${key}: ${name} at 300 m, with its lamp, its spring and what hangs under a ledge`);
+  ok(a.clad === CLAD.includes(key), CLAD.includes(key) ? `${key}: its wall is clad` : `${key}: the tower's stone`);
   ok(page.errors.length === 0, `${key}: no error in the page${page.errors.length ? ': ' + page.errors.join(' | ') : ''}`);
   await page.close();
   // the spring pressed, the lamp out
@@ -59,6 +63,17 @@ for (const [key, name] of Object.entries(ROOMS)) {
   await page.screenshot({ path: `${OUT}/room_${key}_endless.png` });
   ok(b.zone === name && b.room === null, `the endless tower at ${AT[key]} m is ${name}`);
   ok(page.errors.length === 0, `${key} in the endless tower, the lights going out: no error in the page${page.errors.length ? ': ' + page.errors.join(' | ') : ''}`);
+  await page.close();
+}
+// A piece's name is one room's, and none of the tower's own (interior.js draws those first).
+{
+  const page = await open('place=inside&at=300');
+  const clash = await page.evaluate(async () => {
+    const { ROOM_PIECES, ROOM_SMALLS } = await import('/src/rooms.js');
+    const own = new Set([...(await (await fetch('/src/interior.js')).text()).matchAll(/d\.kind === '(\w+)'/g)].map((m) => m[1]));
+    return [...Object.keys(ROOM_PIECES), ...Object.keys(ROOM_SMALLS)].filter((k) => own.has(k));
+  });
+  ok(clash.length === 0, `no room has a piece by a name of the tower's own${clash.length ? ': ' + clash.join(', ') : ''}`);
   await page.close();
 }
 // Below the belfry's end the tower is the tower it was.
@@ -85,7 +100,7 @@ for (const [key, name] of Object.entries(ROOMS)) {
     ok(p.errors.length === 0, `stage ${n}: no error in the page${p.errors.length ? ': ' + p.errors.join(' | ') : ''}`);
     await p.close();
   }
-  ok(seen.size === 4, 'four themes name a room');
+  ok(seen.size === Object.keys(ROOMS).length, 'every room is a theme of its own');
 }
 await browser.close();
 console.log(failed ? `${failed} FAILED` : 'all ok');

@@ -53,7 +53,8 @@ import { clamp } from './util.js';
 //           stage is built as ever). No theme says so for now: it was
 //           found nearly impossible to play as dark as it is
 //   room    (inside) the room it is, of those above the belfry (rooms.js:
-//           'greenhouse', 'kitchen', 'potions', 'observatory'), whatever
+//           'greenhouse', 'bath', 'kitchen', 'parlour', 'potions',
+//           'observatory'), whatever
 //           the floor at its height. In the endless tower those rooms come
 //           only from 550 m on, where it is dusk and then night outside; a
 //           stage that names its room takes only the light in the windows
@@ -79,6 +80,10 @@ export const THEMES = {
   crumbling: { name: 'the crumbling tower', place: 'outside', at: 262, len: 100, wall: 'worn', hung: 'banners', edge: 'gargoyles', weather: 'storm' },
   sky:       { name: 'above the trees', place: 'outside', at: 468, len: 105, wall: 'slate', hung: 'banners', edge: 'gargoyles', mark: 'all', course: 'tiles' },
   night:     { name: 'the night sky', place: 'outside', at: 705, len: 105, wall: 'stone', growth: 'briar', roses: 1, hung: 'lanterns', mark: 'oriels', course: 'checker', weather: 'snow' },
+  // (two more of the wall's parts no theme had shown, so that the outside has a stage for every room inside:
+  // wisteria on the plain wall among the birches, and the evening, when the sky's lanterns rise)
+  wisteria:  { name: 'the wisteria wall', place: 'outside', at: 330, len: 100, growth: 'wisteria', hung: 'lanterns', course: 'arches', mark: 'turrets' },
+  evening:   { name: 'the evening sky', place: 'outside', at: 560, len: 100, wall: 'timber', hung: 'torches', mark: 'clocks', course: 'dentils' },
   // inside
   // (a stage stays inside one band of the tower's floors, 0, 120, 250 and 400 m: the floor is its furniture)
   hall:      { name: 'the hall', place: 'inside', at: 4, len: 114, vault: true },
@@ -92,15 +97,19 @@ export const THEMES = {
   greenhouse:  { name: 'the greenhouse', place: 'inside', room: 'greenhouse', at: 262, len: 105 },
   potions:     { name: 'the potion room', place: 'inside', room: 'potions', at: 560, len: 105 },
   observatory: { name: 'the observatory', place: 'inside', room: 'observatory', at: 706, len: 110, vault: true },
+  // (the two light rooms: the bath with the open sky in its windows, the parlour in the evening's gold)
+  bath:        { name: 'the bath', place: 'inside', room: 'bath', at: 410, len: 100 },
+  parlour:     { name: 'the parlour', place: 'inside', room: 'parlour', at: 545, len: 100 },
 };
 
 export const STAGES = {
   // the stages of a round, first to last (the places take turns) ...
-  // (outside from the forest's floor up into the night; inside, after the hall and the guard rooms, one of the witch's own rooms
-  // and one of the tower's in turn. The guard rooms stay fourth: their guards and pikes hit a good deal harder two stages on.)
-  route: ['lawn', 'hall', 'roses', 'guards', 'ivy', 'kitchen', 'deep', 'greenhouse', 'site', 'library', 'crumbling', 'potions', 'sky', 'belfry', 'night', 'observatory'],
+  // (outside from the forest's floor up into the night; inside the hall and the guard rooms, then the witch's own rooms with
+  // the library and the belfry among them, a light room after every dark one: the bath, the kitchen, the parlour, the
+  // greenhouse. The guard rooms stay fourth: their guards and pikes hit a good deal harder two stages on.)
+  route: ['lawn', 'hall', 'roses', 'guards', 'ivy', 'bath', 'deep', 'kitchen', 'site', 'parlour', 'crumbling', 'greenhouse', 'wisteria', 'library', 'sky', 'potions', 'evening', 'belfry', 'night', 'observatory'],
   // ... and after the last of them these, round and round, for as long as he lasts
-  loop: ['crumbling', 'dark', 'deep', 'hall', 'night', 'kitchen', 'ivy', 'guards', 'sky', 'greenhouse', 'roses', 'library', 'site', 'potions', 'deep', 'belfry', 'sky', 'observatory'],
+  loop: ['crumbling', 'dark', 'deep', 'hall', 'night', 'kitchen', 'ivy', 'guards', 'sky', 'bath', 'roses', 'greenhouse', 'site', 'parlour', 'wisteria', 'library', 'evening', 'potions', 'deep', 'belfry', 'sky', 'observatory'],
   calmAfter: 500,         // nobody waits right behind a door: no creatures for this far into a stage
   calmBefore: 1200,       // and its last stretch is a breather before the door
   doorGap: 270,           // the door's landing this far above the floor at a stage's end: an easy jump

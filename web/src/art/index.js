@@ -29,6 +29,8 @@ import { buildGreenhouse } from './greenhouse.js';
 import { buildKitchen } from './kitchen.js';
 import { buildPotions } from './potions.js';
 import { buildObservatory } from './observatory.js';
+import { buildBath } from './bath.js';
+import { buildParlour } from './parlour.js';
 
 // A life in the HUD (the tower in stages): the prince's head with its crown, cut from his standing sprite.
 function lifeIcon(prince) {
@@ -72,5 +74,7 @@ export function buildAllArt() {
     kitchen: buildKitchen(),
     potions: buildPotions(),
     observatory: buildObservatory(),
+    bath: buildBath(),
+    parlour: buildParlour(),
   };
 }

@@ -67,12 +67,17 @@ export const ZONES_INSIDE = [
   // spring (the bell's slot).
   // The greenhouse: webs between the plants and the cat among the pots; long ledges, few guards.
   { name: 'the greenhouse',  room: 'greenhouse', from: 55000, mul: { ...OUTSIDERS, gallery: 0.4, guard: 0.6, grabber: 0.8, bat: 0.9, web: 2.4, ghost: 0.5, cat: 1.4, bell: 2.2, stairs: 0.6, long: 1.3, feather: 1.3 } },
+  // The bath, one of the two light rooms: bats under its ledges, pikes from the hatches, the duck to bounce on;
+  // no webs (silk is lost on its tiles) and no cat (it will not go near the water), few ghosts.
+  { name: 'the bath',        room: 'bath', from: 70000, mul: { ...OUTSIDERS, gallery: 0.5, guard: 0.8, grabber: 1.3, bat: 1.5, web: 0.0, ghost: 0.3, cat: 0.0, bell: 2.2, board: 1.2, long: 1.2, feather: 1.3 } },
   // The kitchen: the cat's home, guards on the galleries (where the food is), the back stairs.
-  { name: 'the kitchen',     room: 'kitchen', from: 70000, mul: { ...OUTSIDERS, gallery: 0.5, guard: 0.8, grabber: 1.0, bat: 0.8, web: 0.8, ghost: 0.4, cat: 1.3, bell: 1.6, stairs: 1.2 } },
+  { name: 'the kitchen',     room: 'kitchen', from: 85000, mul: { ...OUTSIDERS, gallery: 0.5, guard: 0.8, grabber: 1.0, bat: 0.8, web: 0.8, ghost: 0.4, cat: 1.3, bell: 1.6, stairs: 1.2 } },
+  // The parlour, the other light room: the cat by the stove, a ghost or two, the back stairs; a gentle room.
+  { name: 'the parlour',     room: 'parlour', from: 100000, mul: { ...OUTSIDERS, gallery: 0.4, guard: 0.7, grabber: 0.9, bat: 0.7, web: 0.6, ghost: 1.0, cat: 1.4, bell: 2.0, stairs: 1.2, long: 1.3 } },
   // The potion room: bats in the fumes, webs in every corner, the cat; the cloak helps.
-  { name: 'the potion room', room: 'potions', from: 85000, mul: { ...OUTSIDERS, gallery: 0.3, guard: 0.6, grabber: 1.0, bat: 1.8, web: 1.6, ghost: 1.2, cat: 1.2, bell: 2.0, cloak: 1.4 } },
+  { name: 'the potion room', room: 'potions', from: 115000, mul: { ...OUTSIDERS, gallery: 0.3, guard: 0.6, grabber: 1.0, bat: 1.8, web: 1.6, ghost: 1.2, cat: 1.2, bell: 2.0, cloak: 1.4 } },
   // The observatory, under the roof: ghosts by starlight, pikes from the hatches, moons to bounce on, staging boards.
-  { name: 'the observatory', room: 'observatory', from: 100000, mul: { ...OUTSIDERS, gallery: 0.5, guard: 0.8, grabber: 1.4, bat: 1.3, web: 0.8, ghost: 2.0, cat: 0.5, bell: 2.4, board: 1.6, stairs: 0.8, feather: 1.5 } },
+  { name: 'the observatory', room: 'observatory', from: 130000, mul: { ...OUTSIDERS, gallery: 0.5, guard: 0.8, grabber: 1.4, bat: 1.3, web: 0.8, ghost: 2.0, cat: 0.5, bell: 2.4, board: 1.6, stairs: 0.8, feather: 1.5 } },
 ];
 export function zoneAt(y, zones = ZONES) {
   let z = zones[0];

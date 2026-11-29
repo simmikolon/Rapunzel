@@ -849,6 +849,7 @@ export class World {
       if (!R) { this.audio.bell(); this.particles.sparkles(pl.x, pl.y, 8, '#ffe9a0'); return; }
       this.audio[R.spring.sound]();
       if (R.spring.puff) this.particles.cloudPuff(pl.x, pl.y, 60, 6);
+      if (R.spring.feathers) this.particles.feathers(pl.x, pl.y, true, 6);
       this.particles.sparkles(pl.x, pl.y, 8, R.spring.spark);
       return;
     }
