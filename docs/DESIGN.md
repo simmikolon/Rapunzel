@@ -22,11 +22,14 @@ drawings. The prince bounces up branches of the two trees and ribbons
 tied to Rapunzel's braid while the witch and the forest try to stop him.
 Audience: kids first (the author's daughter), adults for high scores.
 
-**Where it is going**: a campaign of towers, each with Rapunzel waiting at
-the window at the top, each in its own land (forest, snow, rain, summer,
-jungle, night, space), with an upgrade store between towers and short
-scenes that tell the story. Until then, and alongside it forever, an
-**Endless Tower** mode: the same world without an end, for high scores.
+**Where it is going**: a row of towers with Rapunzel waiting at the top
+of each. It is always the same tower: every time he reaches her, the
+witch makes it higher, and the next one has more in it (section 8,
+`docs/plans/towers.md`). Short scenes tell the story. Alongside it
+forever, an **Endless Tower** mode: the same world without an end, for
+high scores. (Until 2026-11-29 the plan was a campaign of towers each in
+its own land, forest, snow, jungle, space; that would want new pictures
+for every tower, and is put off for as long as this one tower carries.)
 
 Principles:
 
@@ -1403,29 +1406,47 @@ is a pool to draw from, not a promise.
   for kids (collect suns on easy towers, buy a heart).
 - ❓ pricing; suns inflate with boost punches (+3 each).
 
-**Scenes (campaign)**
-- 💡 intro at the foot of the tower (the witch cackles from the window),
-  the rescue (she pulls him up by the braid, lanterns rise, a cheer), the
-  kidnapping gag ("she is in another tower"), the light bridge.
+**Scenes**
+- ✅ the opening story (above).
+- 🔜 a tower's finale (`src/finale.js`, art in `art/finale.js`; a trial
+  on `element/rescue`, `?scene=finale`): he lands on Rapunzel's balcony
+  under the roof, she runs out to him, hearts and lanterns; the witch
+  comes, puts him in a soap bubble and makes the tower grow out of the
+  ground, Rapunzel on her balcony carried up and away; on the lawn the
+  braid comes down again and he answers "On my way!" as in the opening
+  story. Not in a round yet: the towers it closes are to come
+  (`docs/plans/towers.md`).
+- 💡 the last tower's end: the witch beaten, the way down the braid
+  together.
 
-## 8. Campaign vision (later)
+## 8. The towers (next)
 
-- Each tower: seed, height, theme, zones with their rosters, difficulty
-  curve with breathers, hand-placed set pieces, boss, star criteria.
-  Fixed seed so towers are learnable.
-- Narrative engine: every rescue, the witch whisks Rapunzel to a new tower
-  in another land; the last tower is the showdown.
-- The braid ends at Rapunzel's window: the tower's height is her hair's
-  length. A vertical progress bar with her window at the top.
-- Portals between towers (travel animation) and mid-tower warps as
-  checkpoints: restarting a four-minute tower from zero after dying at
-  90 % is what makes kids quit.
-- Stars for replay without grinding: reach her; enough suns; no heart lost.
-- Suns persist; the store sits between towers.
+Decided on 2026-11-29 (the decision log; the plan with its open
+questions is `docs/plans/towers.md`):
 
-❓ Open: retry rules and whether suns survive a death (suggestion: keep
-them); endless unlocked from the start (suggestion: yes); theme order and
-launch count (suggestion: forest, snow, night sky); exact star criteria.
+- Reaching Rapunzel is a goal on the way, not the end of the game. At a
+  tower's top is her balcony; landing on it is the tower climbed.
+- It is always the same tower. When he has reached her, the witch makes
+  it higher by magic and he starts again at its foot (the finale,
+  section 7).
+- Every tower brings something new: the first is very short and easy,
+  outside only, in the lower forest; then the deep forest, then the
+  inside with its doors, then more rooms, more of the outside, the sky,
+  the night. More creatures and more kinds of them with every tower, and
+  each a little harder. Five to seven towers.
+- From the tower that has an inside, the way leads through doors, as in
+  the tower in stages: the player has to go in.
+- The endless climbs stay, for the high score in metres.
+
+❓ Open: what a lost round costs (proposal: a tower reached stays
+reached), what a tower's score is (proposal: stars for time, suns and
+lives, the metres stay the endless climbs'), what reaching her gives (a
+ribbon of hers for every tower; a climber unlocked), the last tower's
+end.
+
+Kept from the campaign vision this replaces, for later: suns as a
+currency and a store between towers; further towers in lands of their
+own (snow, jungle, space) once this one is climbed.
 
 ## 9. Roadmap (intended order, not a contract)
 
@@ -1437,7 +1458,8 @@ launch count (suggestion: forest, snow, night sky); exact star criteria.
 | 3 | Deep forest zone | ✅ squirrels, fog, falling leaves, light shafts and motes, dapple, boughs, birds, butterflies, owls, acorns, gusts, cloud cover, fireflies' behaviour, zone-keyed sky and light, tree variety (branch variants, trunk life, a tree per zone), branch lengths (stub, short, normal, long), string lights with moths, birds and a dormouse, bats under the branches; 🔜 thorny branches, cross branch; sound later | in progress |
 | 4 | Windows zone | ✅ windows spread across the tower, guards reaching out of them, the witch with scissors cutting the braid; 🔜 Rapunzel's cameo (balconies moved above the treeline) | in progress |
 | 5 | Above the trees and the end of the tower | ✅ treeline, cloud platforms (thick, wispy, drifting, storm with lightning), sky lanterns, storks, updrafts, balconies with guards and flowerpots, the flock of starlings to boost through; 🔜 Rapunzel's window as a goal element; with it the forest tower exists, so a minimal campaign mode (play to the window, progress bar, stars) | in progress |
-| 6 | Store and scenes | Suns as currency, upgrades, cosmetics; rescue, intro and kidnapping scenes; light bridge | 💡 |
+| 5b | The towers | Reaching Rapunzel: her balcony at the top, the finale (the witch makes the tower grow), a row of five to seven towers that each bring something new. 🔜 the finale as a scene (`element/rescue`); then the first tower. `docs/plans/towers.md` | in progress |
+| 6 | Store and scenes | Suns as currency, upgrades, cosmetics; the last tower's end | 💡 |
 | 7 | Tower two | Snow zones with their own roster; endless chains them automatically | 💡 |
 | next | Inside the tower | A second place, chosen on the title sign. ✅ the switch, the room (pillars, windows with the outside behind them, the hall, ledges, chandeliers and the bell on the chain, scaffold boards, galleries, bats and guards, its light); 🔜 its own things (stairs, web, ghost, bat swarm), floors, gates. Plan in `docs/plans/tower-interior.md` | in progress |
 | later | ✅ weather (rain, snow, storms that push, the golden hour, the lawn snowed in around Christmas: `weather.js`), ✅ vines in the deep forest; selectable worlds, FX preset auto-fallback | 💡 |
@@ -4129,3 +4151,24 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     has exactly the runs he had.
   - The art: 74 MB at the start of the budget of 80 (76 with the
     bath; 973 sprites; the atlas 1024 x 1339).
+- 2026-11-29: Reaching Rapunzel, and the towers (`element/rescue`).
+  Simon: the game has no end, one sees the princess at the start and
+  never reaches her; he had held back from an end because the score is
+  the height, and a tower that ends would break it. Talked through, and
+  decided:
+  - Reaching her is a goal on the way and the game goes on. The endless
+    climbs keep the height as their score.
+  - Not another tower each time (it would want new pictures): the
+    witch makes the same tower higher once Rapunzel has been reached.
+    So a later tower is this one with more in it, and what is new can
+    be brought in one thing at a time: the first tower very short and
+    easy, outside and in the lower forest only; then the deep forest;
+    then the inside; then room after room. More creatures and more
+    kinds with every tower, each a little harder. Five to seven
+    towers, not three.
+  - The doors of the tower in stages stay, so that the player has to
+    go inside.
+  - First the scene at the top and the one in which the witch takes
+    her away again, then the first tower. The plan, a first table of
+    seven towers and what is open (what a lost round costs, what a
+    tower's score is) are in `docs/plans/towers.md`.
