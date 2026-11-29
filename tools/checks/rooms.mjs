@@ -1,14 +1,14 @@
-// The rooms above the belfry (web/src/rooms.js): the greenhouse, the bath, the kitchen, the parlour, the potion room,
-// the observatory.
+// The rooms above the belfry (web/src/rooms.js): the greenhouse, the kitchen, the parlour, the potion room, the
+// observatory.
 //   node tools/checks/rooms.mjs        (needs tools/serve.py running)
 // Each room is drawn at a height of the endless tower where another floor would be (?room=), with its own thing on the
 // chain, its spring (at rest and pressed) and a ledge with something hanging under it, lit and with the lights out;
 // the endless tower has each at its own height and says its name there; in stages the themes that name a room are
 // climbed as that room, whatever the floor at their height. No error in the page, and a picture of each.
 import { launch, GAME, OUT } from './lib.mjs';
-const ROOMS = { greenhouse: 'the greenhouse', bath: 'the bath', kitchen: 'the kitchen', parlour: 'the parlour', potions: 'the potion room', observatory: 'the observatory' };
-const AT = { greenhouse: 600, bath: 750, kitchen: 900, parlour: 1050, potions: 1200, observatory: 1350 };      // a height inside each room's floor of the endless tower
-const CLAD = ['bath', 'parlour'];      // the light rooms: their wall is clad (tiles, panelling)
+const ROOMS = { greenhouse: 'the greenhouse', kitchen: 'the kitchen', parlour: 'the parlour', potions: 'the potion room', observatory: 'the observatory' };
+const AT = { greenhouse: 600, kitchen: 750, parlour: 900, potions: 1050, observatory: 1200 };      // a height inside each room's floor of the endless tower
+const CLAD = ['parlour'];      // the light room: its wall is clad (panelling)
 let failed = 0;
 const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) failed++; };
 const browser = await launch();

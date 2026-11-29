@@ -1050,7 +1050,7 @@ export function recede(sprite, k, toward = K.wall) {
 }
 
 // --- cladding ------------------------------------------------------------------------
-// A room may cover the wall's stone (rooms.js: white tiles, panelling). The
+// A room may cover the wall's stone (rooms.js: the parlour's panelling). The
 // wall's tiles are the biggest thing in the atlas, so a room does not get
 // tiles of its own: its cladding is laid over the stone in pieces that
 // leave the window and its frame of dressed stone free. `paint(t, w, h, x0,

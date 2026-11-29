@@ -4,7 +4,7 @@ import { RNG } from '../util.js';
 import { STONEWORK as K, SHADE, recede, buildCladding } from './interior.js';
 
 // The parlour, one of the witch's own rooms above the belfry (rooms.js),
-// and one of the two light ones: its wall is panelled in wood. A green
+// and the light one among them: its wall is panelled in wood. A green
 // tiled stove with her socks drying on it, a wing chair with her knitting
 // and a cup of tea beside it, a long case clock, a spinning wheel that
 // turns by itself; a cuckoo clock, a sampler, a lute; a gallery of carved

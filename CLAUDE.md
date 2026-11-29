@@ -72,11 +72,11 @@ which only copies the two folders together). The design document
 - `background.js` sky, tower, forest, trees and the drawing order;
   `atmosphere.js` fog, leaves, forest life; `weather.js` rain, snow,
   storm, golden hour; `interior.js` the inside of the tower;
-  `rooms.js` (the rooms above the belfry: greenhouse, bath, kitchen,
-  parlour, potion room, observatory; what each brings, its art in
-  `art/greenhouse.js`, `art/bath.js`, `art/kitchen.js`, `art/parlour.js`,
-  `art/potions.js`, `art/observatory.js`; the bath and the parlour are
-  light rooms, their wall clad in tiles and panelling);
+  `rooms.js` (the rooms above the belfry: greenhouse, kitchen, parlour,
+  potion room, observatory; what each brings, its art in
+  `art/greenhouse.js`, `art/kitchen.js`, `art/parlour.js`,
+  `art/potions.js`, `art/observatory.js`; the parlour is a light room,
+  its wall clad in panelling);
   `towerwall.js` (the wall in sections: what it is built of, what grows
   on it, what hangs on it and stands out from it, rolled for every round),
   `art/tower.js` the wall's looks, `art/cladding.js` more of them (slates, timber, wisteria),
@@ -134,7 +134,7 @@ which only copies the two folders together). The design document
   `?place=inside&at=50&spawn=vault` puts a golden door to the treasury
   above the start (`vault1` to `vault6` pick the room's first section);
   `?place=inside&at=200&spawn=dark` puts the lights out above the start;
-  `?room=greenhouse|bath|kitchen|parlour|potions|observatory` makes every height inside
+  `?room=greenhouse|kitchen|parlour|potions|observatory` makes every height inside
   that room (`web/src/rooms.js`; in the endless tower they come from 550 m
   on, in stages a theme names its room);
   outside, `?at=150&spawn=dark` puts the dark wood there (no light through the
