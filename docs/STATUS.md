@@ -111,17 +111,22 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **The towers, begun** (`element/rescue`, not merged; the plan is
-  `docs/plans/towers.md`): reaching Rapunzel becomes a goal on the way.
-  It is always the same tower; each time he reaches her the witch makes
-  it higher, and each tower brings something new (the first short,
-  outside only). Decided with Simon on 2026-11-29; open are what a lost
-  round costs and what a tower's score is. Built so far: a tower's
-  finale as a scene by itself (`finale.js`, `?scene=finale`): Rapunzel's
-  balcony under the roof, Rapunzel as a whole figure, the witch's spell,
-  the tower growing out of the picture, the lawn again. Seen in still
-  pictures only. Next: the first tower, with the balcony as what he
-  lands on.
+- **The towers, a trial** (`element/rescue`, not merged; the plan is
+  `docs/plans/towers.md`): reaching Rapunzel is a goal on the way. It is
+  always the same tower; each time he reaches her the witch makes it
+  higher, and each tower brings something new. On the branch the
+  title's TOWER climb is seven towers (`STAGES.towers`: the first 60 m
+  outside, the second 150 m into the deep forest, doors and the inside
+  from the third, the seventh eleven stages); a tower's last stage ends
+  at Rapunzel's balcony under the roof, landing on it shows the finale
+  (`finale.js`: the witch's spell, the tower grows out of the picture),
+  and the next tower begins at its foot with a countdown.
+  `?tower=3` begins at a tower's foot, `?scene=finale` shows the scene
+  alone. Open, and Simon's to say: what a lost round costs (as built it
+  begins again at the first tower), what a tower's score is, and the
+  tuning (a child bot climbs the first tower in 93 % of its runs and
+  the second in a third of them). Not played by anybody yet, seen in
+  still pictures only.
 - **The rooms, what is left:** none has a sound of its own (their springs
   sound as the bow does, the moon as the bell; the fires, the brew, the
   frog, the bird and the cuckoo are silent). Nobody new lives in them.

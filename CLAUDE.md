@@ -82,10 +82,10 @@ which only copies the two folders together). The design document
   `art/tower.js` the wall's looks, `art/cladding.js` more of them (slates, timber, wisteria),
   `art/hung.js` lanterns, torches, banners, niches, the clock, doves, gargoyles,
   `art/outline.js` the gallery round the tower, the oriel and the stair turret.
-- `stages.js` the stages' themes and order; `story.js` the opening story;
-  `finale.js` a tower's finale (he reaches Rapunzel's balcony, the witch
-  makes the tower grow; art in `art/finale.js`; the towers it closes are
-  planned in `docs/plans/towers.md`);
+- `stages.js` the stages' themes and the towers they make; `story.js` the
+  opening story; `finale.js` a tower's finale (he reaches Rapunzel's
+  balcony, the witch makes the tower grow; art in `art/finale.js`; the
+  plan is `docs/plans/towers.md`);
   `settings.js` the settings and their sign; `input.js` keys, touch
   (hold, slide), tilt; `hud.js`, `title.js`, `sign.js` what is on screen
   beside the game.
@@ -146,18 +146,23 @@ which only copies the two folders together). The design document
   visit (`web/src/weather.js`), `?season=winter|summer` whether the lawn
   is snowed in as around Christmas, `?storm=8` brings the endless tower's
   first storm after 8 s.
-  The tower in stages (a trial; the title's TOWER board): what each stage is
+  The towers (a trial; the title's TOWER board; `docs/plans/towers.md`): a
+  tower is a row of stages from the lawn to Rapunzel's balcony, and each
+  tower climbed makes the next one higher. What each stage is
   (place, the height it is taken from, length, wall, weather, dark, golden door) and
-  their order are written down in `web/src/stages.js` (`THEMES`, `STAGES`).
-  `?stages=1|0` picks the mode or the endless game for a visit, `?stage=3`
-  starts at that stage's door, `?lives=5` (or `inf`) sets the lives of a
-  round (`?place=`, `?at=` and `?spawn=` mean the endless tower).
+  which stages make which tower are written down in `web/src/stages.js`
+  (`THEMES`, `STAGES.towers`).
+  `?stages=1|0` picks the mode or the endless game for a visit, `?tower=3`
+  begins at that tower's foot, `?stage=4` at that stage's door (counted
+  through all the towers), `?lives=5` (or `inf`) sets the lives of a
+  tower (`?place=`, `?at=` and `?spawn=` mean the endless tower).
   The opening story (`web/src/story.js`, told before the title: once per
   device in a browser, at every start in the iOS shell): `?story=1` tells
   it on a visit, `?story=0` does not.
-  A tower's finale (`web/src/finale.js`; in no round yet): `?scene=finale`
-  shows it by itself, `&tower=3` another tower's, `&top=300` its top at
-  another height, `&who=lord` with Lord Springalot.
+  A tower's finale (`web/src/finale.js`; in a round it follows the landing
+  on Rapunzel's balcony): `?scene=finale` shows it by itself, `&tower=3`
+  another tower's, `&top=300` its top at another height, `&who=lord` with
+  Lord Springalot.
   Performance (`docs/plans/performance.md`): `?perf=1` shows frame times,
   where they go and the longest frames (`web/src/perf.js`; a tap on its
   numbers takes the next drawing resolution, a tap on its graph hard or
@@ -181,7 +186,7 @@ which only copies the two folders together). The design document
   `... 40 good bold 1500 1 0 inside` the inside of the tower; `off`
   for `<gates>` runs the tower without gates, a second `off` without
   treasuries: `... inside off off` is the inside's baseline; an eleventh argument
-  `on` (or a number of lives, or `inf`) climbs the tower in stages:
+  `on` (or a number of lives, or `inf`) climbs the towers:
   `... 40 kid bold 300 1 0 outside on on on`; a twelfth says who climbs,
   `prince` or `lord`: `... 40 good bold 1500 1 0 outside off on off lord`,
   and `TUNE='{"rocket":{"accel":2500}}'` before it tries other numbers for him). Target for

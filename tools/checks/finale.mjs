@@ -53,7 +53,7 @@ const fx = process.env.FX || 'off';
   }
   const q = told, says = (m, text) => m.texts.includes(text);
   report('he comes up over the rail and lands on her balcony', !q.up.behind && q.reached.behind && !q.reached.bubble && !q.up.lawn, JSON.stringify([q.up, q.reached].map((m) => [m.t, m.behind])));
-  report('Rapunzel comes out to him and is glad', !q.up.rapunzel && q.reached.rapunzel === 'cheer' && says(q.reached, 'My hero!') && says(q.reached, 'climbed!'), JSON.stringify(q.reached));
+  report('Rapunzel comes out to him and is glad', q.up.rapunzel === 'stand' && q.reached.rapunzel === 'cheer' && says(q.reached, 'My hero!') && says(q.reached, 'climbed!'), JSON.stringify(q.reached));
   report('the witch comes and stops them', !q.reached.witch && q.witch.witch && q.witch.rapunzel === 'fright' && says(q.halt, 'Not so fast!') && !q.halt.bubble, JSON.stringify(q.halt));
   report('her spell puts him in a bubble, and the tower grows out of the picture', q.bubble.bubble && q.bubble.rise === 0 && says(q.spell, 'Grow, tower, grow!') && q.rising.rise > 100 && q.rising.camRise === q.rising.rise && q.rising.rapunzel === 'call' && says(q.rising, 'Rescue me!') && q.gone.rise > 1500 && !q.gone.behind,
     JSON.stringify([q.bubble, q.spell, q.rising, q.gone].map((m) => [m.t, m.rise, m.bubble, m.rapunzel])));
@@ -97,7 +97,70 @@ const fx = process.env.FX || 'off';
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${OUT}/finale_tower5_board.png` });
   const who = await page.evaluate(() => ({ fig: window.game.scene.fig.art, who: window.game.world.who, at: window.game.scene.at, next: window.game.scene.next }));
-  report('the fifth tower, climbed by Lord Springalot', who.fig === 'lord' && who.who === 'lord' && who.at === F.heights[4] && who.next === F.heights[5] && a.texts.includes('My hero!') && b.texts.includes('TOWER 6') && b.texts.includes(`now ${F.heights[5]} m high`) && !page.errors.length, JSON.stringify({ who, a: a.texts, b: b.texts, errors: page.errors }));
+  const heights = await page.evaluate(async () => { const { STAGES, towerHeight } = await import('/src/stages.js'); return STAGES.towers.map((_, t) => towerHeight(STAGES, t)); });
+  report('the fifth tower, climbed by Lord Springalot', who.fig === 'lord' && who.who === 'lord' && who.at === heights[4] && who.next === heights[5] && a.texts.includes('My hero!') && b.texts.includes('TOWER 6') && b.texts.includes(`now ${heights[5]} m high`) && !page.errors.length, JSON.stringify({ who, a: a.texts, b: b.texts, errors: page.errors }));
+  await page.close();
+}
+{
+  // In a round: the first tower's only stage ends at Rapunzel's balcony under the roof; landing on it is the tower
+  // climbed, and the finale takes the round's world over; the lawn it opens on is the second tower's, its
+  // countdown follows, and the round goes on with the height he had and all his lives.
+  const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +process.env.DSF || 1 });
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
+  await page.goto(`${GAME}/?stages=1&story=0&fx=${fx}`);
+  await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 40000 });
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
+  // (the game's clock held and stepped by hand from here on) the tower built to its end, he over its last floor, a life lost on the way
+  const top = await page.evaluate(() => {
+    const g = window.game, w = g.world, pl = w.player;
+    g.heldUpdate = g.update; g.update = () => {};
+    w.level.generateUpTo(1e6);
+    const st = w.level.stage, end = st.end, b = end.door;
+    w.cam.jumpTo(w.cam.cap); w.cam.target = w.cam.cap;
+    for (const p of w.platforms) p.update(0, w.time, (ly) => w.bg.braidX(ly, w.time), w.cam);
+    pl.x = 0; pl.y = end.floorY + 40; pl.prevY = pl.y; pl.vy = 0; pl.maxY = pl.y; pl.setState('falling'); pl.landedOn = null;
+    w.enemies.length = 0; w.lives = 2;
+    const T = w.bg.top;
+    return { key: st.key, tower: st.tower, top: st.top, kind: b.kind, x: b.x, gap: Math.round(b.y - end.floorY), exit: !!b.exit, above: w.platforms.filter((p) => p.y > b.y + 40).length, roof: !!T && T.balcony, tile: T ? T.ly / 192 : null, below: T ? T.ly - T.sill : null, onBower: Math.abs(T.sill - b.ly) < 1 };
+  });
+  const step = (n) => page.evaluate((n) => { const g = window.game; for (let i = 0; i < n && g.mode !== 'gameover'; i++) g.heldUpdate.call(g, 1 / 60); g.draw(); const w = g.world, pl = w.player, s = g.scene; return { mode: g.mode, h: w.heightM, live: !!s && s.live, lawn: !!s && s.lawn, t: s ? +s.t.toFixed(2) : null, tower: w.level.stage.tower, key: w.level.stage.key, started: w.started, lives: w.lives, hearts: pl.hearts, y: Math.round(pl.y), roof: !!w.bg.top, rise: w.cam.rise, platforms: w.platforms.filter((p) => p.kind === 'bower').length }; }, n);
+  const until = async (f, max = 60) => { let r; for (let i = 0; i < max; i++) { r = await step(10); if (f(r)) break; } return r; };
+  await step(30);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${OUT}/finale_round_top.png` });
+  report('a tower ends at her balcony under the roof', top.key === 'glade' && top.tower === 0 && top.top && top.kind === 'bower' && top.x === 0 && !top.exit && top.above === 0 && top.gap >= 160 && top.gap <= 390 && top.roof && Number.isInteger(top.tile) && top.below === 432 && top.onBower, JSON.stringify(top));
+  const landed = await until((r) => r.mode === 'scene');
+  const h0 = landed.h;
+  await step(100);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${OUT}/finale_round_reached.png` });
+  report('landing on it is the tower climbed: the finale takes the round over', landed.mode === 'scene' && landed.live && !landed.lawn && landed.tower === 0 && landed.started && landed.platforms === 0 && h0 >= 60 && !page.errors.length, JSON.stringify({ landed, errors: page.errors }));
+  const lawn = await until((r) => r.lawn, 120);
+  await step(150);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${OUT}/finale_round_lawn.png` });
+  report('the lawn it opens on is the next tower\'s', lawn.lawn && lawn.tower === 1 && lawn.key === 'wood' && !lawn.started && !lawn.roof && lawn.rise === 0 && lawn.lives === 3 && lawn.hearts === 3 && lawn.h === h0, JSON.stringify(lawn));
+  const count = await until((r) => r.mode === 'countdown', 80);
+  const title = await page.evaluate(() => { const g = window.game.gfx; for (const L of g.all) for (const pool of L.texts.values()) for (const t of pool.list) if (t.visible && /PLAY|TOWER|OUTSIDE/.test(t.text)) return t.text; return null; });
+  await page.screenshot({ path: `${OUT}/finale_round_count.png` });
+  const play = await until((r) => r.mode === 'playing', 60);
+  const on = await step(120);
+  report('its countdown follows, and the round goes on with what he had', count.mode === 'countdown' && !title && play.mode === 'playing' && play.started && on.tower === 1 && on.h > h0 && on.h < h0 + 40 && on.lives === 3 && !page.errors.length, JSON.stringify({ count, title, play, on, errors: page.errors }));
+  await page.close();
+}
+{
+  // ?tower=3 begins at that tower's foot, with what the two before it are long
+  const page = await browser.newPage({ viewport: { width: 432, height: 768 } });
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  await page.goto(`${GAME}/?tower=3&story=0&fx=${fx}`);
+  await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 40000 });
+  const at = await page.evaluate(async () => { const { STAGES, towerHeight } = await import('/src/stages.js'); const w = window.game.world, st = w.level.stage; return { tower: st.tower, key: st.key, first: st.first, h: w.heightM, want: towerHeight(STAGES, 0) + towerHeight(STAGES, 1), y: Math.round(w.player.y), climb: window.game.climb }; });
+  report('?tower=3 begins at the third tower\'s foot', at.tower === 2 && at.first && at.h >= at.want && at.h <= at.want + 3 && at.y < 300 && at.climb === 'stages' && !page.errors.length, JSON.stringify({ at, errors: page.errors }));
   await page.close();
 }
 await browser.close();

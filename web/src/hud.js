@@ -161,10 +161,10 @@ export class HUD {
     g.text(`${world.heightM} m`, 28, top + 64, 40, '#fff');
     if (this.game.best > 0) g.text(`best ${this.game.best} m`, 28, top + 112, 16, '#cfe8e3');
     if (world.suns) { g.blit(art.creatures.sun[0], 44, top + 152, { glow: 0.5 }); g.text(`${world.suns}`, 76, top + 154, 18, '#ffe9a0'); }
-    // in stages: which one he is in
+    // in stages: which tower he is climbing
     const stage = world.stageInfo;
     if (stage) {
-      g.text(`stage ${stage.n}`, 28, top + 196, 16, '#cfe8e3');
+      g.text(`tower ${stage.tower}`, 28, top + 196, 16, '#cfe8e3');
       // and his lives: a little prince for each he still has, this one included
       if (isFinite(world.lives)) for (let i = 0, A = art[world.who === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5; i < world.lives; i++) g.blit(A.life, 44 + i * 44, top + 258, { sx: k, sy: k });      // (his head, whoever climbs)
     }

@@ -31,40 +31,70 @@ guess of ours that he has not said yes to.
   roof, Rapunzel reached) and the scene in which the witch takes her
   away again; then the first tower.
 
-## The towers ❓
+## The towers
 
-A tower is a route of stages (`web/src/stages.js`) with Rapunzel's
-balcony at its end instead of a door. The pieces are the themes we have;
-a tower's last stage is always outside, because the top is. A first
-table, to be tuned by playing and with the simulator:
+Built on `element/rescue` (2026-11-29): the title's TOWER climb is the
+towers now. A tower is a row of stages (`web/src/stages.js`,
+`STAGES.towers`); its first stage begins on the lawn, its last one is
+outside and ends not at a door but at Rapunzel's balcony under the roof.
+Landing on the balcony is the tower climbed: the finale follows, and the
+next tower begins at its foot with a countdown. The pieces are the
+themes we have. The table is a first guess, to be tuned by playing and
+with the simulator ❓:
 
-| Tower | New in it | The way up | About |
+| Tower | New in it | The way up | High |
 |---|---|---|---|
-| 1 | the forest floor: branches, bows, crows | one stretch outside, no door | 90 m |
-| 2 | the deep forest: squirrels, bats, fog; rain | one stretch outside, twice as long | 180 m |
-| 3 | the inside: the hall, the first door, the treasury | the rose wall, the hall, the deep forest | 300 m |
-| 4 | the guard rooms and the kitchen; spiders, guards | the ivy wall, the guard rooms, the deep forest, the kitchen, the masons' site | 450 m |
-| 5 | the dark rooms, the parlour, the library; the crumbling tower in a storm; the witch with her scissors | seven stages | 650 m |
-| 6 | above the trees: clouds, storks, lanterns; the greenhouse, the belfry, the wisteria wall | nine stages | 850 m |
-| 7 | the night: the evening sky, the potion room, the observatory; the witch herself | eleven stages, and the showdown | 1050 m |
+| 1 | the forest floor: branches, bows, a crow or two; gentle | one stretch outside, no door (`glade`) | 60 m |
+| 2 | the deep forest: squirrels, bats, fog; still gentle | one stretch outside (`wood`) | 150 m |
+| 3 | the inside: the first door, the hall, the treasury | the lawn, the hall, the deep forest | 279 m |
+| 4 | the guard rooms and the kitchen | the lawn, the guard rooms, the ivy wall, the kitchen, the deep forest | 460 m |
+| 5 | the dark rooms, the parlour, the library; the masons' site, the crumbling tower in a storm | seven stages | 680 m |
+| 6 | above the trees; the greenhouse, the belfry, the rose and the wisteria wall | nine stages | 889 m |
+| 7 | the evening and the night; the potion room, the observatory | eleven stages | 1100 m |
 
-How hard a stretch is comes from how far he has come (`level.js`
-tierOf), as in the tower in stages now; a tower would add its own step
-to that. Which creatures a tower knows would be a list of its own per
-tower (a filter over `ZONES`), so that the first tower can leave out
-what a later one introduces.
+After the seventh the tower goes on growing for whoever wants more: the
+seventh's stages again, harder for how far he has come.
 
-After the seventh tower the witch is beaten and Rapunzel comes down with
-him (a scene of its own, later). After that the tower can go on growing
-for whoever wants more: the stages' `loop`, as now.
+How it is made:
+
+- How hard a stretch is comes from how far he has come in all (`level.js`
+  tierOf), so every tower is a little harder than the one before without
+  a number of its own. A theme can be `gentle` (0 to 1: so much less
+  crumbles and is small, so many fewer creatures, the rows closer, the
+  branches longer): the first tower is 1, the second 0.8.
+- Who lives where still comes from the height a stage is built at
+  (`ZONES`), so the first tower has the forest floor's crows and spiders
+  and the second meets the squirrels and bats from 120 m on. A list of
+  its own per tower (so that a tower can leave out what a later one
+  introduces) is not built ❓.
+- The balcony is a platform of its own (`bower`, in the middle of the
+  wall, on the tower's layer) over the stage's last floor, where a
+  stage's door would stand; it is put where the wall's last tile ends,
+  so the jump up to it is 170 to 380 px. The tower's top (roof,
+  cornice, door, slab, rail; Rapunzel waiting in her door) is drawn by
+  the background from the moment the level has built the stage's end.
+- A tower begins with all hearts and all three lives; within a tower a
+  life lost goes on from the last door (in its first stage, from the
+  lawn), as in the tower in stages before. With the last life gone the
+  round is over, and the next one begins at the first tower ❓ (see
+  Open). The height in metres goes on counting through the towers and
+  is still the TOWER climb's best.
+- `?tower=3` begins a round at that tower's foot.
+
+Measured (the simulator, 60 runs each, three lives a tower): a bold
+child climbs the first tower in 93 % of the runs (25 s) and the second
+in 37 %, a cautious one in 93 % and 20 %; a good bold player climbs the
+first two every time. At 90 m the first tower was climbed by 77 % of the
+children, at 45 m by 97 %. The second is too hard for a child as it is.
 
 ## Open ❓
 
-- **What a lost round costs.** Proposal: the towers are levels. A tower
+- **What a lost round costs.** As built, a round that is over begins
+  again at the first tower. Proposal: the towers are levels. A tower
   reached stays reached: whoever loses his last life in tower 3 starts
   tower 3 again, not tower 1, and the title's TOWER board says which
   tower is next (earlier ones can be chosen again). Every tower begins
-  with all lives.
+  with all lives (that much is built).
 - **What the score is.** Proposal: the height in metres stays the score
   of the endless climbs. A tower has its own: reached or not, and how
   well (the time, the suns, lives lost: up to three stars), so that an
@@ -119,15 +149,18 @@ her plait down her side, in four poses (standing, cheering, frightened,
 calling down from the rail). Neither a kiss nor a wedding: the son
 climbs too, and it has to be right for whoever comes up.
 
-What is left before it is in a round:
+In a round the scene takes the round's own world over where he landed:
+he lands in front of the rail, as the game draws him, and the scene's
+first hop takes him over it. What hangs on the tower is taken down then
+(it would not go up with it; the branches stay, the trees do not grow).
+When the picture is shut the world is told that the tower has grown
+(`World.nextTower`), so the lawn it opens on is the next tower's, and its
+countdown follows.
 
-- The balcony as something to land on (a platform of its own at a
-  tower's end, where a stage has its door), and the scene taking over
-  from there with the round's own tower, wall and weather. The scene
-  draws him behind the rail; the game draws him in front of everything
-  he stands on, so the hand-over wants to happen as he comes down over
-  the rail.
-- The lawn it ends on is the next tower's, and its countdown follows.
+What is left:
+
 - Sounds of its own: it borrows the game's (the witch's cackle, thunder
   for the spell and the rumble, the treasury's bubble, the round's
   jingle for the cheer).
+- The seventh tower ends as the others do; its own end is to come.
+- Nothing is kept between rounds: which towers were climbed, how well.

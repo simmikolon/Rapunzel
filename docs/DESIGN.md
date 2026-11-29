@@ -1409,20 +1409,21 @@ is a pool to draw from, not a promise.
 **Scenes**
 - ✅ the opening story (above).
 - 🔜 a tower's finale (`src/finale.js`, art in `art/finale.js`; a trial
-  on `element/rescue`, `?scene=finale`): he lands on Rapunzel's balcony
-  under the roof, she runs out to him, hearts and lanterns; the witch
-  comes, puts him in a soap bubble and makes the tower grow out of the
-  ground, Rapunzel on her balcony carried up and away; on the lawn the
-  braid comes down again and he answers "On my way!" as in the opening
-  story. Not in a round yet: the towers it closes are to come
-  (`docs/plans/towers.md`).
+  on `element/rescue`): he lands on Rapunzel's balcony under the roof,
+  she runs out to him, hearts and lanterns; the witch comes, puts him
+  in a soap bubble and makes the tower grow out of the ground, Rapunzel
+  on her balcony carried up and away; on the lawn the braid comes down
+  again and he answers "On my way!" as in the opening story. In a round
+  it follows the landing on the balcony at a tower's top and the next
+  tower's countdown follows it; `?scene=finale` shows it by itself.
 - 💡 the last tower's end: the witch beaten, the way down the braid
   together.
 
-## 8. The towers (next)
+## 8. The towers (a trial)
 
-Decided on 2026-11-29 (the decision log; the plan with its open
-questions is `docs/plans/towers.md`):
+Decided on 2026-11-29, and built as the title's TOWER climb on
+`element/rescue` (the decision log; the plan with its table of towers,
+its numbers and its open questions is `docs/plans/towers.md`):
 
 - Reaching Rapunzel is a goal on the way, not the end of the game. At a
   tower's top is her balcony; landing on it is the tower climbed.
@@ -1458,7 +1459,7 @@ own (snow, jungle, space) once this one is climbed.
 | 3 | Deep forest zone | ✅ squirrels, fog, falling leaves, light shafts and motes, dapple, boughs, birds, butterflies, owls, acorns, gusts, cloud cover, fireflies' behaviour, zone-keyed sky and light, tree variety (branch variants, trunk life, a tree per zone), branch lengths (stub, short, normal, long), string lights with moths, birds and a dormouse, bats under the branches; 🔜 thorny branches, cross branch; sound later | in progress |
 | 4 | Windows zone | ✅ windows spread across the tower, guards reaching out of them, the witch with scissors cutting the braid; 🔜 Rapunzel's cameo (balconies moved above the treeline) | in progress |
 | 5 | Above the trees and the end of the tower | ✅ treeline, cloud platforms (thick, wispy, drifting, storm with lightning), sky lanterns, storks, updrafts, balconies with guards and flowerpots, the flock of starlings to boost through; 🔜 Rapunzel's window as a goal element; with it the forest tower exists, so a minimal campaign mode (play to the window, progress bar, stars) | in progress |
-| 5b | The towers | Reaching Rapunzel: her balcony at the top, the finale (the witch makes the tower grow), a row of five to seven towers that each bring something new. 🔜 the finale as a scene (`element/rescue`); then the first tower. `docs/plans/towers.md` | in progress |
+| 5b | The towers | Reaching Rapunzel: her balcony at the top, the finale (the witch makes the tower grow), a row of seven towers that each bring something new. 🔜 on `element/rescue`: the finale, and the TOWER climb as towers (the first 60 m outside, the seventh eleven stages); what a lost round costs, a tower's score and the tuning are open. `docs/plans/towers.md` | in progress |
 | 6 | Store and scenes | Suns as currency, upgrades, cosmetics; the last tower's end | 💡 |
 | 7 | Tower two | Snow zones with their own roster; endless chains them automatically | 💡 |
 | next | Inside the tower | A second place, chosen on the title sign. ✅ the switch, the room (pillars, windows with the outside behind them, the hall, ledges, chandeliers and the bell on the chain, scaffold boards, galleries, bats and guards, its light); 🔜 its own things (stairs, web, ghost, bat swarm), floors, gates. Plan in `docs/plans/tower-interior.md` | in progress |
@@ -1522,7 +1523,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The witch's cat | the squirrel's tier chance × pacing × 0 in the hall, 0.5 in the guard rooms, 1.0 in the library, 0.6 in the belfry (1.4 in the greenhouse, 1.3 in the kitchen, 1.4 in the parlour, 1.2 in the potion room, 0.5 in the observatory); on a healthy normal or long ledge without a bat or a web; sees him within 210 px on or up to 3 m over its ledge; wiggle 0.55 s (0.4 s at the top), pounce 0.3 s over at most 150 px, 1.7 s (1.2 s) before the next; 60 × 56 px box |
 | The weather | rain: 90 / 96 / 30 streaks far, mid, near (a storm half as many again); snow: 200 / 160 / 42 flakes; layers go by at 0.7, 0.95 and 1.25 to 1.3 of the camera's climb; a weather fades out and in over 2.2 s; a storm's gust: 3.5 to 6.5 s calm, 0.9 s in which the curls already show, 1.8 to 2.8 s of blow that carries the prince at up to 230 px/s (200 to 320 px a gust, by its length, if he does not steer against it); a storm takes half the colour out of the picture; lightning every 5 to 14 s, black and white for some 0.2 s; a storm over an outside stage from the third on with a chance of 0.3, drawing up 25 to 50 % into the stage and gone 15 m under its end (some 45 to 50 m of storm); one weather goes over into the next in 3 s, a storm draws up and passes in 5; the endless tower's storms by the clock: first after 35 to 60 s, 18 to 28 s long, 16 to 24 s of sun after, 50 to 100 s calm between; winter: 1 December to 6 January; fronts in the endless tower are 90 m high, the first always clear |
 | The opening story | the tower ends 342 tiles up (about 730 m), Rapunzel's sill 432 px below; the witch circles from 0.4 to 3.7 s, "Rescue me!" from 1.5 to 3.9 s, the braid is let down at 4.1 s; its end is at 700 m after 0.8 s, 564 to 551 m from 1.9 to 2.7 s, 314 to 302 m from 3.8 to 4.6 s, 214 to 202 m from 5.5 to 6.3 s, 13 m at 7.7 s and down at 8.6 s, kept 62 % down the picture; the prince answers 0.2 s later, the title follows 1.5 s after the braid is down (14.2 s in all); the last 10 m are the round's own world; told again at a start: in the app every start, in a browser never (`STORY.again`, hours since it was last told) |
-| Stages (trial) | themes, route and loop in `src/stages.js` (the table in section 7); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
+| Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
@@ -4218,3 +4219,55 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     the balcony as something to land on); no sound of its own. Seen in
     still pictures of a headless browser only, not moving, not on a
     phone, not heard. `tools/checks/finale.mjs` goes through it.
+- 2026-11-29: The towers, built (`element/rescue`). Simon had started
+  TOWER to see the finale, and the climb went on without an end: the
+  scene was in no round. So the towers are in the game now, as the
+  title's TOWER climb, in place of the twenty stages in a row:
+  - A tower is a row of stages (`STAGES.towers`). Its first stage
+    begins on the lawn; its last is outside and ends, where a stage has
+    its door, at Rapunzel's balcony under the roof: a platform of its
+    own in the middle of the wall (`bower`), put where the wall's last
+    tile ends. From the moment the level has built that end the tower
+    has a top, and Rapunzel stands in her door and waits. "To
+    Rapunzel!" where a stage says "To the door!".
+  - Landing on the balcony is the tower climbed. The finale takes the
+    round's own world over: he lands in front of the rail, as the game
+    draws him, and the scene's first hop takes him over it. When its
+    picture is shut the world is told that the tower has grown
+    (`World.nextTower`): he is on the lawn of the next one, with what
+    he has climbed and collected, all his hearts and all three lives,
+    and its countdown follows the scene.
+  - Seven towers, from the themes there are: one stretch outside (60
+    m), one that reaches into the deep forest (150 m), then three,
+    five, seven, nine and eleven stages (279, 460, 680, 889, 1100 m),
+    the doors and the inside from the third on. After the seventh its
+    stages come again. A first guess throughout.
+  - How hard a stretch is still comes from how far he has come in all,
+    so each tower is a little harder than the last without a number of
+    its own; and a theme can be `gentle`, which the first two are
+    (nothing crumbles and nothing is small in the first, there are
+    fewer creatures, the rows are closer). Who lives where is still by
+    height: a tower's own list of creatures is not built.
+  - Decided here and not asked: a tower begins with all hearts and
+    lives; a round that is over begins again at the first tower (as a
+    round did before; the proposal that a tower reached stays reached
+    is open); the height in metres goes on through the towers and
+    stays the climb's best; the HUD says "tower 2" where it said
+    "stage 2".
+  - Measured (60 runs each for the children to 400 m, 40 for the good
+    players to 1500 m; three lives a tower). A bold child climbs the
+    first tower in 93 % of the runs (25 s) and the second in 37 %, a
+    cautious one in 93 % and 20 %. At 90 m the first was climbed by 77
+    % of them, at 45 m by 97 %: 60 m it is. A good bold player climbs
+    the first three every time and the fourth in 85 % of the runs, at
+    0.91 hits per 100 m (by 100 m of climb 0.03, 0.50, 0.33, 0.33,
+    1.43, 0.47, 2.23, 0.66, 1.54, 1.29, 0.41, 1.32, 0.74, 1.09, 1.48:
+    the guard rooms at 400 and at 600 m stand out); a good cautious
+    one the first two every time, the third in 95 % and the fourth in
+    38 %. The second tower is too hard for a child as it is, and the
+    fourth is where a careful grown-up stops: both want tuning by
+    playing. The endless climbs' five reports are exactly as they were.
+  - Not done: nothing is kept between rounds (which towers were
+    climbed); the seventh tower ends as the others do; a first tower
+    played by a person. Seen in still pictures of a headless browser,
+    its clock stepped by hand: not played, not on a phone.

@@ -30,7 +30,8 @@
 //                    plain: none of them (towerwall.js)
 //   ?len=stub        every branch gets that length class (stub|short|normal|long)
 //   ?stages=1        the tower in stages for this visit (0: the endless game), whatever the title's choice (stages.js)
-//   ?stage=3         start at the door into that stage (the first is 1)
+//   ?stage=3         start at the door into that stage (the first is 1; the stages are counted through all the towers)
+//   ?tower=3         the round begins at the foot of that tower (the first is 1; stages.js STAGES.towers)
 //   ?lives=5         how many lives a round of stages has (stages.js STAGES.lives; inf: he goes on for ever)
 //   ?story=1         tell the opening story on this visit (0: not; none given: once per device; story.js)
 //   ?scene=finale    show a tower's finale by itself (finale.js): he reaches Rapunzel's balcony, the witch makes the tower
@@ -53,7 +54,7 @@ import { windowsBetween } from './windows.js';
 import { hatchesBetween, hasDoor } from './pillars.js';
 import { STONE_STYLE } from './art/interior.js';
 import { PowerUp } from './pickups.js';
-import { stageAt } from './stages.js';
+import { stageAt, firstStageOf } from './stages.js';
 import { POWERS } from './powerups.js';
 
 export function devParams() {
@@ -108,6 +109,7 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
 export function startStage(world, n) {
   if (!world.route || n <= 0) return;
   const st = stageAt(world.route, n);
+  if (st.first) return startTower(world, st.tower + 1);      // (a tower's first stage has no door: it begins on the lawn)
   // as if he had come through every door below without going back once: he has climbed what those stages are long
   let base = 0;
   for (let i = 0; i < n; i++) base += stageAt(world.route, i).len * PX_PER_METER;
@@ -123,6 +125,19 @@ export function startStage(world, n) {
   // the branch startAt put under him stands in for the door
   const start = world.platforms.find((q) => q.kind !== 'ground' && Math.abs(q.y - (st.from - 10)) < 1);
   world.checkpoint = start ? { door: start, camY: world.cam.y } : null;
+}
+
+// ?tower=3: the round begins at the foot of that tower (the first is 1), as if he had climbed the ones before it
+// without going back once. For a fresh world on the lawn.
+export function startTower(world, tower) {
+  if (!world.route || tower <= 1) return;
+  const n = firstStageOf(world.route, tower - 1);
+  let base = 0;
+  for (let i = 0; i < n; i++) base += stageAt(world.route, i).len * PX_PER_METER;
+  world.level.stage = { ...stageAt(world.route, n - 1), base: 0, y0: 0 };
+  world.scoreBase = base; world.scoreFrom = 0; world.topY = 0;
+  world.nextTower();
+  world.nextMilestone = Math.floor(world.heightM / 100) * 100 + 100;
 }
 
 // Force a branch length class for the whole round (before the level generates).

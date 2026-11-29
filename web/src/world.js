@@ -105,6 +105,8 @@ export class World {
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
+    this.topReached = false;      // he has landed on Rapunzel's balcony, the tower's top (reachTop): the finale is due
+    this.bg.top = null;           // (no tower has a top until a tower's last stage has built its end)
     this.retries = 0;             // how often he has gone on from a door this round
     this.lives = this.route ? this.route.lives : 1;   // in stages: how often he may still fall or lose his last heart, this time included
     this.topY = 0;                // the highest he was in this stage before he last went back to its door (the score counts it)
@@ -176,7 +178,7 @@ export class World {
       // the stage's own weather; a storm that comes over it (now and then, and always over the crumbling tower)
       // is not there when the stage begins: it draws up once he has climbed into its span, and it passes before
       // the stage's end (weather.js stormSpan). Where it snows, it is a blizzard.
-      const own = st.weather && st.weather !== 'storm' ? st.weather : st.key === 'lawn' && this.winter ? 'snow' : 'clear';
+      const own = st.weather && st.weather !== 'storm' ? st.weather : st.first && this.winter ? 'snow' : 'clear';
       const span = stormSpan(this.weatherSeed || 0, st), h = this.cam.y + CAMERA_PLAYER_OFFSET - st.y0;
       if (span && h >= span.from && h < span.to) return own === 'snow' ? 'blizzard' : 'storm';
       return span && h >= span.to ? this.afterStorm(own) : own;
@@ -207,7 +209,7 @@ export class World {
   // A room with walls (the chimney): how far they are from its middle; 0 where the picture's edges lead to each other.
   get walls() { return this.vault && this.vault.half ? this.vault.half : 0; }
   windPush() { return this.gusts && !this.place.inside ? this.bg.weather.push : 0; }
-  get stageInfo() { const st = this.route && this.level.stage; return st ? { n: st.n + 1, name: st.name } : null; }
+  get stageInfo() { const st = this.route && this.level.stage; return st ? { n: st.n + 1, name: st.name, tower: st.tower + 1 } : null; }
 
   start() {
     this.started = true;
@@ -476,7 +478,7 @@ export class World {
     this.nextStorkY = Math.max(47000, y + 400);
     this.floorName = this.level.zone(y).name;
     this.checkpoint = { door, camY: this.cam.y };      // from here he goes on after a fall
-    this.toast(`Stage ${st.n + 1}: ${st.name}`, '#fff2a8', 2.4);
+    this.toast(st.name, '#fff2a8', 2.4);
     this.onStage(pl, this.level.stage);
     this.onGatePass(pl, gate);
   }
@@ -484,7 +486,58 @@ export class World {
   // in the picture (camera.js `cap`), so he can bounce there until he has
   // found the door, and whoever drops out of the picture there is carried
   // back up (rescue) instead of ending his round below a floor.
-  onStageEnd(st) { this.cam.cap = st.end.floorY - this.route.floorShown; }
+  onStageEnd(st) { this.cam.cap = st.end.floorY - this.route.floorShown; if (st.end.top) this.raiseTop(st.end.door); }
+
+  // --- A tower's top (docs/plans/towers.md) -----------------------------------
+  // A tower's last stage has built its end: the wall ends above Rapunzel's
+  // balcony, under the roof (background.js `top`), and she stands in her
+  // door and waits.
+  raiseTop(bower) {
+    const R = this.art.finale.rapunzel;
+    this.bg.top = { ly: bower.ly + this.route.topBelow, sill: bower.ly, balcony: true, on: (g, x, fy) => g.blit(R.stand, x, fy - Math.round(Math.abs(Math.sin(this.time * 2.2)) * 2) * 4) };
+  }
+  clearTop() { this.bg.top = null; this.topReached = false; }
+  // He has landed on her balcony: the tower is climbed. He waits there, and
+  // nothing can touch him; whoever runs the round shows what happens next
+  // (the game: finale.js) and then calls nextTower().
+  reachTop(bower) {
+    this.topReached = true;
+    this.player.frozen = true;
+    this.enemies.length = 0; this.fields.length = 0;
+    this.onTop(this.player, this.level.stage);
+  }
+  onTop(pl, stage) {}
+  // The witch has made the tower higher: he is at its foot again, on the
+  // lawn, and the next tower's first stage goes up from there. What he has
+  // climbed and collected stays his; he has all his hearts and all his
+  // lives again. The round waits as before its start (the countdown, then
+  // start()).
+  nextTower() {
+    const pl = this.player, base = this.scoreY;
+    const st = stageAt(this.route, this.level.stage.n + 1);
+    this.setPlace(st.place);
+    this.platforms = this.platforms.filter((p) => p.kind === 'ground');
+    this.enemies.length = 0; this.fields.length = 0; this.pickups.length = 0;
+    this.particles.clear();
+    this.braidCut = { ly: -Infinity, pieces: [] };
+    this.clearTop();
+    this.passage = null; this.checkpoint = null;
+    this.cam.reset();
+    pl.reset(0, 0);
+    this.lives = this.route.lives;
+    this.scoreBase = base; this.scoreFrom = 0; this.topY = 0;
+    this.bg.setWall(st, this.cam);
+    this.setWood(st);      // (the level is still in the stage he leaves)
+    this.level.enterStage({ ...st, base }, 0, 300);
+    this.bg.weather.want(this.weatherKind(), true);
+    this.level.generateUpTo(this.cam.top + 900);
+    this.nextWitchY = 12000; this.nextStorkY = 47000;
+    this.floorName = this.level.zone(0).name;
+    this.over = false; this.overT = 0;
+    this.started = false; this.phase = 'idle'; this.count = 3; this.countT = 0;
+    this.hopN = 0; this.showoff = null; this.showoffPending = false;
+    this.onStage(pl, this.level.stage);
+  }
   get atStageEnd() { const st = this.route && this.level.stage; return !!st && !!st.end && this.player.maxY >= st.end.floorY; }
   // He fell or lost his last heart: that costs a life. With one left, in
   // stages, he goes on from the last door he came through (the first time,
@@ -506,6 +559,7 @@ export class World {
   backToDoor() {
     const pl = this.player, cp = this.checkpoint, door = cp ? cp.door : null, cause = pl.deathCause;
     this.topY = Math.max(this.topY, pl.maxY);
+    this.clearTop();
     this.platforms = this.platforms.filter((p) => p.kind === 'ground');
     this.enemies.length = 0; this.fields.length = 0; this.pickups.length = 0;
     this.particles.clear();
@@ -539,7 +593,7 @@ export class World {
   // waits (player.js).
   enterVault(gate) {
     const pl = this.player, from = this.placeName, chimney = !!gate.chimney;      // (a fireplace: the room behind it is the chimney, and the lord is played in it)
-    if (this.route) { this.level.stage.vaulted = true; this.level.clearStageEnd(); this.cam.cap = null; }      // one treasury to a stage; what stood of the stage above goes with the tower
+    if (this.route) { this.level.stage.vaulted = true; this.level.clearStageEnd(); this.cam.cap = null; this.clearTop(); }      // one treasury to a stage; what stood of the stage above goes with the tower
     this.setPlace(chimney ? CHIMNEY.name : TREASURY.name);
     this.platforms = this.platforms.filter((p) => p.kind === 'ground');
     this.enemies.length = 0; this.fields.length = 0; this.pickups.length = 0;
@@ -781,7 +835,7 @@ export class World {
     if (wood && !wood.said && pl.maxY > wood.from - 500 && pl.maxY < wood.to) { wood.said = true; this.toast('The dark wood', '#bff3e2', 2.4); }
     // A stage's end comes into view: where it goes on is said.
     const st = this.route && this.level.stage;
-    if (st && st.end && !st.end.said && pl.maxY > st.end.floorY - 700) { st.end.said = true; this.toast('To the door!', '#fff2a8', 2); }
+    if (st && st.end && !st.end.said && pl.maxY > st.end.floorY - 700) { st.end.said = true; this.toast(st.top ? 'To Rapunzel!' : 'To the door!', '#fff2a8', 2); }
     // Inside the tower a new floor says its name (in stages the stage has said it).
     if (this.place.inside && !this.route) {
       const floor = this.level.zone(pl.maxY).name;
@@ -828,6 +882,7 @@ export class World {
   onPlayerLand(pl, p) {
     if (p.kind === 'ground' && !this.started) return this.groundLanding(pl);
     if (p.kind === 'gate' && !p.used && this.started && !this.passage) this.enterGate(p);
+    if (p.kind === 'bower' && this.started && !this.topReached) this.reachTop(p);
     if (p.kind === 'chest') {
       // the first landing opens it: its suns at once, in a fountain
       if (!p.opened) {
@@ -935,6 +990,7 @@ export class World {
   chainLean(y) { const c = this.bg.interior; return (c.chainX(y + 30, this.time) - c.chainX(y - 30, this.time)) / 60; }
 
   drawPlatform(g, p) {
+    if (p.kind === 'bower') return;      // (Rapunzel's balcony is the tower's top's own, background.js)
     const A = this.art.platforms;
     let s;
     const T = this.art.trees, I = this.art.interior;

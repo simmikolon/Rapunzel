@@ -2,7 +2,8 @@ import { W, H, SAFE, GRAVITY, PLAYER_H } from './config.js';
 import { TILE_H, TOWER_W } from './art/tiles.js';
 import { World } from './world.js';
 import { audio } from './audio.js';
-import { clamp, lerp, easeOutBack, easeOutCubic, easeInOutCubic, TAU, RNG } from './util.js';
+import { clamp, lerp, approach, easeOutBack, easeOutCubic, easeInOutCubic, TAU, RNG } from './util.js';
+import { STAGES, towerHeight } from './stages.js';
 import { toLayer, toWorld, rosesToTheTop, speech } from './story.js';
 import { drawRibbon, drawPlankTag, paint, TAIL } from './sign.js';
 import { drawWord, wordWidth } from './art/logo.js';
@@ -18,17 +19,19 @@ import { PAL as C } from './palette.js';
 // Rapunzel on her balcony with it. On the lawn the bubble sets him down, a
 // board says which tower is next, the braid comes down again and he
 // answers as he did the first time: "On my way!"
-// The top is a world of its own that nobody plays in (`show`: the tower
-// outside with a roof on it, as in the story); the lawn is the game's own
-// world, so the picture the scene ends on is the one that is played next.
+// In a round (`live`) the top is the round's own world, taken over where he
+// landed: he waits there, and the scene's own figure hops over the rail in
+// his place. When the picture is shut the world is told that the tower has
+// grown (World.nextTower), so the lawn it opens on is the next tower's, and
+// its countdown follows. Shown by itself (?scene=finale), the top is a
+// world of its own that nobody plays in (`show`: the tower outside with a
+// roof on it, as in the story) and the lawn is the title's.
 export const FINALE = {
-  heights: [90, 180, 300, 450, 650, 850, 1050],      // how high the towers are (m of climb to the balcony): the plan's first guess
-  wall: 2826,            // the tower's wall up there (towerwall.js TowerPlan, by this seed: the story's)
-  floorBelow: 432,       // her balcony's floor this far below the wall's upper edge (layer px): where her sill is in the story
+  wall: 2826,            // shown by itself: the tower's wall up there (towerwall.js TowerPlan, by this seed: the story's)
   floorAt: 0.72,         // where that floor is in the picture, as a share of its height from the top
   fadeIn: 0.45,          // the picture comes up out of black
   // --- reached
-  from: 520, over: 110,  // he comes up from this far under the floor (px) and clears it by this much: over the rail
+  from: 520, over: 110,  // he comes up from this far under the floor (px; in a round: from the floor, where he landed) and clears it by this much: over the rail
   hop: 560,              // his hops for joy (px/s)
   out: [0.5, 1.0],       // Rapunzel comes out of her door, from .. to (s)
   hero: [1.45, 3.8],     // "My hero!"
@@ -64,15 +67,17 @@ const QUIET = new Proxy({}, { get: () => () => {} });      // the top's world ma
 const NOBODY = new Set();
 
 export class Finale {
-  // `tower`: the number of the tower he has climbed (1 the first); `at`: how high its balcony is (m; the plan's by
+  // `tower`: the number of the tower he has climbed (1 the first); `live`: in a round, he has just landed on its
+  // balcony in the game's world; `at`: shown by itself, how high the balcony is (m; the tower's own height by
   // default); `hint`: "tap to skip" is offered (from the second one on).
-  constructor(game, { tower = 1, at = 0, hint = true } = {}) {
+  constructor(game, { tower = 1, at = 0, hint = true, live = false } = {}) {
     this.game = game;
     this.real = game.world;
+    this.live = live && !!this.real.bg.top;
     this.tower = Math.max(1, tower | 0);
-    const Hs = FINALE.heights, of = (n) => (n <= Hs.length ? Hs[n - 1] : Hs[Hs.length - 1] + 200 * (n - Hs.length));
-    this.at = at > 0 ? at : of(this.tower);
-    this.next = Math.max(of(this.tower + 1), this.at + 60);      // how high the witch makes it
+    const route = this.real.route || STAGES;
+    this.at = at > 0 ? at : towerHeight(route, this.tower - 1);
+    this.next = towerHeight(route, this.tower);                 // how high the witch makes it
     this.t = 0;
     this.done = false;
     this.skipT = null;
@@ -83,11 +88,13 @@ export class Finale {
     this.fig = FIGURES[game.who] || FIGURES.prince;
     // his way up onto the balcony: thrown from `from` px under its floor, over its rail, down behind it
     const F = FINALE;
-    this.v0 = Math.sqrt(2 * GRAVITY * (F.from + F.over));
+    this.from = this.live ? 0 : F.from;
+    this.x0 = this.live ? clamp(this.real.player.x, -BALCONY.w / 2 + 40, BALCONY.w / 2 - 40) : -BALCONY.stand + 40;
+    this.v0 = Math.sqrt(2 * GRAVITY * (this.from + F.over));
     this.landT = this.v0 / GRAVITY + Math.sqrt(2 * F.over / GRAVITY);
     this.hopT = 2 * F.hop / GRAVITY + 0.1;                      // a hop for joy and the moment on the floor between two
-    this.prince = { x: -BALCONY.stand, u: -F.from, vy: this.v0, pose: 'jumpUp', behind: false, sq: 0, bubble: 0, gone: false };
-    this.rap = { x: 0, dy: 0, pose: 'stand', seen: false };
+    this.prince = { x: this.x0, u: -this.from, vy: this.v0, pose: 'jumpUp', behind: false, sq: 0, bubble: 0, gone: false };
+    this.rap = { x: 0, dy: 0, pose: 'stand', seen: true };      // (she stands in her door and waits)
     this.witch = { x: 0, u: 0, left: true, seen: false };
     this.hearts = [];                                           // rising between them: { x, u, t, life, s }
     // (two of the big ones he stands on in the sky, out at the sides, and a dozen small ones)
@@ -100,9 +107,24 @@ export class Finale {
     this.build();
   }
 
-  // The tower's top: the wall up to its roof, roses below it, branches where there are trees, nobody about.
+  // The tower's top. In a round it is there: the round's world, with him on her balcony. He waits out of sight
+  // (the scene's own figure takes his place), nobody else is about, and what hangs on the tower is taken down:
+  // it would not go up with it. Shown by itself: the wall up to its roof, roses below it, branches where there
+  // are trees.
   build() {
     const game = this.game, real = this.real;
+    this.camTo = null;
+    if (this.live) {
+      const T = real.bg.top, pl = real.player;
+      this.show = real;
+      this.topLy = T.ly; this.floorLy = T.sill;
+      T.on = (g, x, fy) => this.drawOn(g, x, fy);
+      real.platforms = real.platforms.filter((p) => p.layer === 1);
+      real.enemies.length = 0; real.fields.length = 0;
+      pl.y = -1e6; pl.prevY = -1e6;
+      this.camTo = toWorld(this.floorLy - H * (1 - FINALE.floorAt));      // the scene's own look at it: the camera comes to rest there
+      return;
+    }
     if (real.started || real.over) game.resetWorld();          // the lawn the scene ends on
     const show = this.show = new World({ art: game.art, input: game.input, round: { place: 'outside' } });
     show.audio = QUIET;
@@ -110,9 +132,9 @@ export class Finale {
     show.reset(4711, 'outside');
     show.bg.rollWall(FINALE.wall);
     show.bg.setWood(null);
-    const topTile = Math.round((toLayer(this.at * 100) + FINALE.floorBelow) / TILE_H);
+    const topTile = Math.round((toLayer(this.at * 100) + STAGES.topBelow) / TILE_H);
     this.topLy = topTile * TILE_H;
-    this.floorLy = this.topLy - FINALE.floorBelow;
+    this.floorLy = this.topLy - STAGES.topBelow;
     const floorY = toWorld(this.floorLy);
     show.level.generateUpTo(floorY - 600);
     show.platforms = show.platforms.filter((p) => p.kind === 'ground' || ((p.kind === 'branchL' || p.kind === 'branchR') && p.y < floorY - 700));
@@ -120,10 +142,7 @@ export class Finale {
     show.player.y = -1e6; show.player.prevY = -1e6;            // nobody is in it: he is the scene's own figure up here
     show.bg.top = { ly: this.topLy, sill: this.floorLy, balcony: true, on: (g, x, fy) => this.drawOn(g, x, fy) };
     rosesToTheTop(show.bg, topTile);
-    show.braidCut = { ly: -Infinity, pieces: [], top: this.floorLy + BALCONY.rail - 8, tied: true };
     show.cam.jumpTo(toWorld(this.floorLy - H * (1 - FINALE.floorAt)));
-    // the lawn waits with nothing hanging down to it, and nobody on it yet
-    real.braidCut = { ly: 1e7, pieces: [], loose: true };
   }
 
   get total() { return FINALE.cut + FINALE.black + FINALE.settle; }
@@ -153,8 +172,8 @@ export class Finale {
     const F = FINALE, t = this.t, P = this.prince, R = this.rap, Wt = this.witch, show = this.show;
     // he: up over the rail, hops for joy, stands still when she comes, then the bubble has him
     if (t < this.landT) {
-      P.u = -F.from + this.v0 * t - 0.5 * GRAVITY * t * t; P.vy = this.v0 - GRAVITY * t;
-      P.x = lerp(-BALCONY.stand + 40, -BALCONY.stand, t / this.landT);
+      P.u = -this.from + this.v0 * t - 0.5 * GRAVITY * t * t; P.vy = this.v0 - GRAVITY * t;
+      P.x = lerp(this.x0, -BALCONY.stand, t / this.landT);
       P.behind = P.vy <= 0;
       P.pose = P.vy > 350 ? 'jumpUp' : P.vy < -250 ? 'falling' : 'standing';
     } else if (t < F.witch) {
@@ -173,7 +192,6 @@ export class Finale {
       P.pose = 'falling';
     }
     // Rapunzel: out of her door, cheering, frightened, calling down from the rail
-    R.seen = t >= F.out[0];
     const o = clamp((t - F.out[0]) / (F.out[1] - F.out[0]), 0, 1);
     R.x = BALCONY.stand * easeOutCubic(o) - (t >= F.witch && t < F.grow ? Math.min(14, (t - F.witch) * 40) : 0);
     if (t < this.landT) { R.pose = 'stand'; R.dy = Math.abs(Math.sin(o * Math.PI * 2)) * 12; }
@@ -210,7 +228,7 @@ export class Finale {
     for (const s of this.sparks) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; }
     this.sparks = this.sparks.filter((s) => s.t < s.life);
     // what is heard
-    this.say('up', 0, () => audio.whoosh());
+    if (!this.live) this.say('up', 0, () => audio.whoosh());
     this.say('land', this.landT, () => { audio.bounce(2); audio.heart(); });
     this.say('glad', this.landT + 0.35, () => audio.milestone());
     this.say('cheer', F.ribbon[0], () => audio.start());
@@ -220,6 +238,7 @@ export class Finale {
     this.say('grow2', F.grow + 1.2, () => { audio.thunder(); audio.witchWarn(); });
     // the top's world: time passes in it, and the tower is pushed up through it
     const cam = show.cam;
+    if (this.camTo != null) cam.y = approach(cam.y, this.camTo, 5, dt);
     cam.rise = this.rise;
     const shake = t > F.grow ? Math.min(5, 2 + (t - F.grow) * 2) : t >= F.zap && t < F.zap + 0.25 ? 6 : 0;
     cam.ox = shake ? Math.round((Math.random() * 2 - 1) * shake) : 0; cam.oy = shake ? Math.round((Math.random() * 2 - 1) * shake) : 0;
@@ -238,6 +257,7 @@ export class Finale {
     if (this.lawn) return;
     this.lawn = true;
     const real = this.real, pl = real.player;
+    if (this.live) real.nextTower();      // the tower has grown: the lawn is the next one's
     this.lawnT = Math.max(0, this.t - FINALE.cut - FINALE.black);
     pl.frozen = true; pl.landedOn = null; pl.vx = 0; pl.vy = 0; pl.flip = 0; pl.facing = 1;
     pl.setState('held');
@@ -300,8 +320,8 @@ export class Finale {
   draw(g) {
     const F = FINALE, t = this.t;
     if (this.lawn) this.drawLawn(g); else this.drawTop(g);
-    // out of black at the start, through black to the lawn, and through black when the rest is skipped
-    let black = this.lawn ? 1 - clamp(this.lawnT / F.black, 0, 1) : Math.max(1 - clamp(t / F.fadeIn, 0, 1), clamp((t - F.cut) / F.black, 0, 1));
+    // out of black at the start (shown by itself), through black to the lawn, and through black when the rest is skipped
+    let black = this.lawn ? 1 - clamp(this.lawnT / F.black, 0, 1) : Math.max(this.live ? 0 : 1 - clamp(t / F.fadeIn, 0, 1), clamp((t - F.cut) / F.black, 0, 1));
     if (this.skipT != null) black = Math.max(black, this.skipT < F.skipFade ? this.skipT / F.skipFade : 1 - clamp((this.skipT - F.skipFade) / F.skipFade, 0, 1));
     if (black > 0) { g.layer('hud'); g.rect(0, 0, W, H, '#0b0a12', black); }
   }

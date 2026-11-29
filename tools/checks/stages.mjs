@@ -33,8 +33,8 @@ const state = (page) => page.evaluate(() => {
   await page.close();
 }
 {
-  // a stage's end: start at stage 2 (the hall), shorten it, stand the prince on its last floor
-  const page = await open(GAME + '/?stage=2&dev=1');
+  // a stage's end: start at stage 4 (the hall, in the third tower), shorten it, stand the prince on its last floor
+  const page = await open(GAME + '/?stage=4&dev=1');
   await page.keyboard.press('Space');
   await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
   const begun = await state(page);
@@ -53,12 +53,12 @@ const state = (page) => page.evaluate(() => {
   const atEnd = await state(page);
   const picture = await page.evaluate(() => { const w = window.game.world, st = w.level.stage; return { floorOnScreen: Math.round(w.cam.sy(st.end.floorY)), doorOnScreen: Math.round(w.cam.sy(st.end.door.y)), above: w.platforms.filter((p) => p.y > st.end.door.y + 40).length, H: window.innerHeight }; });
   await page.screenshot({ path: `${OUT}/stages_end.png` });
-  report('a stage ends at a floor and a door', begun.stage === 2 && begun.place === 'inside' && atEnd.end && atEnd.cap != null && atEnd.alive && picture.above === 0 && !page.errors.length, JSON.stringify({ begun, atEnd, picture, errors: page.errors }));
+  report('a stage ends at a floor and a door', begun.stage === 4 && begun.place === 'inside' && atEnd.end && atEnd.cap != null && atEnd.alive && picture.above === 0 && !page.errors.length, JSON.stringify({ begun, atEnd, picture, errors: page.errors }));
   // bouncing on the floor for a while: the camera must not leave it, and nobody falls
   await page.waitForTimeout(2500);
   const stays = await state(page);
-  report('the camera rests on the last floor', stays.alive && stays.camY <= Math.round(stays.cap) + 1 && stays.stage === 2 && !page.errors.length, JSON.stringify(stays));
-  // onto the door's landing: through it, into stage 3 outside
+  report('the camera rests on the last floor', stays.alive && stays.camY <= Math.round(stays.cap) + 1 && stays.stage === 4 && !page.errors.length, JSON.stringify(stays));
+  // onto the door's landing: through it, into stage 5 outside
   await page.evaluate(() => { const w = window.game.world, pl = w.player, d = w.level.stage.end.door; pl.x = d.x; pl.y = d.y + 60; pl.vy = -200; pl.vx = 0; });
   await page.waitForTimeout(450);
   await page.screenshot({ path: `${OUT}/stages_door.png` });
@@ -67,7 +67,7 @@ const state = (page) => page.evaluate(() => {
   const next = await state(page);
   await page.screenshot({ path: `${OUT}/stages_next.png` });
   // (the next stage is another piece of the tower: he is at its theme's height, and what he has climbed is kept)
-  report('the door leads to the next stage', next.stage === 3 && next.place === 'outside' && next.key === 'roses' && next.wall === 'briar' && next.cap == null && next.alive && next.h >= atEnd.h && /Stage 3/.test(next.toast) && !page.errors.length, JSON.stringify({ next, errors: page.errors }));
+  report('the door leads to the next stage', next.stage === 5 && next.place === 'outside' && next.key === 'deep' && /moss/.test(next.wall) && next.cap == null && next.alive && next.h >= atEnd.h && /the deep forest/.test(next.toast) && !page.errors.length, JSON.stringify({ next, errors: page.errors }));
   // a fall: he goes on from that door, with all his hearts and the height he had
   await page.evaluate(() => { const w = window.game.world; w.player.maxY = w.player.y + 2000; w.player.hearts = 1; w.player.die('fell'); });
   const fell = await state(page);
@@ -75,12 +75,12 @@ const state = (page) => page.evaluate(() => {
   await page.waitForTimeout(200);
   const again = await state(page);
   await page.screenshot({ path: `${OUT}/stages_again.png` });
-  report('after a fall he goes on from the door, a life less', again.alive && again.hearts === 3 && again.lives === fell.lives - 1 && again.stage === 3 && again.place === 'outside' && again.h === fell.h && again.mode === 'playing' && !again.over && !page.errors.length, JSON.stringify({ fell, again, errors: page.errors }));
+  report('after a fall he goes on from the door, a life less', again.alive && again.hearts === 3 && again.lives === fell.lives - 1 && again.stage === 5 && again.place === 'outside' && again.h === fell.h && again.mode === 'playing' && !again.over && !page.errors.length, JSON.stringify({ fell, again, errors: page.errors }));
   await page.close();
 }
 {
   // the last life: a fall ends the round, as in the endless game
-  const page = await open(GAME + '/?stage=2&lives=1');
+  const page = await open(GAME + '/?stage=4&lives=1');
   await page.keyboard.press('Space');
   await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
   await page.evaluate(() => window.game.world.player.die('fell'));

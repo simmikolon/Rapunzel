@@ -1,6 +1,7 @@
 import { W, H, PX, PARALLAX_FAR, PARALLAX_TOWER, CAMERA_START_Y } from './config.js';
 import { BACKDROP } from './art/backdrop.js';
 import { TILE_H, TOWER_W } from './art/tiles.js';
+import { BALCONY } from './art/finale.js';
 import { WINDOW_FIRST, WINDOW_STOREY, WINDOW_W, WINDOW_H, WINDOW_X, windowAt, blockedBy } from './windows.js';
 import { LANTERN, BANNER, GARGOYLE, TORCH, NICHE } from './art/hung.js';
 import { WISTERIA_PETAL } from './art/cladding.js';
@@ -837,21 +838,22 @@ export class Background {
   // away, shifted down by fallDist(t) like the ribbons riding them.
   // In the opening story (story.js) the braid has an upper end too
   // (`cut.top`: Rapunzel's sill) and its lower end is not cut but let down
-  // (`cut.loose`): it comes down the tower with a bow on it. At a tower's
-  // top (finale.js) its upper end is tied round her balcony's rail with a
-  // bow (`cut.tied`).
+  // (`cut.loose`): it comes down the tower with a bow on it. Where the
+  // tower's top has her balcony (a tower's last stage, finale.js), its
+  // upper end is tied round the rail with a bow.
   drawBraid(g, cam, time, cut) {
     const t = this.art.tiles;
     const step = 40;
     const camF = cam.layerY(PARALLAX_TOWER);
-    const top = cut && cut.top != null ? cut.top : Infinity;
+    const rail = this.top && this.top.balcony ? this.top.sill + BALCONY.rail - 8 : null;      // (a tower's top: it hangs from her balcony's rail)
+    const top = cut && cut.top != null ? cut.top : rail != null ? rail : Infinity;
     const start = Math.min(Math.floor((camF + H + 60) / step) * step, Math.floor((top - step) / step) * step);
     const cutLy = cut ? cut.ly : -Infinity;
     const bottom = Math.max(-240, camF - 60, cutLy);
     for (let ly = start; ly >= bottom; ly -= step) {
       g.blit(t.braid, W / 2 + this.braidX(ly, time) + cam.ox, H - (ly + step - camF) + cam.oy);
     }
-    if (cut && cut.tied && top > camF - 40 && top < camF + H + 40) g.blit(this.art.sign.bow, W / 2 + this.braidX(top, time) + cam.ox, H - (top - camF) + cam.oy + 8);
+    if (rail != null && top === rail && top > camF - 40 && top < camF + H + 40) g.blit(this.art.sign.bow, W / 2 + this.braidX(top, time) + cam.ox, H - (top - camF) + cam.oy + 8);
     if (cut && cut.loose) {
       // the end that is let down: the braid runs on to it, and it carries a bow that swings
       if (cutLy <= top - step && cutLy > camF - 120 && cutLy < camF + H + 80) {
