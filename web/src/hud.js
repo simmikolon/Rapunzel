@@ -65,24 +65,21 @@ export const shiftZone = (z, dy = 0) => { const d = signShift() + dy; return d ?
 // How far a sign moves to be lowered in from above the screen, or pulled up out of it.
 export const signTravel = (S) => S.y + signShift() + S.h + 24;
 
+// The title's chart of the towers (title.js): a picture let into the sign, `n` towers side by side, a column each.
+export const CHART = { x: 62, y: 392, w: 644, h: 216, col: 92, n: 7, foot: 32 };      // (`foot`: the lawn's line this far above its lower edge)
+export const towerZone = (i) => ({ id: 'tower' + (i + 1), x: CHART.x + i * CHART.col, y: CHART.y, w: CHART.col, h: CHART.h });
+
 export const ZONES = {
   pause: { id: 'pause', x: W - 84, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   sound: { id: 'sound', x: W - 164, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   boost: { id: 'boost', x: W - 190, get y() { return H - 200 - SAFE.bottom; }, w: 160, h: 160 },
-  // on the title's sign: PLAY in the middle, the settings in the bottom row
-  play: { id: 'play', x: W / 2 - 248, y: 468, w: 496, h: 96 },     // a ribbon: its tails take the outer 48 px
-  // the climb: the tower in stages, or the endless one outside or inside, side by side under PLAY
+  // on the title's sign: sound and the settings' sign (settings.js) beside SIR, the chart of the towers under the
+  // name (CHART: a tap on a tower he may climb chooses it), PLAY at the bottom
+  play: { id: 'play', x: W / 2 - 248, y: 676, w: 496, h: 88 },     // a ribbon: its tails take the outer 48 px
   // Rapunzel, peeking over the title sign's upper right corner: a tap and she tells the opening story again
   story: { id: 'story', x: SIGNS.title.x + SIGNS.title.w - 108 - 48, y: SIGNS.title.y - 88, w: 96, h: 96 },
-  placeTour: { id: 'placeTour', x: W / 2 - 268, y: 580, w: 168, h: 52 },
-  placeOut: { id: 'placeOut', x: W / 2 - 84, y: 580, w: 168, h: 52 },
-  placeIn: { id: 'placeIn', x: W / 2 + 100, y: 580, w: 168, h: 52 },
-  // the bottom row: who climbs (two boards, a head on each: the prince, Lord Springalot), the settings' sign
-  // (settings.js), and sound on or off
-  whoPrince: { id: 'whoPrince', x: W / 2 - 254, y: 688, w: 64, h: 56 },
-  whoLord: { id: 'whoLord', x: W / 2 - 182, y: 688, w: 64, h: 56 },
-  settings: { id: 'settings', x: W / 2 - 102, y: 688, w: 284, h: 56 },
-  titleSound: { id: 'sound', x: W / 2 + 198, y: 688, w: 56, h: 56 },
+  settings: { id: 'settings', x: 512, y: 160, w: 192, h: 52 },
+  titleSound: { id: 'sound', x: 64, y: 158, w: 56, h: 56 },
   // on the game over's and the pause's sign
   again: { id: 'again', x: W / 2 - 272, y: 684, w: 544, h: 88 },
   menu: { id: 'menu', x: W / 2 - 112, y: 808, w: 224, h: 56 },
@@ -147,7 +144,10 @@ export class HUD {
     if (mode === 'title') {
       // (the settings' sign, while it is open, hangs in the title's place with boards of its own)
       if (this.game.settings.open) zones.push(...this.game.settings.zones());
-      else zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.settings), shiftZone(ZONES.placeTour), shiftZone(ZONES.placeOut), shiftZone(ZONES.placeIn), shiftZone(ZONES.story), shiftZone(ZONES.whoPrince), shiftZone(ZONES.whoLord));
+      else {
+        zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.settings), shiftZone(ZONES.story));
+        if (this.game.staged) for (let i = 0; i < CHART.n; i++) zones.push(shiftZone(towerZone(i)));
+      }
     }
     if (mode === 'gameover') zones.push(ZONES.sound, shiftZone(ZONES.again), shiftZone(ZONES.menu));
     input.buttonZones = zones;

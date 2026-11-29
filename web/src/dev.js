@@ -112,10 +112,12 @@ export function startStage(world, n) {
   const st = stageAt(world.route, n);
   if (st.first) return startTower(world, st.tower + 1);      // (a tower's first stage has no door: it begins on the lawn)
   // as if he had come through every door below without going back once: he has climbed what those stages are long
-  let base = 0;
-  for (let i = 0; i < n; i++) base += stageAt(world.route, i).len * PX_PER_METER;
+  // (`before`: the towers before this one; `base`: this tower's stages before this one)
+  let base = 0, before = 0;
+  for (let i = 0; i < n; i++) { const q = stageAt(world.route, i); if (q.tower < st.tower) before += q.len * PX_PER_METER; else base += q.len * PX_PER_METER; }
+  world.towerBase = before;
   world.setPlace(st.place);
-  world.level.stage = { ...st, base, y0: st.from };
+  world.level.stage = { ...st, base: before + base, y0: st.from };
   world.level.restartFrom(st.from, 300);      // (the place's zones)
   world.level.beginStage();
   startAt(world, st.from / PX_PER_METER, '', true);
@@ -128,17 +130,16 @@ export function startStage(world, n) {
   world.checkpoint = start ? { door: start, camY: world.cam.y } : null;
 }
 
-// ?tower=3: the round begins at the foot of that tower (the first is 1), as if he had climbed the ones before it
-// without going back once. For a fresh world on the lawn.
+// The round begins at the foot of that tower (the first is 1), as if he had climbed the ones before it without
+// going back once: the title's choice (main.js `pick`), or ?tower=3. For a fresh world on the lawn.
 export function startTower(world, tower) {
   if (!world.route || tower <= 1) return;
   const n = firstStageOf(world.route, tower - 1);
-  let base = 0;
-  for (let i = 0; i < n; i++) base += stageAt(world.route, i).len * PX_PER_METER;
+  let before = 0;
+  for (let i = 0; i < n; i++) before += stageAt(world.route, i).len * PX_PER_METER;
   world.level.stage = { ...stageAt(world.route, n - 1), base: 0, y0: 0 };
-  world.scoreBase = base; world.scoreFrom = 0; world.topY = 0;
+  world.towerBase = before; world.scoreBase = 0; world.scoreFrom = 0; world.topY = 0; world.player.maxY = 0;
   world.nextTower();
-  world.nextMilestone = Math.floor(world.heightM / 100) * 100 + 100;
 }
 
 // Force a branch length class for the whole round (before the level generates).

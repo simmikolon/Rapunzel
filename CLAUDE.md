@@ -156,6 +156,11 @@ which only copies the two folders together). The design document
   begins at that tower's foot, `?stage=4` at that stage's door (counted
   through all the towers), `?lives=5` (or `inf`) sets the lives of a
   tower (`?place=`, `?at=` and `?spawn=` mean the endless tower).
+  The title shows the towers and nothing else to choose from (its chart:
+  which are climbed, which one PLAY climbs; `web/src/title.js`): the
+  endless climbs and Lord Springalot are for trying things out, by
+  `?place=` and `?who=` or the keys O, I (T: the towers again) and C, for
+  the visit only.
   The opening story (`web/src/story.js`, told before the title: once per
   device in a browser, at every start in the iOS shell): `?story=1` tells
   it on a visit, `?story=0` does not.

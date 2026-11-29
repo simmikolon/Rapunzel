@@ -1440,7 +1440,10 @@ its numbers and its open questions is `docs/plans/towers.md`):
   each a little harder. Five to seven towers.
 - From the tower that has an inside, the way leads through doors, as in
   the tower in stages: the player has to go in.
-- The endless climbs stay, for the high score in metres.
+- The title shows the towers and nothing else to choose from: a chart of
+  the seven, which are climbed, which one is next (`src/title.js`). A
+  tower reached stays reached. The endless climbs and the second
+  climber are off the title; they come back inside the game later.
 
 ❓ Open: what a lost round costs (proposal: a tower reached stays
 reached), what a tower's score is (proposal: stars for time, suns and
@@ -4322,3 +4325,49 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     through every trick at the top and on the lawn. Seen in still
     pictures, its clock stepped by hand: not moving, not heard, not on
     a phone. About nineteen seconds a scene; a tap skips to the lawn.
+- 2026-11-29: The title is the towers' (`element/rescue`). Simon, with
+  the scenes played ("really good"): now the status has to be on the
+  main menu; it may be rebuilt and made nicer; the modes go, the choice
+  of a player too, they are built into the game later; perhaps a
+  display of progress with a picture of the tower: "think, and come
+  with a good idea". The idea, built so that it can be judged as a
+  picture:
+  - The tower's growth chart. Let into the sign under the name: seven
+    towers side by side, each as high as the witch has made it by then
+    (the marks on a door frame), each before the sky its top stands in:
+    the forest with tree tops, the open sky with clouds, the sunset,
+    the night with stars and the moon. A tower climbed is whole, with
+    Rapunzel's bow on its roof; the one he is at has her at its window
+    and is lit as far up as he has been, with a gold mark there; those
+    to come are shadows. One sees the whole way at a glance, and it is
+    the tower growing that one sees, not seven towers.
+  - The chart is the choice of a level too: a tap on a tower he may
+    climb chooses it for PLAY (a gold frame, an arrow; left and right
+    on a keyboard). Under it in words: "TOWER 3: 279 m, best 131 m".
+  - What that settles, built as proposed: a tower reached stays
+    reached (a round that is over begins again at the foot of the
+    tower he was in; kept in the save: the highest tower he may climb,
+    and the best height in each); and the height is the height in the
+    tower he climbs, from the lawn, where it ran on through the towers
+    before: the finale says "now 150 m high", and the second tower
+    began at 60 m. How hard a stretch is still goes by all he has
+    climbed (`World.towerBase`); the simulator counts all of it
+    (`climbM`), so its reports read as before.
+  - Off the title: TOWER, OUTSIDE, INSIDE and the two heads. The
+    endless climbs and Lord Springalot stay in the game (the sandbox,
+    the simulator): `?place=`, `?who=`, on a keyboard T, O, I and C,
+    for the visit only. An old save's choice of them is not read, or
+    somebody who had chosen INSIDE would be in there with no board to
+    get out by. The old best height of the twenty stages is no
+    tower's and is dropped.
+  - Sound and the settings moved up beside SIR; how to steer is said
+    under the sign; PLAY is at the sign's foot. The sign is the size
+    it was, so the prince still hops under it.
+  - The art: four small pieces for the chart (a roof of 13 x 11 art
+    px, a bow, an arrow, Rapunzel's head of 5 x 5); the walls, skies
+    and trees are rectangles. 75 MB of the budget of 80 still.
+  - Not done: stars for how well a tower was climbed; a tower beyond
+    the seventh on the chart; the landing page shows the old title;
+    `docs/STATUS.md`'s "The game" still describes `master`.
+    `tools/checks/towers.mjs` goes through the title. Seen in still
+    pictures only.

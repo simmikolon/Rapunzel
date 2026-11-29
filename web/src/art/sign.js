@@ -1,6 +1,7 @@
 import { PX } from '../config.js';
 import { makeSprite } from './sprite.js';
 import { PAL as C } from '../palette.js';
+import { SLATE } from './story.js';
 
 // Trimmings for the wooden menu sign. src/sign.js draws the boards, the
 // frame and the ropes with rectangles so a sign can be any size; these are
@@ -129,8 +130,40 @@ function drawHands(t) {
   p(1, 2, 4, 1, C.skinShade); p(13, 2, 4, 1, C.skinShade);
 }
 
+// The title's chart of the towers (src/title.js draws their walls with
+// rectangles, as high as each is): a tower's roof, 13 x 11 art px with its
+// finial, anchor the middle of its foot, in the story's slates; the bow on
+// the roof of a tower he has climbed, 7 x 5, anchor centre; the arrow over
+// the tower PLAY will climb, 7 x 4 pointing down, anchor its tip; and
+// Rapunzel's head at a window, 5 x 5, anchor centre.
+function drawChartRoof(t) {
+  const { p } = t;
+  p(6, 0, 1, 2, C.braid); p(6, 0, 1, 1, C.braidHi);
+  [1, 1, 3, 5, 7, 9, 11, 13].forEach((w, i) => {
+    const x = 6 - (w - 1) / 2, y = i + 2;
+    p(x, y, w, 1, SLATE.base);
+    if (w > 2) { const hi = Math.max(1, Math.floor(w * 0.3)), sh = Math.max(1, Math.floor(w * 0.28)); p(x + hi, y, hi, 1, SLATE.hi); p(x + w - sh, y, sh, 1, SLATE.shade); }
+  });
+  p(0, 10, 13, 1, SLATE.eave);
+}
+const CHART_BOW = ['.a...a.', 'abb.bba', 'abbcbba', 'abb.bba', '.a...a.'];
+function drawChartArrow(t) {
+  const { p } = t;
+  p(0, 0, 7, 1, C.gold); p(1, 1, 5, 1, C.gold); p(2, 2, 3, 1, C.sun2); p(3, 3, 1, 1, C.sun3);
+  p(0, 0, 7, 1, C.sun1); p(5, 1, 1, 1, C.sun2);
+}
+function drawChartHead(t) {
+  const { p } = t;
+  p(0, 0, 5, 2, C.braid); p(1, 0, 3, 1, C.braidHi); p(0, 2, 1, 3, C.braid); p(4, 2, 1, 3, C.braidShade);
+  p(1, 2, 3, 3, C.skin); p(1, 3, 1, 1, C.hair); p(3, 3, 1, 1, C.hair); p(1, 4, 3, 1, C.skinShade);
+}
+
 export function buildSign() {
   return {
+    chartRoof: makeSprite(13, 11, drawChartRoof, { ax: 0.5, ay: 1 }),
+    chartBow: makeSprite(7, 5, ({ p }) => CHART_BOW.forEach((row, y) => row.split('').forEach((ch, x) => p(x, y, 1, 1, BOW_COL[ch]))), { ax: 0.5, ay: 0.5 }),
+    chartArrow: makeSprite(7, 4, drawChartArrow, { ax: 0.5, ay: 1 }),
+    chartHead: makeSprite(5, 5, drawChartHead, { ax: 0.5, ay: 0.5 }),
     rapunzel: makeSprite(18, 20, (t) => drawRapunzel(t, false), { ax: 0.5, ay: 1 }),
     rapunzelBlink: makeSprite(18, 20, (t) => drawRapunzel(t, true), { ax: 0.5, ay: 1 }),
     hands: makeSprite(18, 3, drawHands, { ax: 0.5, ay: 1 }),

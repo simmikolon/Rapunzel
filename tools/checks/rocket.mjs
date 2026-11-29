@@ -78,19 +78,23 @@ const tapZone = async (page, id) => {
   return true;
 };
 const who = (page) => page.evaluate(() => { const g = window.game; return { who: g.who, onLawn: g.world.player.who, best: g.best, saved: JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /bounce/i.test(k)) || '') || '{}').who || 'prince' }; });
+// (the title has no switch any more: who climbs is the key C or ?who=, for trying him out, and for the visit only)
 let page = await open('');
-await page.evaluate(() => { const g = window.game; g.allBests.prince.stages = 123; g.save(); });
 const first = await who(page);
-await tapZone(page, 'whoLord');
+await page.keyboard.press('KeyC');
+await page.waitForTimeout(350);
 const picked = await who(page);
 await page.screenshot({ path: `${OUT}/rocket_0switch.png` });
 await page.reload();      // (the same page: a new one has a store of its own)
 await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
 await page.waitForTimeout(400);
 const kept = await who(page);
-await tapZone(page, 'whoPrince');
+await page.keyboard.press('KeyC');
+await page.waitForTimeout(350);
+await page.keyboard.press('KeyC');
+await page.waitForTimeout(350);
 const back = await who(page);
-check('the title\'s switch: the prince first, a tap and the lord is on the lawn, with his own best; kept at the next start; a tap back', first.who === 'prince' && first.best === 123 && picked.who === 'lord' && picked.onLawn === 'lord' && picked.best === 0 && picked.saved === 'lord' && kept.who === 'lord' && kept.onLawn === 'lord' && kept.best === 0 && back.who === 'prince' && back.onLawn === 'prince' && back.best === 123 && back.saved === 'prince', { first, picked, kept, back });
+check('who climbs: the prince; the key C and the lord is on the lawn, for the visit; the prince again at the next start', first.who === 'prince' && picked.who === 'lord' && picked.onLawn === 'lord' && picked.saved === 'prince' && kept.who === 'prince' && kept.onLawn === 'prince' && back.who === 'prince' && back.onLawn === 'prince', { first, picked, kept, back });
 await page.evaluate(() => localStorage.clear());
 await page.close();
 

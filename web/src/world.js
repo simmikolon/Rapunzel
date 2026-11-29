@@ -110,8 +110,9 @@ export class World {
     this.retries = 0;             // how often he has gone on from a door this round
     this.lives = this.route ? this.route.lives : 1;   // in stages: how often he may still fall or lose his last heart, this time included
     this.topY = 0;                // the highest he was in this stage before he last went back to its door (the score counts it)
-    this.scoreBase = 0;           // in stages: what he had climbed before the stage he is in (px), and the height that stage began at
+    this.scoreBase = 0;           // in stages: what he had climbed of this tower before the stage he is in (px), and the height that stage began at
     this.scoreFrom = 0;
+    this.towerBase = 0;           // and what he climbed in the towers before this one (px): how hard it is goes by all of it
     this.bg.reset(new RNG(seed == null ? undefined : hash(seed + 3)));
     this.bg.rollWall(seed == null ? (Math.random() * 0x7fffffff) | 0 : hash(seed + 13));      // the tower's wall (towerwall.js): another tower every round
     this.time = 0;
@@ -161,10 +162,12 @@ export class World {
     this.level.generateUpTo(H + 900);
   }
 
-  // How high he has climbed (px, m). In the endless game that is the height he reached; in stages, where a stage is
-  // built at its theme's height, it is what he climbed in the stages before plus how far up this one he has been.
+  // How high he has climbed (px, m). In the endless game that is the height he reached; in the towers, where a stage
+  // is built at its theme's height, it is how high he is in the tower he climbs: what its stages before this one are
+  // long plus how far up this one he has been. `climbM` is all he has climbed in the round, the towers before too.
   get scoreY() { return this.scoreBase + Math.max(this.topY, this.player.maxY) - this.scoreFrom; }
   get heightM() { return Math.max(0, Math.floor(this.scoreY / PX_PER_METER)); }
+  get climbM() { return Math.max(0, Math.floor((this.towerBase + this.scoreY) / PX_PER_METER)); }
   // In stages: the stage he is in (its number from 1, its name), or null.
   // The weather here (weather.js): none inside; a stage has its own (stages.js THEMES); the endless tower has
   // fronts by height. ?weather= sets one for a visit (forceWeather).
@@ -471,7 +474,7 @@ export class World {
     this.scoreBase = base; this.scoreFrom = y; this.topY = y;
     this.bg.setWall(st, this.cam);
     this.setWood(st);      // (the level is still in the stage he leaves)
-    this.level.enterStage({ ...st, base }, y, BEAT * 0.9);
+    this.level.enterStage({ ...st, base: this.towerBase + base }, y, BEAT * 0.9);
     this.bg.weather.want(this.weatherKind(), true);      // the next stage's weather is there when the picture opens
     this.level.generateUpTo(this.cam.top + 900);
     this.nextWitchY = Math.max(12000, y + 3000);      // she and the storks keep to the heights they have in the endless tower
@@ -508,12 +511,14 @@ export class World {
   }
   onTop(pl, stage) {}
   // The witch has made the tower higher: he is at its foot again, on the
-  // lawn, and the next tower's first stage goes up from there. What he has
-  // climbed and collected stays his; he has all his hearts and all his
+  // lawn, and the next tower's first stage goes up from there. The height
+  // begins at nothing again (it is the height in the tower he climbs); what
+  // he has collected stays his, and he has all his hearts and all his
   // lives again. The round waits as before its start (the countdown, then
   // start()).
   nextTower() {
-    const pl = this.player, base = this.scoreY;
+    const pl = this.player;
+    this.towerBase += this.scoreY;
     const st = stageAt(this.route, this.level.stage.n + 1);
     this.setPlace(st.place);
     this.platforms = this.platforms.filter((p) => p.kind === 'ground');
@@ -525,10 +530,11 @@ export class World {
     this.cam.reset();
     pl.reset(0, 0);
     this.lives = this.route.lives;
-    this.scoreBase = base; this.scoreFrom = 0; this.topY = 0;
+    this.scoreBase = 0; this.scoreFrom = 0; this.topY = 0;
+    this.nextMilestone = 100;
     this.bg.setWall(st, this.cam);
     this.setWood(st);      // (the level is still in the stage he leaves)
-    this.level.enterStage({ ...st, base }, 0, 300);
+    this.level.enterStage({ ...st, base: this.towerBase }, 0, 300);
     this.bg.weather.want(this.weatherKind(), true);
     this.level.generateUpTo(this.cam.top + 900);
     this.nextWitchY = 12000; this.nextStorkY = 47000;

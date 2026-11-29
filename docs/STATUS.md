@@ -123,14 +123,21 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   tricks, the tower grows and the picture goes up with its top; another
   scene from tower to tower), and the next tower begins at its foot
   with a countdown.
+  The title shows the towers and nothing else to choose from: a chart
+  of the seven let into its sign (climbed ones with a bow, the one he
+  is at with Rapunzel at its window and lit as far as he has been,
+  those to come as shadows; a tap chooses the one PLAY climbs). A tower
+  reached stays reached, and the height counts in the tower he climbs.
+  TOWER, OUTSIDE, INSIDE and the two heads are off the title; the
+  endless climbs and Lord Springalot are for trying things out
+  (`?place=`, `?who=`, the keys T, O, I, C), for the visit only.
   `?tower=3` begins at a tower's foot, `?scene=finale` shows the scene
-  alone. Open, and Simon's to say: what a lost round costs (as built it
-  begins again at the first tower), what a tower's score is, and the
-  tuning (a child bot climbs the first tower in 93 % of its runs and
-  the second in a third of them). Simon has played the first towers
-  and found them really good; the finale's tricks, its mirrored side
-  and the new growing came after that and were seen in still pictures
-  only, its sounds heard by nobody.
+  alone. Open, and Simon's to say: what a tower's score is (stars?),
+  and the tuning (a child bot climbs the first tower in 93 % of its
+  runs and the second in a third of them). At the merge "The game"
+  above wants rewriting: the title, the towers, what is kept. Simon has played the towers and the finale's
+  tricks and found them really good; the new title came after that and
+  was seen in still pictures only.
 - **The rooms, what is left:** none has a sound of its own (their springs
   sound as the bow does, the moon as the bell; the fires, the brew, the
   frog, the bird and the cuckoo are silent). Nobody new lives in them.

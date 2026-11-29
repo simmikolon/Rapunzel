@@ -76,10 +76,11 @@ How it is made:
 - A tower begins with all hearts and all three lives; within a tower a
   life lost goes on from the last door (in its first stage, from the
   lawn), as in the tower in stages before. With the last life gone the
-  round is over, and the next one begins at the first tower ❓ (see
-  Open). The height in metres goes on counting through the towers and
-  is still the TOWER climb's best.
-- `?tower=3` begins a round at that tower's foot.
+  round is over, and the next one begins at the foot of the tower he
+  was in. The height is the height in the tower he climbs, from the
+  lawn; how hard it is goes by all he has climbed, the towers before
+  too (`World.towerBase`, `climbM`).
+- `?tower=3` begins a round at that tower's foot, whatever is open.
 
 Measured (the simulator, 60 runs each, three lives a tower): a bold
 child climbs the first tower in 93 % of the runs (25 s) and the second
@@ -89,22 +90,66 @@ children, at 45 m by 97 %. The second is too hard for a child as it is.
 
 ## Open ❓
 
-- **What a lost round costs.** As built, a round that is over begins
-  again at the first tower. Proposal: the towers are levels. A tower
-  reached stays reached: whoever loses his last life in tower 3 starts
-  tower 3 again, not tower 1, and the title's TOWER board says which
-  tower is next (earlier ones can be chosen again). Every tower begins
-  with all lives (that much is built).
-- **What the score is.** Proposal: the height in metres stays the score
-  of the endless climbs. A tower has its own: reached or not, and how
-  well (the time, the suns, lives lost: up to three stars), so that an
-  easy tower is worth climbing again.
+- **What a lost round costs.** Built with the title's chart (below), as
+  proposed and not yet said yes to in so many words: a tower reached
+  stays reached. Whoever loses his last life in tower 3 starts tower 3
+  again, and earlier ones can be chosen again. Every tower begins with
+  all lives.
+- **What the score is.** The height counts in the tower he climbs, from
+  the lawn (it ran on through the towers at first, which the finale's
+  "now 150 m high" contradicted); the best height is kept per tower.
+  Proposal for more: how well a tower was climbed (the time, the suns,
+  lives lost: up to three stars), so that an easy tower is worth
+  climbing again. The chart has room for stars under each tower.
 - **What reaching her gives.** Ideas: Rapunzel ties a ribbon of hers to
   his pogo stick, in a colour of its own for every tower (a knight's
   favour, and progress one can see on him); a tower unlocks a climber
   (Lord Springalot after the second, the mother after the fifth).
 - **The last tower's end**: the witch as something to beat at the
   balcony, and the way down the braid together.
+
+## The title (`web/src/title.js`)
+
+Simon, with the towers and their scenes played: the status has to be on
+the main menu; it may be rebuilt and made nicer; the modes go and the
+choice of a climber too (they come back inside the game later); perhaps
+a display of progress with a picture of the tower. The idea, and what is
+built:
+
+**The tower's growth chart.** Let into the title's sign, under the
+name, is a picture of seven towers side by side, each as high as the
+witch has made it by then, like the marks on a door frame: the tower at
+60 m, at 150 m, up to 1100 m. Each stands before the sky its top is in:
+the forest's dusk with tree tops (the first three), the open sky with
+clouds, the sunset, the night with stars and the moon. So one sees at a
+glance how far it goes, and where one is:
+
+- a tower he has climbed is whole and lit, with Rapunzel's bow on its
+  roof;
+- the one he is at has her at its window, lit; its wall is lit as far
+  up as he has been, with a gold mark at that height;
+- the ones to come are shadows.
+
+A tap on a tower he may climb chooses it for PLAY (a gold frame and an
+arrow; left and right on a keyboard), so the chart is the choice of a
+level too. Under it, in words: "TOWER 3: 279 m, best 131 m". PLAY is
+below; sound and the settings sit beside SIR; how to steer is said under
+the sign.
+
+What is kept (`tw` in the save): the highest tower he may climb and the
+best height in each. A first start has the first tower; each tower
+climbed opens the next; the title opens on the highest one.
+
+Gone from the title: the three boards TOWER, OUTSIDE, INSIDE and the
+two heads. The endless climbs and Lord Springalot are still in the game
+for trying things out and for the simulator (`?place=`, `?who=`; on a
+keyboard T, O, I and C), for the visit only: nothing of it is kept, and
+an old save's choice is not read, so nobody is left in a climb the title
+has no way out of.
+
+What is left: stars under a tower (the score); an eighth tower and
+beyond have no place on the chart (the seventh's column stands for
+them); the landing page still shows the old title.
 
 ## The scene at the top (`web/src/finale.js`, art in `art/finale.js`)
 

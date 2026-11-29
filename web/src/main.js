@@ -11,7 +11,7 @@ import { Settings } from './settings.js';
 import { devParams, startAt, startStage, startTower, spawnNear, forceLen, devLabel } from './dev.js';
 import { platform } from './platform.js';
 import { PLACES } from './places.js';
-import { STAGES } from './stages.js';
+import { STAGES, towerHeight } from './stages.js';
 import { Story, STORY } from './story.js';
 import { Finale } from './finale.js';
 import { Perf, RES } from './perf.js';
@@ -53,7 +53,12 @@ class Game {
     this.modeT = 0;
     // What startRound() plays: the mode ('stages': the tower in stages, in and out through its doors, stages.js;
     // 'endless': one place all the way up) and, for the endless game, where (places.js); a tower with its seed later.
-    this.round = { mode: 'stages', place: 'outside', who: 'prince' };      // (who: who climbs, player.js FIGURES: the title's switch)
+    this.round = { mode: 'stages', place: 'outside', who: 'prince' };      // (who: who climbs, player.js FIGURES)
+    // The towers (stages.js; docs/plans/towers.md): the highest one he may climb (the first is 1: one more with every
+    // tower climbed) and how high he has been in each (m; its height once he has climbed it), which are kept; and
+    // the one PLAY climbs, the title's choice among those (the highest, until he taps another).
+    this.towers = { open: 1, best: [] };
+    this.pick = 1;
     this.allBests = { prince: { outside: 0, inside: 0, stages: 0 }, lord: { outside: 0, inside: 0, stages: 0 } };     // a best height per climb for each of them; `best` is the one of the climb and the climber chosen
     this.bestBeaten = false;  // this round has already beaten it (in stages it is kept at every door)
     this.isNewBest = false;
@@ -83,6 +88,7 @@ class Game {
     }
     this.world.gusts = true;                                                          // a storm's gusts lean on the prince (weather.js)
     this.loadSave();
+    if (this.dev.tower) this.pick = this.dev.tower;                                   // ?tower=3 for this visit
     if (PLACES[this.dev.place]) this.round.place = this.dev.place;                    // ?place= for this visit
     if (ROOM[this.dev.room]) { this.world.level.forceRoom = this.dev.room; this.round.place = 'inside'; }      // ?room= for this visit: inside, and every height is that room
     if (CLIMBERS.includes(this.dev.who)) this.round.who = this.dev.who;               // ?who= for this visit
@@ -136,22 +142,43 @@ class Game {
 
   get muted() { return audio.muted; }
   get staged() { return this.round.mode === 'stages'; }
-  get climb() { return this.staged ? 'stages' : this.round.place; }      // which of the title's three boards is chosen
-  get who() { return this.round.who || 'prince'; }                      // who climbs: the title's switch
+  get climb() { return this.staged ? 'stages' : this.round.place; }      // what is climbed: the towers, or (for trying things out) the endless tower in one place
+  get who() { return this.round.who || 'prince'; }                      // who climbs
   get bests() { return this.allBests[this.who]; }
-  get best() { return this.bests[this.climb] || 0; }
-  set best(v) { this.bests[this.climb] = v; }
+  // The tower he is in (in a round), or the one chosen on the title; and the best height: in the towers that
+  // tower's, in an endless climb that climb's.
+  get towerNow() { const st = this.world.route && this.world.level.stage; return st ? st.tower + 1 : this.pick; }
+  get best() { return (this.staged ? this.towers.best[this.towerNow - 1] : this.bests[this.round.place]) || 0; }
+  set best(v) { if (this.staged) this.towers.best[this.towerNow - 1] = v; else this.bests[this.round.place] = v; }
+  // The title's choice of a tower: one he may climb. Its lawn is behind the sign at once.
+  setPick(n) {
+    if (!this.staged) return;
+    if (n > this.towers.open) { audio.boostEmpty(); return; }      // (not yet)
+    n = Math.max(1, n);
+    if (n === this.pick) return;
+    this.pick = n;
+    this.resetWorld();
+    this.world.hop();
+    audio.click();
+  }
+  // He has landed on Rapunzel's balcony: the tower is climbed, the next one is his to climb.
+  climbed(tower) {
+    this.towers.best[tower - 1] = towerHeight(this.route, tower - 1);
+    this.towers.open = Math.max(this.towers.open, tower + 1);
+    this.pick = tower + 1;
+    this.save();
+  }
 
   // A fresh world for the round chosen: in stages the route says where it begins.
   resetWorld(seed) {
     this.world.who = this.who;
     this.world.route = this.staged ? this.route : null;
     this.world.reset(seed, this.round.place);
-    if (this.staged && this.dev.tower > 1 && !this.dev.scene) startTower(this.world, this.dev.tower);      // ?tower=3: at that tower's foot
+    if (this.staged && this.pick > 1 && !this.dev.scene) startTower(this.world, this.pick);      // at the foot of the tower chosen
   }
 
-  // The title's selector: the tower in stages, or the endless climb outside
-  // or inside. The world behind the sign changes at once; the choice is kept.
+  // What is climbed: the towers, or the endless tower outside or inside. Nothing on the title chooses any more
+  // (the keys T, O and I do, for trying things out, and ?place=); it is for the visit and not kept.
   setClimb(name) {
     if (name === this.climb || (name !== 'stages' && !PLACES[name])) return;
     this.round = name === 'stages' ? { ...this.round, mode: 'stages' } : { ...this.round, mode: 'endless', place: name };
@@ -160,8 +187,8 @@ class Game {
     this.save();
     audio.click();
   }
-  // The title's switch: who climbs, the prince or Lord Springalot. He is on
-  // the lawn at once; the choice is kept, and each has his own best heights.
+  // Who climbs, the prince or Lord Springalot. Nothing on the title chooses any more (the key C does, for trying
+  // things out, and ?who=); it is for the visit and not kept.
   setWho(name) {
     if (name === this.who || !CLIMBERS.includes(name)) return;
     this.round = { ...this.round, who: name };
@@ -185,11 +212,13 @@ class Game {
     try {
       const s = JSON.parse(platform.storage.get(STORAGE_KEY) || platform.storage.get(LEGACY_STORAGE_KEY) || '{}');
       this.allBests = { prince: { outside: s.best || 0, inside: s.bestInside || 0, stages: s.bestStages || 0 }, lord: { outside: +(s.lord && s.lord.best) || 0, inside: +(s.lord && s.lord.bestInside) || 0, stages: +(s.lord && s.lord.bestStages) || 0 } };
-      if (PLACES[s.place]) this.round.place = s.place;
-      if (CLIMBERS.includes(s.who)) this.round.who = s.who;
+      // (what a save from before the towers chose to climb, and who, is not read: the title offers the towers and
+      // the prince; nor its best height in the twenty stages, which no tower's is)
+      const tw = s.tw || {};
+      this.towers = { open: Math.max(1, Math.floor(+tw.n || 1)), best: Array.isArray(tw.b) ? tw.b.map((v) => +v || 0) : [] };
+      this.pick = this.towers.open;
       this.seenStory = !!s.story;
       this.storyAt = +s.storyAt || 0;
-      if (s.mode === 'endless' || s.mode === 'stages') this.round.mode = s.mode;      // (a save from before the stages has none: the stages it is)
       // (An effects preset from before the settings, `fx` or `fxPick`, is not read: the effects are off until
       // they are switched on there.)
       this.settings.load(s.set);
@@ -197,7 +226,7 @@ class Game {
   }
   save() {
     const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined } : undefined;
-    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, who: this.who === 'prince' ? undefined : this.who, mode: this.round.mode === 'stages' ? undefined : this.round.mode, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, place: this.round.place === 'outside' ? undefined : this.round.place, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
+    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
   }
   recordBest() {
     this.isNewBest = this.world.heightM > this.best || this.bestBeaten;
@@ -422,14 +451,20 @@ class Game {
           // the settings' sign hangs in the title's place: taps are its own, Esc closes it
           if (input.consumePause()) { this.settings.open = false; audio.click(); }
           else if (this.settings.update(dt, input) === 'story') { this.tellStory = true; this.setMode('intro'); }
-          input.consumeTap(); input.consumePlace();
+          input.consumeTap(); input.consumePlace(); input.consumeStep();
           break;
         }
         input.consumePause();
         if (input.consumeButton('settings')) { this.settings.show(); audio.click(); break; }
         const play = input.consumeButton('play');
-        const pick = input.consumeButton('placeTour') ? 'stages' : input.consumeButton('placeOut') ? 'outside' : input.consumeButton('placeIn') ? 'inside' : input.consumePlace();
-        const who = input.consumeButton('whoPrince') ? 'prince' : input.consumeButton('whoLord') ? 'lord' : input.consumeWho() ? (this.who === 'prince' ? 'lord' : 'prince') : null;
+        // a tap on a tower of the chart (or left and right) chooses the one PLAY climbs
+        let tower = 0;
+        for (let n = 1; n <= 7; n++) if (input.consumeButton('tower' + n)) tower = n;
+        const step = input.consumeStep();
+        if (!tower && step) tower = Math.min(this.pick + step, Math.max(this.pick, this.towers.open));
+        if (tower) this.setPick(tower);
+        // (for trying things out: T, O and I for what is climbed, C for who climbs)
+        const pick = input.consumePlace(), who = input.consumeWho() ? (this.who === 'prince' ? 'lord' : 'prince') : null;
         if (who) this.setWho(who);
         if (pick) this.setClimb(pick);
         else if (input.consumeButton('story') && !this.world.place.inside) { this.tellStory = true; audio.click(); this.setMode('intro'); }      // a tap on Rapunzel: she tells it again
@@ -449,7 +484,7 @@ class Game {
         if (this.topDue) {
           // he has landed on Rapunzel's balcony: the tower is climbed, its finale takes the world over
           this.topDue = false;
-          this.keepBest();
+          this.climbed(this.world.level.stage.tower + 1);
           this.showFinale({ tower: this.world.level.stage.tower + 1, live: true, trick: this.dev.trick });
           break;
         }
