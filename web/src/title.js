@@ -71,7 +71,7 @@ export function drawTitle(g, game, t, o = {}) {
 // tower he may climb chooses it for PLAY (the frame, the arrow); under the
 // picture, in words, which one that is.
 const WALLS = [24, 40, 60, 80, 100, 116, 132];      // how high each tower's wall is drawn (px)
-const SHADOW = '#1a2630', UNLIT = '#33474e', TREES = ['#12303a', '#1b4015'], TREELINE = 40000;
+const SHADOW = '#1e2c3a', SHADOW_EDGE = '#3a4c66', SHADOW_ROOF = '#5a6684', UNLIT = '#33474e', TREES = ['#12303a', '#1b4015'], TREELINE = 40000;
 // Two colours mixed ('#rrggbb' or 'rgb(r,g,b)', as the sky's are between two of its bands).
 const rgbOf = (c) => (c[0] === '#' ? [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)] : c.match(/\d+/g).map(Number));
 const mix = (a, b, t) => { const A = rgbOf(a), B = rgbOf(b); return `rgb(${Math.round(A[0] + (B[0] - A[0]) * t)},${Math.round(A[1] + (B[1] - A[1]) * t)},${Math.round(A[2] + (B[2] - A[2]) * t)})`; };
@@ -111,9 +111,9 @@ function drawChart(g, game, t, Y, alpha) {
     const climbed = n < T.open, here = n === T.open, picked = n === game.pick;
     if (picked) r(x0 + i * K.col, y0, K.col, sky, '#ffffff', 0.12);
     if (n > T.open) {
-      // a tower to come: its shadow
-      r(cx - 18, top, 36, wall, SHADOW);
-      g.blit(S.chartRoof, cx, top, { alpha, tint: SHADOW });
+      // a tower to come: its shadow (with an edge of light, or the night would swallow it)
+      r(cx - 18, top, 36, wall, SHADOW); r(cx - 18, top, 4, wall, SHADOW_EDGE);
+      g.blit(S.chartRoof, cx, top, { alpha, tint: SHADOW_ROOF });
     } else {
       // its wall: lit as far up as he has been (all of it once he has climbed it), with a gold mark at that height;
       // a course every few bricks, a window under the roof
