@@ -92,7 +92,7 @@ which only copies the two folders together). The design document
   synthesised; `platform.js` the iOS shell's bridge; `perf.js` the
   readout; `dev.js` the URL helpers.
 - `web/dev/sim.js` the simulator's bots; `tools/checks/` the checks;
-  `docs/DESIGN.md` is long (3800 lines): read the section that is needed,
+  `docs/DESIGN.md` is long (4100 lines): read the section that is needed,
   not all of it.
 
 ## Run and test
