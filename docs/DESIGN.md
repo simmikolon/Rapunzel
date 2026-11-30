@@ -1393,10 +1393,18 @@ is a pool to draw from, not a promise.
   side where nothing else hangs. The strings of lights are in
   Christmas's colours (red, green, gold, white) and on every zone's
   trees from the lawn to the treeline, one of them between the gate
-  and the title's sign. And the prince has a red cap with a bobble on
-  under his crown, which stays his crown. Outside only (the cap
-  everywhere); nothing of it has a sound of its own. Purely for the
-  eye: nothing in the simulator. `tools/checks/christmas.mjs`.
+  and the title's sign, and where snow lies it lies on their bulbs.
+  And the prince has a red cap with a bobble on under his crown, which
+  stays his crown. A garland hangs along the top of the title's sign.
+  Where it is night a sleigh with two reindeer crosses the moon now
+  and then, the leading one's nose alight, and its bells are heard as
+  it comes in (`audio.js` jingle; a string of lights brushed in passing
+  rings them too). Inside the tower a fir with its parcels stands in
+  the hall beside the door, a garland hangs on every walkway's rail
+  (under the windows' sills in the hall), a red paper star hangs lit in
+  every window, and the parlour has its fir on every second storey's
+  walkway. Purely for the eye and the ear: nothing in the simulator.
+  `tools/checks/christmas.mjs`.
 - 💡 seasons and weather: snow on the strings' bulbs; more animals
   living in the trees. 💡 for the string lights:
   fireflies drawn to the bulbs, lanterns or pennants between the bulbs,
@@ -4722,4 +4730,50 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     moon, the landing page.
   - Seen here in still pictures and frame by frame in two films of the
     same seconds with and without it; not seen moving on a phone.
-
+- 2026-11-30: Christmas, the second step (`element/christmas`). Simon,
+  to the first cut's list of what could follow (a garland on the
+  title's sign, a fir in the parlour, bells, snow on the bulbs, a
+  sleigh across the moon): good, do them, and Christmas inside the
+  tower as well; and leave the art's 80 MB aside, that can be put right
+  later. (It did not come to that: the art is 75 MB of the 80 still,
+  the new pieces are small.) Decided here:
+  - The title's sign: eight swags along its top, an even number so
+    that a fixing and its bow are over the name's crown and no swag
+    hangs into it; where snow lies outside it lies on the sign's top
+    edge too. Rapunzel's hands are over it. Only the title's sign: the
+    towers' screen and the stats' begin at the screen's top.
+  - Snow on the bulbs is the weather's, not Christmas's: wherever snow
+    lies, a cap of it is on every bulb's socket, drawn with the bulb's
+    own turn so that it swings with it.
+  - The sleigh: by the round's clock, a ride of 16 s every 50, from the
+    left and from the right in turn, on an arc that passes before the
+    moon. Behind the tower, so in a round it is seen in the sky beside
+    it, a second or two each side; the whole ride is seen where the
+    tower has a top (the opening story, a finale at night). Small, in
+    colour and on the art grid, lit from above like everything else: a
+    black shape before the moon would be seen for a blink only.
+  - Bells (`audio.js` jingle): a run of bright strokes as a ride begins
+    where it is night, and three of them on a string of lights brushed
+    in passing, over its chime. Written without a way to hear them.
+  - Inside: what is hung is the outside's garland without its snow, and
+    it and the fir step back toward the wall as the room's own things
+    do (`art/interior.js` recede; the fir least, its candles shine). A
+    garland on a walkway's hand rail is where one would hang it; the
+    hall has no walkways, so two swags hang under each window's sill.
+    None where the lights are out.
+  - The star in the windows was gold at first, and in a picture of the
+    parlour it could not be told from the suns he collects: a gold
+    thing with points that glows is a sun. It is red paper with a pale
+    heart now. Inside the windows are free for it: the grabber in
+    there lives in the pillars' hatches.
+  - The parlour's fir takes the place of what stands left of the window
+    on every second storey; the hall's stands on the flagstones beside
+    the door, under the banner, its parcels at its foot.
+  - What it costs: outside as before, and a sprite more for every bulb
+    in the snow (the lawn 1351 for the winter's 1014, 60 m 1037 for
+    845, 180 m 1514 for 1388, 800 m 996 for 872); inside 454 for 294
+    in the guard rooms, 689 for 388 in the parlour, 310 for 267 in the
+    hall. What is not in the picture is not drawn.
+  - `tools/checks/christmas.mjs` counts all of it, the bells too.
+    Purely for the eye and the ear. Seen in still pictures and frame
+    by frame in films; nothing of it heard, nothing seen on a phone.

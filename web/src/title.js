@@ -7,7 +7,8 @@ import { WORD_ADVANCE, drawWord } from './art/logo.js';
 import { skyAt } from './background.js';
 import { nightAlpha } from './altitude.js';
 import { STAGES, towerHeight } from './stages.js';
-import { WEATHER } from './weather.js';
+import { WEATHER, SNOW_COLOR } from './weather.js';
+import { SWAG, XMAS_LIGHTS } from './art/xmas.js';
 
 // The title screen: a small wooden sign over the idle world where the prince
 // hops on the lawn. On the sign: the name, PLAY with a line over it that
@@ -23,6 +24,28 @@ import { WEATHER } from './weather.js';
 // on the sign follows its rows (hud.js SIGNS.title).
 const STAR_OFF = { tint: '#6a5a48', alpha: 0.5 };
 
+// At Christmas (world.js `christmas`, art/xmas.js) a garland of fir hangs along the top of the title's sign: an even
+// number of swags, so that a fixing and its bow are in the middle, over the name's crown, and its lights twinkle.
+// Where snow lies outside, it lies along the sign's top edge too, and on the garland.
+const GARLAND = { up: 6, lightDown: 3, twinkle: [1.4, 3.2] };
+function drawSignGarland(g, game, t, x, y, w, alpha) {
+  const A = game.art.xmas, sw = SWAG.w * 4, n = Math.floor((w - 8) / sw) & ~1, x0 = x + (w - n * sw) / 2, top = y - GARLAND.up;
+  const snow = game.world.place.inside ? 0 : game.world.bg.weather.has('caps');
+  if (snow > 0.01) {
+    g.rect(x + 8, y - 4, w - 16, 8, SNOW_COLOR, snow * alpha);
+    for (let i = 0, hx = x + 20; hx < x + w - 44; i++, hx += 36) { const h = (i * 7 + 3) % 3; if (h) g.rect(hx + (i * 5) % 12, y - 4 - h * 4, 16 + ((i * 3) % 2) * 8, h * 4, SNOW_COLOR, snow * alpha); }
+  }
+  for (let i = 0; i < n; i++) {
+    const sx = x0 + i * sw;
+    g.blit(snow > 0.5 ? A.swag : A.swagDry, sx, top, { alpha });
+    for (const lx of SWAG.lights) {
+      const k = i * 3 + lx, color = XMAS_LIGHTS[k % XMAS_LIGHTS.length], a = 0.55 + 0.45 * Math.sin(t * (GARLAND.twinkle[0] + (GARLAND.twinkle[1] - GARLAND.twinkle[0]) * ((k * 37 % 100) / 100)) + k * 1.9);
+      g.rect(sx + lx * 4, top + (SWAG.at(lx) + GARLAND.lightDown) * 4, 4, 8, color, (0.65 + 0.35 * a) * alpha, { glow: 0.7 * a * alpha });
+    }
+  }
+  for (let i = 1; i < n; i++) g.blit(A.bow, x0 + i * sw, top + 4, { alpha });
+}
+
 export function drawTitle(g, game, t, o = {}) {
   const S = SIGNS.title, A = S.at;
   const alpha = o.alpha == null ? 1 : o.alpha, dy = o.dy || 0;
@@ -34,6 +57,7 @@ export function drawTitle(g, game, t, o = {}) {
   g.layer('hud');
   drawRapunzelBehind(g, art, t, S, Y, alpha);
   drawSign(g, art, S.x, Y(S.y), S.w, S.h, { alpha });
+  if (game.world.christmas) drawSignGarland(g, game, t, S.x, Y(S.y), S.w, alpha);
   drawRapunzelFront(g, art, t, S, Y, alpha);
   // SIR with its crown, then the letters hopping one after the other
   g.blit(logo.sir, W / 2, Y(A.name.y + 96) + Math.sin(t * 2) * 4, { alpha, glow: 0.3 * alpha });

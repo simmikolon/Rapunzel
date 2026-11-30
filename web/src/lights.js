@@ -40,6 +40,8 @@ export class StringLights {
     this.states = new Map();    // slot -> what moves: bounce, wave, guests
     this.glows = [];            // this frame's bulbs for the light layer: [sx, sy, colour, brightness]
     this.festive = false;       // Christmas: its strings, not the forest's
+    this.snow = 0;              // how much snow lies on the bulbs in this frame, 0..1 (draw is told)
+    this.capOpt = { rot: 0, alpha: 1 };
   }
 
   // Christmas is put up, or taken down: other strings at other heights.
@@ -171,15 +173,17 @@ export class StringLights {
     for (const b of st.birds) if (b.state === 'perched') this.flush(b, p);
     const c = BULBS[s.style[Math.round(u * (s.n + 1)) % s.style.length]].glow;
     for (let i = 0; i < 3; i++) world.particles.glint(wx + (Math.random() - 0.5) * 60, wy - 20 + (Math.random() - 0.5) * 30, c);
-    if (st.ring <= 0) { st.ring = 0.5; world.audio.chime(s.note); }
+    if (st.ring <= 0) { st.ring = 0.5; world.audio.chime(s.note); if (this.festive && world.audio.jingle) world.audio.jingle(3, 0.8); }      // (at Christmas there are bells on it)
   }
 
   // -------------------------------------------------------------------- draw
   // Behind the platforms and the prince: first every wire (so the vector
-  // lines batch), then the bulbs and who sits among them.
-  draw(g, cam, time, gust) {
+  // lines batch), then the bulbs and who sits among them. `snow`: how much
+  // snow lies (0..1): it lies on the bulbs too.
+  draw(g, cam, time, gust, snow = 0) {
     const A = this.art.lights;
     this.glows.length = 0;
+    this.snow = snow;
     const j0 = Math.floor((cam.y - 400) / SLOT), j1 = Math.floor((cam.top + 300) / SLOT);
     const vis = [];
     for (let j = j0; j <= j1; j++) {
@@ -241,12 +245,14 @@ export class StringLights {
 
   // One bulb hanging from (sx, sy) with brightness b: a small halo behind it,
   // the glass, white heat when the wave passes; dark and grey when it is out.
+  // Where snow lies it has a cap of it (art/xmas.js bulbSnow).
   bulb(g, A, sx, sy, ci, b, rot) {
     const c = BULBS[ci], spr = A.bulbs[ci];
     if (sy < -60 || sy > H + 60) return;
     g.halo(sx, sy + 20, 44, c.glow, 0.32 * Math.min(1.4, b), { glow: 0.3 });
     g.blit(spr, sx, sy, b < 0.4 ? { rot, tint: '#70747e' } : { rot, glow: 0.3 });
     if (b > 1.05) g.blit(spr, sx, sy, { rot, blend: 'add', alpha: Math.min(0.8, (b - 1) * 1.1) });
+    if (this.snow > 0.01) { const o = this.capOpt; o.rot = rot; o.alpha = this.snow; g.blit(this.art.xmas.bulbSnow, sx, sy, o); }      // a cap of snow on its socket
     this.glows.push([sx, sy + 20, c.glow, b]);
   }
 

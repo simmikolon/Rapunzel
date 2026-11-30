@@ -148,7 +148,9 @@ which only copies the two folders together). The design document
   `?weather=rain|storm|snow|blizzard|golden|clear` sets the weather outside for a
   visit (`web/src/weather.js`), `?season=christmas|winter|summer` whether the lawn
   is snowed in and Christmas put up (`web/src/art/xmas.js`: a fir and a snowman on the lawn, garlands and wreaths on
-  the tower, the strings of lights in its colours, the prince's cap; `winter` is the snow without it), `?storm=8` brings the endless tower's
+  the tower, the strings of lights in its colours, the prince's cap, a garland on the title's sign, a sleigh across the
+  moon at night (`&at=800`), and inside a fir in the hall and in the parlour, garlands on the walkways and a star in
+  every window; `winter` is the snow without it), `?storm=8` brings the endless tower's
   first storm after 8 s.
   The towers (`docs/plans/towers.md`): a
   tower is a row of stages from the lawn to Rapunzel's balcony, and each
