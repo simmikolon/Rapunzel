@@ -33,8 +33,8 @@ guess of ours that he has not said yes to.
 
 ## The towers
 
-Built on `element/rescue` (2026-11-29): the title's TOWER climb is the
-towers now. A tower is a row of stages (`web/src/stages.js`,
+Built on `element/rescue` (2026-11-29; merged into `master` on
+2026-11-30): the title's TOWER climb is the towers now. A tower is a row of stages (`web/src/stages.js`,
 `STAGES.towers`); its first stage begins on the lawn, its last one is
 outside and ends not at a door but at Rapunzel's balcony under the roof.
 Landing on the balcony is the tower climbed: the finale follows, and the

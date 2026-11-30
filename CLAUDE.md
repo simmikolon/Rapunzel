@@ -130,7 +130,7 @@ which only copies the two folders together). The design document
   string courses, `arches|dentils|checker|tiles`, what stands out at its
   edges, `gargoyles`, its landmarks, `rings|oriels|both|clocks|turrets|all`; any of them alone, or `plain`;
   `web/src/towerwall.js`), `?place=inside|outside` picks
-  where the round is climbed whatever the title's selector says (inside,
+  where an endless round is climbed, begun from the title at once (inside,
   `?spawn=guard` stands on the next gallery, `?spawn=grabber` in the
   nearest hatch of a pillar, `?spawn=bat` hangs under the next ledge,
   `?spawn=web` spins a spider's web under it, `?spawn=cat` sits the witch's cat on it, `?spawn=ghost` sends a ghost, `?at=150&spawn=stairs` builds a flight
@@ -148,7 +148,7 @@ which only copies the two folders together). The design document
   visit (`web/src/weather.js`), `?season=winter|summer` whether the lawn
   is snowed in as around Christmas, `?storm=8` brings the endless tower's
   first storm after 8 s.
-  The towers (a trial; the title's TOWER board; `docs/plans/towers.md`): a
+  The towers (`docs/plans/towers.md`): a
   tower is a row of stages from the lawn to Rapunzel's balcony, and each
   tower climbed makes the next one higher. What each stage is
   (place, the height it is taken from, length, wall, weather, dark, golden door) and
@@ -189,7 +189,7 @@ which only copies the two folders together). The design document
   backing pixels per logical pixel, `?px=hard` scales the picture up
   with hard pixels, `?letters=0` has the browser paint every text as
   before the letter sheets (to compare).
-  Who climbs (`web/src/player.js` FIGURES; the title's switch): `?who=lord`
+  Who climbs (`web/src/player.js` FIGURES; nothing on the title chooses): `?who=lord`
   has Lord Springalot climb the tower on a visit, with the prince's jump and
   a rocket for the boost (hold it); `?who=prince` the prince.
   The chimney (a hidden room, `web/src/chimney.js`):

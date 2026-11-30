@@ -6,25 +6,70 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-11-29, `master` at "Merge element/tower-rooms" (five more
-rooms inside the tower, above the belfry; the tower in stages is twenty
-stages for ten).
+As of 2026-11-30, `master` at "Merge element/rescue" (the towers: he
+reaches Rapunzel, and the witch makes the tower higher, seven times; a
+small title, the towers' screen where every round begins, the endless
+climb behind its switch, the stats).
 
 ## The game
 
 Sir Bouncealot, a prince on a pogo stick, climbs Rapunzel's tower by her
 braid: he bounces by himself, the player steers and boosts. Three hearts,
-enemies to stomp or dodge, power-ups in soap bubbles, suns to collect. Who
-climbs is a switch on the title: the prince, or his son Lord Springalot,
-who has a rocket for the boost. The
-title offers three climbs: TOWER (the tower in stages, in and out through
-its doors, with three lives; the default), OUTSIDE and INSIDE (endless, in
-one place). Live at <https://www.bouncealot.de> (landing page at `/`, the
-game at `/play/`). The iOS shell around the same `web/` folder runs on
-Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
+enemies to stomp or dodge, power-ups in soap bubbles, suns to collect. The
+goal is Rapunzel's balcony at the tower's top: each time he reaches her
+the witch gets him off it and makes the tower higher, seven towers in all,
+each with something new and three lives. The title is a small sign with
+PLAY, which leads to the towers' screen: there he sees how far he is,
+chooses a tower he has reached, or switches to the endless climb (open
+once the second tower is climbed) and sets where it starts, its weather
+and its doors. STATS shows what he has done in all his rounds. Live at
+<https://www.bouncealot.de> (landing page at `/`, the game at `/play/`).
+The iOS shell around the same `web/` folder runs on Simon's iPhone Air
+from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
 
+- **The towers** (`stages.js` STAGES.towers, `finale.js`,
+  `art/finale.js`; the plan is `docs/plans/towers.md`): reaching Rapunzel
+  is a goal on the way. It is always the same tower; each time he reaches
+  her the witch makes it higher. Seven towers, 37 stages (the first 60 m
+  outside, the second 150 m into the deep forest, doors and the inside
+  from the third, the seventh eleven stages and 1100 m). A tower's last
+  stage ends at her balcony under the roof; landing on it shows the
+  finale (the witch gets him off the balcony with one of five tricks,
+  the tower grows and the picture rides up with its top; another scene
+  from tower to tower), and the next tower begins at its foot. A tower
+  reached stays reached, the height counts in the tower he climbs, and a
+  tower climbed has stars (reached her, no life lost, no hit), a best
+  time and most suns. `?tower=3` begins at a tower's foot,
+  `?scene=finale` shows the scene alone, `?trick=` chooses the trick.
+- **The title and the towers' screen** (`title.js`, `hud.js`; a sign is
+  as high as its rows, `sign.js` signOf): the title is a small sign over
+  the lawn, the scene behind it not dimmed: PLAY with a line that says
+  how far he is, STATS, SETTINGS, sound. PLAY leads to the towers'
+  screen, a sign as high as the screen with nothing of the game behind
+  it; every round begins there and MENU out of a round leads back to
+  it. Under its head a switch. TOWERS: the chart of the seven (climbed
+  ones with a bow, the one he is at lit as far as he has been, those to
+  come as shadows; a tap chooses), the chosen tower's stars and
+  numbers. ENDLESS (open once the second tower is climbed): a picture
+  of the tower without end with his best on it, and a board of choices,
+  where it starts (outside, inside), the weather all the way (as it
+  comes, or one of six kinds) and the tower's doors open or shut; kept,
+  one best per start. And CLIMB. The helpers (`?place=`, `?at=`,
+  `?spawn=`, the keys O, I) mean the endless tower as it comes, at once
+  from the title.
+- **The stats** (`stats.js`): what is done in all the rounds on a device
+  is counted as it happens (rounds, metres, time, bounces, boosts,
+  doors, treasuries, Rapunzel reached; suns, hearts, lanterns, power-ups
+  by kind; enemies beaten by kind; hearts lost by what took them, lives,
+  falls) and kept under a key of its own (`bouncealot.web.v1.stats`: a
+  browser's local storage, the app's UserDefaults through the shell as
+  it is). The title's STATS board leads to a screen that shows it, the
+  things collected and the enemies beaten as the game's sprites, what is
+  still to come as shadows. The counting hangs on the world's hooks, so
+  the simulator is untouched; a visit with `?at=`, `?spawn=` and the
+  like counts nothing.
 - **The rooms above the belfry** (`rooms.js`; `art/greenhouse.js`,
   `kitchen.js`, `parlour.js`, `potions.js`, `observatory.js`): five more
   floors inside, the witch's own: the greenhouse, the kitchen, the
@@ -74,9 +119,9 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 - **Lord Springalot** (`player.js` FIGURES, `art/lord.js`): a second main
   character with the prince's jump and a master ability of his own, a
   rocket that burns while the boost is held, on the boost's three charges
-  (the HUD's flames are the tank). The title's switch (two heads in its
-  bottom row) chooses who climbs; the choice and each one's best heights
-  are kept. In the simulator the two are a match (`tools/analyze.mjs` takes
+  (the HUD's flames are the tank). Since the towers nothing on the title
+  chooses him: `?who=lord` or the key C, for a visit; each one's best
+  heights are kept. In the simulator the two are a match (`tools/analyze.mjs` takes
   who climbs as its twelfth argument). Simon played him and chose his
   looks: sixteen, blond, goggles.
 - **The chimney, hidden** (`chimney.js`): a room behind a fireplace inside
@@ -105,68 +150,28 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   the atlas at art size (1024 x 1106 now), the sprites' own canvases given
   back once it is packed. On the iPhone Air frames over 20 ms went from
   6.1 % to 1.8 % of a round; `?perf=1` shows a readout.
-- **The tower in stages** (`stages.js`): nineteen themes with their own
-  wall or room, weather, length and lives, twenty stages in a round's
-  route; still called a trial in the design document.
+- **The stages** (`stages.js` THEMES): twenty-two themes, each with its
+  own wall or room, weather and length; the towers are rows of them.
 
 ## Open
 
-- **The towers, a trial** (`element/rescue`, not merged; the plan is
-  `docs/plans/towers.md`): reaching Rapunzel is a goal on the way. It is
-  always the same tower; each time he reaches her the witch makes it
-  higher, and each tower brings something new. On the branch the
-  title's TOWER climb is seven towers (`STAGES.towers`: the first 60 m
-  outside, the second 150 m into the deep forest, doors and the inside
-  from the third, the seventh eleven stages); a tower's last stage ends
-  at Rapunzel's balcony under the roof, landing on it shows the finale
-  (`finale.js`: the witch gets him off the balcony with one of five
-  tricks, the tower grows and the picture goes up with its top; another
-  scene from tower to tower), and the next tower begins at its foot
-  with a countdown.
-  The title is a small sign with PLAY, which leads to the towers'
-  screen, a sign as high as the screen with nothing of the game behind
-  it: a chart of the seven (climbed ones with a bow, the one he is at
-  with Rapunzel at its window and lit as far as he has been, those to
-  come as shadows; a tap chooses the one to climb), the chosen tower's
-  stars and numbers, and CLIMB, which begins the round. Every round of
-  the towers is begun from there, and MENU out of a round leads back
-  to it. Signs are as high as their rows
-  (`sign.js` signOf). A tower reached stays reached, the height counts
-  in the tower he climbs, and a tower climbed has stars (reached her,
-  no life lost, no hit: a first rule), a best time and most suns.
-  TOWER, OUTSIDE, INSIDE and the two heads are off the title. The
-  endless climb is on the towers' screen behind a switch (TOWERS,
-  ENDLESS), open once the second tower is climbed: where it starts
-  (outside, inside), the weather all the way (as it comes, or one of
-  six kinds; a storm and a blizzard are marked hard and are not
-  measured), the tower's doors open or shut; a picture of the tower
-  without end with his best on it; the switch and the choices are
-  kept, the best is one per start. Lord Springalot is for trying
-  things out (`?who=`, the key C); `?place=` and the keys O, I mean
-  the endless tower as it comes, at once from the title.
-  `?tower=3` begins at a tower's foot, `?scene=finale` shows the scene
-  alone. Open, and Simon's to say: whether the stars' rule is the one
-  he wants, and the tuning (a child bot climbs the first tower in 93 % of its
-  runs and the second in a third of them). At the merge "The game"
-  above wants rewriting: the title, the towers, what is kept. Simon has played the towers and the finale's
-  tricks and found them really good, and liked the chart; the small
-  title and the towers' screen came after that and were seen in still
-  pictures only.
-- **The stats** (`stats.js`; on `element/rescue` with the towers, not
-  merged): what is done in all the rounds on a device is counted as it
-  happens (rounds, metres, time, bounces, boosts, doors, treasuries,
-  Rapunzel reached; suns, hearts, lanterns, power-ups by kind; enemies
-  beaten by kind; hearts lost by what took them, lives, falls) and
-  kept under a key of its own (`bouncealot.web.v1.stats`: a browser's
-  local storage, the app's UserDefaults through the shell as it is).
-  The title's STATS board leads to a screen of its own that shows it,
-  the things collected and the enemies beaten as the game's sprites,
-  what is still to come as shadows. The counting hangs on the world's
-  hooks, so the simulator is untouched; a visit with `?at=`, `?spawn=`
-  and the like counts nothing. Seen in still pictures only; the app's
-  storage was not tried on a phone. Not there: a way to set the stats
-  back, anything across devices, stats per tower beyond the towers'
-  screen.
+- **The towers, what is left:** Simon's to say: whether the stars' rule
+  is the one he wants, and the tuning, which he put off on purpose (a
+  child bot climbs the first tower in 93 % of its runs and the second in
+  a third of them: the second is too hard for a child; a good bold bot
+  climbs the first three always and the fourth in 85 %). Not decided:
+  what reaching her gives, the last tower's end. The landing page still
+  shows the old title. The settings could be a screen of their own like
+  the towers'.
+- **The endless climb, what is left:** a storm and a blizzard all the
+  way are marked hard and are not measured (the simulator does not know
+  the wind, below), and no round in them was played. More conditions
+  (the dark wood, a room all the way, a harder or a gentler tower) would
+  be rules of their own, to be measured first. The choice of a climber
+  belongs on the towers' screen once more than one is unlocked.
+- **The stats, what is left:** no way to set them back, nothing across
+  devices (that would be iCloud or Game Center, with the shell); the
+  chests and the hearts lost by kind are counted and not shown.
 - **The rooms, what is left:** none has a sound of its own (their springs
   sound as the bow does, the moon as the bell; the fires, the brew, the
   frog, the bird and the cuckoo are silent). Nobody new lives in them.
@@ -183,8 +188,9 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 - **The dark wood wants to be softer** before it comes into a round
   (`WOOD.endless`, or a theme's `gloom`): less deep, or the picture dimmed
   and not blacked out.
-- **Lord Springalot, what is left:** he is free to choose; Simon wants the
-  characters unlocked once the game's shape is settled. The rocket has no
+- **Lord Springalot, what is left:** he is off the title; Simon wants the
+  characters unlocked once the game's shape is settled, and chosen on the
+  towers' screen then. The rocket has no
   sound of its own (the boost's when it is lit, nothing while it burns).
   A third character is thought of, the mother, Lady Sparkalot; and a good
   fairy who brings a life in stages. The figure in the chimney is drawn as
@@ -225,6 +231,14 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
+- The small title, the towers' screen with its switch, the endless
+  climb's board and the stats' screen were seen here in still pictures
+  of a headless browser only (the signs passing each other step by
+  step, not moving). Simon played the towers and the finale's tricks on
+  the phone and found them really good; of the rest he said before the
+  merge that all of it fits, not what he had played. Not tried on a
+  phone: whether the stats are still there after the app is closed and
+  opened again (read in the code: the way the best heights go).
 - The rooms above the belfry were seen in still pictures of a headless
   browser only, here and by Simon, who chose from the pictures (the
   bath out, the rest in). None of them was played before the merge,

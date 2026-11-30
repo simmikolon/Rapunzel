@@ -1408,8 +1408,7 @@ is a pool to draw from, not a promise.
 
 **Scenes**
 - ✅ the opening story (above).
-- 🔜 a tower's finale (`src/finale.js`, art in `art/finale.js`; a trial
-  on `element/rescue`): he lands on Rapunzel's balcony under the roof,
+- ✅ a tower's finale (`src/finale.js`, art in `art/finale.js`): he lands on Rapunzel's balcony under the roof,
   she runs out to him, hearts and lanterns; the witch comes, puts him
   in a soap bubble and makes the tower grow out of the ground, Rapunzel
   on her balcony carried up and away; on the lawn the braid comes down
@@ -1422,10 +1421,11 @@ is a pool to draw from, not a promise.
 - 💡 the last tower's end: the witch beaten, the way down the braid
   together.
 
-## 8. The towers (a trial)
+## 8. The towers
 
-Decided on 2026-11-29, and built as the title's TOWER climb on
-`element/rescue` (the decision log; the plan with its table of towers,
+Decided on 2026-11-29, built as the title's TOWER climb on
+`element/rescue` and merged into `master` on 2026-11-30, with their
+tuning still to do (the decision log; the plan with its table of towers,
 its numbers and its open questions is `docs/plans/towers.md`):
 
 - Reaching Rapunzel is a goal on the way, not the end of the game. At a
@@ -1473,7 +1473,7 @@ own (snow, jungle, space) once this one is climbed.
 | 3 | Deep forest zone | ✅ squirrels, fog, falling leaves, light shafts and motes, dapple, boughs, birds, butterflies, owls, acorns, gusts, cloud cover, fireflies' behaviour, zone-keyed sky and light, tree variety (branch variants, trunk life, a tree per zone), branch lengths (stub, short, normal, long), string lights with moths, birds and a dormouse, bats under the branches; 🔜 thorny branches, cross branch; sound later | in progress |
 | 4 | Windows zone | ✅ windows spread across the tower, guards reaching out of them, the witch with scissors cutting the braid; 🔜 Rapunzel's cameo (balconies moved above the treeline) | in progress |
 | 5 | Above the trees and the end of the tower | ✅ treeline, cloud platforms (thick, wispy, drifting, storm with lightning), sky lanterns, storks, updrafts, balconies with guards and flowerpots, the flock of starlings to boost through; 🔜 Rapunzel's window as a goal element; with it the forest tower exists, so a minimal campaign mode (play to the window, progress bar, stars) | in progress |
-| 5b | The towers | Reaching Rapunzel: her balcony at the top, the finale (the witch makes the tower grow), a row of seven towers that each bring something new. 🔜 on `element/rescue`: the finale, and the TOWER climb as towers (the first 60 m outside, the seventh eleven stages); what a lost round costs, a tower's score and the tuning are open. `docs/plans/towers.md` | in progress |
+| 5b | The towers | Reaching Rapunzel: her balcony at the top, the finale (the witch makes the tower grow), a row of seven towers that each bring something new. ✅ on `master` (2026-11-30): the finale, the seven towers (the first 60 m outside, the seventh eleven stages), the title and the towers' screen, the endless climb behind its switch, the stats; the stars' rule and the tuning are open. `docs/plans/towers.md` | built, tuning open |
 | 6 | Store and scenes | Suns as currency, upgrades, cosmetics; the last tower's end | 💡 |
 | 7 | Tower two | Snow zones with their own roster; endless chains them automatically | 💡 |
 | next | Inside the tower | A second place, chosen on the title sign. ✅ the switch, the room (pillars, windows with the outside behind them, the hall, ledges, chandeliers and the bell on the chain, scaffold boards, galleries, bats and guards, its light); 🔜 its own things (stairs, web, ghost, bat swarm), floors, gates. Plan in `docs/plans/tower-interior.md` | in progress |
@@ -4560,3 +4560,9 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - `tools/checks/endless.mjs` goes through the lock, the choices, a
     round and what is kept. Seen in still pictures of a headless
     browser only; a round in a storm all the way was not played.
+- 2026-11-30: `element/rescue` is merged into `master`. Simon: all of it
+  fits, let us merge. With it on the live site: the towers and their
+  finale, the small title and the towers' screen, the stats, the
+  endless climb behind its switch. Put off on purpose, and his to say
+  when: the towers' tuning (the second is too hard for a child) and
+  the stars' rule. The handoff (`docs/STATUS.md`) is rewritten for it.
