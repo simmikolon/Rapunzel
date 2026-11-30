@@ -27,6 +27,11 @@ const WIRE = '#1f2d27';
 const SEGMENTS = 24;
 // Which bulbs a string carries, in order: warm white only, a party mix, pink and white.
 const STYLES = [[0], [0, 1, 2, 4, 3], [1, 0]];
+// At Christmas (setFestive; weather.js CHRISTMAS) the strings are in its colours and on every zone's trees, from
+// the lawn to the treeline: red and green; red and gold; red, white, green and gold in turn; gold and white.
+// `density`: the share of the slots that have one. `salt`: they hang where another hash puts them, which has one
+// between the gate and the title's sign.
+const XMAS = { styles: [[5, 6], [5, 7], [5, 0, 6, 7], [7, 0]], density: 0.75, salt: 27000 };
 
 export class StringLights {
   constructor(art) {
@@ -34,6 +39,14 @@ export class StringLights {
     this.strings = new Map();   // slot -> string or null (fixed by hash)
     this.states = new Map();    // slot -> what moves: bounce, wave, guests
     this.glows = [];            // this frame's bulbs for the light layer: [sx, sy, colour, brightness]
+    this.festive = false;       // Christmas: its strings, not the forest's
+  }
+
+  // Christmas is put up, or taken down: other strings at other heights.
+  setFestive(on) {
+    if (on === this.festive) return;
+    this.festive = on;
+    this.strings.clear(); this.states.clear();
   }
 
   // A new round: the birds are back on their wires.
@@ -44,14 +57,14 @@ export class StringLights {
   stringAt(j) {
     if (this.strings.has(j)) return this.strings.get(j);
     let s = null;
-    const seed = hash(j * 53 + 17);
+    const X = this.festive, seed = hash(j * 53 + 17 + (X ? XMAS.salt : 0));
     const yL = j * SLOT + 140 + (seed % (SLOT - 300));
-    if (j >= 0 && yL < TREELINE_Y - 3 * TILE_H && (hash(seed + 1) % 100) < DENSITY * 100 * deepForestAmount(yL)) {
+    if (j >= 0 && yL < TREELINE_Y - 3 * TILE_H && (hash(seed + 1) % 100) < (X ? XMAS.density : DENSITY * deepForestAmount(yL)) * 100) {
       const pick = hash(seed + 4) % 100, guest = hash(seed + 5) % 100;
       const n = 8 + (hash(seed + 7) % 3);
       s = {
         j, seed, yL, yR: yL + (hash(seed + 2) % 241) - 120, sag: 80 + (hash(seed + 3) % 70),
-        style: STYLES[pick < 35 ? 0 : pick < 80 ? 1 : 2], n,
+        style: X ? XMAS.styles[pick % XMAS.styles.length] : STYLES[pick < 35 ? 0 : pick < 80 ? 1 : 2], n,
         ph: (seed % 628) / 100,
         loose: hash(seed + 6) % 3 === 0 ? hash(seed + 8) % n : -1,     // a bulb with a loose contact
         wraps: [2 + (hash(seed + 9) % 2), 2 + (hash(seed + 10) % 2)],  // turns around the left and the right trunk

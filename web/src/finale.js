@@ -185,6 +185,7 @@ export class Finale {
     const show = this.show = new World({ art: game.art, input: game.input, round: { place: 'outside' } });
     show.audio = QUIET;
     show.forceWeather = 'clear';
+    show.season = real.forceSeason;      // (a season said for a visit is the scene's too: at Christmas her tower is decorated)
     show.reset(4711, 'outside');
     show.bg.rollWall(FINALE.wall);
     show.bg.setWood(null);

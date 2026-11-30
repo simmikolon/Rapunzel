@@ -16,6 +16,10 @@ export const BULBS = [
   { name: 'mint',   hi: '#e9fff4', base: '#8fe8c0', shade: '#4fbf93', glow: '#7fe0b8' },
   { name: 'sky',    hi: '#eaf6ff', base: '#8fd0ff', shade: '#4f9ee0', glow: '#7fc4ff' },
   { name: 'orange', hi: '#fff0d8', base: '#ffb347', shade: '#ee7f2a', glow: '#ffa040' },
+  // for Christmas (lights.js XMAS_STYLES)
+  { name: 'red',    hi: '#ffe2da', base: '#ff6a55', shade: '#d6362f', glow: '#ff6a50' },
+  { name: 'green',  hi: '#e8ffe2', base: '#6fdc6a', shade: '#2fa650', glow: '#6fe070' },
+  { name: 'gold',   hi: '#fffbe0', base: '#ffd84a', shade: '#e0a020', glow: '#ffcf50' },
 ];
 const SOCKET = '#26352f', SOCKET_HI = '#4a6257';
 

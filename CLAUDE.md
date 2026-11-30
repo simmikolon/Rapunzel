@@ -71,7 +71,8 @@ which only copies the two folders together). The design document
   `platforms.js`, `pickups.js`, `powerups.js`.
 - `background.js` sky, tower, forest, trees and the drawing order;
   `atmosphere.js` fog, leaves, forest life; `weather.js` rain, snow,
-  storm, golden hour; `interior.js` the inside of the tower;
+  storm, golden hour, and when it is winter and Christmas (`art/xmas.js` what is put up for it; `lights.js` the
+  strings of lights between the trees); `interior.js` the inside of the tower;
   `rooms.js` (the rooms above the belfry: greenhouse, kitchen, parlour,
   potion room, observatory; what each brings, its art in
   `art/greenhouse.js`, `art/kitchen.js`, `art/parlour.js`,
@@ -145,8 +146,9 @@ which only copies the two folders together). The design document
   outside, `?at=150&spawn=dark` puts the dark wood there (no light through the
   leaves, the prince carries a lantern; `world.js` WOOD, `art/darkwood.js`).
   `?weather=rain|storm|snow|blizzard|golden|clear` sets the weather outside for a
-  visit (`web/src/weather.js`), `?season=winter|summer` whether the lawn
-  is snowed in as around Christmas, `?storm=8` brings the endless tower's
+  visit (`web/src/weather.js`), `?season=christmas|winter|summer` whether the lawn
+  is snowed in and Christmas put up (`web/src/art/xmas.js`: a fir and a snowman on the lawn, garlands and wreaths on
+  the tower, the strings of lights in its colours, the prince's cap; `winter` is the snow without it), `?storm=8` brings the endless tower's
   first storm after 8 s.
   The towers (`docs/plans/towers.md`): a
   tower is a row of stages from the lawn to Rapunzel's balcony, and each
@@ -217,7 +219,7 @@ which only copies the two folders together). The design document
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `settings.mjs` through the
-  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).

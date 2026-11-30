@@ -879,7 +879,8 @@ is a pool to draw from, not a promise.
   has fronts, bands of 90 m with a weather or none, by the round's seed and
   by what the height is like. `?weather=rain|storm|snow|blizzard|golden|clear`
   for a visit. None inside the tower yet. Around Christmas (the first
-  of December to Epiphany; `?season=winter` for a visit) the lawn is
+  of December to Epiphany; `?season=winter` for a visit, and
+  `?season=christmas` with Christmas put up as well) the lawn is
   snowed in: the first stage, the endless tower's first band, the
   title, and the opening story all the way down her tower. For the eye
   and the ear but one thing: a storm's gust carries the prince
@@ -1378,9 +1379,26 @@ is a pool to draw from, not a promise.
   simulator reads the same numbers with and without them.
 - 💡 sound for all of it: ambience (wind in the leaves, birdsong, an owl),
   the gust whoosh, acorn plinks.
-- 💡 seasons and weather: rain, snow; a Christmas edition (the string
-  lights in red, green and gold on every zone's trees, snow on the
-  bulbs); more animals living in the trees. 💡 for the string lights:
+- 🔜 Christmas (`art/xmas.js`; `weather.js` CHRISTMAS says when: the
+  first of December to Epiphany, the winter's days and a table of its
+  own; `?season=christmas` for a visit, `?season=winter` the snow
+  without it), a first cut, all of it small pieces laid over the
+  picture as it is. On the lawn a fir nearly the prince's height
+  before the right tree's foot, with baubles, a star, candles that
+  twinkle and parcels under it, and before the left tree's foot a
+  snowman somebody built in the prince's likeness (he has his crown).
+  On the tower a garland of fir under every second storey's string
+  course, in five swags with a red bow at each fixing and small
+  coloured lights, and on the storeys between a wreath on the blind
+  side where nothing else hangs. The strings of lights are in
+  Christmas's colours (red, green, gold, white) and on every zone's
+  trees from the lawn to the treeline, one of them between the gate
+  and the title's sign. And the prince has a red cap with a bobble on
+  under his crown, which stays his crown. Outside only (the cap
+  everywhere); nothing of it has a sound of its own. Purely for the
+  eye: nothing in the simulator. `tools/checks/christmas.mjs`.
+- 💡 seasons and weather: snow on the strings' bulbs; more animals
+  living in the trees. 💡 for the string lights:
   fireflies drawn to the bulbs, lanterns or pennants between the bulbs,
   a string that lights up bulb by bulb as he climbs toward it.
 - 💡 shake and motion effects when things happen: more shake, hit-stop,
@@ -4636,3 +4654,72 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the two films and the pictures before him: really good, merge it. So
   from the first of December the snowed-in lawn has the new snow. The
   handoff (`docs/STATUS.md`) has it.
+- 2026-11-30: Christmas, a first cut (`element/christmas`). Simon:
+  winter is one thing, but soon it is Christmas too; can we put a
+  Christmas theme in, with extra decorations? To try out. Given a free
+  hand, so decided here:
+  - When: `CHRISTMAS` in `weather.js`, the first of December to
+    Epiphany. The winter's days now, and a table of its own, so that
+    either can be moved without the other. `world.christmas` says so
+    (the story's and the finale's own worlds take a visit's season
+    over); `?season=christmas` for a visit, `?season=winter` is the
+    snow without it now.
+  - What, all of it small pieces laid over the picture as it is (the
+    art budget has 5 MB left; this takes a quarter of one): a fir on the
+    lawn, a snowman, a garland and a wreath for the tower, three more
+    bulbs for the strings of lights, a cap for the prince
+    (`art/xmas.js`). No sprite of the game is drawn anew for it.
+  - The lawn: the fir stands before the right tree's foot (where its
+    fern is) and the snowman before the left one's, between its door
+    and its mushrooms: the two free places beside the gate, whose
+    middle is the braid's. Both are drawn after the trees' feet and
+    stand in the snow as those do. The fir is nearly the prince's
+    height (31 x 49; a first one of 25 x 38 looked lost), its candles
+    and its star are the code's, so that they twinkle; the snowman has
+    the prince's crown, which is his idea: somebody built him in the
+    prince's likeness. No wreath on the gate: its middle is where the
+    braid hangs and the prince stands.
+  - The tower: a garland under every second storey's string course
+    (five swags, a bow at each fixing, three small lights to a swag)
+    and a wreath on the storeys between, on the blind side, only where
+    nothing else hangs. They are under the wall's veil as lanterns and
+    banners are, so the wall stays the quiet plane behind the play;
+    the lights are over it. None in a window: a window is where the
+    grabber shows.
+  - Nothing is hung on what one stands on or under it (baubles under a
+    branch are where the bats hang, and a red ball beside a platform
+    reads as something to collect).
+  - The strings of lights, as the catalogue had it for a Christmas
+    edition: in red, green, gold and white, and on every zone's trees
+    from the lawn to the treeline (three slots in four) where the
+    forest's own are in the deep forest only. Other heights by another
+    hash, picked so that one hangs between the gate and the title's
+    sign.
+  - The prince's cap goes on under his crown: the crown is its brim,
+    and he is the prince still. A piece of its own for each pose,
+    anchored where he is (the tip of his pogo stick), so the code
+    draws it with his options and it turns, squashes and mirrors as he
+    does; on the way down it stands up, as his hair does. For that
+    his poses are a table now (`PRINCE_POSES`), his sprites the same.
+    Lord Springalot has none, nor has the prince of the story and the
+    finale, who are drawn by those.
+  - What it costs: 80 to 310 sprites a frame more than the winter
+    alone (the lawn 1325 for 1014, 60 m 1023 for 845, 180 m 1492 for
+    1366, 520 m 778 for 696), most of it the strings (a wire, its
+    bulbs, their halos and their pools of light). A first count was up
+    to 370: the garlands' lights lost their halos and the strings went
+    from 85 to 75 % of the slots. Not read on a phone.
+  - Purely for the eye: `identity.sh` leaves the five reports the same,
+    also with Christmas switched on by the date for the run, and the
+    bot climbs the same eleven seconds frame for frame with and
+    without it. `tools/checks/christmas.mjs` holds when it is and what
+    is drawn.
+  - Left for a next step: nothing of it inside the tower (a fir in the
+    parlour suggests itself), no sound (sleigh bells; the strings ring
+    their chime as ever), the title's sign and the towers' screen are
+    as they were (a garland along the sign's top), Rapunzel and the
+    witch have nothing on, snow on the bulbs, a sleigh across the
+    moon, the landing page.
+  - Seen here in still pictures and frame by frame in two films of the
+    same seconds with and without it; not seen moving on a phone.
+
