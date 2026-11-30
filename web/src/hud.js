@@ -55,8 +55,8 @@ export function drawBest(g, art, cx, cy, best, alpha = 1) {
 // over's, laid out on 768 x 1364 and moved down by signShift() on a taller screen.
 // The title's is small, so that the lawn and the prince are seen under it: its
 // rows (sign.js signOf: a row more is a line more here, and the sign is as high
-// as they need) are the name, PLAY with a line over it that says which tower it
-// climbs, and a row of boards: the towers' screen, the settings, sound.
+// as they need) are the name, PLAY with a line over it that says how far he
+// is, and a row with the settings and sound.
 const TITLE_ROWS = [['name', 264], ['play', 156], ['more', 84]];
 export const SIGNS = {
   title: signOf(TITLE_ROWS, { y: 108 }),     // down to 648; the prince hops under it
@@ -94,11 +94,10 @@ export const ZONES = {
   pause: { id: 'pause', x: W - 84, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   sound: { id: 'sound', x: W - 164, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   boost: { id: 'boost', x: W - 190, get y() { return H - 200 - SAFE.bottom; }, w: 160, h: 160 },
-  // on the title's sign: PLAY, and under it the towers' screen, the settings' sign (settings.js) and sound
+  // on the title's sign: PLAY (it leads to the towers' screen), and under it the settings' sign (settings.js) and sound
   play: { id: 'play', x: W / 2 - 248, y: SIGNS.title.at.play.y + 52, w: 496, h: 88 },     // a ribbon: its tails take the outer 48 px
-  towers: { id: 'towers', x: 68, y: MORE, w: 284, h: 56 },
-  settings: { id: 'settings', x: 364, y: MORE, w: 268, h: 56 },
-  titleSound: { id: 'sound', x: 644, y: MORE, w: 56, h: 56 },
+  settings: { id: 'settings', x: 176, y: MORE, w: 348, h: 56 },
+  titleSound: { id: 'sound', x: 536, y: MORE, w: 56, h: 56 },
   // Rapunzel, peeking over the title sign's upper right corner: a tap and she tells the opening story again
   story: { id: 'story', x: SIGNS.title.x + SIGNS.title.w - 108 - 48, y: SIGNS.title.y - 88, w: 96, h: 96 },
   // on the game over's and the pause's sign
@@ -167,7 +166,6 @@ export class HUD {
       if (this.game.settings.open) zones.push(...this.game.settings.zones());
       else {
         zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.settings), shiftZone(ZONES.story));
-        if (this.game.staged) zones.push(shiftZone(ZONES.towers));
       }
     }
     if (mode === 'towers') {

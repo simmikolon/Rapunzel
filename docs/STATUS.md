@@ -123,12 +123,14 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   tricks, the tower grows and the picture goes up with its top; another
   scene from tower to tower), and the next tower begins at its foot
   with a countdown.
-  The title is a small sign with PLAY; its TOWERS board leads to the
-  towers' screen, a sign as high as the screen with nothing of the game
-  behind it: a chart of the seven (climbed ones with a bow, the one he
-  is at with Rapunzel at its window and lit as far as he has been,
-  those to come as shadows; a tap chooses the one PLAY climbs) and the
-  chosen tower's stars and numbers. Signs are as high as their rows
+  The title is a small sign with PLAY, which leads to the towers'
+  screen, a sign as high as the screen with nothing of the game behind
+  it: a chart of the seven (climbed ones with a bow, the one he is at
+  with Rapunzel at its window and lit as far as he has been, those to
+  come as shadows; a tap chooses the one to climb), the chosen tower's
+  stars and numbers, and CLIMB, which begins the round. Every round of
+  the towers is begun from there, and MENU out of a round leads back
+  to it. Signs are as high as their rows
   (`sign.js` signOf). A tower reached stays reached, the height counts
   in the tower he climbs, and a tower climbed has stars (reached her,
   no life lost, no hit: a first rule), a best time and most suns.

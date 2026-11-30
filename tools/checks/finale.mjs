@@ -5,7 +5,7 @@
 // Pictures of its moments go to check-out/ (the scene's clock is stepped by hand for them, so they do not depend
 // on this machine's speed).
 //   node tools/checks/finale.mjs      (needs tools/serve.py; FX=full DSF=2 for pictures to show)
-import { launch, GAME, OUT } from './lib.mjs';
+import { launch, begin, GAME, OUT } from './lib.mjs';
 const browser = await launch();
 let bad = 0;
 const report = (name, ok, extra = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${extra}`); };
@@ -72,8 +72,7 @@ const fx = process.env.FX || 'off';
   report('and the title follows', !end.scene && end.braid === -Infinity && end.alive && !end.frozen && end.y < 300 && end.cam === -100 && end.rise === 0 && !end.started && !page.errors.length, JSON.stringify({ end, errors: page.errors }));
   // a round can be begun from there as ever
   await page.waitForTimeout(500);
-  await page.keyboard.press('Space');
-  await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
+  await begin(page);
   await page.waitForTimeout(1500);
   const round = await page.evaluate(() => ({ mode: window.game.mode, y: Math.round(window.game.world.player.maxY) }));
   report('and a round begins from there', round.mode === 'playing' && round.y > 100 && !page.errors.length, JSON.stringify({ round, errors: page.errors }));
@@ -151,8 +150,7 @@ const fx = process.env.FX || 'off';
   await page.goto(`${GAME}/?stages=1&story=0&fx=${fx}`);
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 40000 });
   await page.waitForTimeout(400);
-  await page.keyboard.press('Space');
-  await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
+  await begin(page);
   // (the game's clock held and stepped by hand from here on) the tower built to its end, he over its last floor, a life lost on the way
   const top = await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player;

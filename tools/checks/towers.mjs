@@ -1,13 +1,13 @@
 // The title and the towers' screen (web/src/title.js, main.js `towers` and `pick`). The title is a small sign over
-// the lawn: the name, PLAY with the tower it climbs, and boards for the towers' screen, the settings and sound;
-// nothing to choose a mode or a climber with. The towers' screen is a sign as high as the screen with nothing of
-// the game behind it: the chart of the seven, where a tap on a tower he may climb chooses it (left and right
-// too) and a tap on one to come does not, and what there is to say of the one chosen; BACK is the title, PLAY
-// climbs it. A first start has the first tower only; a tower climbed opens the next one and has its stars, its
+// the lawn, which is not dimmed: the name, PLAY with a line that says how far he is, the settings and sound;
+// nothing to choose a mode or a climber with. PLAY leads to the towers' screen, a sign as high as the screen with
+// nothing of the game behind it: the chart of the seven, where a tap on a tower he may climb chooses it (left and
+// right too) and a tap on one to come does not, and what there is to say of the one chosen; BACK is the title,
+// CLIMB begins the round; MENU out of a round leads back to it. A first start has the first tower only; a tower climbed opens the next one and has its stars, its
 // time and its suns, which are kept; the next start is at that one's foot; a round that is over begins again at
 // the tower he was in; the height is the height in that tower. Pictures go to check-out/.
 //   node tools/checks/towers.mjs      (needs tools/serve.py; DSF=2 for pictures to show)
-import { launch, GAME, OUT } from './lib.mjs';
+import { launch, begin, GAME, OUT } from './lib.mjs';
 const browser = await launch();
 let bad = 0;
 const report = (name, ok, extra = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${extra}`); };
@@ -41,10 +41,10 @@ const tap = async (page, id) => {
   const a = await state(page);
   await page.screenshot({ path: `${OUT}/towers_title_first.png` });
   const sign = await page.evaluate(async () => { const { SIGNS } = await import('/src/hud.js'); return { h: SIGNS.title.h, rows: Object.keys(SIGNS.title.at) }; });
-  report('a first start: a small sign, PLAY and the first tower', a.climb === 'stages' && a.who === 'prince' && a.open === 1 && a.pick === 1 && a.tower === 1 && a.key === 'glade' && sign.h < 600 && a.zones.join() === 'play,sound,settings,story,towers'
-    && a.texts.includes('TOWER 1') && a.texts.includes('TOWERS') && !page.errors.length, JSON.stringify({ a, sign, errors: page.errors }));
-  // the towers' screen: the world behind it is not drawn; a tower to come cannot be chosen; BACK
-  await tap(page, 'towers');
+  report('a first start: a small sign, PLAY and the first tower', a.climb === 'stages' && a.who === 'prince' && a.open === 1 && a.pick === 1 && a.tower === 1 && a.key === 'glade' && sign.h < 600 && a.zones.join() === 'play,sound,settings,story'
+    && a.texts.includes('TOWER 1') && a.texts.includes('SETTINGS') && !page.errors.length, JSON.stringify({ a, sign, errors: page.errors }));
+  // PLAY leads to the towers' screen: the world behind it is not drawn; a tower to come cannot be chosen; BACK
+  await tap(page, 'play');
   await page.waitForTimeout(900);
   const b = await state(page);
   const drawn = await page.evaluate(() => { const g = window.game, L = g.gfx.layers; return { world: L.world.ns, bg: L.bg.ns, hud: L.hud.ns }; });
@@ -56,11 +56,13 @@ const tap = async (page, id) => {
   const d = await state(page);
   report('the towers\' screen: the chart, nothing of the game behind it, and BACK', b.mode === 'towers' && b.zones.filter((id) => /^tower\d$/.test(id)).length === 7 && b.zones.includes('back') && b.zones.includes('play') && drawn.world === 0 && drawn.bg === 0 && drawn.hud > 100
     && b.texts.includes('HEIGHT') && b.texts.includes('60 m') && b.texts.includes('reach Rapunzel') && c.pick === 1 && d.mode === 'title' && !page.errors.length, JSON.stringify({ b: [b.mode, b.zones, b.texts], drawn, c: c.pick, d: d.mode, errors: page.errors }));
-  // PLAY on the towers' screen begins the round
-  await tap(page, 'towers');
+  // CLIMB on the towers' screen begins the round
+  await tap(page, 'play');
   await page.waitForTimeout(700);
+  const on = await state(page);
   await tap(page, 'play');
   await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
+  report('PLAY leads to the towers\' screen, and CLIMB there begins the round', on.mode === 'towers' && !page.errors.length, JSON.stringify({ on: on.mode, errors: page.errors }));
   // he climbs the first tower (the round's clock held: onto its balcony), without a hit
   await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player;
@@ -85,7 +87,7 @@ const tap = async (page, id) => {
   const kept = await page.evaluate(() => { const T = window.game.towers; return { stars: T.stars.slice(), time: T.time.slice() }; });
   report('it is kept: the next start is at the second tower', a.open === 2 && a.best[0] === 60 && kept.stars[0] === 3 && kept.time[0] >= 1 && a.pick === 2 && a.tower === 2 && a.key === 'wood' && a.h <= 3 && a.all >= 60 && a.texts.includes('TOWER 2') && !page.errors.length, JSON.stringify({ a, kept, errors: page.errors }));
   // on the towers' screen: a tap on the first one chooses it again; right is the second
-  await tap(page, 'towers');
+  await tap(page, 'play');
   await page.waitForTimeout(700);
   await tap(page, 'tower1');
   const b = await state(page);
@@ -97,8 +99,7 @@ const tap = async (page, id) => {
   report('a tap on a tower he may climb chooses it, and left and right do', b.pick === 1 && b.tower === 1 && b.key === 'glade' && b.all <= 3 && b.texts.includes('climbed') && c.pick === 2 && c.tower === 2 && d.pick === 2 && !page.errors.length, JSON.stringify({ b: [b.pick, b.tower, b.texts], c: [c.pick, c.tower], d: d.pick, errors: page.errors }));
   // a round in the second tower that ends: its best height is that tower's, and TRY AGAIN begins at its foot
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-  await page.keyboard.press('Space');
-  await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
+  await begin(page);
   await page.waitForTimeout(2500);
   const up = await state(page);
   await page.evaluate(() => { const w = window.game.world; w.lives = 1; w.player.die('fell'); });
@@ -112,6 +113,15 @@ const tap = async (page, id) => {
   const again = await state(page);
   report('a round that is over begins again at the tower he was in', up.tower === 2 && up.h > 2 && up.h < 60 && over.best[1] === up.h && over.shown === up.h && over.open === 2 && (again.mode === 'countdown' || again.mode === 'playing') && again.tower === 2 && again.h <= 3 && !page.errors.length,
     JSON.stringify({ up: [up.tower, up.h, up.all], over: [over.best, over.shown, over.open], again: [again.mode, again.tower, again.h], errors: page.errors }));
+  // MENU out of a round (the pause's sign) leads to the towers' screen, and BACK from there to the title
+  await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await tap(page, 'menu');
+  await page.waitForTimeout(600);
+  const hub = await state(page);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+  const home = await state(page);
+  report('MENU out of a round leads to the towers\' screen', hub.mode === 'towers' && hub.pick === 2 && hub.tower === 2 && home.mode === 'title' && !page.errors.length, JSON.stringify({ hub: [hub.mode, hub.pick, hub.tower], home: home.mode, errors: page.errors }));
   await page.close();
 }
 {

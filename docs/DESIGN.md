@@ -1440,10 +1440,11 @@ its numbers and its open questions is `docs/plans/towers.md`):
   each a little harder. Five to seven towers.
 - From the tower that has an inside, the way leads through doors, as in
   the tower in stages: the player has to go in.
-- The title is a small sign with PLAY; the towers' screen behind its
-  TOWERS board has the chart of the seven (which are climbed, which one
-  is next, a tap chooses), and each tower's stars and numbers
-  (`src/title.js`). A tower reached stays reached. The endless climbs
+- The title is a small sign with PLAY, which leads to the towers'
+  screen: the chart of the seven (which are climbed, which one is next,
+  a tap chooses), each tower's stars and numbers, and CLIMB, which
+  begins the round (`src/title.js`). Every round of the towers is begun
+  from there. A tower reached stays reached. The endless climbs
   and the second climber are off the title; they come back inside the
   game later.
 
@@ -4415,3 +4416,32 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     climbs' five reports are exactly as they were; the art is 75 MB of
     80 as before). `towers.mjs` goes through both screens, on a 9:16
     window and a tall phone's. Seen in still pictures only.
+- 2026-11-30: Every round is begun from the towers' screen
+  (`element/rescue`). Simon, of the small title and the towers'
+  screen: the start screen is super, and now the tinting of the
+  background, which is darkened, can go: it is not needed any more.
+  TOWERS as the way to the second screen is good, but one should always
+  go through the second screen when a game is started: otherwise one
+  does not see where one is, which is worth a great deal, and the flow
+  is nicer. And more can be lined up there later: the choice of a
+  player once players are unlocked, as a view of its own perhaps, or
+  other modes, an endless one where one chooses the weather. So:
+  - PLAY on the title leads to the towers' screen; its ribbon there
+    says CLIMB and begins the round (two buttons called PLAY one after
+    the other read as if the first had done nothing). The board TOWERS
+    is gone from the title: it did what PLAY does now. The stars he
+    has moved up into the line over PLAY.
+  - MENU on the pause's and the game over's sign leads to the towers'
+    screen too (decided here, not asked: it is where a round is begun
+    from, and there he sees the mark of how far he came; BACK is the
+    title). TRY AGAIN begins again at once, as it did.
+  - The scene behind the title is not dimmed any more, nor behind the
+    settings' sign. It was dimmed so that the big sign read; the lawn,
+    the prince and the tower's foot are what the title is for now.
+  - Leaving a screen, its sign is pulled up while the next one's comes
+    down, both ways.
+  - For trying things out the endless climbs and a start at a stage
+    (`?stage=`) begin at once, as before. In a check, `begin(page)` is
+    PLAY and CLIMB.
+  - Seen in still pictures only: the two signs passing each other were
+    not seen moving.

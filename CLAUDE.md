@@ -156,12 +156,13 @@ which only copies the two folders together). The design document
   begins at that tower's foot, `?stage=4` at that stage's door (counted
   through all the towers), `?lives=5` (or `inf`) sets the lives of a
   tower (`?place=`, `?at=` and `?spawn=` mean the endless tower).
-  The title is a small sign with PLAY; its TOWERS board leads to the
-  towers' screen (a sign as high as the screen, nothing of the game
-  behind it: the chart of the seven, a tap chooses the one PLAY climbs,
-  and each tower's stars and numbers; `web/src/title.js`). A menu's sign
-  is as high as its rows (`sign.js` signOf): add a row to its table, not
-  a y by hand. Nothing on the title chooses a mode or a climber: the
+  The title is a small sign with PLAY, which leads to the towers' screen
+  (a sign as high as the screen, nothing of the game behind it: the
+  chart of the seven, a tap chooses the one to climb, each tower's stars
+  and numbers, and CLIMB, which begins the round; MENU out of a round
+  leads back to it; `web/src/title.js`). A menu's sign is as high as its
+  rows (`sign.js` signOf): add a row to its table, not a y by hand. In a
+  check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. Nothing on the title chooses a mode or a climber: the
   endless climbs and Lord Springalot are for trying things out, by
   `?place=` and `?who=` or the keys O, I (T: the towers again) and C, for
   the visit only.

@@ -9,18 +9,16 @@ import { nightAlpha } from './altitude.js';
 import { STAGES, towerHeight } from './stages.js';
 
 // The title screen: a small wooden sign over the idle world where the prince
-// hops on the lawn, and the countdown that follows PLAY. On the sign: the
-// name, PLAY with the tower it climbs said over it, and a row of boards (the
-// towers' screen, the settings, sound). `t` is a running clock (the world's
-// time, so the wave does not jump between modes). o.dy moves the sign, which
-// is lowered in on its ropes when the title opens and pulled up again while
-// the countdown runs; o.dim (0..1) is how far the scene behind the sign is
-// dimmed (it fades in once the sign hangs and out with the countdown, never
-// fully: the prince keeps hopping); o.alpha is there for fades. Laid out on
+// hops on the lawn. On the sign: the name, PLAY with a line over it that
+// says how far he is (the tower he is at, the seven as a row of marks, the
+// stars he has), and under it the settings and sound. PLAY leads to the
+// towers' screen (below), and that to the round. `t` is a running clock (the
+// world's time, so the wave does not jump between modes). o.dy moves the
+// sign, which is lowered in on its ropes when the title opens and pulled up
+// again when it is left; o.alpha is there for fades. The scene behind it is
+// as it is: the sign is small enough to need no dimming of it. Laid out on
 // 768 x 1364 and centred on a taller screen (signShift); where things are
 // on the sign follows its rows (hud.js SIGNS.title).
-
-const TITLE_DIM = 0.34;    // the scene behind the sign at full dim
 const STAR_OFF = { tint: '#6a5a48', alpha: 0.5 };
 
 export function drawTitle(g, game, t, o = {}) {
@@ -32,7 +30,6 @@ export function drawTitle(g, game, t, o = {}) {
   const Y = (y) => y + shift + dy;
   const zone = (z) => shiftZone(z, dy);
   g.layer('hud');
-  if (o.dim) g.rect(0, 0, W, H, '#081014', TITLE_DIM * o.dim * alpha);
   drawRapunzelBehind(g, art, t, S, Y, alpha);
   drawSign(g, art, S.x, Y(S.y), S.w, S.h, { alpha });
   drawRapunzelFront(g, art, t, S, Y, alpha);
@@ -44,27 +41,23 @@ export function drawTitle(g, game, t, o = {}) {
     const squash = wave < -0.6 ? 1 - (-wave - 0.6) * 0.25 : 1; // a little squash at the bottom
     g.blit(s, W / 2 + (i - 4.5) * WORD_ADVANCE, Y(A.name.y + 224) - hop, { alpha, sy: squash, sx: 2 - squash, glow: 0.4 * alpha });
   });
-  // over PLAY: the tower it climbs, and the seven as a row of marks (a bow for one he has climbed, gold for the one
-  // he is at, a shadow for those to come)
+  // over PLAY: the tower he is at, the seven as a row of marks (a bow for one he has climbed, gold for the one he
+  // is at, a shadow for those to come), and the stars he has
   const line = Y(A.play.y + 28);
   if (game.staged) {
-    const T = game.towers, n = 7, x0 = W / 2 + 4;
-    paint(g, `TOWER ${game.pick}`, W / 2 - 12, line, 17, 'right', { alpha });
+    const T = game.towers, n = 7, x0 = W / 2 - 76, stars = T.stars.reduce((a, b) => a + (b || 0), 0);
+    paint(g, `TOWER ${game.pick}`, x0 - 24, line, 17, 'right', { alpha });
     for (let i = 0; i < n; i++) {
-      const x = x0 + 20 + i * 30, k = i + 1;
+      const x = x0 + i * 30, k = i + 1;
       if (k < T.open) g.blit(art.sign.chartBow, x, line, { alpha });
       else g.rect(x - 6, line - 6, 12, 12, k === T.open ? C.gold : C.plankDark, alpha);
       if (k === game.pick) g.rect(x - 12, line + 14, 24, 4, C.goldDark, alpha);
     }
+    g.blit(art.sign.star, x0 + n * 30 + 22, line, stars ? { alpha, glow: 0.3 * alpha } : { ...STAR_OFF, alpha: 0.5 * alpha });
+    paint(g, `${stars}`, x0 + n * 30 + 46, line + 1, 16, 'left', { alpha });
   } else paint(g, `the endless climb, ${game.round.place}` + (game.best > 0 ? `: best ${game.best} m` : ''), W / 2, line, 15, 'center', { alpha });
   ribbonButton(g, art, zone(ZONES.play), 'PLAY', { alpha, t });
-  // the row of boards: the towers' screen (with the stars he has), the settings' sign, sound
-  if (game.staged) {
-    const z = zone(ZONES.towers), stars = game.towers.stars.reduce((a, b) => a + (b || 0), 0);
-    tagButton(g, z, 'TOWERS', { alpha, size: 14, icon: (gg, x, y, a) => gg.blit(art.sign.tower, x - 8, y, { alpha: a }) });
-    g.blit(art.sign.star, z.x + z.w - 72, z.y + z.h / 2, stars ? { alpha, glow: 0.3 * alpha } : { ...STAR_OFF, alpha: 0.5 * alpha });
-    paint(g, `${stars}`, z.x + z.w - 48, z.y + z.h / 2 + 1, 14, 'left', { alpha });
-  }
+  // under PLAY: the settings' sign, and sound
   tagButton(g, zone(ZONES.settings), 'SETTINGS', { alpha, size: 14, icon: (gg, x, y, a) => gg.blit(art.sign.sparkle, x - 4, y, { alpha: a }) });
   iconButton(g, zone(ZONES.titleSound), speakerIcon(game), alpha);
   // under the sign: how the chosen steering goes
@@ -77,12 +70,14 @@ export function drawTitle(g, game, t, o = {}) {
 }
 
 // The towers' screen: a sign as high as the screen and nothing of the game
-// behind it (hud.js towersLayout). The chart of the towers, which is where
-// one is chosen; under it what there is to say of the one chosen: its
-// stars and what each is for, how high it is and how far he has been, his
-// best time and his most suns; and PLAY. o: dy (the sign's travel: it is
-// lowered in and pulled up like the title's), back (0..1: how far the
-// picture behind it is covered).
+// behind it (hud.js towersLayout). Every round of the towers is begun from
+// here (the title's PLAY leads here, and so does MENU out of a round), so
+// that he sees how far he is before he climbs. The chart of the towers,
+// which is where one is chosen; under it what there is to say of the one
+// chosen: its stars and what each is for, how high it is and how far he
+// has been, his best time and his most suns; and CLIMB, which begins the
+// round. o: dy (the sign's travel: it is lowered in and pulled up like the
+// title's), back (0..1: how far the picture behind it is covered).
 const BACKDROP = '#0d2a2f';
 const STARS = ['reach Rapunzel', 'lose no life', 'take no hit'];
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -118,7 +113,7 @@ export function drawTowers(g, game, t, o = {}) {
     paint(g, value, W - 116, y + 1, 15, 'right');
     for (let x = Math.ceil(x0 / 16) * 16; x < x1; x += 16) g.rect(x, y - 2, 4, 4, '#3b2a1e', 0.4);
   });
-  ribbonButton(g, art, zone(L.play), 'PLAY', { t });
+  ribbonButton(g, art, zone(L.play), 'CLIMB', { t });
 }
 
 // The chart of the towers, a picture let into the towers' screen: the tower

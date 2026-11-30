@@ -1,4 +1,4 @@
-import { W, H, TILT_FEEL } from './config.js';
+import { W, TILT_FEEL } from './config.js';
 import { platform } from './platform.js';
 import { audio } from './audio.js';
 import { drawSign, paint, signOf } from './sign.js';
@@ -151,13 +151,12 @@ export class Settings {
     return result;
   }
 
-  // The sign. o: dy (the sign's travel), alpha, dim, like the title's.
+  // The sign. o: dy (the sign's travel), alpha, like the title's.
   draw(g, t, o = {}) {
     const game = this.game, art = game.art, S = this.sign();
     const alpha = o.alpha == null ? 1 : o.alpha, shift = signShift() + (o.dy || 0);
     const Y = (y) => y + shift;
     g.layer('hud');
-    if (o.dim) g.rect(0, 0, W, H, '#081014', 0.34 * o.dim * alpha);
     drawSign(g, art, S.x, Y(S.y), S.w, S.h, { alpha });
     paint(g, 'SETTINGS', W / 2, Y(S.at.head.mid) + 2, 24, 'center', { alpha });
     for (const row of this.layout()) {

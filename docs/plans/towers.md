@@ -128,12 +128,26 @@ table. The title's, the settings' and the towers' signs are laid out
 this way (the pause's and the game over's are as they were).
 
 **The title** is a small sign over the lawn (540 px high where it was
-684, so the prince and the tower's foot are seen): the name; PLAY, with
-the tower it climbs said over it and the seven as a row of marks (a bow
-for one climbed, gold for the one he is at); and a row of boards:
-TOWERS with the stars he has, SETTINGS, sound.
+684, so the prince and the tower's foot are seen, and the scene behind
+it is no longer dimmed: it was dimmed so that a big sign read, and this
+one needs no help): the name; PLAY, with a line over it that says how
+far he is (the tower he is at, the seven as a row of marks, a bow for
+one climbed and gold for the one he is at, and the stars he has); and
+under it SETTINGS and sound.
 
-**The towers' screen** (TOWERS; BACK or Esc leads back) is a sign as
+**Every round of the towers is begun from the towers' screen.** Simon:
+"You press play, then comes the second screen, where you see once more
+where you are and which tower you can choose, and then the game." One
+sees where one is, which is worth a great deal, and the flow is nicer;
+and it is where more can be lined up later: the choice of a climber
+once more than one is unlocked, other modes, an endless climb with the
+weather of one's choice. So PLAY on the title leads there, CLIMB there
+begins the round, and MENU out of a round (the pause's sign, the game
+over's) leads back there, not to the title; TRY AGAIN begins again at
+once. (A first version had a board TOWERS on the title beside a PLAY
+that began the round at once; with PLAY leading there the board went.)
+
+**The towers' screen** (BACK or Esc leads to the title) is a sign as
 high as the screen; the world behind it stands still and is not drawn.
 On a taller phone the chart is taller. From the top:
 
@@ -152,7 +166,7 @@ On a taller phone the chart is taller. From the top:
   (`STAGES.about`), its three stars with what each is for, and its
   numbers: how high it is, how far he has been (or "climbed"), his best
   time, his most suns;
-- PLAY, which climbs it.
+- CLIMB, which begins the round (space or Enter on a keyboard).
 
 **The stars** ❓ (a first rule, built so that the screen has something to
 show; Simon has asked for ratings per tower and not said which): one
@@ -176,8 +190,10 @@ has no way out of.
 
 What is left: the settings could move to a screen of their own like the
 towers' (their sign is as high as its rows now, and still hangs over
-the lawn); an eighth tower and beyond have no place on the chart; the
-landing page still shows the old title.
+the lawn); the choice of a climber and of a mode as rows or views of the
+towers' screen, once there is something to choose; an eighth tower and
+beyond have no place on the chart; the landing page still shows the old
+title.
 
 ## The scene at the top (`web/src/finale.js`, art in `art/finale.js`)
 
