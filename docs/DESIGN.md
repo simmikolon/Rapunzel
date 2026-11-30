@@ -4777,3 +4777,9 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - `tools/checks/christmas.mjs` counts all of it, the bells too.
     Purely for the eye and the ear. Seen in still pictures and frame
     by frame in films; nothing of it heard, nothing seen on a phone.
+- 2026-11-30: `element/christmas` is merged into `master`. Simon, with
+  the pictures and films of both steps before him: all good, we leave
+  everything as it is, merge. So from the first of December the live
+  game has Christmas put up, and takes it down by itself after
+  Epiphany. The handoff (`docs/STATUS.md`) has it and what is left.
+
