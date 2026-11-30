@@ -851,12 +851,15 @@ is a pool to draw from, not a promise.
   a line of wind and lean the rain over, the colours taken half out of
   the picture, and lightning that turns it black and white for an
   instant, with thunder),
-  snow (flakes swaying down, big ones close by, snow lying on branches,
-  balconies, swings and the lawn) and the golden hour (a low sun behind
-  the tower, its rays across the picture, dust shining in them). Each
-  pulls the sky toward its colours and lays a light over everything,
-  and what falls is in three depths that go by at different speeds when
-  the camera climbs. A stage has its weather (the rose wall the golden
+  snow (flakes swaying down, small and slow far off, big ones close by,
+  snow lying on branches, balconies, swings and the lawn) and the golden
+  hour (a low sun behind the tower, its rays across the picture, dust
+  shining in them). Each pulls the sky toward its colours and lays a
+  light over everything, and what falls is in depths that go by at
+  different speeds when the camera climbs: the rain in three sheets,
+  the snow as a space of flakes, each at a depth of its own, in four
+  bands from behind the forest to just before the prince (`SNOW`). A
+  stage has its weather (the rose wall the golden
   hour, the ivy wall and the deep forest rain, the masons' site and the
   night sky snow), and from the third stage on a storm comes over an
   outside stage now and then, whatever its own weather (three in ten,
@@ -1535,7 +1538,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The dark (inside) | the first stretch between 150 and 210 m, then every 140–220 m of climb, 32–42 m long, fading in and out over 5.2 m; the picture multiplied down by 86 % toward `#07061a`; the prince's light 340 px (and a faint 560 px); in its rows no dry or short ledges, creatures × 0.7, lanterns × 2.2; chandeliers unlit until landed on |
 | The treasury | golden doors inside the tower only: the first between 40 and 70 m, then every 200–300 m above the last one's way out; never in the dark or at a swarm's floors, 15 m from a gate; a room is its floor, three of six sections (940 to 1250 px each) and its top: the door out 3950 to 4270 px above the floor, the ceiling 720 px over that (a bounce off the highest platform stays under it); some 80 suns, 20 cut stones (3 suns each), 8 goblets (5), the crown (10), three or four chests (8), one heart: about 220 suns' worth; the tower's camera, starting with the floor 100 px above the picture's bottom edge and stopping when 60 px of the ceiling show; the bubble takes a prince whose head is 10 px under the bottom edge (where the tower ends the round), carries him at 240–760 px/s to 130 px above the lowest platform that is at least 100 px above the edge and lets him go there |
 | The witch's cat | the squirrel's tier chance × pacing × 0 in the hall, 0.5 in the guard rooms, 1.0 in the library, 0.6 in the belfry (1.4 in the greenhouse, 1.3 in the kitchen, 1.4 in the parlour, 1.2 in the potion room, 0.5 in the observatory); on a healthy normal or long ledge without a bat or a web; sees him within 210 px on or up to 3 m over its ledge; wiggle 0.55 s (0.4 s at the top), pounce 0.3 s over at most 150 px, 1.7 s (1.2 s) before the next; 60 × 56 px box |
-| The weather | rain: 90 / 96 / 30 streaks far, mid, near (a storm half as many again); snow: 200 / 160 / 42 flakes; layers go by at 0.7, 0.95 and 1.25 to 1.3 of the camera's climb; a weather fades out and in over 2.2 s; a storm's gust: 3.5 to 6.5 s calm, 0.9 s in which the curls already show, 1.8 to 2.8 s of blow that carries the prince at up to 230 px/s (200 to 320 px a gust, by its length, if he does not steer against it); a storm takes half the colour out of the picture; lightning every 5 to 14 s, black and white for some 0.2 s; a storm over an outside stage from the third on with a chance of 0.3, drawing up 25 to 50 % into the stage and gone 15 m under its end (some 45 to 50 m of storm); one weather goes over into the next in 3 s, a storm draws up and passes in 5; the endless tower's storms by the clock: first after 35 to 60 s, 18 to 28 s long, 16 to 24 s of sun after, 50 to 100 s calm between; winter: 1 December to 6 January; fronts in the endless tower are 90 m high, the first always clear |
+| The weather | rain: 90 / 96 / 30 streaks far, mid, near (a storm half as many again); the rain's layers go by at 0.7, 0.95 and 1.25 of the camera's climb; snow: 200 / 160 / 140 / 40 flakes in four bands of depth (behind the forest, behind the tower, in front of the wall, in front of everything), a flake's plane going by at 0.32 to 0.58, 0.62 to 0.88, 0.9 to 1 and 1.03 to 1.12 of the camera's climb, its fall 12 to 26, 28 to 52, 54 to 96 and 100 to 150 px/s, its sway 3 to 30 px, by its own depth within its band (some 370 sprites a frame in the sky, 280 in the forest: what the tower and the forest hide is not drawn); a weather fades out and in over 2.2 s; a storm's gust: 3.5 to 6.5 s calm, 0.9 s in which the curls already show, 1.8 to 2.8 s of blow that carries the prince at up to 230 px/s (200 to 320 px a gust, by its length, if he does not steer against it); a storm takes half the colour out of the picture; lightning every 5 to 14 s, black and white for some 0.2 s; a storm over an outside stage from the third on with a chance of 0.3, drawing up 25 to 50 % into the stage and gone 15 m under its end (some 45 to 50 m of storm); one weather goes over into the next in 3 s, a storm draws up and passes in 5; the endless tower's storms by the clock: first after 35 to 60 s, 18 to 28 s long, 16 to 24 s of sun after, 50 to 100 s calm between; winter: 1 December to 6 January; fronts in the endless tower are 90 m high, the first always clear |
 | The opening story | the tower ends 342 tiles up (about 730 m), Rapunzel's sill 432 px below; the witch circles from 0.4 to 3.7 s, "Rescue me!" from 1.5 to 3.9 s, the braid is let down at 4.1 s; its end is at 700 m after 0.8 s, 564 to 551 m from 1.9 to 2.7 s, 314 to 302 m from 3.8 to 4.6 s, 214 to 202 m from 5.5 to 6.3 s, 13 m at 7.7 s and down at 8.6 s, kept 62 % down the picture; the prince answers 0.2 s later, the title follows 1.5 s after the braid is down (14.2 s in all); the last 10 m are the round's own world; told again at a start: in the app every start, in a browser never (`STORY.again`, hours since it was last told) |
 | Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
@@ -4566,3 +4569,66 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   endless climb behind its switch. Put off on purpose, and his to say
   when: the towers' tuning (the second is too hard for a child) and
   the stars' rule. The handoff (`docs/STATUS.md`) is rewritten for it.
+- 2026-11-30: The snow's depth (`element/snow-depth`). Simon: when the
+  game starts and the camera moves, the snow's parallax is very strong;
+  the near flakes behave other than expected and far too fast, and it
+  looks disturbing, not deep. Rework it, and perhaps add layers
+  further back that move more slowly. Looked at and measured first (the
+  weather's own drawing called with a recorder in place of the
+  renderer, the flakes' speeds read off). Three causes, the first two
+  of them bugs:
+  - A flake's place was the round's clock times its speed times a
+    factor of the wind (`fast`, 1 + 1.2 x the lean). The lean breathes
+    even in a calm snowfall, and every change of it moved a flake by
+    all the time gone by at once. With the camera still, the near
+    flakes (they fall 135 px/s) went at 110 to 165 ten seconds into a
+    round, at -115 to 395 after three minutes and at -645 to 930 after
+    ten: the longer a round, the more the snow sloshed up and down. In
+    a blizzard's gusts a flake was anywhere from the first seconds.
+    Now the snow has two clocks of its own (`fallen`, `blown`), stepped
+    with the weather: 135 to 140 at any time, 145 to 275 in a blizzard.
+  - A flake's x was the lean times its y, and the camera's climb is in
+    y. So a jump, or the ride down when the game loads, moved every
+    flake sideways along the lean as well (the near ones 500 px in the
+    ride; several times that in a blizzard). Now the camera moves a
+    flake straight down, and what the wind does is in `blown`.
+  - The near sheet went by at 1.3 of the camera's climb. A flake falls
+    a metre a second and the camera climbs up to fifteen in a jump, so
+    against the prince's plane the near flakes shot down at 530 to 600
+    px/s with every jump, four times their fall, and were back at 135
+    between two jumps. And each of the three layers was one rigid
+    sheet, seen sliding over the next.
+  - So the snow is a space of flakes now (`SNOW` in `weather.js`): four
+    bands, far to near. Deep (new: behind the forest, 0.32 to 0.58 of
+    the camera's climb, 12 to 26 px/s, dim), far (between the forest
+    and the tower, 0.62 to 0.88), mid (in front of the wall, 0.9 to 1,
+    the nearest of them two art pixels square) and near (in front of
+    everything, 1.03 to 1.12: the flake sprite, the nearest of them
+    doubled, where all 42 were doubled before). A flake has a depth of
+    its own within its band, and its plane, its fall, its sway and its
+    brightness follow from it: no two go by alike, which is what reads
+    as depth. A band's planes lie between what is drawn behind it and
+    what is drawn before it, so a flake never rises against what it is
+    seen against. Against the prince's plane the near flakes fall at
+    230 to 275 px/s at a jump's fastest.
+  - More flakes seen for fewer sprites: what the tower hides of the two
+    bands behind it is not drawn, nor what the forest hides of the deep
+    one, and a flake comes round again 48 px outside the picture (it
+    was 160). In the sky 286 flakes are in the picture where 189 were;
+    a frame has 372 sprites of snow there and 276 in the forest, where
+    it had 402 (a blizzard 603 for 643), and no object is made per
+    flake any more.
+  - The rain is as it was: its streaks move along their own lean,
+    which reads right, and it never had the factor. Kept on the art
+    grid: the farthest flakes are one art pixel, dim, not half of one.
+  - `tools/checks/snow.mjs` reads the flakes' speeds off the weather's
+    drawing and holds all of this: the fall whatever the round's clock,
+    in a snowfall and in a blizzard, no sideways from the camera's
+    climb, the bands' order, the near band's speed against the prince's
+    plane, nothing drawn behind the wall. It fails on the build before
+    in each of these.
+  - Purely for the eye: nothing in the simulator, `identity.sh` leaves
+    the reports the same. Seen here in still pictures, in the flakes'
+    paths drawn from their places, and frame by frame in a film of the
+    same seconds of play before and after (the simulator's bot at the
+    controls of both builds); not seen moving on a phone.

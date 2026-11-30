@@ -288,6 +288,14 @@ export class Background {
     });
   }
 
+  // From where down the forest behind the tower hides what is behind it (screen y): half a tile under its far
+  // layer's roof, where the crowns' outline has become leaves all over. It does so in a column as wide as its
+  // canopy at either edge of the picture (under the leaves its trunks stand there, and the trees before them).
+  forestCover(cam) { const L = FOREST[0]; return H - (forestLy(L.topAt, L.f) - cam.layerY(L.f)) + cam.oy + BACKDROP.tileH * 2; }
+  // Where the tower's wall begins in the picture (screen y): its upper edge where it has an end (`top`), the
+  // picture's where it has none.
+  wallTop(cam) { return this.top ? Math.max(0, H - (this.top.ly - cam.layerY(PARALLAX_TOWER)) + cam.oy) : 0; }
+
   // The tower scrolls slower than the prince: it stands behind the trees.
   drawTower(g, cam, time, world) {
     const camF = cam.layerY(PARALLAX_TOWER);
@@ -359,7 +367,7 @@ export class Background {
       }
     }
     // set the wall back (TOWER_VEIL): what is played on is drawn after this and keeps its colours
-    const wallTop = this.top ? Math.max(0, H - (this.top.ly - camF) + cam.oy) : 0;
+    const wallTop = this.wallTop(cam);
     if (this.towerVeil.alpha > 0 && wallTop < H) g.rect(W / 2 - TOWER_W / 2 + cam.ox, wallTop, TOWER_W, H - wallTop, this.towerVeil.color, this.towerVeil.alpha);
     this.drawHungLights(g);
     this.fireTime = time; this.drawFires(g, time);
@@ -889,8 +897,10 @@ export class Background {
     this.glows.length = 0; this.gloom = this.woodAt(cam.y + H * 0.45);
     this.drawSky(g, cam);
     this.drawFar(g, cam, time);
+    const wallTop = this.wallTop(cam);
+    this.weather.drawDeep(g, cam, time, wallTop, this.forestCover(cam), BACKDROP.canopyW * 4);
     this.drawForest(g, cam);
-    this.weather.drawFar(g, cam, time);
+    this.weather.drawFar(g, cam, time, wallTop);
     this.drawSkyLanterns(g, cam, time, false);
     this.atmo.drawBackFog(g, cam, time);
     this.drawTower(g, cam, time, world);
