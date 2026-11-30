@@ -48,6 +48,11 @@ export const KIND = {
   // under a door in the tower's wall (x = -134 / +134), on the tower layer in
   // both places. Landing on it leads through (World.enterGate), once.
   gate:    { w: 180, cx: 0, surface: 0, bounce: JUMP_VY, layer: PARALLAX_TOWER, gate: true },
+  // Rapunzel's balcony at a tower's top (stages.js `top`): in the middle of
+  // the wall under the roof, on the tower layer; the tower's top draws it
+  // (background.js drawTowerTop, art/finale.js). Landing on it is the tower
+  // climbed (World.reachTop).
+  bower:   { w: 264, cx: 0, surface: 0, bounce: JUMP_VY, layer: PARALLAX_TOWER, bower: true },
   // One tread of a flight of stone stairs built out from a pillar (the
   // generator builds the flight; the lowest tread carries `flight` and is
   // the one the masonry is drawn for, the top one `door`: the pillar has a

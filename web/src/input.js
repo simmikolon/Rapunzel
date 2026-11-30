@@ -55,7 +55,9 @@ export class Input {
     this.pauseQueued = 0;
     this.muteQueued = 0;
     this.fxQueued = 0;
-    this.placeQueued = null;    // 'stages' | 'outside' | 'inside': T, O / I or left / right on the title
+    this.placeQueued = null;    // 'stages' | 'outside' | 'inside': T, O or I on the title (the endless climbs, for trying things out)
+    this.stepQueued = 0;        // left or right on the towers' screen: the tower before, the tower after
+    this.goQueued = false;      // space or Enter: on the towers' screen, CLIMB
     this.whoQueued = false;     // C on the title: the other one climbs
     this.anyInteraction = null; // callback for unlocking audio
     // Regions where a touch acts as a button rather than steering. Set by HUD.
@@ -78,13 +80,16 @@ export class Input {
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter') {
         this.boostQueued++; this.tapQueued++;
       }
+      if (e.code === 'Space' || e.code === 'Enter') this.goQueued = true;      // (on a menu: its main button)
       if (e.code === 'Escape' || e.code === 'KeyP') this.pauseQueued++;
       if (e.code === 'KeyM') this.muteQueued++;
       if (e.code === 'KeyF') this.fxQueued++;
       if (e.code === 'KeyC') this.whoQueued = true;
       if (e.code === 'KeyT') this.placeQueued = 'stages';
-      if (e.code === 'KeyO' || e.code === 'ArrowLeft') this.placeQueued = 'outside';
-      if (e.code === 'KeyI' || e.code === 'ArrowRight') this.placeQueued = 'inside';
+      if (e.code === 'KeyO') this.placeQueued = 'outside';
+      if (e.code === 'KeyI') this.placeQueued = 'inside';
+      if (e.code === 'ArrowLeft') this.stepQueued = -1;      // (on the title: the tower before, the tower after)
+      if (e.code === 'ArrowRight') this.stepQueued = 1;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       this.anyInteraction && this.anyInteraction();
     });
@@ -238,6 +243,8 @@ export class Input {
   consumeMute() { const v = this.muteQueued > 0; this.muteQueued = 0; return v; }
   consumeFx() { const v = this.fxQueued > 0; this.fxQueued = 0; return v; }
   consumePlace() { const v = this.placeQueued; this.placeQueued = null; return v; }
+  consumeStep() { const v = this.stepQueued || 0; this.stepQueued = 0; return v; }
+  consumeGo() { const v = !!this.goQueued; this.goQueued = false; return v; }
   consumeWho() { const v = this.whoQueued; this.whoQueued = false; return v; }
   consumeButton(id) {
     const i = this.buttonHits.indexOf(id);

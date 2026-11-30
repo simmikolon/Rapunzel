@@ -86,7 +86,7 @@ for (const [key, name] of Object.entries(ROOMS)) {
 // In stages: every theme that names a room is that room at its own height.
 {
   const page = await open('stage=2');
-  const themes = await page.evaluate(async () => { const { STAGES, stageAt } = await import('/src/stages.js'); const out = []; for (let n = 0; n < STAGES.route.length + STAGES.loop.length; n++) { const st = stageAt(STAGES, n); if (st.room) out.push([n + 1, st.key, st.room, st.name, st.at]); } return out; });
+  const themes = await page.evaluate(async () => { const { STAGES, stageAt, firstStageOf } = await import('/src/stages.js'); const out = []; for (let n = 0; n < firstStageOf(STAGES, STAGES.towers.length); n++) { const st = stageAt(STAGES, n); if (st.room) out.push([n + 1, st.key, st.room, st.name, st.at]); } return out; });
   await page.close();
   const seen = new Set();
   for (const [n, key, room, name, at] of themes) {

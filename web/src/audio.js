@@ -510,6 +510,25 @@ class Synth {
       this.tone({ type: 'square', freq: 1240 - i * 120, to: 760 - i * 80, dur: 0.09, vol: 0.04, delay: i * 0.13 });
     }
   }
+  // --- a tower's finale (finale.js) ---
+  // her spell: a quick glitter upward
+  spell() { [880, 1320, 1760, 2640].forEach((f, i) => this.tone({ type: 'triangle', freq: f, to: f * 1.5, dur: 0.12, vol: 0.07, delay: i * 0.045 })); }
+  // the frog she turns him into
+  croak() {
+    this.tone({ type: 'sawtooth', freq: 190, to: 120, dur: 0.11, vol: 0.12 });
+    this.tone({ type: 'sawtooth', freq: 210, to: 130, dur: 0.14, vol: 0.12, delay: 0.16 });
+  }
+  // the tower grows: a rumble that swells, and a rush of air rising with it, for `dur` seconds ...
+  towerGrow(dur = 2.8) {
+    this.noise({ dur, vol: 0.3, filter: 'lowpass', freq: 90, to: 420, q: 0.7 });
+    this.noise({ dur: dur * 0.9, vol: 0.16, filter: 'bandpass', freq: 300, to: 2600, q: 0.8, delay: dur * 0.1 });
+    this.tone({ type: 'sawtooth', freq: 55, to: 220, dur, vol: 0.08 });
+  }
+  // ... and stands
+  towerStop() {
+    this.noise({ dur: 0.5, vol: 0.34, filter: 'lowpass', freq: 240, to: 50 });
+    this.tone({ type: 'sine', freq: 90, to: 40, dur: 0.4, vol: 0.2 });
+  }
   witchSwoosh() {
     this.noise({ dur: 0.7, vol: 0.28, filter: 'bandpass', freq: 300, to: 2500, q: 0.8 });
   }

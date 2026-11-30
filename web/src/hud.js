@@ -2,7 +2,7 @@ import { W, H, H_MIN, SAFE, BOOST_CHARGES, MAX_HEARTS, POWER_WARN } from './conf
 import { POWERS } from './powerups.js';
 import { PAL as C } from './palette.js';
 import { clamp, easeOutBack } from './util.js';
-import { drawSign, signHeight, drawPlankTag, drawRibbon, drawPlaque, paint, INK_RED, FRAME, BOARD } from './sign.js';
+import { drawSign, signHeight, signOf, drawPlankTag, drawRibbon, drawPlaque, paint, INK_RED, FRAME, BOARD } from './sign.js';
 import { drawWord, wordWidth } from './art/logo.js';
 import { audio } from './audio.js';
 
@@ -22,6 +22,14 @@ export function tagButton(g, zone, label, opts = {}) {
   const cx = x + w / 2, cy = y + h / 2;
   if (opts.icon) opts.icon(g, label ? x + 40 : cx, cy, a);
   if (label) paint(g, label, opts.icon ? x + 68 : cx, cy + 1, opts.size || 14, opts.icon ? 'left' : 'center', { alpha: a });
+}
+
+// A number on a board: its label, a dotted leader, the value (the towers' screen, the stats').
+export function leaderRow(g, label, value, y, x = 116) {
+  const x0 = x + label.length * 15 + 16, x1 = W - x - value.length * 15 - 16;
+  paint(g, label, x, y + 1, 15, 'left');
+  paint(g, value, W - x, y + 1, 15, 'right');
+  for (let xx = Math.ceil(x0 / 16) * 16; xx < x1; xx += 16) g.rect(xx, y - 2, 4, 4, '#3b2a1e', 0.4);
 }
 
 // The same board, square and with nothing but a symbol in ink (art/hud.js):
@@ -53,8 +61,13 @@ export function drawBest(g, art, cx, cy, best, alpha = 1) {
 
 // The signs the menus hang on (src/sign.js): the title's, the pause's, the game
 // over's, laid out on 768 x 1364 and moved down by signShift() on a taller screen.
+// The title's is small, so that the lawn and the prince are seen under it: its
+// rows (sign.js signOf: a row more is a line more here, and the sign is as high
+// as they need) are the name, PLAY with a line over it that says how far he
+// is, and a row of boards: the stats, the settings, sound.
+const TITLE_ROWS = [['name', 264], ['play', 156], ['more', 84]];
 export const SIGNS = {
-  title: { x: 24, y: 108, w: 720, h: signHeight(9) },     // down to 792; the prince hops under it
+  title: signOf(TITLE_ROWS, { y: 108 }),     // down to 648; the prince hops under it
   pause: { x: 124, y: H_MIN / 2 - signHeight(4) / 2, w: 520, h: signHeight(4) },
   over: { x: 44, y: 280, w: 680, h: signHeight(8) },   // a row per board: cause, three counts, best, TRY AGAIN, MENU
 };
@@ -65,24 +78,57 @@ export const shiftZone = (z, dy = 0) => { const d = signShift() + dy; return d ?
 // How far a sign moves to be lowered in from above the screen, or pulled up out of it.
 export const signTravel = (S) => S.y + signShift() + S.h + 24;
 
+// A screen of its own (the towers', the stats'): a sign as high as the screen, with nothing of the game behind it
+// but this colour. Where such a sign begins, and how much height its rows have between them, on the screen as it
+// is now.
+export const SCREEN_BACK = '#0d2a2f';
+export function screenInner() {
+  const top = SAFE.top + 16, boards = Math.max(12, Math.floor((H - top - SAFE.bottom - 16 - 2 * FRAME + 4) / BOARD));
+  return { top, inner: boards * BOARD - 4 };
+}
+
+// The towers' screen (title.js drawTowers), where every round is begun. Its rows: a head (BACK, its name, the
+// stars he has), the switch between what is climbed (the towers, or the endless climb), a picture (the chart of
+// the towers, or the tower without end; it takes what height is left: the taller the screen, the taller it is),
+// a board (what there is to say of the tower chosen, or the endless climb's choices), and CLIMB. Worked out for
+// the screen as it is now: the sign's place, every row's, the picture's measures and the zones. The endless
+// climb's choices are rows of boards right of their labels: where it starts, the weather it is climbed in
+// (ENDLESS_WEATHER; auto: as it comes), and whether the tower's doors are open.
+const TOWERS_ROWS = { head: 84, tabs: 68, about: 432, play: 120 };
+export const ENDLESS_WEATHER = ['auto', 'clear', 'rain', 'storm', 'snow', 'blizzard', 'golden'];
+export function towersLayout() {
+  const { top, inner } = screenInner(), R = TOWERS_ROWS;
+  const S = signOf([['head', R.head], ['tabs', R.tabs], ['chart', inner - R.head - R.tabs - R.about - R.play], ['about', R.about], ['play', R.play]], { y: top });
+  const C0 = S.at.chart, n = 7, col = 96, foot = 56;
+  const chart = { x: (W - n * col) / 2, y: C0.y + 12, w: n * col, h: C0.h - 24, col, n, foot };
+  const ty = S.at.tabs.y + 4, ay = S.at.about.y, bx = 252;
+  return {
+    sign: S, at: S.at, chart,
+    back: { id: 'back', x: S.x + 36, y: S.at.head.y + 14, w: 132, h: 52 },
+    play: { id: 'play', x: W / 2 - 248, y: S.at.play.y + 12, w: 496, h: 88 },
+    tabs: [{ id: 'tab.stages', x: 76, y: ty, w: 302, h: 56 }, { id: 'tab.endless', x: 390, y: ty, w: 302, h: 56 }],
+    tower: (i) => ({ id: 'tower' + (i + 1), x: chart.x + i * col, y: chart.y, w: col, h: chart.h }),
+    endless: {
+      place: ['outside', 'inside'].map((key, i) => ({ id: 'en.place.' + key, key, x: bx + i * 214, y: ay + 64, w: 202, h: 56 })),
+      weather: ENDLESS_WEATHER.map((key, i) => ({ id: 'en.weather.' + key, key, x: bx + i * 60, y: ay + 136, w: 56, h: 56 })),
+      gates: [true, false].map((key, i) => ({ id: 'en.gates.' + (key ? 'open' : 'shut'), key, x: bx + i * 214, y: ay + 232, w: 202, h: 56 })),
+    },
+  };
+}
+
+const MORE = SIGNS.title.at.more.y + 14;      // the title's row of boards
 export const ZONES = {
   pause: { id: 'pause', x: W - 84, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   sound: { id: 'sound', x: W - 164, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   boost: { id: 'boost', x: W - 190, get y() { return H - 200 - SAFE.bottom; }, w: 160, h: 160 },
-  // on the title's sign: PLAY in the middle, the settings in the bottom row
-  play: { id: 'play', x: W / 2 - 248, y: 468, w: 496, h: 96 },     // a ribbon: its tails take the outer 48 px
-  // the climb: the tower in stages, or the endless one outside or inside, side by side under PLAY
+  // on the title's sign: PLAY (it leads to the towers' screen), and under it the stats' screen (stats.js), the
+  // settings' sign (settings.js) and sound
+  play: { id: 'play', x: W / 2 - 248, y: SIGNS.title.at.play.y + 52, w: 496, h: 88 },     // a ribbon: its tails take the outer 48 px
+  stats: { id: 'stats', x: 68, y: MORE, w: 232, h: 56 },
+  settings: { id: 'settings', x: 312, y: MORE, w: 320, h: 56 },
+  titleSound: { id: 'sound', x: 644, y: MORE, w: 56, h: 56 },
   // Rapunzel, peeking over the title sign's upper right corner: a tap and she tells the opening story again
   story: { id: 'story', x: SIGNS.title.x + SIGNS.title.w - 108 - 48, y: SIGNS.title.y - 88, w: 96, h: 96 },
-  placeTour: { id: 'placeTour', x: W / 2 - 268, y: 580, w: 168, h: 52 },
-  placeOut: { id: 'placeOut', x: W / 2 - 84, y: 580, w: 168, h: 52 },
-  placeIn: { id: 'placeIn', x: W / 2 + 100, y: 580, w: 168, h: 52 },
-  // the bottom row: who climbs (two boards, a head on each: the prince, Lord Springalot), the settings' sign
-  // (settings.js), and sound on or off
-  whoPrince: { id: 'whoPrince', x: W / 2 - 254, y: 688, w: 64, h: 56 },
-  whoLord: { id: 'whoLord', x: W / 2 - 182, y: 688, w: 64, h: 56 },
-  settings: { id: 'settings', x: W / 2 - 102, y: 688, w: 284, h: 56 },
-  titleSound: { id: 'sound', x: W / 2 + 198, y: 688, w: 56, h: 56 },
   // on the game over's and the pause's sign
   again: { id: 'again', x: W / 2 - 272, y: 684, w: 544, h: 88 },
   menu: { id: 'menu', x: W / 2 - 112, y: 808, w: 224, h: 56 },
@@ -147,7 +193,16 @@ export class HUD {
     if (mode === 'title') {
       // (the settings' sign, while it is open, hangs in the title's place with boards of its own)
       if (this.game.settings.open) zones.push(...this.game.settings.zones());
-      else zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.settings), shiftZone(ZONES.placeTour), shiftZone(ZONES.placeOut), shiftZone(ZONES.placeIn), shiftZone(ZONES.story), shiftZone(ZONES.whoPrince), shiftZone(ZONES.whoLord));
+      else {
+        zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.stats), shiftZone(ZONES.settings), shiftZone(ZONES.story));
+      }
+    }
+    if (mode === 'stats') zones.push(...this.game.stats.zones());
+    if (mode === 'towers') {
+      const L = towersLayout();
+      zones.push(L.back, L.play, ...L.tabs);
+      if (this.game.staged) for (let i = 0; i < L.chart.n; i++) zones.push(L.tower(i));
+      else zones.push(...L.endless.place, ...L.endless.weather, ...L.endless.gates);
     }
     if (mode === 'gameover') zones.push(ZONES.sound, shiftZone(ZONES.again), shiftZone(ZONES.menu));
     input.buttonZones = zones;
@@ -161,10 +216,10 @@ export class HUD {
     g.text(`${world.heightM} m`, 28, top + 64, 40, '#fff');
     if (this.game.best > 0) g.text(`best ${this.game.best} m`, 28, top + 112, 16, '#cfe8e3');
     if (world.suns) { g.blit(art.creatures.sun[0], 44, top + 152, { glow: 0.5 }); g.text(`${world.suns}`, 76, top + 154, 18, '#ffe9a0'); }
-    // in stages: which one he is in
+    // in stages: which tower he is climbing
     const stage = world.stageInfo;
     if (stage) {
-      g.text(`stage ${stage.n}`, 28, top + 196, 16, '#cfe8e3');
+      g.text(`tower ${stage.tower}`, 28, top + 196, 16, '#cfe8e3');
       // and his lives: a little prince for each he still has, this one included
       if (isFinite(world.lives)) for (let i = 0, A = art[world.who === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5; i < world.lives; i++) g.blit(A.life, 44 + i * 44, top + 258, { sx: k, sy: k });      // (his head, whoever climbs)
     }

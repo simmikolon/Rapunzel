@@ -10,6 +10,7 @@ import { STONE_STYLE, STAIR } from './art/interior.js';
 import { placeOf } from './places.js';
 import { VAULT } from './vault.js';
 import { stageAt, stagePacing } from './stages.js';
+import { TILE_H } from './art/tiles.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
 // one or two platforms picked from fixed slots: a branch on the left tree,
@@ -581,7 +582,7 @@ export class Level {
     }
     this.nextLayout = null;
     const kinds = layout.split('+');
-    this.lastHadCenter = kinds.some((k) => k === 'ribbon' || k === 'bow' || k === 'swing' || k === 'cloudC' || k === 'chandelier' || k === 'bell' || k.startsWith('stairs') || k.startsWith('gate') || k.startsWith('vault'));
+    this.lastHadCenter = kinds.some((k) => k === 'ribbon' || k === 'bow' || k === 'swing' || k === 'cloudC' || k === 'chandelier' || k === 'bell' || k.startsWith('stairs') || k.startsWith('gate') || k.startsWith('vault') || k === 'bower');
     if (kinds.includes('bow') || kinds.includes('bell')) this.lastBowY = y;
     const front = kinds.some((k) => k !== 'ribbon' && k !== 'bow' && !k.startsWith('balcony'));
     if (kinds.some((k) => k.startsWith('balcony') || k.startsWith('gallery') || k.startsWith('stairs'))) this.lastBalconyRow = this.rowIndex;
@@ -664,6 +665,7 @@ export class Level {
         opts.side = slot[4];
         opts.x = opts.side === 'L' ? -GATE_X : GATE_X;
       }
+      if (slot === 'bower') opts.x = 0;
       if (slot === 'vaultL' || slot === 'vaultR') {
         // a gate in gold: it leads into the treasury
         kind = 'gate';
@@ -691,7 +693,7 @@ export class Level {
       }
       const py = y + (kinds.length > 1 ? r.int(-16, 16) : 0);
       // (a stage's door is met with the camera resting on the floor under it, not where the climb would have taken it)
-      if (kind === 'ribbon' || kind === 'bow' || kind === 'balcony' || kind === 'gate') opts.ly = Platform.worldToLayer(py, Platform.layerFactor(kind), doorRow ? st.floorY - this.route.floorShown : arrivalCam);
+      if (kind === 'ribbon' || kind === 'bow' || kind === 'balcony' || kind === 'gate' || kind === 'bower') opts.ly = Platform.worldToLayer(py, Platform.layerFactor(kind), doorRow ? st.floorY - this.route.floorShown : arrivalCam);
       const p = new Platform(kind, py, opts);
       platforms.push(p);
       if (p.cloud === 'storm') this.world.enemies.push(new Lightning(p, this.child()));
@@ -703,9 +705,10 @@ export class Level {
     }
     for (const p of platforms) this.world.platforms.push(p);
     if (doorRow) {
-      // The stage ends here: its door, and no row above it. (The world keeps the camera on the floor below until he has gone through.)
-      platforms[0].exit = true;
-      st.end = { floorY: st.floorY, door: platforms[0] };
+      // The stage ends here: its door (at a tower's top, Rapunzel's balcony), and no row above it. (The world keeps
+      // the camera on the floor below until he has gone through.)
+      platforms[0].exit = !st.top;
+      st.end = { floorY: st.floorY, door: platforms[0], top: !!st.top };
       this.lastSafeY = y; this.nextY = Infinity; this.rowIndex++;
       this.world.onStageEnd(st);
       return;
@@ -760,8 +763,15 @@ export class Level {
       // the door stands over this floor, on one side or the other, an easy jump up
       gap = this.route.doorGap;
       this.nextLayout = null;
-      this.endNext = this.rngGates.chance(0.5) ? 'gateL' : 'gateR';
       st.floorY = y;
+      if (st.top) {
+        // a tower's last stage: Rapunzel's balcony stands over it, in the middle, where the wall's last tile ends
+        // under the roof (so the jump up is a little more or less than to a door)
+        const f = Platform.layerFactor('bower'), rest = y - this.route.floorShown, B = this.route.topBelow;
+        const ly = Platform.worldToLayer(y + gap, f, rest);
+        gap += Math.round((ly + B) / TILE_H) * TILE_H - B - ly;
+        this.endNext = 'bower';
+      } else this.endNext = this.rngGates.chance(0.5) ? 'gateL' : 'gateR';
     }
     const bounceVy = kinds.includes('bow') || kinds.includes('bell') ? SPRING_VY : platforms.every((p) => p.dry) ? WEAK_JUMP_VY : JUMP_VY;
     this.prevRowY = y; this.prevRowApex = bounceVy * bounceVy / (2 * GRAVITY);

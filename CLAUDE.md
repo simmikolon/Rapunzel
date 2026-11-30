@@ -62,8 +62,8 @@ which only copies the two folders together). The design document
   result afterwards.
 
 ## Where things are (`web/src/`)
-- `main.js` the game's loop and modes (intro, title, countdown, playing,
-  paused, game over); `world.js` a round: platforms, enemies, pickups, the
+- `main.js` the game's loop and modes (intro, title, the towers' screen,
+  countdown, playing, paused, game over, a tower's finale); `world.js` a round: platforms, enemies, pickups, the
   prince, the weather's choice, stages and retries; `level.js` what is
   built where (tiers, pacing, `ZONES`); `player.js` (who is played: the prince with his
   boost, Lord Springalot with his rocket; `FIGURES`), `chimney.js` (a hidden
@@ -82,8 +82,13 @@ which only copies the two folders together). The design document
   `art/tower.js` the wall's looks, `art/cladding.js` more of them (slates, timber, wisteria),
   `art/hung.js` lanterns, torches, banners, niches, the clock, doves, gargoyles,
   `art/outline.js` the gallery round the tower, the oriel and the stair turret.
-- `stages.js` the stages' themes and order; `story.js` the opening story;
-  `settings.js` the settings and their sign; `input.js` keys, touch
+- `stages.js` the stages' themes and the towers they make; `story.js` the
+  opening story; `finale.js` a tower's finale (he reaches Rapunzel's
+  balcony, the witch makes the tower grow; art in `art/finale.js`; the
+  plan is `docs/plans/towers.md`);
+  `settings.js` the settings and their sign; `stats.js` what was done in
+  all the rounds (counted on the world's hooks, kept under a key of its
+  own) and the screen that shows it; `input.js` keys, touch
   (hold, slide), tilt; `hud.js`, `title.js`, `sign.js` what is on screen
   beside the game.
 - `gfx/renderer.js` the facade `g` (layers, pooled sprites, letter sheets,
@@ -125,7 +130,7 @@ which only copies the two folders together). The design document
   string courses, `arches|dentils|checker|tiles`, what stands out at its
   edges, `gargoyles`, its landmarks, `rings|oriels|both|clocks|turrets|all`; any of them alone, or `plain`;
   `web/src/towerwall.js`), `?place=inside|outside` picks
-  where the round is climbed whatever the title's selector says (inside,
+  where an endless round is climbed, begun from the title at once (inside,
   `?spawn=guard` stands on the next gallery, `?spawn=grabber` in the
   nearest hatch of a pillar, `?spawn=bat` hangs under the next ledge,
   `?spawn=web` spins a spider's web under it, `?spawn=cat` sits the witch's cat on it, `?spawn=ghost` sends a ghost, `?at=150&spawn=stairs` builds a flight
@@ -143,15 +148,40 @@ which only copies the two folders together). The design document
   visit (`web/src/weather.js`), `?season=winter|summer` whether the lawn
   is snowed in as around Christmas, `?storm=8` brings the endless tower's
   first storm after 8 s.
-  The tower in stages (a trial; the title's TOWER board): what each stage is
+  The towers (`docs/plans/towers.md`): a
+  tower is a row of stages from the lawn to Rapunzel's balcony, and each
+  tower climbed makes the next one higher. What each stage is
   (place, the height it is taken from, length, wall, weather, dark, golden door) and
-  their order are written down in `web/src/stages.js` (`THEMES`, `STAGES`).
-  `?stages=1|0` picks the mode or the endless game for a visit, `?stage=3`
-  starts at that stage's door, `?lives=5` (or `inf`) sets the lives of a
-  round (`?place=`, `?at=` and `?spawn=` mean the endless tower).
+  which stages make which tower are written down in `web/src/stages.js`
+  (`THEMES`, `STAGES.towers`).
+  `?stages=1|0` picks the mode or the endless game for a visit, `?tower=3`
+  begins at that tower's foot, `?stage=4` at that stage's door (counted
+  through all the towers), `?lives=5` (or `inf`) sets the lives of a
+  tower (`?place=`, `?at=` and `?spawn=` mean the endless tower).
+  The title is a small sign with PLAY, which leads to the towers' screen
+  (a sign as high as the screen, nothing of the game behind it: the
+  chart of the seven, a tap chooses the one to climb, each tower's stars
+  and numbers, and CLIMB, which begins the round; MENU out of a round
+  leads back to it; `web/src/title.js`); its STATS board leads to the
+  stats' screen (`web/src/stats.js`). A menu's sign is as high as its
+  rows (`sign.js` signOf): add a row to its table, not a y by hand. In a
+  check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. The towers' screen has a switch, TOWERS or
+  ENDLESS: the endless climb (open once the second tower is climbed) with
+  its choices, where it starts, the weather all the way, the tower's doors
+  open or shut (`main.js` endless, setTab, setEndless; `title.js`
+  drawEndless). Nothing chooses a climber: Lord Springalot is for trying
+  things out, by `?who=` or the key C. `?place=`, `?at=`, `?spawn=` and the
+  keys O, I (T: the towers again) mean the endless tower as it comes, begun
+  from the title at once and with none of the screen's choices in it
+  (`main.js` direct), for the visit only.
   The opening story (`web/src/story.js`, told before the title: once per
   device in a browser, at every start in the iOS shell): `?story=1` tells
   it on a visit, `?story=0` does not.
+  A tower's finale (`web/src/finale.js`; in a round it follows the landing
+  on Rapunzel's balcony): `?scene=finale` shows it by itself, `&tower=3`
+  another tower's, `&top=300` its top at another height, `&who=lord` with
+  Lord Springalot; `?trick=bubble|shove|frog|bolt|poof` is the witch's
+  trick in every finale of a visit (they take turns from tower to tower).
   Performance (`docs/plans/performance.md`): `?perf=1` shows frame times,
   where they go and the longest frames (`web/src/perf.js`; a tap on its
   numbers takes the next drawing resolution, a tap on its graph hard or
@@ -159,7 +189,7 @@ which only copies the two folders together). The design document
   backing pixels per logical pixel, `?px=hard` scales the picture up
   with hard pixels, `?letters=0` has the browser paint every text as
   before the letter sheets (to compare).
-  Who climbs (`web/src/player.js` FIGURES; the title's switch): `?who=lord`
+  Who climbs (`web/src/player.js` FIGURES; nothing on the title chooses): `?who=lord`
   has Lord Springalot climb the tower on a visit, with the prince's jump and
   a rocket for the boost (hold it); `?who=prince` the prince.
   The chimney (a hidden room, `web/src/chimney.js`):
@@ -175,7 +205,7 @@ which only copies the two folders together). The design document
   `... 40 good bold 1500 1 0 inside` the inside of the tower; `off`
   for `<gates>` runs the tower without gates, a second `off` without
   treasuries: `... inside off off` is the inside's baseline; an eleventh argument
-  `on` (or a number of lives, or `inf`) climbs the tower in stages:
+  `on` (or a number of lives, or `inf`) climbs the towers:
   `... 40 kid bold 300 1 0 outside on on on`; a twelfth says who climbs,
   `prince` or `lord`: `... 40 good bold 1500 1 0 outside off on off lord`,
   and `TUNE='{"rocket":{"accel":2500}}'` before it tries other numbers for him). Target for
@@ -186,8 +216,8 @@ which only copies the two folders together). The design document
   reports in `tools/checks/baseline/`: a change that is only for the eye
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
-  its door and a fall, `story.mjs` through the opening story, `settings.mjs` through the
-  settings' sign and the ways to steer, `rooms.mjs` through the rooms above the belfry, `shots.mjs outside 20,180,420` takes
+  its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `settings.mjs` through the
+  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).

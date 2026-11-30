@@ -230,7 +230,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.start();
   const bot = new Bot(world, input, skill, policy, new RNG(seed * 7919 + 13));
   const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0 };
-  const band = () => Math.floor(world.heightM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
+  const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
   world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; origHurt(pl, src); };
   const origCollect = world.collect.bind(world);
@@ -264,11 +264,16 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   let stageT0 = 0;
   world.onStage = (pl, st) => { stats.stageTimes[st.n] = t - stageT0; stageT0 = t; stats.stage = st.n + 1; };
   world.onRetry = (pl, st, cause) => { const k = st.n + 1; stats.retries++; stats.retriesByStage[k] = (stats.retriesByStage[k] || 0) + 1; stats.retryCauses[cause] = (stats.retryCauses[cause] || 0) + 1; };
-  while (!world.over && t < maxTime && world.heightM < cap) {
+  // towers: he lands on Rapunzel's balcony, and (no scene here) is at the next tower's foot at once
+  stats.towers = 0;
+  let topDue = false;
+  world.onTop = () => { topDue = true; };
+  while (!world.over && t < maxTime && world.climbM < cap) {
     bot.step(STEP);
     input.tick(STEP, world.player);
     world.update(STEP);
     t += STEP;
+    if (topDue) { topDue = false; stats.towers++; world.nextTower(); world.start(); }
     if (world.player.power) stats.powerTime += STEP;
     for (const k of world.pickups) if (k.kind === 'power' && !seenPowers.has(k.id)) { seenPowers.add(k.id); if (k.y <= world.player.maxY + 1400) stats.powerSpawns++; else seenPowers.delete(k.id); }
     for (const q of world.platforms) if (q.kind === 'gate' && q.gold === 'in' && !seenDoors.has(q.id) && q.y < world.player.maxY + 500) { seenDoors.add(q.id); stats.vaultDoors++; }
@@ -282,10 +287,10 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
     if (sc > scissorsSeen) stats.scissors++;
     scissorsSeen = sc;
   }
-  stats.height = world.heightM;
-  stats.climb = Math.max(0, world.heightM - startM);
+  stats.height = world.climbM;
+  stats.climb = Math.max(0, world.climbM - startM);
   stats.time = t;
-  stats.cause = world.over ? world.player.deathCause : (world.heightM >= cap ? 'cap' : 'timeout');
+  stats.cause = world.over ? world.player.deathCause : (world.climbM >= cap ? 'cap' : 'timeout');
   stats.suns = world.suns;
   if (world.vault) stats.endedInVault = 1;      // a run that ran out of time (or reached the cap) in a treasury
   if (world.over) stats.deathPower = world.player.deathPower || 'none';
@@ -373,7 +378,10 @@ function stageSummary(all) {
   }
   for (const s of all) for (const c of Object.keys(s.retryCauses)) causes[c] = (causes[c] || 0) + s.retryCauses[c];
   const stages = all.map((s) => s.stage).sort((a, b) => a - b);
-  return { stageReach: reach, stageTime: time, stageAgain: again, stageCauses: causes, stageMedian: stages[Math.floor(stages.length / 2)], retries: all.reduce((a, s) => a + s.retries, 0), timeMean: Math.round(all.reduce((a, s) => a + s.time, 0) / all.length) };
+  // towers: how many runs climbed each (landed on its balcony)
+  const towers = all.map((s) => s.towers || 0).sort((a, b) => a - b), towerReach = {};
+  for (let n = 1; n <= towers[towers.length - 1]; n++) towerReach[n] = all.filter((s) => (s.towers || 0) >= n).length;
+  return { towerReach, towerMedian: towers[Math.floor(towers.length / 2)], stageReach: reach, stageTime: time, stageAgain: again, stageCauses: causes, stageMedian: stages[Math.floor(stages.length / 2)], retries: all.reduce((a, s) => a + s.retries, 0), timeMean: Math.round(all.reduce((a, s) => a + s.time, 0) / all.length) };
 }
 
 export function formatReport(r) {
@@ -396,6 +404,7 @@ export function formatReport(r) {
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
   if (r.vaultDoors) lines.push(`treasuries: ${r.vaults} entered of ${r.vaultDoors} golden doors; suns ${r.vaultSuns} of ${r.vaultSunsOf}, chests ${r.chests}, visits that restored hearts ${r.vaultHearts}, carried back up by the bubble ${r.rescues} times; ${r.vaultTime} s inside on average (longest ${r.vaultMaxTime} s), runs that ended inside ${r.endedInVault}`);
   if (r.cfg.stages) {
+    lines.push(`towers climbed: median ${r.towerMedian}; runs that climbed each ${JSON.stringify(Object.fromEntries(Object.entries(r.towerReach).map(([k, v]) => [k, pct(v)])))}`);
     lines.push(`stages: median ${r.stageMedian}; runs that got into each ${JSON.stringify(Object.fromEntries(Object.entries(r.stageReach).map(([k, v]) => [k, pct(v)])))}; a run lasted ${r.timeMean} s on average`);
     lines.push(`went on from a door ${r.retries} times (${(r.retries / n).toFixed(1)} a run): by stage ${JSON.stringify(r.stageAgain)}, after ${JSON.stringify(r.stageCauses)}`);
     lines.push(`seconds a stage took (the runs that finished it): ${JSON.stringify(r.stageTime)}`);

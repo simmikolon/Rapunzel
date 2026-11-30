@@ -1,6 +1,7 @@
 import { PX } from '../config.js';
 import { makeSprite } from './sprite.js';
 import { PAL as C } from '../palette.js';
+import { SLATE } from './story.js';
 
 // Trimmings for the wooden menu sign. src/sign.js draws the boards, the
 // frame and the ropes with rectangles so a sign can be any size; these are
@@ -129,12 +130,71 @@ function drawHands(t) {
   p(1, 2, 4, 1, C.skinShade); p(13, 2, 4, 1, C.skinShade);
 }
 
+// The title's chart of the towers (src/title.js draws their walls with
+// rectangles, as high as each is): a tower's roof, 13 x 11 art px with its
+// finial, anchor the middle of its foot, in the story's slates; the bow on
+// the roof of a tower he has climbed, 7 x 5, anchor centre; the arrow over
+// the tower PLAY will climb, 7 x 4 pointing down, anchor its tip; and
+// Rapunzel's head at a window, 5 x 5, anchor centre.
+function drawChartRoof(t) {
+  const { p } = t;
+  p(6, 0, 1, 2, C.braid); p(6, 0, 1, 1, C.braidHi);
+  [1, 1, 3, 5, 7, 9, 11, 13].forEach((w, i) => {
+    const x = 6 - (w - 1) / 2, y = i + 2;
+    p(x, y, w, 1, SLATE.base);
+    if (w > 2) { const hi = Math.max(1, Math.floor(w * 0.3)), sh = Math.max(1, Math.floor(w * 0.28)); p(x + hi, y, hi, 1, SLATE.hi); p(x + w - sh, y, sh, 1, SLATE.shade); }
+  });
+  p(0, 10, 13, 1, SLATE.eave);
+}
+const CHART_BOW = ['.a...a.', 'abb.bba', 'abbcbba', 'abb.bba', '.a...a.'];
+function drawChartArrow(t) {
+  const { p } = t;
+  p(0, 0, 7, 1, C.gold); p(1, 1, 5, 1, C.gold); p(2, 2, 3, 1, C.sun2); p(3, 3, 1, 1, C.sun3);
+  p(0, 0, 7, 1, C.sun1); p(5, 1, 1, 1, C.sun2);
+}
+// Three bars, each higher than the one before: the stats' board. 9 x 9 art px.
+function drawTally(t) {
+  const { p } = t;
+  for (const [x, h] of [[0, 3], [3, 5], [6, 8]]) { p(x, 8 - h, 3, h, C.sun2); p(x, 8 - h, 1, h, C.sun1); p(x + 2, 8 - h, 1, h, C.sun3); p(x, 8 - h, 2, 1, C.sun1); }
+  p(0, 8, 9, 1, C.braidDark);
+}
+// The signs of the endless climb's choices (the towers' screen, title.js): the weather it is climbed in, drawn
+// as maps (a letter a colour), 11 x 11 art px each; a padlock for what is not open yet; and the lying eight.
+const MAP_COL = { y: C.sun2, Y: C.sun1, o: C.sun3, c: C.stoneHi, g: C.stone, d: C.stoneDark, D: C.stoneShade, b: C.tunicHi, B: C.tunic, z: C.sun1, Z: C.sun3, s: C.white, S: C.horseShade, w: C.stoneHi, k: C.braidDark, K: C.barkShadow, e: C.braidShade };
+const mapSprite = (rows) => makeSprite(rows[0].length, rows.length, ({ p }) => rows.forEach((row, y) => row.split('').forEach((ch, x) => p(x, y, 1, 1, MAP_COL[ch]))), { ax: 0.5, ay: 0.5 });
+const WEATHER_MAPS = {
+  // as it comes: the sun half behind a cloud
+  auto: ['....o......', '.o..y...o..', '..yYYYy....', '..YYYYYy...', 'oyYYYYccc..', '..YYYccccc.', '..yYccccccc', '...cccccccc', '...gggggggg', '...........', '...........'],
+  clear: ['.....o.....', '.o...y...o.', '..y.....y..', '...yYYYy...', '...YYYYY...', 'oy.YYYYY.yo', '...YYYYo...', '...yYYoy...', '..y.....y..', '.o...y...o.', '.....o.....'],
+  rain: ['...........', '...ccc.....', '..ccccccc..', '.ccccccccc.', '.ccccccccc.', '.ggggggggg.', '...........', '..b..b..b..', '.B..B..B...', '...........', '...b..b..b.'],
+  storm: ['...ddd.....', '..ddddddd..', '.ddddddddd.', '.ddddddddd.', '.DDDDDDDDD.', '.....zz....', '....zz.....', '...zzzz....', '.....zZ....', '....zZ.....', '....Z......'],
+  snow: ['.....s.....', '..s..s..s..', '...s.s.s...', '....sSs....', '.sssSsSsss.', '....sSs....', '...s.s.s...', '..s..s..s..', '.....s.....', '...........', '...........'],
+  blizzard: ['...........', 'ww.....s...', '.....s.s.s.', 'www...sSs..', '....ssSsSss', 'ww....sSs..', '.....s.s.s.', 'www....s...', '...........', '.ww..ww....', '...........'],
+  // the golden hour: a low sun on the horizon
+  golden: ['...........', '.....o.....', '.o...o...o.', '..o.....o..', '....yyy....', '...yYYYy...', 'o.yYYYYYy.o', '..yYYYYYo..', 'ooooooooooo', '...........', '..o.ooo.o..'],
+};
+const LOCK_MAP = ['..ddd..', '.d...d.', '.d...d.', 'kkkkkkk', 'keeeeek', 'keeKeek', 'keeKeek', 'kkkkkkk'];
+const EIGHT_MAP = ['.kk...kk.', 'k..k.k..k', 'k...k...k', 'k..k.k..k', '.kk...kk.'];
+function drawChartHead(t) {
+  const { p } = t;
+  p(0, 0, 5, 2, C.braid); p(1, 0, 3, 1, C.braidHi); p(0, 2, 1, 3, C.braid); p(4, 2, 1, 3, C.braidShade);
+  p(1, 2, 3, 3, C.skin); p(1, 3, 1, 1, C.hair); p(3, 3, 1, 1, C.hair); p(1, 4, 3, 1, C.skinShade);
+}
+
 export function buildSign() {
   return {
+    chartRoof: makeSprite(13, 11, drawChartRoof, { ax: 0.5, ay: 1 }),
+    chartBow: makeSprite(7, 5, ({ p }) => CHART_BOW.forEach((row, y) => row.split('').forEach((ch, x) => p(x, y, 1, 1, BOW_COL[ch]))), { ax: 0.5, ay: 0.5 }),
+    chartArrow: makeSprite(7, 4, drawChartArrow, { ax: 0.5, ay: 1 }),
+    chartHead: makeSprite(5, 5, drawChartHead, { ax: 0.5, ay: 0.5 }),
     rapunzel: makeSprite(18, 20, (t) => drawRapunzel(t, false), { ax: 0.5, ay: 1 }),
     rapunzelBlink: makeSprite(18, 20, (t) => drawRapunzel(t, true), { ax: 0.5, ay: 1 }),
     hands: makeSprite(18, 3, drawHands, { ax: 0.5, ay: 1 }),
     sparkle: makeSprite(9, 9, drawSparkle, { ax: 0.5, ay: 0.5 }),
+    tally: makeSprite(9, 9, drawTally, { ax: 0.5, ay: 0.5 }),
+    weather: Object.fromEntries(Object.entries(WEATHER_MAPS).map(([kind, rows]) => [kind, mapSprite(rows)])),
+    lock: mapSprite(LOCK_MAP),
+    eight: mapSprite(EIGHT_MAP),
     phone: makeSprite(11, 12, (t) => drawPhone(t, false), { ax: 0.5, ay: 0.5 }),
     phoneOn: makeSprite(11, 12, (t) => drawPhone(t, true), { ax: 0.5, ay: 0.5 }),
     star: makeSprite(9, 9, drawStar, { ax: 0.5, ay: 0.5 }),

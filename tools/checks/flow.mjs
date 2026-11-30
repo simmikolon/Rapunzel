@@ -33,7 +33,7 @@ const open = async (url) => {
   await page.waitForTimeout(600);
   const again = await page.evaluate(() => ({ mode: window.game.mode, place: window.game.world.place.name }));
   report('selector, round, death, again', before === 'outside' && mid.place === 'inside' && play.place === 'inside' && over && again.place === 'inside' && !page.errors.length, JSON.stringify({ before, mid, play, over, again, errors: page.errors }));
-  // back outside on the title
+  // a new start
   await page.reload();
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 40000 });
   await page.waitForTimeout(400);
@@ -41,7 +41,8 @@ const open = async (url) => {
   await page.keyboard.press('KeyO');
   await page.waitForTimeout(400);
   const out = await page.evaluate(() => ({ place: window.game.world.place.name, kinds: [...new Set(window.game.world.platforms.map((p) => p.kind))] }));
-  report('choice saved, back outside', saved === 'inside' && out.place === 'outside' && !out.kinds.includes('chandelier') && !page.errors.length, JSON.stringify({ saved, out, errors: page.errors }));
+  // (the endless climbs are chosen by key, for trying things out, and for the visit: a new start is outside again)
+  report('the choice is for the visit, and O is the outside', saved === 'outside' && out.place === 'outside' && !out.kinds.includes('chandelier') && !page.errors.length, JSON.stringify({ saved, out, errors: page.errors }));
   await page.close();
 }
 // A helper needs a row that suits it (a bat a ledge with room for one), and a round's rows are random:

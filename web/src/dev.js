@@ -30,9 +30,13 @@
 //                    plain: none of them (towerwall.js)
 //   ?len=stub        every branch gets that length class (stub|short|normal|long)
 //   ?stages=1        the tower in stages for this visit (0: the endless game), whatever the title's choice (stages.js)
-//   ?stage=3         start at the door into that stage (the first is 1)
+//   ?stage=3         start at the door into that stage (the first is 1; the stages are counted through all the towers)
+//   ?tower=3         the round begins at the foot of that tower (the first is 1; stages.js STAGES.towers)
 //   ?lives=5         how many lives a round of stages has (stages.js STAGES.lives; inf: he goes on for ever)
 //   ?story=1         tell the opening story on this visit (0: not; none given: once per device; story.js)
+//   ?scene=finale    show a tower's finale by itself (finale.js): he reaches Rapunzel's balcony, the witch makes the tower
+//                    grow; &tower=2 for another tower's number, &top=300 for its top at another height (m)
+//   ?trick=frog      the witch's trick in every finale of this visit, by itself or in a round: bubble|shove|frog|bolt|poof
 //   ?perf=1          the performance readout: frame times, where they go, the longest frames; a tap on its numbers takes the next
 //                    resolution, a tap on its graph scales the picture up with hard pixels or smoothly (perf.js)
 //   ?res=1.5         the drawing resolution in pixels per logical pixel (1.5, 1.25, 1, 0.75 or 0.5; screen: the screen's own;
@@ -51,13 +55,13 @@ import { windowsBetween } from './windows.js';
 import { hatchesBetween, hasDoor } from './pillars.js';
 import { STONE_STYLE } from './art/interior.js';
 import { PowerUp } from './pickups.js';
-import { stageAt } from './stages.js';
+import { stageAt, firstStageOf } from './stages.js';
 import { POWERS } from './powerups.js';
 
 export function devParams() {
   const q = new URLSearchParams(location.search);
   return { at: +q.get('at') || 0, spawn: q.get('spawn') || '', dev: q.get('dev') === '1', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
-    stages: q.get('stages') || '', room: q.get('room') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), lives: q.get('lives') || '', story: q.get('story') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '' };
+    stages: q.get('stages') || '', room: q.get('room') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', trick: q.get('trick') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '' };
 }
 
 // Teleport a fresh round to an altitude (in metres) before it starts.
@@ -106,11 +110,14 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
 export function startStage(world, n) {
   if (!world.route || n <= 0) return;
   const st = stageAt(world.route, n);
+  if (st.first) return startTower(world, st.tower + 1);      // (a tower's first stage has no door: it begins on the lawn)
   // as if he had come through every door below without going back once: he has climbed what those stages are long
-  let base = 0;
-  for (let i = 0; i < n; i++) base += stageAt(world.route, i).len * PX_PER_METER;
+  // (`before`: the towers before this one; `base`: this tower's stages before this one)
+  let base = 0, before = 0;
+  for (let i = 0; i < n; i++) { const q = stageAt(world.route, i); if (q.tower < st.tower) before += q.len * PX_PER_METER; else base += q.len * PX_PER_METER; }
+  world.towerBase = before;
   world.setPlace(st.place);
-  world.level.stage = { ...st, base, y0: st.from };
+  world.level.stage = { ...st, base: before + base, y0: st.from };
   world.level.restartFrom(st.from, 300);      // (the place's zones)
   world.level.beginStage();
   startAt(world, st.from / PX_PER_METER, '', true);
@@ -121,6 +128,18 @@ export function startStage(world, n) {
   // the branch startAt put under him stands in for the door
   const start = world.platforms.find((q) => q.kind !== 'ground' && Math.abs(q.y - (st.from - 10)) < 1);
   world.checkpoint = start ? { door: start, camY: world.cam.y } : null;
+}
+
+// The round begins at the foot of that tower (the first is 1), as if he had climbed the ones before it without
+// going back once: the title's choice (main.js `pick`), or ?tower=3. For a fresh world on the lawn.
+export function startTower(world, tower) {
+  if (!world.route || tower <= 1) return;
+  const n = firstStageOf(world.route, tower - 1);
+  let before = 0;
+  for (let i = 0; i < n; i++) before += stageAt(world.route, i).len * PX_PER_METER;
+  world.level.stage = { ...stageAt(world.route, n - 1), base: 0, y0: 0 };
+  world.towerBase = before; world.scoreBase = 0; world.scoreFrom = 0; world.topY = 0; world.player.maxY = 0;
+  world.nextTower();
 }
 
 // Force a branch length class for the whole round (before the level generates).

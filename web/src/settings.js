@@ -1,8 +1,8 @@
-import { W, H, TILT_FEEL } from './config.js';
+import { W, TILT_FEEL } from './config.js';
 import { platform } from './platform.js';
 import { audio } from './audio.js';
-import { drawSign, paint } from './sign.js';
-import { tagButton, ribbonButton, SIGNS, signShift } from './hud.js';
+import { drawSign, paint, signOf } from './sign.js';
+import { tagButton, ribbonButton, signShift } from './hud.js';
 
 // The player's settings and the sign they are chosen on. The sign hangs
 // where the title's does (SETTINGS on the title opens it, DONE closes it):
@@ -26,7 +26,10 @@ export const DEFAULTS = { steer: 'tap', tilt: 'low', glow: false, lines: false, 
 const CHOICES = { steer: ['tap', 'swipe', 'tilt'], tilt: Object.keys(TILT_FEEL) };
 
 // The sign's layout, on the title's sign (768 x 1364, moved with it on a taller screen).
-const LAY = { head: 162, first: 238, step: 78, label: 64, left: 252, right: 706, gap: 12, h: 52, one: 232, done: { y: 680, w: 320, h: 80 } };
+// Its rows from the top (sign.js signOf): the head, a row to every setting there is here (`step` each), a line for
+// what a choice means, and DONE. The sign is as high as they need: three settings in a browser on a desk, six in
+// the app with tilt chosen.
+const LAY = { top: 108, head: 84, step: 72, note: 36, foot: 108, label: 64, left: 252, right: 706, gap: 12, h: 52, one: 232, done: { w: 320, h: 80 } };
 
 export class Settings {
   constructor(game) {
@@ -95,18 +98,20 @@ export class Settings {
     return rows;
   }
 
+  // The sign for the rows there are now: its place, and where its head, its rows, its note and DONE are.
+  sign(n = this.rows().length) { return signOf([['head', LAY.head], ['rows', n * LAY.step], ['note', LAY.note], ['foot', LAY.foot]], { y: LAY.top }); }
   // The rows laid out: every board with its place on the sign (before the sign's own shift).
   layout() {
-    const rows = this.rows();
+    const rows = this.rows(), S = this.sign(rows.length);
     rows.forEach((row, r) => {
-      const n = row.boards.length, y = LAY.first + r * LAY.step - LAY.h / 2;
+      const n = row.boards.length, mid = S.at.rows.y + r * LAY.step + LAY.step / 2;
       const w = n === 1 ? LAY.one : (LAY.right - LAY.left - LAY.gap * (n - 1)) / n;
-      row.y = LAY.first + r * LAY.step;
-      row.boards.forEach((b, i) => { b.x = LAY.left + i * (w + LAY.gap); b.y = y; b.w = w; b.h = LAY.h; });
+      row.y = mid;
+      row.boards.forEach((b, i) => { b.x = LAY.left + i * (w + LAY.gap); b.y = mid - LAY.h / 2; b.w = w; b.h = LAY.h; });
     });
     return rows;
   }
-  get doneZone() { return { id: 'set.done', x: W / 2 - LAY.done.w / 2, y: LAY.done.y, w: LAY.done.w, h: LAY.done.h }; }
+  get doneZone() { const S = this.sign(); return { id: 'set.done', x: W / 2 - LAY.done.w / 2, y: S.at.foot.mid - LAY.done.h / 2, w: LAY.done.w, h: LAY.done.h }; }
 
   // The button zones while the sign is open (hud.js layout asks for them).
   zones() {
@@ -146,20 +151,19 @@ export class Settings {
     return result;
   }
 
-  // The sign. o: dy (the sign's travel), alpha, dim, like the title's.
+  // The sign. o: dy (the sign's travel), alpha, like the title's.
   draw(g, t, o = {}) {
-    const game = this.game, art = game.art, S = SIGNS.title;
+    const game = this.game, art = game.art, S = this.sign();
     const alpha = o.alpha == null ? 1 : o.alpha, shift = signShift() + (o.dy || 0);
     const Y = (y) => y + shift;
     g.layer('hud');
-    if (o.dim) g.rect(0, 0, W, H, '#081014', 0.34 * o.dim * alpha);
     drawSign(g, art, S.x, Y(S.y), S.w, S.h, { alpha });
-    paint(g, 'SETTINGS', W / 2, Y(LAY.head), 24, 'center', { alpha });
+    paint(g, 'SETTINGS', W / 2, Y(S.at.head.mid) + 2, 24, 'center', { alpha });
     for (const row of this.layout()) {
       paint(g, row.label, LAY.label, Y(row.y) + 1, 14, 'left', { alpha });
       for (const b of row.boards) tagButton(g, { x: b.x, y: Y(b.y), w: b.w, h: b.h }, b.text, { alpha, size: b.size || 13, on: b.on });
     }
-    if (this.noteT > 0 && this.note) paint(g, this.note, W / 2, Y(LAY.done.y - 22), 12, 'center', { alpha: alpha * Math.min(1, this.noteT / 0.3) });
+    if (this.noteT > 0 && this.note) paint(g, this.note, W / 2, Y(S.at.note.mid), 12, 'center', { alpha: alpha * Math.min(1, this.noteT / 0.3) });
     const z = this.doneZone;
     ribbonButton(g, art, { ...z, y: Y(z.y) }, 'DONE', { alpha, t });
   }
