@@ -131,6 +131,8 @@ export const STAGES = {
     ['lawn', 'hall', 'roses', 'guards', 'deep', 'greenhouse', 'wisteria', 'belfry', 'sky'],
     ['lawn', 'kitchen', 'ivy', 'dark', 'site', 'library', 'crumbling', 'potions', 'evening', 'observatory', 'night'],
   ],
+  // what each tower is, in a few words (the towers' screen says it, title.js)
+  about: ['the forest floor', 'into the deep forest', 'the first door, the hall', 'guard rooms and the kitchen', 'dark rooms, the library, a storm', 'above the trees', 'into the night'],
   calmAfter: 500,         // nobody waits right behind a door: no creatures for this far into a stage
   calmBefore: 1200,       // and its last stretch is a breather before the door
   doorGap: 270,           // the door's landing this far above the floor at a stage's end: an easy jump

@@ -104,13 +104,14 @@ function along(Q, s) {
 export class Finale {
   // `tower`: the number of the tower he has climbed (1 the first); `live`: in a round, he has just landed on its
   // balcony in the game's world; `at`: shown by itself, how high the balcony is (m; the tower's own height by
-  // default); `trick`: one of TRICKS, whatever the tower's would be; `hint`: "tap to skip" is offered (from the
-  // second one on).
-  constructor(game, { tower = 1, at = 0, hint = true, live = false, trick = '' } = {}) {
+  // default); `trick`: one of TRICKS, whatever the tower's would be; `stars`: what this climb was worth (1 to 3,
+  // main.js climbed: they are shown under the ribbon); `hint`: "tap to skip" is offered (from the second one on).
+  constructor(game, { tower = 1, at = 0, hint = true, live = false, trick = '', stars = 0 } = {}) {
     this.game = game;
     this.real = game.world;
     this.live = live && !!this.real.bg.top;
     this.tower = Math.max(1, tower | 0);
+    this.stars = clamp(stars | 0, 0, 3);
     const route = this.real.route || STAGES, n = this.tower - 1, F = FINALE;
     this.at = at > 0 ? at : towerHeight(route, n);
     this.next = towerHeight(route, n + 1);                      // how high the witch makes it
@@ -294,6 +295,7 @@ export class Finale {
     this.say('land', this.landT, () => { audio.bounce(2); audio.heart(); });
     this.say('glad', this.landT + 0.35, () => audio.milestone());
     this.say('cheer', F.ribbon[0], () => audio.start());
+    for (let i = 0; i < this.stars; i++) this.say('star' + i, F.ribbon[0] + 0.5 + i * 0.22, () => audio.chime(i));
     this.say('witch', F.witch, () => { audio.witchWarn(); audio.witchSwoosh(); });
     this.say('spell', F.growSay[0], () => audio.spell());
     this.say('grow', F.grow, () => audio.towerGrow(F.growT));
@@ -573,6 +575,11 @@ export class Finale {
       drawRibbon(g, x, y, w, h, { t });
       drawWord(g, set, word, W / 2, y + h / 2 + set.body / 2 - 2, { glow: 0.3 });
       g.text('climbed!', W / 2, y + h + 34, 24, C.gold, 'center', true, { alpha: clamp((t - Rb[0] - 0.3) / 0.2, 0, 1) * (1 - out) });
+      // the stars of this climb, one after the other
+      if (this.stars) for (let i = 0; i < 3; i++) {
+        const p = clamp((t - Rb[0] - 0.5 - i * 0.22) / 0.2, 0, 1), s = i < this.stars ? easeOutBack(p) : p;
+        if (p > 0) g.blit(art.sign.star, W / 2 + (i - 1) * 56, y + h + 84, i < this.stars ? { sx: s, sy: s, alpha: 1 - out, glow: 0.5 } : { tint: '#6a5a48', alpha: 0.5 * p * (1 - out) });
+      }
     }
     // how high the tower is, while it grows and when it stands
     if (growing) g.text(`${this.metres} m`, W / 2, SAFE.top + 96, 40, t >= arrive ? C.gold : '#ffffff', 'center', true, { glow: t >= arrive ? 0.5 : 0 });

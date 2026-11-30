@@ -13,6 +13,17 @@ export const FRAME = 20;               // outline, bark band and the recess
 export const ROPE_IN = 166;            // the ropes this far in from the sides
 export const signHeight = (boards) => 2 * FRAME - 4 + boards * BOARD;
 
+// A sign laid out in rows, top to bottom: `rows` are [name, height] (px, multiples of 4), and the sign is as many
+// boards high as they need, so a row more on a menu is a line more in its table and nothing has to be moved by
+// hand. Returns the sign's place { x, y, w, h } and under `at` every row's { y, h, mid } (y: its top). o: x, y (the
+// sign's top), w.
+export function signOf(rows, o = {}) {
+  const x = o.x == null ? 24 : o.x, y = o.y || 0, w = o.w || 720, at = {};
+  let cy = y + FRAME;
+  for (const [name, h] of rows) { at[name] = { y: cy, h, mid: cy + h / 2 }; cy += h; }
+  return { x, y, w, h: signHeight(Math.ceil((cy - y - FRAME) / BOARD)), at };
+}
+
 const SH = C.barkShadow;
 
 // Grain and knots per board index, fixed so the sign never flickers.

@@ -123,21 +123,26 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   tricks, the tower grows and the picture goes up with its top; another
   scene from tower to tower), and the next tower begins at its foot
   with a countdown.
-  The title shows the towers and nothing else to choose from: a chart
-  of the seven let into its sign (climbed ones with a bow, the one he
+  The title is a small sign with PLAY; its TOWERS board leads to the
+  towers' screen, a sign as high as the screen with nothing of the game
+  behind it: a chart of the seven (climbed ones with a bow, the one he
   is at with Rapunzel at its window and lit as far as he has been,
-  those to come as shadows; a tap chooses the one PLAY climbs). A tower
-  reached stays reached, and the height counts in the tower he climbs.
+  those to come as shadows; a tap chooses the one PLAY climbs) and the
+  chosen tower's stars and numbers. Signs are as high as their rows
+  (`sign.js` signOf). A tower reached stays reached, the height counts
+  in the tower he climbs, and a tower climbed has stars (reached her,
+  no life lost, no hit: a first rule), a best time and most suns.
   TOWER, OUTSIDE, INSIDE and the two heads are off the title; the
   endless climbs and Lord Springalot are for trying things out
   (`?place=`, `?who=`, the keys T, O, I, C), for the visit only.
   `?tower=3` begins at a tower's foot, `?scene=finale` shows the scene
-  alone. Open, and Simon's to say: what a tower's score is (stars?),
-  and the tuning (a child bot climbs the first tower in 93 % of its
+  alone. Open, and Simon's to say: whether the stars' rule is the one
+  he wants, and the tuning (a child bot climbs the first tower in 93 % of its
   runs and the second in a third of them). At the merge "The game"
   above wants rewriting: the title, the towers, what is kept. Simon has played the towers and the finale's
-  tricks and found them really good; the new title came after that and
-  was seen in still pictures only.
+  tricks and found them really good, and liked the chart; the small
+  title and the towers' screen came after that and were seen in still
+  pictures only.
 - **The rooms, what is left:** none has a sound of its own (their springs
   sound as the bow does, the moon as the bell; the fires, the brew, the
   frog, the bird and the cuckoo are silent). Nobody new lives in them.

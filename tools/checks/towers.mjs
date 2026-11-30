@@ -1,8 +1,11 @@
-// The towers on the title (web/src/title.js, main.js `towers` and `pick`): its sign shows the chart of the seven
-// towers and nothing to choose a mode or a climber with; a first start has the first tower only; a tower climbed
-// opens the next one and is kept, and the next start is at that one's foot; a tap on a tower he may climb chooses
-// it (left and right too), a tap on one to come does not; a round that is over begins again at the tower he was
-// in; the height is the height in that tower. Pictures of the title go to check-out/.
+// The title and the towers' screen (web/src/title.js, main.js `towers` and `pick`). The title is a small sign over
+// the lawn: the name, PLAY with the tower it climbs, and boards for the towers' screen, the settings and sound;
+// nothing to choose a mode or a climber with. The towers' screen is a sign as high as the screen with nothing of
+// the game behind it: the chart of the seven, where a tap on a tower he may climb chooses it (left and right
+// too) and a tap on one to come does not, and what there is to say of the one chosen; BACK is the title, PLAY
+// climbs it. A first start has the first tower only; a tower climbed opens the next one and has its stars, its
+// time and its suns, which are kept; the next start is at that one's foot; a round that is over begins again at
+// the tower he was in; the height is the height in that tower. Pictures go to check-out/.
 //   node tools/checks/towers.mjs      (needs tools/serve.py; DSF=2 for pictures to show)
 import { launch, GAME, OUT } from './lib.mjs';
 const browser = await launch();
@@ -33,20 +36,32 @@ const tap = async (page, id) => {
   return true;
 };
 {
-  // a first start: the first tower, the chart, PLAY; no boards for a mode or a climber
+  // a first start: the small sign, the first tower; no boards for a mode or a climber, no chart on it
   const page = await open();
   const a = await state(page);
   await page.screenshot({ path: `${OUT}/towers_title_first.png` });
-  const towers = a.zones.filter((id) => /^tower\d$/.test(id)).length;
-  report('a first start offers the first tower', a.climb === 'stages' && a.who === 'prince' && a.open === 1 && a.pick === 1 && a.tower === 1 && a.key === 'glade' && towers === 7 && a.zones.includes('play') && a.zones.includes('settings') && a.zones.includes('sound')
-    && !a.zones.some((id) => /^place|^who/.test(id)) && a.texts.some((t) => /^TOWER 1: 60 m$/.test(t)) && !page.errors.length, JSON.stringify({ a, errors: page.errors }));
-  // a tower to come cannot be chosen
-  await tap(page, 'tower3');
+  const sign = await page.evaluate(async () => { const { SIGNS } = await import('/src/hud.js'); return { h: SIGNS.title.h, rows: Object.keys(SIGNS.title.at) }; });
+  report('a first start: a small sign, PLAY and the first tower', a.climb === 'stages' && a.who === 'prince' && a.open === 1 && a.pick === 1 && a.tower === 1 && a.key === 'glade' && sign.h < 600 && a.zones.join() === 'play,sound,settings,story,towers'
+    && a.texts.includes('TOWER 1') && a.texts.includes('TOWERS') && !page.errors.length, JSON.stringify({ a, sign, errors: page.errors }));
+  // the towers' screen: the world behind it is not drawn; a tower to come cannot be chosen; BACK
+  await tap(page, 'towers');
+  await page.waitForTimeout(900);
   const b = await state(page);
-  report('a tower to come cannot be chosen', b.pick === 1 && b.tower === 1, JSON.stringify([b.pick, b.tower]));
-  // he climbs the first tower (the round's clock held: onto its balcony, through the finale by a tap)
-  await page.keyboard.press('Space');
+  const drawn = await page.evaluate(() => { const g = window.game, L = g.gfx.layers; return { world: L.world.ns, bg: L.bg.ns, hud: L.hud.ns }; });
+  await page.screenshot({ path: `${OUT}/towers_screen_first.png` });
+  await tap(page, 'tower3');
+  const c = await state(page);
+  await tap(page, 'back');
+  await page.waitForTimeout(400);
+  const d = await state(page);
+  report('the towers\' screen: the chart, nothing of the game behind it, and BACK', b.mode === 'towers' && b.zones.filter((id) => /^tower\d$/.test(id)).length === 7 && b.zones.includes('back') && b.zones.includes('play') && drawn.world === 0 && drawn.bg === 0 && drawn.hud > 100
+    && b.texts.includes('HEIGHT') && b.texts.includes('60 m') && b.texts.includes('reach Rapunzel') && c.pick === 1 && d.mode === 'title' && !page.errors.length, JSON.stringify({ b: [b.mode, b.zones, b.texts], drawn, c: c.pick, d: d.mode, errors: page.errors }));
+  // PLAY on the towers' screen begins the round
+  await tap(page, 'towers');
+  await page.waitForTimeout(700);
+  await tap(page, 'play');
   await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
+  // he climbs the first tower (the round's clock held: onto its balcony), without a hit
   await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player;
     g.heldUpdate = g.update; g.update = () => {};
@@ -58,8 +73,8 @@ const tap = async (page, id) => {
     w.enemies.length = 0;
     for (let i = 0; i < 600 && g.mode !== 'scene'; i++) g.heldUpdate.call(g, 1 / 60);
   });
-  const c = await state(page);
-  report('a tower climbed opens the next one', c.mode === 'scene' && c.open === 2 && c.best[0] === 60 && c.pick === 2 && !page.errors.length, JSON.stringify({ c: [c.mode, c.open, c.best, c.pick], errors: page.errors }));
+  const e = await page.evaluate(() => { const g = window.game, T = g.towers; return { mode: g.mode, open: T.open, best: T.best.slice(), stars: T.stars.slice(), time: T.time.slice(), suns: T.suns.slice(), pick: g.pick, shown: g.scene && g.scene.stars }; });
+  report('a tower climbed opens the next one and has its stars', e.mode === 'scene' && e.open === 2 && e.best[0] === 60 && e.stars[0] === 3 && e.time[0] >= 1 && e.pick === 2 && e.shown === 3 && !page.errors.length, JSON.stringify({ e, errors: page.errors }));
   await page.close();
 }
 {
@@ -67,16 +82,21 @@ const tap = async (page, id) => {
   const page = await open();
   const a = await state(page);
   await page.screenshot({ path: `${OUT}/towers_title_second.png` });
-  report('it is kept: the next start is at the second tower', a.open === 2 && a.best[0] === 60 && a.pick === 2 && a.tower === 2 && a.key === 'wood' && a.h <= 3 && a.all >= 60 && a.texts.some((t) => /^TOWER 2: 150 m$/.test(t)) && !page.errors.length, JSON.stringify({ a, errors: page.errors }));
-  // a tap on the first one chooses it again; right is the second
+  const kept = await page.evaluate(() => { const T = window.game.towers; return { stars: T.stars.slice(), time: T.time.slice() }; });
+  report('it is kept: the next start is at the second tower', a.open === 2 && a.best[0] === 60 && kept.stars[0] === 3 && kept.time[0] >= 1 && a.pick === 2 && a.tower === 2 && a.key === 'wood' && a.h <= 3 && a.all >= 60 && a.texts.includes('TOWER 2') && !page.errors.length, JSON.stringify({ a, kept, errors: page.errors }));
+  // on the towers' screen: a tap on the first one chooses it again; right is the second
+  await tap(page, 'towers');
+  await page.waitForTimeout(700);
   await tap(page, 'tower1');
   const b = await state(page);
+  await page.screenshot({ path: `${OUT}/towers_screen_second.png` });
   await page.keyboard.press('ArrowRight'); await page.waitForTimeout(300);
   const c = await state(page);
   await page.keyboard.press('ArrowRight'); await page.waitForTimeout(300);
   const d = await state(page);
-  report('a tap on a tower he may climb chooses it, and left and right do', b.pick === 1 && b.tower === 1 && b.key === 'glade' && b.all <= 3 && b.texts.some((t) => /^TOWER 1: 60 m, climbed$/.test(t)) && c.pick === 2 && c.tower === 2 && d.pick === 2 && !page.errors.length, JSON.stringify({ b: [b.pick, b.tower, b.texts], c: [c.pick, c.tower], d: d.pick, errors: page.errors }));
+  report('a tap on a tower he may climb chooses it, and left and right do', b.pick === 1 && b.tower === 1 && b.key === 'glade' && b.all <= 3 && b.texts.includes('climbed') && c.pick === 2 && c.tower === 2 && d.pick === 2 && !page.errors.length, JSON.stringify({ b: [b.pick, b.tower, b.texts], c: [c.pick, c.tower], d: d.pick, errors: page.errors }));
   // a round in the second tower that ends: its best height is that tower's, and TRY AGAIN begins at its foot
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   await page.keyboard.press('Space');
   await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
   await page.waitForTimeout(2500);
@@ -95,13 +115,17 @@ const tap = async (page, id) => {
   await page.close();
 }
 {
-  // far on: the chart with five towers climbed, the sixth begun, the third chosen
+  // far on: five towers climbed, the sixth begun, the third chosen on the towers' screen; a tall phone's screen
   const page = await open();
-  await page.evaluate(() => { const g = window.game; g.towers = { open: 6, best: [60, 150, 279, 460, 680, 310] }; g.setPick(3); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { const g = window.game; g.towers = { open: 6, best: [60, 150, 279, 460, 680, 310], stars: [3, 2, 3, 1, 2], time: [31, 97, 205, 371, 590], suns: [38, 74, 131, 190, 266] }; g.setPick(3); g.setMode('towers'); });
   await page.waitForTimeout(900);
   const a = await state(page);
-  await page.screenshot({ path: `${OUT}/towers_title_far.png` });
-  report('far on: any tower climbed can be chosen', a.pick === 3 && a.tower === 3 && a.key === 'lawn' && a.all >= 210 && a.texts.some((t) => /^TOWER 3: 279 m, climbed$/.test(t)) && !page.errors.length, JSON.stringify({ a: [a.pick, a.tower, a.key, a.all, a.texts], errors: page.errors }));
+  const fits = await page.evaluate(async () => { const { towersLayout } = await import('/src/hud.js'); const { H } = await import('/src/config.js'); const L = towersLayout(); return { H, top: L.sign.y, bottom: L.sign.y + L.sign.h, chart: L.chart.h }; });
+  await page.screenshot({ path: `${OUT}/towers_screen_far.png` });
+  report('far on, on a tall screen: the sign is as high as the screen, any tower climbed can be chosen', a.mode === 'towers' && a.pick === 3 && a.tower === 3 && a.key === 'lawn' && a.all >= 210 && a.texts.includes('3:25') && a.texts.includes('131') && fits.H > 1600 && fits.top >= 0 && fits.bottom <= fits.H && fits.chart > 600 && !page.errors.length,
+    JSON.stringify({ a: [a.mode, a.pick, a.tower, a.key, a.all, a.texts], fits, errors: page.errors }));
   await page.close();
 }
 await browser.close();

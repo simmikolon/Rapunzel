@@ -3,8 +3,8 @@ import { buildAllArt } from './art/index.js';
 import { Input } from './input.js';
 import { audio, isIOS } from './audio.js';
 import { World } from './world.js';
-import { HUD, SIGNS, signTravel } from './hud.js';
-import { drawTitle, drawCount } from './title.js';
+import { HUD, SIGNS, signTravel, towersLayout } from './hud.js';
+import { drawTitle, drawTowers, drawCount } from './title.js';
 import { clamp, easeOutBack, easeInOutCubic, easeOutCubic } from './util.js';
 import { createRenderer, PRESETS } from './gfx/renderer.js';
 import { Settings } from './settings.js';
@@ -39,7 +39,8 @@ class Game {
     this.hud = new HUD(this);
     this.world = new World(this);
     // intro -> title -> countdown -> playing -> paused | gameover; MENU leads back. ('scene': a tower's finale is
-    // shown, finale.js; the title follows.)
+    // shown, finale.js; 'towers': the towers' screen, a sign as high as the screen with nothing of the game behind
+    // it, from the title's TOWERS board and back, title.js drawTowers.)
     this.mode = 'title';
     this.intro = null;      // { from, dur, t, ease } while the camera rides down to the lawn
     this.story = null;      // the opening story while it is told instead of that ride (story.js)
@@ -55,10 +56,13 @@ class Game {
     // 'endless': one place all the way up) and, for the endless game, where (places.js); a tower with its seed later.
     this.round = { mode: 'stages', place: 'outside', who: 'prince' };      // (who: who climbs, player.js FIGURES)
     // The towers (stages.js; docs/plans/towers.md): the highest one he may climb (the first is 1: one more with every
-    // tower climbed) and how high he has been in each (m; its height once he has climbed it), which are kept; and
-    // the one PLAY climbs, the title's choice among those (the highest, until he taps another).
-    this.towers = { open: 1, best: [] };
+    // tower climbed) and, for each, how high he has been in it (m; its height once he has climbed it), the stars he
+    // has for it (climbed: 1 for reaching Rapunzel, 2 without losing a life, 3 without a hit either), his best time
+    // up it (s) and the most suns he took from it, which are kept; and the one PLAY climbs, the choice on the
+    // towers' screen among those (the highest, until he chooses another).
+    this.towers = { open: 1, best: [], stars: [], time: [], suns: [] };
     this.pick = 1;
+    this.fromTowers = false; // PLAY was pressed on the towers' screen: its sign is the one pulled up over the countdown
     this.allBests = { prince: { outside: 0, inside: 0, stages: 0 }, lord: { outside: 0, inside: 0, stages: 0 } };     // a best height per climb for each of them; `best` is the one of the climb and the climber chosen
     this.bestBeaten = false;  // this round has already beaten it (in stages it is kept at every door)
     this.isNewBest = false;
@@ -135,7 +139,7 @@ class Game {
     platform.onPause(() => { this.perf.skip = 3; hide(); });
     // the dev teleport goes straight to the title; everyone else rides down to the lawn first
     // (?scene=finale shows a tower's finale by itself: &tower=2 another tower's, &top=300 its top at another height)
-    if (this.dev.scene === 'finale') { this.round.mode = 'stages'; this.showFinale({ tower: this.dev.tower || 1, at: this.dev.top, trick: this.dev.trick }); }
+    if (this.dev.scene === 'finale') { this.round.mode = 'stages'; this.showFinale({ tower: this.dev.tower || 1, at: this.dev.top, trick: this.dev.trick, stars: 3 }); }
     else this.setMode((this.dev.at || this.dev.spawn || this.dev.stage) && this.dev.story !== '1' ? 'title' : 'intro');
     requestAnimationFrame((t) => this.frame(t));
   }
@@ -158,15 +162,22 @@ class Game {
     if (n === this.pick) return;
     this.pick = n;
     this.resetWorld();
-    this.world.hop();
     audio.click();
   }
-  // He has landed on Rapunzel's balcony: the tower is climbed, the next one is his to climb.
+  // He has landed on Rapunzel's balcony: the tower is climbed, the next one is his to climb. What the climb was
+  // like is its stars (one for reaching her, a second if it cost no life, a third if it cost no heart either); the
+  // best of each is kept. Returns the stars of this climb.
   climbed(tower) {
-    this.towers.best[tower - 1] = towerHeight(this.route, tower - 1);
-    this.towers.open = Math.max(this.towers.open, tower + 1);
+    const T = this.towers, i = tower - 1, y = this.world.towerTally();
+    const stars = 1 + (y.lives === 0 ? 1 : 0) + (y.lives === 0 && y.hurts === 0 ? 1 : 0), time = Math.max(1, Math.round(y.time));
+    T.best[i] = towerHeight(this.route, i);
+    T.stars[i] = Math.max(T.stars[i] || 0, stars);
+    T.time[i] = T.time[i] ? Math.min(T.time[i], time) : time;
+    T.suns[i] = Math.max(T.suns[i] || 0, y.suns);
+    T.open = Math.max(T.open, tower + 1);
     this.pick = tower + 1;
     this.save();
+    return stars;
   }
 
   // A fresh world for the round chosen: in stages the route says where it begins.
@@ -214,8 +225,8 @@ class Game {
       this.allBests = { prince: { outside: s.best || 0, inside: s.bestInside || 0, stages: s.bestStages || 0 }, lord: { outside: +(s.lord && s.lord.best) || 0, inside: +(s.lord && s.lord.bestInside) || 0, stages: +(s.lord && s.lord.bestStages) || 0 } };
       // (what a save from before the towers chose to climb, and who, is not read: the title offers the towers and
       // the prince; nor its best height in the twenty stages, which no tower's is)
-      const tw = s.tw || {};
-      this.towers = { open: Math.max(1, Math.floor(+tw.n || 1)), best: Array.isArray(tw.b) ? tw.b.map((v) => +v || 0) : [] };
+      const tw = s.tw || {}, list = (a) => (Array.isArray(a) ? a.map((v) => +v || 0) : []);
+      this.towers = { open: Math.max(1, Math.floor(+tw.n || 1)), best: list(tw.b), stars: list(tw.s), time: list(tw.t), suns: list(tw.u) };
       this.pick = this.towers.open;
       this.seenStory = !!s.story;
       this.storyAt = +s.storyAt || 0;
@@ -226,7 +237,7 @@ class Game {
   }
   save() {
     const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined } : undefined;
-    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
+    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
   }
   recordBest() {
     this.isNewBest = this.world.heightM > this.best || this.bestBeaten;
@@ -320,6 +331,7 @@ class Game {
     this.round = config;
     this.bestBeaten = false;
     this.plainCount = false; this.topDue = false;
+    this.fromTowers = this.mode === 'towers';
     if (this.world.started || !!this.world.route !== this.staged || (!this.staged && this.world.placeName !== config.place) || this.world.who !== this.who) this.resetWorld(config.seed);
     if (this.staged && this.dev.stage) {
       // the dev start at a stage skips the countdown, like the teleport below
@@ -342,6 +354,7 @@ class Game {
 
   // The round is live: world.start() has run (the GO landing or the dev path).
   beginPlaying() {
+    this.fromTowers = false;
     this.perf.roundStart();
     if (this.dev.spawn) spawnNear(this.world, this.dev.spawn);
     this.maybeIosSoundHint();
@@ -457,18 +470,29 @@ class Game {
         input.consumePause();
         if (input.consumeButton('settings')) { this.settings.show(); audio.click(); break; }
         const play = input.consumeButton('play');
-        // a tap on a tower of the chart (or left and right) chooses the one PLAY climbs
-        let tower = 0;
-        for (let n = 1; n <= 7; n++) if (input.consumeButton('tower' + n)) tower = n;
-        const step = input.consumeStep();
-        if (!tower && step) tower = Math.min(this.pick + step, Math.max(this.pick, this.towers.open));
-        if (tower) this.setPick(tower);
+        if (this.staged && input.consumeButton('towers')) { input.consumeStep(); this.setMode('towers'); audio.click(); break; }
+        input.consumeStep();
         // (for trying things out: T, O and I for what is climbed, C for who climbs)
         const pick = input.consumePlace(), who = input.consumeWho() ? (this.who === 'prince' ? 'lord' : 'prince') : null;
         if (who) this.setWho(who);
         if (pick) this.setClimb(pick);
         else if (input.consumeButton('story') && !this.world.place.inside) { this.tellStory = true; audio.click(); this.setMode('intro'); }      // a tap on Rapunzel: she tells it again
         else if (this.modeT > 0.3 && (play || tapOutsideButtons())) this.startRound();
+        break;
+      }
+      case 'towers': {
+        // the towers' screen: the world behind it stands still and is not drawn. A tap on a tower of the chart (or
+        // left and right) chooses the one PLAY climbs; BACK (or Esc) is the title again
+        input.consumeBoost();
+        if (input.consumePause() || input.consumeButton('back')) { input.consumeTap(); this.setMode('title'); audio.click(); break; }
+        let tower = 0;
+        for (let n = 1; n <= 7; n++) if (input.consumeButton('tower' + n)) tower = n;
+        const step = input.consumeStep();
+        if (!tower && step) tower = Math.min(this.pick + step, Math.max(this.pick, this.towers.open));
+        if (tower) this.setPick(tower);
+        const play = input.consumeButton('play');
+        input.consumeTap(); input.consumePlace(); input.consumeWho();
+        if (play && this.modeT > 0.3) this.startRound();
         break;
       }
       case 'countdown': {
@@ -484,8 +508,8 @@ class Game {
         if (this.topDue) {
           // he has landed on Rapunzel's balcony: the tower is climbed, its finale takes the world over
           this.topDue = false;
-          this.climbed(this.world.level.stage.tower + 1);
-          this.showFinale({ tower: this.world.level.stage.tower + 1, live: true, trick: this.dev.trick });
+          const tower = this.world.level.stage.tower + 1, stars = this.climbed(tower);
+          this.showFinale({ tower, live: true, trick: this.dev.trick, stars });
           break;
         }
         if (this.world.over) { this.recordBest(); this.setMode('gameover'); this.hud.beginSummary(this.world, this.isNewBest); }
@@ -515,6 +539,7 @@ class Game {
     g.begin();
     const camY = cam.y;
     if (this.mode === 'scene') this.scene.draw(g);                 // a tower's finale draws the worlds it shows
+    else if (this.mode === 'towers' && this.modeT >= 0.25) { /* the towers' screen covers the picture: the world is not drawn */ }
     else if (this.mode === 'intro' && this.story) this.story.draw(g);   // the opening story draws the world itself
     else {
       if (this.mode === 'intro') cam.y = camY + this.introLift();   // the ride is a drawing offset only
@@ -531,10 +556,17 @@ class Game {
         else drawTitle(g, this, this.world.time, hang);
         break;
       }
+      case 'towers': {
+        // the towers' sign is lowered in as the title's is, the picture behind it covered at once
+        const S = towersLayout().sign, k = clamp(this.modeT / 0.5, 0, 1);
+        drawTowers(g, this, this.last / 1000, { dy: -(S.y + S.h + 24) * (1 - easeOutBack(k, 0.6)), back: clamp(this.modeT / 0.25, 0, 1) });
+        break;
+      }
       case 'countdown': {
         // and pulled up out of the way as the count runs, the dim lifting with it
         const k = clamp(this.modeT / 0.55, 0, 1);
-        if (!this.plainCount) drawTitle(g, this, this.world.time, { dy: -signTravel(SIGNS.title) * k * k, dim: 1 - clamp(this.modeT / 0.45, 0, 1) });
+        if (this.fromTowers) { const S = towersLayout().sign; drawTowers(g, this, this.world.time, { dy: -(S.y + S.h + 24) * k * k, back: 1 - clamp(this.modeT / 0.35, 0, 1) }); }
+        else if (!this.plainCount) drawTitle(g, this, this.world.time, { dy: -signTravel(SIGNS.title) * k * k, dim: 1 - clamp(this.modeT / 0.45, 0, 1) });
         drawCount(g, this.world);
         break;
       }

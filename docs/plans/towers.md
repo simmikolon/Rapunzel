@@ -108,37 +108,64 @@ children, at 45 m by 97 %. The second is too hard for a child as it is.
 - **The last tower's end**: the witch as something to beat at the
   balcony, and the way down the braid together.
 
-## The title (`web/src/title.js`)
+## The title and the towers' screen (`web/src/title.js`)
 
 Simon, with the towers and their scenes played: the status has to be on
-the main menu; it may be rebuilt and made nicer; the modes go and the
-choice of a climber too (they come back inside the game later); perhaps
-a display of progress with a picture of the tower. The idea, and what is
-built:
+the main menu; the modes go and the choice of a climber too (they come
+back inside the game later); perhaps a display of progress with a
+picture of the tower. A first version put a chart of the towers on the
+title's sign. He liked the idea and named what had bothered him before:
+the sign is fixed in height, so whatever is added to the menu has to
+fit into it. He wants it rebuilt: the first screen stays small, with the
+game behind it and PLAY; a second screen, with nothing of the game
+behind it, has the room for choosing a tower, for each tower's rating
+and numbers, and for the settings later.
 
-**The tower's growth chart.** Let into the title's sign, under the
-name, is a picture of seven towers side by side, each as high as the
-witch has made it by then, like the marks on a door frame: the tower at
-60 m, at 150 m, up to 1100 m. Each stands before the sky its top is in:
-the forest's dusk with tree tops (the first three), the open sky with
-clouds, the sunset, the night with stars and the moon. So one sees at a
-glance how far it goes, and where one is:
+**Signs are as high as their rows** (`sign.js` signOf): a menu is a table
+of rows with heights, the sign is as many boards high as they need, and
+where things are follows the rows. A row more is a line more in the
+table. The title's, the settings' and the towers' signs are laid out
+this way (the pause's and the game over's are as they were).
 
-- a tower he has climbed is whole and lit, with Rapunzel's bow on its
-  roof;
-- the one he is at has her at its window, lit; its wall is lit as far
-  up as he has been, with a gold mark at that height;
-- the ones to come are shadows.
+**The title** is a small sign over the lawn (540 px high where it was
+684, so the prince and the tower's foot are seen): the name; PLAY, with
+the tower it climbs said over it and the seven as a row of marks (a bow
+for one climbed, gold for the one he is at); and a row of boards:
+TOWERS with the stars he has, SETTINGS, sound.
 
-A tap on a tower he may climb chooses it for PLAY (a gold frame and an
-arrow; left and right on a keyboard), so the chart is the choice of a
-level too. Under it, in words: "TOWER 3: 279 m, best 131 m". PLAY is
-below; sound and the settings sit beside SIR; how to steer is said under
-the sign.
+**The towers' screen** (TOWERS; BACK or Esc leads back) is a sign as
+high as the screen; the world behind it stands still and is not drawn.
+On a taller phone the chart is taller. From the top:
 
-What is kept (`tw` in the save): the highest tower he may climb and the
-best height in each. A first start has the first tower; each tower
-climbed opens the next; the title opens on the highest one.
+- BACK, the name, the stars he has of the twenty-one there are;
+- **the tower's growth chart**: seven towers side by side, each as high
+  as the witch has made it by then, like the marks on a door frame, each
+  before the sky its top stands in (the forest's dusk with tree tops,
+  the open sky with clouds, the sunset, the night with stars and the
+  moon). A tower he has climbed is whole and lit, with Rapunzel's bow on
+  its roof; the one he is at has her at its window and is lit as far up
+  as he has been, with a gold mark there; those to come are shadows.
+  Under each its number and its three stars. A tap on a tower he may
+  climb chooses it (a gold frame and an arrow; left and right on a
+  keyboard): the chart is the choice of a level;
+- **the tower chosen**: its name, what it is in a few words
+  (`STAGES.about`), its three stars with what each is for, and its
+  numbers: how high it is, how far he has been (or "climbed"), his best
+  time, his most suns;
+- PLAY, which climbs it.
+
+**The stars** ❓ (a first rule, built so that the screen has something to
+show; Simon has asked for ratings per tower and not said which): one
+for reaching Rapunzel, a second for losing no life on the way, a third
+for taking no hit either. They need no tuning, a child understands
+them, and each is harder than the one before. The finale shows the
+stars of the climb under its ribbon. Time and suns are kept and shown
+as numbers; they could become stars once played times are known.
+
+What is kept (`tw` in the save): the highest tower he may climb, and
+for each tower the best height, the stars, the best time, the most
+suns. A first start has the first tower; each tower climbed opens the
+next; the title opens on the highest one.
 
 Gone from the title: the three boards TOWER, OUTSIDE, INSIDE and the
 two heads. The endless climbs and Lord Springalot are still in the game
@@ -147,9 +174,10 @@ keyboard T, O, I and C), for the visit only: nothing of it is kept, and
 an old save's choice is not read, so nobody is left in a climb the title
 has no way out of.
 
-What is left: stars under a tower (the score); an eighth tower and
-beyond have no place on the chart (the seventh's column stands for
-them); the landing page still shows the old title.
+What is left: the settings could move to a screen of their own like the
+towers' (their sign is as high as its rows now, and still hangs over
+the lawn); an eighth tower and beyond have no place on the chart; the
+landing page still shows the old title.
 
 ## The scene at the top (`web/src/finale.js`, art in `art/finale.js`)
 

@@ -1440,10 +1440,12 @@ its numbers and its open questions is `docs/plans/towers.md`):
   each a little harder. Five to seven towers.
 - From the tower that has an inside, the way leads through doors, as in
   the tower in stages: the player has to go in.
-- The title shows the towers and nothing else to choose from: a chart of
-  the seven, which are climbed, which one is next (`src/title.js`). A
-  tower reached stays reached. The endless climbs and the second
-  climber are off the title; they come back inside the game later.
+- The title is a small sign with PLAY; the towers' screen behind its
+  TOWERS board has the chart of the seven (which are climbed, which one
+  is next, a tap chooses), and each tower's stars and numbers
+  (`src/title.js`). A tower reached stays reached. The endless climbs
+  and the second climber are off the title; they come back inside the
+  game later.
 
 ❓ Open: what a lost round costs (proposal: a tower reached stays
 reached), what a tower's score is (proposal: stars for time, suns and
@@ -4371,3 +4373,45 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     `docs/STATUS.md`'s "The game" still describes `master`.
     `tools/checks/towers.mjs` goes through the title. Seen in still
     pictures only.
+- 2026-11-30: A small title, a screen for the towers, and signs as
+  high as their rows (`element/rescue`). Simon, of the chart on the
+  title: the idea is good; but the board the menu is drawn on is fixed
+  in height and size, and whatever the menu grows by has to fit into
+  it, which had bothered him before. He wants it rebuilt: the first
+  screen uses little room, with the game behind it and PLAY; from
+  there a submenu where the game's scene is no longer drawn, with room
+  for choosing a tower, for the ratings and the numbers of each, and
+  for the settings later. What was built:
+  - `signOf` (`sign.js`): a sign is a table of rows with heights; it
+    is as many boards high as they need, and what is on it is placed
+    by its rows. A row more is a line more. The title's and the
+    settings' signs are laid out so (the settings' was the title's
+    nine boards whatever it held: now six boards for three settings,
+    nine for six), and the towers' is worked out for the screen there
+    is.
+  - The title: seven boards for nine. The name, PLAY with "TOWER 3"
+    and seven small marks over it, and a row of boards: TOWERS with
+    the stars he has, SETTINGS, sound. The prince and the tower's foot
+    are seen under it again.
+  - The towers' screen, a mode of its own (`towers`): the sign is as
+    high as the screen (seventeen boards at 9:16, twenty-one on a
+    tall phone) and the world behind it stands still and is not drawn.
+    The chart went there and grew: its towers are up to 400 px high
+    and more on a taller screen, with a window to every storey and
+    three stars under each. Under it the tower chosen, on a board of
+    its own so that it reads over the grain: what it is in a few
+    words, its three stars with what each is for, how high it is, how
+    far he has been, his best time, his most suns. PLAY climbs it from
+    there; its sign is pulled up over the countdown as the title's is.
+  - The stars, a first rule, there so that the screen has ratings to
+    show: one for reaching Rapunzel, two without losing a life, three
+    without a hit. Nothing to tune, and each is harder than the one
+    before. A tower's climb is tallied in the world (`towerTally`:
+    seconds, suns, hearts and lives lost), and the best of each is
+    kept per tower. The finale shows the climb's stars under its
+    ribbon. Simon has not said what a tower's rating is to be: this is
+    a proposal he can play.
+  - Measured: nothing of it touches a round's play (the endless
+    climbs' five reports are exactly as they were; the art is 75 MB of
+    80 as before). `towers.mjs` goes through both screens, on a 9:16
+    window and a tall phone's. Seen in still pictures only.

@@ -62,8 +62,8 @@ which only copies the two folders together). The design document
   result afterwards.
 
 ## Where things are (`web/src/`)
-- `main.js` the game's loop and modes (intro, title, countdown, playing,
-  paused, game over); `world.js` a round: platforms, enemies, pickups, the
+- `main.js` the game's loop and modes (intro, title, the towers' screen,
+  countdown, playing, paused, game over, a tower's finale); `world.js` a round: platforms, enemies, pickups, the
   prince, the weather's choice, stages and retries; `level.js` what is
   built where (tiers, pacing, `ZONES`); `player.js` (who is played: the prince with his
   boost, Lord Springalot with his rocket; `FIGURES`), `chimney.js` (a hidden
@@ -156,8 +156,12 @@ which only copies the two folders together). The design document
   begins at that tower's foot, `?stage=4` at that stage's door (counted
   through all the towers), `?lives=5` (or `inf`) sets the lives of a
   tower (`?place=`, `?at=` and `?spawn=` mean the endless tower).
-  The title shows the towers and nothing else to choose from (its chart:
-  which are climbed, which one PLAY climbs; `web/src/title.js`): the
+  The title is a small sign with PLAY; its TOWERS board leads to the
+  towers' screen (a sign as high as the screen, nothing of the game
+  behind it: the chart of the seven, a tap chooses the one PLAY climbs,
+  and each tower's stars and numbers; `web/src/title.js`). A menu's sign
+  is as high as its rows (`sign.js` signOf): add a row to its table, not
+  a y by hand. Nothing on the title chooses a mode or a climber: the
   endless climbs and Lord Springalot are for trying things out, by
   `?place=` and `?who=` or the keys O, I (T: the towers again) and C, for
   the visit only.

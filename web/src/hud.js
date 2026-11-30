@@ -2,7 +2,7 @@ import { W, H, H_MIN, SAFE, BOOST_CHARGES, MAX_HEARTS, POWER_WARN } from './conf
 import { POWERS } from './powerups.js';
 import { PAL as C } from './palette.js';
 import { clamp, easeOutBack } from './util.js';
-import { drawSign, signHeight, drawPlankTag, drawRibbon, drawPlaque, paint, INK_RED, FRAME, BOARD } from './sign.js';
+import { drawSign, signHeight, signOf, drawPlankTag, drawRibbon, drawPlaque, paint, INK_RED, FRAME, BOARD } from './sign.js';
 import { drawWord, wordWidth } from './art/logo.js';
 import { audio } from './audio.js';
 
@@ -53,8 +53,13 @@ export function drawBest(g, art, cx, cy, best, alpha = 1) {
 
 // The signs the menus hang on (src/sign.js): the title's, the pause's, the game
 // over's, laid out on 768 x 1364 and moved down by signShift() on a taller screen.
+// The title's is small, so that the lawn and the prince are seen under it: its
+// rows (sign.js signOf: a row more is a line more here, and the sign is as high
+// as they need) are the name, PLAY with a line over it that says which tower it
+// climbs, and a row of boards: the towers' screen, the settings, sound.
+const TITLE_ROWS = [['name', 264], ['play', 156], ['more', 84]];
 export const SIGNS = {
-  title: { x: 24, y: 108, w: 720, h: signHeight(9) },     // down to 792; the prince hops under it
+  title: signOf(TITLE_ROWS, { y: 108 }),     // down to 648; the prince hops under it
   pause: { x: 124, y: H_MIN / 2 - signHeight(4) / 2, w: 520, h: signHeight(4) },
   over: { x: 44, y: 280, w: 680, h: signHeight(8) },   // a row per board: cause, three counts, best, TRY AGAIN, MENU
 };
@@ -65,21 +70,37 @@ export const shiftZone = (z, dy = 0) => { const d = signShift() + dy; return d ?
 // How far a sign moves to be lowered in from above the screen, or pulled up out of it.
 export const signTravel = (S) => S.y + signShift() + S.h + 24;
 
-// The title's chart of the towers (title.js): a picture let into the sign, `n` towers side by side, a column each.
-export const CHART = { x: 62, y: 392, w: 644, h: 216, col: 92, n: 7, foot: 32 };      // (`foot`: the lawn's line this far above its lower edge)
-export const towerZone = (i) => ({ id: 'tower' + (i + 1), x: CHART.x + i * CHART.col, y: CHART.y, w: CHART.col, h: CHART.h });
+// The towers' screen (title.js drawTowers): a sign as high as the screen, with nothing of the game behind it. Its
+// rows: a head (BACK, its name, the stars he has), the chart of the towers (which takes what height is left: the
+// taller the screen, the taller its towers), what there is to say of the tower chosen, and PLAY. Worked out for
+// the screen as it is now: the sign's place, every row's, the chart's measures and the zones.
+const TOWERS_ROWS = { head: 84, about: 432, play: 120 };
+export function towersLayout() {
+  const top = SAFE.top + 16, boards = Math.max(12, Math.floor((H - top - SAFE.bottom - 16 - 2 * FRAME + 4) / BOARD));
+  const inner = boards * BOARD - 4, R = TOWERS_ROWS;
+  const S = signOf([['head', R.head], ['chart', inner - R.head - R.about - R.play], ['about', R.about], ['play', R.play]], { y: top });
+  const C0 = S.at.chart, n = 7, col = 96, foot = 56;
+  const chart = { x: (W - n * col) / 2, y: C0.y + 12, w: n * col, h: C0.h - 24, col, n, foot };
+  return {
+    sign: S, at: S.at, chart,
+    back: { id: 'back', x: S.x + 36, y: S.at.head.y + 14, w: 132, h: 52 },
+    play: { id: 'play', x: W / 2 - 248, y: S.at.play.y + 12, w: 496, h: 88 },
+    tower: (i) => ({ id: 'tower' + (i + 1), x: chart.x + i * col, y: chart.y, w: col, h: chart.h }),
+  };
+}
 
+const MORE = SIGNS.title.at.more.y + 14;      // the title's row of boards
 export const ZONES = {
   pause: { id: 'pause', x: W - 84, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   sound: { id: 'sound', x: W - 164, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   boost: { id: 'boost', x: W - 190, get y() { return H - 200 - SAFE.bottom; }, w: 160, h: 160 },
-  // on the title's sign: sound and the settings' sign (settings.js) beside SIR, the chart of the towers under the
-  // name (CHART: a tap on a tower he may climb chooses it), PLAY at the bottom
-  play: { id: 'play', x: W / 2 - 248, y: 676, w: 496, h: 88 },     // a ribbon: its tails take the outer 48 px
+  // on the title's sign: PLAY, and under it the towers' screen, the settings' sign (settings.js) and sound
+  play: { id: 'play', x: W / 2 - 248, y: SIGNS.title.at.play.y + 52, w: 496, h: 88 },     // a ribbon: its tails take the outer 48 px
+  towers: { id: 'towers', x: 68, y: MORE, w: 284, h: 56 },
+  settings: { id: 'settings', x: 364, y: MORE, w: 268, h: 56 },
+  titleSound: { id: 'sound', x: 644, y: MORE, w: 56, h: 56 },
   // Rapunzel, peeking over the title sign's upper right corner: a tap and she tells the opening story again
   story: { id: 'story', x: SIGNS.title.x + SIGNS.title.w - 108 - 48, y: SIGNS.title.y - 88, w: 96, h: 96 },
-  settings: { id: 'settings', x: 512, y: 160, w: 192, h: 52 },
-  titleSound: { id: 'sound', x: 64, y: 158, w: 56, h: 56 },
   // on the game over's and the pause's sign
   again: { id: 'again', x: W / 2 - 272, y: 684, w: 544, h: 88 },
   menu: { id: 'menu', x: W / 2 - 112, y: 808, w: 224, h: 56 },
@@ -146,8 +167,13 @@ export class HUD {
       if (this.game.settings.open) zones.push(...this.game.settings.zones());
       else {
         zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.settings), shiftZone(ZONES.story));
-        if (this.game.staged) for (let i = 0; i < CHART.n; i++) zones.push(shiftZone(towerZone(i)));
+        if (this.game.staged) zones.push(shiftZone(ZONES.towers));
       }
+    }
+    if (mode === 'towers') {
+      const L = towersLayout();
+      zones.push(L.back, L.play);
+      for (let i = 0; i < L.chart.n; i++) zones.push(L.tower(i));
     }
     if (mode === 'gameover') zones.push(ZONES.sound, shiftZone(ZONES.again), shiftZone(ZONES.menu));
     input.buttonZones = zones;

@@ -113,6 +113,7 @@ export class World {
     this.scoreBase = 0;           // in stages: what he had climbed of this tower before the stage he is in (px), and the height that stage began at
     this.scoreFrom = 0;
     this.towerBase = 0;           // and what he climbed in the towers before this one (px): how hard it is goes by all of it
+    this.tally = { t: 0, suns: 0, hurts: 0, lives: 0 };      // this tower so far: seconds of climbing, the suns he had when it began, hearts and lives lost in it (towerTally)
     this.bg.reset(new RNG(seed == null ? undefined : hash(seed + 3)));
     this.bg.rollWall(seed == null ? (Math.random() * 0x7fffffff) | 0 : hash(seed + 13));      // the tower's wall (towerwall.js): another tower every round
     this.time = 0;
@@ -168,6 +169,9 @@ export class World {
   get scoreY() { return this.scoreBase + Math.max(this.topY, this.player.maxY) - this.scoreFrom; }
   get heightM() { return Math.max(0, Math.floor(this.scoreY / PX_PER_METER)); }
   get climbM() { return Math.max(0, Math.floor((this.towerBase + this.scoreY) / PX_PER_METER)); }
+  // How the climb of this tower has gone so far: the time it took (s), the suns collected in it, the hearts and the
+  // lives it cost. (What a tower climbed is rated by: main.js climbed.)
+  towerTally() { const y = this.tally; return { time: y.t, suns: this.suns - y.suns, hurts: y.hurts, lives: y.lives }; }
   // In stages: the stage he is in (its number from 1, its name), or null.
   // The weather here (weather.js): none inside; a stage has its own (stages.js THEMES); the endless tower has
   // fronts by height. ?weather= sets one for a visit (forceWeather).
@@ -245,6 +249,7 @@ export class World {
   update(dt) {
     this.time += dt;
     this.countT += dt;
+    if (this.started && !this.topReached && !this.over) this.tally.t += dt;
     this.stepStorm(dt);
     // Ribbons ride on the braid, so a wilder braid is the 'moving platform' mechanic.
     this.bg.swayAmp = 12 + clamp(this.level.difficulty.index, 0, 4) * 14;
@@ -531,6 +536,7 @@ export class World {
     pl.reset(0, 0);
     this.lives = this.route.lives;
     this.scoreBase = 0; this.scoreFrom = 0; this.topY = 0;
+    this.tally = { t: 0, suns: this.suns, hurts: 0, lives: 0 };
     this.nextMilestone = 100;
     this.bg.setWall(st, this.cam);
     this.setWood(st);      // (the level is still in the stage he leaves)
@@ -555,6 +561,7 @@ export class World {
     if (!this.canRetry) return false;
     this.lives--;
     this.retries++;
+    this.tally.lives++;
     this.passage = { retry: true, gate: null, t: GATE_OPEN, switched: false };
     this.audio.gate();
     return true;
@@ -985,7 +992,7 @@ export class World {
     this.cam.shake(4, 0.15);
     this.toast(`+${PUNCH_SUNS}`, '#ffe9a0', 0.9);
   }
-  onPlayerHurt(pl, src) { this.audio.hurt(); this.particles.hurtPuff(pl.x, pl.y + 100); this.cam.shake(10, 0.35); }
+  onPlayerHurt(pl, src) { this.tally.hurts++; this.audio.hurt(); this.particles.hurtPuff(pl.x, pl.y + 100); this.cam.shake(10, 0.35); }
   onPlayerDie(pl, cause) { if (this.canRetry) this.audio.hurt(); else this.audio.gameOver(); this.cam.shake(14, 0.5); }      // (no game-over tune while he goes on from a door)
 
   // ------------------------------------------------------------------- draw
