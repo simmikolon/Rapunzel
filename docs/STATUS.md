@@ -6,10 +6,10 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-11-30, `master` at "Merge element/snow-depth" (the snow as a
-space of flakes at depths of their own; before it "Merge element/rescue":
-the towers, the small title and the towers' screen, the endless climb
-behind its switch, the stats).
+As of 2026-11-30, `master` at "Merge element/christmas" (Christmas put up
+from the first of December to Epiphany; before it "Merge
+element/snow-depth", the snow as a space of flakes, and "Merge
+element/rescue", the towers and their screens).
 
 ## The game
 
@@ -29,6 +29,21 @@ from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
 
+- **Christmas** (`art/xmas.js`; `weather.js` CHRISTMAS says when: 1
+  December to 6 January, the winter's days and a table of its own;
+  `?season=christmas` for a visit, `?season=winter` the snow without
+  it): small pieces laid over the picture as it is. Outside: a fir with
+  twinkling candles and parcels and a snowman with the prince's crown
+  on the lawn, a garland under every second storey's string course and
+  a wreath between, the strings of lights in red, green, gold and white
+  on every zone's trees with snow on their bulbs, a garland along the
+  title's sign, and at night a sleigh that crosses the moon, its bells
+  heard as it comes (`audio.js` jingle; a string of lights brushed
+  rings them too). Inside: a fir in the hall and on the parlour's
+  walkways, a garland on every walkway's rail, a red paper star lit in
+  every window. The prince has a red cap on under his crown. Nothing is
+  hung on or under what one stands on. Purely for the eye and the ear:
+  nothing in the simulator. `tools/checks/christmas.mjs` counts it.
 - **The towers** (`stages.js` STAGES.towers, `finale.js`,
   `art/finale.js`; the plan is `docs/plans/towers.md`): reaching Rapunzel
   is a goal on the way. It is always the same tower; each time he reaches
@@ -210,7 +225,7 @@ from the checkout; nothing is on TestFlight yet.
   figure leave storms out. To do: switch it on in `web/dev/sim.js`, teach
   the bots to hold against it, measure, and set the baselines anew on
   purpose.
-- **Performance, what is left:** the sprites' own canvases (74 MB now)
+- **Performance, what is left:** the sprites' own canvases (75 MB now)
   are given back once the atlas is packed, but are all there while the
   game starts. `tools/checks/atlas.mjs` keeps a budget of 80 MB on that:
   the budget is ours and nearly used (the atlas itself is 1024 x 1339
@@ -223,6 +238,17 @@ from the checkout; nothing is on TestFlight yet.
   the iPhone Air and all was as before); a whole round's reading to
   300 m and beyond is missing; a storm adds a full-screen pass and some 400 sprites
   (if a phone shows it: paint the rain onto a few scrolling tiles).
+- **Christmas, what is left:** Lord Springalot has no cap, nor has the
+  prince of the opening story and of a finale (those draw him
+  themselves); Rapunzel and the witch have nothing on; the towers'
+  screen, the stats' screen and the landing page are as they were. In
+  a round the sleigh is seen for a second or two in the sky beside the
+  tower (it flies behind it; the whole ride shows where the tower has a
+  top). It costs 80 to 340 sprites a frame over the winter outside and
+  up to 300 inside (the parlour), most of it the strings of lights and
+  the garlands' lights: if a phone shows it, fewer strings
+  (`lights.js` XMAS.density) or lights. After 6 January it is gone by
+  itself; the art stays in the atlas all year (a quarter of a MB).
 - **Weather:** nothing of it inside the tower (it could show through the
   windows), and no snow lies on the tower itself (its plinth, sills and
   string courses: an element of its own). The rain is still three
@@ -281,6 +307,13 @@ from the checkout; nothing is on TestFlight yet.
   looks other than it did (its flakes no longer leap about): whether it
   is still stormy enough is for the eye. Frame times in snow were not
   read on a phone (fewer sprites than before, by the count).
+- Christmas was seen here in still pictures and frame by frame in films
+  of the same seconds with and without it (the start outside, a climb
+  outside and one inside, the hall, the parlour, the sleigh in the
+  opening story); the bells were written without a way to hear them.
+  Simon, having had the pictures and films: all good, leave it as it
+  is, merge; whether he played it or heard the bells he did not say.
+  Frame times with Christmas were not read on a phone.
 - With "sound in silent mode" on, another app's music is expected to stop
   when the game sounds. Nobody has said whether it does or whether it
   matters.

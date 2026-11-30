@@ -31,6 +31,7 @@ import { buildPotions } from './potions.js';
 import { buildObservatory } from './observatory.js';
 import { buildParlour } from './parlour.js';
 import { buildFinale } from './finale.js';
+import { buildXmas } from './xmas.js';
 
 // A life in the HUD (the tower in stages): the prince's head with its crown, cut from his standing sprite.
 function lifeIcon(prince) {
@@ -76,5 +77,6 @@ export function buildAllArt() {
     observatory: buildObservatory(),
     parlour: buildParlour(),
     finale: buildFinale(),
+    xmas: buildXmas(),
   };
 }

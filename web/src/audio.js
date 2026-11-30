@@ -355,6 +355,17 @@ class Synth {
     this.tone({ type: 'sine', freq: f, dur: 0.5, vol: 0.07 });
     this.tone({ type: 'triangle', freq: f * 2, dur: 0.22, vol: 0.025 });
   }
+  // Sleigh bells (Christmas: the sleigh that crosses the moon, a string of lights brushed in passing): a run of
+  // bright little strokes, each a few high partials and a breath of noise, not quite even in time or strength.
+  jingle(strokes = 6, vol = 1) {
+    for (let i = 0; i < strokes; i++) {
+      const delay = i * 0.13 + (i % 2) * 0.025, v = vol * (0.55 + 0.45 * ((i * 7) % 3) / 2);
+      this.tone({ type: 'triangle', freq: 3520, dur: 0.09, vol: 0.035 * v, delay });
+      this.tone({ type: 'sine', freq: 4699, dur: 0.07, vol: 0.025 * v, delay });
+      this.tone({ type: 'square', freq: 5920, dur: 0.03, vol: 0.008 * v, delay });
+      this.noise({ dur: 0.04, vol: 0.02 * v, filter: 'highpass', freq: 7000, delay });
+    }
+  }
   // The bell inside the tower, rung by a landing: a strike and its long hum.
   bell() {
     platform.haptic('spring');

@@ -1,4 +1,4 @@
-import { W, H, PARALLAX_TOWER } from './config.js';
+import { W, H, PX, PARALLAX_TOWER } from './config.js';
 import { TILE_H, TRUNK_W } from './art/tiles.js';
 import { hash, nightAlpha } from './altitude.js';
 import { mixHex, lerp, invLerp, smoothstep } from './util.js';
@@ -7,6 +7,7 @@ import { pillarTile, hasDoor, PILLAR_X, TORCH_Y, TORCH } from './pillars.js';
 import { drawVaultBack, vaultLighting } from './vault.js';
 import { drawChimneyBack, chimneyLighting } from './chimney.js';
 import { ROOMS, ROOM_PIECES, ROOM_SMALLS } from './rooms.js';
+import { TREE, SWAG, STAR } from './art/xmas.js';
 
 // The painter for the inside of the tower (places.js); the background hands
 // over to it when the round is climbed in there. Back to front:
@@ -57,6 +58,15 @@ const libraryAmount = (y) => { const f = floorsAt(y); return (f.a === LIBRARY ? 
 const BOOK_TINTS = ['#ffffff', '#cfe6ff', '#fff0c8'];               // ivy comes in at the windows up to where the trees end
 // How much of the picture at height y is FLOORS' row i (0 to 1, as its floor fades in and out).
 const floorAmount = (i, y) => { const f = floorsAt(y); return (f.a === i ? 1 - f.t : 0) + (f.b === i ? f.t : 0); };
+// Christmas inside the tower (art/xmas.js; the outside's painter knows whether it is: its `festive`). A paper star
+// hangs in every window that is not walled up, its thread fixed so high over the tile's foot (layer px), and is
+// lit. A garland of fir hangs on every walkway's hand rail (so far over its boards), six swags with a bow at each
+// fixing; in the hall, which has no walkways, two swags hang under each window's sill (so far under its top). A
+// fir stands in the hall beside the door (so many px from the middle, its parcels so far from it), and in the
+// parlour on every second storey's walkway, where the furniture of its left side would be. All of it stepped back
+// toward the wall as the room's own things are, the fir least; none where the lights are out.
+const XMAS = { star: 348, rail: 56, sill: 20, hallFir: -182, hallGifts: 16, firPool: [210, 0.15], starPool: [170, 0.1] };
+let festive = false;
 // A room that is named for every height just now (level.js `room`: a
 // stage's theme may name its room): its row in FLOORS, or -1 for the floors
 // by height. The painter sets it for the frame (drawBack).
@@ -129,6 +139,8 @@ function storeyOn(kb, floor) {
       small: (h2 >>> 3) % 100 < 55 ? { kind: floor.small[(h2 >>> 20) % floor.small.length], lit: (h2 >>> 4) % 100 < 65, x: side * 104, ly: L + G.smallAt, h: h2 } : null,
     });
   }
+  // (at Christmas the parlour has its fir: on every second storey, in the place of what stands left of the window)
+  if (festive && G.room === 'parlour' && (kb / WINDOW_EVERY) % 2 === 0) sides[0].furniture = { kind: 'fir', look: 0, x: -186, ly: L + TREE.h * PX, h: 0, onWalk: true };
   return { L, walk: G.walk, room: G.room, sides };
 }
 
@@ -188,6 +200,7 @@ export class Interior {
     this.art = art;
     this.bg = bg;                // the outside's painter: its sky, forest and braid are what the windows show
     this.glows = [];             // this frame's light pools: [sx, sy, radius, colour, alpha]
+    this.starOpt = { rot: 0 };
     this.vault = false;          // this frame is the treasury's (vault.js draws it)
     this.chimney = false;        // or the chimney's (chimney.js)
     this.darkAt = NO_DARK;
@@ -265,7 +278,9 @@ export class Interior {
       }
       g.blit((st.room ? this.art[st.room] : A)[st.walk], cx, wy, tintAt(st.L / PARALLAX_TOWER));
       g.rect(TRUNK_W + cam.ox, wy + 64, W - 2 * TRUNK_W, 16, 'rgba(0,0,0,0.16)');                                  // its shadow on the wall
+      if (festive && wy > -20 && wy - XMAS.rail < H && !this.walled(kb)) this.drawGarland(g, cx, wy - XMAS.rail, 6, kb, time);      // Christmas: a garland on its rail (where it is in the picture)
     }
+    if (festive) this.drawFestive(g, cam, camF, time, first, last);
     // Ivy has come in at some of the windows, as long as there are trees
     // outside: over the sill, or up the wall beside it.
     for (let k = Math.max(WINDOW_FIRST, Math.floor((first - 2) / WINDOW_EVERY) * WINDOW_EVERY); k <= last; k += WINDOW_EVERY) {
@@ -388,8 +403,49 @@ export class Interior {
     } else if (d.kind === 'clock') {
       g.blit(A.pendulum, dx, dy + 76, { rot: Math.sin(time * 2.6 + k) * 0.32 });
       g.blit(A.clock, dx, dy);
-    } else if (ROOM_PIECES[d.kind]) { const P = ROOM_PIECES[d.kind]; P.draw(this, g, this.art[P.room], d, dx, dy, side, k, time, world); }
+    } else if (d.kind === 'fir') this.drawFir(g, dx, dy + TREE.h * PX, time, k);      // Christmas: the parlour's fir
+    else if (ROOM_PIECES[d.kind]) { const P = ROOM_PIECES[d.kind]; P.draw(this, g, this.art[P.room], d, dx, dy, side, k, time, world); }
     else this.drawHanging(g, d, dx, dy, time, k, princeX);
+  }
+
+  // Christmas inside (XMAS above; art/xmas.js). A garland of `n` swags, its middle at cx and its fixings at y on
+  // the screen, a bow at each of them and three small lights to a swag.
+  drawGarland(g, cx, y, n, k, time) {
+    const A = this.art.xmas.inside, sw = SWAG.w * PX, x0 = cx - n * sw / 2;
+    for (let i = 0; i < n; i++) {
+      g.blit(A.swag, x0 + i * sw, y);
+      for (const lx of SWAG.lights) this.bg.spark(g, x0 + i * sw + lx * PX, y + (SWAG.at(lx) + 3) * PX, k * 5 + i * 3 + lx, time, false);
+    }
+    for (let i = 0; i <= n; i++) g.blit(A.bow, x0 + i * sw, y + PX);
+  }
+  // The fir, its foot at (x, base) on the screen: its candles twinkle, its star glows, and it lights what is about it.
+  drawFir(g, x, base, time, k) {
+    const left = x - TREE.w * PX / 2, top = base - TREE.h * PX;
+    if (base < -10 || top > H + 10) return;      // (not in the picture)
+    g.blit(this.art.xmas.inside.fir, x, base);
+    g.halo(left + (TREE.star[0] + 0.5) * PX, top + (TREE.star[1] + 0.5) * PX, 34, '#ffd43a', 0.3 + 0.08 * Math.sin(time * 2.3 + k), this.bg.sparkGlow);
+    for (let i = 0; i < TREE.lights.length; i++) this.bg.spark(g, left + TREE.lights[i][0] * PX, top + TREE.lights[i][1] * PX, i * 3 + 1 + k, time, true);
+    this.glow(x, base - TREE.h * PX / 2, XMAS.firPool[0], '#ffcf80', XMAS.firPool[1]);
+  }
+  // The windows' stars, and in the hall the garlands under the windows' sills.
+  drawFestive(g, cam, camF, time, first, last) {
+    const A = this.art.xmas, cx = W / 2 + cam.ox, o = this.starOpt;
+    for (let k = Math.max(WINDOW_FIRST, Math.floor((first - 2) / WINDOW_EVERY) * WINDOW_EVERY); k <= last; k += WINDOW_EVERY) {
+      const y = H - (k * TILE_H + XMAS.star - camF) + cam.oy, heart = y + STAR.heart * PX, fl = 0.85 + 0.15 * Math.sin(time * 1.7 + k * 2.1);
+      if (this.walled(k) || y < -80 || y > H + 320) continue;      // (not in the picture: neither is the garland under its sill)
+      o.rot = Math.sin(time * 0.9 + k) * 0.05;
+      g.halo(cx, heart, 50, STAR.light, 0.4 * fl, this.bg.sparkGlow);
+      g.blit(A.star, cx, y, o);
+      this.glow(cx, heart, XMAS.starPool[0], STAR.light, XMAS.starPool[1] * fl);
+      if (!floorOfStorey(k).galleried) this.drawGarland(g, cx, H - (k * TILE_H + SILL - XMAS.sill - camF) + cam.oy, 2, k, time);
+    }
+  }
+  // The hall's fir, on the flagstones beside the door, and its parcels.
+  drawHallFir(g, cam, time) {
+    if (cam.y > TREE.h * PX + 60) return;
+    const x = cam.sx(XMAS.hallFir), y = cam.sy(0);
+    this.drawFir(g, x, y, time, 0);
+    g.blit(this.art.xmas.gifts, x + XMAS.hallGifts, y);
   }
 
   // One small thing on the wall.
@@ -477,6 +533,7 @@ export class Interior {
     const room = world && world.level ? world.level.room : null;      // a room named for every height (a stage's theme)
     named = room && ROOM_FLOOR[room] != null ? ROOM_FLOOR[room] : -1;
     const bg = this.bg;
+    festive = !!bg.festive;      // Christmas is put up in here too
     this.glows.length = 0;
     // in the treasury the room is another (vault.js)
     this.vault = !!(world && world.vault && world.place.vault);
@@ -492,6 +549,7 @@ export class Interior {
     this.drawWall(g, cam, time, world);
     this.drawChain(g, cam, time);
     this.drawFloor(g, cam);
+    if (festive) this.drawHallFir(g, cam, time);
     this.drawPillars(g, cam, time, world);
   }
 

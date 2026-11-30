@@ -27,6 +27,11 @@ const WIRE = '#1f2d27';
 const SEGMENTS = 24;
 // Which bulbs a string carries, in order: warm white only, a party mix, pink and white.
 const STYLES = [[0], [0, 1, 2, 4, 3], [1, 0]];
+// At Christmas (setFestive; weather.js CHRISTMAS) the strings are in its colours and on every zone's trees, from
+// the lawn to the treeline: red and green; red and gold; red, white, green and gold in turn; gold and white.
+// `density`: the share of the slots that have one. `salt`: they hang where another hash puts them, which has one
+// between the gate and the title's sign.
+const XMAS = { styles: [[5, 6], [5, 7], [5, 0, 6, 7], [7, 0]], density: 0.75, salt: 27000 };
 
 export class StringLights {
   constructor(art) {
@@ -34,6 +39,16 @@ export class StringLights {
     this.strings = new Map();   // slot -> string or null (fixed by hash)
     this.states = new Map();    // slot -> what moves: bounce, wave, guests
     this.glows = [];            // this frame's bulbs for the light layer: [sx, sy, colour, brightness]
+    this.festive = false;       // Christmas: its strings, not the forest's
+    this.snow = 0;              // how much snow lies on the bulbs in this frame, 0..1 (draw is told)
+    this.capOpt = { rot: 0, alpha: 1 };
+  }
+
+  // Christmas is put up, or taken down: other strings at other heights.
+  setFestive(on) {
+    if (on === this.festive) return;
+    this.festive = on;
+    this.strings.clear(); this.states.clear();
   }
 
   // A new round: the birds are back on their wires.
@@ -44,14 +59,14 @@ export class StringLights {
   stringAt(j) {
     if (this.strings.has(j)) return this.strings.get(j);
     let s = null;
-    const seed = hash(j * 53 + 17);
+    const X = this.festive, seed = hash(j * 53 + 17 + (X ? XMAS.salt : 0));
     const yL = j * SLOT + 140 + (seed % (SLOT - 300));
-    if (j >= 0 && yL < TREELINE_Y - 3 * TILE_H && (hash(seed + 1) % 100) < DENSITY * 100 * deepForestAmount(yL)) {
+    if (j >= 0 && yL < TREELINE_Y - 3 * TILE_H && (hash(seed + 1) % 100) < (X ? XMAS.density : DENSITY * deepForestAmount(yL)) * 100) {
       const pick = hash(seed + 4) % 100, guest = hash(seed + 5) % 100;
       const n = 8 + (hash(seed + 7) % 3);
       s = {
         j, seed, yL, yR: yL + (hash(seed + 2) % 241) - 120, sag: 80 + (hash(seed + 3) % 70),
-        style: STYLES[pick < 35 ? 0 : pick < 80 ? 1 : 2], n,
+        style: X ? XMAS.styles[pick % XMAS.styles.length] : STYLES[pick < 35 ? 0 : pick < 80 ? 1 : 2], n,
         ph: (seed % 628) / 100,
         loose: hash(seed + 6) % 3 === 0 ? hash(seed + 8) % n : -1,     // a bulb with a loose contact
         wraps: [2 + (hash(seed + 9) % 2), 2 + (hash(seed + 10) % 2)],  // turns around the left and the right trunk
@@ -158,15 +173,17 @@ export class StringLights {
     for (const b of st.birds) if (b.state === 'perched') this.flush(b, p);
     const c = BULBS[s.style[Math.round(u * (s.n + 1)) % s.style.length]].glow;
     for (let i = 0; i < 3; i++) world.particles.glint(wx + (Math.random() - 0.5) * 60, wy - 20 + (Math.random() - 0.5) * 30, c);
-    if (st.ring <= 0) { st.ring = 0.5; world.audio.chime(s.note); }
+    if (st.ring <= 0) { st.ring = 0.5; world.audio.chime(s.note); if (this.festive && world.audio.jingle) world.audio.jingle(3, 0.8); }      // (at Christmas there are bells on it)
   }
 
   // -------------------------------------------------------------------- draw
   // Behind the platforms and the prince: first every wire (so the vector
-  // lines batch), then the bulbs and who sits among them.
-  draw(g, cam, time, gust) {
+  // lines batch), then the bulbs and who sits among them. `snow`: how much
+  // snow lies (0..1): it lies on the bulbs too.
+  draw(g, cam, time, gust, snow = 0) {
     const A = this.art.lights;
     this.glows.length = 0;
+    this.snow = snow;
     const j0 = Math.floor((cam.y - 400) / SLOT), j1 = Math.floor((cam.top + 300) / SLOT);
     const vis = [];
     for (let j = j0; j <= j1; j++) {
@@ -228,12 +245,14 @@ export class StringLights {
 
   // One bulb hanging from (sx, sy) with brightness b: a small halo behind it,
   // the glass, white heat when the wave passes; dark and grey when it is out.
+  // Where snow lies it has a cap of it (art/xmas.js bulbSnow).
   bulb(g, A, sx, sy, ci, b, rot) {
     const c = BULBS[ci], spr = A.bulbs[ci];
     if (sy < -60 || sy > H + 60) return;
     g.halo(sx, sy + 20, 44, c.glow, 0.32 * Math.min(1.4, b), { glow: 0.3 });
     g.blit(spr, sx, sy, b < 0.4 ? { rot, tint: '#70747e' } : { rot, glow: 0.3 });
     if (b > 1.05) g.blit(spr, sx, sy, { rot, blend: 'add', alpha: Math.min(0.8, (b - 1) * 1.1) });
+    if (this.snow > 0.01) { const o = this.capOpt; o.rot = rot; o.alpha = this.snow; g.blit(this.art.xmas.bulbSnow, sx, sy, o); }      // a cap of snow on its socket
     this.glows.push([sx, sy + 20, c.glow, b]);
   }
 

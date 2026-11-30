@@ -503,6 +503,9 @@ export class Player {
     let pose = this.pose();
     if (pose === 'boosting' && A.right.boosting2 && Math.floor(this.idleT * 16) % 2) pose = 'boosting2';      // the rocket's flame, two lengths of it
     const s = (left && A.left ? A.left : A.right)[pose];
+    // At Christmas the prince has a red cap on under his crown (art/xmas.js): a piece of its own for each pose,
+    // anchored as he is, so it is drawn with his options and mirrored where he is.
+    const cap = F.art === 'prince' && this.world.christmas ? art.xmas.caps[pose] : null, capFlip = left;
     const t = this.idleT;
     const blink = this.invuln > 0 && this.state !== 'dead' && Math.floor(this.invuln * 14) % 2 === 0;
     const alpha = blink ? 0.35 : 1;
@@ -550,6 +553,7 @@ export class Player {
         // a glassy prince: a pale rim so the player still sees him, what is left of him inside it
         rim(x, PX, 0.3 + 0.08 * Math.sin(t * 6), () => POWER_FX.cloakGlow, 0.15);
         g.blit(s, x, sy, { ...opts, alpha: alpha * (0.42 + 0.08 * Math.sin(t * 7)), tint: POWER_FX.cloakTint });
+        if (cap) g.blit(cap, x, sy, { ...opts, flip: capFlip, alpha: alpha * (0.42 + 0.08 * Math.sin(t * 7)), tint: POWER_FX.cloakTint });
         return;
       }
       if (fx === 'star') {
@@ -560,6 +564,7 @@ export class Player {
         rim(x, PX, 1, (i) => rainbow(t * 1.2 + i / 4), 0.15);
       }
       g.blit(s, x, sy, opts);
+      if (cap) { capOpts.sx = opts.sx; capOpts.sy = opts.sy; capOpts.alpha = opts.alpha; capOpts.rot = opts.rot; capOpts.flip = capFlip; g.blit(cap, x, sy, capOpts); }
       if (fx === 'star') g.blit(sil, x, sy, { ...opts, alpha: 0.25, tint: rainbow(t * 1.2 + 0.5), blend: 'add' });   // and a wash of colour over him
     };
     body(0);
@@ -573,3 +578,5 @@ export class Player {
 
 // The four sides a rim is drawn to.
 const RIM = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+// The cap's options on its draw call: his own, mirrored where he is.
+const capOpts = { sx: 1, sy: 1, alpha: 1, rot: 0, flip: false };

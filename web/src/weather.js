@@ -127,6 +127,14 @@ export function isWinter(d = new Date()) {
   const m = d.getMonth() + 1, day = d.getDate();
   return (m === WINTER.from[0] && day >= WINTER.from[1]) || (m === WINTER.to[0] && day <= WINTER.to[1]);
 }
+// Christmas is put up for as long (art/xmas.js; world.js `christmas`, background.js setFestive): Advent to Epiphany.
+// The same days as the winter's now, and a table of its own, so that either can be moved without the other.
+// (?season=christmas says that it is, for a visit: snowed in and decorated; ?season=winter is the snow without it.)
+export const CHRISTMAS = { from: [12, 1], to: [1, 6] };
+export function isChristmas(d = new Date()) {
+  const m = d.getMonth() + 1, day = d.getDate(), X = CHRISTMAS;
+  return (m === X.from[0] && day >= X.from[1]) || (m === X.to[0] && day <= X.to[1]);
+}
 const SPAN_PAD = 120;
 const mod = (v, m) => ((v % m) + m) % m;
 

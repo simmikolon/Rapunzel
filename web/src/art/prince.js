@@ -154,17 +154,28 @@ function drawPrince(t, o) {
   p(9 + x, headTop + 7, 1, 1, C.cheek); p(16 + x, headTop + 7, 1, 1, C.cheek); // cheeks
 }
 
+// His sprite's size in art px, and what the pose `hurt` is tinted with.
+export const PRINCE_SIZE = { w: 26, h: 58, hurt: ['#ff2a2a', 0.45] };
+// His poses: what drawPrince is given for each (`hurt`: tinted). What is put on him for a season is fitted to
+// them (art/xmas.js: his cap).
+export const PRINCE_POSES = {
+  standing: { springGap: 2, legBend: 0, hair: 'neutral', cape: 'neutral', eyes: 'open', mouth: 'smile' },
+  bounceDown: { springGap: 1, legBend: 3, hair: 'neutral', cape: 'up', eyes: 'squint', mouth: 'grit', legSpread: 1 },
+  bounceUp: { springGap: 3, legBend: 0, hair: 'down', cape: 'down', eyes: 'open', mouth: 'o' },
+  jumpUp: { springGap: 2, legBend: 0, hair: 'down', cape: 'down', eyes: 'open', mouth: 'smile' },
+  falling: { springGap: 2, legBend: 1, hair: 'up', cape: 'up', eyes: 'wide', mouth: 'o', legSpread: 1 },
+  boosting: { springGap: 3, legBend: 0, hair: 'down', cape: 'side', eyes: 'squint', mouth: 'grit', flame: true },
+  hurt: { springGap: 2, legBend: 1, hair: 'up', cape: 'side', eyes: 'x', mouth: 'o', legSpread: 1, hurt: true },
+};
+// The row of his sprite at which his head begins in a pose (drawPrince's `headTop`, which follows from the
+// spring and the legs; the three rows above it are his crown).
+export const princeHeadTop = (o) => 19 - 4 * (o.springGap ?? 2) + (o.legBend ?? 0);
+
 export function buildPrince() {
-  const W = 26, H = 58;
-  const mk = (o) => makeSprite(W, H, (t) => drawPrince(t, o));
-  const standing = mk({ springGap: 2, legBend: 0, hair: 'neutral', cape: 'neutral', eyes: 'open', mouth: 'smile' });
-  const bounceDown = mk({ springGap: 1, legBend: 3, hair: 'neutral', cape: 'up', eyes: 'squint', mouth: 'grit', legSpread: 1 });
-  const bounceUp = mk({ springGap: 3, legBend: 0, hair: 'down', cape: 'down', eyes: 'open', mouth: 'o' });
-  const jumpUp = mk({ springGap: 2, legBend: 0, hair: 'down', cape: 'down', eyes: 'open', mouth: 'smile' });
-  const falling = mk({ springGap: 2, legBend: 1, hair: 'up', cape: 'up', eyes: 'wide', mouth: 'o', legSpread: 1 });
-  const boosting = mk({ springGap: 3, legBend: 0, hair: 'down', cape: 'side', eyes: 'squint', mouth: 'grit', flame: true });
-  const hurt = tint(mk({ springGap: 2, legBend: 1, hair: 'up', cape: 'side', eyes: 'x', mouth: 'o', legSpread: 1 }), '#ff2a2a', 0.45);
-  const sprites = { standing, bounceDown, bounceUp, jumpUp, falling, boosting, hurt };
+  const W = PRINCE_SIZE.w, H = PRINCE_SIZE.h;
+  const mk = (o) => { const s = makeSprite(W, H, (t) => drawPrince(t, o)); return o.hurt ? tint(s, PRINCE_SIZE.hurt[0], PRINCE_SIZE.hurt[1]) : s; };
+  const sprites = {};
+  for (const [pose, o] of Object.entries(PRINCE_POSES)) sprites[pose] = mk(o);
   const flipped = {};
   for (const k of Object.keys(sprites)) flipped[k] = flipH(sprites[k]);
   // Every pose once more as a flat white shape: tinted and drawn a pixel to

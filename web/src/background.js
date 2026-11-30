@@ -15,6 +15,7 @@ import { TRUNK_W } from './art/tiles.js';
 import { TREE_FOOT } from './art/trees.js';
 import { Atmosphere } from './atmosphere.js';
 import { Weather, WEATHER, RAIN_COLOR, SNOW_COLOR } from './weather.js';
+import { TREE, SWAG, XMAS_LIGHTS, SLEIGH } from './art/xmas.js';
 import { StringLights } from './lights.js';
 import { Interior } from './interior.js';
 import { windowsBetween } from './windows.js';
@@ -122,6 +123,19 @@ const HUNG = { lanternUp: 96, bannerUp: 150, halo: [76, 0.24], pool: [150, 0.2, 
 // second), its halo (how wide, how strong by day and what the dark adds), its pool on the wall (how wide, how strong
 // once it is dark, and the share of that it has by day), and the sparks that rise from it (how many, how far, px).
 const FIRE = { up: 92, fps: 9, halo: [58, 0.1, 0.18], pool: [170, 0.24, 0.25, '#ffa24c'], sparks: [2, 84] };
+// Christmas (weather.js CHRISTMAS, art/xmas.js): on the lawn a fir at this many px right of the tower's middle
+// (before the right tree's foot, where its fern is), its parcels this far from it, and a snowman at the other side
+// of the gate (before the left tree's foot, between its door and its mushrooms); on the tower a wreath's bow this far above a
+// storey's sill (layer px). A light of the fir or of a garland: how fast it twinkles (per second, from .. to) and how
+// wide its small halo is; `pool`: the light the fir and a garland throw on what is about them once it is darker
+// (how wide, how high, how strong).
+const XMAS = { tree: 198, gifts: -22, snowman: -204, wreathUp: 176, twinkle: [1.4, 3.2], halo: 16, pool: { tree: [150, 170, 0.14], swag: [250, 70, 0.07] } };
+// The sleigh that crosses the moon at Christmas (art/xmas.js): its first ride so many seconds into a round's clock,
+// one every so many after that, each taking so long; it comes in this far outside the picture, this far under the
+// moon, and rises this far on its way across (so that it passes before the moon, which is at the right), from the
+// left and from the right in turn. `night`: only where the night is this far in.
+const SLEIGH_RIDE = { first: 5, every: 50, takes: 16, out: 130, under: 70, rise: 86, night: 0.5 };
+const MOON = { x: W - 150, y: 170 };
 // What stands out at the wall's edges (`edge`): a pair of gargoyles at every second storey's string course. When it
 // rains the course's water runs out of them: so many drops in the air, falling this far (px) in this long (s).
 const SPOUT = { drops: 7, fall: 300, time: 0.62 };
@@ -164,6 +178,12 @@ export class Background {
     this.glows = [];             // what shines in the dark wood in this frame, five numbers each: where, how wide, how strong, which of GLOWS
     this.shelfOpt = { alpha: 1, glow: 0.5 };
     this.dark = 0;               // how dark it is where the camera is, 0..1: lanterns and an oriel's window are lit by it (drawHung works it out)
+    this.festive = false;        // Christmas is put up (setFestive: the world says so)
+    this.sparkGlow = { glow: 0.7 };
+    this.sleighOpt = { alpha: 1, flip: false, rot: 0 };
+    this.sleighHeard = -1;       // the sleigh's ride whose bells were last heard
+    this.sparks = [];            // the garlands' lights in this frame, three numbers each: where, and which of them it is
+    this.pools = [];             // what throws a Christmas light on what is about it in this frame, four numbers each: where, how wide, how high
     this.top = null;             // the opening story (story.js): where the tower ends, { ly: the wall's upper edge, sill: Rapunzel's window, look: { dy, blink } } (layer px); null: it has no end
                                  // (a tower's finale, finale.js: { ly, sill: her balcony's floor, balcony: true, on: who stands on it, drawn })
     const r = new RNG(42);
@@ -183,6 +203,9 @@ export class Background {
 
   // Where the round is climbed (places.js): the world says so before every reset.
   setPlace(place) { this.place = place; }
+  // Whether Christmas is put up (world.js `christmas`): the lawn's fir and snowman, the tower's garlands and wreaths,
+  // and the strings of lights on every zone's trees in its colours.
+  setFestive(on) { this.festive = !!on; this.lights.setFestive(this.festive); }
   // The endless tower's wall for a round: another tower from every seed (towerwall.js TowerPlan).
   rollWall(seed) { this.plan = new TowerPlan(seed); this.wallSeed = seed; }
   // In stages: the tower's wall for the stage `st` that begins with the camera where it is (towerwall.js stageWall:
@@ -236,7 +259,8 @@ export class Background {
         const tw = 0.5 + 0.5 * Math.sin(time * 2 + s.ph);
         g.rect(Math.round(s.x), Math.round(sy), s.s, s.s, '#ffffff', night * (0.4 + 0.6 * tw), { glow: 0.7 * bloom });
       }
-      g.blit(this.art.tiles.moon, this.inside ? W / 2 + 16 : W - 150, (this.inside ? 330 : 170) + Math.sin(time * 0.2) * 4, { alpha: night, glow: 0.6 * bloom });
+      g.blit(this.art.tiles.moon, this.inside ? W / 2 + 16 : MOON.x, (this.inside ? 330 : MOON.y) + Math.sin(time * 0.2) * 4, { alpha: night, glow: 0.6 * bloom });
+      if (this.festive && !this.inside) this.drawSleigh(g, time, night);
     }
     const ca = cloudAlpha(cam.y);
     if (ca > 0) {
@@ -248,6 +272,21 @@ export class Background {
         g.blit(this.art.tiles.clouds[c.v], sx, sy, { alpha: ca * (1 - 0.3 * back), tint: back > 0 ? '#dce9f6' : undefined });
       }
     }
+  }
+
+  // Which of the sleigh's rides the clock is in, and how far through it (0..1; over 1: between two rides).
+  sleighRide(time) { const R = SLEIGH_RIDE, t = time - R.first; return t < 0 ? { n: -1, u: 2 } : { n: Math.floor(t / R.every), u: (t % R.every) / R.takes }; }
+  // The sleigh that crosses the moon at Christmas (art/xmas.js): now and then it comes in at one side of the night
+  // sky, rises before the moon and is gone at the other, its reindeer at a gallop, the leading one's nose alight.
+  drawSleigh(g, time, night) {
+    const R = SLEIGH_RIDE, { n, u } = this.sleighRide(time);
+    if (u > 1 || night < 0.05) return;
+    const dir = n % 2 ? -1 : 1, s = this.art.xmas.sleigh[Math.floor(time * 7) % 2];
+    const x = W / 2 + dir * lerp(-W / 2 - R.out, W / 2 + R.out, u), y = MOON.y + R.under - Math.sin(u * Math.PI) * R.rise + Math.sin(time * 2.3) * 4;
+    const o = this.sleighOpt;
+    o.alpha = Math.min(1, night * 1.6); o.flip = dir < 0; o.rot = -dir * Math.cos(u * Math.PI) * 0.1;
+    g.blit(s, x, y, o);
+    g.halo(x + dir * (SLEIGH.nose[0] - SLEIGH.w / 2) * PX, y + (SLEIGH.nose[1] - SLEIGH.h / 2) * PX, 14, '#ff6a55', 0.55 * o.alpha, this.sparkGlow);
   }
 
   // The forest behind the tower (art/backdrop.js): a far layer, the air
@@ -351,6 +390,7 @@ export class Background {
     this.drawWindows(g, cam, camF, time, world);
     const blockers = world ? world.platforms.filter((p) => p.kind === 'balcony' || p.kind === 'gate') : [];
     this.drawHung(g, cam, camF, time, wall, blockers);
+    this.drawFestive(g, cam, camF, wall, blockers);
     this.drawDoves(g, cam, camF, time, wall, blockers, world);
     // the tower's foot (art/tower.js): its plinth, the witch's gate and her arms, over the lowest tiles and the first string course
     if (camF < FOOT.up * PX + 20) g.blit(t.towerFoot, W / 2 + cam.ox, H + camF + cam.oy);
@@ -370,6 +410,7 @@ export class Background {
     const wallTop = this.wallTop(cam);
     if (this.towerVeil.alpha > 0 && wallTop < H) g.rect(W / 2 - TOWER_W / 2 + cam.ox, wallTop, TOWER_W, H - wallTop, this.towerVeil.color, this.towerVeil.alpha);
     this.drawHungLights(g);
+    this.drawFestiveLights(g, time);
     this.fireTime = time; this.drawFires(g, time);
     this.drawMarks(g, cam, camF, time, wall, blockers);
     this.drawEdge(g, cam, camF, time, wall, blockers);
@@ -419,6 +460,74 @@ export class Background {
         if (caps > 0.01) g.rect(x - BANNER.rod * PX / 2, sy - PX, BANNER.rod * PX, PX, SNOW_COLOR, caps);
       }
     }
+  }
+  // Christmas on the tower (art/xmas.js): under every second storey's string course a garland of fir, hung in five
+  // swags with a bow at each fixing; on the storeys between, a wreath on the side that has no window, where nothing
+  // else hangs. None at the foot or beside Rapunzel's own window; no garland where a gallery runs round the tower,
+  // no wreath where a balcony or a gate sits or the masons are at work. Under the wall's veil, as what hangs on it is; a
+  // garland's lights are drawn after the veil (drawFestiveLights).
+  drawFestive(g, cam, camF, wall, blockers) {
+    const L = this.sparks, P = this.pools;
+    L.length = 0; P.length = 0;
+    if (!this.festive) return;
+    const A = this.art.xmas, x0 = W / 2 - TOWER_W / 2 + cam.ox;
+    for (let i = Math.max(1, Math.floor((camF - 220 - WINDOW_FIRST) / WINDOW_STOREY)); ; i++) {
+      const sill = WINDOW_FIRST + i * WINDOW_STOREY, ly = sill + STRING_COURSE;
+      if (sill > camF + H + 60 || (this.top && sill > this.top.sill - 520)) break;
+      const m = wall.markAt(i);
+      if (i % 2 === 0) {
+        if (m && m.kind === 'ring') continue;
+        const sy = H - (ly - camF) + cam.oy + COURSE - PX;
+        for (let n = 0; n < 5; n++) {
+          const x = x0 + n * SWAG.w * PX;
+          g.blit(A.swag, x, sy);
+          for (const lx of SWAG.lights) L.push(x + lx * PX, sy + (SWAG.at(lx) + 3) * PX, i * 5 + n * 3 + lx);
+        }
+        for (let n = 1; n < 5; n++) g.blit(A.bow, x0 + n * SWAG.w * PX, sy + PX);
+        P.push(W / 2 + cam.ox, sy + 4 * PX, XMAS.pool.swag[0], XMAS.pool.swag[1], XMAS.pool.swag[2]);
+        continue;
+      }
+      const w = windowAt(i), side = w.side === 'L' ? 'R' : 'L';
+      if (wall.hungAt(i) || (m && (m.kind === 'clock' || m.side === side)) || blockedBy({ side, ly: sill }, blockers)) continue;
+      const skin = wall.skinAt(Math.floor((sill + 60) / TILE_H));
+      if (skin && skin.kind === 'mended') continue;
+      g.blit(A.wreath, W / 2 - w.x + cam.ox, H - (sill - camF) + cam.oy - XMAS.wreathUp);
+    }
+  }
+  // One light of Christmas at (x, y), the k-th: two art pixels of its colour, one above the other, that twinkle at
+  // their own pace; `halo`: with a small halo about them (the fir's candles: there are few of those).
+  spark(g, x, y, k, time, halo) {
+    const color = XMAS_LIGHTS[k % XMAS_LIGHTS.length], a = 0.55 + 0.45 * Math.sin(time * lerp(XMAS.twinkle[0], XMAS.twinkle[1], (k * 37 % 100) / 100) + k * 1.9);
+    if (halo) g.halo(x + PX / 2, y + PX, XMAS.halo, color, 0.42 * a, this.sparkGlow);
+    g.rect(x, y, PX, 2 * PX, color, 0.65 + 0.35 * a, this.sparkGlow);
+  }
+  // The garlands' lights, over the wall's veil.
+  drawFestiveLights(g, time) {
+    const L = this.sparks;
+    for (let n = 0; n < L.length; n += 3) this.spark(g, L[n], L[n + 1], L[n + 2], time, false);
+  }
+  // Christmas on the lawn (art/xmas.js): the snowman left of the gate, the fir right of it with its candles and its
+  // star alight, the parcels under it. They stand before the two trees' feet, and in the snow as those do.
+  drawLawnFestive(g, cam, time) {
+    if (!this.festive) return;
+    const y = cam.sy(0) - PX;      // (the snow's edge, laid over them below, takes their last pixel)
+    if (y - TREE.h * PX > H) return;
+    const A = this.art.xmas, tx = W / 2 + XMAS.tree + cam.ox, sx = W / 2 + XMAS.snowman + cam.ox;
+    g.blit(A.snowman, sx, y);
+    g.blit(A.tree, tx, y);
+    const left = tx - TREE.w * PX / 2, top = y - TREE.h * PX;
+    g.halo(left + (TREE.star[0] + 0.5) * PX, top + (TREE.star[1] + 0.5) * PX, 34, C.sun2, 0.3 + 0.08 * Math.sin(time * 2.3), this.sparkGlow);
+    for (let i = 0; i < TREE.lights.length; i++) this.spark(g, left + TREE.lights[i][0] * PX, top + TREE.lights[i][1] * PX, i * 3 + 1, time, true);
+    g.blit(A.gifts, tx + XMAS.gifts, y);
+    this.weather.drawDrift(g, cam, sx - A.snowman.w / 2 - 8, sx + A.snowman.w / 2 + 8);
+    this.weather.drawDrift(g, cam, tx + XMAS.gifts - A.gifts.w / 2 - 8, tx + A.tree.w / 2 + 8);
+    this.pools.push(tx, y - TREE.h * PX / 2, XMAS.pool.tree[0], XMAS.pool.tree[1], XMAS.pool.tree[2]);
+  }
+  // In the light layer: what the fir's candles and a garland's lights throw on what is about them, warm, and more
+  // of it the darker the picture is.
+  drawFestiveGlow(g) {
+    const P = this.pools, k = 0.6 + this.dark;
+    for (let n = 0; n < P.length; n += 5) g.puff(P[n], P[n + 1], P[n + 2], P[n + 3], '#ffcf80', P[n + 4] * k, SOFT_ADD);
   }
   // The tower's clock (towerwall.js `mark` 'clock', art/hung.js): its dial, and its two hands where the time it really
   // is puts them, the long one by five minutes, the short one by the hour. A hand is one of three sprites turned by
@@ -914,9 +1023,10 @@ export class Background {
     this.weather.drawGround(g, cam);
     this.atmo.drawLawnMist(g, cam, time);
     this.drawTrees(g, cam, time);
+    this.drawLawnFestive(g, cam, time);
     this.drawFungi(g, cam, time);
     this.drawOwls(g, cam, time);
-    this.lights.draw(g, cam, time, this.atmo.gustEnv());
+    this.lights.draw(g, cam, time, this.atmo.gustEnv(), this.weather.has('caps'));
     this.atmo.drawLife(g, cam, time);
     this.atmo.drawShafts(g, cam, time);
   }
@@ -935,6 +1045,11 @@ export class Background {
     else if (world && world.toast && WEATHER[kind] && !WEATHER[kind].gusts && this.weather.b.gusts) world.toast('The storm has passed', '#ffe9a8', 2.2);
     this.weather.want(kind);
     this.weather.update(dt, time, world && world.audio);
+    // the sleigh's bells, as it comes in (where it is night and Christmas)
+    if (this.festive && world && world.audio && world.audio.jingle) {
+      const ride = this.sleighRide(time);
+      if (ride.u < 0.2 && ride.n !== this.sleighHeard && nightAlpha(cam.y) > SLEIGH_RIDE.night) { this.sleighHeard = ride.n; world.audio.jingle(7, 0.7); }
+    }
     this.lights.update(dt, cam, time, world, this.atmo.gustEnv());
   }
 
@@ -1016,6 +1131,7 @@ export class Background {
     this.weather.drawLight(g);
     this.lights.drawGlow(g);      // lamps shine through the time of day
     this.drawHungGlow(g);
+    this.drawFestiveGlow(g);
   }
 
   drawVignette(g) { g.vignette(); }
