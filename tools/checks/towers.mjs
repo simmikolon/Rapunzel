@@ -41,8 +41,8 @@ const tap = async (page, id) => {
   const a = await state(page);
   await page.screenshot({ path: `${OUT}/towers_title_first.png` });
   const sign = await page.evaluate(async () => { const { SIGNS } = await import('/src/hud.js'); return { h: SIGNS.title.h, rows: Object.keys(SIGNS.title.at) }; });
-  report('a first start: a small sign, PLAY and the first tower', a.climb === 'stages' && a.who === 'prince' && a.open === 1 && a.pick === 1 && a.tower === 1 && a.key === 'glade' && sign.h < 600 && a.zones.join() === 'play,sound,settings,story'
-    && a.texts.includes('TOWER 1') && a.texts.includes('SETTINGS') && !page.errors.length, JSON.stringify({ a, sign, errors: page.errors }));
+  report('a first start: a small sign, PLAY and the first tower', a.climb === 'stages' && a.who === 'prince' && a.open === 1 && a.pick === 1 && a.tower === 1 && a.key === 'glade' && sign.h < 600 && a.zones.join() === 'play,sound,stats,settings,story'
+    && a.texts.includes('TOWER 1') && a.texts.includes('STATS') && a.texts.includes('SETTINGS') && !page.errors.length, JSON.stringify({ a, sign, errors: page.errors }));
   // PLAY leads to the towers' screen: the world behind it is not drawn; a tower to come cannot be chosen; BACK
   await tap(page, 'play');
   await page.waitForTimeout(900);
@@ -98,6 +98,7 @@ const tap = async (page, id) => {
   const d = await state(page);
   report('a tap on a tower he may climb chooses it, and left and right do', b.pick === 1 && b.tower === 1 && b.key === 'glade' && b.all <= 3 && b.texts.includes('climbed') && c.pick === 2 && c.tower === 2 && d.pick === 2 && !page.errors.length, JSON.stringify({ b: [b.pick, b.tower, b.texts], c: [c.pick, c.tower], d: d.pick, errors: page.errors }));
   // a round in the second tower that ends: its best height is that tower's, and TRY AGAIN begins at its foot
+  // (the height is the one at the round's end: felled on his way up, he rises on for a moment)
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   await begin(page);
   await page.waitForTimeout(2500);
@@ -111,8 +112,8 @@ const tap = async (page, id) => {
   await page.waitForFunction(() => window.game.mode === 'countdown' || window.game.mode === 'playing', null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(300);
   const again = await state(page);
-  report('a round that is over begins again at the tower he was in', up.tower === 2 && up.h > 2 && up.h < 60 && over.best[1] === up.h && over.shown === up.h && over.open === 2 && (again.mode === 'countdown' || again.mode === 'playing') && again.tower === 2 && again.h <= 3 && !page.errors.length,
-    JSON.stringify({ up: [up.tower, up.h, up.all], over: [over.best, over.shown, over.open], again: [again.mode, again.tower, again.h], errors: page.errors }));
+  report('a round that is over begins again at the tower he was in', up.tower === 2 && up.h > 2 && up.h < 60 && over.h >= up.h && over.best[1] === over.h && over.shown === over.h && over.open === 2 && (again.mode === 'countdown' || again.mode === 'playing') && again.tower === 2 && again.h <= 3 && !page.errors.length,
+    JSON.stringify({ up: [up.tower, up.h, up.all], over: [over.best, over.shown, over.open, over.h], again: [again.mode, again.tower, again.h], errors: page.errors }));
   // MENU out of a round (the pause's sign) leads to the towers' screen, and BACK from there to the title
   await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);

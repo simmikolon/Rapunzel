@@ -24,6 +24,14 @@ export function tagButton(g, zone, label, opts = {}) {
   if (label) paint(g, label, opts.icon ? x + 68 : cx, cy + 1, opts.size || 14, opts.icon ? 'left' : 'center', { alpha: a });
 }
 
+// A number on a board: its label, a dotted leader, the value (the towers' screen, the stats').
+export function leaderRow(g, label, value, y, x = 116) {
+  const x0 = x + label.length * 15 + 16, x1 = W - x - value.length * 15 - 16;
+  paint(g, label, x, y + 1, 15, 'left');
+  paint(g, value, W - x, y + 1, 15, 'right');
+  for (let xx = Math.ceil(x0 / 16) * 16; xx < x1; xx += 16) g.rect(xx, y - 2, 4, 4, '#3b2a1e', 0.4);
+}
+
 // The same board, square and with nothing but a symbol in ink (art/hud.js):
 // sound and pause, in a round and on the title.
 export function iconButton(g, zone, sprite, alpha = 1) {
@@ -56,7 +64,7 @@ export function drawBest(g, art, cx, cy, best, alpha = 1) {
 // The title's is small, so that the lawn and the prince are seen under it: its
 // rows (sign.js signOf: a row more is a line more here, and the sign is as high
 // as they need) are the name, PLAY with a line over it that says how far he
-// is, and a row with the settings and sound.
+// is, and a row of boards: the stats, the settings, sound.
 const TITLE_ROWS = [['name', 264], ['play', 156], ['more', 84]];
 export const SIGNS = {
   title: signOf(TITLE_ROWS, { y: 108 }),     // down to 648; the prince hops under it
@@ -70,14 +78,22 @@ export const shiftZone = (z, dy = 0) => { const d = signShift() + dy; return d ?
 // How far a sign moves to be lowered in from above the screen, or pulled up out of it.
 export const signTravel = (S) => S.y + signShift() + S.h + 24;
 
-// The towers' screen (title.js drawTowers): a sign as high as the screen, with nothing of the game behind it. Its
-// rows: a head (BACK, its name, the stars he has), the chart of the towers (which takes what height is left: the
-// taller the screen, the taller its towers), what there is to say of the tower chosen, and PLAY. Worked out for
-// the screen as it is now: the sign's place, every row's, the chart's measures and the zones.
+// A screen of its own (the towers', the stats'): a sign as high as the screen, with nothing of the game behind it
+// but this colour. Where such a sign begins, and how much height its rows have between them, on the screen as it
+// is now.
+export const SCREEN_BACK = '#0d2a2f';
+export function screenInner() {
+  const top = SAFE.top + 16, boards = Math.max(12, Math.floor((H - top - SAFE.bottom - 16 - 2 * FRAME + 4) / BOARD));
+  return { top, inner: boards * BOARD - 4 };
+}
+
+// The towers' screen (title.js drawTowers). Its rows: a head (BACK, its name, the stars he has), the chart of the
+// towers (which takes what height is left: the taller the screen, the taller its towers), what there is to say
+// of the tower chosen, and CLIMB. Worked out for the screen as it is now: the sign's place, every row's, the
+// chart's measures and the zones.
 const TOWERS_ROWS = { head: 84, about: 432, play: 120 };
 export function towersLayout() {
-  const top = SAFE.top + 16, boards = Math.max(12, Math.floor((H - top - SAFE.bottom - 16 - 2 * FRAME + 4) / BOARD));
-  const inner = boards * BOARD - 4, R = TOWERS_ROWS;
+  const { top, inner } = screenInner(), R = TOWERS_ROWS;
   const S = signOf([['head', R.head], ['chart', inner - R.head - R.about - R.play], ['about', R.about], ['play', R.play]], { y: top });
   const C0 = S.at.chart, n = 7, col = 96, foot = 56;
   const chart = { x: (W - n * col) / 2, y: C0.y + 12, w: n * col, h: C0.h - 24, col, n, foot };
@@ -94,10 +110,12 @@ export const ZONES = {
   pause: { id: 'pause', x: W - 84, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   sound: { id: 'sound', x: W - 164, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   boost: { id: 'boost', x: W - 190, get y() { return H - 200 - SAFE.bottom; }, w: 160, h: 160 },
-  // on the title's sign: PLAY (it leads to the towers' screen), and under it the settings' sign (settings.js) and sound
+  // on the title's sign: PLAY (it leads to the towers' screen), and under it the stats' screen (stats.js), the
+  // settings' sign (settings.js) and sound
   play: { id: 'play', x: W / 2 - 248, y: SIGNS.title.at.play.y + 52, w: 496, h: 88 },     // a ribbon: its tails take the outer 48 px
-  settings: { id: 'settings', x: 176, y: MORE, w: 348, h: 56 },
-  titleSound: { id: 'sound', x: 536, y: MORE, w: 56, h: 56 },
+  stats: { id: 'stats', x: 68, y: MORE, w: 232, h: 56 },
+  settings: { id: 'settings', x: 312, y: MORE, w: 320, h: 56 },
+  titleSound: { id: 'sound', x: 644, y: MORE, w: 56, h: 56 },
   // Rapunzel, peeking over the title sign's upper right corner: a tap and she tells the opening story again
   story: { id: 'story', x: SIGNS.title.x + SIGNS.title.w - 108 - 48, y: SIGNS.title.y - 88, w: 96, h: 96 },
   // on the game over's and the pause's sign
@@ -165,9 +183,10 @@ export class HUD {
       // (the settings' sign, while it is open, hangs in the title's place with boards of its own)
       if (this.game.settings.open) zones.push(...this.game.settings.zones());
       else {
-        zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.settings), shiftZone(ZONES.story));
+        zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.stats), shiftZone(ZONES.settings), shiftZone(ZONES.story));
       }
     }
+    if (mode === 'stats') zones.push(...this.game.stats.zones());
     if (mode === 'towers') {
       const L = towersLayout();
       zones.push(L.back, L.play);

@@ -8,6 +8,7 @@ import { drawTitle, drawTowers, drawCount } from './title.js';
 import { clamp, easeOutBack, easeInOutCubic, easeOutCubic } from './util.js';
 import { createRenderer, PRESETS } from './gfx/renderer.js';
 import { Settings } from './settings.js';
+import { Stats, statsLayout } from './stats.js';
 import { devParams, startAt, startStage, startTower, spawnNear, forceLen, devLabel } from './dev.js';
 import { platform } from './platform.js';
 import { PLACES } from './places.js';
@@ -38,10 +39,11 @@ class Game {
     if (platform.isNative) audio.unlock();
     this.hud = new HUD(this);
     this.world = new World(this);
+    this.stats = new Stats(this);      // what was done in all the rounds, counted and kept; and its screen (stats.js)
     // intro -> title -> towers -> countdown -> playing -> paused | gameover; MENU leads back to 'towers', the
     // towers' screen: a sign as high as the screen with nothing of the game behind it, where every round of the
     // towers is begun (title.js drawTowers; the endless climbs go from the title to the countdown). 'scene': a
-    // tower's finale is shown (finale.js).
+    // tower's finale is shown (finale.js). 'stats': the stats' screen, from the title and back to it.
     this.mode = 'title';
     this.intro = null;      // { from, dur, t, ease } while the camera rides down to the lawn
     this.story = null;      // the opening story while it is told instead of that ride (story.js)
@@ -113,6 +115,9 @@ class Game {
     this.world.onStage = () => this.keepBest();
     this.world.onRetry = () => this.keepBest();
     this.world.onTop = () => { this.topDue = true; };
+    this.stats.forVisit(this.dev);
+    this.stats.load();
+    this.stats.watch(this.world);
     if (this.staged || this.round.place !== this.world.placeName || this.round.who !== this.world.who) this.resetWorld();
     // ?fx=off|bloom|lines|full forces the effects for this visit; otherwise they are the player's settings.
     const param = new URLSearchParams(location.search).get('fx');
@@ -183,6 +188,7 @@ class Game {
 
   // A fresh world for the round chosen: in stages the route says where it begins.
   resetWorld(seed) {
+    this.stats.end(this.world);      // (the round that was is over: what it got up and collected is counted)
     this.world.who = this.who;
     this.world.route = this.staged ? this.route : null;
     this.world.reset(seed, this.round.place);
@@ -277,6 +283,7 @@ class Game {
   }
 
   setMode(m) {
+    this.stats.keep(this.world);    // (a pause, the round's end, a tower climbed: the stats are written)
     this.cameFrom = this.mode;      // (the sign of the screen left behind is pulled up while the new one's comes down)
     this.mode = m; this.modeT = 0;
     if (m === 'title' || m === 'intro') this.world.hop();
@@ -357,6 +364,7 @@ class Game {
   // The round is live: world.start() has run (the GO landing or the dev path).
   beginPlaying() {
     this.fromTowers = false;
+    this.stats.begin(this.world);
     this.perf.roundStart();
     if (this.dev.spawn) spawnNear(this.world, this.dev.spawn);
     this.maybeIosSoundHint();
@@ -478,6 +486,7 @@ class Game {
         }
         input.consumePause();
         if (input.consumeButton('settings')) { this.settings.show(); audio.click(); break; }
+        if (input.consumeButton('stats')) { input.consumeTap(); this.setMode('stats'); audio.click(); break; }
         const play = input.consumeButton('play');
         input.consumeStep(); input.consumeGo();
         // (for trying things out: T, O and I for what is climbed, C for who climbs)
@@ -504,6 +513,13 @@ class Game {
         if (play && this.modeT > 0.3) this.startRound();
         break;
       }
+      case 'stats': {
+        // the stats' screen: the world behind it stands still and is not drawn. BACK (or Esc) is the title again
+        input.consumeBoost(); input.consumeGo(); input.consumeStep(); input.consumePlace(); input.consumeWho();
+        if (input.consumePause() || input.consumeButton('back')) { this.setMode('title'); audio.click(); }
+        input.consumeTap();
+        break;
+      }
       case 'countdown': {
         this.stepWorld(dt);
         input.consumeTap(); input.consumeBoost();   // taps during the count never reach the round's first step
@@ -514,6 +530,7 @@ class Game {
       case 'playing': {
         if (input.consumePause() || input.consumeButton('pause')) { this.setMode('paused'); audio.click(); break; }
         this.stepWorld(dt);
+        this.stats.tick(dt);
         if (this.topDue) {
           // he has landed on Rapunzel's balcony: the tower is climbed, its finale takes the world over
           this.topDue = false;
@@ -548,7 +565,7 @@ class Game {
     g.begin();
     const camY = cam.y;
     if (this.mode === 'scene') this.scene.draw(g);                 // a tower's finale draws the worlds it shows
-    else if (this.mode === 'towers' && this.modeT >= 0.25) { /* the towers' screen covers the picture: the world is not drawn */ }
+    else if ((this.mode === 'towers' || this.mode === 'stats') && this.modeT >= 0.25) { /* a screen of its own covers the picture: the world is not drawn */ }
     else if (this.mode === 'intro' && this.story) this.story.draw(g);   // the opening story draws the world itself
     else {
       if (this.mode === 'intro') cam.y = camY + this.introLift();   // the ride is a drawing offset only
@@ -561,6 +578,7 @@ class Game {
         // is pulled up meanwhile and the picture comes out from behind it)
         const k = clamp(this.modeT / 0.7, 0, 1), up = clamp(this.modeT / 0.3, 0, 1);
         if (this.cameFrom === 'towers' && up < 1) { const S = towersLayout().sign; drawTowers(g, this, this.last / 1000, { dy: -(S.y + S.h + 24) * up * up, back: 1 - up }); }
+        if (this.cameFrom === 'stats' && up < 1) { const S = statsLayout().sign; this.stats.draw(g, this.last / 1000, { dy: -(S.y + S.h + 24) * up * up, back: 1 - up }); }
         const hang = { dy: -signTravel(SIGNS.title) * (1 - easeOutBack(k, 0.8)) };
         if (this.settings.open) this.settings.draw(g, this.world.time, hang);
         else drawTitle(g, this, this.world.time, hang);
@@ -572,6 +590,13 @@ class Game {
         const S = towersLayout().sign, k = clamp(this.modeT / 0.5, 0, 1), up = clamp(this.modeT / 0.25, 0, 1);
         if (this.cameFrom === 'title' && up < 1) drawTitle(g, this, this.world.time, { dy: -signTravel(SIGNS.title) * up * up });
         drawTowers(g, this, this.last / 1000, { dy: -(S.y + S.h + 24) * (1 - easeOutBack(k, 0.6)), back: up });
+        break;
+      }
+      case 'stats': {
+        // the stats' sign, lowered in as the towers' is
+        const S = statsLayout().sign, k = clamp(this.modeT / 0.5, 0, 1), up = clamp(this.modeT / 0.25, 0, 1);
+        if (this.cameFrom === 'title' && up < 1) drawTitle(g, this, this.world.time, { dy: -signTravel(SIGNS.title) * up * up });
+        this.stats.draw(g, this.last / 1000, { dy: -(S.y + S.h + 24) * (1 - easeOutBack(k, 0.6)), back: up });
         break;
       }
       case 'countdown': {

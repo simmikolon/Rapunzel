@@ -13,7 +13,9 @@ What the shell adds over Safari:
   full-tilt angle as in the browser. The angle is the dip of the screen's
   right edge below its left (`App/TiltSource.swift`), the same however
   the phone is pitched.
-- Best height, effects preset and mute live in `UserDefaults`.
+- Best height, effects preset, mute and the stats live in `UserDefaults`
+  (every key with the prefix `bouncealot.` that the page sets through
+  `platform.storage`; the shell hands them back at the next start).
 - Haptics on the Taptic Engine (Core Haptics): a light tap on every landing
   and every pickup, firmer with the combo, a softer one on clouds, lanterns and dry
   branches, a springy double on the bow, a kick and a rush on the boost,

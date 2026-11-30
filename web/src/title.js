@@ -1,7 +1,7 @@
 import { W, H } from './config.js';
 import { PAL as C } from './palette.js';
 import { clamp, easeOutBack } from './util.js';
-import { tagButton, ribbonButton, iconButton, speakerIcon, ZONES, SIGNS, towersLayout, signTravel, signShift, shiftZone } from './hud.js';
+import { tagButton, ribbonButton, iconButton, speakerIcon, leaderRow, ZONES, SIGNS, SCREEN_BACK, towersLayout, signTravel, signShift, shiftZone } from './hud.js';
 import { drawSign, paint, drawPlankTag } from './sign.js';
 import { WORD_ADVANCE, drawWord } from './art/logo.js';
 import { skyAt } from './background.js';
@@ -11,7 +11,7 @@ import { STAGES, towerHeight } from './stages.js';
 // The title screen: a small wooden sign over the idle world where the prince
 // hops on the lawn. On the sign: the name, PLAY with a line over it that
 // says how far he is (the tower he is at, the seven as a row of marks, the
-// stars he has), and under it the settings and sound. PLAY leads to the
+// stars he has), and under it the stats, the settings and sound. PLAY leads to the
 // towers' screen (below), and that to the round. `t` is a running clock (the
 // world's time, so the wave does not jump between modes). o.dy moves the
 // sign, which is lowered in on its ropes when the title opens and pulled up
@@ -57,7 +57,8 @@ export function drawTitle(g, game, t, o = {}) {
     paint(g, `${stars}`, x0 + n * 30 + 46, line + 1, 16, 'left', { alpha });
   } else paint(g, `the endless climb, ${game.round.place}` + (game.best > 0 ? `: best ${game.best} m` : ''), W / 2, line, 15, 'center', { alpha });
   ribbonButton(g, art, zone(ZONES.play), 'PLAY', { alpha, t });
-  // under PLAY: the settings' sign, and sound
+  // under PLAY: the stats' screen (stats.js), the settings' sign, and sound
+  tagButton(g, zone(ZONES.stats), 'STATS', { alpha, size: 14, icon: (gg, x, y, a) => gg.blit(art.sign.tally, x - 4, y, { alpha: a }) });
   tagButton(g, zone(ZONES.settings), 'SETTINGS', { alpha, size: 14, icon: (gg, x, y, a) => gg.blit(art.sign.sparkle, x - 4, y, { alpha: a }) });
   iconButton(g, zone(ZONES.titleSound), speakerIcon(game), alpha);
   // under the sign: how the chosen steering goes
@@ -78,14 +79,13 @@ export function drawTitle(g, game, t, o = {}) {
 // has been, his best time and his most suns; and CLIMB, which begins the
 // round. o: dy (the sign's travel: it is lowered in and pulled up like the
 // title's), back (0..1: how far the picture behind it is covered).
-const BACKDROP = '#0d2a2f';
 const STARS = ['reach Rapunzel', 'lose no life', 'take no hit'];
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export function drawTowers(g, game, t, o = {}) {
   const L = towersLayout(), S = L.sign, A = L.at, art = game.art, T = game.towers, route = game.route, gold = art.logo.gold2;
   const dy = o.dy || 0, Y = (y) => y + dy, zone = (z) => (dy ? { ...z, y: z.y + dy } : z);
   g.layer('hud');
-  g.rect(0, 0, W, H, BACKDROP, o.back == null ? 1 : o.back);
+  g.rect(0, 0, W, H, SCREEN_BACK, o.back == null ? 1 : o.back);
   if (dy <= -(S.y + S.h + 24)) return;
   drawSign(g, art, S.x, Y(S.y), S.w, S.h);
   // its head: BACK, its name, the stars he has of those there are
@@ -107,12 +107,7 @@ export function drawTowers(g, game, t, o = {}) {
     paint(g, what, 240, y + 1, 15, 'left', { alpha: k < stars ? 1 : 0.75 });
   });
   const rows = [['HEIGHT', `${high} m`], ['YOUR BEST', climbed ? 'climbed' : T.best[i] ? `${T.best[i]} m` : '-'], ['BEST TIME', T.time[i] ? clock(T.time[i]) : '-'], ['MOST SUNS', T.suns[i] ? `${T.suns[i]}` : '-']];
-  rows.forEach(([label, value], k) => {
-    const y = y0 + 288 + k * 34, x0 = 116 + label.length * 15 + 16, x1 = W - 116 - value.length * 15 - 16;
-    paint(g, label, 116, y + 1, 15, 'left');
-    paint(g, value, W - 116, y + 1, 15, 'right');
-    for (let x = Math.ceil(x0 / 16) * 16; x < x1; x += 16) g.rect(x, y - 2, 4, 4, '#3b2a1e', 0.4);
-  });
+  rows.forEach(([label, value], k) => leaderRow(g, label, value, y0 + 288 + k * 34));
   ribbonButton(g, art, zone(L.play), 'CLIMB', { t });
 }
 

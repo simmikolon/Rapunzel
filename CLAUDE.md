@@ -86,7 +86,9 @@ which only copies the two folders together). The design document
   opening story; `finale.js` a tower's finale (he reaches Rapunzel's
   balcony, the witch makes the tower grow; art in `art/finale.js`; the
   plan is `docs/plans/towers.md`);
-  `settings.js` the settings and their sign; `input.js` keys, touch
+  `settings.js` the settings and their sign; `stats.js` what was done in
+  all the rounds (counted on the world's hooks, kept under a key of its
+  own) and the screen that shows it; `input.js` keys, touch
   (hold, slide), tilt; `hud.js`, `title.js`, `sign.js` what is on screen
   beside the game.
 - `gfx/renderer.js` the facade `g` (layers, pooled sprites, letter sheets,
@@ -160,7 +162,8 @@ which only copies the two folders together). The design document
   (a sign as high as the screen, nothing of the game behind it: the
   chart of the seven, a tap chooses the one to climb, each tower's stars
   and numbers, and CLIMB, which begins the round; MENU out of a round
-  leads back to it; `web/src/title.js`). A menu's sign is as high as its
+  leads back to it; `web/src/title.js`); its STATS board leads to the
+  stats' screen (`web/src/stats.js`). A menu's sign is as high as its
   rows (`sign.js` signOf): add a row to its table, not a y by hand. In a
   check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. Nothing on the title chooses a mode or a climber: the
   endless climbs and Lord Springalot are for trying things out, by
@@ -209,7 +212,7 @@ which only copies the two folders together). The design document
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `settings.mjs` through the
-  settings' sign and the ways to steer, `rooms.mjs` through the rooms above the belfry, `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `rooms.mjs` through the rooms above the belfry, `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).

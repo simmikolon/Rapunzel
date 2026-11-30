@@ -1447,6 +1447,9 @@ its numbers and its open questions is `docs/plans/towers.md`):
   from there. A tower reached stays reached. The endless climbs
   and the second climber are off the title; they come back inside the
   game later.
+- The title's STATS board leads to the stats' screen: what was done in
+  all the rounds on this device (`src/stats.js`; the decision log,
+  2026-11-30).
 
 ❓ Open: what a lost round costs (proposal: a tower reached stays
 reached), what a tower's score is (proposal: stars for time, suns and
@@ -4445,3 +4448,68 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     PLAY and CLIMB.
   - Seen in still pictures only: the two signs passing each other were
     not seen moving.
+- 2026-11-30: The stats (`element/rescue`, `src/stats.js`). Simon, while
+  the menu is the topic: a page where all the game's stats are seen,
+  how many metres in all, how many things collected, how many lives
+  lost, how many enemies and so on; that has to be logged, which the
+  game does not do yet, and kept somewhere: in a browser its storage,
+  and in the app? So:
+  - **What is counted**, for all rounds together: the rounds, the
+    metres climbed (what each round got up; the towers of one round
+    one after the other; a stretch climbed again after a life lost is
+    not counted twice), the time in a round, bounces, boosts, doors,
+    treasuries (and the chests in them), the times he reached
+    Rapunzel; suns (the round's own count: a boost's stomp, a chest
+    and a stork's back are in it), hearts, lanterns and the power-ups
+    by kind; the enemies beaten by kind (stomped, or knocked away with
+    the boost; the scissors count as the witch, the hand out of a
+    window as a guard, a web as its spider, a flock inside as bats);
+    the hearts lost by what took them, the lives lost and how many of
+    those were falls.
+  - **How**: the counting hangs on the world's hooks (`onPlayerStomp`,
+    `onPlayerHurt`, `collect`, ...), wrapped by `stats.watch(world)` as
+    the simulator wraps them. `world.js` is untouched and knows nothing
+    of it, so the simulator's reports are the same by construction
+    (`identity.sh`: all five the same). A world nobody watches counts
+    nothing (the story's, a finale's own). Nothing is counted on a
+    visit with a helper that makes the round another one (`?at=`,
+    `?spawn=`, `?stage=`, `?tower=`, `?lives=`, `?len=`, `?room=`,
+    `?scene=`, `?storm=`); `?place=` and `?who=` are rounds like any
+    other and count.
+  - **Where it is kept**: under a key of its own beside the save
+    (`bouncealot.web.v1.stats`), through `platform.storage`. In a
+    browser that is its local storage: per browser and device, gone
+    when the site's data is cleared (Safari may clear it by itself
+    after a week of use in which the site was not visited). In the app the shell
+    writes every key with the game's prefix to `UserDefaults` and
+    hands it back at the next start, so nothing in Swift had to
+    change: it stays through updates and goes when the app is deleted.
+    Neither travels to another device (that would be iCloud's
+    key-value store or Game Center, with the shell; not asked for).
+    Written when something is over, never in a frame: a door, a life,
+    a pause (which is also what the app going to the background is),
+    the round's end, a tower climbed.
+  - **The screen** (the title's STATS board, where TOWERS was for a
+    day; three bars for its sign, `art/sign.js` tally): a sign as high
+    as the screen with nothing of the game behind it, as the towers'
+    is. Four boards: the climbing in numbers; what was collected, each
+    thing as its own sprite with its number under it; the enemies
+    beaten, standing on two shelves in the order he meets them (the
+    forest's and the sky's, then the tower's, the witch last and as
+    big as she is); and what it cost, with the one that took the most
+    hearts named. What was never collected or beaten is there as a
+    shadow, so the screen says what there is to come. No new art but
+    the board's sign: every picture is the game's own sprite.
+  - Decided here, not asked: the screen is called STATS; the numbers
+    are written the English way (12,480; under a picture 13k from ten
+    thousand on); counted but not shown yet are the chests and the
+    hearts lost by kind beyond the worst (a later screen has them from
+    the first day on).
+  - `tools/checks/stats.mjs` goes through the counting, the keeping
+    and the screen. A real round left to itself for forty seconds of
+    game time (the first tower climbed, 87 m, two falls) was counted
+    as it went.
+  - Seen in still pictures of a headless browser only; not on a phone,
+    and the app's storage was read in the code, not tried (it is the
+    way the best heights and the settings have gone since the shell
+    was made).

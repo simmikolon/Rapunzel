@@ -145,6 +145,21 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   tricks and found them really good, and liked the chart; the small
   title and the towers' screen came after that and were seen in still
   pictures only.
+- **The stats** (`stats.js`; on `element/rescue` with the towers, not
+  merged): what is done in all the rounds on a device is counted as it
+  happens (rounds, metres, time, bounces, boosts, doors, treasuries,
+  Rapunzel reached; suns, hearts, lanterns, power-ups by kind; enemies
+  beaten by kind; hearts lost by what took them, lives, falls) and
+  kept under a key of its own (`bouncealot.web.v1.stats`: a browser's
+  local storage, the app's UserDefaults through the shell as it is).
+  The title's STATS board leads to a screen of its own that shows it,
+  the things collected and the enemies beaten as the game's sprites,
+  what is still to come as shadows. The counting hangs on the world's
+  hooks, so the simulator is untouched; a visit with `?at=`, `?spawn=`
+  and the like counts nothing. Seen in still pictures only; the app's
+  storage was not tried on a phone. Not there: a way to set the stats
+  back, anything across devices, stats per tower beyond the towers'
+  screen.
 - **The rooms, what is left:** none has a sound of its own (their springs
   sound as the bow does, the moon as the bell; the fires, the brew, the
   frog, the bird and the cuckoo are silent). Nobody new lives in them.

@@ -152,6 +152,12 @@ function drawChartArrow(t) {
   p(0, 0, 7, 1, C.gold); p(1, 1, 5, 1, C.gold); p(2, 2, 3, 1, C.sun2); p(3, 3, 1, 1, C.sun3);
   p(0, 0, 7, 1, C.sun1); p(5, 1, 1, 1, C.sun2);
 }
+// Three bars, each higher than the one before: the stats' board. 9 x 9 art px.
+function drawTally(t) {
+  const { p } = t;
+  for (const [x, h] of [[0, 3], [3, 5], [6, 8]]) { p(x, 8 - h, 3, h, C.sun2); p(x, 8 - h, 1, h, C.sun1); p(x + 2, 8 - h, 1, h, C.sun3); p(x, 8 - h, 2, 1, C.sun1); }
+  p(0, 8, 9, 1, C.braidDark);
+}
 function drawChartHead(t) {
   const { p } = t;
   p(0, 0, 5, 2, C.braid); p(1, 0, 3, 1, C.braidHi); p(0, 2, 1, 3, C.braid); p(4, 2, 1, 3, C.braidShade);
@@ -168,6 +174,7 @@ export function buildSign() {
     rapunzelBlink: makeSprite(18, 20, (t) => drawRapunzel(t, true), { ax: 0.5, ay: 1 }),
     hands: makeSprite(18, 3, drawHands, { ax: 0.5, ay: 1 }),
     sparkle: makeSprite(9, 9, drawSparkle, { ax: 0.5, ay: 0.5 }),
+    tally: makeSprite(9, 9, drawTally, { ax: 0.5, ay: 0.5 }),
     phone: makeSprite(11, 12, (t) => drawPhone(t, false), { ax: 0.5, ay: 0.5 }),
     phoneOn: makeSprite(11, 12, (t) => drawPhone(t, true), { ax: 0.5, ay: 0.5 }),
     star: makeSprite(9, 9, drawStar, { ax: 0.5, ay: 0.5 }),

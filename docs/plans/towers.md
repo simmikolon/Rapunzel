@@ -133,7 +133,9 @@ it is no longer dimmed: it was dimmed so that a big sign read, and this
 one needs no help): the name; PLAY, with a line over it that says how
 far he is (the tower he is at, the seven as a row of marks, a bow for
 one climbed and gold for the one he is at, and the stars he has); and
-under it SETTINGS and sound.
+under it STATS, SETTINGS and sound. STATS leads to a screen of its own
+like the towers': what was done in all the rounds on this device
+(`web/src/stats.js`; the decision log in `docs/DESIGN.md`, 2026-11-30).
 
 **Every round of the towers is begun from the towers' screen.** Simon:
 "You press play, then comes the second screen, where you see once more
