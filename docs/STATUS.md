@@ -6,10 +6,10 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-11-30, `master` at "Merge element/rescue" (the towers: he
-reaches Rapunzel, and the witch makes the tower higher, seven times; a
-small title, the towers' screen where every round begins, the endless
-climb behind its switch, the stats).
+As of 2026-11-30, `master` at "Merge element/snow-depth" (the snow as a
+space of flakes at depths of their own; before it "Merge element/rescue":
+the towers, the small title and the towers' screen, the endless climb
+behind its switch, the stats).
 
 ## The game
 
@@ -138,7 +138,13 @@ from the checkout; nothing is on TestFlight yet.
   lightning in black and white. In stages a storm draws up inside a stage
   now and then; in the endless tower storms keep their own time. Around
   Christmas (1 December to 6 January) the lawn, the title and the opening
-  story are snowed in.
+  story are snowed in. The snow is a space of flakes (`SNOW`): four
+  bands of depth from behind the forest to just before the prince, a
+  flake at a depth of its own with its plane (0.32 to 1.12 of the
+  camera's climb), fall, sway and brightness following from it. It
+  falls by clocks of its own, the same whatever the round's clock, and
+  the camera's climb moves a flake straight down; what the tower and
+  the forest hide is not drawn. `tools/checks/snow.mjs` measures it.
 - **Settings** (`settings.js`): a sign on the title for how a touch steers
   (hold a side, slide a finger, tilt with a sensitivity of three), the two
   effects (glow, scan lines; both off), sound, and in the app sound in
@@ -219,7 +225,11 @@ from the checkout; nothing is on TestFlight yet.
   (if a phone shows it: paint the rain onto a few scrolling tiles).
 - **Weather:** nothing of it inside the tower (it could show through the
   windows), and no snow lies on the tower itself (its plinth, sills and
-  string courses: an element of its own).
+  string courses: an element of its own). The rain is still three
+  sheets whose drops go along the wind's lean when the camera climbs,
+  as the snow's flakes did; with streaks that reads right, so it was
+  left. How far before the prince the nearest flakes are is one number
+  (`SNOW`, 1.12), if they should come closer or stay further back.
 - **The landing page's tower** still ends in the lawn as it did: it has
   no plinth and no gate (its lawn is a CSS strip).
 - **Ideas noted, not asked for:** a life for every 100 suns; a visible
@@ -263,6 +273,14 @@ from the checkout; nothing is on TestFlight yet.
 - The weather's sounds and the settings were written without a device to
   hear or hold; Simon has played them and found them good, nothing was
   measured.
+- The snow's depth was seen here in still pictures, in the flakes' paths
+  drawn from their places, and frame by frame in two films of the same
+  seconds before and after (a stretch of play at 500 m, the ride down
+  when the game loads). Simon found it really good and had it merged;
+  whether from the films or from the phone he did not say. A blizzard
+  looks other than it did (its flakes no longer leap about): whether it
+  is still stormy enough is for the eye. Frame times in snow were not
+  read on a phone (fewer sprites than before, by the count).
 - With "sound in silent mode" on, another app's music is expected to stop
   when the game sounds. Nobody has said whether it does or whether it
   matters.

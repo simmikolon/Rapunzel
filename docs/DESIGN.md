@@ -4632,3 +4632,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     paths drawn from their places, and frame by frame in a film of the
     same seconds of play before and after (the simulator's bot at the
     controls of both builds); not seen moving on a phone.
+- 2026-11-30: `element/snow-depth` is merged into `master`. Simon, with
+  the two films and the pictures before him: really good, merge it. So
+  from the first of December the snowed-in lawn has the new snow. The
+  handoff (`docs/STATUS.md`) has it.
