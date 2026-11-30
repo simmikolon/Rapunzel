@@ -158,6 +158,23 @@ function drawTally(t) {
   for (const [x, h] of [[0, 3], [3, 5], [6, 8]]) { p(x, 8 - h, 3, h, C.sun2); p(x, 8 - h, 1, h, C.sun1); p(x + 2, 8 - h, 1, h, C.sun3); p(x, 8 - h, 2, 1, C.sun1); }
   p(0, 8, 9, 1, C.braidDark);
 }
+// The signs of the endless climb's choices (the towers' screen, title.js): the weather it is climbed in, drawn
+// as maps (a letter a colour), 11 x 11 art px each; a padlock for what is not open yet; and the lying eight.
+const MAP_COL = { y: C.sun2, Y: C.sun1, o: C.sun3, c: C.stoneHi, g: C.stone, d: C.stoneDark, D: C.stoneShade, b: C.tunicHi, B: C.tunic, z: C.sun1, Z: C.sun3, s: C.white, S: C.horseShade, w: C.stoneHi, k: C.braidDark, K: C.barkShadow, e: C.braidShade };
+const mapSprite = (rows) => makeSprite(rows[0].length, rows.length, ({ p }) => rows.forEach((row, y) => row.split('').forEach((ch, x) => p(x, y, 1, 1, MAP_COL[ch]))), { ax: 0.5, ay: 0.5 });
+const WEATHER_MAPS = {
+  // as it comes: the sun half behind a cloud
+  auto: ['....o......', '.o..y...o..', '..yYYYy....', '..YYYYYy...', 'oyYYYYccc..', '..YYYccccc.', '..yYccccccc', '...cccccccc', '...gggggggg', '...........', '...........'],
+  clear: ['.....o.....', '.o...y...o.', '..y.....y..', '...yYYYy...', '...YYYYY...', 'oy.YYYYY.yo', '...YYYYo...', '...yYYoy...', '..y.....y..', '.o...y...o.', '.....o.....'],
+  rain: ['...........', '...ccc.....', '..ccccccc..', '.ccccccccc.', '.ccccccccc.', '.ggggggggg.', '...........', '..b..b..b..', '.B..B..B...', '...........', '...b..b..b.'],
+  storm: ['...ddd.....', '..ddddddd..', '.ddddddddd.', '.ddddddddd.', '.DDDDDDDDD.', '.....zz....', '....zz.....', '...zzzz....', '.....zZ....', '....zZ.....', '....Z......'],
+  snow: ['.....s.....', '..s..s..s..', '...s.s.s...', '....sSs....', '.sssSsSsss.', '....sSs....', '...s.s.s...', '..s..s..s..', '.....s.....', '...........', '...........'],
+  blizzard: ['...........', 'ww.....s...', '.....s.s.s.', 'www...sSs..', '....ssSsSss', 'ww....sSs..', '.....s.s.s.', 'www....s...', '...........', '.ww..ww....', '...........'],
+  // the golden hour: a low sun on the horizon
+  golden: ['...........', '.....o.....', '.o...o...o.', '..o.....o..', '....yyy....', '...yYYYy...', 'o.yYYYYYy.o', '..yYYYYYo..', 'ooooooooooo', '...........', '..o.ooo.o..'],
+};
+const LOCK_MAP = ['..ddd..', '.d...d.', '.d...d.', 'kkkkkkk', 'keeeeek', 'keeKeek', 'keeKeek', 'kkkkkkk'];
+const EIGHT_MAP = ['.kk...kk.', 'k..k.k..k', 'k...k...k', 'k..k.k..k', '.kk...kk.'];
 function drawChartHead(t) {
   const { p } = t;
   p(0, 0, 5, 2, C.braid); p(1, 0, 3, 1, C.braidHi); p(0, 2, 1, 3, C.braid); p(4, 2, 1, 3, C.braidShade);
@@ -175,6 +192,9 @@ export function buildSign() {
     hands: makeSprite(18, 3, drawHands, { ax: 0.5, ay: 1 }),
     sparkle: makeSprite(9, 9, drawSparkle, { ax: 0.5, ay: 0.5 }),
     tally: makeSprite(9, 9, drawTally, { ax: 0.5, ay: 0.5 }),
+    weather: Object.fromEntries(Object.entries(WEATHER_MAPS).map(([kind, rows]) => [kind, mapSprite(rows)])),
+    lock: mapSprite(LOCK_MAP),
+    eight: mapSprite(EIGHT_MAP),
     phone: makeSprite(11, 12, (t) => drawPhone(t, false), { ax: 0.5, ay: 0.5 }),
     phoneOn: makeSprite(11, 12, (t) => drawPhone(t, true), { ax: 0.5, ay: 0.5 }),
     star: makeSprite(9, 9, drawStar, { ax: 0.5, ay: 0.5 }),

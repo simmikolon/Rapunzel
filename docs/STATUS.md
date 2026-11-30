@@ -134,9 +134,16 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   (`sign.js` signOf). A tower reached stays reached, the height counts
   in the tower he climbs, and a tower climbed has stars (reached her,
   no life lost, no hit: a first rule), a best time and most suns.
-  TOWER, OUTSIDE, INSIDE and the two heads are off the title; the
-  endless climbs and Lord Springalot are for trying things out
-  (`?place=`, `?who=`, the keys T, O, I, C), for the visit only.
+  TOWER, OUTSIDE, INSIDE and the two heads are off the title. The
+  endless climb is on the towers' screen behind a switch (TOWERS,
+  ENDLESS), open once the second tower is climbed: where it starts
+  (outside, inside), the weather all the way (as it comes, or one of
+  six kinds; a storm and a blizzard are marked hard and are not
+  measured), the tower's doors open or shut; a picture of the tower
+  without end with his best on it; the switch and the choices are
+  kept, the best is one per start. Lord Springalot is for trying
+  things out (`?who=`, the key C); `?place=` and the keys O, I mean
+  the endless tower as it comes, at once from the title.
   `?tower=3` begins at a tower's foot, `?scene=finale` shows the scene
   alone. Open, and Simon's to say: whether the stars' rule is the one
   he wants, and the tuning (a child bot climbs the first tower in 93 % of its

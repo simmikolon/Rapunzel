@@ -184,18 +184,58 @@ suns. A first start has the first tower; each tower climbed opens the
 next; the title opens on the highest one.
 
 Gone from the title: the three boards TOWER, OUTSIDE, INSIDE and the
-two heads. The endless climbs and Lord Springalot are still in the game
-for trying things out and for the simulator (`?place=`, `?who=`; on a
-keyboard T, O, I and C), for the visit only: nothing of it is kept, and
-an old save's choice is not read, so nobody is left in a climb the title
-has no way out of.
+two heads. The endless climb is on the towers' screen (its switch,
+below); Lord Springalot is still in the game for trying things out and
+for the simulator (`?who=`; on a keyboard C), for the visit only. An
+old save's choice of a climb or a climber is not read.
+
+**The switch, and the endless climb** (2026-11-30). Under the screen's
+head is a switch: TOWERS, or ENDLESS. Simon: it would be cool to have
+the endless modes again later, where one chooses what to start with,
+the tower or its inside, and sets a few conditions; decided to build it
+now, and that it opens once the second tower is climbed (the towers
+explain the game, the endless climb is what they earn). Before that its
+board has a padlock, and a tap says when it opens.
+
+On ENDLESS the picture is the tower without end: from the lawn up
+through the forest's dusk, the open sky, the sunset and the night and
+out of the picture's top, for it has no roof; a mark every 200 m and
+his best in gold. Started outside it is its wall with the braid down
+it; started inside it is cut open (the shaft, the chain, ledges and
+candles). The weather chosen lies over its sky and falls through it.
+Under it a board with the choices, each a row of boards:
+
+- START: OUTSIDE (the lawn) or INSIDE (the tower's hall);
+- WEATHER: as it comes, or one kind all the way: clear, rain, a storm,
+  snow, a blizzard, the golden hour (seven small boards with a sign
+  each; the line under them names the one chosen, and says of the storm
+  and the blizzard that they are hard: gusts all the way, which the
+  simulator's bots do not know);
+- DOORS: OPEN (in and out of the tower on the way, as the endless tower
+  is) or SHUT (the place it starts in, all the way). Started inside
+  with the doors shut there is no weather, and its boards are dimmed;
+- his best height from that start.
+
+Every choice is in the world at once (`main.js` setEndless: the
+level's `gates`, the world's `forceWeather`, the place), so the title
+behind the small sign shows it too. The switch and the choices are kept
+(`en` in the save). The best height is one per start, whatever the
+weather and the doors: a best per combination would be fourteen lists.
+All of it is open with the endless climb; unlocking a weather or a
+climber one by one is for later, as is the choice of a climber.
+
+For trying things out nothing has changed: `?place=`, `?at=`, `?spawn=`
+and the keys O and I mean the endless tower as it comes, begun from the
+title at once (`main.js` direct), with none of the screen's choices in
+it and nothing kept.
 
 What is left: the settings could move to a screen of their own like the
 towers' (their sign is as high as its rows now, and still hangs over
-the lawn); the choice of a climber and of a mode as rows or views of the
-towers' screen, once there is something to choose; an eighth tower and
-beyond have no place on the chart; the landing page still shows the old
-title.
+the lawn); the choice of a climber on the towers' screen, once more
+than one is unlocked; more conditions for the endless climb (the dark
+wood, a room all the way, a harder or a gentler tower: each would be a
+rule of its own to measure first); an eighth tower and beyond have no
+place on the chart; the landing page still shows the old title.
 
 ## The scene at the top (`web/src/finale.js`, art in `art/finale.js`)
 

@@ -1444,9 +1444,11 @@ its numbers and its open questions is `docs/plans/towers.md`):
   screen: the chart of the seven (which are climbed, which one is next,
   a tap chooses), each tower's stars and numbers, and CLIMB, which
   begins the round (`src/title.js`). Every round of the towers is begun
-  from there. A tower reached stays reached. The endless climbs
-  and the second climber are off the title; they come back inside the
-  game later.
+  from there. A tower reached stays reached. The endless climb is
+  behind the screen's switch, open once the second tower is climbed,
+  with where it starts, its weather and its doors to choose (the plan;
+  the decision log, 2026-11-30). The second climber is off the title
+  and comes back inside the game later.
 - The title's STATS board leads to the stats' screen: what was done in
   all the rounds on this device (`src/stats.js`; the decision log,
   2026-11-30).
@@ -4513,3 +4515,48 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     and the app's storage was read in the code, not tried (it is the
     way the best heights and the settings have gone since the shell
     was made).
+- 2026-11-30: The endless climb, on the towers' screen
+  (`element/rescue`). Simon: one more thing to build in is the switch
+  of the game's mode; it would be cool to have the endless modes again
+  later, to simply play endless and choose what to start with, the
+  tower or the inside, and to set a few conditions; could that be
+  taken on now already? Answered: yes, and it is less than it looks,
+  for the endless game is all there and only off the title, and its
+  conditions are switches the world has (the forced weather, the
+  level's gates). He agreed to the proposal, and decided that it opens
+  once the second tower is climbed. Built as proposed:
+  - The towers' screen has a switch under its head, TOWERS or ENDLESS.
+    Not open, ENDLESS has a padlock and a tap says "Opens when the
+    second tower is climbed".
+  - Three choices, as rows of boards: where it starts (outside,
+    inside), the weather all the way (as it comes, clear, rain, a
+    storm, snow, a blizzard, the golden hour: seven small signs, new in
+    `art/sign.js`, and a line that names the one chosen), and the
+    tower's doors open or shut (the gates between outside and inside).
+    Started inside with the doors shut there is no weather: its boards
+    are dimmed and the line says so.
+  - The picture over them is the tower without end, where the towers'
+    chart is: the sky in bands from the lawn's to the night's, the
+    tower out of the picture's top, cut open when it is started
+    inside, the weather chosen over it and falling through it, a mark
+    every 200 m and his best in gold.
+  - A choice is in the world at once, so the title behind the small
+    sign shows it. The switch and the choices are kept.
+  - One best height per start, whatever the weather and the doors
+    (proposed, and agreed with the rest): a best per combination would
+    be fourteen lists.
+  - A storm and a blizzard all the way say that they are hard. They
+    are not measured: the simulator's bots are not blown about (the
+    handoff has had that as open since the weather).
+  - Nothing new in `world.js` or `level.js`, and the helpers are as
+    they were: `?place=`, `?at=`, `?spawn=` and the keys O and I mean
+    the endless tower as it comes, at once from the title, with none of
+    the screen's choices in it. `identity.sh` leaves all five reports
+    the same.
+  - Left out on purpose: the dark wood and a room all the way as
+    conditions, and levels of difficulty (rules of their own, to be
+    measured first); the choice of a climber (once more than one is
+    unlocked); unlocking a weather one by one.
+  - `tools/checks/endless.mjs` goes through the lock, the choices, a
+    round and what is kept. Seen in still pictures of a headless
+    browser only; a round in a storm all the way was not played.

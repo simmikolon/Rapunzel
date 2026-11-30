@@ -165,10 +165,15 @@ which only copies the two folders together). The design document
   leads back to it; `web/src/title.js`); its STATS board leads to the
   stats' screen (`web/src/stats.js`). A menu's sign is as high as its
   rows (`sign.js` signOf): add a row to its table, not a y by hand. In a
-  check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. Nothing on the title chooses a mode or a climber: the
-  endless climbs and Lord Springalot are for trying things out, by
-  `?place=` and `?who=` or the keys O, I (T: the towers again) and C, for
-  the visit only.
+  check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. The towers' screen has a switch, TOWERS or
+  ENDLESS: the endless climb (open once the second tower is climbed) with
+  its choices, where it starts, the weather all the way, the tower's doors
+  open or shut (`main.js` endless, setTab, setEndless; `title.js`
+  drawEndless). Nothing chooses a climber: Lord Springalot is for trying
+  things out, by `?who=` or the key C. `?place=`, `?at=`, `?spawn=` and the
+  keys O, I (T: the towers again) mean the endless tower as it comes, begun
+  from the title at once and with none of the screen's choices in it
+  (`main.js` direct), for the visit only.
   The opening story (`web/src/story.js`, told before the title: once per
   device in a browser, at every start in the iOS shell): `?story=1` tells
   it on a visit, `?story=0` does not.
@@ -212,7 +217,7 @@ which only copies the two folders together). The design document
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `settings.mjs` through the
-  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `rooms.mjs` through the rooms above the belfry, `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).

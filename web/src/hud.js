@@ -87,21 +87,32 @@ export function screenInner() {
   return { top, inner: boards * BOARD - 4 };
 }
 
-// The towers' screen (title.js drawTowers). Its rows: a head (BACK, its name, the stars he has), the chart of the
-// towers (which takes what height is left: the taller the screen, the taller its towers), what there is to say
-// of the tower chosen, and CLIMB. Worked out for the screen as it is now: the sign's place, every row's, the
-// chart's measures and the zones.
-const TOWERS_ROWS = { head: 84, about: 432, play: 120 };
+// The towers' screen (title.js drawTowers), where every round is begun. Its rows: a head (BACK, its name, the
+// stars he has), the switch between what is climbed (the towers, or the endless climb), a picture (the chart of
+// the towers, or the tower without end; it takes what height is left: the taller the screen, the taller it is),
+// a board (what there is to say of the tower chosen, or the endless climb's choices), and CLIMB. Worked out for
+// the screen as it is now: the sign's place, every row's, the picture's measures and the zones. The endless
+// climb's choices are rows of boards right of their labels: where it starts, the weather it is climbed in
+// (ENDLESS_WEATHER; auto: as it comes), and whether the tower's doors are open.
+const TOWERS_ROWS = { head: 84, tabs: 68, about: 432, play: 120 };
+export const ENDLESS_WEATHER = ['auto', 'clear', 'rain', 'storm', 'snow', 'blizzard', 'golden'];
 export function towersLayout() {
   const { top, inner } = screenInner(), R = TOWERS_ROWS;
-  const S = signOf([['head', R.head], ['chart', inner - R.head - R.about - R.play], ['about', R.about], ['play', R.play]], { y: top });
+  const S = signOf([['head', R.head], ['tabs', R.tabs], ['chart', inner - R.head - R.tabs - R.about - R.play], ['about', R.about], ['play', R.play]], { y: top });
   const C0 = S.at.chart, n = 7, col = 96, foot = 56;
   const chart = { x: (W - n * col) / 2, y: C0.y + 12, w: n * col, h: C0.h - 24, col, n, foot };
+  const ty = S.at.tabs.y + 4, ay = S.at.about.y, bx = 252;
   return {
     sign: S, at: S.at, chart,
     back: { id: 'back', x: S.x + 36, y: S.at.head.y + 14, w: 132, h: 52 },
     play: { id: 'play', x: W / 2 - 248, y: S.at.play.y + 12, w: 496, h: 88 },
+    tabs: [{ id: 'tab.stages', x: 76, y: ty, w: 302, h: 56 }, { id: 'tab.endless', x: 390, y: ty, w: 302, h: 56 }],
     tower: (i) => ({ id: 'tower' + (i + 1), x: chart.x + i * col, y: chart.y, w: col, h: chart.h }),
+    endless: {
+      place: ['outside', 'inside'].map((key, i) => ({ id: 'en.place.' + key, key, x: bx + i * 214, y: ay + 64, w: 202, h: 56 })),
+      weather: ENDLESS_WEATHER.map((key, i) => ({ id: 'en.weather.' + key, key, x: bx + i * 60, y: ay + 136, w: 56, h: 56 })),
+      gates: [true, false].map((key, i) => ({ id: 'en.gates.' + (key ? 'open' : 'shut'), key, x: bx + i * 214, y: ay + 232, w: 202, h: 56 })),
+    },
   };
 }
 
@@ -189,8 +200,9 @@ export class HUD {
     if (mode === 'stats') zones.push(...this.game.stats.zones());
     if (mode === 'towers') {
       const L = towersLayout();
-      zones.push(L.back, L.play);
-      for (let i = 0; i < L.chart.n; i++) zones.push(L.tower(i));
+      zones.push(L.back, L.play, ...L.tabs);
+      if (this.game.staged) for (let i = 0; i < L.chart.n; i++) zones.push(L.tower(i));
+      else zones.push(...L.endless.place, ...L.endless.weather, ...L.endless.gates);
     }
     if (mode === 'gameover') zones.push(ZONES.sound, shiftZone(ZONES.again), shiftZone(ZONES.menu));
     input.buttonZones = zones;
