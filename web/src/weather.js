@@ -1,22 +1,25 @@
 import { W, H } from './config.js';
 import { clamp, lerp, mixHex, RNG, TAU } from './util.js';
 import { nightAlpha, hash } from './altitude.js';
+import { TOWER_W } from './art/tiles.js';
 
 // The weather outside the tower: rain, a storm, snow, and the golden hour.
 // Each is a look of the whole picture (the sky pulled toward its colours, a
-// light over everything) and something in the air, in three depths that go
-// by at different speeds when the camera climbs: far (behind the tower, seen
-// in the gaps beside it), mid (in front of the wall, behind the trees and
-// the prince) and near (in front of everything: few and thin, so that
-// nothing hides a hazard).
+// light over everything) and something in the air, in depths that go by at
+// different speeds when the camera climbs: far (behind the tower, seen in
+// the gaps beside it), mid (in front of the wall, behind the trees and the
+// prince) and near (in front of everything: few and thin, so that nothing
+// hides a hazard). The rain is three sheets of streaks; the snow is a space
+// of flakes, each at a depth of its own, from the sky's to just before the
+// prince (SNOW).
 //
 //   rain    slanting streaks, a grey veil, a cooler, darker light
 //   storm   harder rain, gusts that come as white curls, lean the rain over
 //           and carry the prince along, the colours taken half out of the
 //           picture, and lightning that turns it black and white for an
 //           instant
-//   snow    flakes swaying down, big ones close by, and snow lying on what
-//           one stands on and on the lawn
+//   snow    flakes swaying down, small and slow far off, big ones close by,
+//           and snow lying on what one stands on and on the lawn
 //   golden  a low sun, its rays across the picture, dust shining in them
 //
 // Which weather it is where is the world's to say (world.js weatherKind: a
@@ -24,7 +27,8 @@ import { nightAlpha, hash } from './altitude.js';
 // fronts below). A change is a blend from one weather to the next: the sky,
 // the light, how much falls and how grey it is all go over together, so a
 // storm draws up out of the rain. What falls is not kept as particles: a drop's place is worked
-// out from the clock and the camera each frame, from tables made once.
+// out from the clock and the camera each frame, from tables made once (a flake's from the snow's own two clocks,
+// how far it has fallen and how far the wind has carried it: `fallen`, `blown`).
 // All of it is for the eye and the ear but one thing: a storm's gust leans
 // on the prince (`push`, read by world.js windPush where the world has
 // gusts: the game's has, the simulator's bots are not blown about yet).
@@ -48,11 +52,45 @@ const RAIN = [
   { n: 96, f: 0.95, len: 30, w: 3, v: [1000, 1250], a: 0.52 },
   { n: 30, f: 1.25, len: 46, w: 4, v: [1400, 1700], a: 0.6 },
 ];
+// The snow, far to near: four bands of depth, each drawn in its place in the picture (`pass`: `deep` behind the
+// forest, `far` between the forest and the tower, `mid` in front of the wall and behind the trees and the prince,
+// `near` in front of everything). A flake has a depth of its own within its band, and what it is follows from
+// that, from the band's far end to its near one: how fast its plane goes by when the camera climbs (`f`: the sky's
+// is 0.3, the forest's 0.42 and 0.62, the tower's 0.9, the prince's 1), how fast it falls (`v`, px/s), how far it
+// sways (px) and how bright it is (`a`). So no two flakes go by alike, and there is no sheet of them to be seen
+// sliding over another. A band's `f` lies between what is drawn behind it and what is drawn before it: a flake
+// never rises against what it is seen against.
+// The near band ends at 1.12 and no further out: a flake falls a metre a second and the camera climbs up to
+// fifteen in a jump, so what a near flake does while he jumps is mostly its plane's doing, and at 1.3 it shot
+// down past him four times as fast as it fell, with every jump (docs/DESIGN.md, the decision log, 2026-11-30).
+// `n`: how many in a snowfall (a blizzard has more). `size`: a flake's side in px; `big`: the share of them, the
+// nearest of the band, that are twice that. The near ones are the flake sprite (a plus of three art pixels).
 const SNOW = [
-  { n: 200, f: 0.7, size: 4, v: [34, 60], sway: 10, a: 0.55 },
-  { n: 160, f: 0.95, size: 4, big: 0.3, v: [60, 100], sway: 18, a: 0.9 },     // some of the middle ones are two art pixels square
-  { n: 42, f: 1.3, size: 12, scale: 2, v: [110, 160], sway: 30, a: 0.95 },    // the near ones are the flake sprite, doubled
+  { pass: 'deep', n: 200, f: [0.32, 0.58], v: [12, 26], sway: [3, 6], a: [0.24, 0.42], size: 4 },
+  { pass: 'far', n: 160, f: [0.62, 0.88], v: [28, 52], sway: [6, 11], a: [0.42, 0.7], size: 4 },
+  { pass: 'mid', n: 140, f: [0.9, 1], v: [54, 96], sway: [12, 20], a: [0.62, 0.95], size: 4, big: 0.3 },
+  { pass: 'near', n: 40, f: [1.03, 1.12], v: [100, 150], sway: [22, 30], a: [0.88, 0.96], size: 12, big: 0.3, sprite: true },
 ];
+const SNOW_PASS = Object.fromEntries(SNOW.map((L, i) => [L.pass, i]));
+// The picture's edge for a flake: it comes round again this far outside it (more than it sways and is wide).
+const SNOW_PAD = 48;
+// What the tower or the forest hides of the bands behind them is not drawn: from this far inside their edges.
+const HIDDEN_IN = 12;
+// A band's flakes, made once: where each is (shares of the way round), and what its depth makes of it.
+function flakesOf(L, r, more) {
+  const m = Math.ceil(L.n * more), arr = () => new Float32Array(m);
+  const T = { x: arr(), y: arr(), f: arr(), v: arr(), sway: arr(), rate: arr(), ph: arr(), a: arr(), size: arr() };
+  for (let j = 0; j < m; j++) {
+    const d = r.next();      // 0 at the band's far end .. 1 at its near end
+    T.x[j] = r.next(); T.y[j] = r.next(); T.ph[j] = r.range(0, TAU); T.rate[j] = r.range(0.6, 1.6);
+    T.f[j] = lerp(L.f[0], L.f[1], d);
+    T.v[j] = lerp(L.v[0], L.v[1], d) * r.range(0.9, 1.1);
+    T.sway[j] = lerp(L.sway[0], L.sway[1], d);
+    T.a[j] = lerp(L.a[0], L.a[1], d);
+    T.size[j] = L.big && d > 1 - L.big ? L.size * 2 : L.size;
+  }
+  return T;
+}
 const MOTES = { n: 56, v: [10, 26], a: 0.9 };
 const CURLS = { n: 8, v: [520, 760] };
 export const RAIN_COLOR = '#c9dcf2', SNOW_COLOR = '#f4f8ff';
@@ -123,14 +161,20 @@ export class Weather {
     this.t = 1;               // how far it has gone over, 0..1
     this.fade = FADE;         // ... and in how many seconds it does
     this.slant = 0;           // how far the rain leans: px sideways per px down
+    // the snow's two clocks: how long it has fallen, in seconds of a calm snowfall (a gust drives it down faster),
+    // and how far the wind has carried it, in px sideways for every px/s a flake falls. A flake's place is these
+    // times its own speed. (Were it the round's clock times a speed that changes with the wind, every change of
+    // the wind would move a flake by all the time gone by at once.)
+    this.fallen = 0; this.blown = 0;
+    this.flakeOpt = { alpha: 1, sx: 1, sy: 1 };      // (one for every flake drawn: nothing is made per frame)
     this.flash = 0;           // lightning, 1 fading to 0
     this.flashIn = 6;
     this.rng = new RNG();
     this.gust = { phase: 'calm', t: 0, dur: 5, dir: 1 };
-    const r = new RNG(4711);
+    const r = new RNG(4711), rs = new RNG(1225);
     const table = (n, more = 1) => { const m = Math.ceil(n * more); return { x: Float32Array.from({ length: m }, () => r.next()), y: Float32Array.from({ length: m }, () => r.next()), u: Float32Array.from({ length: m }, () => r.next()), ph: Float32Array.from({ length: m }, () => r.range(0, TAU)) }; };
     this.rainT = RAIN.map((L) => table(L.n, 1.5));
-    this.snowT = SNOW.map((L) => table(L.n, 1.6));
+    this.snowT = SNOW.map((L) => flakesOf(L, rs, 1.6));
     this.motesT = table(MOTES.n);
     this.curlsT = table(CURLS.n);
   }
@@ -187,6 +231,10 @@ export class Weather {
     const breeze = this.num('breeze'), gusts = this.has('gusts');
     const lean = breeze * (0.5 + 0.2 * Math.sin(time * 0.37)) * (gusts > 0.5 ? g.dir : 1) + this.blow * g.dir * 0.75 * gusts;
     this.slant += (lean - this.slant) * Math.min(1, dt * 3);
+    // the snow's clocks: driven by a gust it comes down faster, and goes sideways 1.6 px for every px down that
+    // the rain's lean would have it go
+    const fast = 1 + Math.abs(this.slant) * 1.2;
+    this.fallen += dt * fast; this.blown += dt * fast * this.slant * 1.6;
     // lightning, now and then
     if (this.flash > 0) this.flash = Math.max(0, this.flash - dt / 0.45);
     if (this.has('lightning') > 0.6) {
@@ -220,15 +268,26 @@ export class Weather {
       g.line(x - slope * L.len, y - L.len, x, y, RAIN_COLOR, L.w, a);
     }
   }
-  snow(g, i, cam, time, k) {
-    const L = SNOW[i], T = this.snowT[i], span = H + SPAN_PAD * 2, wide = W + 320;
-    const n = Math.min(T.x.length, Math.round(L.n * k)), scroll = cam.layerY(L.f), slope = this.slant * 1.6;
-    const flake = this.art.weather.flake, fade = Math.min(1, k * 1.4), fast = 1 + Math.abs(this.slant) * 1.2;      // (driven by a gust it also comes down faster)
+  // The band `pass` of the snow, `k` of a snowfall. The camera's climb moves a flake straight down, by its own
+  // plane's share of it. What is hidden is not drawn. `top`: the tower hides this band from that line of the
+  // picture down (the wall's upper edge, 0 where it has none). `cover`, `side`: from that line down the forest
+  // hides it too, in a column this wide at either edge of the picture.
+  snow(g, pass, cam, time, k, top = -1, cover = Infinity, side = 0) {
+    const i = SNOW_PASS[pass], L = SNOW[i], T = this.snowT[i], span = H + SNOW_PAD * 2, wide = W + SNOW_PAD * 2;
+    const n = Math.min(T.x.length, Math.round(L.n * k)), fade = Math.min(1, k * 1.4), fallen = this.fallen, blown = this.blown, climb = cam.y;
+    // (a line at the picture's top or above it hides all the way up: a flake comes round again above the picture)
+    const hide = top >= 0, wall = top > 0 ? top : -Infinity, l = W / 2 - TOWER_W / 2 + HIDDEN_IN + cam.ox, r = W / 2 + TOWER_W / 2 - HIDDEN_IN + cam.ox;
+    const wood = cover > 0 ? cover : -Infinity, cl = side - HIDDEN_IN + cam.ox, cr = W - side + HIDDEN_IN + cam.ox;
+    const flake = this.art.weather.flake, o = this.flakeOpt;
     for (let j = 0; j < n; j++) {
-      const y = mod(T.y[j] * span + time * lerp(L.v[0], L.v[1], T.u[j]) * fast + scroll, span) - SPAN_PAD;
-      const x = mod(T.x[j] * wide + slope * y + Math.sin(time * (0.6 + T.u[j]) + T.ph[j]) * L.sway, wide) - 160;
-      if (L.size > 4) g.blit(flake, Math.round(x), Math.round(y), { alpha: L.a * fade, sx: L.scale, sy: L.scale });
-      else { const s = L.big && T.ph[j] < TAU * L.big ? 8 : L.size; g.rect(Math.round(x), Math.round(y), s, s, SNOW_COLOR, L.a * fade * (0.7 + 0.3 * T.u[j])); }
+      const v = T.v[j], s = T.size[j], sway = T.sway[j];
+      const y = mod(T.y[j] * span + fallen * v + climb * T.f[j], span) - SNOW_PAD;
+      let x = mod(T.x[j] * wide + blown * v, wide) - SNOW_PAD;
+      if (hide && y >= wall && x - sway >= l && x + sway + s <= r) continue;
+      if (y >= wood && (x + sway + s <= cl || x - sway >= cr)) continue;
+      x += Math.sin(time * T.rate[j] + T.ph[j]) * sway;
+      if (L.sprite) { o.alpha = T.a[j] * fade; o.sx = o.sy = s / L.size; g.blit(flake, Math.round(x), Math.round(y), o); }
+      else g.rect(Math.round(x), Math.round(y), s, s, SNOW_COLOR, T.a[j] * fade);
     }
   }
   // A gust: white curls that cross the picture with it, and thin lines of the same wind beside them.
@@ -259,8 +318,15 @@ export class Weather {
   }
 
   // --- the layers, far to near (background.js draws them in their places) ----
+  // Behind the forest: the farthest of the snow. `wallTop`: where the tower's wall begins in the picture (screen y;
+  // 0 where it has no end), behind which none of it is drawn; `cover`, `side`: nor is it where the forest stands
+  // before it, from that line down in a column that wide at either edge.
+  drawDeep(g, cam, time, wallTop = 0, cover = Infinity, side = 0) {
+    const snow = this.num('snow');
+    if (snow > 0.02) this.snow(g, 'deep', cam, time, snow, wallTop, cover, side);
+  }
   // Behind the tower: the sun, the veil, what falls far away.
-  drawFar(g, cam, time) {
+  drawFar(g, cam, time, wallTop = 0) {
     if (this.amount <= 0) return;
     const sun = this.has('sun'), rain = this.num('rain'), snow = this.num('snow');
     if (sun > 0) {
@@ -272,7 +338,7 @@ export class Weather {
     if (this.a.haze && this.t < 1) g.rect(0, 0, W, H, this.a.haze[0], this.a.haze[1] * (1 - this.t));
     if (this.b.haze) g.rect(0, 0, W, H, this.b.haze[0], this.b.haze[1] * this.t);
     if (rain > 0.02) this.rain(g, 0, cam, time, rain);
-    if (snow > 0.02) this.snow(g, 0, cam, time, snow);
+    if (snow > 0.02) this.snow(g, 'far', cam, time, snow, wallTop);
   }
   // In front of the wall, behind the trees and the prince.
   drawMid(g, cam, time) {
@@ -288,7 +354,7 @@ export class Weather {
       }
     }
     if (rain > 0.02) this.rain(g, 1, cam, time, rain);
-    if (snow > 0.02) this.snow(g, 1, cam, time, snow);
+    if (snow > 0.02) this.snow(g, 'mid', cam, time, snow);
     this.curls(g, time, false);
   }
   // The lawn under snow: white from its edge down to the picture's foot, humps along the edge, hollows in it, and
@@ -362,7 +428,7 @@ export class Weather {
       this.motes(g, cam, time, sun);
     }
     if (rain > 0.02) this.rain(g, 2, cam, time, rain);
-    if (snow > 0.02) this.snow(g, 2, cam, time, snow);
+    if (snow > 0.02) this.snow(g, 'near', cam, time, snow);
     this.curls(g, time, true);
   }
   // The weather's light over everything, on top of the time of day's, and its mood: the storm's grey, and the
