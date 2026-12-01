@@ -700,7 +700,7 @@ export class World {
     const pl = this.player;
     this.audio.starDust();
     this.particles.fountain(e.x, e.y, STARSPRITE_LOOK.dust, 14);
-    for (let i = 0; i < STARSPRITE.dust; i++) { const s = new Sun(e.x + (i - 1) * 34, e.y + 30 + (i % 2) * 24, this.level.rngStar); s.pulled = true; s.pullV = 60 + i * 45; this.pickups.push(s); }      // one after the other (magnet())
+    for (let i = 0; i < STARSPRITE.dust; i++) { const s = new Sun(e.x + (i - 1) * 34, e.y + 30 + (i % 2) * 24, e.rng); s.pulled = true; s.pullV = 60 + i * 45; this.pickups.push(s); }      // one after the other (magnet())
     if (!this.starSaid) { this.starSaid = true; this.toast('Stardust!', '#ffe9a0', 1.6); }
   }
 

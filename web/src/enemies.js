@@ -1274,7 +1274,7 @@ export class StarSprite extends Enemy {
   constructor(platform, rng = new RNG()) {
     super(platform.x, platform.y + STARSPRITE.up);
     this.kind = 'starsprite';
-    this.platform = platform;
+    this.platform = platform; this.rng = rng;
     this.w = STARSPRITE.w; this.h = STARSPRITE.h;
     this.a = rng.range(0, TAU);                // where on its ring: sin > 0 is the near half
     this.sense = rng.chance(0.5) ? 1 : -1;
