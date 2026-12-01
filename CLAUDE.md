@@ -122,7 +122,8 @@ which only copies the two folders together). The design document
   window above, `?at=300&spawn=scissors` brings the witch with scissors at once,
   `?spawn=star|cloak|spring|magnet|feather` hangs that power-up above the prince,
   `?spawn=bat` hangs a bat under the next branch, `?at=170&spawn=flock` builds a
-  flock of starlings a dozen metres above the start,
+  flock of starlings a dozen metres above the start, `?at=260&spawn=imp` seats an imp on the next branch (above the
+  trees on a balcony; `art/imp.js`; he lobs the witch's potion flasks),
   `?len=stub|short|long` makes every branch that class, `?dev=1` shows
   altitude, zone and the wall's recipe, `?fx=off|bloom|lines|full` (the glow, the scan lines, both), `?veil=0.3` sets how strongly the
   tower's wall is set back outside (0 to 0.9), `?wall=stone+ivy+lanterns+gargoyles+both` shows one
@@ -221,7 +222,7 @@ which only copies the two folders together). The design document
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `settings.mjs` through the
-  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `imp.mjs` through the imp (his seat, the wind-up and the flask's arc, what a flask is to the shield and the cloak, how he is knocked off, where he sits), `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).
