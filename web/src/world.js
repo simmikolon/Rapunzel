@@ -698,6 +698,7 @@ export class World {
   // other) and everything else is a prick, from above too. Under the cloak he passes through.
   meetHedgehog(e) {
     const pl = this.player;
+    if (e.state === 'falling') return;      // (his branch went: he is nothing to anybody any more)
     if (e.over) {
       if (pl.vy < 0 && pl.y > e.y - 10) { e.bounced(this); pl.spring(e.top, HOG.spring); this.onHedgehogSpring(pl, e); }
       return;
