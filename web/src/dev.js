@@ -19,6 +19,7 @@
 //   ?spawn=ghost     (inside) a ghost with its candle a few metres above the prince
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
+//   ?spawn=magpie    (outside) an arc of suns a bounce above the prince and a magpie who is after it (enemies.js Magpie)
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -51,11 +52,11 @@
 import { PX_PER_METER, PARALLAX_TOWER } from './config.js';
 import { Platform, BRANCH_LEN, GALLERY_X } from './platforms.js';
 import { TREELINE_Y } from './altitude.js';
-import { Lightning, Guard, Flowerpot, Grabber, Ghost } from './enemies.js';
+import { Lightning, Guard, Flowerpot, Grabber, Ghost, Magpie } from './enemies.js';
 import { windowsBetween } from './windows.js';
 import { hatchesBetween, hasDoor } from './pillars.js';
 import { STONE_STYLE } from './art/interior.js';
-import { PowerUp } from './pickups.js';
+import { PowerUp, Sun } from './pickups.js';
 import { stageAt, firstStageOf } from './stages.js';
 import { POWERS } from './powerups.js';
 
@@ -93,6 +94,7 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
   world.nextWitchY = Math.max(world.nextWitchY, y + 3000);
   world.nextStorkY = Math.max(world.nextStorkY, y + 400);
   world.level.nextPowerY = y + world.level.rngPower.range(600, 2500);   // one within the first 25 m of the start
+  world.level.nextMagpieY = Math.max(world.level.nextMagpieY, y + 1500);   // not on top of the start
   world.nextMilestone = Math.floor(metres / 100) * 100 + 100;   // no stacked milestone toasts
   world.hintShown = true;
   world.platforms = world.platforms.filter((q) => q.kind === 'ground');
@@ -194,6 +196,13 @@ export function spawnNear(world, element) {
     const balconies = world.platforms.filter((q) => q.kind === 'balcony');
     const w = windowsBetween(ly + 100, ly + 3000, balconies)[0];
     if (w) world.enemies.push(new Grabber(w, world.level.child(world.level.rngTower), 150, world.cam.y));
+  }
+  if (element === 'magpie' && world.place.magpies) {
+    // an arc of suns a bounce above him, and she comes for it from the left
+    const arc = [], y = p.y + 520;
+    for (let i = 0; i < 4; i++) { const t = (i / 3) * 2 - 1; arc.push(new Sun(t * 110, y + (1 - t * t) * 70)); }
+    world.pickups.push(...arc);
+    world.enemies.push(new Magpie(arc, -1, world.level.child(world.level.rngMagpie)));
   }
   if (element === 'ghost') world.enemies.push(new Ghost(-120, p.y + 460, 1, 90, 0.5, world.level.child(world.level.rngFauna)));
   if (element === 'stork') world.spawnStork();

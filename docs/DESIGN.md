@@ -426,6 +426,35 @@ is a pool to draw from, not a promise.
   in the portraits, with yellow eyes; a thin pale contour along its top
   and its sides keeps it a shape on a dark wall, and in the dark one
   sees its eyes.
+- ✅ magpie (outside, from the forest floor to the sky; `Magpie` in
+  `src/enemies.js`, `src/art/magpie.js`; `element/magpie`): a thief, and
+  the first enemy who costs no heart. She is after an arc of suns. When
+  the arc has come into view she shows herself at the picture's edge
+  and chatters (0.6 s, a "!": the time to get there first), flies in
+  along the arc and takes every sun that is still there, the last one
+  glittering in her beak. Then she flaunts it: to and fro across the
+  picture at the arc's height, where a bounce from the row below comes
+  down on her, for 5.5 s or until he has left her 5.6 m below. A pogo
+  on her back, or the boost through her, knocks her out and what she
+  took comes back doubled: the suns burst out of her and fly to him as
+  under the magnet. Flying into her from below or from the side is
+  nothing at all. If nobody catches her she flies up out of the
+  picture to the lowest healthy branch above it that has room (normal
+  or long, nobody on it) and has her nest there from then on, by the
+  trunk: she sits on its rim, what she took lies over it in a small
+  heap with a stone of her own on top (three suns), his to take when
+  he lands there, and she flutters off when he comes within 2 m. Above
+  the trees there is no branch: she is gone with it. If he has the arc
+  before her she does not come. She is planned like an event, not
+  rolled like a biter: the first between 25 and 45 m (in stages: 15 to
+  35 m into a stage), then one every 60 to 100 m divided by the zone's
+  multiplier (0.7 at the windows, 1 elsewhere outside, none inside);
+  she takes the first arc hung from there on, in a breather too, never
+  at a flock's floors or a stage's last. So the first tower has
+  exactly one: her debut. Her plan rolls on a stream of its own, so
+  the tower is the same with and without her. Her own idea: the sun in
+  her beak, and the nest with a silver spoon and a ring in it. 💡 a
+  pack rat for the inside; a nest she already has before she steals.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -473,9 +502,9 @@ Why, and the rules for all of them:
   what her magic wakes is for all the rest.
 
 Small ones that cost no heart:
-- 🔜 magpie (`element/magpie`): the thief. She takes the suns before
-  him and carries them off glittering in her beak; a pogo on her gives
-  them back doubled; her nest is a hoard.
+- ✅ magpie (`element/magpie`, see the enemies above): the thief. She
+  takes the suns before him and carries them off glittering in her
+  beak; a pogo on her gives them back doubled; her nest is a hoard.
 - 💡 woodpecker: hammers beside a healthy branch, after three rolls of
   his drum the branch is dry. Heard before he is seen; driving him off
   saves the branch.
@@ -4935,3 +4964,36 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     and the catalogue has more of the kind for her rooms. They bring
     three kinds of doing the game has not had: one that follows, one
     that throws, and one that bumbles across with no aim at all.
+- 2026-12-01: The magpie (`element/magpie`), the first of the roster.
+  Decisions:
+  - She costs no heart, in any way: flying into her is nothing. What
+    she costs is suns, and never for good: a pogo gives them back
+    doubled, and uncaught she lays them on her nest with a stone on
+    top. Only above the trees, where no branch is left, is she gone
+    with them.
+  - An event, not a roll: the first between 25 and 45 m, then one
+    every 60 to 100 m, so the first tower (60 m) has exactly one. A
+    stream of her own, so the tower is the same with and without her.
+  - She flees faster than he climbs (900 px/s). At a first cut she
+    fled at the speed he climbs at, never got out of the picture
+    before a quick climber and was dropped with what she had: 7 nests
+    from 220 magpies. Now she overtakes him, which is another chance
+    to catch her.
+  - Her hoard is a small heap over the nest, three suns wide at the
+    most, so that landing by the nest takes all of it.
+  - The simulator's bots do not go after her; they land on her when
+    she crosses their way. Measured on three seed sets (120 runs each,
+    outside, no gates), before and with her: a good bold run's mean
+    height 503 m and 526 m (the three medians 447, 424, 405 and 447,
+    473, 405), hits per 100 m 0.99 and 0.96, falls 44 % and 50 % of
+    the deaths; a cautious kid 76 m and 77 m, 1.20 and 1.26 hits,
+    falls 88 % both. Nothing that is not within what one set differs
+    from the next. She comes 5.8 times in a good bold run, takes 2.2
+    suns a visit, is caught by chance 29 % of the time and reaches a
+    nest in 19 %; the round's suns are 10 % more (a kid's 9 %). A
+    player who goes after her gets more than that.
+  - The outside's baselines are set anew (`tools/checks/baseline/`);
+    the inside's reports are exactly as they were.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); her chatter and the other sounds are written
+    without a way to hear them.

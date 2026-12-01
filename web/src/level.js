@@ -1,6 +1,6 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
@@ -37,7 +37,7 @@ const TIERS = [
 export const ZONES = [
   { name: 'forest floor', from: 0,     mul: { crow: 1.0, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
   { name: 'deep forest',  from: 12000, mul: { crow: 0.6, spider: 0.5, squirrel: 1.0, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 1.0 } },
-  { name: 'windows',      from: 25000, mul: { crow: 0.6, spider: 0.5, squirrel: 0.5, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 1.0, scissors: 1.0, bat: 0.5, cloak: 1.4, feather: 0.8 } },
+  { name: 'windows',      from: 25000, mul: { crow: 0.6, spider: 0.5, squirrel: 0.5, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 1.0, scissors: 1.0, bat: 0.5, magpie: 0.7, cloak: 1.4, feather: 0.8 } },
   { name: 'above the trees', from: 40000, mul: { crow: 1.0, spider: 0.3, squirrel: 0.3, stub: 0.7, storm: 1.0, balcony: 0.4, guard: 0.5, pot: 0.8, grabber: 0.6, scissors: 1.0, bat: 0.5, star: 1.2, cloak: 0.6, feather: 1.5 } },
 ];
 // Inside the tower (places.js): its own roster, floor by floor, in the same
@@ -49,7 +49,7 @@ export const ZONES = [
 // squirrel's place), the ghost in the crow's place, and
 // the flock's gate as a swarm of bats (from 160 m). Each floor leans on two
 // or three of them and on its own things to stand on.
-const OUTSIDERS = { crow: 0.0, spider: 0.0, squirrel: 0.0, balcony: 0.0, pot: 0.0, scissors: 0.0, storm: 0.0 };
+const OUTSIDERS = { crow: 0.0, spider: 0.0, squirrel: 0.0, balcony: 0.0, pot: 0.0, scissors: 0.0, storm: 0.0, magpie: 0.0 };
 export const ZONES_INSIDE = [
   // The hall: the gentle part, as the forest floor is outside. No stubs, no
   // pikes, no ghost, more long ledges, the power-ups lean toward the feather.
@@ -169,6 +169,14 @@ export const VAULT_FIRST = [4000, 7000], VAULT_EVERY = [20000, 30000];
 // is at a height (0 to 1, fading in and out over DARK_FADE).
 export const DARK_FROM = 15000, DARK_EVERY = [14000, 22000], DARK_LEN = [3200, 4200], DARK_FADE = 520;
 
+// The magpie (enemies.js Magpie): a thief who costs no heart, so she is planned like an event and not rolled like
+// a biter. Outside only. The first is due between MAGPIE_FIRST of climb (in stages: of a stage, MAGPIE_STAGE), then
+// one every MAGPIE_EVERY divided by the zone's multiplier (what a zone does not name is 1: she is everywhere the sky
+// is, a little less at the windows, where enough goes on); she takes the first arc of suns that is hung from there
+// on, in a breather as well (she does no harm), never at a flock's floors or a stage's end. The plan rolls on a
+// stream of its own, so the tower is the same with and without her.
+export const MAGPIE_FIRST = [2500, 4500], MAGPIE_STAGE = [1500, 3500], MAGPIE_EVERY = [6000, 10000];
+
 export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT_MARGIN = 240, CUT_ROOM = 1000;
 // In stages (stages.js) a stage has at most one braid cut and one flock, where its zone has them at all: this is how likely.
 const STAGE_CUT = 0.5, STAGE_FLOCK = 0.35;
@@ -202,6 +210,7 @@ export class Level {
     this.darks = [];             // the dark stretches built so far: { from, to, said }
     this.gates = true;           // false: a tower without gates (the simulator's baseline)
     this.rngVault = rng;         // where the golden doors are, and which room is behind one
+    this.rngMagpie = rng;        // when a magpie comes, and from which side
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -254,6 +263,7 @@ export class Level {
     this.nextDarkY = this.place.inside ? DARK_FROM + this.rngDark.range(0, 6000) : Infinity;   // the first dark stretch between 150 and 210 m
     this.nextGateY = this.gates ? GATE_FROM + this.rngGates.range(0, 5000) : Infinity;   // the first gate between 120 and 170 m
     this.nextVaultY = this.vaults && this.place.inside ? this.rngVault.range(VAULT_FIRST[0], VAULT_FIRST[1]) : Infinity;   // the first golden door between 40 and 70 m
+    this.nextMagpieY = this.place.magpies ? this.rngMagpie.range(MAGPIE_FIRST[0], MAGPIE_FIRST[1]) : Infinity;   // the first magpie between 25 and 45 m
     this.lastPower = null;       // the kind of the last power-up (never twice in a row)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
     this.stage = this.route ? { ...stageAt(this.route, 0), base: 0, y0: 0 } : null;
@@ -279,6 +289,7 @@ export class Level {
     const said = this.darks.some((d) => d.said && d.stage === st.n);
     this.darks = st.dark ? [{ from: st.from + 300, to: st.to - R.calmBefore, said, stage: st.n }] : [];
     this.nextDarkY = Infinity;
+    this.nextMagpieY = this.place.magpies ? st.from + this.rngMagpie.range(MAGPIE_STAGE[0], MAGPIE_STAGE[1]) : Infinity;
     this.nextPowerY = st.from + this.rngPower.range(600, 2500);
     this.planStage();
   }
@@ -324,6 +335,7 @@ export class Level {
     this.cutPlan = null; this.nextCutY = Math.max(this.nextCutY, y + 4000);
     this.flockPlan = null; this.flockNext = false; this.nextFlockY = Math.max(this.nextFlockY, y + 4000);
     this.nextPowerY = Math.max(this.nextPowerY, y + 600);
+    this.nextMagpieY = this.place.magpies ? Math.max(this.nextMagpieY === Infinity ? 0 : this.nextMagpieY, y + this.rngMagpie.range(1500, 3500)) : Infinity;      // (he came out at a gate: she has her turn again)
     if (this.place.inside && this.nextDarkY === Infinity) this.nextDarkY = y + this.rngDark.range(3000, 9000);   // he came in at a gate: the dark has its turn too
     // and the treasury: a door some way up for one who came in at a gate, none right behind one
     if (this.vaults && this.place.inside) this.nextVaultY = this.nextVaultY === Infinity ? y + this.rngVault.range(2000, 8000) : Math.max(this.nextVaultY, y + 2000);
@@ -822,9 +834,18 @@ export class Level {
       const n = r.int(3, 5);
       const cx = r.range(-W / 2 + 120, W / 2 - 120);
       const baseY = y + gap * 0.5;
+      const arc = [];
       for (let i = 0; i < n; i++) {
         const t = (i / (n - 1)) * 2 - 1;
-        this.world.pickups.push(new Sun(cx + t * 110, baseY + (1 - t * t) * 70, r));
+        arc.push(new Sun(cx + t * 110, baseY + (1 - t * t) * 70, r));
+      }
+      this.world.pickups.push(...arc);
+      // A magpie is after this arc, if one is due (MAGPIE_EVERY).
+      const mm = this.place.magpies && y >= this.nextMagpieY && !solid ? this.zoneMul(y, 'magpie') : 0;      // (`solid`: a flock's floor, a stage's last)
+      if (mm > 0) {
+        const rm = this.rngMagpie;
+        this.world.enemies.push(new Magpie(arc, rm.sign(), this.child(rm)));
+        this.nextMagpieY = y + rm.range(MAGPIE_EVERY[0], MAGPIE_EVERY[1]) / mm;
       }
     }
     // A lantern likes a long branch: a little likelier there, and it sits on it.

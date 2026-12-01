@@ -27,10 +27,12 @@ import { CHIMNEY_LOOK } from './art/chimney.js';
 import { VAULT_LOOK } from './art/vault.js';
 import { STONE_STYLE, INSIDE } from './art/interior.js';
 import { ROOM } from './rooms.js';
+import { Sun, Treasure } from './pickups.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
 const DARK_DEPTH = 0.86, DARK_COLOR = '#07061a';
+const NEST_OVER = 118, HEAP = [[0], [-16, 16], [-30, 0, 30]];      // how high over its branch a magpie's hoard lies (enemies.js Magpie; she sits on the nest's rim under it), and where the suns of a row of it are
 // The dark wood (outside; background.js `wood` and woodLamps, art/darkwood.js): a stretch of the deep forest where no
 // light comes through the leaves, so the prince carries a lantern and one sees what has a light of its own. In the
 // endless tower a round has one only if `endless` says so (it does not for now: the wood was found nearly impossible to
@@ -102,6 +104,7 @@ export class World {
     this.level.rngGates = new RNG(seed == null ? undefined : hash(seed + 7));
     this.level.rngDark = new RNG(seed == null ? undefined : hash(seed + 8));
     this.level.rngVault = new RNG(seed == null ? undefined : hash(seed + 9));
+    this.level.rngMagpie = new RNG(seed == null ? undefined : hash(seed + 15));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -149,6 +152,7 @@ export class World {
     this.hintShown = false;
     this.floorName = 'the hall';    // the floor he is on inside the tower (events() says so when it changes)
     this.webHints = 0;            // how often this round has said how to get out of a web
+    this.magpieSaid = false;      // this round has said what a magpie is after
     this.toasts = [];
     this.over = false;
     this.overT = 0;
@@ -344,7 +348,7 @@ export class World {
       if (e.kind === 'lightning') { if (e.hurtful && !pl.shielded) pl.hit(e); continue; }
       if (e.kind === 'flock') { this.meetFlock(e); continue; }
       if (e.kind === 'web') { this.meetWeb(e); continue; }
-      if (pl.shielded && e.hurtful) { this.boostPunch(e); continue; }
+      if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (the magpie does not hurt, and is knocked away all the same)
       if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
     }
@@ -689,6 +693,34 @@ export class World {
   onWebTug(pl, e) { this.audio.webTug(e.tugs); this.particles.silk(pl.x, pl.y + 170, 6); this.cam.shake(2, 0.1); }
   onWebTear(pl, e, punched) { this.audio.webTear(); this.particles.silk(e.x, e.y, 14); }
   onWebBite(pl, e) {}
+
+  // The magpie (enemies.js Magpie): she calls, takes a sun, is caught, flees, builds her hoard, is gone with it.
+  // What she took comes back doubled when she is caught: the suns burst out of her and fly to him as under the
+  // magnet. On her nest lies what she took, and a stone of her own.
+  onMagpieCall(e) { this.audio.magpie(); if (!this.magpieSaid) { this.magpieSaid = true; this.toast('A magpie! She steals suns!', '#ffe9a0', 2.2); } }
+  onMagpieSteal(e, sun) { this.audio.steal(); this.particles.sparkles(sun.x, sun.y, 5); }
+  onMagpieCaught(e, loot) {
+    this.audio.magpieOut();
+    if (!loot) return;
+    for (let i = 0; i < 2 * loot; i++) {
+      const a = (i / (2 * loot)) * TAU + 0.4, r = 46 + (i % 3) * 34;
+      const s = new Sun(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r * 0.8, e.rng);
+      s.pulled = true; s.pullV = 60 + (i % 4) * 50;      // one after the other, as under the magnet (magnet())
+      this.pickups.push(s);
+    }
+    this.particles.sparkles(e.x, e.y, 16, C.sun1);
+    this.toast('Double suns!', '#ffe9a0', 1.4);
+  }
+  onMagpieFlee(e) { this.audio.magpie(); }
+  onMagpieNest(e, b, loot) {
+    // a small heap over the nest: three at the most side by side, the rest on them, her stone on top
+    const x = b.nest, y = b.y + NEST_OVER, low = Math.min(3, loot), high = Math.min(2, loot - low);
+    for (const dx of HEAP[low - 1] || []) this.pickups.push(new Sun(x + dx, y, e.rng));
+    for (const dx of HEAP[high - 1] || []) this.pickups.push(new Sun(x + dx, y + 30, e.rng));
+    this.pickups.push(new Treasure('gem', x, y + (high ? 64 : 36), e.rng));
+  }
+  onMagpieGone(e, loot) {}
+  onMagpieOff(e) { this.audio.magpie(); this.particles.feathers(e.x, e.y, true, 3); }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {
@@ -1138,6 +1170,8 @@ export class World {
     g.blit(s, cam.sx(p.x), cam.sy(p.y) + dip, Object.keys(opts).length ? opts : undefined);
     // (under the slab, two fifths of the way out from the pillar: where the pennant hangs elsewhere)
     if (under) g.blit(under, cam.sx(p.x + p.def.dir * UNDER_AT * p.w), cam.sy(p.y) + dip + 28, { rot: Math.sin(this.time * 1.1 + p.id) * 0.05, flip: p.kind === 'branchL' });
+    // a magpie's nest on it (enemies.js Magpie), by the trunk, a little sunk into the bough: it goes with the branch
+    if (p.nest != null) g.blit(this.art.magpie.nest, cam.sx(p.nest), cam.sy(p.y) + dip + 6, opts.alpha != null ? { alpha: opts.alpha } : undefined);
     if (p.kind === 'gate' && p.chimney) this.drawLordAt(g, p);
   }
 

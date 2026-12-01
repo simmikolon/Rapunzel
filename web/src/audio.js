@@ -563,6 +563,19 @@ class Synth {
   hop() {
     this.noise({ dur: 0.08, vol: 0.08, filter: 'lowpass', freq: 700, to: 250 });
   }
+  // The magpie (enemies.js Magpie): her chatter, a dry rattle of four; a sun taken, a small bright ping going up;
+  // knocked out of the air, an indignant squawk that drops.
+  magpie() {
+    for (let i = 0; i < 4; i++) {
+      this.noise({ dur: 0.045, vol: 0.08, filter: 'bandpass', freq: 2300, q: 3, delay: i * 0.085 });
+      this.tone({ type: 'sawtooth', freq: 880, to: 680, dur: 0.04, vol: 0.045, delay: i * 0.085 });
+    }
+  }
+  steal() { this.tone({ type: 'triangle', freq: 1760, to: 2640, dur: 0.07, vol: 0.06 }); }
+  magpieOut() {
+    this.tone({ type: 'sawtooth', freq: 1100, to: 420, dur: 0.16, vol: 0.09 });
+    this.noise({ dur: 0.1, vol: 0.07, filter: 'bandpass', freq: 1800, q: 2, delay: 0.02 });
+  }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps

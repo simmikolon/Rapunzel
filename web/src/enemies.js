@@ -1254,3 +1254,154 @@ export class Cat extends Enemy {
     else if (this.puzzled) g.text('?', sx, sy - 96, 22, PUZZLED, 'center', true);
   }
 }
+
+// The magpie: a thief, not a biter, and the first one who costs no heart.
+// She is after an arc of suns (level.js plans her for it). When the arc has
+// come into view she chatters at the picture's edge (MAGPIE.call seconds:
+// the time to get there first), flies in along the arc and takes every sun
+// that is still there, the last one glittering in her beak. Then she
+// flaunts it: to and fro across the picture at the arc's height, where a
+// bounce from the row below comes down on her, for MAGPIE.flaunt seconds or
+// until he has left her MAGPIE.passed below. A pogo on her back, or the
+// boost through her, knocks her out and what she took comes back doubled
+// (the world lets it fly to him). If nobody catches her she carries it up
+// to a branch above the picture and builds her hoard there (`nestFor`): she
+// sits on her nest, the suns lie over it with a stone of her own, his to
+// take when he lands there, and she flutters off when he comes within
+// MAGPIE.shy. She flees fast (MAGPIE.flee: faster than he climbs, so she
+// overtakes one who has left her below, and can still be caught as she
+// passes). Where no branch is above (the sky) she is gone with it.
+// Touching her from below or from the side is nothing at all.
+export const MAGPIE = { call: 0.6, speed: 340, flaunt: 5.5, cruise: 190, span: 250, passed: 560, flee: 900, shy: 210, w: 64, h: 40 };
+export class Magpie extends Enemy {
+  // `suns`: the arc's pickups; `side`: the edge she comes from (-1 the left one).
+  constructor(suns, side, rng = new RNG()) {
+    const arcY = suns.reduce((a, s) => a + s.baseY, 0) / suns.length;
+    super(side * (W / 2 + 90), arcY);
+    this.kind = 'magpie';
+    this.suns = suns.slice().sort((a, b) => (a.x - b.x) * -side);      // from her edge inward
+    this.arcY = arcY; this.baseY = arcY;
+    this.side = side; this.dir = -side; this.rng = rng;
+    this.hurtful = false; this.prey = true;      // nothing to fear, something to catch (world.js collide)
+    this.w = MAGPIE.w; this.h = MAGPIE.h;
+    this.state = 'wait';                         // wait | call | sweep | flaunt | flee | roost | off
+    this.stateT = 0;
+    this.loot = 0;                               // the suns she has
+    this.nest = null;                            // the branch she flees to, and sits on
+    this.phase = rng.range(0, TAU);
+    this.vy = 0; this.spin = 0; this.flap = 0;
+  }
+  // While she is in the air with the picture's eyes on her she can be caught; waiting, and on her nest, not.
+  get catchable() { return this.state === 'call' || this.state === 'sweep' || this.state === 'flaunt' || this.state === 'flee'; }
+  get stompable() { return this.catchable; }
+  hits() { return this.catchable; }
+  left() { return this.suns.filter((s) => s.alive && !s.pulled); }      // (a sun the magnet has is his already)
+  flyTo(tx, ty, speed, dt) {
+    const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy);
+    const step = Math.min(d, speed * dt);
+    if (d > 0.01) { this.x += (dx / d) * step; this.y += (dy / d) * step; }
+    if (Math.abs(dx) > 6) this.dir = dx > 0 ? 1 : -1;
+    return d - step;
+  }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.dead) {
+      this.vy -= GRAVITY * 0.8 * dt;
+      this.y += this.vy * dt; this.x += this.dir * 80 * dt;
+      this.spin += dt * 9;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    const p = world.player, cam = world.cam;
+    this.flap = Math.floor(this.t * 10) % 2;
+    if (this.state === 'wait') {
+      // the arc has come into view: she calls, unless he has taken it all already
+      if (!world.started || this.arcY > cam.top - 150) return;
+      if (!this.left().length) { this.alive = false; return; }
+      this.state = 'call'; this.stateT = 0;
+      world.onMagpieCall(this);
+    } else if (this.state === 'call') {
+      // she shows herself at the edge, chattering
+      this.x += (this.side * (W / 2 - 40) - this.x) * Math.min(1, dt * 7);
+      this.y = this.arcY + Math.sin(this.t * 9) * 6;
+      if (this.stateT > MAGPIE.call) { this.state = 'sweep'; this.stateT = 0; }
+    } else if (this.state === 'sweep') {
+      const next = this.left()[0];
+      if (!next) {
+        // the arc is empty: off with it, or off without anything
+        this.state = this.loot ? 'flaunt' : 'off'; this.stateT = 0; this.baseY = this.y;
+        if (!this.loot) world.onMagpieGone(this, 0);
+      } else if (this.flyTo(next.x - this.dir * 20, next.y + 6, MAGPIE.speed, dt) < 16) {
+        next.alive = false; this.loot++;
+        world.onMagpieSteal(this, next);
+      }
+    } else if (this.state === 'flaunt') {
+      this.x += this.dir * MAGPIE.cruise * dt;
+      if (this.x > MAGPIE.span) { this.x = MAGPIE.span; this.dir = -1; } else if (this.x < -MAGPIE.span) { this.x = -MAGPIE.span; this.dir = 1; }
+      this.baseY += (this.arcY - this.baseY) * Math.min(1, dt * 2.5);
+      this.y = this.baseY + Math.sin(this.t * 3 + this.phase) * 20;
+      if (this.stateT > MAGPIE.flaunt || p.y > this.y + MAGPIE.passed) {
+        this.state = 'flee'; this.stateT = 0;
+        this.nest = nestFor(world);
+        world.onMagpieFlee(this);
+      }
+    } else if (this.state === 'flee') {
+      // up and out of the picture, toward her branch if she has one
+      const b = this.nest;
+      this.flyTo(b ? nestX(b) : this.x + this.dir * 220, cam.top + 200, MAGPIE.flee, dt);
+      if (this.y > cam.top + 80) {
+        if (b && b.landable && b.nest == null) {
+          b.nest = nestX(b);
+          this.x = b.nest; this.y = b.y + NEST_RIM + this.h / 2; this.dir = b.def.dir;
+          this.state = 'roost'; this.stateT = 0;
+          world.onMagpieNest(this, b, this.loot);
+        } else { world.onMagpieGone(this, this.loot); this.alive = false; }
+        this.loot = 0;
+      }
+    } else if (this.state === 'roost') {
+      // on her nest until he comes, or until the branch goes
+      const b = this.nest;
+      if (!b.landable || Math.hypot(p.x - this.x, p.y + 110 - this.y) < MAGPIE.shy) { this.state = 'off'; this.stateT = 0; this.dir = -b.def.dir; world.onMagpieOff(this); }
+    } else {
+      // off: away over the trees
+      this.x += this.dir * 300 * dt; this.y += 240 * dt;
+      if (this.y > cam.top + 120 || Math.abs(this.x) > W / 2 + 120) this.alive = false;
+    }
+  }
+  stomped(world) {
+    const loot = this.loot;
+    this.dead = true; this.loot = 0;
+    this.vy = -150; this.dir = -this.dir;
+    world.particles.feathers(this.x, this.y, true, 5);
+    world.particles.feathers(this.x, this.y, false, 5);
+    world.onMagpieCaught(this, loot);
+  }
+  draw(g, cam, art) {
+    if (this.state === 'wait') return;
+    const A = art.magpie, set = this.dir > 0 ? A.R : A.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.state === 'call') g.text('!', clamp(sx, 30, W - 30), sy - 56, 22, '#ffe9a0', 'center', true);
+    if (this.dead) { g.blit(set[2], sx, sy, { rot: this.spin }); return; }
+    if (this.state === 'roost') { g.blit(set[3], sx, cam.sy(this.y - this.h / 2)); return; }
+    g.blit(set[this.flap], sx, sy);
+    // what she took, the last of it in her beak
+    if (this.loot) g.blit(A.loot[Math.floor(this.t * 6) % 2], sx + this.dir * 54, sy - 10, { glow: 0.9 });
+  }
+}
+// Where a magpie's nest sits on a branch: by the trunk, where the bough is thick (the branch's box begins at its root).
+const NEST_IN = 46, NEST_RIM = 30;      // px in from the box's root end; how high her feet are over the branch
+export const nestX = (b) => b.x - b.def.dir * (b.boxW / 2 - NEST_IN);
+// The branch a fleeing magpie makes for: the lowest healthy one above the picture that is long enough to land
+// beside a nest, with nobody on it and no nest yet, and not one of a flock's floors. None in the sky: null.
+function nestFor(world) {
+  const top = world.cam.top + 40, fp = world.level.flockPlan;
+  let best = null;
+  for (const b of world.platforms) {
+    if ((b.kind !== 'branchL' && b.kind !== 'branchR') || b.dry || !b.landable || b.nest != null || (b.len !== 'normal' && b.len !== 'long') || b.y < top) continue;
+    if (fp && b.y > fp.from - 20 && b.y < fp.to + 20) continue;
+    if (best && b.y >= best.y) continue;
+    if (world.enemies.some((e) => e.platform === b)) continue;
+    best = b;
+  }
+  return best;
+}
