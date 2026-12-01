@@ -5120,6 +5120,12 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Said wrong in the branch's first commit message: a pogo does not
     knock it silly (only the boost does); a bow's throw is 2650 and a
     jump's 1650; and the check counts over 8 seeds, not 30.
+  - On the fixed seeds (the inside's baseline, 120 good bold runs
+    from the hall, without gates and treasuries), before and with
+    it: the median 500 m and 500 m, the mean 638 m and 636 m, hits
+    per 100 m 1.03 and 1.03, 89 and 91 runs ended by a hit, 26 and
+    26 by a fall, 5 and 3 reached 1500 m. In those runs: bit him 12
+    times, bounced on 14 times. The baseline is the new report.
   - Seen in still pictures of a headless browser only, never moving;
     its three sounds are written without a way to hear them.
 - 2026-12-01: The cuckoo (`element/cuckoo`), the parlour's own.
