@@ -9,7 +9,8 @@ import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
 import { BEAT } from './config.js';
 import { Background } from './background.js';
-import { Witch, Scissors, Flock } from './enemies.js';
+import { Witch, Scissors, Flock, BROOM } from './enemies.js';
+import { BROOM_LOOK } from './art/broom.js';
 import { audio } from './audio.js';
 import { PAL as C } from './palette.js';
 import { RNG, overlaps, clamp, TAU } from './util.js';
@@ -99,6 +100,8 @@ export class World {
     this.level.rngTower = new RNG(seed == null ? undefined : hash(seed + 4));
     this.level.rngPower = new RNG(seed == null ? undefined : hash(seed + 5));
     this.level.rngFauna = new RNG(seed == null ? undefined : hash(seed + 6));
+    this.level.rngBroom = new RNG(seed == null ? undefined : hash(seed + 24));
+    this.broomSaid = false;       // this round has said what the broom does
     this.level.rngGates = new RNG(seed == null ? undefined : hash(seed + 7));
     this.level.rngDark = new RNG(seed == null ? undefined : hash(seed + 8));
     this.level.rngVault = new RNG(seed == null ? undefined : hash(seed + 9));
@@ -344,6 +347,7 @@ export class World {
       if (e.kind === 'lightning') { if (e.hurtful && !pl.shielded) pl.hit(e); continue; }
       if (e.kind === 'flock') { this.meetFlock(e); continue; }
       if (e.kind === 'web') { this.meetWeb(e); continue; }
+      if (e.kind === 'broom') { this.meetBroom(e); continue; }
       if (pl.shielded && e.hurtful) { this.boostPunch(e); continue; }
       if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
@@ -689,6 +693,30 @@ export class World {
   onWebTug(pl, e) { this.audio.webTug(e.tugs); this.particles.silk(pl.x, pl.y + 170, 6); this.cam.shake(2, 0.1); }
   onWebTear(pl, e, punched) { this.audio.webTear(); this.particles.silk(e.x, e.y, 14); }
   onWebBite(pl, e) {}
+
+  // The potion room's broom (enemies.js Broom): it takes no heart, it sweeps him aside, away from itself (a shove
+  // he cannot steer against for a moment, with a hop to recover from). A pogo on its head knocks it over, and so
+  // does the boost (a punch like any other); it gets up again. Knocked over it is nothing, and under the cloak
+  // he passes through it.
+  meetBroom(e) {
+    const pl = this.player;
+    if (!e.up) return;
+    if (pl.shielded) { this.boostPunch(e); return; }
+    if (pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); return; }
+    if (pl.hidden || e.cool > 0) return;
+    pl.shove(pl.x === e.x ? e.dir : pl.x > e.x ? 1 : -1, BROOM.shove, BROOM.hop, BROOM.hold);
+    e.swept();
+    this.audio.broomShove(); this.cam.shake(3, 0.12);
+    this.particles.landingDust(pl.x, pl.y, 1.4);
+    if (!this.broomSaid) { this.broomSaid = true; this.toast('Swept aside! Come down on the broom', '#f6dc8a', 2.6); }
+    this.onBroomShove(pl, e);
+  }
+  onBroomWind(e) { if (this.seesBroom(e)) this.audio.broomWind(); }
+  onBroomSweep(e) { if (this.seesBroom(e)) this.audio.broomSweep(); }
+  onBroomDown(e) { this.audio.broomDown(); this.particles.fountain(e.x, e.y - 20, BROOM_LOOK.water, 12); }
+  onBroomUp(e) { if (this.seesBroom(e)) this.audio.broomUp(); }
+  onBroomShove(pl, e) {}
+  seesBroom(e) { return e.y > this.cam.y - 40 && e.y < this.cam.top + 40; }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {

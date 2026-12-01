@@ -44,6 +44,8 @@ class BotInput {
 // door in the row above: it goes for that side (who would not), and in the
 // treasury it climbs as it climbs the tower, taking what hangs on its way
 // (a player who looks around takes more: its suns are the least one gets).
+// The potion room's broom on the ledge it lands on: as a squirrel there (a bold one comes down on its head, a
+// cautious one lands on the far end). It takes no heart; what it costs shows in the falls.
 class Bot {
   constructor(world, input, skill, policy, rng) {
     this.world = world; this.input = input; this.s = SKILLS[skill]; this.policy = policy; this.rng = rng;
@@ -177,7 +179,7 @@ class Bot {
     if (threat) {
       const e = threat.e;
       const canPunch = this.policy === 'bold' && !threat.noPunch && p.boost >= 1 && p.vy > -200 && threat.dy > 0 && threat.dy < 300;
-      if ((e.kind === 'squirrel' || e.kind === 'guard' || e.kind === 'cat') && target && e.platform === target) {
+      if ((e.kind === 'squirrel' || e.kind === 'guard' || e.kind === 'cat' || e.kind === 'broom') && target && e.platform === target) {
         // A squirrel on the branch we are landing on: a bold player stomps it
         // (aim at it while falling from above), a cautious one lands on the
         // far end of the branch instead of fleeing the platform altogether.
@@ -229,7 +231,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   if (startM) startAt(world, startM);
   world.start();
   const bot = new Bot(world, input, skill, policy, new RNG(seed * 7919 + 13));
-  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0 };
+  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, broomShoves: 0, broomDowns: 0, fellAfterBroom: 0, lastBroom: -9 };
   const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
   world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; origHurt(pl, src); };
@@ -254,6 +256,8 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onVaultLeave = (pl, got) => { stats.vaultSuns += got.suns; stats.vaultHearts += Math.max(0, got.hearts); stats.vaultTime += got.time; stats.vaultMaxTime = Math.max(stats.vaultMaxTime, got.time); };
   world.onChest = () => { stats.chests++; };
   world.onRescue = () => { stats.rescues++; };
+  world.onBroomShove = () => { stats.broomShoves++; stats.lastBroom = world.time; };      // the potion room's broom: how often it swept him aside
+  { const down = world.onBroomDown.bind(world); world.onBroomDown = (e) => { down(e); stats.broomDowns++; }; }
   const seenDoors = new Set();
   const seenPowers = new Set();
   const origCut = world.cutBraid.bind(world);
@@ -299,6 +303,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   if (stats.cause === 'fell' && fp && fp.fired && world.player.maxY >= fp.from) stats.fellAtFlock = 1;
   if (stats.cause === 'fell') stats.fellBand = band();
   // a fall in the 15 m above a cut is the cut's doing (the stretch without ribbons)
+  if (stats.cause === 'fell' && world.time - stats.lastBroom < 3) stats.fellAfterBroom = 1;
   if (stats.cause === 'fell' && stats.cutAt.some((c) => world.player.maxY >= c && world.player.maxY - c < 1500)) stats.fellAfterCut = 1;
   return stats;
 }
@@ -357,6 +362,7 @@ function summarize(all, cfg) {
     flocks: total('flocks'), flockPass: total('flockPass'), flockTurn: total('flockTurn'), fellAtFlock: total('fellAtFlock'),
     gates: total('gates'), darks: total('darks'),
     vaultDoors: total('vaultDoors'), vaults: total('vaults'), vaultSuns: total('vaultSuns'), vaultSunsOf: total('vaultSunsOf'), vaultHearts: total('vaultHearts'), chests: total('chests'), rescues: total('rescues'),
+    broomShoves: total('broomShoves'), broomDowns: total('broomDowns'), fellAfterBroom: total('fellAfterBroom'),
     vaultTime: total('vaults') ? +(total('vaultTime') / total('vaults')).toFixed(1) : 0, vaultMaxTime: +Math.max(0, ...all.map((s) => s.vaultMaxTime)).toFixed(1), endedInVault: total('endedInVault'),
     webCatch: total('webCatch'), webFree: total('webFree'), webBite: total('webBite'), webPunch: total('webPunch'),
     ...stageSummary(all),
@@ -402,6 +408,7 @@ export function formatReport(r) {
   lines.push(`flocks ${r.flocks}: burst through ${r.flockPass} times, turned back ${r.flockTurn} times, falls at a flock ${r.fellAtFlock}`);
   if (r.gates) lines.push(`gates: gone through ${r.gates} times`);
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
+  if (r.broomShoves || r.broomDowns) lines.push(`brooms: swept him aside ${r.broomShoves} times (${r.fellAfterBroom} runs ended in a fall within 3 s of it), knocked over ${r.broomDowns} times`);
   if (r.vaultDoors) lines.push(`treasuries: ${r.vaults} entered of ${r.vaultDoors} golden doors; suns ${r.vaultSuns} of ${r.vaultSunsOf}, chests ${r.chests}, visits that restored hearts ${r.vaultHearts}, carried back up by the bubble ${r.rescues} times; ${r.vaultTime} s inside on average (longest ${r.vaultMaxTime} s), runs that ended inside ${r.endedInVault}`);
   if (r.cfg.stages) {
     lines.push(`towers climbed: median ${r.towerMedian}; runs that climbed each ${JSON.stringify(Object.fromEntries(Object.entries(r.towerReach).map(([k, v]) => [k, pct(v)])))}`);
