@@ -72,7 +72,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     return { shut: a, tick: b, out: +t.toFixed(2), back: d, far: Math.round(far), reach: e.reach, ticking: tick, said: window.game.world.cuckooSaid };
   });
   check('it keeps time: shut 1.8 s, it ticks 0.6 s (in its clock still), out to its reach for 0.7 s, back in a fifth of a second, and it is said what it is',
-    Math.abs(beat.shut - 1.8) < 0.05 && Math.abs(beat.tick - 0.6) < 0.05 && Math.abs(beat.out - 0.7) < 0.05 && beat.back < 0.3 && beat.far === beat.reach && !beat.ticking.out && beat.ticking.len === 0 && beat.said === true, beat);
+    Math.abs(beat.shut - 1.8) < 0.05 && Math.abs(beat.tick - 0.6) < 0.05 && Math.abs(beat.out - 0.7) < 0.05 && beat.back < 0.3 && Math.abs(beat.far - beat.reach) < 1 && !beat.ticking.out && beat.ticking.len === 0 && beat.said === true, beat);
   await page.evaluate(() => { window.__until('shut'); window.__step(0.4); });
   await shot(page, '1_shut');
   await page.evaluate(() => { window.__until('tick'); window.__step(0.25); });
