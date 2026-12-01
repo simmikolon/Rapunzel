@@ -18,6 +18,9 @@
 //   ?spawn=cat       (inside) the witch's cat on the next healthy ledge above the prince
 //   ?spawn=ghost     (inside) a ghost with its candle a few metres above the prince
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
+//   ?spawn=starsprite (inside) a star sprite round the next chandelier above the prince (enemies.js StarSprite; its room is the
+//                    observatory, where the chandelier is a hoop of planets: ?place=inside&room=observatory&at=50&spawn=starsprite);
+//                    a chandelier is hung if none is in view
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
@@ -183,6 +186,12 @@ export function spawnNear(world, element) {
       world.platforms.push(b);
     }
     world.enemies.push(element === 'guard' ? new Guard(b, world.level.child()) : new Flowerpot(b, world.level.child()));
+  }
+  if (element === 'starsprite' && world.place.inside) {
+    const hoops = world.platforms.filter((q) => q.kind === 'chandelier' && q.y > p.y + 50).sort((a, b) => a.y - b.y);
+    let star = null;
+    for (const h of hoops) { star = world.level.spawnStarSprite([h]); if (star) break; }
+    if (!star) { const h = new Platform('chandelier', p.y + 430, { style: STONE_STYLE }); world.platforms.push(h); world.level.spawnStarSprite([h]); }
   }
   if (element === 'grabber' && world.place.inside) {
     // the nearest hatch in a pillar above the prince

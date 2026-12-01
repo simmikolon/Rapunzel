@@ -30,6 +30,7 @@ import { buildKitchen } from './kitchen.js';
 import { buildPotions } from './potions.js';
 import { buildObservatory } from './observatory.js';
 import { buildParlour } from './parlour.js';
+import { buildStarSprite } from './starsprite.js';
 import { buildFinale } from './finale.js';
 import { buildXmas } from './xmas.js';
 
@@ -76,6 +77,7 @@ export function buildAllArt() {
     potions: buildPotions(),
     observatory: buildObservatory(),
     parlour: buildParlour(),
+    starsprite: buildStarSprite(),
     finale: buildFinale(),
     xmas: buildXmas(),
   };

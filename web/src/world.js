@@ -9,7 +9,8 @@ import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
 import { BEAT } from './config.js';
 import { Background } from './background.js';
-import { Witch, Scissors, Flock } from './enemies.js';
+import { Witch, Scissors, Flock, STARSPRITE } from './enemies.js';
+import { STARSPRITE_LOOK } from './art/starsprite.js';
 import { audio } from './audio.js';
 import { PAL as C } from './palette.js';
 import { RNG, overlaps, clamp, TAU } from './util.js';
@@ -27,6 +28,7 @@ import { CHIMNEY_LOOK } from './art/chimney.js';
 import { VAULT_LOOK } from './art/vault.js';
 import { STONE_STYLE, INSIDE } from './art/interior.js';
 import { ROOM } from './rooms.js';
+import { Sun } from './pickups.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
@@ -98,7 +100,9 @@ export class World {
     this.level.rngHearts = new RNG(seed == null ? undefined : hash(seed + 2));
     this.level.rngTower = new RNG(seed == null ? undefined : hash(seed + 4));
     this.level.rngPower = new RNG(seed == null ? undefined : hash(seed + 5));
+    this.level.rngStar = new RNG(seed == null ? undefined : hash(seed + 25));
     this.level.rngFauna = new RNG(seed == null ? undefined : hash(seed + 6));
+    this.starSaid = false;        // this round has said what a star sprite is
     this.level.rngGates = new RNG(seed == null ? undefined : hash(seed + 7));
     this.level.rngDark = new RNG(seed == null ? undefined : hash(seed + 8));
     this.level.rngVault = new RNG(seed == null ? undefined : hash(seed + 9));
@@ -689,6 +693,16 @@ export class World {
   onWebTug(pl, e) { this.audio.webTug(e.tugs); this.particles.silk(pl.x, pl.y + 170, 6); this.cam.shake(2, 0.1); }
   onWebTear(pl, e, punched) { this.audio.webTear(); this.particles.silk(e.x, e.y, 14); }
   onWebBite(pl, e) {}
+
+  // The observatory's star sprite (enemies.js StarSprite) is burst, by a pogo or by the boost: stardust, and its
+  // suns fly to him.
+  onStarDust(e) {
+    const pl = this.player;
+    this.audio.starDust();
+    this.particles.fountain(e.x, e.y, STARSPRITE_LOOK.dust, 14);
+    for (let i = 0; i < STARSPRITE.dust; i++) { const s = new Sun(e.x + (i - 1) * 34, e.y + 30 + (i % 2) * 24, this.level.rngStar); s.pulled = true; s.pullV = 60 + i * 45; this.pickups.push(s); }      // one after the other (magnet())
+    if (!this.starSaid) { this.starSaid = true; this.toast('Stardust!', '#ffe9a0', 1.6); }
+  }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {

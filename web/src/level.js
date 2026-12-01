@@ -1,6 +1,6 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, StarSprite } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
@@ -189,6 +189,12 @@ function tierAt(y) {
   return out;
 }
 
+// The star sprite (enemies.js StarSprite): the observatory's own, and only there (the endless tower's observatory,
+// a stage whose room is the observatory, ?room=observatory). It rides round the hoop of planets on the chain, so a
+// row of the observatory that has one has a star sprite with STAR_SHARE x pacing (none in a breather: it stings),
+// if the last one was STAR_ROWS rows ago at the least. Rolled on a stream of its own.
+const STAR_SHARE = 0.3, STAR_ROWS = 3;
+
 export class Level {
   constructor(world, rng) {
     this.world = world;
@@ -196,6 +202,7 @@ export class Level {
     this.rngHearts = rng;        // hearts depend on the prince's state, so they get a stream of their own
     this.rngTower = rng;         // what the tower does (window guards): rolled apart so the geometry stays comparable
     this.rngPower = rng;         // the power-ups: their own stream, so the tower is the same with and without them
+    this.rngStar = rng;          // the observatory's star sprites
     this.rngFauna = rng;         // bats and the flock's timing: apart again, so only the flock's two floors change the tower
     this.rngGates = rng;         // where the gates are
     this.rngDark = rng;          // where the lights are out
@@ -234,6 +241,7 @@ export class Level {
     this.lastSafeY = 0;        // the ground
     this.pendingGapCap = null; // cap the next gap after an all-dry row
     this.rowIndex = 0;
+    this.lastStarRow = -9;       // row index of the last star sprite
     this.lastLayout = null;
     this.rowsSinceHeart = 0;
     this.lastHadCenter = true;   // the ground counts: no swing right above the start
@@ -403,6 +411,15 @@ export class Level {
     const web = new Web(ledge, this.child(this.rngFauna));
     this.world.enemies.push(web);
     return web;
+  }
+
+  // A star sprite round the hoop of planets of this row (the room's chandelier), if nobody is on it.
+  spawnStarSprite(platforms) {
+    const hoop = platforms.find((p) => p.kind === 'chandelier' && !this.world.enemies.some((e) => e.platform === p));
+    if (!hoop) return null;
+    const star = new StarSprite(hoop, this.child(this.rngStar));
+    this.world.enemies.push(star);
+    return star;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -805,6 +822,8 @@ export class Level {
     // The witch's cat (inside only): the squirrel's tier chance, on the ledges as the squirrel is on the branches.
     if (this.place.inside && this.rngFauna.chance(T.squirrel * P.enemy * this.zoneMul(y, 'cat'))) this.spawnCat(platforms);
     if (this.rngTower.chance(T.grabber * P.enemy * this.zoneMul(y, 'grabber'))) this.spawnGrabber(y, arrivalCam);
+    // The observatory's star sprite, round the hoop of planets.
+    if (this.place.inside && this.zone(y).room === 'observatory' && !solid && this.rngStar.chance(STAR_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastStarRow >= STAR_ROWS && this.spawnStarSprite(platforms)) this.lastStarRow = this.rowIndex;
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;

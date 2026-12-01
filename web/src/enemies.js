@@ -2,6 +2,7 @@ import { W, H, GRAVITY, PARALLAX_TOWER } from './config.js';
 import { TAU, clamp, RNG } from './util.js';
 import { Platform } from './platforms.js';
 import { PAL as C } from './palette.js';
+import { STARSPRITE_LOOK } from './art/starsprite.js';
 
 // Enemies that fit the fairy tale: crows patrol the air between the trees,
 // spiders dangle from branches on a thread, and the witch sweeps in on her
@@ -1252,5 +1253,68 @@ export class Cat extends Enemy {
     else g.blit(set[Math.floor(this.t * 1.2 + this.phase) % 2], sx, sy);                          // the tail swishes
     if (this.state === 'wiggle') g.text('!', sx, sy - 96, 22, '#ffe9a0', 'center', true);
     else if (this.puzzled) g.text('?', sx, sy - 96, 22, PUZZLED, 'center', true);
+  }
+}
+
+// The star sprite (art/starsprite.js): the observatory's own, a small star
+// in a nightcap that rides round the hoop of planets on the chain (the
+// room's chandelier), once in `period` seconds, on a level ring `rx` px
+// wide that is seen from a little above: `ry` px high, its middle `up` px
+// over where one stands on the hoop. On the near half of its ring it comes
+// across before the hoop, bright, over its lamps and at the height of his
+// middle when he stands on it: there it
+// stings whoever comes up through it or stands in its way, a heart, and
+// whoever comes down on it bursts it into stardust (a pogo like any other,
+// and `dust` suns that fly to him). On the far half it goes round behind
+// the hoop, small and dim, and is nothing: that is the gap to land in. The
+// boost bursts it too. Under the cloak he passes through it.
+// It is the hoop's: where the chain sways, it sways along.
+export const STARSPRITE = { rx: 104, ry: 26, up: 92, period: 3, near: 0.15, w: 44, h: 44, dust: 3 };
+export class StarSprite extends Enemy {
+  constructor(platform, rng = new RNG()) {
+    super(platform.x, platform.y + STARSPRITE.up);
+    this.kind = 'starsprite';
+    this.platform = platform;
+    this.w = STARSPRITE.w; this.h = STARSPRITE.h;
+    this.a = rng.range(0, TAU);                // where on its ring: sin > 0 is the near half
+    this.sense = rng.chance(0.5) ? 1 : -1;
+    this.blink = rng.range(0, 3);
+    this.dir = 1; this.depth = 0;
+    this.place();
+  }
+  place() {
+    const pf = this.platform, K = STARSPRITE, s = Math.sin(this.a);
+    this.x = pf.x + Math.cos(this.a) * K.rx; this.y = pf.y + K.up - s * K.ry;
+    this.depth = s;                            // 1 nearest, -1 farthest
+    this.hurtful = s > K.near;
+    this.dir = -s * this.sense >= 0 ? 1 : -1;  // the way it flies, by the cap's tip
+  }
+  get near() { return this.hurtful; }
+  get stompable() { return this.hurtful; }
+  update(dt, world) {
+    this.t += dt;
+    if (this.dead) { this.out += dt; if (this.out > 0.5) this.alive = false; return; }
+    if (!this.platform.landable) { this.alive = false; return; }
+    this.a += this.sense * TAU / STARSPRITE.period * dt;
+    this.place();
+    this.room = world.place.inside ? world.bg.interior : null;
+  }
+  // A pogo, or the boost (the world's boostPunch asks every enemy this way): it bursts into stardust.
+  stomped(world) { this.dead = true; this.out = 0; this.hurtful = false; world.onStarDust(this); }
+  draw(g, cam, art) {
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.dead) { g.halo(sx, sy, 60 + this.out * 160, STARSPRITE_LOOK.light, 0.5 * clamp(1 - this.out / 0.5, 0, 1), { glow: 0.6 }); return; }
+    const A = this.dir > 0 ? art.starsprite.R : art.starsprite.L;
+    const frame = (this.t + this.blink) % 3 < 0.14 ? 1 : 0;
+    if (!this.hurtful) {
+      // behind the hoop: small and dim
+      const k = clamp((STARSPRITE.near - this.depth) / 0.4, 0, 1);
+      g.blit(A[frame], sx, sy, { sx: 1 - 0.3 * k, sy: 1 - 0.3 * k, alpha: 1 - 0.55 * k });
+      return;
+    }
+    const fl = 0.85 + 0.15 * Math.sin(this.t * 11);
+    g.halo(sx, sy, 58, STARSPRITE_LOOK.light, 0.4 * fl, { glow: 0.5 });
+    g.blit(A[frame], sx, sy, { glow: 0.5 });
+    if (this.room) this.room.glow(sx, sy, 150, STARSPRITE_LOOK.light, 0.12 * fl);      // it lights the wall, and the dark
   }
 }

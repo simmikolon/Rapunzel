@@ -558,6 +558,8 @@ class Synth {
     this.tone({ type: 'sine', freq: f * 2, dur: 0.08, vol: 0.06 });
   }
   // the summary's counter ticking up
+  // The observatory's star sprite (enemies.js StarSprite): burst into stardust, a glass chime running up.
+  starDust() { for (const [d, f] of [[0, 1320], [0.06, 1760], [0.12, 2090], [0.19, 2640]]) this.tone({ type: 'sine', freq: f, dur: 0.22, vol: 0.09, delay: d }); this.tone({ type: 'triangle', freq: 660, to: 1320, dur: 0.2, vol: 0.05 }); }
   tick() { this.tone({ type: 'square', freq: 1400, dur: 0.025, vol: 0.035 }); }
   // a small hop on the title's lawn: a soft pat instead of the bounce
   hop() {
