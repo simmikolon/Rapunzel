@@ -533,12 +533,25 @@ The witch's following (the fabled ones; the second three to be built):
   on a branch or a balcony and lobs her potion flasks in an arc: the
   first missile. Landing on him is the end of it.
 - 💡 her raven: the clever crow, who stops, looks and then aims.
-- 💡 more of the kind, one for each of her rooms: gingerbread men who
-  run along the kitchen's walkways (a pogo makes crumbs of them, and
-  suns); a mandrake in the greenhouse that shrieks when its pot is
-  landed on; a homunculus in a flask in the potion room; a star
-  sprite in the observatory; a toad with a crown whose tongue pulls
-  him to it.
+- 💡 more of the kind: a mandrake in the greenhouse that shrieks when
+  its pot is landed on; a homunculus in a flask in the potion room; a
+  toad with a crown whose tongue pulls him to it.
+
+One of its own for each of her rooms above the belfry (the third five
+to be built; each lives in its room and nowhere else):
+- 🔜 gingerbread man (the kitchen; `element/gingerbread`): he runs
+  away along his ledge, as the one in the tale does. A pogo makes
+  crumbs of him, and suns. He costs no heart.
+- 🔜 snapping plant (the greenhouse; `element/snapper`): in a pot on a
+  ledge. Shut it is a spring, open it bites, in a steady beat.
+- 🔜 cuckoo (the parlour; `element/cuckoo`): its clock hangs over a
+  ledge, and on the tick it shoots out over it; out, it is a
+  springboard.
+- 🔜 the broom (the potion room; `element/broom`): the sorcerer's
+  apprentice's, with its two buckets. It walks its ledge and sweeps
+  him off it; it costs no heart, and it always gets up again.
+- 🔜 star sprite (the observatory; `element/starsprite`): it circles
+  the hoop of planets on the chain; one lands in the gap.
 
 More, said in passing: a puff cloud with cheeks who blows him sideways
 (a pusher in the sky, ⚠️ a fall for a child, and the simulator does
@@ -4935,3 +4948,13 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     and the catalogue has more of the kind for her rooms. They bring
     three kinds of doing the game has not had: one that follows, one
     that throws, and one that bumbles across with no aim at all.
+- 2026-12-01: The rooms' residents (`docs/enemy-roster`). Simon: go on
+  with those who live in the rooms. Five, one for each room above the
+  belfry and each in its room only, so that a room is known by who
+  lives there: the gingerbread man in the kitchen (a runner who costs
+  no heart), the snapping plant in the greenhouse (a spring that
+  bites on a beat), the cuckoo in the parlour (a thrust on a beat that
+  is a springboard), the broom in the potion room (a pusher), the star
+  sprite in the observatory (one that circles what one lands on). Five
+  kinds of doing again, and each has to do with what its room already
+  has: ledges, the chain, a clock.
