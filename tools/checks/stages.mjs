@@ -59,7 +59,9 @@ const state = (page) => page.evaluate(() => {
   const stays = await state(page);
   report('the camera rests on the last floor', stays.alive && stays.camY <= Math.round(stays.cap) + 1 && stays.stage === 4 && !page.errors.length, JSON.stringify(stays));
   // onto the door's landing: through it, into stage 5 outside
-  await page.evaluate(() => { const w = window.game.world, pl = w.player, d = w.level.stage.end.door; pl.x = d.x; pl.y = d.y + 60; pl.vy = -200; pl.vx = 0; });
+  // (Put there in the moment he is crouched on the floor, he would be set back onto it, the crouch holds him where
+  // he landed, and be in the air when the check looks: so he is taken off what he stands on first.)
+  await page.evaluate(() => { const w = window.game.world, pl = w.player, d = w.level.stage.end.door; pl.landedOn = null; pl.setState('falling'); pl.x = d.x; pl.y = d.y + 60; pl.vy = -200; pl.vx = 0; });
   await page.waitForTimeout(450);
   await page.screenshot({ path: `${OUT}/stages_door.png` });
   await page.waitForFunction(() => !window.game.world.passage, null, { timeout: 10000 });

@@ -263,9 +263,11 @@ from the checkout; nothing is on TestFlight yet.
   A third character is thought of, the mother, Lady Sparkalot; and a good
   fairy who brings a life in stages. The figure in the chimney is drawn as
   the lord and is to be somebody else (a chimney sweep was suggested).
-- **`stages.mjs` can fail by chance** (once in five runs here): its prince
-  sometimes hops through the stage's door by himself before the check
-  looks at the camera. Run it again; the check wants mending.
+- **`stages.mjs` can still fail by chance:** its prince sometimes hops
+  through the stage's door by himself before the check looks at the
+  camera. Run it again. (Its other cause is mended: put on the door's
+  landing in the moment he was crouched on the floor, he was set back
+  onto it and was in the air when the check looked.)
 - **The simulator does not know the wind.** A storm's gust pushes the
   prince in the game's world only (`world.gusts`); the bots are not blown
   about, so the reports in `tools/checks/baseline/` and every hits-per-100 m
