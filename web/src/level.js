@@ -1,6 +1,6 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice, Wisp } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha } from './altitude.js';
@@ -35,10 +35,10 @@ const TIERS = [
 // other. An element's rule is: tier chance x pacing x zone multiplier,
 // starting at the band where its multiplier first becomes positive.
 export const ZONES = [
-  { name: 'forest floor', from: 0,     mul: { crow: 1.0, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, hedgehog: 0.0, gargoyle: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
-  { name: 'deep forest',  from: 12000, mul: { crow: 0.6, spider: 0.5, squirrel: 1.0, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 1.0, hedgehog: 0.6, gargoyle: 0.0, apprentice: 0.8 } },
-  { name: 'windows',      from: 25000, mul: { crow: 0.6, spider: 0.5, squirrel: 0.5, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 1.0, scissors: 1.0, bat: 0.5, apprentice: 0.5, gargoyle: 0.5, hedgehog: 1.0, magpie: 0.7, cloak: 1.4, feather: 0.8 } },
-  { name: 'above the trees', from: 40000, mul: { crow: 1.0, spider: 0.3, squirrel: 0.3, stub: 0.7, storm: 1.0, balcony: 0.4, guard: 0.5, pot: 0.8, grabber: 0.6, scissors: 1.0, bat: 0.5, hedgehog: 0.3, apprentice: 0.5, star: 1.2, cloak: 0.6, feather: 1.5 } },
+  { name: 'forest floor', from: 0,     mul: { crow: 1.0, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, hedgehog: 0.0, gargoyle: 0.0, wisp: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
+  { name: 'deep forest',  from: 12000, mul: { crow: 0.6, spider: 0.5, squirrel: 1.0, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 1.0, hedgehog: 0.6, gargoyle: 0.0, apprentice: 0.8, wisp: 1.0 } },
+  { name: 'windows',      from: 25000, mul: { crow: 0.6, spider: 0.5, squirrel: 0.5, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 1.0, scissors: 1.0, bat: 0.5, wisp: 0.5, apprentice: 0.5, gargoyle: 0.5, hedgehog: 1.0, magpie: 0.7, cloak: 1.4, feather: 0.8 } },
+  { name: 'above the trees', from: 40000, mul: { crow: 1.0, spider: 0.3, squirrel: 0.3, stub: 0.7, storm: 1.0, balcony: 0.4, guard: 0.5, pot: 0.8, grabber: 0.6, scissors: 1.0, bat: 0.5, hedgehog: 0.3, apprentice: 0.5, wisp: 0.0, star: 1.2, cloak: 0.6, feather: 1.5 } },
 ];
 // Inside the tower (places.js): its own roster, floor by floor, in the same
 // bands as the outside's zones (a gate will lead from one to the other at a
@@ -199,6 +199,13 @@ const GARG_SHARE = 0.3, GARG_NIGHT = 0.8;
 // flock's floors are being built. The plan rolls on a stream of its own.
 export const APPRENTICE_FIRST = [6000, 9000], APPRENTICE_STAGE = [2000, 5000], APPRENTICE_EVERY = [8000, 13000];
 
+// The will-o'-the-wisp (enemies.js Wisp). Outside it is of the deep forest's mist: the crow's tier chance x
+// WISP_SHARE x pacing x the zone's multiplier (deep forest 1, the windows 0.5, none on the forest floor and none
+// above the trees). Inside the tower it lives only where the lights are out (a dark stretch, a dark stage): there a
+// row has one with WISP_DARK, whatever the floor, and it is a light there. It hangs between this row and the next.
+// Rolled on a stream of its own.
+const WISP_SHARE = 0.3, WISP_DARK = 0.22;
+
 export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT_MARGIN = 240, CUT_ROOM = 1000;
 // In stages (stages.js) a stage has at most one braid cut and one flock, where its zone has them at all: this is how likely.
 const STAGE_CUT = 0.5, STAGE_FLOCK = 0.35;
@@ -236,6 +243,7 @@ export class Level {
     this.rngHog = rng;           // the hedgehogs
     this.rngGarg = rng;          // the living gargoyles
     this.rngApprentice = rng;    // when the witch's apprentice comes, and from which side
+    this.rngWisp = rng;          // the will-o'-the-wisps
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -865,6 +873,11 @@ export class Level {
       const ra = this.rngApprentice;
       this.world.enemies.push(new Apprentice(y + gap * ra.range(0.45, 0.65), ra.sign(), cloudAmount(y) < 0.5, this.child(ra)));
       this.nextApprenticeY = y + ra.range(APPRENTICE_EVERY[0], APPRENTICE_EVERY[1]) / am;
+    }
+    // A will-o'-the-wisp between this row and the next: in the deep forest's mist, and inside where the lights are out.
+    if (!solid && this.rngWisp.chance(this.place.inside ? (dark ? WISP_DARK : 0) : T.crow * WISP_SHARE * P.enemy * this.zoneMul(y, 'wisp'))) {
+      const rw = this.rngWisp;
+      this.world.enemies.push(new Wisp(rw.range(-200, 200), y + gap * rw.range(0.4, 0.65), clamp((T.index - 2) / 2.5, 0, 1), this.child(rw)));
     }
     // The ghost is the inside's crow: the same tier chance, half the pace.
     if (this.place.inside && y > 2200 && this.rngFauna.chance(T.crow * P.enemy * this.zoneMul(y, 'ghost'))) {

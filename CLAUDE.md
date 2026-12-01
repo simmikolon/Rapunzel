@@ -126,7 +126,8 @@ which only copies the two folders together). The design document
   magpie who is after it (`art/magpie.js`; she costs no heart), `?at=150&spawn=hedgehog` puts a hedgehog on the next branch
   (`art/hedgehog.js`; not to be landed on, the boost throws him on his back), `?at=480&spawn=gargoyle&wall=gargoyles` wakes a living gargoyle
   among the wall's own (`art/gargoyle.js`; he glides to the other edge), `?at=70&spawn=apprentice` has the witch's apprentice cross the
-  picture (`art/apprentice.js`; her hat over her eyes, she flies into the trunk),
+  picture (`art/apprentice.js`; her hat over her eyes, she flies into the trunk), `?at=150&spawn=wisp` hangs a will-o'-the-wisp above the prince
+  (`art/wisp.js`; it follows him for a few seconds; inside they live where the lights are out),
   `?len=stub|short|long` makes every branch that class, `?dev=1` shows
   altitude, zone and the wall's recipe, `?fx=off|bloom|lines|full` (the glow, the scan lines, both), `?veil=0.3` sets how strongly the
   tower's wall is set back outside (0 to 0.9), `?wall=stone+ivy+lanterns+gargoyles+both` shows one
@@ -225,7 +226,7 @@ which only copies the two folders together). The design document
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `settings.mjs` through the
-  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `magpie.mjs` through the magpie (her theft, the pogo that gives it back doubled, her nest, her plan), `hedgehog.mjs` through the hedgehog (no pogo, the boost throws him over, his belly a trampoline, where he lives), `gargoyle.mjs` through the living gargoyle (asleep on the wall, his waking and his glide, how he is broken, where he sits), `apprentice.mjs` through the witch's apprentice (her crossing, the trunk, how she is sent tumbling, her plan), `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `magpie.mjs` through the magpie (her theft, the pogo that gives it back doubled, her nest, her plan), `hedgehog.mjs` through the hedgehog (no pogo, the boost throws him over, his belly a trampoline, where he lives), `gargoyle.mjs` through the living gargoyle (asleep on the wall, his waking and his glide, how he is broken, where he sits), `apprentice.mjs` through the witch's apprentice (her crossing, the trunk, how she is sent tumbling, her plan), `wisp.mjs` through the will-o'-the-wisp (dozing, waking, following, tiring, how it is put out, its light in the dark, where it lives), `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).

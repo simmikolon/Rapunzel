@@ -176,7 +176,7 @@ class Bot {
       }
       // a ghost fading in will be there in a moment: a player sees that and
       // keeps clear (and does not waste a boost on what is not there yet)
-      const coming = e.kind === 'ghost' && e.state === 'in';
+      const coming = (e.kind === 'ghost' && e.state === 'in') || (e.kind === 'wisp' && e.state === 'notice');      // (a wisp that has seen him will be after him in a moment)
       if ((!e.hurtful && !coming) || e.phase === 'warn') continue;
       const dy = e.y - (p.y + 110);
       const ahead = p.vy > 0 ? (dy > -80 && dy < 360) : (dy < 80 && dy > -360);
@@ -238,7 +238,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   if (startM) startAt(world, startM);
   world.start();
   const bot = new Bot(world, input, skill, policy, new RNG(seed * 7919 + 13));
-  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0 };
+  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0 };
   const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
   world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; origHurt(pl, src); };
@@ -282,6 +282,10 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   const origCome = world.onApprenticeCome.bind(world), origDown = world.onApprenticeDown.bind(world);
   world.onApprenticeCome = (e) => { stats.apprentices++; origCome(e); };
   world.onApprenticeDown = (e) => { stats.apprenticeDown++; origDown(e); };
+  // the will-o'-the-wisp: how often one woke, and how often one was put out
+  const origWisp = world.onWispWake.bind(world), origWispOut = world.onWispOut.bind(world);
+  world.onWispWake = (e) => { stats.wispWakes++; origWisp(e); };
+  world.onWispOut = (e) => { stats.wispOut++; origWispOut(e); };
   const seenDoors = new Set();
   const seenPowers = new Set();
   const origCut = world.cutBraid.bind(world);
@@ -391,6 +395,7 @@ function summarize(all, cfg) {
     hogFlips: total('hogFlips'), hogSprings: total('hogSprings'),
     gargWakes: total('gargWakes'), gargBroken: total('gargBroken'),
     apprentices: total('apprentices'), apprenticeDown: total('apprenticeDown'),
+    wispWakes: total('wispWakes'), wispOut: total('wispOut'),
     ...stageSummary(all),
     runsDetail: all.map((s) => ({ seed: s.seed, h: s.height, cause: s.cause, t: Math.round(s.time) })),
   };
@@ -436,6 +441,7 @@ export function formatReport(r) {
   if (r.hogFlips || r.hits.hedgehog) lines.push(`hedgehogs: pricked ${r.hits.hedgehog || 0} times, thrown on their backs ${r.hogFlips} times, bounced on ${r.hogSprings} times`);
   if (r.gargWakes) lines.push(`gargoyles: woke ${r.gargWakes} times, hit ${r.hits.gargoyle || 0} times, broken ${r.gargBroken}`);
   if (r.apprentices) lines.push(`the witch's apprentice: came ${r.apprentices} times, hit ${r.hits.apprentice || 0} times, sent tumbling ${r.apprenticeDown}`);
+  if (r.wispWakes) lines.push(`wisps: woke ${r.wispWakes} times, burnt him ${r.hits.wisp || 0} times, put out ${r.wispOut}`);
   if (r.gates) lines.push(`gates: gone through ${r.gates} times`);
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
   if (r.vaultDoors) lines.push(`treasuries: ${r.vaults} entered of ${r.vaultDoors} golden doors; suns ${r.vaultSuns} of ${r.vaultSunsOf}, chests ${r.chests}, visits that restored hearts ${r.vaultHearts}, carried back up by the bubble ${r.rescues} times; ${r.vaultTime} s inside on average (longest ${r.vaultMaxTime} s), runs that ended inside ${r.endedInVault}`);

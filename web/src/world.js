@@ -109,6 +109,7 @@ export class World {
     this.level.rngHog = new RNG(seed == null ? undefined : hash(seed + 16));
     this.level.rngGarg = new RNG(seed == null ? undefined : hash(seed + 17));
     this.level.rngApprentice = new RNG(seed == null ? undefined : hash(seed + 18));
+    this.level.rngWisp = new RNG(seed == null ? undefined : hash(seed + 19));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -160,6 +161,7 @@ export class World {
     this.hogSaid = 0;             // what this round has said about the hedgehog (1: not to land on him, 2: his belly)
     this.gargSaid = false;        // this round has said that a gargoyle wakes
     this.apprenticeSaid = false;  // this round has said who the little witch is
+    this.wispSaid = false;        // this round has said what a will-o'-the-wisp does
     this.toasts = [];
     this.over = false;
     this.overT = 0;
@@ -356,7 +358,7 @@ export class World {
       if (e.kind === 'flock') { this.meetFlock(e); continue; }
       if (e.kind === 'web') { this.meetWeb(e); continue; }
       if (e.kind === 'hedgehog') { this.meetHedgehog(e); continue; }
-      if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same: the magpie, a dazed apprentice)
+      if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same: the magpie, a dazed apprentice, a small wisp, the imp)
       if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
     }
@@ -763,6 +765,11 @@ export class World {
   onApprenticeCome(e) { this.audio.giggle(); if (!this.apprenticeSaid) { this.apprenticeSaid = true; this.toast("The witch's apprentice!", '#d9b8ff', 2); } }
   onApprenticeBonk(e) { this.audio.thunk(); this.particles.stars(e.x - e.dir * 10, e.y + 50); this.particles.leaves(e.x + e.dir * 30, e.y + 20, 5); this.cam.shake(3, 0.15); }
   onApprenticeDown(e) { this.audio.whee(); }
+
+  // The will-o'-the-wisp (enemies.js Wisp): it wakes and is after him, it has burnt him, it is put out.
+  onWispWake(e) { this.audio.wisp(); if (!this.wispSaid) { this.wispSaid = true; this.toast('A wisp! It follows you!', '#bff3e2', 2.2); } }
+  onWispBurn(e) { this.audio.wispLaugh(); }
+  onWispOut(e) { this.audio.wispOut(); this.particles.cloudPuff(e.x, e.y, 40, 6); }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {

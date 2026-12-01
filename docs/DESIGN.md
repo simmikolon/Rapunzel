@@ -541,6 +541,33 @@ is a pool to draw from, not a promise.
   own. Her own idea: the hat over her eyes. 💡 she loses her hat when
   she tumbles and it floats down as something to land on; the witch
   comes to fetch her.
+- ✅ will-o'-the-wisp (outside in the deep forest's mist, inside where
+  the lights are out; `Wisp` in `src/enemies.js`, `src/art/wisp.js`;
+  `element/wisp`): a small flame with a face, pale sea-green as the
+  forest's glowing mushrooms are, and the first one that follows him.
+  It hangs in the air where it was put and dozes, small and dim, its
+  eyes shut: nothing to touch. When the prince comes within 280 px it
+  wakes (a "!", a shimmer, it flares up to nearly twice its size,
+  0.5 s: the telegraph) and is after him: it steers for his middle at
+  190 px/s (240 at the top tiers), well under half of what he does
+  sideways and nothing against a jump, never quite straight, for
+  4.5 s, and while it is big and bright it burns (a heart, and then it
+  has had its fun). Then it is tired: small again and harmless, it
+  drifts back to where it hung, and after 3.2 s it can wake once more.
+  So it is big or small, and only big it burns. A pogo from above or
+  the boost puts it out for good, big or small. It gives up one who
+  is 9 m above or below it. Under the cloak it sees nobody, and loses
+  one it was after. It is a light: its halo, and inside the tower a
+  pool of light on the wall and a lamp where the lights are out,
+  which is where it lives there (a dark stretch, a dark stage): the
+  dark's own creature, seen from afar. Outside its chance in a row is
+  the crow's tier chance x 0.3 x pacing x zone (deep forest 1, the
+  windows 0.5, none on the forest floor, none above the trees): 0.83
+  per 100 m in the deep forest, 0.72 at the windows. Inside 0.22 a
+  row where the lights are out, whatever the floor, and none where
+  they are on: two to a dark stretch. It hangs between two rows. A
+  stream of its own. 💡 by night in the sky; several that wake one
+  another; one that leads to something hidden instead of burning.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -641,10 +668,10 @@ The witch's following (the fabled ones; the second three to be built):
   above): a broom too big for her, her hat over her eyes, she wobbles
   across the picture and bumps into the trunk. She can be landed on:
   the witch is learnt before the witch.
-- 🔜 will-o'-the-wisp (`element/wisp`): a small flame with a face in
-  the mist of the deep forest, and inside wherever the lights are out.
-  It follows him for a few seconds, the first one that does, and then
-  tires; it burns, and it is a light.
+- ✅ will-o'-the-wisp (`element/wisp`, see the enemies above): a small
+  flame with a face in the mist of the deep forest, and inside
+  wherever the lights are out. It follows him for a few seconds, the
+  first one that does, and then tires; it burns, and it is a light.
 - 🔜 imp (`element/imp`): the witch's kobold with a red cap, who sits
   on a branch or a balcony and lobs her potion flasks in an arc: the
   first missile. Landing on him is the end of it.
@@ -5183,3 +5210,32 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Seen in still pictures of a headless browser only (the world
     stepped by hand); her giggle and the thunk are written without a
     way to hear them.
+- 2026-12-01: The will-o'-the-wisp (`element/wisp`), the second of the
+  witch's following. Decisions:
+  - It follows, which nothing in the game did. To keep that fair it is
+    slow (190 px/s against his 440 sideways), it tires after four and
+    a half seconds, and it says what it is by its size: small it is
+    nothing to touch, big it burns. Dozing it is small, so a wisp
+    that hangs over a landing is no trap.
+  - Inside the tower it lives only where the lights are out. The dark
+    stretches had no creature of their own, and a wisp is fair there
+    of itself: it is a light, so one always sees where it is.
+  - Fewer in the dark than at a first cut (0.22 a row where it was
+    0.3): three to a stretch was a crowd.
+  - Measured on three seed sets outside (120 runs each, no gates),
+    before and with it: a good bold run's medians 447, 424, 405 and
+    376, 417, 403, the mean 503 m and 467 m, hits per 100 m 0.99 and
+    1.04, falls 44 % and 46 % of the deaths; it woke 231 times, burnt
+    him 11 times and was put out 70 times. A cautious kid is
+    unchanged (76 m both). Inside (the baselines' 120 runs, before and
+    with it): a good bold run's median 500 m and 481 m, the mean
+    638 m and 572 m, hits 1.03 and 1.07; it woke 1.8 times in a dark
+    stretch, burnt him 33 times in 501 wakes and was put out 144
+    times. A bold kid inside: the median 74 m both, hits 0.50 and
+    0.57. So it costs a good player a little, more by keeping him
+    busy than by burning him.
+  - The outside's and the inside's baselines are set anew (the sky's
+    report is the same: none lives there).
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); its sounds are written without a way to hear
+    them.

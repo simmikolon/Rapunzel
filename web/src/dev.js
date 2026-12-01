@@ -24,6 +24,8 @@
 //   ?spawn=gargoyle  (outside) a living gargoyle at the end of the next free string course above the prince (enemies.js Gargoyle);
 //                    with &wall=gargoyles he sits among the wall's own
 //   ?spawn=apprentice  (outside) the witch's apprentice crosses the picture a few metres above the prince (enemies.js Apprentice)
+//   ?spawn=wisp      a will-o'-the-wisp a few metres above the prince, outside or inside (enemies.js Wisp); inside
+//                    they live where the lights are out: ?place=inside&at=200&spawn=dark has them by itself
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -56,7 +58,7 @@
 import { PX_PER_METER, PARALLAX_TOWER } from './config.js';
 import { Platform, BRANCH_LEN, GALLERY_X } from './platforms.js';
 import { TREELINE_Y, cloudAmount } from './altitude.js';
-import { Lightning, Guard, Flowerpot, Grabber, Ghost, Magpie, Apprentice } from './enemies.js';
+import { Lightning, Guard, Flowerpot, Grabber, Ghost, Magpie, Apprentice, Wisp } from './enemies.js';
 import { windowsBetween } from './windows.js';
 import { hatchesBetween, hasDoor } from './pillars.js';
 import { STONE_STYLE } from './art/interior.js';
@@ -220,6 +222,7 @@ export function spawnNear(world, element) {
     for (let up = 700; up < 3400; up += 400) if (world.level.spawnGargoyle(p.y + up, world.cam.y, true)) break;
   }
   if (element === 'apprentice' && world.place.witch) world.enemies.push(new Apprentice(p.y + 430, -1, cloudAmount(p.y) < 0.5, world.level.child(world.level.rngApprentice)));
+  if (element === 'wisp') world.enemies.push(new Wisp(p.x < 0 ? 150 : -150, p.y + 430, 0.3, world.level.child(world.level.rngWisp)));
   if (element === 'ghost') world.enemies.push(new Ghost(-120, p.y + 460, 1, 90, 0.5, world.level.child(world.level.rngFauna)));
   if (element === 'stork') world.spawnStork();
   if (POWERS[element]) world.pickups.push(new PowerUp(element, p.x, p.y + 360));
