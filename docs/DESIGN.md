@@ -5180,6 +5180,13 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     140 m and 139 m, 29 and 30 runs ended, 9 and 14 of them in a
     fall. It swept him aside 79 times, 4 runs ended in a fall within
     3 s of that, and it was knocked over 116 times.
+  - On the fixed seeds (the inside's baseline, 120 good bold runs
+    from the hall, without gates and treasuries), before and with
+    it: the median 500 m and 500 m, the mean 638 m and 631 m, hits
+    per 100 m 1.03 and 1.03, 89 and 82 runs ended by a hit, 26 and
+    34 by a fall, 5 and 4 reached 1500 m. In those runs: swept him
+    aside 18 times (2 runs ended in a fall within 3 s of it),
+    knocked over 13 times. The baseline is the new report.
   - Seen in still pictures of a headless browser only, never moving;
     its five sounds are written without a way to hear them.
 - 2026-12-01: The star sprite (`element/starsprite`), the
