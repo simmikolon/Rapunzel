@@ -45,7 +45,8 @@ class BotInput {
 // treasury it climbs as it climbs the tower, taking what hangs on its way
 // (a player who looks around takes more: its suns are the least one gets).
 // The potion room's broom on the ledge it lands on: as a squirrel there (a bold one comes down on its head, a
-// cautious one lands on the far end). It takes no heart; what it costs shows in the falls.
+// cautious one lands on the far end); anywhere else it keeps clear of nothing, for the broom takes no heart.
+// What it costs shows in the falls.
 class Bot {
   constructor(world, input, skill, policy, rng) {
     this.world = world; this.input = input; this.s = SKILLS[skill]; this.policy = policy; this.rng = rng;
@@ -170,6 +171,7 @@ class Bot {
       }
       // a ghost fading in will be there in a moment: a player sees that and
       // keeps clear (and does not waste a boost on what is not there yet)
+      if (e.kind === 'broom' && (!target || e.platform !== target)) continue;      // a broom takes no heart: nothing to keep clear of, unless it is on the ledge he lands on
       const coming = e.kind === 'ghost' && e.state === 'in';
       if ((!e.hurtful && !coming) || e.phase === 'warn') continue;
       const dy = e.y - (p.y + 110);
