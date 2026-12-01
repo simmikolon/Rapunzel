@@ -150,6 +150,12 @@ class Bot {
         if (e.phase !== 'calm' && under && Math.abs(dx) < 90) { if (!threat) threat = { e, dx: dx || 1, dy: e.y - body }; }
         continue;
       }
+      if (e.kind === 'flask') {
+        // a flask on its way down over us: step out from under it in time, as from under a pot (a player sees its arc)
+        const body = p.y + 110, dy = e.y - body;
+        if (e.vy < 250 && Math.abs(dx) < 80 && dy > -80 && dy < 700) { if (!threat) threat = { e, dx: dx || 1, dy, noPunch: true }; }
+        continue;
+      }
       if (e.kind === 'pot') {
         // a falling pot above us within its column: step aside
         const body = p.y + 110, dy = e.y - body;
@@ -173,10 +179,9 @@ class Bot {
       // keeps clear (and does not waste a boost on what is not there yet)
       const coming = e.kind === 'ghost' && e.state === 'in';
       if ((!e.hurtful && !coming) || e.phase === 'warn') continue;
-      const flask = e.kind === 'flask';
       const dy = e.y - (p.y + 110);
       const ahead = p.vy > 0 ? (dy > -80 && dy < 360) : (dy < 80 && dy > -360);
-      if (Math.abs(dx) < this.s.dodgeRange && ahead) { if (!threat || Math.abs(dy) < Math.abs(threat.dy)) threat = { e, dx, dy, noPunch: coming || flask }; }
+      if (Math.abs(dx) < this.s.dodgeRange && ahead) { if (!threat || Math.abs(dy) < Math.abs(threat.dy)) threat = { e, dx, dy, noPunch: coming }; }
     }
     if (threat) {
       const e = threat.e;
