@@ -5353,4 +5353,14 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     player's has a little more to it, most of it the apprentice.
   - The six branches are as they were: what is said of each of them
     is said of it alone. The shares given up are this branch's.
+  - Found when all of it was to go to `master`: with the shares given
+    up, the gargoyle's check failed here, and had not been run again
+    after them. It held the gargoyles by night against those by day
+    on a dozen seeds (some thirty to a band), and asked for more by
+    night: 0.95 and 0.86 per 100 m. Over 48 seeds it is 0.83 by day
+    and 0.85 by night. So he is rolled 1.8 times as often by night,
+    and is no more frequent for it: what limits him is where he can
+    sit. The check counts over 36 seeds now and asks that there be no
+    fewer than nine in ten by night. Whether he should be more
+    frequent by night in fact (more places, or fewer by day) is open.
   - Seen in still pictures of a headless browser only.
