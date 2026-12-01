@@ -1,14 +1,15 @@
-config: {"runs":120,"skill":"kid","policy":"bold","cap":1500,"startM":0,"place":"inside","gates":false}
-height: median 74 m, mean 87 m, max 263 m
-reached: 100 m 35%, 200 m 4%, 300 m 0%, 500 m 0%, 800 m 0%
-deaths: {"fell":117,"caught":3}  falls: 97% of deaths, by band {"0":78,"100":35,"200":4}
-hits per 100 m: 0.5  by enemy: {"guard":20,"bat":20,"ghost":5,"cat":3,"grabber":4}
-hits per 100 m by band: {"0":0.12,"100":1.68,"200":3.13}
-hits by band and enemy: {"0":{"guard":4,"bat":6},"100":{"bat":12,"guard":16,"ghost":3,"cat":3,"grabber":4},"200":{"ghost":2,"bat":2}}
-hearts 15, lanterns 223, boosts 554, stomps 32, boost-punches 35, witch events 0
+config: {"runs":120,"skill":"kid","policy":"bold","cap":1500,"startM":0,"place":"inside","gates":false,"vaults":false}
+height: median 74 m, mean 90 m, max 341 m
+reached: 100 m 35%, 200 m 7%, 300 m 1%, 500 m 0%, 800 m 0%
+deaths: {"fell":116,"caught":4}  falls: 97% of deaths, by band {"0":78,"100":32,"200":5,"300":1}
+hits per 100 m: 0.57  by enemy: {"guard":21,"bat":21,"ghost":7,"wisp":5,"cat":4,"grabber":4}
+hits per 100 m by band: {"0":0.12,"100":1.8,"200":2.54,"300":4.88}
+hits by band and enemy: {"0":{"guard":4,"bat":6},"100":{"bat":13,"guard":17,"ghost":3,"cat":3,"grabber":3,"wisp":3},"200":{"wisp":2,"ghost":2,"bat":2,"grabber":1,"cat":1},"300":{"ghost":2}}
+hearts 16, lanterns 231, boosts 575, stomps 36, boost-punches 44, witch events 0
 scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"magnet":40,"star":8,"feather":42,"cloak":5,"spring":22} of 174 passed, active 33% of the time; deaths by running power-up {"none":105,"magnet":9,"cloak":2,"spring":3,"star":1}
-suns 3793, climb speed 3.08 m/s
-flocks 2: burst through 2 times, turned back 0 times, falls at a flock 0
+power-ups: {"magnet":43,"star":9,"feather":42,"cloak":5,"spring":22} of 178 passed, active 33% of the time; deaths by running power-up {"none":102,"magnet":12,"cloak":2,"star":2,"spring":2}
+suns 3916, climb speed 3.1 m/s
+flocks 6: burst through 5 times, turned back 3 times, falls at a flock 0
+wisps: woke 18 times, burnt him 5 times, put out 1
 dark stretches entered: 14
-webs: caught 14 times (torn free 11, bitten 0), boosted through 1
+webs: caught 17 times (torn free 14, bitten 0), boosted through 4

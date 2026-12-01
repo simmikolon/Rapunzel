@@ -19,6 +19,15 @@
 //   ?spawn=ghost     (inside) a ghost with its candle a few metres above the prince
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
+//   ?spawn=magpie    (outside) an arc of suns a bounce above the prince and a magpie who is after it (enemies.js Magpie)
+//   ?spawn=hedgehog  (outside) a hedgehog on the next healthy branch above the prince that has room for him (enemies.js Hedgehog)
+//   ?spawn=gargoyle  (outside) a living gargoyle at the end of the next free string course above the prince (enemies.js Gargoyle);
+//                    with &wall=gargoyles he sits among the wall's own
+//   ?spawn=apprentice  (outside) the witch's apprentice crosses the picture a few metres above the prince (enemies.js Apprentice)
+//   ?spawn=wisp      a will-o'-the-wisp a few metres above the prince, outside or inside (enemies.js Wisp); inside
+//                    they live where the lights are out: ?place=inside&at=200&spawn=dark has them by itself
+//   ?spawn=imp       (outside) an imp on the next free branch above the prince, or (above the trees) on the next free balcony
+//                    (enemies.js Imp); a balcony is made if none is in view
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -50,12 +59,12 @@
 //   ?letters=0       paint every text with the browser as before the letter sheets (gfx/renderer.js _sheet), to compare
 import { PX_PER_METER, PARALLAX_TOWER } from './config.js';
 import { Platform, BRANCH_LEN, GALLERY_X } from './platforms.js';
-import { TREELINE_Y } from './altitude.js';
-import { Lightning, Guard, Flowerpot, Grabber, Ghost } from './enemies.js';
+import { TREELINE_Y, cloudAmount } from './altitude.js';
+import { Lightning, Guard, Flowerpot, Grabber, Ghost, Magpie, Apprentice, Wisp } from './enemies.js';
 import { windowsBetween } from './windows.js';
 import { hatchesBetween, hasDoor } from './pillars.js';
 import { STONE_STYLE } from './art/interior.js';
-import { PowerUp } from './pickups.js';
+import { PowerUp, Sun } from './pickups.js';
 import { stageAt, firstStageOf } from './stages.js';
 import { POWERS } from './powerups.js';
 
@@ -93,6 +102,8 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
   world.nextWitchY = Math.max(world.nextWitchY, y + 3000);
   world.nextStorkY = Math.max(world.nextStorkY, y + 400);
   world.level.nextPowerY = y + world.level.rngPower.range(600, 2500);   // one within the first 25 m of the start
+  world.level.nextMagpieY = Math.max(world.level.nextMagpieY, y + 1500);   // not on top of the start
+  world.level.nextApprenticeY = Math.max(world.level.nextApprenticeY, y + 2500);   // not on top of the start
   world.nextMilestone = Math.floor(metres / 100) * 100 + 100;   // no stacked milestone toasts
   world.hintShown = true;
   world.platforms = world.platforms.filter((q) => q.kind === 'ground');
@@ -158,6 +169,20 @@ export function spawnNear(world, element) {
     // the first branch above that has room for one (no stub, no spider on it)
     for (const b of branches) { const bat = world.level.spawnBat([b]); if (bat) { bat.rest = 0; break; } }
   }
+  if (element === 'hedgehog' && !world.place.inside) {
+    // on the first branch above that has room for him; a long one is made if none is in view
+    let hog = null;
+    for (const b of branches) { hog = world.level.spawnHedgehog([b]); if (hog) break; }
+    if (!hog) { const b = new Platform('branchR', p.y + 430, { len: 'long' }); world.platforms.push(b); world.level.spawnHedgehog([b]); }
+  }
+  if (element === 'imp' && !world.place.inside) {
+    // on the first seat above that is free; above the trees a balcony is made if none is in view
+    const seats = world.platforms.filter((q) => (q.kind === 'branchL' || q.kind === 'branchR' || q.kind === 'balcony') && !q.dry && q.y > p.y + 50).sort((a, b) => a.y - b.y);
+    let imp = null;
+    for (const b of seats) { imp = world.level.spawnImp([b]); if (imp) break; }
+    if (!imp) { const y = p.y + 420, b = new Platform('balcony', y, { side: 'R', x: 210, variant: 0, ly: Platform.worldToLayer(y, Platform.layerFactor('balcony'), world.cam.y) }); world.platforms.push(b); imp = world.level.spawnImp([b]); }
+    if (imp) imp.rest = 0.4;
+  }
   if (element === 'cat') {
     // on the first ledge above that has room for it; a ledge is made if none is in view
     let cat = null;
@@ -195,6 +220,19 @@ export function spawnNear(world, element) {
     const w = windowsBetween(ly + 100, ly + 3000, balconies)[0];
     if (w) world.enemies.push(new Grabber(w, world.level.child(world.level.rngTower), 150, world.cam.y));
   }
+  if (element === 'magpie' && world.place.magpies) {
+    // an arc of suns a bounce above him, and she comes for it from the left
+    const arc = [], y = p.y + 520;
+    for (let i = 0; i < 4; i++) { const t = (i / 3) * 2 - 1; arc.push(new Sun(t * 110, y + (1 - t * t) * 70)); }
+    world.pickups.push(...arc);
+    world.enemies.push(new Magpie(arc, -1, world.level.child(world.level.rngMagpie)));
+  }
+  if (element === 'gargoyle' && !world.place.inside) {
+    // at the first storey from three metres above him on whose course is free at both ends
+    for (let up = 700; up < 3400; up += 400) if (world.level.spawnGargoyle(p.y + up, world.cam.y, true)) break;
+  }
+  if (element === 'apprentice' && world.place.witch) world.enemies.push(new Apprentice(p.y + 430, -1, cloudAmount(p.y) < 0.5, world.level.child(world.level.rngApprentice)));
+  if (element === 'wisp') world.enemies.push(new Wisp(p.x < 0 ? 150 : -150, p.y + 430, 0.3, world.level.child(world.level.rngWisp)));
   if (element === 'ghost') world.enemies.push(new Ghost(-120, p.y + 460, 1, 90, 0.5, world.level.child(world.level.rngFauna)));
   if (element === 'stork') world.spawnStork();
   if (POWERS[element]) world.pickups.push(new PowerUp(element, p.x, p.y + 360));

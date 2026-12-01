@@ -27,7 +27,7 @@ const TABLES = ['powers', 'beaten', 'hits'];
 const blank = () => { const v = {}; for (const k of COUNTS) v[k] = 0; for (const k of TABLES) v[k] = {}; return v; };
 // What an enemy counts as: the scissors are the witch's, the hand out of a window is a guard's, the spider sits in
 // its web, and inside the tower a flock is one of bats.
-const AS = { scissors: 'witch', grabber: 'guard', web: 'spider' };
+const AS = { scissors: 'witch', grabber: 'guard', web: 'spider', flask: 'imp' };
 const kindOf = (e) => (!e || !e.kind ? 'other' : e.kind === 'flock' && e.bats ? 'bat' : AS[e.kind] || e.kind);
 const CHEATS = ['at', 'spawn', 'stage', 'tower', 'lives', 'len', 'room', 'scene', 'storm'];
 
@@ -104,9 +104,9 @@ export class Stats {
 
 // The stats' screen: a sign as high as the screen and nothing of the game behind it, as the towers' is. Its rows:
 // a head (BACK, its name) and four boards: the climbing in numbers, what was collected (each thing with its
-// number under it), the enemies beaten on two shelves, and what it cost. What was never collected or beaten is
+// number under it), the enemies beaten on three shelves, and what it cost. What was never collected or beaten is
 // there as a shadow, so one sees what there is to come. What height the screen has to spare goes between them.
-const ROWS = { head: 84, climb: 300, got: 172, beat: 400, lost: 172 };
+const ROWS = { head: 84, climb: 300, got: 172, beat: 550, lost: 172 };
 export function statsLayout() {
   const { top, inner } = screenInner(), R = ROWS;
   const spare = Math.max(0, inner - (R.head + R.climb + R.got + R.beat + R.lost)), pad = Math.floor(spare / 4);
@@ -121,14 +121,15 @@ const num = (n) => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, ',');
 // (under a picture there is room for five signs: from ten thousand on it is 12k, 340k, 1.2m)
 const short = (n) => (n < 1e4 ? num(n) : n < 1e6 ? `${Math.floor(n / 1e3)}k` : `${(Math.floor(n / 1e5) / 10).toFixed(1)}m`);
 const span = (s) => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
-const NAMES = { squirrel: 'squirrels', crow: 'crows', spider: 'spiders', bat: 'bats', flock: 'starlings', guard: 'the guards', pot: 'flowerpots', cat: 'the cat', ghost: 'ghosts', witch: 'the witch', lightning: 'lightning' };
-// What stands on the shelves, in the order he meets them: the forest's and the sky's, then the tower's.
-const SHELVES = [['squirrel', 'crow', 'spider', 'bat', 'flock'], ['guard', 'pot', 'cat', 'ghost', 'witch']];
-const SHELF_Y = [124, 328];      // (under the board's top; the lower one has the witch's height above it)
+const NAMES = { squirrel: 'squirrels', crow: 'crows', magpie: 'magpies', hedgehog: 'hedgehogs', gargoyle: 'gargoyles', apprentice: 'the apprentice', wisp: 'wisps', imp: 'imps', spider: 'spiders', bat: 'bats', flock: 'starlings', guard: 'the guards', pot: 'flowerpots', cat: 'the cat', ghost: 'ghosts', witch: 'the witch', lightning: 'lightning' };
+// What stands on the shelves, in the order he meets them: the forest's, then the sky's and the tower's, then the
+// witch's own following and herself.
+const SHELVES = [['squirrel', 'crow', 'magpie', 'spider', 'bat', 'hedgehog'], ['flock', 'guard', 'pot', 'cat', 'ghost', 'gargoyle'], ['wisp', 'imp', 'apprentice', 'witch']];
+const SHELF_Y = [124, 274, 480];      // (under the board's top; the last one has the witch's height above it)
 const SHELF = { top: '#f1d3a8', front: C.plank, under: C.plankDark };
 const figure = (art, kind) => {
   const c = art.creatures;
-  return kind === 'squirrel' ? c.squirrelR[0] : kind === 'crow' ? c.crowR[0] : kind === 'spider' ? c.spider[0] : kind === 'bat' ? c.bat[0] : kind === 'flock' ? c.starlingR[0]
+  return kind === 'squirrel' ? c.squirrelR[0] : kind === 'crow' ? c.crowR[0] : kind === 'imp' ? art.imp.R[0] : kind === 'wisp' ? art.wisp[2] : kind === 'apprentice' ? art.apprentice.R[0] : kind === 'hedgehog' ? art.hedgehog.R[0] : kind === 'magpie' ? art.magpie.R[3] : kind === 'gargoyle' ? art.hung.gargoyle : kind === 'spider' ? c.spider[0] : kind === 'bat' ? c.bat[0] : kind === 'flock' ? c.starlingR[0]
     : kind === 'guard' ? c.guardHeadR[0] : kind === 'pot' ? c.pots[0] : kind === 'cat' ? art.cat.R[0] : kind === 'ghost' ? art.interior.ghost.R[0] : c.witchR[0];
 };
 // A sprite by its box, whatever its anchor: its middle at (cx, cy), or standing on y.
@@ -170,7 +171,7 @@ export function drawStats(g, game, stats, t, o = {}) {
     paint(g, n ? short(n) : '-', x, y + 138, 14, 'center', { alpha: n ? 1 : 0.6 });
   });
 
-  // beaten: two shelves
+  // beaten: three shelves
   y = Y(L.beat);
   board(g, y, ROWS.beat, 'beaten');
   SHELVES.forEach((kinds, row) => {

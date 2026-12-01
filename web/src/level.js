@@ -1,10 +1,10 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice, Wisp, Imp } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
-import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
-import { windowsBetween } from './windows.js';
+import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha } from './altitude.js';
+import { windowsBetween, WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
 import { hatchesBetween, pillarTile, hasDoor, HATCH } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
 import { placeOf } from './places.js';
@@ -34,11 +34,20 @@ const TIERS = [
 // elements arrive as a place changes rather than piling on top of each
 // other. An element's rule is: tier chance x pacing x zone multiplier,
 // starting at the band where its multiplier first becomes positive.
+// (With the six of the roster all here, those who were here before have
+// given up a share where the new ones live: the crow 0.85 of what it was
+// on the forest floor, 0.75 above the trees, and 0.45 and 0.4 where it
+// was 0.6; in the deep forest and at the windows the spider 0.4 for 0.5,
+// the squirrel 0.75 and 0.35 for 1 and 0.5, the bat 0.75 and 0.4 for 1
+// and 0.5; the window guard 0.7 for 1 at the windows and 0.5 for 0.6
+// above the trees. And where all of them meet, at the windows and above,
+// the hedgehog and the imp are 0.8 of what they are alone. See the
+// decision log, 2026-12-01.)
 export const ZONES = [
-  { name: 'forest floor', from: 0,     mul: { crow: 1.0, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
-  { name: 'deep forest',  from: 12000, mul: { crow: 0.6, spider: 0.5, squirrel: 1.0, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 1.0 } },
-  { name: 'windows',      from: 25000, mul: { crow: 0.6, spider: 0.5, squirrel: 0.5, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 1.0, scissors: 1.0, bat: 0.5, cloak: 1.4, feather: 0.8 } },
-  { name: 'above the trees', from: 40000, mul: { crow: 1.0, spider: 0.3, squirrel: 0.3, stub: 0.7, storm: 1.0, balcony: 0.4, guard: 0.5, pot: 0.8, grabber: 0.6, scissors: 1.0, bat: 0.5, star: 1.2, cloak: 0.6, feather: 1.5 } },
+  { name: 'forest floor', from: 0,     mul: { crow: 0.85, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, hedgehog: 0.0, gargoyle: 0.0, wisp: 0.0, imp: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
+  { name: 'deep forest',  from: 12000, mul: { crow: 0.45, spider: 0.4, squirrel: 0.75, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.75, hedgehog: 0.6, gargoyle: 0.0, apprentice: 0.8, wisp: 1.0, imp: 0.5 } },
+  { name: 'windows',      from: 25000, mul: { crow: 0.4, spider: 0.4, squirrel: 0.35, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.7, scissors: 1.0, bat: 0.4, imp: 0.8, wisp: 0.5, apprentice: 0.5, gargoyle: 0.5, hedgehog: 0.8, magpie: 0.7, cloak: 1.4, feather: 0.8 } },
+  { name: 'above the trees', from: 40000, mul: { crow: 0.75, spider: 0.3, squirrel: 0.3, stub: 0.7, storm: 1.0, balcony: 0.4, guard: 0.5, pot: 0.8, grabber: 0.5, scissors: 1.0, bat: 0.5, imp: 0.8, hedgehog: 0.3, apprentice: 0.5, wisp: 0.0, star: 1.2, cloak: 0.6, feather: 1.5 } },
 ];
 // Inside the tower (places.js): its own roster, floor by floor, in the same
 // bands as the outside's zones (a gate will lead from one to the other at a
@@ -49,7 +58,7 @@ export const ZONES = [
 // squirrel's place), the ghost in the crow's place, and
 // the flock's gate as a swarm of bats (from 160 m). Each floor leans on two
 // or three of them and on its own things to stand on.
-const OUTSIDERS = { crow: 0.0, spider: 0.0, squirrel: 0.0, balcony: 0.0, pot: 0.0, scissors: 0.0, storm: 0.0 };
+const OUTSIDERS = { crow: 0.0, spider: 0.0, squirrel: 0.0, balcony: 0.0, pot: 0.0, scissors: 0.0, storm: 0.0, magpie: 0.0, hedgehog: 0.0, gargoyle: 0.0, apprentice: 0.0, imp: 0.0 };
 export const ZONES_INSIDE = [
   // The hall: the gentle part, as the forest floor is outside. No stubs, no
   // pikes, no ghost, more long ledges, the power-ups lean toward the feather.
@@ -169,6 +178,49 @@ export const VAULT_FIRST = [4000, 7000], VAULT_EVERY = [20000, 30000];
 // is at a height (0 to 1, fading in and out over DARK_FADE).
 export const DARK_FROM = 15000, DARK_EVERY = [14000, 22000], DARK_LEN = [3200, 4200], DARK_FADE = 520;
 
+// The magpie (enemies.js Magpie): a thief who costs no heart, so she is planned like an event and not rolled like
+// a biter. Outside only. The first is due between MAGPIE_FIRST of climb (in stages: of a stage, MAGPIE_STAGE), then
+// one every MAGPIE_EVERY divided by the zone's multiplier (what a zone does not name is 1: she is everywhere the sky
+// is, a little less at the windows, where enough goes on); she takes the first arc of suns that is hung from there
+// on, in a breather as well (she does no harm), never at a flock's floors or a stage's end. The plan rolls on a
+// stream of its own, so the tower is the same with and without her.
+export const MAGPIE_FIRST = [2500, 4500], MAGPIE_STAGE = [1500, 3500], MAGPIE_EVERY = [6000, 10000];
+
+// The hedgehog (enemies.js Hedgehog): on the branches from the deep forest on, most at the windows, the last
+// with the last trees. His chance is the squirrel's tier chance x HOG_SHARE x pacing x the zone's multiplier,
+// rolled on a stream of its own so that the tower is the same with and without him.
+const HOG_SHARE = 0.6;
+
+// The living gargoyle (enemies.js Gargoyle): from the windows' band up, most above the trees, and more by night.
+// He needs a place: the storey at or just under a row has to belong to a run of the wall's own gargoyles and have
+// none of them (they sit at every second course of a run, he on one between), with both ends of its course free.
+// Where a row has such a place he is there with GARG_SHARE x pacing x the zone's multiplier, and by night
+// GARG_NIGHT more of that again; rolled on a stream of his own. So he is where the wall has gargoyles, and a wall
+// without them has none that lives (towerwall.js: what the wall is like decides where he can be). About one every
+// 100 m above the trees by day.
+const GARG_SHARE = 0.3, GARG_NIGHT = 0.8;
+
+// The witch's apprentice (enemies.js Apprentice): planned like an event, as the witch is, and before her. Outside
+// only. The first is due between APPRENTICE_FIRST of climb, above where the first tower ends (in stages: between
+// APPRENTICE_STAGE of a stage, from the second tower on, so that the first tower's one debut is another's), then one
+// every APPRENTICE_EVERY divided by the zone's multiplier (she is of the forest floor: what a zone does not name is
+// 1; fewer the higher it goes). She crosses between this row and the next, never in a breather, never while a
+// flock's floors are being built. The plan rolls on a stream of its own.
+export const APPRENTICE_FIRST = [6000, 9000], APPRENTICE_STAGE = [2000, 5000], APPRENTICE_EVERY = [8000, 13000];
+
+// The will-o'-the-wisp (enemies.js Wisp). Outside it is of the deep forest's mist: the crow's tier chance x
+// WISP_SHARE x pacing x the zone's multiplier (deep forest 1, the windows 0.5, none on the forest floor and none
+// above the trees). Inside the tower it lives only where the lights are out (a dark stretch, a dark stage): there a
+// row has one with WISP_DARK, whatever the floor, and it is a light there. It hangs between this row and the next.
+// Rolled on a stream of its own.
+const WISP_SHARE = 0.3, WISP_DARK = 0.22;
+
+// The imp (enemies.js Imp): from the deep forest up, on the branches and, above the trees, on the balconies. His
+// chance in a row is the squirrel's tier chance x IMP_SHARE x pacing x the zone's multiplier (deep forest 0.5,
+// 1 above it, none on the forest floor and none inside), rolled on a stream of his own; and he needs a seat: a
+// healthy branch that is long enough to land beside him, or a balcony, with nobody on it.
+const IMP_SHARE = 0.4;
+
 export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT_MARGIN = 240, CUT_ROOM = 1000;
 // In stages (stages.js) a stage has at most one braid cut and one flock, where its zone has them at all: this is how likely.
 const STAGE_CUT = 0.5, STAGE_FLOCK = 0.35;
@@ -202,6 +254,12 @@ export class Level {
     this.darks = [];             // the dark stretches built so far: { from, to, said }
     this.gates = true;           // false: a tower without gates (the simulator's baseline)
     this.rngVault = rng;         // where the golden doors are, and which room is behind one
+    this.rngMagpie = rng;        // when a magpie comes, and from which side
+    this.rngHog = rng;           // the hedgehogs
+    this.rngGarg = rng;          // the living gargoyles
+    this.rngApprentice = rng;    // when the witch's apprentice comes, and from which side
+    this.rngWisp = rng;          // the will-o'-the-wisps
+    this.rngImp = rng;           // the imps
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -254,6 +312,8 @@ export class Level {
     this.nextDarkY = this.place.inside ? DARK_FROM + this.rngDark.range(0, 6000) : Infinity;   // the first dark stretch between 150 and 210 m
     this.nextGateY = this.gates ? GATE_FROM + this.rngGates.range(0, 5000) : Infinity;   // the first gate between 120 and 170 m
     this.nextVaultY = this.vaults && this.place.inside ? this.rngVault.range(VAULT_FIRST[0], VAULT_FIRST[1]) : Infinity;   // the first golden door between 40 and 70 m
+    this.nextMagpieY = this.place.magpies ? this.rngMagpie.range(MAGPIE_FIRST[0], MAGPIE_FIRST[1]) : Infinity;   // the first magpie between 25 and 45 m
+    this.nextApprenticeY = this.place.witch ? this.rngApprentice.range(APPRENTICE_FIRST[0], APPRENTICE_FIRST[1]) : Infinity;   // the first apprentice between 60 and 90 m
     this.lastPower = null;       // the kind of the last power-up (never twice in a row)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
     this.stage = this.route ? { ...stageAt(this.route, 0), base: 0, y0: 0 } : null;
@@ -279,6 +339,8 @@ export class Level {
     const said = this.darks.some((d) => d.said && d.stage === st.n);
     this.darks = st.dark ? [{ from: st.from + 300, to: st.to - R.calmBefore, said, stage: st.n }] : [];
     this.nextDarkY = Infinity;
+    this.nextMagpieY = this.place.magpies ? st.from + this.rngMagpie.range(MAGPIE_STAGE[0], MAGPIE_STAGE[1]) : Infinity;
+    this.nextApprenticeY = this.place.witch && st.tower >= 1 ? st.from + this.rngApprentice.range(APPRENTICE_STAGE[0], APPRENTICE_STAGE[1]) : Infinity;
     this.nextPowerY = st.from + this.rngPower.range(600, 2500);
     this.planStage();
   }
@@ -324,6 +386,8 @@ export class Level {
     this.cutPlan = null; this.nextCutY = Math.max(this.nextCutY, y + 4000);
     this.flockPlan = null; this.flockNext = false; this.nextFlockY = Math.max(this.nextFlockY, y + 4000);
     this.nextPowerY = Math.max(this.nextPowerY, y + 600);
+    this.nextMagpieY = this.place.magpies ? Math.max(this.nextMagpieY === Infinity ? 0 : this.nextMagpieY, y + this.rngMagpie.range(1500, 3500)) : Infinity;      // (he came out at a gate: she has her turn again)
+    this.nextApprenticeY = this.place.witch ? Math.max(this.nextApprenticeY === Infinity ? 0 : this.nextApprenticeY, y + this.rngApprentice.range(2500, 5000)) : Infinity;      // (he came out at a gate: she has her turn again)
     if (this.place.inside && this.nextDarkY === Infinity) this.nextDarkY = y + this.rngDark.range(3000, 9000);   // he came in at a gate: the dark has its turn too
     // and the treasury: a door some way up for one who came in at a gate, none right behind one
     if (this.vaults && this.place.inside) this.nextVaultY = this.nextVaultY === Infinity ? y + this.rngVault.range(2000, 8000) : Math.max(this.nextVaultY, y + 2000);
@@ -403,6 +467,55 @@ export class Level {
     const web = new Web(ledge, this.child(this.rngFauna));
     this.world.enemies.push(web);
     return web;
+  }
+
+  // A hedgehog on a healthy branch of this row that is long enough to land beside him (the long one first).
+  // One thing per branch: none where a squirrel lives or a bat hangs.
+  spawnHedgehog(platforms) {
+    const rh = this.rngHog;
+    const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p);
+    const branch = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
+    if (!branch) return null;
+    // (on a branch that is not a long one he keeps to the half by the trunk: enemies.js)
+    const half = branch.boxW / 2 - 40, at = branch.len === 'long' ? rh.range(-half, half) : -branch.def.dir * rh.range(16, half);
+    const hog = new Hedgehog(branch, at, rh.range(30, 44), this.child(rh));
+    this.world.enemies.push(hog);
+    return hog;
+  }
+
+  // A living gargoyle at the end of a string course near this row (see GARG_SHARE for where he can be): none
+  // within two storeys of another. `any` (dev): on any storey whose course is free at both ends and has none of
+  // the wall's own, whether the wall has gargoyles there or not.
+  spawnGargoyle(y, arrivalCam, any = false) {
+    const rg = this.rngGarg, bg = this.world.bg, wall = bg.wallNow;
+    const lyRow = Platform.worldToLayer(y, PARALLAX_TOWER, arrivalCam);
+    const cover = this.world.platforms.filter((p) => p.kind === 'balcony' || p.kind === 'gate');
+    const taken = this.world.enemies.filter((e) => e.kind === 'gargoyle');
+    const free = [];
+    // (a storey at or under this row: the rows still to come can put no balcony at it any more)
+    for (let i = Math.max(2, Math.ceil((lyRow - WINDOW_STOREY + 1 - WINDOW_FIRST) / WINDOW_STOREY)); WINDOW_FIRST + i * WINDOW_STOREY <= lyRow; i++) {
+      const c = wall.edgeAt(i);
+      if (any ? c && !(c.j % 2) : !c || !(c.j % 2)) continue;
+      if (!bg.edgeOpen(wall, i, -1, cover) || !bg.edgeOpen(wall, i, 1, cover) || taken.some((e) => Math.abs(e.i - i) < 3)) continue;
+      free.push(i);
+    }
+    if (!free.length) return null;
+    const garg = new Gargoyle(rg.pick(free), rg.sign(), clamp((this.tierOf(y).index - 3) / 2, 0, 1), this.child(rg), this.world.cam.y);
+    this.world.enemies.push(garg);
+    return garg;
+  }
+
+  // An imp on a seat in this row: a healthy branch that is long enough to land beside him (the long one first), or
+  // a balcony that is not falling to pieces. One thing per seat: nobody lives, hangs or stands there already.
+  spawnImp(platforms) {
+    const free = (p) => !p.dry && !this.world.enemies.some((e) => e.platform === p);
+    const seat = platforms.find((p) => (p.kind === 'branchL' || p.kind === 'branchR') && p.len === 'long' && free(p))
+      || platforms.find((p) => (p.kind === 'branchL' || p.kind === 'branchR') && p.len === 'normal' && free(p))
+      || platforms.find((p) => p.kind === 'balcony' && free(p));
+    if (!seat) return null;
+    const imp = new Imp(seat, clamp((this.tierOf(seat.y).index - 2) / 2.5, 0, 1), this.child(this.rngImp));
+    this.world.enemies.push(imp);
+    return imp;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -783,6 +896,18 @@ export class Level {
       const track = clamp((T.index - 1.5) / 2.5, 0, 1);
       this.world.enemies.push(new Crow(cx, cy, dir, r.range(T.crowSpeed[0], T.crowSpeed[1]), track, this.child()));
     }
+    // The witch's apprentice crosses between this row and the next, if she is due (APPRENTICE_EVERY).
+    const am = this.place.witch && y >= this.nextApprenticeY && !P.breather && !solid && !this.flockPlan ? this.zoneMul(y, 'apprentice') : 0;
+    if (am > 0) {
+      const ra = this.rngApprentice;
+      this.world.enemies.push(new Apprentice(y + gap * ra.range(0.45, 0.65), ra.sign(), cloudAmount(y) < 0.5, this.child(ra)));
+      this.nextApprenticeY = y + ra.range(APPRENTICE_EVERY[0], APPRENTICE_EVERY[1]) / am;
+    }
+    // A will-o'-the-wisp between this row and the next: in the deep forest's mist, and inside where the lights are out.
+    if (!solid && this.rngWisp.chance(this.place.inside ? (dark ? WISP_DARK : 0) : T.crow * WISP_SHARE * P.enemy * this.zoneMul(y, 'wisp'))) {
+      const rw = this.rngWisp;
+      this.world.enemies.push(new Wisp(rw.range(-200, 200), y + gap * rw.range(0.4, 0.65), clamp((T.index - 2) / 2.5, 0, 1), this.child(rw)));
+    }
     // The ghost is the inside's crow: the same tier chance, half the pace.
     if (this.place.inside && y > 2200 && this.rngFauna.chance(T.crow * P.enemy * this.zoneMul(y, 'ghost'))) {
       const rf = this.rngFauna;
@@ -804,13 +929,20 @@ export class Level {
     if (this.place.inside && y > 6500 && this.rngFauna.chance(T.spider * P.enemy * this.zoneMul(y, 'web'))) this.spawnWeb(platforms);
     // The witch's cat (inside only): the squirrel's tier chance, on the ledges as the squirrel is on the branches.
     if (this.place.inside && this.rngFauna.chance(T.squirrel * P.enemy * this.zoneMul(y, 'cat'))) this.spawnCat(platforms);
+    // The hedgehog (outside only), after those who were on the branches before him.
+    if (!this.place.inside && this.rngHog.chance(T.squirrel * HOG_SHARE * P.enemy * this.zoneMul(y, 'hedgehog'))) this.spawnHedgehog(platforms);
     if (this.rngTower.chance(T.grabber * P.enemy * this.zoneMul(y, 'grabber'))) this.spawnGrabber(y, arrivalCam);
+    // The living gargoyle (outside only), where the wall has a place for him.
+    if (!this.place.inside && this.rngGarg.chance(GARG_SHARE * P.enemy * this.zoneMul(y, 'gargoyle') * (1 + GARG_NIGHT * nightAlpha(y)))) this.spawnGargoyle(y, arrivalCam);
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;
       if (r.chance(T.guard * P.enemy * this.zoneMul(y, 'guard'))) this.world.enemies.push(new Guard(p, this.child()));
       else if (r.chance(T.pot * P.enemy * this.zoneMul(y, 'pot'))) this.world.enemies.push(new Flowerpot(p, this.child()));
     }
+
+    // The imp (outside only), after those who had their seats before him.
+    if (!this.place.inside && this.rngImp.chance(T.squirrel * IMP_SHARE * P.enemy * this.zoneMul(y, 'imp'))) this.spawnImp(platforms);
 
     // --- pickups -----------------------------------------------------------
     // A stub is worth aiming for: most carry a small arc of suns.
@@ -822,9 +954,18 @@ export class Level {
       const n = r.int(3, 5);
       const cx = r.range(-W / 2 + 120, W / 2 - 120);
       const baseY = y + gap * 0.5;
+      const arc = [];
       for (let i = 0; i < n; i++) {
         const t = (i / (n - 1)) * 2 - 1;
-        this.world.pickups.push(new Sun(cx + t * 110, baseY + (1 - t * t) * 70, r));
+        arc.push(new Sun(cx + t * 110, baseY + (1 - t * t) * 70, r));
+      }
+      this.world.pickups.push(...arc);
+      // A magpie is after this arc, if one is due (MAGPIE_EVERY).
+      const mm = this.place.magpies && y >= this.nextMagpieY && !solid ? this.zoneMul(y, 'magpie') : 0;      // (`solid`: a flock's floor, a stage's last)
+      if (mm > 0) {
+        const rm = this.rngMagpie;
+        this.world.enemies.push(new Magpie(arc, rm.sign(), this.child(rm)));
+        this.nextMagpieY = y + rm.range(MAGPIE_EVERY[0], MAGPIE_EVERY[1]) / mm;
       }
     }
     // A lantern likes a long branch: a little likelier there, and it sits on it.

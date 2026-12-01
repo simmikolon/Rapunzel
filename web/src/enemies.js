@@ -2,6 +2,9 @@ import { W, H, GRAVITY, PARALLAX_TOWER } from './config.js';
 import { TAU, clamp, RNG } from './util.js';
 import { Platform } from './platforms.js';
 import { PAL as C } from './palette.js';
+import { WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
+import { GARGOYLE } from './art/hung.js';
+import { GARGOYLE_EYE } from './art/gargoyle.js';
 
 // Enemies that fit the fairy tale: crows patrol the air between the trees,
 // spiders dangle from branches on a thread, and the witch sweeps in on her
@@ -1253,4 +1256,648 @@ export class Cat extends Enemy {
     if (this.state === 'wiggle') g.text('!', sx, sy - 96, 22, '#ffe9a0', 'center', true);
     else if (this.puzzled) g.text('?', sx, sy - 96, 22, PUZZLED, 'center', true);
   }
+}
+
+// The magpie: a thief, not a biter, and the first one who costs no heart.
+// She is after an arc of suns (level.js plans her for it). When the arc has
+// come into view she chatters at the picture's edge (MAGPIE.call seconds:
+// the time to get there first), flies in along the arc and takes every sun
+// that is still there, the last one glittering in her beak. Then she
+// flaunts it: to and fro across the picture at the arc's height, where a
+// bounce from the row below comes down on her, for MAGPIE.flaunt seconds or
+// until he has left her MAGPIE.passed below. A pogo on her back, or the
+// boost through her, knocks her out and what she took comes back doubled
+// (the world lets it fly to him). If nobody catches her she carries it up
+// to a branch above the picture and builds her hoard there (`nestFor`): she
+// sits on her nest, the suns lie over it with a stone of her own, his to
+// take when he lands there, and she flutters off when he comes within
+// MAGPIE.shy. She flees fast (MAGPIE.flee: faster than he climbs, so she
+// overtakes one who has left her below, and can still be caught as she
+// passes). Where no branch is above (the sky) she is gone with it.
+// Touching her from below or from the side is nothing at all.
+export const MAGPIE = { call: 0.6, speed: 340, flaunt: 5.5, cruise: 190, span: 250, passed: 560, flee: 900, shy: 210, w: 64, h: 40 };
+export class Magpie extends Enemy {
+  // `suns`: the arc's pickups; `side`: the edge she comes from (-1 the left one).
+  constructor(suns, side, rng = new RNG()) {
+    const arcY = suns.reduce((a, s) => a + s.baseY, 0) / suns.length;
+    super(side * (W / 2 + 90), arcY);
+    this.kind = 'magpie';
+    this.suns = suns.slice().sort((a, b) => (a.x - b.x) * -side);      // from her edge inward
+    this.arcY = arcY; this.baseY = arcY;
+    this.side = side; this.dir = -side; this.rng = rng;
+    this.hurtful = false; this.prey = true;      // nothing to fear, something to catch (world.js collide)
+    this.w = MAGPIE.w; this.h = MAGPIE.h;
+    this.state = 'wait';                         // wait | call | sweep | flaunt | flee | roost | off
+    this.stateT = 0;
+    this.loot = 0;                               // the suns she has
+    this.nest = null;                            // the branch she flees to, and sits on
+    this.phase = rng.range(0, TAU);
+    this.vy = 0; this.spin = 0; this.flap = 0;
+  }
+  // While she is in the air with the picture's eyes on her she can be caught; waiting, and on her nest, not.
+  get catchable() { return this.state === 'call' || this.state === 'sweep' || this.state === 'flaunt' || this.state === 'flee'; }
+  get stompable() { return this.catchable; }
+  hits() { return this.catchable; }
+  left() { return this.suns.filter((s) => s.alive && !s.pulled); }      // (a sun the magnet has is his already)
+  flyTo(tx, ty, speed, dt) {
+    const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy);
+    const step = Math.min(d, speed * dt);
+    if (d > 0.01) { this.x += (dx / d) * step; this.y += (dy / d) * step; }
+    if (Math.abs(dx) > 6) this.dir = dx > 0 ? 1 : -1;
+    return d - step;
+  }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.dead) {
+      this.vy -= GRAVITY * 0.8 * dt;
+      this.y += this.vy * dt; this.x += this.dir * 80 * dt;
+      this.spin += dt * 9;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    const p = world.player, cam = world.cam;
+    this.flap = Math.floor(this.t * 10) % 2;
+    if (this.state === 'wait') {
+      // the arc has come into view: she calls, unless he has taken it all already
+      if (!world.started || this.arcY > cam.top - 150) return;
+      if (!this.left().length) { this.alive = false; return; }
+      this.state = 'call'; this.stateT = 0;
+      world.onMagpieCall(this);
+    } else if (this.state === 'call') {
+      // she shows herself at the edge, chattering
+      this.x += (this.side * (W / 2 - 40) - this.x) * Math.min(1, dt * 7);
+      this.y = this.arcY + Math.sin(this.t * 9) * 6;
+      if (this.stateT > MAGPIE.call) { this.state = 'sweep'; this.stateT = 0; }
+    } else if (this.state === 'sweep') {
+      const next = this.left()[0];
+      if (!next) {
+        // the arc is empty: off with it, or off without anything
+        this.state = this.loot ? 'flaunt' : 'off'; this.stateT = 0; this.baseY = this.y;
+        if (!this.loot) world.onMagpieGone(this, 0);
+      } else if (this.flyTo(next.x - this.dir * 20, next.y + 6, MAGPIE.speed, dt) < 16) {
+        next.alive = false; this.loot++;
+        world.onMagpieSteal(this, next);
+      }
+    } else if (this.state === 'flaunt') {
+      this.x += this.dir * MAGPIE.cruise * dt;
+      if (this.x > MAGPIE.span) { this.x = MAGPIE.span; this.dir = -1; } else if (this.x < -MAGPIE.span) { this.x = -MAGPIE.span; this.dir = 1; }
+      this.baseY += (this.arcY - this.baseY) * Math.min(1, dt * 2.5);
+      this.y = this.baseY + Math.sin(this.t * 3 + this.phase) * 20;
+      if (this.stateT > MAGPIE.flaunt || p.y > this.y + MAGPIE.passed) {
+        this.state = 'flee'; this.stateT = 0;
+        this.nest = nestFor(world);
+        world.onMagpieFlee(this);
+      }
+    } else if (this.state === 'flee') {
+      // up and out of the picture, toward her branch if she has one
+      const b = this.nest;
+      this.flyTo(b ? nestX(b) : this.x + this.dir * 220, cam.top + 200, MAGPIE.flee, dt);
+      if (this.y > cam.top + 80) {
+        if (b && b.landable && b.nest == null) {
+          b.nest = nestX(b);
+          this.x = b.nest; this.y = b.y + NEST_RIM + this.h / 2; this.dir = b.def.dir;
+          this.state = 'roost'; this.stateT = 0;
+          world.onMagpieNest(this, b, this.loot);
+        } else { world.onMagpieGone(this, this.loot); this.alive = false; }
+        this.loot = 0;
+      }
+    } else if (this.state === 'roost') {
+      // on her nest until he comes, or until the branch goes
+      const b = this.nest;
+      if (!b.landable || Math.hypot(p.x - this.x, p.y + 110 - this.y) < MAGPIE.shy) { this.state = 'off'; this.stateT = 0; this.dir = -b.def.dir; world.onMagpieOff(this); }
+    } else {
+      // off: away over the trees
+      this.x += this.dir * 300 * dt; this.y += 240 * dt;
+      if (this.y > cam.top + 120 || Math.abs(this.x) > W / 2 + 120) this.alive = false;
+    }
+  }
+  stomped(world) {
+    const loot = this.loot;
+    this.dead = true; this.loot = 0;
+    this.vy = -150; this.dir = -this.dir;
+    world.particles.feathers(this.x, this.y, true, 5);
+    world.particles.feathers(this.x, this.y, false, 5);
+    world.onMagpieCaught(this, loot);
+  }
+  draw(g, cam, art) {
+    if (this.state === 'wait') return;
+    const A = art.magpie, set = this.dir > 0 ? A.R : A.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.state === 'call') g.text('!', clamp(sx, 30, W - 30), sy - 56, 22, '#ffe9a0', 'center', true);
+    if (this.dead) { g.blit(set[2], sx, sy, { rot: this.spin }); return; }
+    if (this.state === 'roost') { g.blit(set[3], sx, cam.sy(this.y - this.h / 2)); return; }
+    g.blit(set[this.flap], sx, sy);
+    // what she took, the last of it in her beak
+    if (this.loot) g.blit(A.loot[Math.floor(this.t * 6) % 2], sx + this.dir * 54, sy - 10, { glow: 0.9 });
+  }
+}
+// Where a magpie's nest sits on a branch: by the trunk, where the bough is thick (the branch's box begins at its root).
+const NEST_IN = 46, NEST_RIM = 30;      // px in from the box's root end; how high her feet are over the branch
+export const nestX = (b) => b.x - b.def.dir * (b.boxW / 2 - NEST_IN);
+// The branch a fleeing magpie makes for: the lowest healthy one above the picture that is long enough to land
+// beside a nest, with nobody on it and no nest yet, and not one of a flock's floors. None in the sky: null.
+function nestFor(world) {
+  const top = world.cam.top + 40, fp = world.level.flockPlan;
+  let best = null;
+  for (const b of world.platforms) {
+    if ((b.kind !== 'branchL' && b.kind !== 'branchR') || b.dry || !b.landable || b.nest != null || (b.len !== 'normal' && b.len !== 'long') || b.y < top) continue;
+    if (fp && b.y > fp.from - 20 && b.y < fp.to + 20) continue;
+    if (best && b.y >= best.y) continue;
+    if (world.enemies.some((e) => e.platform === b)) continue;
+    best = b;
+  }
+  return best;
+}
+
+// The hedgehog (outside, on the branches of the deep forest and of the
+// windows' band): the first one not to be landed on. He trundles along a
+// healthy branch, slowly, and stops for a sniff. He never comes for the
+// prince: when somebody is within HOG.sees of him, over his branch or under
+// it, he rolls up (a "!", his spines out all round) and stays where he is
+// until HOG.calm after they have gone, so he is never where he was not a
+// moment ago; and on a branch that is not a long one he keeps to the half
+// by the trunk. Rolled up or not, his spines prick whoever touches him, from
+// above too: no pogo. The boost (or the star) throws him on his back, a
+// punch like any other, and for HOG.over seconds he lies there with his
+// feet in the air, harmless, his belly up: coming down on it is a
+// trampoline (HOG.spring), as often as one likes. The last HOG.rock seconds
+// he rocks (the warning), then he is on his feet and trundles on. Under the
+// cloak he notices nothing and pricks nobody. He falls with his branch.
+export const HOG = { sees: 170, above: 460, below: 320, calm: 0.9, over: 4.5, rock: 0.8, spring: 2350, w: 56, h: 40 };
+export class Hedgehog extends Enemy {
+  constructor(platform, offset, speed, rng = new RNG()) {
+    super(platform.x + offset, platform.y);
+    this.kind = 'hedgehog';
+    this.platform = platform; this.speed = speed; this.rng = rng;
+    this.w = HOG.w; this.h = HOG.h;
+    this.dir = rng.sign();
+    this.state = 'walk';                     // walk | sniff | ball | over | falling
+    this.stateT = 0;
+    this.walkFor = rng.range(1.6, 3.6); this.sniffFor = rng.range(0.7, 1.5);
+    this.calm = 0;
+    this.squash = 0;                         // just thrown over, or bounced on: it gives
+    this.vy = 0; this.spin = 0;
+    this.puzzled = false;
+  }
+  // How far he goes: all of a long branch; of a shorter one only the half by the trunk, so that the half toward
+  // the braid, where one lands, is always free of him.
+  get left() { const b = this.platform; return b.len !== 'long' && b.def.dir < 0 ? b.x + 8 : b.left + 24; }
+  get right() { const b = this.platform; return b.len !== 'long' && b.def.dir > 0 ? b.x - 8 : b.right - 24; }
+  get stompable() { return false; }          // (what a touch is the world asks him: world.js meetHedgehog)
+  get over() { return this.state === 'over'; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.squash > 0) this.squash = Math.max(0, this.squash - dt * 4);
+    const pf = this.platform;
+    if (this.state === 'falling') {
+      this.vy -= GRAVITY * 0.9 * dt;
+      this.y += this.vy * dt; this.x += this.dir * 50 * dt;
+      this.spin += dt * 7;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.state = 'falling'; this.hurtful = false; this.vy = 120; return; }
+    this.y = pf.y + this.h / 2;
+    if (this.state === 'over') {
+      if (this.stateT > HOG.over) { this.state = 'walk'; this.stateT = 0; this.hurtful = true; this.walkFor = this.rng.range(1.6, 3.6); world.onHedgehogUp(this); }
+      return;
+    }
+    const p = world.player;
+    const near = Math.abs(p.x - this.x) < HOG.sees && p.y >= pf.y - HOG.below && p.y < pf.y + HOG.above;
+    this.puzzled = p.hidden && near;
+    if (p.seen && near) {
+      if (this.state !== 'ball') { this.state = 'ball'; this.stateT = 0; world.onHedgehogBristle(this); }
+      this.calm = HOG.calm;
+      return;
+    }
+    if (this.state === 'ball') {
+      this.calm -= dt;
+      if (this.calm > 0) return;
+      this.state = 'walk'; this.stateT = 0; this.walkFor = this.rng.range(1.6, 3.6);
+    }
+    if (this.state === 'sniff') {
+      if (this.stateT > this.sniffFor) { this.state = 'walk'; this.stateT = 0; this.walkFor = this.rng.range(1.6, 3.6); if (this.rng.chance(0.35)) this.dir = -this.dir; }
+      return;
+    }
+    this.x += this.dir * this.speed * dt;
+    if (this.x < this.left) { this.x = this.left; this.dir = 1; } else if (this.x > this.right) { this.x = this.right; this.dir = -1; }
+    if (this.stateT > this.walkFor) { this.state = 'sniff'; this.stateT = 0; this.sniffFor = this.rng.range(0.7, 1.5); }
+  }
+  // The boost threw him over (the world's boostPunch asks every enemy this way).
+  stomped(world) {
+    this.state = 'over'; this.stateT = 0; this.hurtful = false; this.squash = 1; this.puzzled = false;
+    world.particles.leaves(this.x, this.y, 3);
+    world.onHedgehogFlip(this);
+  }
+  bounced() { this.squash = 1; }             // somebody came down on his belly
+  draw(g, cam, art) {
+    const A = art.hedgehog, set = this.dir > 0 ? A.R : A.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.state === 'falling') { g.blit(set[2], sx, cam.sy(this.y), { rot: this.spin * this.dir }); return; }
+    if (this.state === 'over') {
+      // on his back, his feet wriggling; rocking before he is up again; the apple lies beside him
+      const left = HOG.over - this.stateT, rock = left < HOG.rock ? Math.sin(this.stateT * 26) * 0.16 : 0;
+      const k = this.squash;
+      g.blit(A.apple, sx - this.dir * 46, sy);
+      g.blit(set[3 + (Math.floor(this.t * (left < HOG.rock ? 12 : 5)) % 2)], sx, sy, { rot: rock, sy: 1 - 0.3 * k, sx: 1 + 0.18 * k });
+      return;
+    }
+    if (this.state === 'ball') {
+      g.blit(set[2], sx + (this.stateT < 0.25 ? Math.sin(this.stateT * 60) * 2 : 0), sy);      // he bristles
+      g.text('!', sx, sy - 76, 22, '#ffe9a0', 'center', true);
+      return;
+    }
+    g.blit(set[this.state === 'sniff' ? (Math.floor(this.t * 3) % 2) : Math.floor(this.t * 6) % 2], sx, sy);
+    if (this.puzzled) g.text('?', sx, sy - 76, 22, PUZZLED, 'center', true);
+  }
+}
+
+// The gargoyle (outside, from the windows' band up, most above the trees and
+// more by night): the wall's ornament come alive. He sits where the wall's
+// own gargoyles sit, at the end of a storey's string course on the tower's
+// layer, among them and the same stone (the background draws him there:
+// background.js drawEdge), but the hollow of his eye glows, slowly. When
+// the prince is level with him or up to GARG.sees below him, the eyes flare
+// and stone grinds (a "!", GARG.wake seconds: the telegraph), and he leaps
+// off: he glides across the tower in the prince's plane to the other end of
+// his course, dipping through where the prince was when he leapt (GARG.glide
+// seconds). There he clings, stone again with his eyes out, for GARG.rest
+// seconds; then they glow and he can wake once more. Only in flight does he
+// cost a heart; a pogo on his back or the boost turns him back to stone for
+// good, and he drops like the stone he is. On the wall he is the wall:
+// nothing to touch, nothing to land on. Under the cloak he sees nobody.
+// `keen` (0 to 1, with altitude) makes him wake and glide a little faster.
+export const GARG = { sees: 560, over: 140, wake: 0.7, glide: 1.5, rest: [2.6, 4], dip: [70, 430], out: 244, hang: 20, w: 80, h: 44 };
+export class Gargoyle extends Enemy {
+  // `i`: the storey whose string course he sits on (windows.js); `side`: the edge, -1 the left one. `camY` is the
+  // view's bottom at spawn time: his height starts in the prince's plane (the cull runs before the first update).
+  constructor(i, side, keen = 0, rng = new RNG(), camY = 0) {
+    const ly = WINDOW_FIRST + i * WINDOW_STOREY;
+    super(side * GARG.out, Platform.layerToWorld(ly, PARALLAX_TOWER, camY) - GARG.hang);
+    this.kind = 'gargoyle';
+    this.i = i; this.side = side; this.ly = ly; this.keen = keen; this.rng = rng;
+    this.w = GARG.w; this.h = GARG.h;
+    this.hurtful = false;
+    this.state = 'asleep';                   // asleep | wake | glide | rest
+    this.stateT = 0; this.restFor = 0;
+    this.eye = 0.5; this.shake = 0;          // (what the background draws of him on the wall)
+    this.dir = -side;                        // the way he flies
+    this.x0 = this.x; this.y0 = this.y; this.dip = 0;
+    this.phase = rng.range(0, TAU);
+    this.vy = 0; this.spin = 0; this.flap = 0;
+    this.puzzled = false;
+  }
+  get perched() { return !this.dead && this.state !== 'glide'; }
+  get stompable() { return this.state === 'glide'; }
+  hits() { return this.state === 'glide'; }  // on the wall he is the wall
+  perchY(world) { return Platform.layerToWorld(this.ly, PARALLAX_TOWER, world.cam.y) - GARG.hang; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.dead) {
+      this.vy -= GRAVITY * 1.1 * dt;
+      this.y += this.vy * dt; this.x += this.dir * 40 * dt;
+      this.spin += dt * 3;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    const cam = world.cam, p = world.player;
+    if (this.state !== 'glide') { this.x = this.side * GARG.out; this.y = this.perchY(world); }      // he goes with the tower's layer, as a window does
+    if (this.state === 'asleep') {
+      this.eye = 0.5 + 0.25 * Math.sin(this.t * 2.2 + this.phase);
+      const dy = this.y - (p.y + 110);
+      const near = world.started && dy < GARG.sees && dy > -GARG.over && this.y < cam.top - 40 && this.y > cam.y + 80;
+      this.puzzled = p.hidden && near;
+      if (p.seen && near) { this.state = 'wake'; this.stateT = 0; world.onGargoyleWake(this); }
+    } else if (this.state === 'wake') {
+      this.eye = 1; this.shake = Math.sin(this.stateT * 55) * 3;
+      if (this.stateT >= GARG.wake - 0.15 * this.keen) {
+        // he leaps: to the other end of his course, dipping through where the prince is now
+        this.state = 'glide'; this.stateT = 0; this.shake = 0; this.hurtful = true;
+        this.x0 = this.x; this.y0 = this.y; this.dir = -this.side;
+        this.dip = clamp(this.y - (p.y + 110), GARG.dip[0], GARG.dip[1]);
+        world.onGargoyleLeap(this);
+      }
+    } else if (this.state === 'glide') {
+      const u = Math.min(1, this.stateT / (GARG.glide - 0.25 * this.keen)), e = u * u * (3 - 2 * u);
+      this.x = this.x0 * (1 - 2 * e);
+      this.y = this.y0 + (this.perchY(world) - this.y0) * e - this.dip * Math.sin(Math.PI * u);
+      this.flap = Math.floor(this.t * 5) % 2;
+      if (u >= 1) {
+        this.state = 'rest'; this.stateT = 0; this.side = -this.side; this.hurtful = false; this.eye = 0;
+        this.restFor = this.rng.range(GARG.rest[0], GARG.rest[1]);
+        world.onGargoyleLand(this);
+      }
+    } else {
+      // stone again, his eyes out; they come back before he can wake
+      this.eye = clamp((this.stateT - (this.restFor - 0.8)) / 0.8, 0, 1) * 0.5;
+      if (this.stateT > this.restFor) { this.state = 'asleep'; this.stateT = 0; }
+    }
+  }
+  stomped(world) {
+    this.dead = true; this.hurtful = false; this.vy = 80; this.eye = 0;
+    world.onGargoyleBreak(this);
+  }
+  draw(g, cam, art) {
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.perched) {
+      // (the background draws him where he sits)
+      if (this.state === 'wake') g.text('!', sx + this.side * 20, sy - 46, 22, '#ffe9a0', 'center', true);
+      else if (this.puzzled) g.text('?', sx + this.side * 20, sy - 46, 22, PUZZLED, 'center', true);
+      return;
+    }
+    const A = art.gargoyle, set = this.dir > 0 ? A.R : A.L;
+    if (this.dead) { g.blit(set[2], sx, sy, { rot: this.spin * this.dir }); return; }
+    g.blit(set[this.flap], sx, sy);
+    // the glow in the hollow of his eye
+    const E = GARGOYLE_EYE, ex = this.dir > 0 ? sx + E.fly[0] : sx - E.fly[0] - E.w, ey = sy + E.fly[1];
+    g.rect(ex, ey, E.w, 4, GARGOYLE.glow, 1, { glow: 1 });
+    g.halo(ex + E.w / 2, ey + 2, 30, GARGOYLE.glow, 0.5, { glow: 0.6 });
+  }
+}
+
+// The witch's apprentice (outside): a little witch on a broom too big for
+// her, her hat over her eyes. She does not come for the prince, she cannot
+// see him: she crosses the picture once at her own height, the broom
+// bucking under her (a slow sway of APPRENTICE.wobble and a quick jitter on
+// it), so that where she will be is a guess. She is planned like an event
+// (level.js): when the prince comes up to her height she peeks in at the
+// picture's edge and giggles (a "!", APPRENTICE.peek seconds), then sets
+// off. Where there are trees she flies straight into the far trunk: a
+// thunk, stars, and for APPRENTICE.dazed seconds she hangs there dazed, her
+// hat knocked off her eyes; then she has had enough and is off, up and
+// away. Above the trees she crosses and is gone. Crossing she costs a
+// heart; dazed and leaving she hurts nobody. A pogo on her hat or the boost
+// sends her tumbling, whatever she is doing. The witch is learnt before the
+// witch.
+export const APPRENTICE = { peek: 0.7, speed: 170, wobble: 48, sway: 3.6, jitter: 12, bonkAt: 262, dazed: 1.3, sees: [620, 260], w: 60, h: 72 };
+export class Apprentice extends Enemy {
+  // `y`: the height she crosses at; `side`: the edge she comes from (-1 the left one); `trunks`: there are trees to fly into.
+  constructor(y, side, trunks, rng = new RNG()) {
+    super(side * (W / 2 + 90), y);
+    this.kind = 'apprentice';
+    this.baseY = y; this.side = side; this.dir = -side; this.trunks = trunks; this.rng = rng;
+    this.w = APPRENTICE.w; this.h = APPRENTICE.h;
+    this.hurtful = false;
+    this.state = 'wait';                     // wait | peek | fly | dazed | leave
+    this.stateT = 0;
+    this.phase = rng.range(0, TAU);
+    this.tilt = 0; this.vy = 0; this.spin = 0;
+  }
+  get stompable() { return this.state === 'fly' || this.state === 'dazed' || this.state === 'leave'; }
+  hits() { return this.stompable; }           // waiting and peeking she is not in the picture yet
+  get prey() { return !this.hurtful; }      // dazed and leaving she hurts nobody, and the boost sends her tumbling all the same (world.js collide)
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.dead) {
+      this.vy -= GRAVITY * 0.8 * dt;
+      this.y += this.vy * dt; this.x += this.dir * 90 * dt;
+      this.spin += dt * 8;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    const p = world.player, cam = world.cam, A = APPRENTICE;
+    if (this.state === 'wait') {
+      // the prince has come up to her height and it is in the picture: she peeks in
+      const dy = this.baseY - (p.y + 110);
+      if (!world.started || dy > A.sees[0] || dy < -A.sees[1] || this.baseY > cam.top - 110 || this.baseY < cam.y + 110) return;
+      this.state = 'peek'; this.stateT = 0;
+      world.onApprenticeCome(this);
+    } else if (this.state === 'peek') {
+      this.x += (this.side * (W / 2 - 34) - this.x) * Math.min(1, dt * 7);
+      this.y = this.baseY + Math.sin(this.t * 8) * 5;
+      if (this.stateT > A.peek) { this.state = 'fly'; this.stateT = 0; this.hurtful = true; }
+    } else if (this.state === 'fly') {
+      this.x += this.dir * A.speed * dt;
+      const a = this.t * A.sway + this.phase;
+      this.y = this.baseY + Math.sin(a) * A.wobble + Math.sin(this.t * 7.9 + this.phase * 2) * A.jitter;
+      this.tilt = Math.cos(a) * 0.16;
+      if (this.trunks && this.x * this.dir >= A.bonkAt) {
+        // straight into the trunk
+        this.x = this.dir * A.bonkAt; this.state = 'dazed'; this.stateT = 0; this.hurtful = false;
+        world.onApprenticeBonk(this);
+      } else if (!this.trunks && this.x * this.dir > W / 2 + 110) this.alive = false;      // (no trees up here: across, and gone)
+    } else if (this.state === 'dazed') {
+      this.y -= 26 * dt;                      // she sinks a little
+      this.tilt = Math.sin(this.stateT * 9) * 0.22;
+      if (this.stateT > A.dazed) { this.dir = -this.dir; this.stateT = 0; this.state = 'leave'; }
+    } else {
+      // enough: off over the trees, the way she came, and nobody's danger any more
+      this.x += this.dir * A.speed * 1.2 * dt; this.y += 300 * dt; this.tilt = -0.25;
+      if (this.y > cam.top + 120 || Math.abs(this.x) > W / 2 + 120) this.alive = false;
+    }
+  }
+  stomped(world) {
+    this.dead = true; this.hurtful = false; this.vy = 200; this.dir = -this.dir;
+    world.particles.sparkles(this.x, this.y, 10, '#b48ad6');
+    world.onApprenticeDown(this);
+  }
+  draw(g, cam, art) {
+    if (this.state === 'wait') return;
+    const set = this.dir > 0 ? art.apprentice.R : art.apprentice.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.dead) { g.blit(set[2], sx, sy, { rot: this.spin * this.dir }); return; }
+    if (this.state === 'dazed') { g.blit(set[2], sx, sy, { rot: this.tilt }); return; }
+    g.blit(set[Math.floor(this.t * 4) % 2], sx, sy, { rot: this.tilt * this.dir });
+    if (this.state === 'peek') g.text('!', clamp(sx, 30, W - 30), sy - 84, 22, '#ffe9a0', 'center', true);
+  }
+}
+
+// The will-o'-the-wisp: a small flame with a face, and the first one that
+// follows him. It hangs in the air where it was put and dozes, small and
+// dim: so it is nothing to touch. When the prince comes within WISP.sees it
+// wakes (a "!", it flares up, WISP.notice seconds: the telegraph) and is
+// after him: it steers for his middle at WISP.speed, a good deal slower
+// than he moves, for WISP.chase seconds, and while it is big and bright it
+// burns (a heart, and it has had its fun). Then it is tired: small again
+// and harmless, it drifts back to where it hung, and after WISP.rest
+// seconds it can wake once more. So it is big or small, and only big it
+// burns. A pogo from above or the boost puts it out for good, big or
+// small. It is a light: inside the tower it lights the wall around it and
+// is seen in the dark, where it lives. Under the cloak it sees nobody, and
+// loses one it was after. `keen` (0 to 1, with altitude) makes it a little
+// faster.
+export const WISP = { sees: 280, notice: 0.5, speed: 190, turn: 4, chase: 4.5, rest: 3.2, far: 900, drift: 70, w: 40, h: 48, color: '#8ff5dc' };
+export class Wisp extends Enemy {
+  constructor(x, y, keen = 0, rng = new RNG()) {
+    super(x, y);
+    this.kind = 'wisp';
+    this.homeX = x; this.homeY = y; this.keen = keen; this.rng = rng;
+    this.w = WISP.w; this.h = WISP.h;
+    this.hurtful = false;
+    this.state = 'doze';                     // doze | notice | chase | tired
+    this.stateT = 0;
+    this.phase = rng.range(0, TAU);
+    this.vx = 0; this.vy = 0;
+    this.big = 0;                            // 0 small and dim .. 1 big and bright
+    this.out = 0;                            // put out: how long ago
+    this.room = null;                        // the room's painter, for its light (inside)
+    this.puzzled = false;
+  }
+  get prey() { return !this.hurtful; }       // small it burns nobody, and the boost puts it out all the same (world.js collide)
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    this.room = world.place.inside ? world.bg.interior : null;
+    if (this.dead) { this.out += dt; this.y += 60 * dt; if (this.out > 0.7) this.alive = false; return; }
+    const p = world.player, cam = world.cam, K = WISP;
+    const dx = p.x - this.x, dy = p.y + 110 - this.y, d = Math.hypot(dx, dy);
+    const grow = (to) => { this.big += clamp(to - this.big, -dt * 4, dt * 4); };
+    if (this.state === 'doze') {
+      grow(0);
+      this.x = this.homeX + Math.sin(this.t * 0.9 + this.phase) * 24; this.y = this.homeY + Math.sin(this.t * 1.7 + this.phase) * 12;
+      const near = world.started && d < K.sees && this.y < cam.top - 30 && this.y > cam.y + 30;
+      this.puzzled = p.hidden && near;
+      if (p.seen && near) { this.state = 'notice'; this.stateT = 0; world.onWispWake(this); }
+    } else if (this.state === 'notice') {
+      grow(1);
+      if (this.stateT > K.notice) { this.state = 'chase'; this.stateT = 0; this.hurtful = true; this.vx = 0; this.vy = 0; }
+    } else if (this.state === 'chase') {
+      grow(1);
+      // it steers for his middle, and never quite straight
+      const sp = K.speed + 50 * this.keen, k = Math.min(1, K.turn * dt), n = d || 1;
+      this.vx += ((dx / n) * sp - this.vx) * k; this.vy += ((dy / n) * sp - this.vy) * k;
+      this.x += this.vx * dt + Math.sin(this.t * 6 + this.phase) * 18 * dt; this.y += this.vy * dt;
+      if (this.stateT > K.chase || !p.seen || Math.abs(dy) > K.far) this.tire();
+    } else {
+      grow(0);
+      // back to where it hung, slowly
+      const hx = this.homeX - this.x, hy = this.homeY - this.y, hd = Math.hypot(hx, hy);
+      if (hd > 4) { this.x += (hx / hd) * K.drift * dt; this.y += (hy / hd) * K.drift * dt; }
+      if (this.stateT > K.rest) { this.state = 'doze'; this.stateT = 0; this.homeX = this.x - Math.sin(this.t * 0.9 + this.phase) * 24; this.homeY = this.y - Math.sin(this.t * 1.7 + this.phase) * 12; }
+    }
+  }
+  tire() { this.state = 'tired'; this.stateT = 0; this.hurtful = false; }
+  onHit(world) { this.tire(); world.onWispBurn(this); }      // it has burnt him: it has had its fun
+  stomped(world) {
+    this.dead = true; this.hurtful = false; this.out = 0;
+    world.onWispOut(this);
+  }
+  draw(g, cam, art) {
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.dead) { g.blit(art.wisp[4], sx, sy, { alpha: clamp(1 - this.out / 0.7, 0, 1), sx: 1 + this.out, sy: 1 + this.out }); return; }
+    const b = this.big, fl = 0.9 + 0.1 * Math.sin(this.t * 13 + this.phase), s = (0.62 + 0.5 * b) * (1 + 0.04 * Math.sin(this.t * 9));
+    const frame = (b > 0.5 ? 2 : 0) + (Math.floor(this.t * (b > 0.5 ? 9 : 4)) % 2);
+    g.halo(sx, sy, 40 + 70 * b, WISP.color, (0.22 + 0.33 * b) * fl, { glow: 0.5 });
+    g.blit(art.wisp[frame], sx, sy, { sx: s, sy: s, alpha: 0.78 + 0.22 * b, glow: 0.4 + 0.5 * b });
+    if (this.room) this.room.glow(sx, sy, 120 + 110 * b, WISP.color, (0.1 + 0.1 * b) * fl);      // it lights the wall, and the dark
+    if (this.state === 'notice') g.text('!', sx, sy - 56, 22, '#ffe9a0', 'center', true);
+    else if (this.puzzled) g.text('?', sx, sy - 44, 22, PUZZLED, 'center', true);
+  }
+}
+
+// The imp: the witch's kobold with the red cap, and the first one who
+// throws. He sits where he was put (the trunk's end of a healthy branch, or
+// a balcony) and does not move from it. When the prince is in his sight
+// (IMP.sees to either side, IMP.below under him to IMP.above over him, and
+// in the picture) he winds up, one of the witch's potion flasks held high
+// (a "!", IMP.wind seconds: the telegraph), and lobs it in a high arc to
+// where the prince is at that moment (IMP.flight seconds in the air:
+// `Flask`). Then he has to get the next one out: IMP.rest seconds, shorter
+// with `keen` (0 to 1, with altitude). So one flask at a time, and one who
+// keeps moving is never where it comes down. At one who is right by him
+// (within IMP.near) he does not throw: he hugs his flask and waits. The
+// flask is all his danger:
+// he himself is nothing to touch. A pogo on his cap or the boost knocks him
+// off his seat for good. Under the cloak he sees nobody. He goes with what
+// he sits on.
+export const IMP = { sees: 360, below: 260, above: 420, near: 150, wind: 0.55, flight: 1.15, rest: [3.4, 4.6], gravity: 1600, armed: 0.18, in: 34, rail: [52, 72], w: 44, h: 52 };
+export class Imp extends Enemy {
+  constructor(platform, keen = 0, rng = new RNG()) {
+    // on a branch at the trunk's end of it; on a balcony on the outer end of its rail, where a flowerpot stands elsewhere
+    const branch = platform.def.root != null;
+    const x = branch ? platform.x - platform.def.dir * (platform.boxW / 2 - IMP.in) : platform.x + (platform.side === 'L' ? -1 : 1) * IMP.rail[0];
+    super(x, platform.y);
+    this.kind = 'imp';
+    this.platform = platform; this.keen = keen; this.rng = rng;
+    this.seat = branch ? 0 : IMP.rail[1];      // how high over the platform's surface he sits
+    this.w = IMP.w; this.h = IMP.h;
+    this.dir = branch ? platform.def.dir : platform.side === 'L' ? 1 : -1;      // he faces the room
+    this.state = 'sit';                      // sit | wind | thrown | falling
+    this.stateT = 0;
+    this.rest = rng.range(0.3, 1.2);         // no throw while this runs
+    this.vy = 0; this.spin = 0;
+    this.puzzled = false;
+    this.hurtful = false; this.prey = true;  // nothing to touch, and the boost knocks him off all the same (world.js collide)
+  }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    const pf = this.platform;
+    if (this.dead || this.state === 'falling') {
+      this.vy -= GRAVITY * 0.9 * dt;
+      this.y += this.vy * dt; this.x -= this.dir * 70 * dt;
+      this.spin += dt * 7;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.state = 'falling'; this.prey = false; this.vy = 120; return; }
+    const seatY = pf.y + this.seat;
+    this.y = seatY + this.h / 2;
+    const p = world.player, cam = world.cam;
+    const dx = p.x - this.x, dy = p.y + 110 - (seatY + 40);
+    const near = Math.hypot(dx, dy) < IMP.near;      // too near to throw at: the flask would be on him as it left the hand
+    const within = Math.abs(dx) < IMP.sees && dy > -IMP.below && dy < IMP.above && this.y < cam.top - 20 && this.y > cam.y + 20 && world.started;
+    this.puzzled = p.hidden && within;
+    if (this.rest > 0) this.rest -= dt;
+    if (this.state === 'sit') {
+      if (p.seen && within && !near && this.rest <= 0) { this.state = 'wind'; this.stateT = 0; world.onImpWind(this); }
+    } else if (this.state === 'wind') {
+      if (!p.seen || near) { this.state = 'sit'; this.stateT = 0; this.rest = 0.7; }      // he lost him, or he is right here: the flask comes down again
+      else if (this.stateT > IMP.wind) {
+        // the flask leaves his hand over his head, for where the prince is now
+        const fx = this.x + this.dir * 20, fy = seatY + 96, T = IMP.flight;
+        const tx = p.x - fx, ty = p.y + 110 - fy;
+        world.enemies.push(new Flask(fx, fy, tx / T, ty / T + IMP.gravity * T / 2, p.y - 40));
+        this.state = 'thrown'; this.stateT = 0;
+        world.onImpThrow(this);
+      }
+    } else if (this.stateT > 0.4) { this.state = 'sit'; this.stateT = 0; this.rest = this.rng.range(IMP.rest[0], IMP.rest[1]) - 0.5 * this.keen; }
+  }
+  get stompable() { return this.state !== 'falling'; }
+  stomped(world) {
+    this.dead = true; this.prey = false; this.vy = 300;
+    world.particles.sparkles(this.x, this.y, 8, '#c9e2b0');
+    world.onImpDown(this);
+  }
+  draw(g, cam, art) {
+    const set = this.dir > 0 ? art.imp.R : art.imp.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.dead || this.state === 'falling') { g.blit(set[4], sx, cam.sy(this.y), { rot: -this.spin * this.dir }); return; }
+    const frame = this.state === 'wind' ? 2 : this.state === 'thrown' ? 3 : Math.floor(this.t * 2.5) % 2;
+    g.blit(set[frame], sx + (this.state === 'wind' ? Math.sin(this.stateT * 40) * 2 : 0), sy);
+    if (this.state === 'wind') g.text('!', sx, sy - 104, 22, '#ffe9a0', 'center', true);
+    else if (this.puzzled) g.text('?', sx, sy - 84, 22, PUZZLED, 'center', true);
+  }
+}
+
+// One of the witch's potion flasks, thrown by an imp: it turns over in the
+// air along its arc and bursts in a puff where it comes down (`floor`: the
+// height it is gone at, a little under where it was aimed) or on whom it
+// meets, once it is clear of the hand that threw it (IMP.armed seconds).
+// It costs a heart; the boost's shield bursts it for nothing (no
+// suns: an imp has as many as he likes). Under the cloak it goes through
+// him. Nothing to land on.
+export class Flask extends Enemy {
+  constructor(x, y, vx, vy, floor) {
+    super(x, y);
+    this.kind = 'flask';
+    this.vx = vx; this.vy = vy; this.floor = floor;
+    this.w = 24; this.h = 28;
+    this.spin = 0;
+  }
+  get stompable() { return false; }
+  hits() { return this.t > IMP.armed; }
+  update(dt, world) {
+    this.t += dt;
+    this.vy -= IMP.gravity * dt;
+    this.x += this.vx * dt; this.y += this.vy * dt;
+    this.spin += dt * 9 * Math.sign(this.vx || 1);
+    if ((this.vy < 0 && this.y < this.floor) || this.t > 2.4) this.burst(world);
+  }
+  burst(world) {
+    if (!this.alive) return;
+    this.alive = false; this.hurtful = false;
+    world.onFlaskBurst(this);
+  }
+  stomped(world) { this.burst(world); }
+  onHit(world) { this.burst(world); }
+  draw(g, cam, art) { g.blit(art.imp.flask, cam.sx(this.x), cam.sy(this.y), { rot: this.spin, glow: 0.4 }); }
 }

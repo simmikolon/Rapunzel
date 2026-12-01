@@ -9,7 +9,7 @@
 // on coming through), so everyone looks the place up through the world
 // (`world.place`, `level.place`) instead of remembering it.
 export const PLACES = {
-  outside: { name: 'outside', label: 'OUTSIDE', inside: false, sky: true, witch: true, storks: true, other: 'inside', arrive: 'Out into the forest!' },
+  outside: { name: 'outside', label: 'OUTSIDE', inside: false, sky: true, witch: true, storks: true, magpies: true, other: 'inside', arrive: 'Out into the forest!' },
   inside: { name: 'inside', label: 'INSIDE', inside: true, sky: false, witch: false, storks: false, other: 'outside', arrive: 'Into the tower!' },
 };
 // The treasury is a room, not a place a round is climbed in: a golden door

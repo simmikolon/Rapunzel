@@ -264,7 +264,8 @@ function drawBanner(t, look, frame) {
 // at the wall's edge, which is the course's top.
 // `mouth`: where the water leaves it; `snow`: the tops snow lies on, each
 // [x, y, w]; both from the sprite's upper left corner, art px.
-export const GARGOYLE = { w: 22, h: 13, edge: 17, top: 3, mouth: [1, 10], snow: [[4, 5, 5], [0, 7, 4], [13, 2, 3], [17, 3, 5]] };
+// `eye`: the hollow of its eye, and `glow`: what shines in it when one of them is alive (enemies.js Gargoyle).
+export const GARGOYLE = { w: 22, h: 13, edge: 17, top: 3, mouth: [1, 10], eye: [5, 6], glow: '#ffb347', snow: [[4, 5, 5], [0, 7, 4], [13, 2, 3], [17, 3, 5]] };
 const VEIL = '#14242b';
 const S = [C.stoneHi, C.stoneLight, C.stone, C.stoneDark, C.stoneShade, C.wallDeep].map((c) => mixHex(c, VEIL, 0.3));
 function drawGargoyle(t) {

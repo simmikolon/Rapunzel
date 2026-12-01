@@ -9,7 +9,7 @@ import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
 import { BEAT } from './config.js';
 import { Background } from './background.js';
-import { Witch, Scissors, Flock } from './enemies.js';
+import { Witch, Scissors, Flock, HOG } from './enemies.js';
 import { audio } from './audio.js';
 import { PAL as C } from './palette.js';
 import { RNG, overlaps, clamp, TAU } from './util.js';
@@ -27,10 +27,13 @@ import { CHIMNEY_LOOK } from './art/chimney.js';
 import { VAULT_LOOK } from './art/vault.js';
 import { STONE_STYLE, INSIDE } from './art/interior.js';
 import { ROOM } from './rooms.js';
+import { Sun, Treasure } from './pickups.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
 const DARK_DEPTH = 0.86, DARK_COLOR = '#07061a';
+const NEST_OVER = 118, HEAP = [[0], [-16, 16], [-30, 0, 30]];      // how high over its branch a magpie's hoard lies (enemies.js Magpie; she sits on the nest's rim under it), and where the suns of a row of it are
+const GARG_RUBBLE = [C.stoneLight, C.stone, C.stoneDark];      // what falls when a gargoyle moves (enemies.js Gargoyle)
 // The dark wood (outside; background.js `wood` and woodLamps, art/darkwood.js): a stretch of the deep forest where no
 // light comes through the leaves, so the prince carries a lantern and one sees what has a light of its own. In the
 // endless tower a round has one only if `endless` says so (it does not for now: the wood was found nearly impossible to
@@ -102,6 +105,12 @@ export class World {
     this.level.rngGates = new RNG(seed == null ? undefined : hash(seed + 7));
     this.level.rngDark = new RNG(seed == null ? undefined : hash(seed + 8));
     this.level.rngVault = new RNG(seed == null ? undefined : hash(seed + 9));
+    this.level.rngMagpie = new RNG(seed == null ? undefined : hash(seed + 15));
+    this.level.rngHog = new RNG(seed == null ? undefined : hash(seed + 16));
+    this.level.rngGarg = new RNG(seed == null ? undefined : hash(seed + 17));
+    this.level.rngApprentice = new RNG(seed == null ? undefined : hash(seed + 18));
+    this.level.rngWisp = new RNG(seed == null ? undefined : hash(seed + 19));
+    this.level.rngImp = new RNG(seed == null ? undefined : hash(seed + 20));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -149,6 +158,12 @@ export class World {
     this.hintShown = false;
     this.floorName = 'the hall';    // the floor he is on inside the tower (events() says so when it changes)
     this.webHints = 0;            // how often this round has said how to get out of a web
+    this.magpieSaid = false;      // this round has said what a magpie is after
+    this.hogSaid = 0;             // what this round has said about the hedgehog (1: not to land on him, 2: his belly)
+    this.gargSaid = false;        // this round has said that a gargoyle wakes
+    this.apprenticeSaid = false;  // this round has said who the little witch is
+    this.wispSaid = false;        // this round has said what a will-o'-the-wisp does
+    this.impSaid = false;         // this round has said what an imp does
     this.toasts = [];
     this.over = false;
     this.overT = 0;
@@ -344,7 +359,9 @@ export class World {
       if (e.kind === 'lightning') { if (e.hurtful && !pl.shielded) pl.hit(e); continue; }
       if (e.kind === 'flock') { this.meetFlock(e); continue; }
       if (e.kind === 'web') { this.meetWeb(e); continue; }
-      if (pl.shielded && e.hurtful) { this.boostPunch(e); continue; }
+      if (e.kind === 'hedgehog') { this.meetHedgehog(e); continue; }
+      if (e.kind === 'flask') { this.meetFlask(e); continue; }
+      if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same: the magpie, a dazed apprentice, a small wisp, the imp)
       if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
     }
@@ -689,6 +706,86 @@ export class World {
   onWebTug(pl, e) { this.audio.webTug(e.tugs); this.particles.silk(pl.x, pl.y + 170, 6); this.cam.shake(2, 0.1); }
   onWebTear(pl, e, punched) { this.audio.webTear(); this.particles.silk(e.x, e.y, 14); }
   onWebBite(pl, e) {}
+
+  // The magpie (enemies.js Magpie): she calls, takes a sun, is caught, flees, builds her hoard, is gone with it.
+  // What she took comes back doubled when she is caught: the suns burst out of her and fly to him as under the
+  // magnet. On her nest lies what she took, and a stone of her own.
+  onMagpieCall(e) { this.audio.magpie(); if (!this.magpieSaid) { this.magpieSaid = true; this.toast('A magpie! She steals suns!', '#ffe9a0', 2.2); } }
+  onMagpieSteal(e, sun) { this.audio.steal(); this.particles.sparkles(sun.x, sun.y, 5); }
+  onMagpieCaught(e, loot) {
+    this.audio.magpieOut();
+    if (!loot) return;
+    for (let i = 0; i < 2 * loot; i++) {
+      const a = (i / (2 * loot)) * TAU + 0.4, r = 46 + (i % 3) * 34;
+      const s = new Sun(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r * 0.8, e.rng);
+      s.pulled = true; s.pullV = 60 + (i % 4) * 50;      // one after the other, as under the magnet (magnet())
+      this.pickups.push(s);
+    }
+    this.particles.sparkles(e.x, e.y, 16, C.sun1);
+    this.toast('Double suns!', '#ffe9a0', 1.4);
+  }
+  onMagpieFlee(e) { this.audio.magpie(); }
+  onMagpieNest(e, b, loot) {
+    // a small heap over the nest: three at the most side by side, the rest on them, her stone on top
+    const x = b.nest, y = b.y + NEST_OVER, low = Math.min(3, loot), high = Math.min(2, loot - low);
+    for (const dx of HEAP[low - 1] || []) this.pickups.push(new Sun(x + dx, y, e.rng));
+    for (const dx of HEAP[high - 1] || []) this.pickups.push(new Sun(x + dx, y + 30, e.rng));
+    this.pickups.push(new Treasure('gem', x, y + (high ? 64 : 36), e.rng));
+  }
+  onMagpieGone(e, loot) {}
+  onMagpieOff(e) { this.audio.magpie(); this.particles.feathers(e.x, e.y, true, 3); }
+
+  // The hedgehog (enemies.js Hedgehog): no pogo. On his back his belly is a trampoline for one who comes down on
+  // it and nothing to one who touches him otherwise; on his feet the boost throws him over (a punch like any
+  // other) and everything else is a prick, from above too. Under the cloak he passes through.
+  meetHedgehog(e) {
+    const pl = this.player;
+    if (e.state === 'falling') return;      // (his branch went: he is nothing to anybody any more)
+    if (e.over) {
+      if (pl.vy < 0 && pl.y > e.y - 10) { e.bounced(this); pl.spring(e.top, HOG.spring); this.onHedgehogSpring(pl, e); }
+      return;
+    }
+    if (pl.shielded) { this.boostPunch(e); return; }
+    if (!pl.hidden) pl.hit(e);
+  }
+  onHedgehogBristle(e) { this.audio.bristle(); if (!this.hogSaid) { this.hogSaid = 1; this.toast('A hedgehog! Not to be landed on!', '#ffd98a', 2.4); } }
+  onHedgehogFlip(e) { this.audio.hogFlip(); if (this.hogSaid < 2) { this.hogSaid = 2; this.toast('His belly is bouncy!', '#ffe9a0', 2); } }
+  onHedgehogSpring(pl, e) { this.audio.spring(); this.particles.landingDust(e.x, e.top, 0.7); this.cam.shake(2, 0.1); }
+  onHedgehogUp(e) {}
+
+  // The gargoyle (enemies.js Gargoyle): he wakes on the wall (stone grinds, crumbs fall), leaps, lands on the other
+  // edge, and a pogo or the boost breaks him.
+  onGargoyleWake(e) {
+    this.audio.grind();
+    this.particles.crumble(e.x, e.y - 20, 60, true, GARG_RUBBLE);
+    if (!this.gargSaid) { this.gargSaid = true; this.toast('A gargoyle wakes!', '#ffd98a', 2); }
+  }
+  onGargoyleLeap(e) { this.audio.whoosh(); }
+  onGargoyleLand(e) { this.audio.stoneLand(); this.particles.crumble(e.x, e.y - 20, 50, true, GARG_RUBBLE); }
+  onGargoyleBreak(e) { this.audio.stoneBreak(); this.particles.crumble(e.x, e.y, 80, true, GARG_RUBBLE); this.cam.shake(5, 0.2); }
+
+  // The witch's apprentice (enemies.js Apprentice): she peeks in and giggles, flies into a trunk, is sent tumbling.
+  onApprenticeCome(e) { this.audio.giggle(); if (!this.apprenticeSaid) { this.apprenticeSaid = true; this.toast("The witch's apprentice!", '#d9b8ff', 2); } }
+  onApprenticeBonk(e) { this.audio.thunk(); this.particles.stars(e.x - e.dir * 10, e.y + 50); this.particles.leaves(e.x + e.dir * 30, e.y + 20, 5); this.cam.shake(3, 0.15); }
+  onApprenticeDown(e) { this.audio.whee(); }
+
+  // The will-o'-the-wisp (enemies.js Wisp): it wakes and is after him, it has burnt him, it is put out.
+  onWispWake(e) { this.audio.wisp(); if (!this.wispSaid) { this.wispSaid = true; this.toast('A wisp! It follows you!', '#bff3e2', 2.2); } }
+  onWispBurn(e) { this.audio.wispLaugh(); }
+  onWispOut(e) { this.audio.wispOut(); this.particles.cloudPuff(e.x, e.y, 40, 6); }
+
+  // The imp (enemies.js Imp) and his flasks. A flask that meets the prince bursts on him and costs a heart; the
+  // boost's shield bursts it for nothing (no suns: an imp has as many as he likes); under the cloak it goes through.
+  meetFlask(e) {
+    const pl = this.player;
+    if (pl.hidden) return;
+    if (pl.shielded) { e.burst(this); return; }
+    if (pl.hit(e)) e.burst(this);
+  }
+  onImpWind(e) { this.audio.fizz(); if (!this.impSaid) { this.impSaid = true; this.toast('An imp! Mind his flasks!', '#c9f0b0', 2.2); } }
+  onImpThrow(e) { this.audio.toss(); }
+  onImpDown(e) { this.audio.impDown(); }
+  onFlaskBurst(e) { this.audio.flaskBurst(); this.particles.powerBurst(e.x, e.y, '#7fe08a', 9); this.particles.shards(e.x, e.y); }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {
@@ -1138,6 +1235,8 @@ export class World {
     g.blit(s, cam.sx(p.x), cam.sy(p.y) + dip, Object.keys(opts).length ? opts : undefined);
     // (under the slab, two fifths of the way out from the pillar: where the pennant hangs elsewhere)
     if (under) g.blit(under, cam.sx(p.x + p.def.dir * UNDER_AT * p.w), cam.sy(p.y) + dip + 28, { rot: Math.sin(this.time * 1.1 + p.id) * 0.05, flip: p.kind === 'branchL' });
+    // a magpie's nest on it (enemies.js Magpie), by the trunk, a little sunk into the bough: it goes with the branch
+    if (p.nest != null) g.blit(this.art.magpie.nest, cam.sx(p.nest), cam.sy(p.y) + dip + 6, opts.alpha != null ? { alpha: opts.alpha } : undefined);
     if (p.kind === 'gate' && p.chimney) this.drawLordAt(g, p);
   }
 

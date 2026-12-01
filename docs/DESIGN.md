@@ -20,7 +20,10 @@ Legend: ✅ exists · 🔜 planned next · 💡 idea · ❓ open question · ⚠
 A pogo-stick climb up Rapunzel's tower, inspired by a five-year-old's
 drawings. The prince bounces up branches of the two trees and ribbons
 tied to Rapunzel's braid while the witch and the forest try to stop him.
-Audience: kids first (the author's daughter), adults for high scores.
+Audience (since 2026-12-01): mostly adults, who are the ones with an
+iPhone, and children too; it began as kids first (the author's
+daughter). So: cute, cheerful, a fairy tale, and easy for anybody to
+pick up.
 
 **Where it is going**: a row of towers with Rapunzel waiting at the top
 of each. It is always the same tower: every time he reaches her, the
@@ -423,6 +426,183 @@ is a pool to draw from, not a promise.
   in the portraits, with yellow eyes; a thin pale contour along its top
   and its sides keeps it a shape on a dark wall, and in the dark one
   sees its eyes.
+- ✅ magpie (outside, from the forest floor to the sky; `Magpie` in
+  `src/enemies.js`, `src/art/magpie.js`; `element/magpie`): a thief, and
+  the first enemy who costs no heart. She is after an arc of suns. When
+  the arc has come into view she shows herself at the picture's edge
+  and chatters (0.6 s, a "!": the time to get there first), flies in
+  along the arc and takes every sun that is still there, the last one
+  glittering in her beak. Then she flaunts it: to and fro across the
+  picture at the arc's height, where a bounce from the row below comes
+  down on her, for 5.5 s or until he has left her 5.6 m below. A pogo
+  on her back, or the boost through her, knocks her out and what she
+  took comes back doubled: the suns burst out of her and fly to him as
+  under the magnet. Flying into her from below or from the side is
+  nothing at all. If nobody catches her she flies up out of the
+  picture to the lowest healthy branch above it that has room (normal
+  or long, nobody on it) and has her nest there from then on, by the
+  trunk: she sits on its rim, what she took lies over it in a small
+  heap with a stone of her own on top (three suns), his to take when
+  he lands there, and she flutters off when he comes within 2 m. Above
+  the trees there is no branch: she is gone with it. If he has the arc
+  before her she does not come. She is planned like an event, not
+  rolled like a biter: the first between 25 and 45 m (in stages: 15 to
+  35 m into a stage), then one every 60 to 100 m divided by the zone's
+  multiplier (0.7 at the windows, 1 elsewhere outside, none inside);
+  she takes the first arc hung from there on, in a breather too, never
+  at a flock's floors or a stage's last. So the first tower has
+  exactly one: her debut. Her plan rolls on a stream of its own, so
+  the tower is the same with and without her. Her own idea: the sun in
+  her beak, and the nest with a silver spoon and a ring in it. 💡 a
+  pack rat for the inside; a nest she already has before she steals.
+- ✅ hedgehog (outside, on the branches from the deep forest to the
+  last trees; `Hedgehog` in `src/enemies.js`, `src/art/hedgehog.js`;
+  `element/hedgehog`): the first one not to be landed on. He trundles
+  along a healthy branch at 30 to 44 px/s and stops for a sniff. He
+  never comes for the prince: when somebody is within 170 px of him
+  sideways, from 3.2 m under his branch to 4.6 m over it, he rolls up
+  (a "!", a rustle, his spines out all round) and stays where he is
+  until 0.9 s after they have gone. On a branch that is not a long one
+  he keeps to the half by the trunk, so the half toward the braid,
+  where one lands, is always free of him. Rolled up or not, his spines
+  prick whoever touches him, from above too: no pogo. The boost (or
+  the star) throws him on his back, a punch like any other (three
+  suns), and for 4.5 s he lies there with his feet in the air,
+  harmless, his belly up: coming down on it is a trampoline (2350
+  px/s against a pogo's 1500 and a bow's 2650), as often as one likes,
+  with no pogo counted. The last 0.8 s he rocks, then he is on his
+  feet and pricks again. Under the cloak he notices nothing and pricks
+  nobody. He falls with his branch. One thing per branch: never where
+  a squirrel lives or a bat hangs, never on a dry, short or stub
+  branch (the long one of a row first). His chance is the squirrel's
+  tier chance x 0.6 x pacing x zone (forest floor 0, deep forest 0.6,
+  windows 1.0, the last trees 0.3; none inside), on a stream of his
+  own: about one every 150 m of forest. His own idea: the apple he
+  carries home on his spines, which lies beside him while he is on
+  his back. 💡 a guard with a spiked helmet is the same rule inside;
+  chestnut burrs on the branches in autumn.
+- ✅ the living gargoyle (outside, from the windows' band up, most above
+  the trees and more by night; `Gargoyle` in `src/enemies.js`,
+  `src/art/gargoyle.js`; `element/gargoyle`): the wall's ornament come
+  alive, the first of the tower that wakes up. He sits where the wall's
+  own gargoyles sit, at the end of a storey's string course on the
+  tower's layer, on a course between theirs, the same stone and drawn
+  with them (`background.js` drawEdge), but the hollow of his eye
+  glows, slowly: the tell. When the prince is level with him or up to
+  5.6 m below, the eyes flare, he shakes, stone grinds and crumbs fall
+  (a "!", 0.7 s, 0.55 s at the top tiers: the telegraph), and he
+  leaps: across the tower in the prince's plane to the other end of
+  his course, dipping through where the prince was when he leapt
+  (1.5 s, 1.25 s at the top tiers; a dip of 0.7 to 4.3 m). Only in
+  flight does he cost a heart. There he clings, stone again with his
+  eyes out, for 2.6 to 4 s; then they glow and he can wake once more,
+  from that side. A pogo on his back or the boost breaks him: his eyes
+  go out and he drops like the stone he is. On the wall he is the
+  wall: nothing to touch, nothing to land on. Under the cloak he sees
+  nobody. In flight he is the same little dragon with his wings
+  spread, in the clear tones of dressed stone (30 x 22 art px: a
+  medium one). His place: a storey of a run of the wall's gargoyles
+  that has none of them (they sit at every second course of a run),
+  both ends of its course free of a gallery, an oriel, a stair turret,
+  a balcony and a gate (`background.js` edgeOpen, which the wall's own
+  drawing asks too), the storey at or just under a row, none within
+  two storeys of another. Where a row has such a place he is there
+  with 0.3 x pacing x zone (windows 0.5, above the trees 1, none in
+  the forest, none inside), and by night 0.8 more of that again, on a
+  stream of his own: 0.44 per 100 m at the windows, 0.83 above the
+  trees, 0.96 by night. So he is where the wall has gargoyles: a
+  stage whose theme names them has him, a wall without them has none
+  that lives. ⚠️ That ties him to the wall's plan: a change to where
+  the wall's gargoyles, landmarks or balconies are moves him, and the
+  simulator's reports with him. 💡 he spouts when it rains; in a storm
+  every gargoyle of a run wakes; a pair that crosses.
+- ✅ the witch's apprentice (outside; `Apprentice` in `src/enemies.js`,
+  `src/art/apprentice.js`; `element/apprentice`): the first of the
+  witch's following, the witch in small and in sweet: a little green
+  witch with orange pigtails and striped stockings on a broom too big
+  for her, her patched hat so much too big that its brim sits over her
+  eyes. So she does not come for the prince, she cannot see him: she
+  crosses the picture once at her own height, the broom bucking under
+  her (a sway of 48 px and a jitter of 12 on it, 170 px/s), and where
+  she will be is a guess. When the prince comes up to her height she
+  peeks in at the picture's edge and giggles (a "!", 0.7 s), then sets
+  off. Where there are trees she flies straight into the far trunk: a
+  thunk, stars, and for 1.3 s she hangs there dazed, her hat knocked
+  off her eyes (the only time one sees them: two crosses); then she
+  has had enough and is off, up and away. Above the trees she crosses
+  and is gone. Crossing she costs a heart; dazed and leaving she hurts
+  nobody. A pogo on her hat or the boost sends her tumbling, whatever
+  she is doing. Planned like an event, as the witch is and before her:
+  the first between 60 and 90 m (in the towers 20 to 50 m into a
+  stage, from the second tower on, so the first tower's debut is
+  another's), then one every 80 to 130 m divided by the zone's
+  multiplier (forest floor 1, deep forest 0.8, the windows and above
+  the trees 0.5, none inside), never in a breather, on a stream of her
+  own. Her own idea: the hat over her eyes. 💡 she loses her hat when
+  she tumbles and it floats down as something to land on; the witch
+  comes to fetch her.
+- ✅ will-o'-the-wisp (outside in the deep forest's mist, inside where
+  the lights are out; `Wisp` in `src/enemies.js`, `src/art/wisp.js`;
+  `element/wisp`): a small flame with a face, pale sea-green as the
+  forest's glowing mushrooms are, and the first one that follows him.
+  It hangs in the air where it was put and dozes, small and dim, its
+  eyes shut: nothing to touch. When the prince comes within 280 px it
+  wakes (a "!", a shimmer, it flares up to nearly twice its size,
+  0.5 s: the telegraph) and is after him: it steers for his middle at
+  190 px/s (240 at the top tiers), well under half of what he does
+  sideways and nothing against a jump, never quite straight, for
+  4.5 s, and while it is big and bright it burns (a heart, and then it
+  has had its fun). Then it is tired: small again and harmless, it
+  drifts back to where it hung, and after 3.2 s it can wake once more.
+  So it is big or small, and only big it burns. A pogo from above or
+  the boost puts it out for good, big or small. It gives up one who
+  is 9 m above or below it. Under the cloak it sees nobody, and loses
+  one it was after. It is a light: its halo, and inside the tower a
+  pool of light on the wall and a lamp where the lights are out,
+  which is where it lives there (a dark stretch, a dark stage): the
+  dark's own creature, seen from afar. Outside its chance in a row is
+  the crow's tier chance x 0.3 x pacing x zone (deep forest 1, the
+  windows 0.5, none on the forest floor, none above the trees): 0.83
+  per 100 m in the deep forest, 0.72 at the windows. Inside 0.22 a
+  row where the lights are out, whatever the floor, and none where
+  they are on: two to a dark stretch. It hangs between two rows. A
+  stream of its own. 💡 by night in the sky; several that wake one
+  another; one that leads to something hidden instead of burning.
+- ✅ the imp (outside, from the deep forest up; `Imp` and `Flask` in
+  `src/enemies.js`, `src/art/imp.js`; `element/imp`): the witch's
+  kobold, and the first one who throws. Her kin, so her pale green
+  skin; a head that is half of him, ears that stand out, a grin with
+  one fang, a purple waistcoat, bare feet, and a red pointed cap with
+  a bobble, which is what one sees first. He sits where he was put and
+  does not move from it: at the trunk's end of a healthy branch, his
+  legs dangling, or above the trees on the outer end of a balcony's
+  rail, where a flowerpot stands elsewhere. In his hands one of the
+  witch's potion flasks. When the prince is in his sight (3.6 m to
+  either side, 2.6 m under him to 4.2 m over him, and in the picture)
+  he winds up, the flask held high (a "!", a fizz, 0.55 s: the
+  telegraph), and lobs it in a high arc to where the prince is at
+  that moment: 1.15 s in the air, then it bursts there in a green
+  puff. Then he needs 3.4 to 4.6 s to get the next one out (half a
+  second less at the top tiers). So one flask at a time, and one who
+  keeps moving is never where it comes down. At one who is right by
+  him (within 1.5 m) he does not throw: he hugs his flask and waits;
+  and a flask is nothing for the first moment after it leaves his
+  hand. A flask costs a heart;
+  the boost's shield bursts it for nothing (no suns: an imp has as
+  many as he likes); under the cloak it goes through him, and the imp
+  sees nobody. The flask is all his danger: he himself is nothing to
+  touch. A pogo on his cap or the boost knocks him off his seat for
+  good. He goes with what he
+  sits on. One thing per seat: never where somebody lives, hangs or
+  stands, never on a dry, short or stub branch or a balcony that is
+  falling to pieces (the long branch of a row first, then a normal
+  one, then a balcony). His chance in a row is the squirrel's tier
+  chance x 0.4 x pacing x zone (deep forest 0.5, 1 above it, none on
+  the forest floor, none inside), on a stream of his own: 0.45 per
+  100 m in the deep forest, 0.61 at the windows, 0.36 above the trees.
+  💡 inside on the galleries; snowballs when it snows; a flask that
+  leaves a puddle one slips on; an imp who throws back what is thrown
+  at him.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -432,6 +612,119 @@ is a pool to draw from, not a promise.
   witches inside the tower. 💡 bats at night too, asleep under the
   balconies; a flock that crosses twice, or two flocks one above the
   other, for the highest tiers.
+
+**The roster to come** (2026-12-01; Simon: more enemies, small and
+medium ones, shown more and more as the towers go on; all of these he
+liked, so all of them are kept here, each to be built on a branch of
+its own)
+
+Why, and the rules for all of them:
+- Where it is thin: the forest floor has the crow and the spider only
+  (the first tower knows nobody but the crow); above the trees and at
+  night the spider, the squirrel and the bat end with the branches and
+  no small creature is left; the five rooms above the belfry have no
+  one of their own.
+- Nearly everybody does the same: touching costs a heart, a pogo beats
+  it. What is missing is other kinds of doing, not more heads: a thief,
+  a pusher, one who changes what he stands on, one who turns a rule
+  round, a missile.
+- The hits per 100 m are in their target and the second tower is too
+  hard for a child already. So a new enemy takes an old one's share in
+  its zone (the zone's multipliers), and several of the new ones cost
+  no heart.
+- One debut to a tower: first alone in a calm row, then among the
+  others. The story carries it: the first two towers have the forest's
+  animals, the third and fourth who lives in the tower, and from the
+  fifth on the witch's magic wakes more of the tower itself each time
+  it grows.
+- Small figures cost next to nothing in the atlas (a creature of
+  18 x 15 with four frames is 70 KB of the start's budget); the work is
+  the simulator, a bot that knows it and baselines set anew.
+- A pusher is hard on a child (children die by falling): inside only,
+  on wide walkways. (Since 2026-12-01 children are no longer the
+  measure of what may be in the game, see the decision log: a pusher
+  is to be fair, as everything is, and may be anywhere.)
+- It is a fairy tale: an enemy may well be a fabled creature, a
+  little uncanny and still sweet, and the witch's side above all. The
+  forest's animals are for the first towers; what the witch sends and
+  what her magic wakes is for all the rest.
+
+Small ones that cost no heart:
+- ✅ magpie (`element/magpie`, see the enemies above): the thief. She
+  takes the suns before him and carries them off glittering in her
+  beak; a pogo on her gives them back doubled; her nest is a hoard.
+- 💡 woodpecker: hammers beside a healthy branch, after three rolls of
+  his drum the branch is dry. Heard before he is seen; driving him off
+  saves the branch.
+- 💡 snail, only when it rains: creeps along a branch and leaves it
+  slippery; its house is a spring.
+- 💡 the sorcerer's apprentice's broom (the potion room): sweeps a
+  walkway to and fro and pushes him along; a pogo on it is a short
+  ride.
+
+Small ones that turn a rule round:
+- ✅ hedgehog (`element/hedgehog`, see the enemies above): the first
+  one not to be landed on. The boost throws him on his back, and then
+  his belly is a trampoline.
+  (💡 a guard with a spiked helmet is the same rule inside.)
+- 💡 sleeping guard: snores on his balcony, harmless as long as nobody
+  lands there.
+- 💡 moths round the sky lanterns: two or three circle a lantern, one
+  lands in the gap.
+- 💡 snapping plant (the greenhouse): shut it is a spring, open it
+  bites, in a steady beat. After a pogo it burps a sun.
+
+The first missiles:
+- 💡 a crossbow bolt from an arrow slit: a glint and a sight line
+  first, then it flies across. It sticks in the far pillar and is a
+  step for a few seconds.
+- 💡 red squirrel: throws its acorn in an arc (a variant by a tint).
+- 💡 a crow with a walnut: drops it above him, the forest's flowerpot.
+- 💡 icicles, only when it snows: under branches, balconies and string
+  courses; they wobble, then fall.
+
+The tower wakes up (medium ones, for the high towers):
+- ✅ gargoyle (`element/gargoyle`, see the enemies above): they hang
+  on the wall as ornament already. One has glowing eyes, leaps off
+  and glides to the other edge; more of them by night.
+- 💡 a suit of armour in the guard rooms: several stand there, in one
+  the visor glows.
+- 💡 flying books (the library): flap like birds and lose pages when
+  landed on.
+- 💡 the cuckoo (the parlour): shoots out of the clock on the tick;
+  out, it is a springboard.
+- 💡 a dragon's whelp: sleeps curled round the stair turret and
+  sneezes fire; the hot air over the flame carries like an updraft.
+- 💡 shooting stars (the observatory): fall aslant after a twinkle;
+  caught with a boost one is a wish.
+
+The witch's following (the fabled ones; the second three to be built):
+- ✅ the witch's apprentice (`element/apprentice`, see the enemies
+  above): a broom too big for her, her hat over her eyes, she wobbles
+  across the picture and bumps into the trunk. She can be landed on:
+  the witch is learnt before the witch.
+- ✅ will-o'-the-wisp (`element/wisp`, see the enemies above): a small
+  flame with a face in the mist of the deep forest, and inside
+  wherever the lights are out. It follows him for a few seconds, the
+  first one that does, and then tires; it burns, and it is a light.
+- ✅ imp (`element/imp`, see the enemies above): the witch's kobold
+  with a red cap, who sits on a branch or a balcony and lobs her
+  potion flasks in an arc: the first missile. Landing on him is the
+  end of it.
+- 💡 her raven: the clever crow, who stops, looks and then aims.
+- 💡 more of the kind, one for each of her rooms: gingerbread men who
+  run along the kitchen's walkways (a pogo makes crumbs of them, and
+  suns); a mandrake in the greenhouse that shrieks when its pot is
+  landed on; a homunculus in a flask in the potion room; a star
+  sprite in the observatory; a toad with a crown whose tongue pulls
+  him to it.
+
+More, said in passing: a puff cloud with cheeks who blows him sideways
+(a pusher in the sky, ⚠️ a fall for a child, and the simulator does
+not know the wind); steam from the kitchen's kettles in pulses; drops
+from the potion room's flasks; a ball of wool the cat knocks down; a
+toad whose tongue pulls him to it; a hawk that stoops from above; a
+false bow on the braid that is a moth and flies up.
 
 **Platforms**
 - ✅ healthy branch, ✅ dry branch, ✅ ribbon, ✅ bow spring, ✅ plank swing.
@@ -4783,3 +5076,281 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   game has Christmas put up, and takes it down by itself after
   Epiphany. The handoff (`docs/STATUS.md`) has it and what is left.
 
+- 2026-12-01: More enemies (`docs/enemy-roster`). Simon: does the game
+  need more enemies? He thinks so: small and medium ones that are shown
+  more and more as the level goes on. The answer was yes, but more
+  kinds of doing rather than more heads, and a list of twenty-odd; he
+  liked all of them and wanted all of them kept. Decisions:
+  - The whole list is in the catalogue (section 7, The roster to
+    come), by what each one does: those that cost no heart, those that
+    turn a rule round, the first missiles, the tower that wakes up,
+    the witch's following.
+  - The rules for all of them are there too: a new enemy takes an old
+    one's share in its zone, several cost no heart, one debut to a
+    tower, a pusher only inside.
+  - The first three, each on a branch of its own: the magpie (a thief,
+    for the forest floor and the sky), the hedgehog (not to be landed
+    on) and the gargoyle (the wall's ornament come alive, for the
+    sky). Then one of its own for each room above the belfry.
+  - Simon: the art's budget of 80 MB is not to stand in the way of
+    them. Small figures do not come near it; if one does, the budget
+    is raised and it is said here.
+- 2026-12-01: The magpie (`element/magpie`), the first of the roster.
+  Decisions:
+  - She costs no heart, in any way: flying into her is nothing. What
+    she costs is suns, and never for good: a pogo gives them back
+    doubled, and uncaught she lays them on her nest with a stone on
+    top. Only above the trees, where no branch is left, is she gone
+    with them.
+  - An event, not a roll: the first between 25 and 45 m, then one
+    every 60 to 100 m, so the first tower (60 m) has exactly one. A
+    stream of her own, so the tower is the same with and without her.
+  - She flees faster than he climbs (900 px/s). At a first cut she
+    fled at the speed he climbs at, never got out of the picture
+    before a quick climber and was dropped with what she had: 7 nests
+    from 220 magpies. Now she overtakes him, which is another chance
+    to catch her.
+  - Her hoard is a small heap over the nest, three suns wide at the
+    most, so that landing by the nest takes all of it.
+  - The simulator's bots do not go after her; they land on her when
+    she crosses their way. Measured on three seed sets (120 runs each,
+    outside, no gates), before and with her: a good bold run's mean
+    height 503 m and 526 m (the three medians 447, 424, 405 and 447,
+    473, 405), hits per 100 m 0.99 and 0.96, falls 44 % and 50 % of
+    the deaths; a cautious kid 76 m and 77 m, 1.20 and 1.26 hits,
+    falls 88 % both. Nothing that is not within what one set differs
+    from the next. She comes 5.8 times in a good bold run, takes 2.2
+    suns a visit, is caught by chance 29 % of the time and reaches a
+    nest in 19 %; the round's suns are 10 % more (a kid's 9 %). A
+    player who goes after her gets more than that.
+  - The outside's baselines are set anew (`tools/checks/baseline/`);
+    the inside's reports are exactly as they were.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); her chatter and the other sounds are written
+    without a way to hear them.
+- 2026-12-01: The hedgehog (`element/hedgehog`), the second of the
+  roster. Decisions:
+  - No pogo, and that is all he does: he does not chase, and when
+    somebody is near he rolls up and stays where he is, so he is never
+    where he was not a moment ago. The rule he turns round is the
+    first one the game teaches, so he comes after the squirrel has
+    taught it (from 120 m) and is slow.
+  - The boost throws him over and his belly is a trampoline for four
+    and a half seconds: the boost's shield, which the game teaches as
+    a punch, makes something to stand on.
+  - On a branch that is not a long one he keeps to the half by the
+    trunk. At a first cut he roamed all of it: a good bold run's mean
+    fell from 503 m to 455 m and falls rose from 44 % to 52 % of the
+    deaths with only 25 pricks in 120 runs. It was the branch he took
+    away, not his spines.
+  - Measured again with that (three seed sets, 120 runs each, outside,
+    no gates), before and with him: a good bold run's mean 503 m and
+    460 m (the three medians 447, 424, 405 and 377, 402, 429), hits
+    per 100 m 0.99 and 0.98, falls 44 % and 49 % of the deaths; 18
+    pricks, thrown on his back 59 times, bounced on 7 times. A
+    cautious kid is unchanged (76 m and 75 m; he seldom gets to where
+    hedgehogs live). So he costs a good player a little height, at
+    the edge of what one set differs from the next, and not by his
+    spines: the bots step round him and spend a charge on him. Nobody
+    was taken out of his zones to make room (the squirrel's share at
+    the windows would be the one): that is tuning, and Simon's to say
+    once he has played him.
+  - The bots never pogo him: a bold one with a charge boosts when it
+    comes up under him, the others land on the branch's far end. They
+    do not seek the trampoline.
+  - The outside's baselines are set anew; the inside's reports are
+    exactly as they were.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); his sounds are written without a way to hear
+    them.
+- 2026-12-01: The living gargoyle (`element/gargoyle`), the third of
+  the roster and the first of the tower that wakes up. Decisions:
+  - He is one of the wall's gargoyles, not a new thing on the wall: the
+    same sprite at the end of a string course, drawn by the background
+    in the pass that draws the others, so the fog, the snow and the
+    veil lie on him as on them. What tells him is the glow in the
+    hollow of his eye. He sits on a course between the wall's own
+    pairs: one too many.
+  - So where he can be is the wall's to say (a run of gargoyles, a
+    course free at both ends). That ties the simulator's reports to
+    the wall's plan, which was for the eye only until now; it is said
+    in the catalogue and where the rule is (`level.js` GARG_SHARE). A
+    wall without gargoyles has none that lives, and a stage whose
+    theme names them has him: the crumbling tower, the sky.
+  - He glides to the other end of his own course and clings there,
+    rather than flying off: afterwards he sits on the other side and
+    looks like stone, and can do it again.
+  - His place is the storey at or just under a row. At a first cut it
+    could be one above the row, and a balcony built later could stand
+    where he sat (one in a hundred).
+  - A flat share where a row has a place for him (0.3, and 0.8 more of
+    it by night) and not a tier's chance: at a tier's chance he came
+    once in 200 m of sky.
+  - Measured on three seed sets, before and with him (good bold runs,
+    outside, no gates). From 450 m (120 runs): the three medians 692,
+    780, 715 and 708, 745, 703, the mean 765 m and 749 m, hits per
+    100 m 1.27 and 1.30, falls 42 % and 40 % of the deaths; he woke
+    2.5 times a run, hit once in seven wakes (41 hits in all) and was
+    broken 88 times. From the ground (120 runs): the mean 503 m and
+    480 m, hits 0.99 and 1.01, falls 44 % and 47 %. A cautious kid's
+    reports are exactly the same (he does not get to 250 m). Nothing
+    beyond what one set differs from the next, so nobody was taken
+    out of the sky to make room. The bots are good at him, since he
+    flies through where they were; a player may find him harder.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); the grinding and the crack are written without
+    a way to hear them.
+- 2026-12-01: Who plays, and what the enemies are (`docs/enemy-roster`).
+  Simon, with the first three enemies built:
+  - That children play the game is no longer quite the rule: they may,
+    but it is mostly adults who will buy and install it, since they
+    are the ones with an iPhone. So it is not to be taken too
+    strictly. It still serves to make the game prettier and sweeter
+    and cheerful, and so that adults too can play it with no effort.
+    Decision: children are no longer the measure of how hard a thing
+    may be or of what kind of enemy may be in the game (a pusher, one
+    that follows, a missile); what stays is that everything is
+    telegraphed, nothing is a trap without a way out, and it is cute.
+    `CLAUDE.md` and the vision say so now.
+  - The enemies and their looks: this is a fairy tale, so they may
+    well be fabled creatures, with a touch of it, the witch's side
+    above all. Decision: the next three are her following, the
+    apprentice, a will-o'-the-wisp and an imp who throws her potions,
+    and the catalogue has more of the kind for her rooms. They bring
+    three kinds of doing the game has not had: one that follows, one
+    that throws, and one that bumbles across with no aim at all.
+- 2026-12-01: The witch's apprentice (`element/apprentice`), the first
+  of the witch's following. Decisions:
+  - She has no aim: her hat is over her eyes. An enemy that is in the
+    way and means nothing by it is new, and it is what makes her sweet
+    and not a small witch to be afraid of.
+  - She crosses once. At a first cut she flew into the far trunk,
+    turned round, flew into the other and only then left: ten seconds
+    at one height. Measured on three seed sets (120 runs each,
+    outside, no gates) a good bold run's three medians fell from 447,
+    424, 405 to 346, 387, 340 and falls rose from 44 % to 56 % of the
+    deaths, with 17 hits in all: she hardly hit anybody, she was in
+    the way, and the bots stepped off their line for her. Now: once
+    across (170 px/s, a sway of 48 px where it was 62), dazed at the
+    trunk, then off and harmless.
+  - Measured again with that, before and with her: a good bold run's
+    medians 447, 424, 405 and 402, 428, 392, the mean 503 m and
+    480 m, hits per 100 m 0.99 and 0.98, falls 44 % and 45 % of the
+    deaths; she comes 3.1 times a run, hits 15 times in 374 visits and
+    is sent tumbling 64 times. A cautious kid: the mean 76 m both,
+    hits 1.20 and 1.36 (she hits him in a third of her visits: he is
+    slow to step aside). Within what one set differs from the next
+    for a good player; a little more to do for a slow one.
+  - Not in the first tower: its one debut is the magpie's. She is the
+    second tower's.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); her giggle and the thunk are written without a
+    way to hear them.
+- 2026-12-01: The will-o'-the-wisp (`element/wisp`), the second of the
+  witch's following. Decisions:
+  - It follows, which nothing in the game did. To keep that fair it is
+    slow (190 px/s against his 440 sideways), it tires after four and
+    a half seconds, and it says what it is by its size: small it is
+    nothing to touch, big it burns. Dozing it is small, so a wisp
+    that hangs over a landing is no trap.
+  - Inside the tower it lives only where the lights are out. The dark
+    stretches had no creature of their own, and a wisp is fair there
+    of itself: it is a light, so one always sees where it is.
+  - Fewer in the dark than at a first cut (0.22 a row where it was
+    0.3): three to a stretch was a crowd.
+  - Measured on three seed sets outside (120 runs each, no gates),
+    before and with it: a good bold run's medians 447, 424, 405 and
+    376, 417, 403, the mean 503 m and 467 m, hits per 100 m 0.99 and
+    1.04, falls 44 % and 46 % of the deaths; it woke 231 times, burnt
+    him 11 times and was put out 70 times. A cautious kid is
+    unchanged (76 m both). Inside (the baselines' 120 runs, before and
+    with it): a good bold run's median 500 m and 481 m, the mean
+    638 m and 572 m, hits 1.03 and 1.07; it woke 1.8 times in a dark
+    stretch, burnt him 33 times in 501 wakes and was put out 144
+    times. A bold kid inside: the median 74 m both, hits 0.50 and
+    0.57. So it costs a good player a little, more by keeping him
+    busy than by burning him.
+  - The outside's and the inside's baselines are set anew (the sky's
+    report is the same: none lives there).
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); its sounds are written without a way to hear
+    them.
+- 2026-12-01: The imp (`element/imp`), the third of the witch's
+  following. Decisions:
+  - He throws, which nothing in the game did, and he does nothing
+    else: he does not move, and he himself is nothing to touch. A
+    thing that sits at the trunk's end of the branch one lands on and
+    pinches was a second danger nobody had asked for (26 pinches in
+    120 runs at a first cut).
+  - What makes a thrown thing fair: it goes where the prince is when
+    it leaves the hand and not where he will be, it is a good second
+    in the air on a high arc after half a second's wind-up, there is
+    one at a time, and the boost bursts it. And he does not throw at
+    one who is right by him: a trace of the flasks that hit the bots
+    showed three of seven hitting within a sixth of a second of the
+    throw, at a prince who was at the imp's own seat.
+  - Softer than at a first cut, which a good bold run paid for with a
+    fifth of its height (the three medians 447, 424, 405 became 361,
+    328, 344; hits 0.99 to 1.08 per 100 m; 48 of 205 flasks hit): the
+    flask is 1.15 s in the air where it was 0.9, he rests 3.4 to
+    4.6 s where it was 2.6 to 3.6, his share is 0.4 where it was 0.5,
+    and he sees less far.
+  - The bots had to learn him: they reckon where a flask will be when
+    it is down at their middle and step away from that spot (stepping
+    away from the flask itself, as from a falling pot, sent them the
+    way it flew). No boost is spent on one.
+  - Measured with all of that on three seed sets (120 runs each,
+    outside, no gates), before and with him: a good bold run's
+    medians 447, 424, 405 and 406, 429, 395, the mean 503 m and
+    463 m, hits per 100 m 0.99 and 1.03, falls 44 % and 40 % of the
+    deaths; 142 flasks thrown and 40 of them hit, 70 imps knocked off
+    their seats. A cautious kid is exactly as before (he does not get
+    to where imps sit). So he costs a good player a little; and more
+    than a quarter of his flasks still hit the bots, who step aside by
+    reckoning and not by eye. Whether that is so for a player who
+    watches the arc is to be found out by playing.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); his sounds are written without a way to hear
+    them.
+- 2026-12-01: The six together (`preview/six-enemies`). Simon: build
+  the preview with all six. Decisions:
+  - The six branches are merged, one after the other and each with a
+    merge commit, onto the roster's branch. They had all been built on
+    the same ground and added to the same places (the zones' lines,
+    the row's rolls, the world's hooks, the simulator's counters), so
+    every merge was both sides' additions kept; one line they shared
+    is one line again (`prey` in the world's collide: what does not
+    hurt just now and is knocked away by the boost all the same).
+  - The stats' board has three shelves where it had two: the forest's
+    (squirrel, crow, magpie, spider, bat, hedgehog), the sky's and the
+    tower's (starlings, guard, flowerpot, cat, ghost, gargoyle), and
+    the witch's own following with herself (wisp, imp, apprentice,
+    witch). It is 550 high where it was 400, which a 9:16 screen's
+    sign still holds.
+  - All six in one tower and nobody taken out is another game. Three
+    seed sets, 120 runs each, outside without gates, before any of
+    them and with all six: a good bold run's medians 447, 424, 405
+    and 328, 334, 330, the mean 503 m and 391 m, hits per 100 m 0.99
+    and 1.11 (1.79 between 200 and 300 m), falls 44 % and 52 % of the
+    deaths; a cautious kid's hits 1.20 and 1.53. Each of them alone
+    had cost a little; together it is a fifth of the height.
+  - So the roster's rule is applied here, in two steps that were each
+    measured: a new enemy takes an old one's share in its zone. The
+    crow is 0.85 of what it was on the forest floor, 0.75 above the
+    trees, 0.45 in the deep forest and 0.4 at the windows where it
+    was 0.6; the spider 0.4 for 0.5 in the deep forest and at the
+    windows; the squirrel 0.75 and 0.35 for 1 and 0.5; the bat 0.75
+    and 0.4 for 1 and 0.5; the window guard 0.7 for 1 at the windows
+    and 0.5 for 0.6 above the trees. And at the windows and above,
+    where all of them meet, the hedgehog and the imp are 0.8 of what
+    they are alone. The witch, who hits most of all, is as she was.
+  - With that: a good bold run's medians 398, 403, 335, the mean
+    479 m, hits 1.00 per 100 m (1.37 to 1.45 between 300 and 400 m),
+    falls 50 % of the deaths; from 450 m up the mean 790 m (765 m
+    before) and hits 1.33 (1.27). A cautious kid: the mean 81 m (76 m
+    before), hits 1.44. So a good player's tower is about what it
+    was, with sixteen kinds in it where there were ten; a slow
+    player's has a little more to it, most of it the apprentice.
+  - The six branches are as they were: what is said of each of them
+    is said of it alone. The shares given up are this branch's.
+  - Seen in still pictures of a headless browser only.

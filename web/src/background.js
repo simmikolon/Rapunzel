@@ -413,7 +413,7 @@ export class Background {
     this.drawFestiveLights(g, time);
     this.fireTime = time; this.drawFires(g, time);
     this.drawMarks(g, cam, camF, time, wall, blockers);
-    this.drawEdge(g, cam, camF, time, wall, blockers);
+    this.drawEdge(g, cam, camF, time, wall, blockers, world);
     this.drawTowerTop(g, cam, time);
   }
 
@@ -669,12 +669,40 @@ export class Background {
     return true;
   }
 
+  // The wall as it is drawn now: a dev recipe, a stage's, or the tower's own plan (towerwall.js).
+  get wallNow() { return this.forceWall || this.wall || this.plan; }
+  // Whether the end of storey i's string course on a side (-1 the left one) is free to carry a gargoyle: no gallery
+  // round the tower there, no oriel and no stair turret on that edge (one that begins on this course, goes on past
+  // it, or whose cone stands on it), no balcony and no gate. Asked by drawEdge for the wall's own, and by the level
+  // for the living one (enemies.js Gargoyle), who sits where they could.
+  edgeOpen(wall, i, dir, blockers) {
+    const m = wall.markAt(i), side = dir < 0 ? 'L' : 'R';
+    if (m && (m.kind === 'ring' || (m.side === side && m.kind === 'oriel'))) return false;
+    if (blockedBy({ side, ly: WINDOW_FIRST + i * WINDOW_STOREY }, blockers)) return false;
+    const up = wall.markAt(i - 1);
+    return !((m && m.kind === 'turret' && m.side === side && this.turretOk(m, i, blockers)) || (up && up.kind === 'turret' && up.side === side && this.turretOk(up, i - 1, blockers)));
+  }
+
   // What stands out at the wall's edges (towerwall.js `edge`): a pair of gargoyles at the ends of every second
   // storey's string course, none on a side where a balcony or a gate sits. After the wall's veil: they stand out past
   // the wall's edge, and have the veil in their tones. When it rains, the course's water runs out of their mouths;
   // where it snows, snow lies on their heads and backs.
-  drawEdge(g, cam, camF, time, wall, blockers) {
+  drawEdge(g, cam, camF, time, wall, blockers, world) {
     const A = this.art.hung.gargoyle, G = GARGOYLE, rain = Math.min(1, this.weather.num('rain')), caps = this.weather.has('caps');
+    // The living ones (enemies.js Gargoyle) sit on the courses between the wall's own while they are stone: the same
+    // gargoyle, drawn here with them, but for the glow in the hollow of his eye (`eye`), and he shakes as he wakes.
+    if (world) for (const e of world.enemies) {
+      if (e.kind !== 'gargoyle' || !e.perched) continue;
+      const sy = H - (e.ly + STRING_COURSE - camF) + cam.oy, sx = W / 2 + e.side * TOWER_W / 2 + cam.ox + e.shake;
+      if (sy < -80 || sy > H + 80) continue;
+      g.blit(A, sx, sy, e.side < 0 ? undefined : FLIP_SHADE);
+      if (caps > 0.01) for (const [x, y, w] of G.snow) g.rect(e.side < 0 ? sx - (G.edge - x) * PX : sx + (G.edge - x - w) * PX, sy + (y - G.top - 1) * PX, w * PX, PX, SNOW_COLOR, caps);
+      if (e.eye > 0.01) {
+        const ex = e.side < 0 ? sx - (G.edge - G.eye[0]) * PX : sx + (G.edge - G.eye[0] - 1) * PX, ey = sy + (G.eye[1] - G.top) * PX;
+        g.rect(ex, ey, PX, PX, G.glow, e.eye, HALO_GLOW);
+        g.halo(ex + PX / 2, ey + PX / 2, 12 + 16 * e.eye, G.glow, 0.45 * e.eye, HALO_GLOW);
+      }
+    }
     for (let i = Math.max(0, Math.floor((camF - 80 - WINDOW_FIRST) / WINDOW_STOREY)); ; i++) {
       const sill = WINDOW_FIRST + i * WINDOW_STOREY, ly = sill + STRING_COURSE;
       if (ly > camF + H + 60 || (this.top && ly > this.top.ly - 60)) break;
@@ -682,10 +710,7 @@ export class Background {
       if (!c || c.j % 2 || (m && m.kind === 'ring')) continue;      // (a gallery has taken the course's place)
       const sy = H - (ly - camF) + cam.oy;
       for (const dir of SIDES) {
-        const side = dir < 0 ? 'L' : 'R';
-        if ((m && m.side === side && m.kind === 'oriel') || blockedBy({ side, ly: sill }, blockers)) continue;
-        const up = wall.markAt(i - 1);      // (a turret begins on this course, goes on past it, or its cone stands on it)
-        if ((m && m.kind === 'turret' && m.side === side && this.turretOk(m, i, blockers)) || (up && up.kind === 'turret' && up.side === side && this.turretOk(up, i - 1, blockers))) continue;
+        if (!this.edgeOpen(wall, i, dir, blockers)) continue;
         const sx = W / 2 + dir * TOWER_W / 2 + cam.ox;
         g.blit(A, sx, sy, dir < 0 ? undefined : FLIP_SHADE);
         if (caps > 0.01) for (const [x, y, w] of G.snow) g.rect(dir < 0 ? sx - (G.edge - x) * PX : sx + (G.edge - x - w) * PX, sy + (y - G.top - 1) * PX, w * PX, PX, SNOW_COLOR, caps);

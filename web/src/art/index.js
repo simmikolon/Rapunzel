@@ -17,6 +17,12 @@ import { buildPowerups } from './powerups.js';
 import { buildLights } from './lights.js';
 import { buildInterior } from './interior.js';
 import { buildCat } from './cat.js';
+import { buildMagpie } from './magpie.js';
+import { buildHedgehog } from './hedgehog.js';
+import { buildGargoyle } from './gargoyle.js';
+import { buildApprentice } from './apprentice.js';
+import { buildWisp } from './wisp.js';
+import { buildImp } from './imp.js';
 import { buildVault } from './vault.js';
 import { buildBackdrop } from './backdrop.js';
 import { buildStory } from './story.js';
@@ -63,6 +69,12 @@ export function buildAllArt() {
     lights: buildLights(),
     interior: buildInterior(),
     cat: buildCat(),
+    magpie: buildMagpie(),
+    hedgehog: buildHedgehog(),
+    gargoyle: buildGargoyle(),
+    apprentice: buildApprentice(),
+    wisp: buildWisp(),
+    imp: buildImp(),
     vault: buildVault(),
     backdrop: buildBackdrop(),
     story: buildStory(),

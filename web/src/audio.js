@@ -563,6 +563,65 @@ class Synth {
   hop() {
     this.noise({ dur: 0.08, vol: 0.08, filter: 'lowpass', freq: 700, to: 250 });
   }
+  // The magpie (enemies.js Magpie): her chatter, a dry rattle of four; a sun taken, a small bright ping going up;
+  // knocked out of the air, an indignant squawk that drops.
+  magpie() {
+    for (let i = 0; i < 4; i++) {
+      this.noise({ dur: 0.045, vol: 0.08, filter: 'bandpass', freq: 2300, q: 3, delay: i * 0.085 });
+      this.tone({ type: 'sawtooth', freq: 880, to: 680, dur: 0.04, vol: 0.045, delay: i * 0.085 });
+    }
+  }
+  steal() { this.tone({ type: 'triangle', freq: 1760, to: 2640, dur: 0.07, vol: 0.06 }); }
+  magpieOut() {
+    this.tone({ type: 'sawtooth', freq: 1100, to: 420, dur: 0.16, vol: 0.09 });
+    this.noise({ dur: 0.1, vol: 0.07, filter: 'bandpass', freq: 1800, q: 2, delay: 0.02 });
+  }
+  // The hedgehog (enemies.js Hedgehog): he rolls up, a dry rustle of spines; thrown on his back, a squeak and a soft thump.
+  bristle() { for (let i = 0; i < 3; i++) this.noise({ dur: 0.04, vol: 0.07, filter: 'highpass', freq: 3600, delay: i * 0.05 }); }
+  hogFlip() {
+    this.tone({ type: 'square', freq: 1500, to: 2400, dur: 0.09, vol: 0.05 });
+    this.noise({ dur: 0.1, vol: 0.1, filter: 'lowpass', freq: 500, delay: 0.08 });
+  }
+  // The gargoyle (enemies.js Gargoyle): stone grinding as he wakes, the knock of his landing on the wall, and
+  // the crack when a pogo turns him back to stone.
+  grind() {
+    this.noise({ dur: 0.55, vol: 0.14, filter: 'bandpass', freq: 240, to: 420, q: 2.5 });
+    this.tone({ type: 'sawtooth', freq: 62, to: 88, dur: 0.5, vol: 0.07 });
+  }
+  stoneLand() {
+    this.tone({ type: 'sine', freq: 120, to: 60, dur: 0.14, vol: 0.16 });
+    this.noise({ dur: 0.08, vol: 0.1, filter: 'lowpass', freq: 700 });
+  }
+  stoneBreak() {
+    this.noise({ dur: 0.07, vol: 0.2, filter: 'highpass', freq: 1800 });
+    this.tone({ type: 'square', freq: 180, to: 60, dur: 0.2, vol: 0.12 });
+    this.noise({ dur: 0.3, vol: 0.14, filter: 'lowpass', freq: 500, delay: 0.05 });
+  }
+  // The witch's apprentice (enemies.js Apprentice): her giggle as she peeks in, the thunk of her broom against a
+  // trunk, and the falling "whee" when a pogo sends her tumbling.
+  giggle() { [1320, 1560, 1320, 1760, 1480].forEach((f, i) => this.tone({ type: 'triangle', freq: f, to: f * 1.08, dur: 0.06, vol: 0.07, delay: i * 0.075 })); }
+  thunk() {
+    this.tone({ type: 'sine', freq: 170, to: 70, dur: 0.16, vol: 0.2 });
+    this.noise({ dur: 0.07, vol: 0.12, filter: 'lowpass', freq: 800 });
+  }
+  whee() { this.tone({ type: 'triangle', freq: 1500, to: 420, dur: 0.4, vol: 0.09, slide: 'linear' }); }
+  // The will-o'-the-wisp (enemies.js Wisp): it wakes, a glassy shimmer going up; it has burnt him, a small laugh;
+  // it is put out, a hiss that falls.
+  wisp() { [1568, 2093, 2637].forEach((f, i) => this.tone({ type: 'sine', freq: f, to: f * 1.03, dur: 0.16, vol: 0.07, delay: i * 0.07 })); }
+  wispLaugh() { [2093, 1760, 2093, 1568].forEach((f, i) => this.tone({ type: 'sine', freq: f, dur: 0.05, vol: 0.05, delay: i * 0.06 })); }
+  wispOut() {
+    this.noise({ dur: 0.22, vol: 0.12, filter: 'highpass', freq: 2600 });
+    this.tone({ type: 'sine', freq: 1400, to: 300, dur: 0.22, vol: 0.06 });
+  }
+  // The imp (enemies.js Imp): the fizz of the flask he lifts, the flick of the throw, the flask bursting (glass and
+  // a wet pop), and his squeak when he is knocked off his seat.
+  fizz() { this.noise({ dur: 0.4, vol: 0.06, filter: 'highpass', freq: 4200 }); this.tone({ type: 'sine', freq: 900, to: 1500, dur: 0.35, vol: 0.04 }); }
+  toss() { this.noise({ dur: 0.1, vol: 0.09, filter: 'bandpass', freq: 900, to: 2200, q: 1.5 }); }
+  flaskBurst() {
+    this.noise({ dur: 0.09, vol: 0.14, filter: 'highpass', freq: 3000 });
+    this.tone({ type: 'sine', freq: 520, to: 180, dur: 0.14, vol: 0.1, delay: 0.02 });
+  }
+  impDown() { this.tone({ type: 'square', freq: 1800, to: 700, dur: 0.18, vol: 0.06 }); }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps
