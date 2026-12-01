@@ -423,6 +423,32 @@ is a pool to draw from, not a promise.
   in the portraits, with yellow eyes; a thin pale contour along its top
   and its sides keeps it a shape on a dark wall, and in the dark one
   sees its eyes.
+- ✅ hedgehog (outside, on the branches from the deep forest to the
+  last trees; `Hedgehog` in `src/enemies.js`, `src/art/hedgehog.js`;
+  `element/hedgehog`): the first one not to be landed on. He trundles
+  along a healthy branch at 30 to 44 px/s and stops for a sniff. He
+  never comes for the prince: when somebody is within 170 px of him
+  sideways, from 3.2 m under his branch to 4.6 m over it, he rolls up
+  (a "!", a rustle, his spines out all round) and stays where he is
+  until 0.9 s after they have gone. On a branch that is not a long one
+  he keeps to the half by the trunk, so the half toward the braid,
+  where one lands, is always free of him. Rolled up or not, his spines
+  prick whoever touches him, from above too: no pogo. The boost (or
+  the star) throws him on his back, a punch like any other (three
+  suns), and for 4.5 s he lies there with his feet in the air,
+  harmless, his belly up: coming down on it is a trampoline (2350
+  px/s against a pogo's 1500 and a bow's 2650), as often as one likes,
+  with no pogo counted. The last 0.8 s he rocks, then he is on his
+  feet and pricks again. Under the cloak he notices nothing and pricks
+  nobody. He falls with his branch. One thing per branch: never where
+  a squirrel lives or a bat hangs, never on a dry, short or stub
+  branch (the long one of a row first). His chance is the squirrel's
+  tier chance x 0.6 x pacing x zone (forest floor 0, deep forest 0.6,
+  windows 1.0, the last trees 0.3; none inside), on a stream of his
+  own: about one every 150 m of forest. His own idea: the apple he
+  carries home on his spines, which lies beside him while he is on
+  his back. 💡 a guard with a spiked helmet is the same rule inside;
+  chestnut burrs on the branches in autumn.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -477,8 +503,9 @@ Small ones that cost no heart:
   ride.
 
 Small ones that turn a rule round:
-- 🔜 hedgehog (`element/hedgehog`): the first one not to be landed on.
-  The boost throws him on his back, and then his belly is a trampoline.
+- ✅ hedgehog (`element/hedgehog`, see the enemies above): the first
+  one not to be landed on. The boost throws him on his back, and then
+  his belly is a trampoline.
   (💡 a guard with a spiked helmet is the same rule inside.)
 - 💡 sleeping guard: snores on his balcony, harmless as long as nobody
   lands there.
@@ -4893,3 +4920,38 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Simon: the art's budget of 80 MB is not to stand in the way of
     them. Small figures do not come near it; if one does, the budget
     is raised and it is said here.
+- 2026-12-01: The hedgehog (`element/hedgehog`), the second of the
+  roster. Decisions:
+  - No pogo, and that is all he does: he does not chase, and when
+    somebody is near he rolls up and stays where he is, so he is never
+    where he was not a moment ago. The rule he turns round is the
+    first one the game teaches, so he comes after the squirrel has
+    taught it (from 120 m) and is slow.
+  - The boost throws him over and his belly is a trampoline for four
+    and a half seconds: the boost's shield, which the game teaches as
+    a punch, makes something to stand on.
+  - On a branch that is not a long one he keeps to the half by the
+    trunk. At a first cut he roamed all of it: a good bold run's mean
+    fell from 503 m to 455 m and falls rose from 44 % to 52 % of the
+    deaths with only 25 pricks in 120 runs. It was the branch he took
+    away, not his spines.
+  - Measured again with that (three seed sets, 120 runs each, outside,
+    no gates), before and with him: a good bold run's mean 503 m and
+    460 m (the three medians 447, 424, 405 and 377, 402, 429), hits
+    per 100 m 0.99 and 0.98, falls 44 % and 49 % of the deaths; 18
+    pricks, thrown on his back 59 times, bounced on 7 times. A
+    cautious kid is unchanged (76 m and 75 m; he seldom gets to where
+    hedgehogs live). So he costs a good player a little height, at
+    the edge of what one set differs from the next, and not by his
+    spines: the bots step round him and spend a charge on him. Nobody
+    was taken out of his zones to make room (the squirrel's share at
+    the windows would be the one): that is tuning, and Simon's to say
+    once he has played him.
+  - The bots never pogo him: a bold one with a charge boosts when it
+    comes up under him, the others land on the branch's far end. They
+    do not seek the trampoline.
+  - The outside's baselines are set anew; the inside's reports are
+    exactly as they were.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); his sounds are written without a way to hear
+    them.
