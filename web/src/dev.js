@@ -22,6 +22,9 @@
 //                    Cuckoo; its room is the parlour: ?place=inside&room=parlour&at=50&spawn=cuckoo); a ledge is made if none will do
 //   ?spawn=broom     (inside) a broom on the next healthy ledge above the prince (enemies.js Broom; its room is the potion
 //                    room: ?place=inside&room=potions&at=50&spawn=broom); a ledge is made if none is in view
+//   ?spawn=starsprite (inside) a star sprite round the next chandelier above the prince (enemies.js StarSprite; its room is the
+//                    observatory, where the chandelier is a hoop of planets: ?place=inside&room=observatory&at=50&spawn=starsprite);
+//                    a chandelier is hung if none is in view
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?spawn=gingerbread  (inside) a gingerbread man on the next healthy ledge above the prince (enemies.js Gingerbread; his room
 //                    is the kitchen: ?place=inside&room=kitchen&at=50&spawn=gingerbread); a ledge is made if none is in view
@@ -211,6 +214,12 @@ export function spawnNear(world, element) {
     let broom = null;
     for (const b of branches) { broom = world.level.spawnBroom([b]); if (broom) break; }
     if (!broom) { const b = new Platform('branchR', p.y + 430, { style: STONE_STYLE, len: 'long' }); world.platforms.push(b); world.level.spawnBroom([b]); }
+  }
+  if (element === 'starsprite' && world.place.inside) {
+    const hoops = world.platforms.filter((q) => q.kind === 'chandelier' && q.y > p.y + 50).sort((a, b) => a.y - b.y);
+    let star = null;
+    for (const h of hoops) { star = world.level.spawnStarSprite([h]); if (star) break; }
+    if (!star) { const h = new Platform('chandelier', p.y + 430, { style: STONE_STYLE }); world.platforms.push(h); world.level.spawnStarSprite([h]); }
   }
   if (element === 'grabber' && world.place.inside) {
     // the nearest hatch in a pillar above the prince

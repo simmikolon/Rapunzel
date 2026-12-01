@@ -34,6 +34,7 @@ import { buildObservatory } from './observatory.js';
 import { buildParlour } from './parlour.js';
 import { buildCuckoo } from './cuckoo.js';
 import { buildBroom } from './broom.js';
+import { buildStarSprite } from './starsprite.js';
 import { buildFinale } from './finale.js';
 import { buildXmas } from './xmas.js';
 
@@ -84,6 +85,7 @@ export function buildAllArt() {
     parlour: buildParlour(),
     cuckoo: buildCuckoo(),
     broom: buildBroom(),
+    starsprite: buildStarSprite(),
     finale: buildFinale(),
     xmas: buildXmas(),
   };

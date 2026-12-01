@@ -513,6 +513,27 @@ is a pool to draw from, not a promise.
   least, on a stream of its own: 1.25 per 100 m of potion room.
   💡 chopped in two it is two (the tale's end); it leaves a wet
   stretch one slips on; the apprentice comes and takes it home.
+- ✅ star sprite (inside, the observatory only; `StarSprite` in
+  `src/enemies.js`, `src/art/starsprite.js`; `element/starsprite`):
+  the observatory's own, a small star that should be in bed: plump,
+  pale gold, two dark eyes and warm cheeks, and a nightcap as blue as
+  the night whose tip streams out behind it, so one sees which way it
+  flies. It rides round the hoop of planets on the chain (the room's
+  chandelier) once in 3 s, on a level ring 208 px wide that is seen
+  from a little above: 52 px high, its middle 92 px over where one
+  stands on the hoop. On the near half it comes across before the
+  hoop, bright and glowing, clear of the hoop's lamps: there it
+  stings whoever comes up through it or stands in its way, a heart,
+  and whoever comes down on it bursts it into stardust, a pogo like
+  any other and three suns that fly to him. On the far half it goes
+  round behind the hoop, small and dim, and is nothing: the gap to
+  land in, 1.65 s of the 3. The boost bursts it too. Under the cloak
+  he passes through it. It lights the wall and the dark. A row of the
+  observatory with a hoop has one with 0.3 x pacing (none in a
+  breather), three rows apart at the least, on a stream of its own:
+  1.4 per 100 m of observatory. 💡 a comet that crosses the room
+  once; two on one ring; a sleepy one that has to be woken to light a
+  dark stretch.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -639,8 +660,9 @@ to be built; each lives in its room and nowhere else):
   above): the sorcerer's apprentice's, with its two buckets. It walks
   its ledge and sweeps him off it; it costs no heart, and it always
   gets up again.
-- 🔜 star sprite (the observatory; `element/starsprite`): it circles
-  the hoop of planets on the chain; one lands in the gap.
+- ✅ star sprite (the observatory; `element/starsprite`, see the
+  enemies above): it circles the hoop of planets on the chain; one
+  lands in the gap.
 
 More, said in passing: a puff cloud with cheeks who blows him sideways
 (a pusher in the sky, ⚠️ a fall for a child, and the simulator does
@@ -5140,3 +5162,28 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     3 s of that, and it was knocked over 116 times.
   - Seen in still pictures of a headless browser only, never moving;
     its five sounds are written without a way to hear them.
+- 2026-12-01: The star sprite (`element/starsprite`), the
+  observatory's own. Decisions:
+  - It circles what one lands on, and for half its round it is
+    behind it: near and far instead of a beat. The room's armillary
+    shows the same with its planet.
+  - Far is shown small and dim, not hidden: enemies are drawn over
+    the platforms, and a sprite that vanished behind a hoop it is
+    drawn over would be a riddle.
+  - Its ring was first at the hoop's own height, and it was lost
+    among the hoop's star lamps; it rides 92 px over the hoop now,
+    clear of them.
+  - Rarer than at a first cut (a share of 0.3 for 0.7, three rows
+    apart for two): the hoop is in most rows, and 2.6 per 100 m was a
+    sprite on nearly every one.
+  - Its stardust's suns draw from the sprite's own stream, not the
+    level's: bursting one must not move where the later ones are.
+  - Measured on the observatory's stretch (1150 to 1300 m inside, 120
+    good bold runs on three seed sets, without gates and treasuries),
+    before and with it: hits per 100 m 1.26 and 1.33, the mean climb
+    135 m and 131 m, 33 and 40 runs ended, 17 and 18 of them in a
+    fall. It stung 10 times and was burst 39 times. The observatory
+    was the hardest room and is a little harder; STAR_SHARE in
+    level.js makes the sprites rarer.
+  - Seen in still pictures of a headless browser only, never moving;
+    its chime is written without a way to hear it.

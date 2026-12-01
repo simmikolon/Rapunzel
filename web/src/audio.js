@@ -573,6 +573,8 @@ class Synth {
   broomShove() { this.noise({ dur: 0.16, vol: 0.14, filter: 'bandpass', freq: 1800, to: 700, q: 1 }); this.tone({ type: 'sine', freq: 180, to: 90, dur: 0.12, vol: 0.14, delay: 0.03 }); platform.haptic('bonk'); }
   broomDown() { for (const [d, f] of [[0, 300], [0.07, 220], [0.16, 260]]) this.tone({ type: 'square', freq: f, to: f * 0.7, dur: 0.05, vol: 0.09, delay: d }); this.noise({ dur: 0.3, vol: 0.1, filter: 'lowpass', freq: 1800, to: 500, delay: 0.05 }); }
   broomUp() { for (const [d, f] of [[0, 380], [0.1, 520]]) this.tone({ type: 'square', freq: f, dur: 0.05, vol: 0.06, delay: d }); }
+  // The observatory's star sprite (enemies.js StarSprite): burst into stardust, a glass chime running up.
+  starDust() { for (const [d, f] of [[0, 1320], [0.06, 1760], [0.12, 2090], [0.19, 2640]]) this.tone({ type: 'sine', freq: f, dur: 0.22, vol: 0.09, delay: d }); this.tone({ type: 'triangle', freq: 660, to: 1320, dur: 0.2, vol: 0.05 }); }
   tick() { this.tone({ type: 'square', freq: 1400, dur: 0.025, vol: 0.035 }); }
   // a small hop on the title's lawn: a soft pat instead of the bounce
   hop() {

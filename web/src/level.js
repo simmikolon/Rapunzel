@@ -1,6 +1,6 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Gingerbread, Snapper, Cuckoo, Broom } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Gingerbread, Snapper, Cuckoo, Broom, StarSprite } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
@@ -218,6 +218,12 @@ const CUCKOO_HANGS = [0, 152];
 // was BROOM_ROWS rows ago at the least. Rolled on a stream of its own.
 const BROOM_SHARE = 1, BROOM_ROWS = 3;
 
+// The star sprite (enemies.js StarSprite): the observatory's own, and only there (the endless tower's observatory,
+// a stage whose room is the observatory, ?room=observatory). It rides round the hoop of planets on the chain, so a
+// row of the observatory that has one has a star sprite with STAR_SHARE x pacing (none in a breather: it stings),
+// if the last one was STAR_ROWS rows ago at the least. Rolled on a stream of its own.
+const STAR_SHARE = 0.3, STAR_ROWS = 3;
+
 export class Level {
   constructor(world, rng) {
     this.world = world;
@@ -227,6 +233,7 @@ export class Level {
     this.rngPower = rng;         // the power-ups: their own stream, so the tower is the same with and without them
     this.rngCuckoo = rng;        // the parlour's cuckoos
     this.rngBroom = rng;         // the potion room's brooms
+    this.rngStar = rng;          // the observatory's star sprites
     this.rngFauna = rng;         // bats and the flock's timing: apart again, so only the flock's two floors change the tower
     this.rngGates = rng;         // where the gates are
     this.rngDark = rng;          // where the lights are out
@@ -269,6 +276,7 @@ export class Level {
     this.rowIndex = 0;
     this.lastCuckooRow = -9;     // row index of the last cuckoo clock
     this.lastBroomRow = -9;      // row index of the last broom
+    this.lastStarRow = -9;       // row index of the last star sprite
     this.lastLayout = null;
     this.rowsSinceHeart = 0;
     this.lastHadCenter = true;   // the ground counts: no swing right above the start
@@ -499,6 +507,15 @@ export class Level {
     const broom = new Broom(ledge, rb.range(-half, half), this.child(rb));
     this.world.enemies.push(broom);
     return broom;
+  }
+
+  // A star sprite round the hoop of planets of this row (the room's chandelier), if nobody is on it.
+  spawnStarSprite(platforms) {
+    const hoop = platforms.find((p) => p.kind === 'chandelier' && !this.world.enemies.some((e) => e.platform === p));
+    if (!hoop) return null;
+    const star = new StarSprite(hoop, this.child(this.rngStar));
+    this.world.enemies.push(star);
+    return star;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -910,6 +927,8 @@ export class Level {
     if (this.place.inside && this.zone(y).room === 'parlour' && !solid && this.rngCuckoo.chance(CUCKOO_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastCuckooRow >= CUCKOO_ROWS && this.spawnCuckoo(platforms)) this.lastCuckooRow = this.rowIndex;
     // The potion room's broom, after those who were on the ledges before it.
     if (this.place.inside && this.zone(y).room === 'potions' && !solid && this.rngBroom.chance(BROOM_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastBroomRow >= BROOM_ROWS && this.spawnBroom(platforms)) this.lastBroomRow = this.rowIndex;
+    // The observatory's star sprite, round the hoop of planets.
+    if (this.place.inside && this.zone(y).room === 'observatory' && !solid && this.rngStar.chance(STAR_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastStarRow >= STAR_ROWS && this.spawnStarSprite(platforms)) this.lastStarRow = this.rowIndex;
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;
