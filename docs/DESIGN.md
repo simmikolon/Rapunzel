@@ -5263,3 +5263,10 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - The first six (`preview/six-enemies`) are not on this branch, and
     these five are not on that one. Both together, and what goes to
     `master`, is Simon's to say.
+  - Afterwards, with all of it on its way to `master`: the five
+    branches' later commits are merged in here too (each one's
+    numbers on the fixed seeds, the cuckoo's check mended). No
+    baseline was made for the five together on this branch: its check
+    of the whole game was stopped for `master`'s, where the five and
+    the six are together and the baseline is theirs. The inside's
+    baseline here is the one from before the five.
