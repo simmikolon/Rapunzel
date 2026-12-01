@@ -1,14 +1,15 @@
 config: {"runs":120,"skill":"good","policy":"bold","cap":1500,"startM":0,"place":"inside","gates":false,"vaults":false}
-height: median 500 m, mean 638 m, max 1500 m
+height: median 500 m, mean 636 m, max 1500 m
 reached: 100 m 100%, 200 m 92%, 300 m 79%, 500 m 50%, 800 m 29%
-deaths: {"caught":89,"fell":26,"cap":5}  falls: 23% of deaths, by band {"100":1,"200":3,"300":8,"400":6,"500":1,"700":2,"800":1,"900":2,"1000":1,"1200":1}
-hits per 100 m: 1.03  by enemy: {"cat":121,"guard":226,"bat":287,"ghost":64,"grabber":91}
-hits per 100 m by band: {"0":0.16,"100":1.15,"200":1.12,"300":1.19,"400":1.29,"500":1.03,"600":1.05,"700":1.58,"800":1.01,"900":1.21,"1000":1.37,"1100":1.55,"1200":1.33,"1300":0.97,"1400":1.3}
-hits by band and enemy: {"0":{"guard":3,"bat":16},"100":{"cat":11,"guard":62,"bat":47,"grabber":13,"ghost":2},"200":{"ghost":6,"guard":27,"bat":49,"cat":15,"grabber":17},"300":{"ghost":24,"bat":43,"cat":11,"guard":18,"grabber":6},"400":{"bat":43,"guard":19,"cat":9,"grabber":11,"ghost":7},"500":{"guard":16,"grabber":6,"bat":18,"ghost":5,"cat":14},"600":{"cat":10,"bat":15,"grabber":10,"ghost":4,"guard":14},"700":{"grabber":8,"cat":22,"guard":28,"bat":10,"ghost":1},"800":{"cat":8,"bat":11,"grabber":4,"ghost":3,"guard":6},"900":{"cat":10,"guard":11,"bat":5,"grabber":5,"ghost":2},"1000":{"bat":10,"grabber":4,"guard":8,"cat":4,"ghost":2},"1100":{"ghost":3,"cat":5,"bat":8,"grabber":4,"guard":5},"1200":{"guard":4,"bat":6,"cat":2,"grabber":1,"ghost":2},"1300":{"bat":5,"grabber":1,"guard":1},"1400":{"guard":4,"grabber":1,"ghost":3,"bat":1}}
-hearts 342, lanterns 1834, boosts 2866, stomps 580, boost-punches 1453, witch events 0
+deaths: {"caught":87,"fell":28,"cap":5}  falls: 24% of deaths, by band {"100":1,"200":3,"300":8,"400":6,"500":1,"700":2,"800":1,"900":2,"1000":1,"1200":2,"1400":1}
+hits per 100 m: 1.03  by enemy: {"cat":121,"guard":227,"bat":286,"ghost":62,"grabber":90,"starsprite":3}
+hits per 100 m by band: {"0":0.16,"100":1.15,"200":1.12,"300":1.19,"400":1.29,"500":1.03,"600":1.05,"700":1.58,"800":1.01,"900":1.21,"1000":1.37,"1100":1.55,"1200":1.55,"1300":1,"1400":1.33}
+hits by band and enemy: {"0":{"guard":3,"bat":16},"100":{"cat":11,"guard":62,"bat":47,"grabber":13,"ghost":2},"200":{"ghost":6,"guard":27,"bat":49,"cat":15,"grabber":17},"300":{"ghost":24,"bat":43,"cat":11,"guard":18,"grabber":6},"400":{"bat":43,"guard":19,"cat":9,"grabber":11,"ghost":7},"500":{"guard":16,"grabber":6,"bat":18,"ghost":5,"cat":14},"600":{"cat":10,"bat":15,"grabber":10,"ghost":4,"guard":14},"700":{"grabber":8,"cat":22,"guard":28,"bat":10,"ghost":1},"800":{"cat":8,"bat":11,"grabber":4,"ghost":3,"guard":6},"900":{"cat":10,"guard":11,"bat":5,"grabber":5,"ghost":2},"1000":{"bat":10,"grabber":4,"guard":8,"cat":4,"ghost":2},"1100":{"ghost":3,"cat":5,"bat":8,"grabber":4,"guard":5},"1200":{"guard":5,"bat":5,"cat":2,"ghost":1,"starsprite":2,"grabber":1},"1300":{"bat":5,"guard":1,"starsprite":1},"1400":{"ghost":2,"grabber":1,"guard":4,"bat":1}}
+hearts 343, lanterns 1811, boosts 2857, stomps 578, boost-punches 1455, witch events 0
 scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"magnet":187,"spring":147,"star":99,"feather":166,"cloak":101} of 928 passed, active 38% of the time; deaths by running power-up {"none":86,"magnet":9,"spring":9,"cloak":2,"feather":9}
-suns 22781, climb speed 4.08 m/s
+power-ups: {"magnet":187,"spring":145,"star":97,"feather":164,"cloak":102} of 926 passed, active 38% of the time; deaths by running power-up {"none":87,"magnet":8,"spring":9,"cloak":2,"feather":9}
+suns 22718, climb speed 4.08 m/s
 flocks 193: burst through 169 times, turned back 13 times, falls at a flock 0
-dark stretches entered: 306
-webs: caught 128 times (torn free 126, bitten 0), boosted through 181
+dark stretches entered: 305
+star sprites: stung him 3 times, burst into stardust 6 times
+webs: caught 128 times (torn free 126, bitten 0), boosted through 182
