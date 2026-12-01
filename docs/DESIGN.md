@@ -4922,3 +4922,36 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Simon: the art's budget of 80 MB is not to stand in the way of
     them. Small figures do not come near it; if one does, the budget
     is raised and it is said here.
+- 2026-12-01: The magpie (`element/magpie`), the first of the roster.
+  Decisions:
+  - She costs no heart, in any way: flying into her is nothing. What
+    she costs is suns, and never for good: a pogo gives them back
+    doubled, and uncaught she lays them on her nest with a stone on
+    top. Only above the trees, where no branch is left, is she gone
+    with them.
+  - An event, not a roll: the first between 25 and 45 m, then one
+    every 60 to 100 m, so the first tower (60 m) has exactly one. A
+    stream of her own, so the tower is the same with and without her.
+  - She flees faster than he climbs (900 px/s). At a first cut she
+    fled at the speed he climbs at, never got out of the picture
+    before a quick climber and was dropped with what she had: 7 nests
+    from 220 magpies. Now she overtakes him, which is another chance
+    to catch her.
+  - Her hoard is a small heap over the nest, three suns wide at the
+    most, so that landing by the nest takes all of it.
+  - The simulator's bots do not go after her; they land on her when
+    she crosses their way. Measured on three seed sets (120 runs each,
+    outside, no gates), before and with her: a good bold run's mean
+    height 503 m and 526 m (the three medians 447, 424, 405 and 447,
+    473, 405), hits per 100 m 0.99 and 0.96, falls 44 % and 50 % of
+    the deaths; a cautious kid 76 m and 77 m, 1.20 and 1.26 hits,
+    falls 88 % both. Nothing that is not within what one set differs
+    from the next. She comes 5.8 times in a good bold run, takes 2.2
+    suns a visit, is caught by chance 29 % of the time and reaches a
+    nest in 19 %; the round's suns are 10 % more (a kid's 9 %). A
+    player who goes after her gets more than that.
+  - The outside's baselines are set anew (`tools/checks/baseline/`);
+    the inside's reports are exactly as they were.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); her chatter and the other sounds are written
+    without a way to hear them.
