@@ -558,6 +558,23 @@ class Synth {
     this.tone({ type: 'sine', freq: f * 2, dur: 0.08, vol: 0.06 });
   }
   // the summary's counter ticking up
+  // The parlour's cuckoo (enemies.js Cuckoo): its clock ticks twice, quicker and louder than a clock does, before
+  // the door opens; the bird calls its two notes as it shoots out; one who comes down on it gets a squawk and
+  // the twang of the tongs; knocked silly, the spring lets go.
+  cuckooTick() { for (const d of [0, 0.27]) { this.tone({ type: 'square', freq: 1900, dur: 0.03, vol: 0.06, delay: d }); this.tone({ type: 'square', freq: 1300, dur: 0.03, vol: 0.05, delay: d + 0.13 }); } }
+  cuckoo() { this.tone({ type: 'sine', freq: 784, dur: 0.14, vol: 0.16 }); this.tone({ type: 'triangle', freq: 784, dur: 0.14, vol: 0.06 }); this.tone({ type: 'sine', freq: 622, dur: 0.22, vol: 0.16, delay: 0.17 }); this.tone({ type: 'triangle', freq: 622, dur: 0.22, vol: 0.06, delay: 0.17 }); }
+  cuckooSquawk() { this.tone({ type: 'sawtooth', freq: 900, to: 500, dur: 0.12, vol: 0.07 }); this.tone({ type: 'square', freq: 220, to: 660, dur: 0.18, vol: 0.05, delay: 0.02 }); }
+  cuckooBroken() { this.tone({ type: 'square', freq: 700, to: 90, dur: 0.5, vol: 0.08 }); this.tone({ type: 'sine', freq: 1200, to: 300, dur: 0.35, vol: 0.06, delay: 0.05 }); }
+  // The potion room's broom (enemies.js Broom): it has seen him, two quick taps of its stick; it sweeps, straw
+  // over stone; it has swept him aside, a swish and a thump; it is knocked over, wood on stone and the pails'
+  // water; it gets up again, the taps going up.
+  broomWind() { for (const d of [0, 0.12]) this.tone({ type: 'square', freq: 520, to: 420, dur: 0.05, vol: 0.07, delay: d }); }
+  broomSweep() { this.noise({ dur: 0.4, vol: 0.09, filter: 'bandpass', freq: 2600, to: 1200, q: 0.8 }); }
+  broomShove() { this.noise({ dur: 0.16, vol: 0.14, filter: 'bandpass', freq: 1800, to: 700, q: 1 }); this.tone({ type: 'sine', freq: 180, to: 90, dur: 0.12, vol: 0.14, delay: 0.03 }); platform.haptic('bonk'); }
+  broomDown() { for (const [d, f] of [[0, 300], [0.07, 220], [0.16, 260]]) this.tone({ type: 'square', freq: f, to: f * 0.7, dur: 0.05, vol: 0.09, delay: d }); this.noise({ dur: 0.3, vol: 0.1, filter: 'lowpass', freq: 1800, to: 500, delay: 0.05 }); }
+  broomUp() { for (const [d, f] of [[0, 380], [0.1, 520]]) this.tone({ type: 'square', freq: f, dur: 0.05, vol: 0.06, delay: d }); }
+  // The observatory's star sprite (enemies.js StarSprite): burst into stardust, a glass chime running up.
+  starDust() { for (const [d, f] of [[0, 1320], [0.06, 1760], [0.12, 2090], [0.19, 2640]]) this.tone({ type: 'sine', freq: f, dur: 0.22, vol: 0.09, delay: d }); this.tone({ type: 'triangle', freq: 660, to: 1320, dur: 0.2, vol: 0.05 }); }
   tick() { this.tone({ type: 'square', freq: 1400, dur: 0.025, vol: 0.035 }); }
   // a small hop on the title's lawn: a soft pat instead of the bounce
   hop() {
@@ -622,6 +639,18 @@ class Synth {
     this.tone({ type: 'sine', freq: 520, to: 180, dur: 0.14, vol: 0.1, delay: 0.02 });
   }
   impDown() { this.tone({ type: 'square', freq: 1800, to: 700, dur: 0.18, vol: 0.06 }); }
+  // The gingerbread man (enemies.js Gingerbread): his fright, a small squeak going up; away, a laugh of three; caught,
+  // a biscuit's crunch.
+  eek() { this.tone({ type: 'square', freq: 1700, to: 2600, dur: 0.1, vol: 0.05 }); }
+  teehee() { [1480, 1760, 1480].forEach((f, i) => this.tone({ type: 'triangle', freq: f, to: f * 1.1, dur: 0.07, vol: 0.06, delay: i * 0.09 })); }
+  crunch() {
+    this.noise({ dur: 0.07, vol: 0.16, filter: 'highpass', freq: 1500 });
+    this.noise({ dur: 0.1, vol: 0.12, filter: 'bandpass', freq: 900, q: 1.5, delay: 0.06 });
+  }
+  // The snapping plant (enemies.js Snapper): it opens, a wet creak going up; it snaps shut, a clap; it burps a sun.
+  snapOpen() { this.tone({ type: 'sawtooth', freq: 180, to: 420, dur: 0.16, vol: 0.06 }); }
+  snap() { this.noise({ dur: 0.05, vol: 0.14, filter: 'bandpass', freq: 1300, q: 2 }); this.tone({ type: 'square', freq: 300, to: 120, dur: 0.06, vol: 0.07 }); }
+  burp() { this.tone({ type: 'sawtooth', freq: 140, to: 90, dur: 0.16, vol: 0.09, delay: 0.1 }); }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps

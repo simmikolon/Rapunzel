@@ -9,7 +9,9 @@ import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
 import { BEAT } from './config.js';
 import { Background } from './background.js';
-import { Witch, Scissors, Flock, HOG } from './enemies.js';
+import { Witch, Scissors, Flock, HOG, GINGER, SNAP, CUCKOO, BROOM, STARSPRITE } from './enemies.js';
+import { BROOM_LOOK } from './art/broom.js';
+import { STARSPRITE_LOOK } from './art/starsprite.js';
 import { audio } from './audio.js';
 import { PAL as C } from './palette.js';
 import { RNG, overlaps, clamp, TAU } from './util.js';
@@ -34,6 +36,7 @@ import { Sun, Treasure } from './pickups.js';
 const DARK_DEPTH = 0.86, DARK_COLOR = '#07061a';
 const NEST_OVER = 118, HEAP = [[0], [-16, 16], [-30, 0, 30]];      // how high over its branch a magpie's hoard lies (enemies.js Magpie; she sits on the nest's rim under it), and where the suns of a row of it are
 const GARG_RUBBLE = [C.stoneLight, C.stone, C.stoneDark];      // what falls when a gargoyle moves (enemies.js Gargoyle)
+const GINGER_CRUMBS = ['#c98a4b', '#e6b06e'];      // what is left of a gingerbread man (enemies.js Gingerbread)
 // The dark wood (outside; background.js `wood` and woodLamps, art/darkwood.js): a stretch of the deep forest where no
 // light comes through the leaves, so the prince carries a lantern and one sees what has a light of its own. In the
 // endless tower a round has one only if `endless` says so (it does not for now: the wood was found nearly impossible to
@@ -101,7 +104,13 @@ export class World {
     this.level.rngHearts = new RNG(seed == null ? undefined : hash(seed + 2));
     this.level.rngTower = new RNG(seed == null ? undefined : hash(seed + 4));
     this.level.rngPower = new RNG(seed == null ? undefined : hash(seed + 5));
+    this.level.rngStar = new RNG(seed == null ? undefined : hash(seed + 25));
     this.level.rngFauna = new RNG(seed == null ? undefined : hash(seed + 6));
+    this.level.rngCuckoo = new RNG(seed == null ? undefined : hash(seed + 23));
+    this.cuckooSaid = false;      // this round has said what a cuckoo is
+    this.level.rngBroom = new RNG(seed == null ? undefined : hash(seed + 24));
+    this.broomSaid = false;       // this round has said what the broom does
+    this.starSaid = false;        // this round has said what a star sprite is
     this.level.rngGates = new RNG(seed == null ? undefined : hash(seed + 7));
     this.level.rngDark = new RNG(seed == null ? undefined : hash(seed + 8));
     this.level.rngVault = new RNG(seed == null ? undefined : hash(seed + 9));
@@ -111,6 +120,8 @@ export class World {
     this.level.rngApprentice = new RNG(seed == null ? undefined : hash(seed + 18));
     this.level.rngWisp = new RNG(seed == null ? undefined : hash(seed + 19));
     this.level.rngImp = new RNG(seed == null ? undefined : hash(seed + 20));
+    this.level.rngGinger = new RNG(seed == null ? undefined : hash(seed + 21));
+    this.level.rngSnap = new RNG(seed == null ? undefined : hash(seed + 22));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -164,6 +175,8 @@ export class World {
     this.apprenticeSaid = false;  // this round has said who the little witch is
     this.wispSaid = false;        // this round has said what a will-o'-the-wisp does
     this.impSaid = false;         // this round has said what an imp does
+    this.gingerSaid = false;      // this round has said what a gingerbread man is for
+    this.snapSaid = false;        // this round has said what a snapping plant is
     this.toasts = [];
     this.over = false;
     this.overT = 0;
@@ -361,7 +374,10 @@ export class World {
       if (e.kind === 'web') { this.meetWeb(e); continue; }
       if (e.kind === 'hedgehog') { this.meetHedgehog(e); continue; }
       if (e.kind === 'flask') { this.meetFlask(e); continue; }
-      if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same: the magpie, a dazed apprentice, a small wisp, the imp)
+      if (e.kind === 'snapper') { this.meetSnapper(e); continue; }
+      if (e.kind === 'cuckoo') { this.meetCuckoo(e); continue; }
+      if (e.kind === 'broom') { this.meetBroom(e); continue; }
+      if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same: the magpie, a dazed apprentice, a small wisp, the imp)      // (`prey`: what does not hurt just now and is knocked away all the same)
       if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
     }
@@ -786,6 +802,94 @@ export class World {
   onImpThrow(e) { this.audio.toss(); }
   onImpDown(e) { this.audio.impDown(); }
   onFlaskBurst(e) { this.audio.flaskBurst(); this.particles.powerBurst(e.x, e.y, '#7fe08a', 9); this.particles.shards(e.x, e.y); }
+
+  // The gingerbread man (enemies.js Gingerbread): he takes fright, he is away, or he is caught, and then he is
+  // crumbs and suns that fly to the prince as under the magnet.
+  onGingerFright(e) { this.audio.eek(); if (!this.gingerSaid) { this.gingerSaid = true; this.toast('A gingerbread man! Catch him!', '#ffd9a0', 2.2); } }
+  onGingerAway(e) { this.audio.teehee(); }
+  onGingerCaught(e) {
+    this.audio.crunch();
+    this.particles.crumble(e.x, e.y, 50, true, GINGER_CRUMBS);
+    for (let i = 0; i < GINGER.suns; i++) {
+      const a = (i / GINGER.suns) * TAU + 0.5, s = new Sun(e.x + Math.cos(a) * 60, e.y + 30 + Math.sin(a) * 44, e.rng);
+      s.pulled = true; s.pullV = 60 + i * 45;      // one after the other (magnet())
+      this.pickups.push(s);
+    }
+  }
+
+  // The snapping plant (enemies.js Snapper): open, it bites whoever touches it, from above too, and the boost knocks
+  // it silly (a punch like any other); shut, stirring or silly it is a spring for one who comes down on it and
+  // nothing otherwise, and the first one to bounce on it is burped a sun. Under the cloak he passes through.
+  meetSnapper(e) {
+    const pl = this.player;
+    if (e.state === 'falling') return;
+    if (e.open) { if (pl.shielded) this.boostPunch(e); else if (!pl.hidden) pl.hit(e); return; }
+    if (pl.vy < 0 && pl.y > e.y - 10) {
+      e.bounced(this); pl.spring(e.top, SNAP.spring);
+      this.audio.spring(); this.cam.shake(2, 0.1);
+      if (!e.fed) { e.fed = true; this.suns++; this.audio.burp(); this.particles.sparkles(e.x, e.top + 20, 8); this.toast('+1', '#ffe9a0', 0.9); }
+      this.onSnapperSpring(pl, e);
+    }
+  }
+  onSnapperOpen(e) { if (this.inView(e)) { this.audio.snapOpen(); if (!this.snapSaid) { this.snapSaid = true; this.toast('It snaps! Bounce on it when it is shut', '#d9a0e0', 2.6); } } }
+  onSnapperShut(e) { if (this.inView(e)) this.audio.snap(); }
+  onSnapperDazed(e) { this.particles.stars(e.x, e.top + 10); }
+  onSnapperSpring(pl, e) {}
+  inView(e) { return e.y > this.cam.y - 40 && e.y < this.cam.top + 40; }
+
+  // The parlour's cuckoo (enemies.js Cuckoo), out on its tongs: who comes down on it is thrown up as off a spring
+  // and it is back in its clock at once; who comes up through it or runs into it is pecked. The boost knocks it
+  // silly for good (a punch like any other). Under the cloak he passes through. In its clock it is nothing.
+  meetCuckoo(e) {
+    const pl = this.player;
+    if (!e.out) return;
+    if (pl.shielded) { this.boostPunch(e); return; }
+    if (pl.vy < 0 && pl.y > e.y - 10) {
+      e.bounced(this); pl.spring(e.top, CUCKOO.spring);
+      this.audio.spring(); this.audio.cuckooSquawk(); this.cam.shake(2, 0.1);
+      this.particles.sparkles(e.x, e.top, 6);
+      this.onCuckooSpring(pl, e);
+    } else if (!pl.hidden) pl.hit(e);
+  }
+  onCuckooTick(e) { if (this.seesCuckoo(e)) this.audio.cuckooTick(); }
+  onCuckooOut(e) { if (this.seesCuckoo(e)) { this.audio.cuckoo(); if (!this.cuckooSaid) { this.cuckooSaid = true; this.toast('Cuckoo! Come down on it and it throws you up', '#bfe6ff', 2.6); } } }
+  onCuckooBroken(e) { this.audio.cuckooBroken(); this.particles.stars(e.root + e.dir * 40, e.y); }
+  onCuckooSpring(pl, e) {}
+  seesCuckoo(e) { return e.y > this.cam.y - 40 && e.y < this.cam.top + 40; }
+
+  // The potion room's broom (enemies.js Broom): it takes no heart, it sweeps him aside, away from itself (a shove
+  // he cannot steer against for a moment, with a hop to recover from). A pogo on its head knocks it over, and so
+  // does the boost (a punch like any other); it gets up again. Knocked over it is nothing, and under the cloak
+  // he passes through it.
+  meetBroom(e) {
+    const pl = this.player;
+    if (!e.up) return;
+    if (pl.shielded) { this.boostPunch(e); return; }
+    if (pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); return; }
+    if (pl.hidden || e.cool > 0) return;
+    pl.shove(pl.x === e.x ? e.dir : pl.x > e.x ? 1 : -1, BROOM.shove, BROOM.hop, BROOM.hold);
+    e.swept();
+    this.audio.broomShove(); this.cam.shake(3, 0.12);
+    this.particles.landingDust(pl.x, pl.y, 1.4);
+    if (!this.broomSaid) { this.broomSaid = true; this.toast('Swept aside! Come down on the broom', '#f6dc8a', 2.6); }
+    this.onBroomShove(pl, e);
+  }
+  onBroomWind(e) { if (this.seesBroom(e)) this.audio.broomWind(); }
+  onBroomSweep(e) { if (this.seesBroom(e)) this.audio.broomSweep(); }
+  onBroomDown(e) { this.audio.broomDown(); this.particles.fountain(e.x, e.y - 20, BROOM_LOOK.water, 12); }
+  onBroomUp(e) { if (this.seesBroom(e)) this.audio.broomUp(); }
+  onBroomShove(pl, e) {}
+  seesBroom(e) { return e.y > this.cam.y - 40 && e.y < this.cam.top + 40; }
+
+  // The observatory's star sprite (enemies.js StarSprite) is burst, by a pogo or by the boost: stardust, and its
+  // suns fly to him.
+  onStarDust(e) {
+    const pl = this.player;
+    this.audio.starDust();
+    this.particles.fountain(e.x, e.y, STARSPRITE_LOOK.dust, 14);
+    for (let i = 0; i < STARSPRITE.dust; i++) { const s = new Sun(e.x + (i - 1) * 34, e.y + 30 + (i % 2) * 24, e.rng); s.pulled = true; s.pullV = 60 + i * 45; this.pickups.push(s); }      // one after the other (magnet())
+    if (!this.starSaid) { this.starSaid = true; this.toast('Stardust!', '#ffe9a0', 1.6); }
+  }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {

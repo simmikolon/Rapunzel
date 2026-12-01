@@ -5,6 +5,8 @@ import { PAL as C } from './palette.js';
 import { WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
 import { GARGOYLE } from './art/hung.js';
 import { GARGOYLE_EYE } from './art/gargoyle.js';
+import { CUCKOO_LOOK } from './art/cuckoo.js';
+import { STARSPRITE_LOOK } from './art/starsprite.js';
 
 // Enemies that fit the fairy tale: crows patrol the air between the trees,
 // spiders dangle from branches on a thread, and the witch sweeps in on her
@@ -1900,4 +1902,341 @@ export class Flask extends Enemy {
   stomped(world) { this.burst(world); }
   onHit(world) { this.burst(world); }
   draw(g, cam, art) { g.blit(art.imp.flask, cam.sx(this.x), cam.sy(this.y), { rot: this.spin, glow: 0.4 }); }
+}
+
+// The gingerbread man (inside, in the kitchen): he runs away, as the one in
+// the tale does, and he costs no heart. He stands on a ledge and waves.
+// When the prince comes down toward his ledge (within GINGER.sees over it
+// and GINGER.near to either side) he takes fright (a "!", GINGER.start
+// seconds, both arms up), then runs for the ledge's free end at
+// GINGER.speed and leaps off it into the room, laughing, and is gone. A
+// pogo on his head before he is away makes crumbs of him, and GINGER.suns
+// suns that fly to the prince; so does the boost. Touching him otherwise
+// is nothing. Under the cloak he sees nobody and goes on waving. He falls
+// with his ledge.
+export const GINGER = { sees: 320, near: 280, start: 0.3, speed: 250, suns: 5, w: 44, h: 64 };
+export class Gingerbread extends Enemy {
+  constructor(platform, offset, rng = new RNG()) {
+    super(platform.x + offset, platform.y);
+    this.kind = 'gingerbread';
+    this.platform = platform; this.rng = rng;
+    this.w = GINGER.w; this.h = GINGER.h;
+    this.dir = platform.def.dir || 1;        // the ledge's free end is that way
+    this.hurtful = false; this.prey = true;  // nothing to fear, something to catch (world.js collide)
+    this.state = 'wave';                     // wave | fright | run | leap
+    this.stateT = 0;
+    this.phase = rng.range(0, TAU);
+    this.vy = 0; this.spin = 0;
+  }
+  get stompable() { return true; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    const pf = this.platform;
+    if (this.dead || this.state === 'leap') {
+      this.vy -= GRAVITY * 0.9 * dt;
+      this.y += this.vy * dt; this.x += this.dir * (this.dead ? 60 : 230) * dt;
+      if (this.dead) this.spin += dt * 6;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.state = 'leap'; this.prey = false; this.vy = 100; return; }
+    this.y = pf.y + this.h / 2;
+    const p = world.player;
+    if (this.state === 'wave') {
+      const coming = world.started && p.seen && Math.abs(p.x - this.x) < GINGER.near && p.y >= pf.y - 40 && p.y < pf.y + GINGER.sees;
+      if (coming) { this.state = 'fright'; this.stateT = 0; world.onGingerFright(this); }
+    } else if (this.state === 'fright') {
+      if (this.stateT > GINGER.start) { this.state = 'run'; this.stateT = 0; }
+    } else {
+      this.x += this.dir * GINGER.speed * dt;
+      // off the ledge's free end: a leap into the room, and away
+      if ((this.x - (pf.x + this.dir * pf.boxW / 2)) * this.dir > 6) { this.state = 'leap'; this.vy = 430; this.prey = false; world.onGingerAway(this); }
+    }
+  }
+  stomped(world) {
+    this.dead = true; this.prey = false; this.vy = 220;
+    world.onGingerCaught(this);
+  }
+  draw(g, cam, art) {
+    const set = this.dir > 0 ? art.gingerbread.R : art.gingerbread.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.dead) { g.blit(set[5], sx, cam.sy(this.y), { rot: this.spin * this.dir }); return; }
+    if (this.state === 'leap') { g.blit(set[2], sx, sy, { rot: this.dir * 0.3 }); return; }
+    if (this.state === 'fright') { g.blit(set[4], sx, sy - Math.sin(Math.min(1, this.stateT / GINGER.start) * Math.PI) * 14); g.text('!', sx, sy - 96, 22, '#ffe9a0', 'center', true); return; }
+    if (this.state === 'run') { g.blit(set[2 + (Math.floor(this.t * 12) % 2)], sx, sy); return; }
+    g.blit(set[Math.floor(this.t * 2 + this.phase) % 2], sx, sy);
+  }
+}
+
+// The snapping plant (inside, in the greenhouse): a bud in a pot on a
+// ledge, as big as its pot, that opens and shuts on a steady beat. Shut
+// (SNAP.shut seconds) it is plump and harmless, and coming down on it is a
+// spring (SNAP.spring); the first one to do so is burped a sun. Then it
+// stirs (SNAP.stir seconds: the seam parts, a "!", the telegraph; still a
+// spring), and then it is open for SNAP.open seconds: two jaws wide apart,
+// and whoever touches it then is bitten, from above too. Then it snaps
+// shut and the beat begins again. The boost into an open one knocks it
+// silly: it is shut and drooping for SNAP.dazed seconds (a punch like any
+// other), harmless and still a spring. Under the cloak nobody is bitten.
+// On a ledge that is not a long one it stands in the half by the pillar. It
+// falls with its ledge.
+export const SNAP = { shut: 1.7, stir: 0.4, open: 1.2, dazed: 4, spring: 2300, w: 56, h: 96 };
+export class Snapper extends Enemy {
+  constructor(platform, offset, rng = new RNG()) {
+    super(platform.x + offset, platform.y);
+    this.kind = 'snapper';
+    this.platform = platform; this.rng = rng;
+    this.w = SNAP.w; this.h = SNAP.h;
+    this.dir = platform.def.dir || 1;
+    this.hurtful = false;
+    this.state = 'shut';                     // shut | stir | open | dazed | falling
+    this.stateT = rng.range(0, SNAP.shut);   // (they are not all on the same beat)
+    this.squash = 0; this.fed = false;
+    this.vy = 0; this.spin = 0;
+  }
+  get stompable() { return false; }          // (what a touch is the world asks it: world.js meetSnapper)
+  get open() { return this.state === 'open'; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.squash > 0) this.squash = Math.max(0, this.squash - dt * 4);
+    const pf = this.platform;
+    if (this.state === 'falling') {
+      this.vy -= GRAVITY * 0.9 * dt; this.y += this.vy * dt; this.spin += dt * 5;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.state = 'falling'; this.hurtful = false; this.vy = 100; return; }
+    this.y = pf.y + this.h / 2;
+    const to = (state) => { this.state = state; this.stateT = 0; this.hurtful = state === 'open'; };
+    if (this.state === 'shut') { if (this.stateT > SNAP.shut) to('stir'); }
+    else if (this.state === 'stir') { if (this.stateT > SNAP.stir) { to('open'); world.onSnapperOpen(this); } }
+    else if (this.state === 'open') { if (this.stateT > SNAP.open) { to('shut'); world.onSnapperShut(this); } }
+    else if (this.stateT > SNAP.dazed) to('shut');
+  }
+  // The boost knocked it silly (the world's boostPunch asks every enemy this way).
+  stomped(world) { this.state = 'dazed'; this.stateT = 0; this.hurtful = false; this.squash = 1; world.onSnapperDazed(this); }
+  bounced() { this.squash = 1; }             // somebody came down on it, shut
+  draw(g, cam, art) {
+    const set = this.dir > 0 ? art.snapper.R : art.snapper.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.state === 'falling') { g.blit(set[0], sx, cam.sy(this.y), { rot: this.spin }); return; }
+    const k = this.squash, o = k > 0 ? { sy: 1 - 0.22 * k, sx: 1 + 0.12 * k } : undefined;
+    if (this.state === 'open') { g.blit(set[2], sx, sy); return; }
+    if (this.state === 'stir') { g.blit(set[1], sx + Math.sin(this.stateT * 50) * 2, sy, o); g.text('!', sx, sy - 116, 22, '#ffe9a0', 'center', true); return; }
+    g.blit(set[this.state === 'dazed' ? 3 : 0], sx, sy, o);
+  }
+}
+
+// The cuckoo (art/cuckoo.js): the parlour's own. A cuckoo clock hangs on the
+// pillar over a ledge, its door toward the room, and it keeps time: shut for
+// `shut` seconds, then it ticks twice, the door open and the beak showing
+// (`tick`, the warning), then the cuckoo shoots out over the ledge on its
+// lazy tongs, calls, and is drawn back in (`out`). It reaches `reach` px
+// from the pillar and never the ledge's last `keep` px: the ledge's free end
+// is always a place to land. Out, the bird and its tongs are a bar across
+// the way, `up` px over the ledge: who comes up through it or runs into it
+// is pecked, a heart; who comes down on it is thrown up as off a spring
+// (`spring`: world.js meetCuckoo), and the bird, startled, is back in its
+// clock at once. The boost knocks it silly for good: it hangs out of its
+// door on a limp spring, and the clock is only a clock.
+// Its box is that bar, from the pillar to the bird's beak, and nothing while
+// the bird is in the clock; its x is the bird's.
+export const CUCKOO = { shut: 1.8, tick: 0.6, out: 0.7, shoot: 0.08, back: 0.2, reach: 150, keep: 72, up: 96, spring: 2300, h: 40 };
+export class Cuckoo extends Enemy {
+  constructor(platform, rng = new RNG()) {
+    const dir = platform.def.dir || 1, root = platform.x - dir * platform.boxW / 2;
+    super(root, platform.y + CUCKOO.up);
+    this.kind = 'cuckoo';
+    this.platform = platform; this.dir = dir; this.root = root;
+    this.reach = Math.min(CUCKOO.reach, platform.boxW - CUCKOO.keep);
+    this.h = CUCKOO.h; this.len = 0;
+    this.hurtful = false;
+    this.state = 'shut';                       // shut | tick | out | back | broken
+    this.stateT = rng.range(0, CUCKOO.shut);   // (they do not all strike at once)
+    this.squash = 0;
+  }
+  get w() { return this.len; }
+  get rect() { return { x: this.dir > 0 ? this.root : this.root - this.len, y: this.y - this.h / 2, w: this.len, h: this.h }; }
+  get stompable() { return false; }            // (what a touch is the world asks it: world.js meetCuckoo)
+  get out() { return this.hurtful; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.squash > 0) this.squash = Math.max(0, this.squash - dt * 5);
+    const pf = this.platform, K = CUCKOO;
+    this.root = pf.x - this.dir * pf.boxW / 2; this.y = pf.y + K.up;
+    const to = (state) => { this.state = state; this.stateT = 0; this.hurtful = state === 'out'; };
+    if (this.state === 'shut') { this.len = 0; if (this.stateT > K.shut) { to('tick'); world.onCuckooTick(this); } }
+    else if (this.state === 'tick') { if (this.stateT > K.tick) { to('out'); world.onCuckooOut(this); } }
+    else if (this.state === 'out') { this.len = this.reach * Math.min(1, this.stateT / K.shoot); if (this.stateT > K.out) to('back'); }
+    else if (this.state === 'back') { this.len = Math.max(0, this.len - this.reach * dt / K.back); if (this.len <= 0) to('shut'); }
+    else this.len = 0;
+    this.x = this.root + this.dir * Math.max(0, this.len - 30);
+  }
+  // Somebody came down on it: it gives, and is gone into its clock.
+  bounced() { this.squash = 1; this.state = 'back'; this.stateT = 0; this.hurtful = false; }
+  // The boost knocked it silly (the world's boostPunch asks every enemy this way): for good.
+  stomped(world) { this.state = 'broken'; this.stateT = 0; this.hurtful = false; this.len = 0; world.onCuckooBroken(this); }
+  draw(g, cam, art) {
+    const A = this.dir > 0 ? art.cuckoo.R : art.cuckoo.L, d = this.dir;
+    const rx = cam.sx(this.root), sy = cam.sy(this.y);
+    const cx = rx - d * 28, top = sy - 52;
+    if (this.state === 'broken') {
+      // it hangs out of its door on its spring, and swings
+      const sw = Math.sin(this.t * 2.2) * 5, hx = rx + d * 16;
+      g.blit(A.clock[1], cx, top);
+      for (let i = 0; i < 7; i++) g.rect(Math.round((hx + sw * i / 7) / 4) * 4 + (i % 2 ? -4 : -12), sy + 4 + i * 8, 16, 4, i % 2 ? CUCKOO_LOOK.spring : CUCKOO_LOOK.springDark);
+      g.blit(A.bird[1], hx + sw, sy + 80, { rot: d * 1.35 + sw * 0.03 });
+      return;
+    }
+    if (this.state === 'tick') {
+      // the clock shakes with each tick, the door is open and the beak shows
+      const j = Math.round(Math.sin(this.stateT * 55)) * 2;
+      g.blit(A.bird[0], rx - d * 14 + d * Math.min(1, this.stateT / 0.12) * 10, sy);
+      g.blit(A.clock[1], cx + j, top);
+      return;
+    }
+    g.blit(A.clock[this.state === 'shut' ? 0 : 1], cx, top);
+    if (this.len <= 0) return;
+    const n = Math.max(1, Math.round(this.len / 28)), span = Math.max(0, this.len - 52);
+    for (let i = 0; i < n; i++) g.blit(A.link, rx + d * (10 + span * (i + 0.5) / n), sy + 6);
+    const k = this.squash;
+    g.blit(A.bird[0], rx + d * (this.len - 30), sy + k * 8, k > 0 ? { sy: 1 - 0.3 * k, sx: 1 + 0.15 * k } : undefined);
+  }
+}
+
+// The broom (art/broom.js): the potion room's own, the one that was bewitched
+// to fetch water and cannot be stopped. It walks its ledge from end to end
+// with a pail in each hand. It takes no heart: it sweeps. When the prince is
+// at its ledge's height and within `sees` px it stops, leans back with a "!"
+// (`wind`, the warning) and sweeps along the ledge toward him at `sweep`
+// px/s for `sweepFor` seconds, then walks on and leaves him be for `rest`.
+// Whom it touches, walking or sweeping, it sweeps aside (world.js meetBroom:
+// player.shove, `shove` px/s sideways with a hop of `hop`, and for `hold`
+// seconds no steering against it): off the ledge, if he stood near its end.
+// A pogo on its head knocks it over, and so does the boost: the pails
+// spill, it lies on its back for `down` seconds, and then it gets up again,
+// as it does in the tale. Lying there it is nothing. Under the cloak it
+// sees nobody and sweeps nobody.
+export const BROOM = { walk: 70, sees: 190, wind: 0.35, sweep: 300, sweepFor: 0.45, rest: 1.2, down: 3.5, rise: 0.4, shove: 620, hop: 700, hold: 0.28, cool: 0.9, w: 52, h: 100 };
+export class Broom extends Enemy {
+  constructor(platform, offset, rng = new RNG()) {
+    super(platform.x + offset, platform.y + BROOM.h / 2);
+    this.kind = 'broom';
+    this.platform = platform; this.rng = rng;
+    this.w = BROOM.w; this.h = BROOM.h;
+    this.dir = rng.chance(0.5) ? 1 : -1;
+    this.state = 'walk';                       // walk | wind | sweep | down | rise | falling
+    this.stateT = 0; this.cool = 0; this.frame = 0;
+    this.vy = 0; this.spin = 0;
+  }
+  get up() { return this.state === 'walk' || this.state === 'wind' || this.state === 'sweep'; }
+  get stompable() { return this.up; }
+  get left() { return this.platform.left + 30; }
+  get right() { return this.platform.right - 30; }
+  to(state) { this.state = state; this.stateT = 0; this.hurtful = this.up; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.cool > 0) this.cool -= dt;
+    const pf = this.platform, K = BROOM;
+    if (this.state === 'falling') {
+      this.vy -= GRAVITY * 0.9 * dt; this.y += this.vy * dt; this.spin += dt * 6;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.to('falling'); this.vy = 120; return; }
+    this.y = pf.y + this.h / 2;
+    const p = world.player, dx = p.x - this.x;
+    const near = this.up && p.y > pf.y - 40 && p.y < pf.y + 260 && Math.abs(dx) < K.sees;
+    this.puzzled = p.hidden && near;
+    if (this.state === 'walk') {
+      this.x += this.dir * K.walk * dt; this.frame = Math.floor(this.t * 6) % 2;
+      if (this.x > this.right) { this.x = this.right; this.dir = -1; } else if (this.x < this.left) { this.x = this.left; this.dir = 1; }
+      if (near && p.seen && this.cool <= 0 && Math.abs(dx) > 8) { this.dir = dx > 0 ? 1 : -1; this.to('wind'); world.onBroomWind(this); }
+    } else if (this.state === 'wind') {
+      if (this.stateT > K.wind) { this.to('sweep'); world.onBroomSweep(this); }
+    } else if (this.state === 'sweep') {
+      this.x = clamp(this.x + this.dir * K.sweep * dt, this.left, this.right);
+      if (this.stateT > K.sweepFor) { this.to('walk'); this.cool = K.rest; }
+    } else if (this.state === 'down') {
+      if (this.stateT > K.down) this.to('rise');
+    } else if (this.stateT > K.rise) { this.to('walk'); this.cool = 0.6; world.onBroomUp(this); }
+  }
+  // It has swept somebody aside: it walks on, and leaves him be for a moment.
+  swept() { this.to('walk'); this.cool = BROOM.cool; }
+  // A pogo on its head, or the boost (the world's boostPunch asks every enemy this way): it is knocked over.
+  stomped(world) { this.to('down'); world.onBroomDown(this); }
+  draw(g, cam, art) {
+    const A = this.dir > 0 ? art.broom.R : art.broom.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.state === 'falling') { g.blit(A.walk[0], sx, cam.sy(this.y), { rot: this.spin }); return; }
+    if (this.state === 'down') { g.blit(A.down, sx, sy); return; }
+    if (this.state === 'rise') { const k = Math.min(1, this.stateT / BROOM.rise); g.blit(A.walk[0], sx, sy, { sy: 0.4 + 0.6 * k, sx: 1.2 - 0.2 * k }); return; }
+    if (this.state === 'wind') { g.blit(A.sweep, sx - this.dir * 4 + Math.round(Math.sin(this.stateT * 50)) * 2, sy); g.text('!', sx, sy - 128, 22, '#ffe9a0', 'center', true); return; }
+    if (this.state === 'sweep') { g.blit(A.sweep, sx, sy); return; }
+    g.blit(A.walk[this.frame], sx, sy - (this.frame ? 4 : 0));
+    if (this.puzzled) g.text('?', sx, sy - 128, 22, PUZZLED, 'center', true);
+  }
+}
+
+// The star sprite (art/starsprite.js): the observatory's own, a small star
+// in a nightcap that rides round the hoop of planets on the chain (the
+// room's chandelier), once in `period` seconds, on a level ring `rx` px
+// wide that is seen from a little above: `ry` px high, its middle `up` px
+// over where one stands on the hoop. On the near half of its ring it comes
+// across before the hoop, bright, over its lamps and at the height of his
+// middle when he stands on it: there it
+// stings whoever comes up through it or stands in its way, a heart, and
+// whoever comes down on it bursts it into stardust (a pogo like any other,
+// and `dust` suns that fly to him). On the far half it goes round behind
+// the hoop, small and dim, and is nothing: that is the gap to land in. The
+// boost bursts it too. Under the cloak he passes through it.
+// It is the hoop's: where the chain sways, it sways along.
+export const STARSPRITE = { rx: 104, ry: 26, up: 92, period: 3, near: 0.15, w: 44, h: 44, dust: 3 };
+export class StarSprite extends Enemy {
+  constructor(platform, rng = new RNG()) {
+    super(platform.x, platform.y + STARSPRITE.up);
+    this.kind = 'starsprite';
+    this.platform = platform; this.rng = rng;
+    this.w = STARSPRITE.w; this.h = STARSPRITE.h;
+    this.a = rng.range(0, TAU);                // where on its ring: sin > 0 is the near half
+    this.sense = rng.chance(0.5) ? 1 : -1;
+    this.blink = rng.range(0, 3);
+    this.dir = 1; this.depth = 0;
+    this.place();
+  }
+  place() {
+    const pf = this.platform, K = STARSPRITE, s = Math.sin(this.a);
+    this.x = pf.x + Math.cos(this.a) * K.rx; this.y = pf.y + K.up - s * K.ry;
+    this.depth = s;                            // 1 nearest, -1 farthest
+    this.hurtful = s > K.near;
+    this.dir = -s * this.sense >= 0 ? 1 : -1;  // the way it flies, by the cap's tip
+  }
+  get near() { return this.hurtful; }
+  get stompable() { return this.hurtful; }
+  update(dt, world) {
+    this.t += dt;
+    if (this.dead) { this.out += dt; if (this.out > 0.5) this.alive = false; return; }
+    if (!this.platform.landable) { this.alive = false; return; }
+    this.a += this.sense * TAU / STARSPRITE.period * dt;
+    this.place();
+    this.room = world.place.inside ? world.bg.interior : null;
+  }
+  // A pogo, or the boost (the world's boostPunch asks every enemy this way): it bursts into stardust.
+  stomped(world) { this.dead = true; this.out = 0; this.hurtful = false; world.onStarDust(this); }
+  draw(g, cam, art) {
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.dead) { g.halo(sx, sy, 60 + this.out * 160, STARSPRITE_LOOK.light, 0.5 * clamp(1 - this.out / 0.5, 0, 1), { glow: 0.6 }); return; }
+    const A = this.dir > 0 ? art.starsprite.R : art.starsprite.L;
+    const frame = (this.t + this.blink) % 3 < 0.14 ? 1 : 0;
+    if (!this.hurtful) {
+      // behind the hoop: small and dim
+      const k = clamp((STARSPRITE.near - this.depth) / 0.4, 0, 1);
+      g.blit(A[frame], sx, sy, { sx: 1 - 0.3 * k, sy: 1 - 0.3 * k, alpha: 1 - 0.55 * k });
+      return;
+    }
+    const fl = 0.85 + 0.15 * Math.sin(this.t * 11);
+    g.halo(sx, sy, 58, STARSPRITE_LOOK.light, 0.4 * fl, { glow: 0.5 });
+    g.blit(A[frame], sx, sy, { glow: 0.5 });
+    if (this.room) this.room.glow(sx, sy, 150, STARSPRITE_LOOK.light, 0.12 * fl);      // it lights the wall, and the dark
+  }
 }

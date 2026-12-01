@@ -603,6 +603,114 @@ is a pool to draw from, not a promise.
   💡 inside on the galleries; snowballs when it snows; a flask that
   leaves a puddle one slips on; an imp who throws back what is thrown
   at him.
+- ✅ gingerbread man (inside, the kitchen only; `Gingerbread` in
+  `src/enemies.js`, `src/art/gingerbread.js`; `element/gingerbread`):
+  the kitchen's own, and the first who costs no heart. A biscuit cut
+  with a cutter, a smile and zigzags piped on in icing, two raisins
+  for eyes, two gumdrop buttons. He stands on a ledge and waves. When
+  the prince comes down toward his ledge (within 3.2 m over it and
+  2.8 m to either side) he takes fright, both arms up with a "!" for
+  0.3 s, then runs for the ledge's free end at 250 px/s and leaps off
+  it into the room, laughing, and is gone. A pogo on his head before
+  he is away makes crumbs of him and five suns that fly to the
+  prince; so does the boost. Touching him otherwise is nothing; under
+  the cloak he sees nobody and goes on waving. He stands away from
+  the ledge's free end, so that he has some way to run. A row of the
+  kitchen has one with a share of 0.6, in a breather too (he does no
+  harm), on a healthy long or normal ledge with nobody on it, three
+  rows apart at the least, on a stream of his own: 2.6 per 100 m of
+  kitchen. 💡 a gingerbread house's door he runs into; one who is
+  iced and slides; a row of them holding hands.
+- ✅ snapping plant (inside, the greenhouse only; `Snapper` in
+  `src/enemies.js`, `src/art/snapper.js`; `element/snapper`): the
+  greenhouse's own. A clay pot on a ledge, a thick stem with two
+  leaves, and on it a plum-coloured bud as big as the pot, with two
+  small eyes. It keeps a beat: shut for 1.7 s, then it stirs for
+  0.4 s (the seam parts, a tooth shows, the bud trembles, a "!": the
+  telegraph), then it is open for 1.2 s, two jaws wide apart with a
+  row of teeth on each, and snaps shut. Open, it bites whoever
+  touches it, from above too: a heart. Shut or stirring it is a
+  spring for one who comes down on it, 2300 px/s (a jump is 1650, a
+  bow 2650) with no pogo counted, and the first bounce off each plant
+  makes it burp a sun. The boost into an open one knocks it silly for
+  4 s (the punch's three suns): it droops, shut, and is a spring.
+  Under the cloak he passes through it. The plants are not all on one
+  beat. A row of the greenhouse has one with pacing (none in a
+  breather) on a healthy long or normal ledge with nobody on it,
+  three rows apart at the least, on a stream of its own; on a ledge
+  that is not long it stands in the pillar's half, so the half one
+  lands on is free: 1.1 per 100 m of greenhouse. 💡 a mandrake beside
+  it that shrieks; one that spits its seed; a big one at the room's
+  top that has to be fed.
+- ✅ cuckoo (inside, the parlour only; `Cuckoo` in `src/enemies.js`,
+  `src/art/cuckoo.js`; `element/cuckoo`): the parlour's own. A cuckoo
+  clock hangs on the pillar over a ledge, in full colour and in the
+  prince's plane (the clocks on the room's wall are set back, and
+  their cuckoos only nod), its door at its side, toward the room. It
+  keeps time: shut for 1.8 s, then it ticks twice for 0.6 s (the
+  clock shakes, the door is open, the beak shows: the telegraph),
+  then the cuckoo shoots out over the ledge on lazy tongs of pale
+  steel, calls its two notes and is drawn back in after 0.7 s. It
+  reaches 150 px from the pillar and never the ledge's last 72 px:
+  the free end is always a place to land. In its clock it is nothing.
+  Out, bird and tongs are a bar across the way, 96 px over the ledge:
+  who comes up through it or runs into it is pecked, a heart; who
+  comes down on it is thrown up as off a spring (2300 px/s, no pogo
+  counted), and the bird, startled, is back in its clock at once. The
+  boost knocks it silly for good (the punch's three suns): it hangs
+  out of its door on a limp spring, eyes two crosses, and the clock
+  is only a clock. Under the cloak he passes through it. A row of the
+  parlour has one with pacing (none in a breather) over a healthy
+  long or normal ledge with nobody on it, where the pillar over the
+  ledge is plain (no torch, no hatch, no door's frame), three rows
+  apart at the least, on a stream of its own; a gallery built later
+  that covers the clock takes it away. 0.9 per 100 m of parlour.
+  💡 it strikes the hour the clock on the tower's wall shows; a long
+  case clock whose pendulum is the bar.
+- ✅ the broom (inside, the potion room only; `Broom` in
+  `src/enemies.js`, `src/art/broom.js`, `Player.shove`;
+  `element/broom`): the potion room's own, the one that was bewitched
+  to fetch water and cannot be stopped. A stick with a carved knob
+  for a head, a red binding, a skirt of straw that parts into two
+  feet, and a pail brim-full of water in each hand. It walks its
+  ledge from end to end at 70 px/s. It takes no heart: it sweeps.
+  When the prince is at its ledge's height and within 190 px it
+  stops, leans back with a "!" for 0.35 s (the telegraph), and sweeps
+  along the ledge toward him at 300 px/s for 0.45 s; then it walks on
+  and leaves him be for 1.2 s. Whom it touches, walking or sweeping,
+  it sweeps aside, away from itself: 620 px/s sideways with a hop of
+  700, and for 0.28 s (some 170 px) he cannot steer against it. Off
+  the ledge, if he stood near its end. A pogo on its head knocks it
+  over, and so does the boost (the punch's three suns): the pails
+  spill, it lies on its back for 3.5 s, eyes two crosses, and then it
+  gets up again, as it does in the tale. Lying there it is nothing.
+  Under the cloak it sees nobody and sweeps nobody. A row of the
+  potion room has one with pacing (none in a breather) on a healthy
+  long or normal ledge with nobody on it, three rows apart at the
+  least, on a stream of its own: 1.25 per 100 m of potion room.
+  💡 chopped in two it is two (the tale's end); it leaves a wet
+  stretch one slips on; the apprentice comes and takes it home.
+- ✅ star sprite (inside, the observatory only; `StarSprite` in
+  `src/enemies.js`, `src/art/starsprite.js`; `element/starsprite`):
+  the observatory's own, a small star that should be in bed: plump,
+  pale gold, two dark eyes and warm cheeks, and a nightcap as blue as
+  the night whose tip streams out behind it, so one sees which way it
+  flies. It rides round the hoop of planets on the chain (the room's
+  chandelier) once in 3 s, on a level ring 208 px wide that is seen
+  from a little above: 52 px high, its middle 92 px over where one
+  stands on the hoop. On the near half it comes across before the
+  hoop, bright and glowing, clear of the hoop's lamps: there it
+  stings whoever comes up through it or stands in its way, a heart,
+  and whoever comes down on it bursts it into stardust, a pogo like
+  any other and three suns that fly to him. On the far half it goes
+  round behind the hoop, small and dim, and is nothing: the gap to
+  land in, 1.65 s of the 3. The boost bursts it too. Under the cloak
+  he passes through it. It lights the wall and the dark. A row of the
+  observatory with a hoop has one with 0.3 x pacing (none in a
+  breather), three rows apart at the least, on a stream of its own:
+  1.4 per 100 m of observatory. 💡 a comet that crosses the room
+  once; two on one ring; a sleepy one that has to be woken to light a
+  dark stretch.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -712,12 +820,28 @@ The witch's following (the fabled ones; the second three to be built):
   potion flasks in an arc: the first missile. Landing on him is the
   end of it.
 - 💡 her raven: the clever crow, who stops, looks and then aims.
-- 💡 more of the kind, one for each of her rooms: gingerbread men who
-  run along the kitchen's walkways (a pogo makes crumbs of them, and
-  suns); a mandrake in the greenhouse that shrieks when its pot is
-  landed on; a homunculus in a flask in the potion room; a star
-  sprite in the observatory; a toad with a crown whose tongue pulls
-  him to it.
+- 💡 more of the kind: a mandrake in the greenhouse that shrieks when
+  its pot is landed on; a homunculus in a flask in the potion room; a
+  toad with a crown whose tongue pulls him to it.
+
+One of its own for each of her rooms above the belfry (the third five
+to be built; each lives in its room and nowhere else):
+- ✅ gingerbread man (the kitchen; `element/gingerbread`, see the
+  enemies above): he runs away along his ledge, as the one in the
+  tale does. A pogo makes crumbs of him, and suns. He costs no heart.
+- ✅ snapping plant (the greenhouse; `element/snapper`, see the
+  enemies above): in a pot on a ledge. Shut it is a spring, open it
+  bites, in a steady beat.
+- ✅ cuckoo (the parlour; `element/cuckoo`, see the enemies above):
+  its clock hangs over a ledge, and on the tick it shoots out over
+  it; out, it is a springboard.
+- ✅ the broom (the potion room; `element/broom`, see the enemies
+  above): the sorcerer's apprentice's, with its two buckets. It walks
+  its ledge and sweeps him off it; it costs no heart, and it always
+  gets up again.
+- ✅ star sprite (the observatory; `element/starsprite`, see the
+  enemies above): it circles the hoop of planets on the chain; one
+  lands in the gap.
 
 More, said in passing: a puff cloud with cheeks who blows him sideways
 (a pusher in the sky, ⚠️ a fall for a child, and the simulator does
@@ -968,8 +1092,10 @@ false bow on the braid that is a moth and flies up.
     where the lights are out); its own spring in the bell's slot; and
     something of the room's hanging under a third of its ledges (the
     ones that have a pennant or moss elsewhere, where nobody hangs or
-    sits). Nobody new lives in them yet: each leans on two or three of
-    the tower's creatures, as the floors below do.
+    sits). Each has one of its own who lives nowhere else (the
+    snapping plant, the gingerbread man, the cuckoo, the broom, the
+    star sprite: see the enemies above), and leans on two or three of
+    the tower's creatures besides, as the floors below do.
     One of the five is a light room, the parlour: its wall is clad
     (`cladding` in a room's art: panelling), its dusk is slight, and
     what stands at the wall steps back toward the cladding and not
@@ -5354,3 +5480,173 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - The six branches are as they were: what is said of each of them
     is said of it alone. The shares given up are this branch's.
   - Seen in still pictures of a headless browser only.
+- 2026-12-01: The rooms' residents (`docs/enemy-roster`). Simon: go on
+  with those who live in the rooms. Five, one for each room above the
+  belfry and each in its room only, so that a room is known by who
+  lives there: the gingerbread man in the kitchen (a runner who costs
+  no heart), the snapping plant in the greenhouse (a spring that
+  bites on a beat), the cuckoo in the parlour (a thrust on a beat that
+  is a springboard), the broom in the potion room (a pusher), the star
+  sprite in the observatory (one that circles what one lands on). Five
+  kinds of doing again, and each has to do with what its room already
+  has: ledges, the chain, a clock.
+- 2026-12-01: The gingerbread man (`element/gingerbread`), the
+  kitchen's own. Decisions:
+  - He costs no heart and is worth catching: the first enemy who is
+    prey. What makes him one to play with is that he runs: one has to
+    be quick, or come down where he will be.
+  - He runs to the ledge's free end and leaps, so he is gone for good
+    and never in the way afterwards; he stands away from that end, so
+    there is a second or so to catch him.
+  - The boost knocks away what is prey too (`prey`, world.js
+    collide): a boost through him would otherwise do nothing.
+  - Measured on the kitchen's stretch (700 to 850 m inside, 120 good
+    bold runs on three seed sets, without gates and treasuries),
+    before and with him: hits per 100 m 1.12 and 1.20, the mean climb
+    142 m and 141 m, 20 and 21 runs ended, 5 and 4 of them in a fall.
+    He took fright 386 times and was caught 114 times, by bots who do
+    not go after him. So the climb is as it was; what moved in the
+    hits is other enemies met on other paths, not him.
+  - Seen in still pictures of a headless browser only, never moving;
+    his three sounds are written without a way to hear them.
+- 2026-12-01: The snapping plant (`element/snapper`), the
+  greenhouse's own. Decisions:
+  - One thing that is two: a spring when it is shut and a bite when
+    it is open, on a steady beat with a warning before it opens. So
+    it is read from afar and used by one who waits for it.
+  - Open, it bites from above too: a pogo does not help, only the
+    boost. Otherwise there would be no reason to wait.
+  - Its spring is less than a bow's (2300 to 2650): the bow is the
+    way up one may count on, the plant a find.
+  - The bots do not wait: they take a stirring plant for an open one
+    and land on the ledge's far end, and bounce on a shut one only
+    when their way leads there.
+  - Measured on the greenhouse's stretch (550 to 700 m inside, 120
+    good bold runs on three seed sets, without gates and treasuries),
+    before and with it: hits per 100 m 1.03 and 1.20, the mean climb
+    143 m and 141 m, 17 and 25 runs ended, 5 and 10 of them in a
+    fall. It bit 33 times and was bounced on 59 times. The greenhouse
+    was the gentlest of the rooms and is now as the kitchen is. The
+    falls doubled, from few; probably a bot thrown up by a plant it
+    did not aim for comes down where it had not planned to (not
+    traced). SNAP_SHARE in level.js makes the plants rarer.
+  - Said wrong in the branch's first commit message: a pogo does not
+    knock it silly (only the boost does); a bow's throw is 2650 and a
+    jump's 1650; and the check counts over 8 seeds, not 30.
+  - Seen in still pictures of a headless browser only, never moving;
+    its three sounds are written without a way to hear them.
+- 2026-12-01: The cuckoo (`element/cuckoo`), the parlour's own.
+  Decisions:
+  - A thrust on a beat, and a springboard for one who times it: it
+    bars the way up through the pillar's half of its ledge for a
+    fifth of the time, and for that fifth it is a lift.
+  - The clock hangs on the pillar, not on the wall: what is in play
+    is in the prince's plane and in full colour, and the wall's own
+    cuckoo clocks stay furniture. It needs a plain stretch of pillar,
+    so there are fewer than the rule alone would give.
+  - The tongs were brass and were lost on the parlour's brown wood:
+    pale steel.
+  - A longer tick (0.6 s for 0.45 s) and a shorter call (0.7 s for
+    0.75 s) after the first measurement: a clearer warning. It moved
+    the bots little (hits 1.34 to 1.31): they come up through the bar
+    from below without looking at the clock.
+  - Measured on the parlour's stretch (850 to 1000 m inside, 120 good
+    bold runs on three seed sets, without gates and treasuries),
+    before and with it: hits per 100 m 1.16 and 1.31, the mean climb
+    141 m and 139 m, 19 and 25 runs ended, 5 and 7 of them in a fall.
+    It pecked 24 times and was a springboard 9 times. The parlour was
+    called a gentle room and is no longer the gentlest; CUCKOO_SHARE
+    in level.js makes the clocks rarer.
+  - Seen in still pictures of a headless browser only, never moving;
+    its four sounds are written without a way to hear them.
+- 2026-12-01: The broom (`element/broom`), the potion room's own.
+  Decisions:
+  - A pusher: it takes no heart and costs the place one stands on.
+    The potion room is the hardest room but one, so its own resident
+    adds no hits; what it adds is a fall now and then.
+  - It always gets up again: nothing gets rid of it, a pogo buys
+    three and a half seconds. That is the tale, and it keeps a ledge
+    its ledge.
+  - `Player.shove` is new: carried sideways with a hop, and for a
+    moment no steering against it. Without that moment a thumb held
+    the other way would cancel a shove within a tenth of a second
+    (the prince's sideways acceleration is 5200 px/s2). `shoved` is 0
+    wherever there is no broom, so nothing else moves.
+  - The bots first kept clear of it as of something that takes a
+    heart, in the air too, and fell for it (17 falls for 9). Now a
+    broom is nothing to them unless it is on the ledge they land on.
+  - Measured on the potion room's stretch (1000 to 1150 m inside, 120
+    good bold runs on three seed sets, without gates and treasuries),
+    before and with it: hits per 100 m 1.25 and 1.18, the mean climb
+    140 m and 139 m, 29 and 30 runs ended, 9 and 14 of them in a
+    fall. It swept him aside 79 times, 4 runs ended in a fall within
+    3 s of that, and it was knocked over 116 times.
+  - Seen in still pictures of a headless browser only, never moving;
+    its five sounds are written without a way to hear them.
+- 2026-12-01: The star sprite (`element/starsprite`), the
+  observatory's own. Decisions:
+  - It circles what one lands on, and for half its round it is
+    behind it: near and far instead of a beat. The room's armillary
+    shows the same with its planet.
+  - Far is shown small and dim, not hidden: enemies are drawn over
+    the platforms, and a sprite that vanished behind a hoop it is
+    drawn over would be a riddle.
+  - Its ring was first at the hoop's own height, and it was lost
+    among the hoop's star lamps; it rides 92 px over the hoop now,
+    clear of them.
+  - Rarer than at a first cut (a share of 0.3 for 0.7, three rows
+    apart for two): the hoop is in most rows, and 2.6 per 100 m was a
+    sprite on nearly every one.
+  - Its stardust's suns draw from the sprite's own stream, not the
+    level's: bursting one must not move where the later ones are.
+  - Measured on the observatory's stretch (1150 to 1300 m inside, 120
+    good bold runs on three seed sets, without gates and treasuries),
+    before and with it: hits per 100 m 1.26 and 1.33, the mean climb
+    135 m and 131 m, 33 and 40 runs ended, 17 and 18 of them in a
+    fall. It stung 10 times and was burst 39 times. The observatory
+    was the hardest room and is a little harder; STAR_SHARE in
+    level.js makes the sprites rarer.
+  - Seen in still pictures of a headless browser only, never moving;
+    its chime is written without a way to hear it.
+- 2026-12-01: The rooms' five together (`preview/room-residents`).
+  Not asked for: built so that the five can be played from one
+  preview, and to see that they go together. Decisions:
+  - The five branches are merged, one after the other and each with a
+    merge commit, onto the roster's branch. They had all added to the
+    same places (the row's rolls, the world's hooks, the bots' threat
+    loop, the simulator's counters, the stats' shelves), and every
+    merge was both sides' additions kept; the bots' line for what is
+    there in a moment (a ghost fading in, a plant that stirs, a clock
+    that ticks) is one line again.
+  - The stats' board has three shelves where it had two: the forest's
+    and the sky's (squirrel, crow, spider, bat, starlings), the
+    tower's and its first rooms' (guard, flowerpot, cat, ghost,
+    snapping plant, gingerbread man), and the rooms under the roof
+    with the witch (cuckoo, broom, star sprite, witch). It is 550
+    high where it was 400, as on the first preview.
+  - They never meet: each lives in its room and nowhere else, and each
+    is rolled on a stream of its own. So a room on this branch is the
+    room measured on its resident's branch, and nobody had to give up
+    a share for another (as the six outside had to). Hits per 100 m
+    of a good bold run, before and with its resident: the greenhouse
+    1.03 and 1.20, the kitchen 1.12 and 1.20, the parlour 1.16 and
+    1.31, the potion room 1.25 and 1.18, the observatory 1.26 and
+    1.33. Tried for one of them: the parlour's stretch measured again
+    on this branch gave the same hits, climbs, deaths and falls to
+    the run as on the cuckoo's branch (the reports differ in one
+    boost of 240, and in five gingerbread men of the kitchen under
+    the parlour's floor who took fright at the start).
+  - Two checks failed by chance, on the scene a page happened to
+    load. The broom's took a prince swept round the screen's edge
+    (the picture wraps, inside too) for one who had gone the other
+    way, when the broom's ledge was on that side; it counts the way
+    step by step now. The gingerbread man's let the prince go after
+    the boost and counted the suns that reached him; where nothing
+    was under him he fell, and nothing flies to one who has fallen
+    (6 suns for 8); he is held in the air over the ledge now. Both
+    mended here and on their branches; nothing of the game changed.
+  - The art of all five is a quarter of a MB at the start; the
+    canvases are 76 MB of the budget's 80 as before.
+  - The first six (`preview/six-enemies`) are not on this branch, and
+    these five are not on that one. Both together, and what goes to
+    `master`, is Simon's to say.

@@ -18,6 +18,13 @@
 //   ?spawn=cat       (inside) the witch's cat on the next healthy ledge above the prince
 //   ?spawn=ghost     (inside) a ghost with its candle a few metres above the prince
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
+//   ?spawn=cuckoo    (inside) a cuckoo clock over the next healthy ledge above the prince with a plain pillar over it (enemies.js
+//                    Cuckoo; its room is the parlour: ?place=inside&room=parlour&at=50&spawn=cuckoo); a ledge is made if none will do
+//   ?spawn=broom     (inside) a broom on the next healthy ledge above the prince (enemies.js Broom; its room is the potion
+//                    room: ?place=inside&room=potions&at=50&spawn=broom); a ledge is made if none is in view
+//   ?spawn=starsprite (inside) a star sprite round the next chandelier above the prince (enemies.js StarSprite; its room is the
+//                    observatory, where the chandelier is a hoop of planets: ?place=inside&room=observatory&at=50&spawn=starsprite);
+//                    a chandelier is hung if none is in view
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?spawn=magpie    (outside) an arc of suns a bounce above the prince and a magpie who is after it (enemies.js Magpie)
 //   ?spawn=hedgehog  (outside) a hedgehog on the next healthy branch above the prince that has room for him (enemies.js Hedgehog)
@@ -28,6 +35,10 @@
 //                    they live where the lights are out: ?place=inside&at=200&spawn=dark has them by itself
 //   ?spawn=imp       (outside) an imp on the next free branch above the prince, or (above the trees) on the next free balcony
 //                    (enemies.js Imp); a balcony is made if none is in view
+//   ?spawn=gingerbread  (inside) a gingerbread man on the next healthy ledge above the prince (enemies.js Gingerbread; his room
+//                    is the kitchen: ?place=inside&room=kitchen&at=50&spawn=gingerbread); a ledge is made if none is in view
+//   ?spawn=snapper   (inside) a snapping plant on the next healthy ledge above the prince (enemies.js Snapper; its room is the
+//                    greenhouse: ?place=inside&room=greenhouse&at=50&spawn=snapper); a ledge is made if none is in view
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -183,6 +194,16 @@ export function spawnNear(world, element) {
     if (!imp) { const y = p.y + 420, b = new Platform('balcony', y, { side: 'R', x: 210, variant: 0, ly: Platform.worldToLayer(y, Platform.layerFactor('balcony'), world.cam.y) }); world.platforms.push(b); imp = world.level.spawnImp([b]); }
     if (imp) imp.rest = 0.4;
   }
+  if (element === 'gingerbread' && world.place.inside) {
+    let man = null;
+    for (const b of branches) { man = world.level.spawnGingerbread([b]); if (man) break; }
+    if (!man) { const b = new Platform('branchR', p.y + 430, { style: STONE_STYLE, len: 'long' }); world.platforms.push(b); world.level.spawnGingerbread([b]); }
+  }
+  if (element === 'snapper' && world.place.inside) {
+    let plant = null;
+    for (const b of branches) { plant = world.level.spawnSnapper([b]); if (plant) break; }
+    if (!plant) { const b = new Platform('branchR', p.y + 430, { style: STONE_STYLE, len: 'long' }); world.platforms.push(b); world.level.spawnSnapper([b]); }
+  }
   if (element === 'cat') {
     // on the first ledge above that has room for it; a ledge is made if none is in view
     let cat = null;
@@ -208,6 +229,22 @@ export function spawnNear(world, element) {
       world.platforms.push(b);
     }
     world.enemies.push(element === 'guard' ? new Guard(b, world.level.child()) : new Flowerpot(b, world.level.child()));
+  }
+  if (element === 'cuckoo' && world.place.inside) {
+    let cuckoo = null;
+    for (const b of branches) { cuckoo = world.level.spawnCuckoo([b]); if (cuckoo) break; }
+    for (let up = 430; !cuckoo && up < 1400; up += 96) { const b = new Platform('branchR', p.y + up, { style: STONE_STYLE, len: 'long' }); cuckoo = world.level.spawnCuckoo([b]); if (cuckoo) world.platforms.push(b); }
+  }
+  if (element === 'broom' && world.place.inside) {
+    let broom = null;
+    for (const b of branches) { broom = world.level.spawnBroom([b]); if (broom) break; }
+    if (!broom) { const b = new Platform('branchR', p.y + 430, { style: STONE_STYLE, len: 'long' }); world.platforms.push(b); world.level.spawnBroom([b]); }
+  }
+  if (element === 'starsprite' && world.place.inside) {
+    const hoops = world.platforms.filter((q) => q.kind === 'chandelier' && q.y > p.y + 50).sort((a, b) => a.y - b.y);
+    let star = null;
+    for (const h of hoops) { star = world.level.spawnStarSprite([h]); if (star) break; }
+    if (!star) { const h = new Platform('chandelier', p.y + 430, { style: STONE_STYLE }); world.platforms.push(h); world.level.spawnStarSprite([h]); }
   }
   if (element === 'grabber' && world.place.inside) {
     // the nearest hatch in a pillar above the prince

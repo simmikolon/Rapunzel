@@ -121,15 +121,16 @@ const num = (n) => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, ',');
 // (under a picture there is room for five signs: from ten thousand on it is 12k, 340k, 1.2m)
 const short = (n) => (n < 1e4 ? num(n) : n < 1e6 ? `${Math.floor(n / 1e3)}k` : `${(Math.floor(n / 1e5) / 10).toFixed(1)}m`);
 const span = (s) => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
-const NAMES = { squirrel: 'squirrels', crow: 'crows', magpie: 'magpies', hedgehog: 'hedgehogs', gargoyle: 'gargoyles', apprentice: 'the apprentice', wisp: 'wisps', imp: 'imps', spider: 'spiders', bat: 'bats', flock: 'starlings', guard: 'the guards', pot: 'flowerpots', cat: 'the cat', ghost: 'ghosts', witch: 'the witch', lightning: 'lightning' };
-// What stands on the shelves, in the order he meets them: the forest's, then the sky's and the tower's, then the
-// witch's own following and herself.
-const SHELVES = [['squirrel', 'crow', 'magpie', 'spider', 'bat', 'hedgehog'], ['flock', 'guard', 'pot', 'cat', 'ghost', 'gargoyle'], ['wisp', 'imp', 'apprentice', 'witch']];
+const NAMES = { squirrel: 'squirrels', crow: 'crows', magpie: 'magpies', hedgehog: 'hedgehogs', gargoyle: 'gargoyles', apprentice: 'the apprentice', wisp: 'wisps', imp: 'imps', gingerbread: 'gingerbread men', snapper: 'snapping plants', spider: 'spiders', bat: 'bats', flock: 'starlings', guard: 'the guards', pot: 'flowerpots', cat: 'the cat', ghost: 'ghosts', cuckoo: 'cuckoos', broom: 'the broom', starsprite: 'star sprites', witch: 'the witch', lightning: 'lightning' };
+// What stands on the shelves, in the order he meets them: the forest's and the sky's, then the tower's and its
+// rooms', then the witch's own following with herself. Eight small ones to a shelf, and the last shelf for the
+// big ones, the widest at its ends: a fourth shelf would be more than a 9:16 screen's sign holds.
+const SHELVES = [['squirrel', 'crow', 'magpie', 'spider', 'bat', 'hedgehog', 'wisp', 'flock'], ['guard', 'pot', 'cat', 'ghost', 'gargoyle', 'snapper', 'gingerbread', 'cuckoo'], ['apprentice', 'broom', 'starsprite', 'imp', 'witch']];
 const SHELF_Y = [124, 274, 480];      // (under the board's top; the last one has the witch's height above it)
 const SHELF = { top: '#f1d3a8', front: C.plank, under: C.plankDark };
 const figure = (art, kind) => {
   const c = art.creatures;
-  return kind === 'squirrel' ? c.squirrelR[0] : kind === 'crow' ? c.crowR[0] : kind === 'imp' ? art.imp.R[0] : kind === 'wisp' ? art.wisp[2] : kind === 'apprentice' ? art.apprentice.R[0] : kind === 'hedgehog' ? art.hedgehog.R[0] : kind === 'magpie' ? art.magpie.R[3] : kind === 'gargoyle' ? art.hung.gargoyle : kind === 'spider' ? c.spider[0] : kind === 'bat' ? c.bat[0] : kind === 'flock' ? c.starlingR[0]
+  return kind === 'squirrel' ? c.squirrelR[0] : kind === 'crow' ? c.crowR[0] : kind === 'starsprite' ? art.starsprite.R[0] : kind === 'broom' ? art.broom.R.walk[0] : kind === 'cuckoo' ? art.cuckoo.R.bird[0] : kind === 'gingerbread' ? art.gingerbread.R[0] : kind === 'snapper' ? art.snapper.R[2] : kind === 'imp' ? art.imp.R[0] : kind === 'wisp' ? art.wisp[2] : kind === 'apprentice' ? art.apprentice.R[0] : kind === 'hedgehog' ? art.hedgehog.R[0] : kind === 'magpie' ? art.magpie.R[3] : kind === 'gargoyle' ? art.hung.gargoyle : kind === 'spider' ? c.spider[0] : kind === 'bat' ? c.bat[0] : kind === 'flock' ? c.starlingR[0]
     : kind === 'guard' ? c.guardHeadR[0] : kind === 'pot' ? c.pots[0] : kind === 'cat' ? art.cat.R[0] : kind === 'ghost' ? art.interior.ghost.R[0] : c.witchR[0];
 };
 // A sprite by its box, whatever its anchor: its middle at (cx, cy), or standing on y.

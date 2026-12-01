@@ -1,11 +1,11 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice, Wisp, Imp } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice, Wisp, Imp, Gingerbread, Snapper, Cuckoo, Broom, StarSprite } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha } from './altitude.js';
 import { windowsBetween, WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
-import { hatchesBetween, pillarTile, hasDoor, HATCH } from './pillars.js';
+import { hatchesBetween, pillarTile, hasDoor, HATCH, PLAIN } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
 import { placeOf } from './places.js';
 import { VAULT } from './vault.js';
@@ -221,6 +221,20 @@ const WISP_SHARE = 0.3, WISP_DARK = 0.22;
 // healthy branch that is long enough to land beside him, or a balcony, with nobody on it.
 const IMP_SHARE = 0.4;
 
+// The gingerbread man (enemies.js Gingerbread): the kitchen's own, and only there (the endless tower's kitchen, a
+// stage whose room is the kitchen, ?room=kitchen). A row of the kitchen has one with GINGER_SHARE if it has a
+// healthy ledge long enough to land beside him, with nobody on it, and the last one was GINGER_ROWS rows ago at
+// the least; in a breather too, since he does no harm. Rolled on a stream of his own. (High up, where most ledges
+// are short, that is one or two to 100 m; in a stage's kitchen, lower down, more.)
+const GINGER_SHARE = 0.6, GINGER_ROWS = 3;
+
+// The snapping plant (enemies.js Snapper): the greenhouse's own, and only there (the endless tower's greenhouse, a
+// stage whose room is the greenhouse, ?room=greenhouse). A row of the greenhouse has one with SNAP_SHARE x pacing
+// (none in a breather: it bites) if it has a healthy ledge long enough to land beside it, with nobody on it, and
+// the last one was SNAP_ROWS rows ago at the least. Rolled on a stream of its own. (Its share is all of it: the
+// greenhouse's ledges are mostly taken, by webs and the cat, and what is left is one plant to 100 m.)
+const SNAP_SHARE = 1, SNAP_ROWS = 3;
+
 export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT_MARGIN = 240, CUT_ROOM = 1000;
 // In stages (stages.js) a stage has at most one braid cut and one flock, where its zone has them at all: this is how likely.
 const STAGE_CUT = 0.5, STAGE_FLOCK = 0.35;
@@ -241,6 +255,27 @@ function tierAt(y) {
   return out;
 }
 
+// The cuckoo (enemies.js Cuckoo): the parlour's own, and only there (the endless tower's parlour, a stage whose
+// room is the parlour, ?room=parlour). A row of the parlour has one with CUCKOO_SHARE x pacing (none in a
+// breather: it pecks) if it has a healthy ledge long enough to land past the bird's reach, with nobody on it and
+// a plain stretch of pillar over it to hang the clock on (no torch, no hatch, no door), and the last one was
+// CUCKOO_ROWS rows ago at the least. Rolled on a stream of its own.
+const CUCKOO_SHARE = 1, CUCKOO_ROWS = 3;
+// How far a clock hangs under and over the ledge it strikes over (px): what must be plain pillar.
+const CUCKOO_HANGS = [0, 152];
+
+// The broom (enemies.js Broom): the potion room's own, and only there (the endless tower's potion room, a stage
+// whose room is the potion room, ?room=potions). A row of the potion room has one with BROOM_SHARE x pacing (none
+// in a breather) if it has a healthy ledge long enough to land beside it, with nobody on it, and the last one
+// was BROOM_ROWS rows ago at the least. Rolled on a stream of its own.
+const BROOM_SHARE = 1, BROOM_ROWS = 3;
+
+// The star sprite (enemies.js StarSprite): the observatory's own, and only there (the endless tower's observatory,
+// a stage whose room is the observatory, ?room=observatory). It rides round the hoop of planets on the chain, so a
+// row of the observatory that has one has a star sprite with STAR_SHARE x pacing (none in a breather: it stings),
+// if the last one was STAR_ROWS rows ago at the least. Rolled on a stream of its own.
+const STAR_SHARE = 0.3, STAR_ROWS = 3;
+
 export class Level {
   constructor(world, rng) {
     this.world = world;
@@ -248,6 +283,9 @@ export class Level {
     this.rngHearts = rng;        // hearts depend on the prince's state, so they get a stream of their own
     this.rngTower = rng;         // what the tower does (window guards): rolled apart so the geometry stays comparable
     this.rngPower = rng;         // the power-ups: their own stream, so the tower is the same with and without them
+    this.rngCuckoo = rng;        // the parlour's cuckoos
+    this.rngBroom = rng;         // the potion room's brooms
+    this.rngStar = rng;          // the observatory's star sprites
     this.rngFauna = rng;         // bats and the flock's timing: apart again, so only the flock's two floors change the tower
     this.rngGates = rng;         // where the gates are
     this.rngDark = rng;          // where the lights are out
@@ -260,6 +298,8 @@ export class Level {
     this.rngApprentice = rng;    // when the witch's apprentice comes, and from which side
     this.rngWisp = rng;          // the will-o'-the-wisps
     this.rngImp = rng;           // the imps
+    this.rngGinger = rng;        // the gingerbread men
+    this.rngSnap = rng;          // the snapping plants
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -292,6 +332,9 @@ export class Level {
     this.lastSafeY = 0;        // the ground
     this.pendingGapCap = null; // cap the next gap after an all-dry row
     this.rowIndex = 0;
+    this.lastCuckooRow = -9;     // row index of the last cuckoo clock
+    this.lastBroomRow = -9;      // row index of the last broom
+    this.lastStarRow = -9;       // row index of the last star sprite
     this.lastLayout = null;
     this.rowsSinceHeart = 0;
     this.lastHadCenter = true;   // the ground counts: no swing right above the start
@@ -314,6 +357,8 @@ export class Level {
     this.nextVaultY = this.vaults && this.place.inside ? this.rngVault.range(VAULT_FIRST[0], VAULT_FIRST[1]) : Infinity;   // the first golden door between 40 and 70 m
     this.nextMagpieY = this.place.magpies ? this.rngMagpie.range(MAGPIE_FIRST[0], MAGPIE_FIRST[1]) : Infinity;   // the first magpie between 25 and 45 m
     this.nextApprenticeY = this.place.witch ? this.rngApprentice.range(APPRENTICE_FIRST[0], APPRENTICE_FIRST[1]) : Infinity;   // the first apprentice between 60 and 90 m
+    this.lastGingerRow = -9;     // row index of the last gingerbread man
+    this.lastSnapRow = -9;       // row index of the last snapping plant
     this.lastPower = null;       // the kind of the last power-up (never twice in a row)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
     this.stage = this.route ? { ...stageAt(this.route, 0), base: 0, y0: 0 } : null;
@@ -516,6 +561,74 @@ export class Level {
     const imp = new Imp(seat, clamp((this.tierOf(seat.y).index - 2) / 2.5, 0, 1), this.child(this.rngImp));
     this.world.enemies.push(imp);
     return imp;
+  }
+
+  // A gingerbread man on a healthy ledge of this row that is long enough to land beside him (the long one first),
+  // away from its free end, so that he has some way to run. One thing per ledge.
+  spawnGingerbread(platforms) {
+    const rg = this.rngGinger;
+    const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p);
+    const ledge = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
+    if (!ledge) return null;
+    const man = new Gingerbread(ledge, -ledge.def.dir * rg.range(10, ledge.boxW / 2 - 40), this.child(rg));
+    this.world.enemies.push(man);
+    return man;
+  }
+
+  // A snapping plant on a healthy ledge of this row that is long enough to land beside it (the long one first). On
+  // a ledge that is not a long one it stands in the half by the pillar, so the half one lands on is free of it.
+  // One thing per ledge.
+  spawnSnapper(platforms) {
+    const rs = this.rngSnap;
+    const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p);
+    const ledge = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
+    if (!ledge) return null;
+    const half = ledge.boxW / 2 - 40, at = ledge.len === 'long' ? rs.range(-half, half) : -ledge.def.dir * rs.range(24, half);
+    const plant = new Snapper(ledge, at, this.child(rs));
+    this.world.enemies.push(plant);
+    return plant;
+  }
+
+  // Is the pillar over this ledge plain where a cuckoo clock would hang: no torch, no hatch, no door's frame?
+  clockFits(ledge) {
+    const side = ledge.def.trunk, lo = ledge.y + CUCKOO_HANGS[0], hi = ledge.y + CUCKOO_HANGS[1];
+    const doors = this.world.platforms.filter(hasDoor);
+    if (doors.some((p) => p.side === side && p.y - 60 < hi && p.y + 160 > lo)) return false;
+    for (let k = Math.floor(lo / TILE_H); k <= Math.floor(hi / TILE_H); k++) { const t = pillarTile(k, side, doors); if (t !== PLAIN && t !== PLAIN + 1) return false; }
+    return true;
+  }
+
+  // A cuckoo clock over a healthy ledge of this row (the long one first; a normal one will do), where the pillar
+  // is plain. One thing per ledge.
+  spawnCuckoo(platforms) {
+    const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p) && this.clockFits(p);
+    const ledge = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
+    if (!ledge) return null;
+    const cuckoo = new Cuckoo(ledge, this.child(this.rngCuckoo));
+    this.world.enemies.push(cuckoo);
+    return cuckoo;
+  }
+
+  // A broom on a healthy ledge of this row that is long enough to land beside it (the long one first; a normal one
+  // will do). One thing per ledge.
+  spawnBroom(platforms) {
+    const rb = this.rngBroom;
+    const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p);
+    const ledge = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
+    if (!ledge) return null;
+    const half = ledge.boxW / 2 - 34;
+    const broom = new Broom(ledge, rb.range(-half, half), this.child(rb));
+    this.world.enemies.push(broom);
+    return broom;
+  }
+
+  // A star sprite round the hoop of planets of this row (the room's chandelier), if nobody is on it.
+  spawnStarSprite(platforms) {
+    const hoop = platforms.find((p) => p.kind === 'chandelier' && !this.world.enemies.some((e) => e.platform === p));
+    if (!hoop) return null;
+    const star = new StarSprite(hoop, this.child(this.rngStar));
+    this.world.enemies.push(star);
+    return star;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -831,6 +944,7 @@ export class Level {
     if (platforms.some(hasDoor)) {
       const galleries = this.world.platforms.filter(hasDoor);
       for (const e of this.world.enemies) if (e.kind === 'grabber' && e.win.f === 1 && pillarTile(e.win.i, e.win.side, galleries) !== HATCH) e.alive = false;
+      for (const e of this.world.enemies) if (e.kind === 'cuckoo' && !this.clockFits(e.platform)) e.alive = false;      // (and a cuckoo clock no pillar to hang on)
     }
     if (safe) this.lastSafeY = y;
     // a long branch reaches the centre lane too: no swing right above it (he would bounce into its underside)
@@ -934,6 +1048,16 @@ export class Level {
     if (this.rngTower.chance(T.grabber * P.enemy * this.zoneMul(y, 'grabber'))) this.spawnGrabber(y, arrivalCam);
     // The living gargoyle (outside only), where the wall has a place for him.
     if (!this.place.inside && this.rngGarg.chance(GARG_SHARE * P.enemy * this.zoneMul(y, 'gargoyle') * (1 + GARG_NIGHT * nightAlpha(y)))) this.spawnGargoyle(y, arrivalCam);
+    // The kitchen's gingerbread man, after those who were on the ledges before him.
+    if (this.place.inside && this.zone(y).room === 'kitchen' && !solid && this.rngGinger.chance(GINGER_SHARE) && this.rowIndex - this.lastGingerRow >= GINGER_ROWS && this.spawnGingerbread(platforms)) this.lastGingerRow = this.rowIndex;
+    // The greenhouse's snapping plant, after those who were on the ledges before it.
+    if (this.place.inside && this.zone(y).room === 'greenhouse' && !solid && this.rngSnap.chance(SNAP_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastSnapRow >= SNAP_ROWS && this.spawnSnapper(platforms)) this.lastSnapRow = this.rowIndex;
+    // The parlour's cuckoo clock, after those who were on the ledges before it.
+    if (this.place.inside && this.zone(y).room === 'parlour' && !solid && this.rngCuckoo.chance(CUCKOO_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastCuckooRow >= CUCKOO_ROWS && this.spawnCuckoo(platforms)) this.lastCuckooRow = this.rowIndex;
+    // The potion room's broom, after those who were on the ledges before it.
+    if (this.place.inside && this.zone(y).room === 'potions' && !solid && this.rngBroom.chance(BROOM_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastBroomRow >= BROOM_ROWS && this.spawnBroom(platforms)) this.lastBroomRow = this.rowIndex;
+    // The observatory's star sprite, round the hoop of planets.
+    if (this.place.inside && this.zone(y).room === 'observatory' && !solid && this.rngStar.chance(STAR_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastStarRow >= STAR_ROWS && this.spawnStarSprite(platforms)) this.lastStarRow = this.rowIndex;
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;

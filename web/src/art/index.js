@@ -23,6 +23,8 @@ import { buildGargoyle } from './gargoyle.js';
 import { buildApprentice } from './apprentice.js';
 import { buildWisp } from './wisp.js';
 import { buildImp } from './imp.js';
+import { buildGingerbread } from './gingerbread.js';
+import { buildSnapper } from './snapper.js';
 import { buildVault } from './vault.js';
 import { buildBackdrop } from './backdrop.js';
 import { buildStory } from './story.js';
@@ -36,6 +38,9 @@ import { buildKitchen } from './kitchen.js';
 import { buildPotions } from './potions.js';
 import { buildObservatory } from './observatory.js';
 import { buildParlour } from './parlour.js';
+import { buildCuckoo } from './cuckoo.js';
+import { buildBroom } from './broom.js';
+import { buildStarSprite } from './starsprite.js';
 import { buildFinale } from './finale.js';
 import { buildXmas } from './xmas.js';
 
@@ -75,6 +80,8 @@ export function buildAllArt() {
     apprentice: buildApprentice(),
     wisp: buildWisp(),
     imp: buildImp(),
+    gingerbread: buildGingerbread(),
+    snapper: buildSnapper(),
     vault: buildVault(),
     backdrop: buildBackdrop(),
     story: buildStory(),
@@ -88,6 +95,9 @@ export function buildAllArt() {
     potions: buildPotions(),
     observatory: buildObservatory(),
     parlour: buildParlour(),
+    cuckoo: buildCuckoo(),
+    broom: buildBroom(),
+    starsprite: buildStarSprite(),
     finale: buildFinale(),
     xmas: buildXmas(),
   };
