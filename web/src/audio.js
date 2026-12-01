@@ -563,6 +563,14 @@ class Synth {
   hop() {
     this.noise({ dur: 0.08, vol: 0.08, filter: 'lowpass', freq: 700, to: 250 });
   }
+  // The witch's apprentice (enemies.js Apprentice): her giggle as she peeks in, the thunk of her broom against a
+  // trunk, and the falling "whee" when a pogo sends her tumbling.
+  giggle() { [1320, 1560, 1320, 1760, 1480].forEach((f, i) => this.tone({ type: 'triangle', freq: f, to: f * 1.08, dur: 0.06, vol: 0.07, delay: i * 0.075 })); }
+  thunk() {
+    this.tone({ type: 'sine', freq: 170, to: 70, dur: 0.16, vol: 0.2 });
+    this.noise({ dur: 0.07, vol: 0.12, filter: 'lowpass', freq: 800 });
+  }
+  whee() { this.tone({ type: 'triangle', freq: 1500, to: 420, dur: 0.4, vol: 0.09, slide: 'linear' }); }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps
