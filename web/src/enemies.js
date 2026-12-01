@@ -1264,11 +1264,13 @@ export class Cat extends Enemy {
 // where the prince is at that moment (IMP.flight seconds in the air:
 // `Flask`). Then he has to get the next one out: IMP.rest seconds, shorter
 // with `keen` (0 to 1, with altitude). So one flask at a time, and one who
-// keeps moving is never where it comes down. The flask is all his danger:
+// keeps moving is never where it comes down. At one who is right by him
+// (within IMP.near) he does not throw: he hugs his flask and waits. The
+// flask is all his danger:
 // he himself is nothing to touch. A pogo on his cap or the boost knocks him
 // off his seat for good. Under the cloak he sees nobody. He goes with what
 // he sits on.
-export const IMP = { sees: 360, below: 260, above: 420, wind: 0.55, flight: 1.15, rest: [3.4, 4.6], gravity: 1600, in: 34, rail: [52, 72], w: 44, h: 52 };
+export const IMP = { sees: 360, below: 260, above: 420, near: 150, wind: 0.55, flight: 1.15, rest: [3.4, 4.6], gravity: 1600, armed: 0.18, in: 34, rail: [52, 72], w: 44, h: 52 };
 export class Imp extends Enemy {
   constructor(platform, keen = 0, rng = new RNG()) {
     // on a branch at the trunk's end of it; on a balcony on the outer end of its rail, where a flowerpot stands elsewhere
@@ -1302,13 +1304,14 @@ export class Imp extends Enemy {
     this.y = seatY + this.h / 2;
     const p = world.player, cam = world.cam;
     const dx = p.x - this.x, dy = p.y + 110 - (seatY + 40);
+    const near = Math.hypot(dx, dy) < IMP.near;      // too near to throw at: the flask would be on him as it left the hand
     const within = Math.abs(dx) < IMP.sees && dy > -IMP.below && dy < IMP.above && this.y < cam.top - 20 && this.y > cam.y + 20 && world.started;
     this.puzzled = p.hidden && within;
     if (this.rest > 0) this.rest -= dt;
     if (this.state === 'sit') {
-      if (p.seen && within && this.rest <= 0) { this.state = 'wind'; this.stateT = 0; world.onImpWind(this); }
+      if (p.seen && within && !near && this.rest <= 0) { this.state = 'wind'; this.stateT = 0; world.onImpWind(this); }
     } else if (this.state === 'wind') {
-      if (!p.seen) { this.state = 'sit'; this.stateT = 0; this.rest = 0.6; }
+      if (!p.seen || near) { this.state = 'sit'; this.stateT = 0; this.rest = 0.7; }      // he lost him, or he is right here: the flask comes down again
       else if (this.stateT > IMP.wind) {
         // the flask leaves his hand over his head, for where the prince is now
         const fx = this.x + this.dir * 20, fy = seatY + 96, T = IMP.flight;
@@ -1339,7 +1342,8 @@ export class Imp extends Enemy {
 // One of the witch's potion flasks, thrown by an imp: it turns over in the
 // air along its arc and bursts in a puff where it comes down (`floor`: the
 // height it is gone at, a little under where it was aimed) or on whom it
-// meets. It costs a heart; the boost's shield bursts it for nothing (no
+// meets, once it is clear of the hand that threw it (IMP.armed seconds).
+// It costs a heart; the boost's shield bursts it for nothing (no
 // suns: an imp has as many as he likes). Under the cloak it goes through
 // him. Nothing to land on.
 export class Flask extends Enemy {
@@ -1351,6 +1355,7 @@ export class Flask extends Enemy {
     this.spin = 0;
   }
   get stompable() { return false; }
+  hits() { return this.t > IMP.armed; }
   update(dt, world) {
     this.t += dt;
     this.vy -= IMP.gravity * dt;

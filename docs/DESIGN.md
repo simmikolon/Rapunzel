@@ -442,7 +442,10 @@ is a pool to draw from, not a promise.
   that moment: 1.15 s in the air, then it bursts there in a green
   puff. Then he needs 3.4 to 4.6 s to get the next one out (half a
   second less at the top tiers). So one flask at a time, and one who
-  keeps moving is never where it comes down. A flask costs a heart;
+  keeps moving is never where it comes down. At one who is right by
+  him (within 1.5 m) he does not throw: he hugs his flask and waits;
+  and a flask is nothing for the first moment after it leaves his
+  hand. A flask costs a heart;
   the boost's shield bursts it for nothing (no suns: an imp has as
   many as he likes); under the cloak it goes through him, and the imp
   sees nobody. The flask is all his danger: he himself is nothing to

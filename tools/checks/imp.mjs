@@ -55,6 +55,8 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   await shot(page, '1_sit');
   const cloak = await page.evaluate(() => { const pl = window.game.world.player, e = window.__i; window.__at(e.dir * 200, 80); let s; for (let i = 0; i < 120; i++) { pl.power = 'cloak'; pl.powerT = 9; s = window.__step(1 / 120); } const puzzled = e.puzzled; pl.power = null; window.__at(e.dir * 620, 60); window.__step(0.1); return { ...s, puzzled }; });
   check('under the cloak he sees nobody', cloak.state === 'sit' && cloak.flasks === 0 && cloak.puzzled, cloak);
+  const near = await page.evaluate(() => { const e = window.__i; e.rest = 0; window.__at(e.dir * 90, 60); const a = window.__step(1.5); window.__at(e.dir * 620, 60); window.__step(0.1); return a; });
+  check('at one who is right by him he does not throw', near.state === 'sit' && near.flasks === 0, near);
   const wind = await page.evaluate(() => { const e = window.__i; e.rest = 0; window.__at(e.dir * 220, 60); const a = window.__step(0.1), said = window.game.world.toasts.map((t) => t.text); const b = window.__step(0.3); return { a, b, said }; });
   check('the prince in his sight: he winds up, and it is said what he does; nothing in the air yet', wind.a.state === 'wind' && wind.b.state === 'wind' && wind.b.flasks === 0 && wind.said.some((t) => /imp/i.test(t)), wind);
   await shot(page, '2_wind');
