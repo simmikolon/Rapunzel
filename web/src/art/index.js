@@ -33,6 +33,7 @@ import { buildPotions } from './potions.js';
 import { buildObservatory } from './observatory.js';
 import { buildParlour } from './parlour.js';
 import { buildCuckoo } from './cuckoo.js';
+import { buildBroom } from './broom.js';
 import { buildFinale } from './finale.js';
 import { buildXmas } from './xmas.js';
 
@@ -82,6 +83,7 @@ export function buildAllArt() {
     observatory: buildObservatory(),
     parlour: buildParlour(),
     cuckoo: buildCuckoo(),
+    broom: buildBroom(),
     finale: buildFinale(),
     xmas: buildXmas(),
   };

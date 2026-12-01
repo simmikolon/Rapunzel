@@ -565,6 +565,14 @@ class Synth {
   cuckoo() { this.tone({ type: 'sine', freq: 784, dur: 0.14, vol: 0.16 }); this.tone({ type: 'triangle', freq: 784, dur: 0.14, vol: 0.06 }); this.tone({ type: 'sine', freq: 622, dur: 0.22, vol: 0.16, delay: 0.17 }); this.tone({ type: 'triangle', freq: 622, dur: 0.22, vol: 0.06, delay: 0.17 }); }
   cuckooSquawk() { this.tone({ type: 'sawtooth', freq: 900, to: 500, dur: 0.12, vol: 0.07 }); this.tone({ type: 'square', freq: 220, to: 660, dur: 0.18, vol: 0.05, delay: 0.02 }); }
   cuckooBroken() { this.tone({ type: 'square', freq: 700, to: 90, dur: 0.5, vol: 0.08 }); this.tone({ type: 'sine', freq: 1200, to: 300, dur: 0.35, vol: 0.06, delay: 0.05 }); }
+  // The potion room's broom (enemies.js Broom): it has seen him, two quick taps of its stick; it sweeps, straw
+  // over stone; it has swept him aside, a swish and a thump; it is knocked over, wood on stone and the pails'
+  // water; it gets up again, the taps going up.
+  broomWind() { for (const d of [0, 0.12]) this.tone({ type: 'square', freq: 520, to: 420, dur: 0.05, vol: 0.07, delay: d }); }
+  broomSweep() { this.noise({ dur: 0.4, vol: 0.09, filter: 'bandpass', freq: 2600, to: 1200, q: 0.8 }); }
+  broomShove() { this.noise({ dur: 0.16, vol: 0.14, filter: 'bandpass', freq: 1800, to: 700, q: 1 }); this.tone({ type: 'sine', freq: 180, to: 90, dur: 0.12, vol: 0.14, delay: 0.03 }); platform.haptic('bonk'); }
+  broomDown() { for (const [d, f] of [[0, 300], [0.07, 220], [0.16, 260]]) this.tone({ type: 'square', freq: f, to: f * 0.7, dur: 0.05, vol: 0.09, delay: d }); this.noise({ dur: 0.3, vol: 0.1, filter: 'lowpass', freq: 1800, to: 500, delay: 0.05 }); }
+  broomUp() { for (const [d, f] of [[0, 380], [0.1, 520]]) this.tone({ type: 'square', freq: f, dur: 0.05, vol: 0.06, delay: d }); }
   tick() { this.tone({ type: 'square', freq: 1400, dur: 0.025, vol: 0.035 }); }
   // a small hop on the title's lawn: a soft pat instead of the bounce
   hop() {

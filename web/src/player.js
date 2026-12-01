@@ -52,6 +52,7 @@ export class Player {
     this.state = 'standing';
     this.stateT = 0;
     this.invuln = 0;
+    this.shoved = 0;               // swept aside: no steering for this long (shove)
     this.shield = 0;               // boost shield time left
     this.hearts = MAX_HEARTS;
     this.boost = BOOST_CHARGES;
@@ -131,7 +132,9 @@ export class Player {
     const axis = this.state === 'standing' || this.state === 'dead' ? 0 : input.axis;
     const top = input.usingTilt ? TILT_SPEED : MOVE_SPEED;
     const targetVx = axis * top;
-    if (this.state === 'dead') {
+    if (this.shoved > 0) {
+      this.shoved -= dt;             // swept aside: it carries him (shove)
+    } else if (this.state === 'dead') {
       this.vx = approach(this.vx, 0, 1.5, dt);
     } else if (axis !== 0) {
       this.vx = moveToward(this.vx, targetVx, MOVE_ACCEL * dt);
@@ -441,6 +444,20 @@ export class Player {
     this.y = Math.max(this.y, top - 4);
     this.setState('jumping');
     this.sx = 0.75; this.sy = 1.3;
+  }
+
+  // Swept aside by something that takes no heart (the potion room's broom): carried sideways with a small hop to
+  // recover from, and for `hold` seconds he cannot steer against it.
+  shove(dir, speed, hop, hold) {
+    if (this.state === 'dead') return false;
+    this.heldBy = null; this.wriggle = 0;
+    this.vx = dir * speed; this.vy = Math.max(this.vy, hop);
+    this.shoved = hold;
+    if (this.salto) { this.salto = null; this.flip = 0; }
+    this.landedOn = null;
+    this.setState(this.vy > 0 ? 'jumping' : 'falling');
+    this.sx = 1.25; this.sy = 0.8;
+    return true;
   }
 
   stomp(enemy) {

@@ -1,6 +1,6 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Gingerbread, Snapper, Cuckoo } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Gingerbread, Snapper, Cuckoo, Broom } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
@@ -212,6 +212,12 @@ const CUCKOO_SHARE = 1, CUCKOO_ROWS = 3;
 // How far a clock hangs under and over the ledge it strikes over (px): what must be plain pillar.
 const CUCKOO_HANGS = [0, 152];
 
+// The broom (enemies.js Broom): the potion room's own, and only there (the endless tower's potion room, a stage
+// whose room is the potion room, ?room=potions). A row of the potion room has one with BROOM_SHARE x pacing (none
+// in a breather) if it has a healthy ledge long enough to land beside it, with nobody on it, and the last one
+// was BROOM_ROWS rows ago at the least. Rolled on a stream of its own.
+const BROOM_SHARE = 1, BROOM_ROWS = 3;
+
 export class Level {
   constructor(world, rng) {
     this.world = world;
@@ -220,6 +226,7 @@ export class Level {
     this.rngTower = rng;         // what the tower does (window guards): rolled apart so the geometry stays comparable
     this.rngPower = rng;         // the power-ups: their own stream, so the tower is the same with and without them
     this.rngCuckoo = rng;        // the parlour's cuckoos
+    this.rngBroom = rng;         // the potion room's brooms
     this.rngFauna = rng;         // bats and the flock's timing: apart again, so only the flock's two floors change the tower
     this.rngGates = rng;         // where the gates are
     this.rngDark = rng;          // where the lights are out
@@ -261,6 +268,7 @@ export class Level {
     this.pendingGapCap = null; // cap the next gap after an all-dry row
     this.rowIndex = 0;
     this.lastCuckooRow = -9;     // row index of the last cuckoo clock
+    this.lastBroomRow = -9;      // row index of the last broom
     this.lastLayout = null;
     this.rowsSinceHeart = 0;
     this.lastHadCenter = true;   // the ground counts: no swing right above the start
@@ -478,6 +486,19 @@ export class Level {
     const cuckoo = new Cuckoo(ledge, this.child(this.rngCuckoo));
     this.world.enemies.push(cuckoo);
     return cuckoo;
+  }
+
+  // A broom on a healthy ledge of this row that is long enough to land beside it (the long one first; a normal one
+  // will do). One thing per ledge.
+  spawnBroom(platforms) {
+    const rb = this.rngBroom;
+    const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p);
+    const ledge = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
+    if (!ledge) return null;
+    const half = ledge.boxW / 2 - 34;
+    const broom = new Broom(ledge, rb.range(-half, half), this.child(rb));
+    this.world.enemies.push(broom);
+    return broom;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -887,6 +908,8 @@ export class Level {
     if (this.place.inside && this.zone(y).room === 'greenhouse' && !solid && this.rngSnap.chance(SNAP_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastSnapRow >= SNAP_ROWS && this.spawnSnapper(platforms)) this.lastSnapRow = this.rowIndex;
     // The parlour's cuckoo clock, after those who were on the ledges before it.
     if (this.place.inside && this.zone(y).room === 'parlour' && !solid && this.rngCuckoo.chance(CUCKOO_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastCuckooRow >= CUCKOO_ROWS && this.spawnCuckoo(platforms)) this.lastCuckooRow = this.rowIndex;
+    // The potion room's broom, after those who were on the ledges before it.
+    if (this.place.inside && this.zone(y).room === 'potions' && !solid && this.rngBroom.chance(BROOM_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastBroomRow >= BROOM_ROWS && this.spawnBroom(platforms)) this.lastBroomRow = this.rowIndex;
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;

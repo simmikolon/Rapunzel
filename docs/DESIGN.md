@@ -490,6 +490,29 @@ is a pool to draw from, not a promise.
   that covers the clock takes it away. 0.9 per 100 m of parlour.
   💡 it strikes the hour the clock on the tower's wall shows; a long
   case clock whose pendulum is the bar.
+- ✅ the broom (inside, the potion room only; `Broom` in
+  `src/enemies.js`, `src/art/broom.js`, `Player.shove`;
+  `element/broom`): the potion room's own, the one that was bewitched
+  to fetch water and cannot be stopped. A stick with a carved knob
+  for a head, a red binding, a skirt of straw that parts into two
+  feet, and a pail brim-full of water in each hand. It walks its
+  ledge from end to end at 70 px/s. It takes no heart: it sweeps.
+  When the prince is at its ledge's height and within 190 px it
+  stops, leans back with a "!" for 0.35 s (the telegraph), and sweeps
+  along the ledge toward him at 300 px/s for 0.45 s; then it walks on
+  and leaves him be for 1.2 s. Whom it touches, walking or sweeping,
+  it sweeps aside, away from itself: 620 px/s sideways with a hop of
+  700, and for 0.28 s (some 170 px) he cannot steer against it. Off
+  the ledge, if he stood near its end. A pogo on its head knocks it
+  over, and so does the boost (the punch's three suns): the pails
+  spill, it lies on its back for 3.5 s, eyes two crosses, and then it
+  gets up again, as it does in the tale. Lying there it is nothing.
+  Under the cloak it sees nobody and sweeps nobody. A row of the
+  potion room has one with pacing (none in a breather) on a healthy
+  long or normal ledge with nobody on it, three rows apart at the
+  least, on a stream of its own: 1.25 per 100 m of potion room.
+  💡 chopped in two it is two (the tale's end); it leaves a wet
+  stretch one slips on; the apprentice comes and takes it home.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -612,9 +635,10 @@ to be built; each lives in its room and nowhere else):
 - ✅ cuckoo (the parlour; `element/cuckoo`, see the enemies above):
   its clock hangs over a ledge, and on the tick it shoots out over
   it; out, it is a springboard.
-- 🔜 the broom (the potion room; `element/broom`): the sorcerer's
-  apprentice's, with its two buckets. It walks its ledge and sweeps
-  him off it; it costs no heart, and it always gets up again.
+- ✅ the broom (the potion room; `element/broom`, see the enemies
+  above): the sorcerer's apprentice's, with its two buckets. It walks
+  its ledge and sweeps him off it; it costs no heart, and it always
+  gets up again.
 - 🔜 star sprite (the observatory; `element/starsprite`): it circles
   the hoop of planets on the chain; one lands in the gap.
 
@@ -5092,3 +5116,27 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     in level.js makes the clocks rarer.
   - Seen in still pictures of a headless browser only, never moving;
     its four sounds are written without a way to hear them.
+- 2026-12-01: The broom (`element/broom`), the potion room's own.
+  Decisions:
+  - A pusher: it takes no heart and costs the place one stands on.
+    The potion room is the hardest room but one, so its own resident
+    adds no hits; what it adds is a fall now and then.
+  - It always gets up again: nothing gets rid of it, a pogo buys
+    three and a half seconds. That is the tale, and it keeps a ledge
+    its ledge.
+  - `Player.shove` is new: carried sideways with a hop, and for a
+    moment no steering against it. Without that moment a thumb held
+    the other way would cancel a shove within a tenth of a second
+    (the prince's sideways acceleration is 5200 px/s2). `shoved` is 0
+    wherever there is no broom, so nothing else moves.
+  - The bots first kept clear of it as of something that takes a
+    heart, in the air too, and fell for it (17 falls for 9). Now a
+    broom is nothing to them unless it is on the ledge they land on.
+  - Measured on the potion room's stretch (1000 to 1150 m inside, 120
+    good bold runs on three seed sets, without gates and treasuries),
+    before and with it: hits per 100 m 1.25 and 1.18, the mean climb
+    140 m and 139 m, 29 and 30 runs ended, 9 and 14 of them in a
+    fall. It swept him aside 79 times, 4 runs ended in a fall within
+    3 s of that, and it was knocked over 116 times.
+  - Seen in still pictures of a headless browser only, never moving;
+    its five sounds are written without a way to hear them.

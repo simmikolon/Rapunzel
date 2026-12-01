@@ -20,6 +20,8 @@
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=cuckoo    (inside) a cuckoo clock over the next healthy ledge above the prince with a plain pillar over it (enemies.js
 //                    Cuckoo; its room is the parlour: ?place=inside&room=parlour&at=50&spawn=cuckoo); a ledge is made if none will do
+//   ?spawn=broom     (inside) a broom on the next healthy ledge above the prince (enemies.js Broom; its room is the potion
+//                    room: ?place=inside&room=potions&at=50&spawn=broom); a ledge is made if none is in view
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?spawn=gingerbread  (inside) a gingerbread man on the next healthy ledge above the prince (enemies.js Gingerbread; his room
 //                    is the kitchen: ?place=inside&room=kitchen&at=50&spawn=gingerbread); a ledge is made if none is in view
@@ -204,6 +206,11 @@ export function spawnNear(world, element) {
     let cuckoo = null;
     for (const b of branches) { cuckoo = world.level.spawnCuckoo([b]); if (cuckoo) break; }
     for (let up = 430; !cuckoo && up < 1400; up += 96) { const b = new Platform('branchR', p.y + up, { style: STONE_STYLE, len: 'long' }); cuckoo = world.level.spawnCuckoo([b]); if (cuckoo) world.platforms.push(b); }
+  }
+  if (element === 'broom' && world.place.inside) {
+    let broom = null;
+    for (const b of branches) { broom = world.level.spawnBroom([b]); if (broom) break; }
+    if (!broom) { const b = new Platform('branchR', p.y + 430, { style: STONE_STYLE, len: 'long' }); world.platforms.push(b); world.level.spawnBroom([b]); }
   }
   if (element === 'grabber' && world.place.inside) {
     // the nearest hatch in a pillar above the prince

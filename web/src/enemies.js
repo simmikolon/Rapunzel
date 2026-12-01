@@ -1455,3 +1455,77 @@ export class Cuckoo extends Enemy {
     g.blit(A.bird[0], rx + d * (this.len - 30), sy + k * 8, k > 0 ? { sy: 1 - 0.3 * k, sx: 1 + 0.15 * k } : undefined);
   }
 }
+
+// The broom (art/broom.js): the potion room's own, the one that was bewitched
+// to fetch water and cannot be stopped. It walks its ledge from end to end
+// with a pail in each hand. It takes no heart: it sweeps. When the prince is
+// at its ledge's height and within `sees` px it stops, leans back with a "!"
+// (`wind`, the warning) and sweeps along the ledge toward him at `sweep`
+// px/s for `sweepFor` seconds, then walks on and leaves him be for `rest`.
+// Whom it touches, walking or sweeping, it sweeps aside (world.js meetBroom:
+// player.shove, `shove` px/s sideways with a hop of `hop`, and for `hold`
+// seconds no steering against it): off the ledge, if he stood near its end.
+// A pogo on its head knocks it over, and so does the boost: the pails
+// spill, it lies on its back for `down` seconds, and then it gets up again,
+// as it does in the tale. Lying there it is nothing. Under the cloak it
+// sees nobody and sweeps nobody.
+export const BROOM = { walk: 70, sees: 190, wind: 0.35, sweep: 300, sweepFor: 0.45, rest: 1.2, down: 3.5, rise: 0.4, shove: 620, hop: 700, hold: 0.28, cool: 0.9, w: 52, h: 100 };
+export class Broom extends Enemy {
+  constructor(platform, offset, rng = new RNG()) {
+    super(platform.x + offset, platform.y + BROOM.h / 2);
+    this.kind = 'broom';
+    this.platform = platform; this.rng = rng;
+    this.w = BROOM.w; this.h = BROOM.h;
+    this.dir = rng.chance(0.5) ? 1 : -1;
+    this.state = 'walk';                       // walk | wind | sweep | down | rise | falling
+    this.stateT = 0; this.cool = 0; this.frame = 0;
+    this.vy = 0; this.spin = 0;
+  }
+  get up() { return this.state === 'walk' || this.state === 'wind' || this.state === 'sweep'; }
+  get stompable() { return this.up; }
+  get left() { return this.platform.left + 30; }
+  get right() { return this.platform.right - 30; }
+  to(state) { this.state = state; this.stateT = 0; this.hurtful = this.up; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.cool > 0) this.cool -= dt;
+    const pf = this.platform, K = BROOM;
+    if (this.state === 'falling') {
+      this.vy -= GRAVITY * 0.9 * dt; this.y += this.vy * dt; this.spin += dt * 6;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.to('falling'); this.vy = 120; return; }
+    this.y = pf.y + this.h / 2;
+    const p = world.player, dx = p.x - this.x;
+    const near = this.up && p.y > pf.y - 40 && p.y < pf.y + 260 && Math.abs(dx) < K.sees;
+    this.puzzled = p.hidden && near;
+    if (this.state === 'walk') {
+      this.x += this.dir * K.walk * dt; this.frame = Math.floor(this.t * 6) % 2;
+      if (this.x > this.right) { this.x = this.right; this.dir = -1; } else if (this.x < this.left) { this.x = this.left; this.dir = 1; }
+      if (near && p.seen && this.cool <= 0 && Math.abs(dx) > 8) { this.dir = dx > 0 ? 1 : -1; this.to('wind'); world.onBroomWind(this); }
+    } else if (this.state === 'wind') {
+      if (this.stateT > K.wind) { this.to('sweep'); world.onBroomSweep(this); }
+    } else if (this.state === 'sweep') {
+      this.x = clamp(this.x + this.dir * K.sweep * dt, this.left, this.right);
+      if (this.stateT > K.sweepFor) { this.to('walk'); this.cool = K.rest; }
+    } else if (this.state === 'down') {
+      if (this.stateT > K.down) this.to('rise');
+    } else if (this.stateT > K.rise) { this.to('walk'); this.cool = 0.6; world.onBroomUp(this); }
+  }
+  // It has swept somebody aside: it walks on, and leaves him be for a moment.
+  swept() { this.to('walk'); this.cool = BROOM.cool; }
+  // A pogo on its head, or the boost (the world's boostPunch asks every enemy this way): it is knocked over.
+  stomped(world) { this.to('down'); world.onBroomDown(this); }
+  draw(g, cam, art) {
+    const A = this.dir > 0 ? art.broom.R : art.broom.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.state === 'falling') { g.blit(A.walk[0], sx, cam.sy(this.y), { rot: this.spin }); return; }
+    if (this.state === 'down') { g.blit(A.down, sx, sy); return; }
+    if (this.state === 'rise') { const k = Math.min(1, this.stateT / BROOM.rise); g.blit(A.walk[0], sx, sy, { sy: 0.4 + 0.6 * k, sx: 1.2 - 0.2 * k }); return; }
+    if (this.state === 'wind') { g.blit(A.sweep, sx - this.dir * 4 + Math.round(Math.sin(this.stateT * 50)) * 2, sy); g.text('!', sx, sy - 128, 22, '#ffe9a0', 'center', true); return; }
+    if (this.state === 'sweep') { g.blit(A.sweep, sx, sy); return; }
+    g.blit(A.walk[this.frame], sx, sy - (this.frame ? 4 : 0));
+    if (this.puzzled) g.text('?', sx, sy - 128, 22, PUZZLED, 'center', true);
+  }
+}
