@@ -5095,25 +5095,6 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Simon: the art's budget of 80 MB is not to stand in the way of
     them. Small figures do not come near it; if one does, the budget
     is raised and it is said here.
-- 2026-12-01: Who plays, and what the enemies are (`docs/enemy-roster`).
-  Simon, with the first three enemies built:
-  - That children play the game is no longer quite the rule: they may,
-    but it is mostly adults who will buy and install it, since they
-    are the ones with an iPhone. So it is not to be taken too
-    strictly. It still serves to make the game prettier and sweeter
-    and cheerful, and so that adults too can play it with no effort.
-    Decision: children are no longer the measure of how hard a thing
-    may be or of what kind of enemy may be in the game (a pusher, one
-    that follows, a missile); what stays is that everything is
-    telegraphed, nothing is a trap without a way out, and it is cute.
-    `CLAUDE.md` and the vision say so now.
-  - The enemies and their looks: this is a fairy tale, so they may
-    well be fabled creatures, with a touch of it, the witch's side
-    above all. Decision: the next three are her following, the
-    apprentice, a will-o'-the-wisp and an imp who throws her potions,
-    and the catalogue has more of the kind for her rooms. They bring
-    three kinds of doing the game has not had: one that follows, one
-    that throws, and one that bumbles across with no aim at all.
 - 2026-12-01: The magpie (`element/magpie`), the first of the roster.
   Decisions:
   - She costs no heart, in any way: flying into her is nothing. What
@@ -5219,6 +5200,25 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Seen in still pictures of a headless browser only (the world
     stepped by hand); the grinding and the crack are written without
     a way to hear them.
+- 2026-12-01: Who plays, and what the enemies are (`docs/enemy-roster`).
+  Simon, with the first three enemies built:
+  - That children play the game is no longer quite the rule: they may,
+    but it is mostly adults who will buy and install it, since they
+    are the ones with an iPhone. So it is not to be taken too
+    strictly. It still serves to make the game prettier and sweeter
+    and cheerful, and so that adults too can play it with no effort.
+    Decision: children are no longer the measure of how hard a thing
+    may be or of what kind of enemy may be in the game (a pusher, one
+    that follows, a missile); what stays is that everything is
+    telegraphed, nothing is a trap without a way out, and it is cute.
+    `CLAUDE.md` and the vision say so now.
+  - The enemies and their looks: this is a fairy tale, so they may
+    well be fabled creatures, with a touch of it, the witch's side
+    above all. Decision: the next three are her following, the
+    apprentice, a will-o'-the-wisp and an imp who throws her potions,
+    and the catalogue has more of the kind for her rooms. They bring
+    three kinds of doing the game has not had: one that follows, one
+    that throws, and one that bumbles across with no aim at all.
 - 2026-12-01: The witch's apprentice (`element/apprentice`), the first
   of the witch's following. Decisions:
   - She has no aim: her hat is over her eyes. An enemy that is in the
