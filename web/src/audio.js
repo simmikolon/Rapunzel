@@ -563,6 +563,10 @@ class Synth {
   hop() {
     this.noise({ dur: 0.08, vol: 0.08, filter: 'lowpass', freq: 700, to: 250 });
   }
+  // The snapping plant (enemies.js Snapper): it opens, a wet creak going up; it snaps shut, a clap; it burps a sun.
+  snapOpen() { this.tone({ type: 'sawtooth', freq: 180, to: 420, dur: 0.16, vol: 0.06 }); }
+  snap() { this.noise({ dur: 0.05, vol: 0.14, filter: 'bandpass', freq: 1300, q: 2 }); this.tone({ type: 'square', freq: 300, to: 120, dur: 0.06, vol: 0.07 }); }
+  burp() { this.tone({ type: 'sawtooth', freq: 140, to: 90, dur: 0.16, vol: 0.09, delay: 0.1 }); }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps
