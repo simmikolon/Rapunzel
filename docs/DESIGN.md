@@ -20,7 +20,10 @@ Legend: ✅ exists · 🔜 planned next · 💡 idea · ❓ open question · ⚠
 A pogo-stick climb up Rapunzel's tower, inspired by a five-year-old's
 drawings. The prince bounces up branches of the two trees and ribbons
 tied to Rapunzel's braid while the witch and the forest try to stop him.
-Audience: kids first (the author's daughter), adults for high scores.
+Audience (since 2026-12-01): mostly adults, who are the ones with an
+iPhone, and children too; it began as kids first (the author's
+daughter). So: cute, cheerful, a fairy tale, and easy for anybody to
+pick up.
 
 **Where it is going**: a row of towers with Rapunzel waiting at the top
 of each. It is always the same tower: every time he reaches her, the
@@ -461,7 +464,13 @@ Why, and the rules for all of them:
   18 x 15 with four frames is 70 KB of the start's budget); the work is
   the simulator, a bot that knows it and baselines set anew.
 - A pusher is hard on a child (children die by falling): inside only,
-  on wide walkways.
+  on wide walkways. (Since 2026-12-01 children are no longer the
+  measure of what may be in the game, see the decision log: a pusher
+  is to be fair, as everything is, and may be anywhere.)
+- It is a fairy tale: an enemy may well be a fabled creature, a
+  little uncanny and still sweet, and the witch's side above all. The
+  forest's animals are for the first towers; what the witch sends and
+  what her magic wakes is for all the rest.
 
 Small ones that cost no heart:
 - 🔜 magpie (`element/magpie`): the thief. She takes the suns before
@@ -511,11 +520,25 @@ The tower wakes up (medium ones, for the high towers):
 - 💡 shooting stars (the observatory): fall aslant after a twinkle;
   caught with a boost one is a wish.
 
-The witch's following:
-- 💡 the witch's apprentice: a broom too big for her, her hat over her
-  eyes, she wobbles across the picture and bumps into the trunk. She
-  can be landed on: the witch is learnt before the witch.
+The witch's following (the fabled ones; the second three to be built):
+- 🔜 the witch's apprentice (`element/apprentice`): a broom too big
+  for her, her hat over her eyes, she wobbles across the picture and
+  bumps into the trunk. She can be landed on: the witch is learnt
+  before the witch.
+- 🔜 will-o'-the-wisp (`element/wisp`): a small flame with a face in
+  the mist of the deep forest, and inside wherever the lights are out.
+  It follows him for a few seconds, the first one that does, and then
+  tires; it burns, and it is a light.
+- 🔜 imp (`element/imp`): the witch's kobold with a red cap, who sits
+  on a branch or a balcony and lobs her potion flasks in an arc: the
+  first missile. Landing on him is the end of it.
 - 💡 her raven: the clever crow, who stops, looks and then aims.
+- 💡 more of the kind, one for each of her rooms: gingerbread men who
+  run along the kitchen's walkways (a pogo makes crumbs of them, and
+  suns); a mandrake in the greenhouse that shrieks when its pot is
+  landed on; a homunculus in a flask in the potion room; a star
+  sprite in the observatory; a toad with a crown whose tongue pulls
+  him to it.
 
 More, said in passing: a puff cloud with cheeks who blows him sideways
 (a pusher in the sky, ⚠️ a fall for a child, and the simulator does
@@ -4893,3 +4916,22 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Simon: the art's budget of 80 MB is not to stand in the way of
     them. Small figures do not come near it; if one does, the budget
     is raised and it is said here.
+- 2026-12-01: Who plays, and what the enemies are (`docs/enemy-roster`).
+  Simon, with the first three enemies built:
+  - That children play the game is no longer quite the rule: they may,
+    but it is mostly adults who will buy and install it, since they
+    are the ones with an iPhone. So it is not to be taken too
+    strictly. It still serves to make the game prettier and sweeter
+    and cheerful, and so that adults too can play it with no effort.
+    Decision: children are no longer the measure of how hard a thing
+    may be or of what kind of enemy may be in the game (a pusher, one
+    that follows, a missile); what stays is that everything is
+    telegraphed, nothing is a trap without a way out, and it is cute.
+    `CLAUDE.md` and the vision say so now.
+  - The enemies and their looks: this is a fairy tale, so they may
+    well be fabled creatures, with a touch of it, the witch's side
+    above all. Decision: the next three are her following, the
+    apprentice, a will-o'-the-wisp and an imp who throws her potions,
+    and the catalogue has more of the kind for her rooms. They bring
+    three kinds of doing the game has not had: one that follows, one
+    that throws, and one that bumbles across with no aim at all.

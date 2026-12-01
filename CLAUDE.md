@@ -270,7 +270,13 @@ which only copies the two folders together). The design document
   nothing allocated per frame for what there is much of, no text whose
   words change outside the game's font, no new full-screen pass that runs
   all the time.
-- Keep kids in mind: hazards telegraphed, no trap without a way out.
+- Who plays: mostly adults (they are the ones who have the iPhone and buy
+  it), children too. So it is cute, cheerful and easy to pick up for
+  anybody; hazards telegraphed, no trap without a way out. Children are
+  no longer the measure of how hard a thing may be.
+- It is a fairy tale: an enemy may well be a fabled creature, the
+  witch's side above all (her apprentice, wisps, imps), a little
+  uncanny and still sweet.
 - Commit messages describe the change and the measured effect; no model
   names in commits, code or docs.
 
