@@ -47,6 +47,8 @@ class BotInput {
 // A snapping plant on the ledge it lands on: open or about to open, it lands
 // on the ledge's far end; shut, the plant is nothing to it (it bounces on
 // it when its way leads there).
+// The parlour's cuckoo over the ledge it lands on: out, or ticking and out in a moment, it lands on the ledge's
+// far end, past the bird's reach; shut, the clock is nothing to it.
 class Bot {
   constructor(world, input, skill, policy, rng) {
     this.world = world; this.input = input; this.s = SKILLS[skill]; this.policy = policy; this.rng = rng;
@@ -171,7 +173,7 @@ class Bot {
       }
       // a ghost fading in will be there in a moment: a player sees that and
       // keeps clear (and does not waste a boost on what is not there yet)
-      const coming = (e.kind === 'ghost' && e.state === 'in') || (e.kind === 'snapper' && e.state === 'stir');      // (a plant that stirs will be open in a moment)
+      const coming = (e.kind === 'ghost' && e.state === 'in') || (e.kind === 'snapper' && e.state === 'stir') || (e.kind === 'cuckoo' && e.state === 'tick');      // (a plant that stirs will be open in a moment, a clock that ticks has its bird out)
       if ((!e.hurtful && !coming) || e.phase === 'warn') continue;
       const dy = e.y - (p.y + 110);
       const ahead = p.vy > 0 ? (dy > -80 && dy < 360) : (dy < 80 && dy > -360);
@@ -181,11 +183,12 @@ class Bot {
       const e = threat.e;
       const canPunch = this.policy === 'bold' && !threat.noPunch && p.boost >= 1 && p.vy > -200 && threat.dy > 0 && threat.dy < 300;
       const bites = e.kind === 'snapper';
-      if ((e.kind === 'squirrel' || e.kind === 'guard' || e.kind === 'cat' || bites) && target && e.platform === target) {
+      const pecks = e.kind === 'cuckoo';
+      if ((e.kind === 'squirrel' || e.kind === 'guard' || e.kind === 'cat' || bites || pecks) && target && e.platform === target) {
         // A squirrel on the branch we are landing on: a bold player stomps it
         // (aim at it while falling from above), a cautious one lands on the
         // far end of the branch instead of fleeing the platform altogether.
-        if (this.policy === 'bold' && !bites && p.vy < 0 && p.y > e.y + 10) axis = e.x > p.x + 8 ? 1 : e.x < p.x - 8 ? -1 : 0;
+        if (this.policy === 'bold' && !bites && !pecks && p.vy < 0 && p.y > e.y + 10) axis = e.x > p.x + 8 ? 1 : e.x < p.x - 8 ? -1 : 0;
         else {
           const away = e.x > target.x ? target.left + 30 : target.right - 30;
           let dx = away - p.x; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
@@ -233,7 +236,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   if (startM) startAt(world, startM);
   world.start();
   const bot = new Bot(world, input, skill, policy, new RNG(seed * 7919 + 13));
-  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, gingerFright: 0, gingerCaught: 0, snapSprings: 0 };
+  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, gingerFright: 0, gingerCaught: 0, snapSprings: 0, cuckooSprings: 0 };
   const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
   world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; origHurt(pl, src); };
@@ -263,6 +266,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onGingerFright = (e) => { stats.gingerFright++; origFright(e); };
   world.onGingerCaught = (e) => { stats.gingerCaught++; origGinger(e); };
   world.onSnapperSpring = () => { stats.snapSprings++; };      // the snapping plant: how often one was bounced on
+  world.onCuckooSpring = () => { stats.cuckooSprings++; };      // the parlour's cuckoo: how often one was a springboard
   const seenDoors = new Set();
   const seenPowers = new Set();
   const origCut = world.cutBraid.bind(world);
@@ -366,6 +370,7 @@ function summarize(all, cfg) {
     flocks: total('flocks'), flockPass: total('flockPass'), flockTurn: total('flockTurn'), fellAtFlock: total('fellAtFlock'),
     gates: total('gates'), darks: total('darks'),
     vaultDoors: total('vaultDoors'), vaults: total('vaults'), vaultSuns: total('vaultSuns'), vaultSunsOf: total('vaultSunsOf'), vaultHearts: total('vaultHearts'), chests: total('chests'), rescues: total('rescues'),
+    cuckooSprings: total('cuckooSprings'),
     vaultTime: total('vaults') ? +(total('vaultTime') / total('vaults')).toFixed(1) : 0, vaultMaxTime: +Math.max(0, ...all.map((s) => s.vaultMaxTime)).toFixed(1), endedInVault: total('endedInVault'),
     webCatch: total('webCatch'), webFree: total('webFree'), webBite: total('webBite'), webPunch: total('webPunch'),
     gingerFright: total('gingerFright'), gingerCaught: total('gingerCaught'),
@@ -415,6 +420,7 @@ export function formatReport(r) {
   if (r.snapSprings || r.hits.snapper) lines.push(`snappers: bit him ${r.hits.snapper || 0} times, bounced on ${r.snapSprings} times`);
   if (r.gates) lines.push(`gates: gone through ${r.gates} times`);
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
+  if (r.cuckooSprings || r.hits.cuckoo) lines.push(`cuckoos: pecked him ${r.hits.cuckoo || 0} times, a springboard ${r.cuckooSprings} times`);
   if (r.vaultDoors) lines.push(`treasuries: ${r.vaults} entered of ${r.vaultDoors} golden doors; suns ${r.vaultSuns} of ${r.vaultSunsOf}, chests ${r.chests}, visits that restored hearts ${r.vaultHearts}, carried back up by the bubble ${r.rescues} times; ${r.vaultTime} s inside on average (longest ${r.vaultMaxTime} s), runs that ended inside ${r.endedInVault}`);
   if (r.cfg.stages) {
     lines.push(`towers climbed: median ${r.towerMedian}; runs that climbed each ${JSON.stringify(Object.fromEntries(Object.entries(r.towerReach).map(([k, v]) => [k, pct(v)])))}`);

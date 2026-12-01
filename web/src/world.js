@@ -9,7 +9,7 @@ import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
 import { BEAT } from './config.js';
 import { Background } from './background.js';
-import { Witch, Scissors, Flock, GINGER, SNAP } from './enemies.js';
+import { Witch, Scissors, Flock, GINGER, SNAP, CUCKOO } from './enemies.js';
 import { audio } from './audio.js';
 import { PAL as C } from './palette.js';
 import { RNG, overlaps, clamp, TAU } from './util.js';
@@ -101,6 +101,8 @@ export class World {
     this.level.rngTower = new RNG(seed == null ? undefined : hash(seed + 4));
     this.level.rngPower = new RNG(seed == null ? undefined : hash(seed + 5));
     this.level.rngFauna = new RNG(seed == null ? undefined : hash(seed + 6));
+    this.level.rngCuckoo = new RNG(seed == null ? undefined : hash(seed + 23));
+    this.cuckooSaid = false;      // this round has said what a cuckoo is
     this.level.rngGates = new RNG(seed == null ? undefined : hash(seed + 7));
     this.level.rngDark = new RNG(seed == null ? undefined : hash(seed + 8));
     this.level.rngVault = new RNG(seed == null ? undefined : hash(seed + 9));
@@ -351,6 +353,7 @@ export class World {
       if (e.kind === 'flock') { this.meetFlock(e); continue; }
       if (e.kind === 'web') { this.meetWeb(e); continue; }
       if (e.kind === 'snapper') { this.meetSnapper(e); continue; }
+      if (e.kind === 'cuckoo') { this.meetCuckoo(e); continue; }
       if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same)
       if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
@@ -730,6 +733,26 @@ export class World {
   onSnapperDazed(e) { this.particles.stars(e.x, e.top + 10); }
   onSnapperSpring(pl, e) {}
   inView(e) { return e.y > this.cam.y - 40 && e.y < this.cam.top + 40; }
+
+  // The parlour's cuckoo (enemies.js Cuckoo), out on its tongs: who comes down on it is thrown up as off a spring
+  // and it is back in its clock at once; who comes up through it or runs into it is pecked. The boost knocks it
+  // silly for good (a punch like any other). Under the cloak he passes through. In its clock it is nothing.
+  meetCuckoo(e) {
+    const pl = this.player;
+    if (!e.out) return;
+    if (pl.shielded) { this.boostPunch(e); return; }
+    if (pl.vy < 0 && pl.y > e.y - 10) {
+      e.bounced(this); pl.spring(e.top, CUCKOO.spring);
+      this.audio.spring(); this.audio.cuckooSquawk(); this.cam.shake(2, 0.1);
+      this.particles.sparkles(e.x, e.top, 6);
+      this.onCuckooSpring(pl, e);
+    } else if (!pl.hidden) pl.hit(e);
+  }
+  onCuckooTick(e) { if (this.seesCuckoo(e)) this.audio.cuckooTick(); }
+  onCuckooOut(e) { if (this.seesCuckoo(e)) { this.audio.cuckoo(); if (!this.cuckooSaid) { this.cuckooSaid = true; this.toast('Cuckoo! Come down on it and it throws you up', '#bfe6ff', 2.6); } } }
+  onCuckooBroken(e) { this.audio.cuckooBroken(); this.particles.stars(e.root + e.dir * 40, e.y); }
+  onCuckooSpring(pl, e) {}
+  seesCuckoo(e) { return e.y > this.cam.y - 40 && e.y < this.cam.top + 40; }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {

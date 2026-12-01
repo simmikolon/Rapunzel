@@ -2,6 +2,7 @@ import { W, H, GRAVITY, PARALLAX_TOWER } from './config.js';
 import { TAU, clamp, RNG } from './util.js';
 import { Platform } from './platforms.js';
 import { PAL as C } from './palette.js';
+import { CUCKOO_LOOK } from './art/cuckoo.js';
 
 // Enemies that fit the fairy tale: crows patrol the air between the trees,
 // spiders dangle from branches on a thread, and the witch sweeps in on her
@@ -1375,5 +1376,82 @@ export class Snapper extends Enemy {
     if (this.state === 'open') { g.blit(set[2], sx, sy); return; }
     if (this.state === 'stir') { g.blit(set[1], sx + Math.sin(this.stateT * 50) * 2, sy, o); g.text('!', sx, sy - 116, 22, '#ffe9a0', 'center', true); return; }
     g.blit(set[this.state === 'dazed' ? 3 : 0], sx, sy, o);
+  }
+}
+
+// The cuckoo (art/cuckoo.js): the parlour's own. A cuckoo clock hangs on the
+// pillar over a ledge, its door toward the room, and it keeps time: shut for
+// `shut` seconds, then it ticks twice, the door open and the beak showing
+// (`tick`, the warning), then the cuckoo shoots out over the ledge on its
+// lazy tongs, calls, and is drawn back in (`out`). It reaches `reach` px
+// from the pillar and never the ledge's last `keep` px: the ledge's free end
+// is always a place to land. Out, the bird and its tongs are a bar across
+// the way, `up` px over the ledge: who comes up through it or runs into it
+// is pecked, a heart; who comes down on it is thrown up as off a spring
+// (`spring`: world.js meetCuckoo), and the bird, startled, is back in its
+// clock at once. The boost knocks it silly for good: it hangs out of its
+// door on a limp spring, and the clock is only a clock.
+// Its box is that bar, from the pillar to the bird's beak, and nothing while
+// the bird is in the clock; its x is the bird's.
+export const CUCKOO = { shut: 1.8, tick: 0.6, out: 0.7, shoot: 0.08, back: 0.2, reach: 150, keep: 72, up: 96, spring: 2300, h: 40 };
+export class Cuckoo extends Enemy {
+  constructor(platform, rng = new RNG()) {
+    const dir = platform.def.dir || 1, root = platform.x - dir * platform.boxW / 2;
+    super(root, platform.y + CUCKOO.up);
+    this.kind = 'cuckoo';
+    this.platform = platform; this.dir = dir; this.root = root;
+    this.reach = Math.min(CUCKOO.reach, platform.boxW - CUCKOO.keep);
+    this.h = CUCKOO.h; this.len = 0;
+    this.hurtful = false;
+    this.state = 'shut';                       // shut | tick | out | back | broken
+    this.stateT = rng.range(0, CUCKOO.shut);   // (they do not all strike at once)
+    this.squash = 0;
+  }
+  get w() { return this.len; }
+  get rect() { return { x: this.dir > 0 ? this.root : this.root - this.len, y: this.y - this.h / 2, w: this.len, h: this.h }; }
+  get stompable() { return false; }            // (what a touch is the world asks it: world.js meetCuckoo)
+  get out() { return this.hurtful; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.squash > 0) this.squash = Math.max(0, this.squash - dt * 5);
+    const pf = this.platform, K = CUCKOO;
+    this.root = pf.x - this.dir * pf.boxW / 2; this.y = pf.y + K.up;
+    const to = (state) => { this.state = state; this.stateT = 0; this.hurtful = state === 'out'; };
+    if (this.state === 'shut') { this.len = 0; if (this.stateT > K.shut) { to('tick'); world.onCuckooTick(this); } }
+    else if (this.state === 'tick') { if (this.stateT > K.tick) { to('out'); world.onCuckooOut(this); } }
+    else if (this.state === 'out') { this.len = this.reach * Math.min(1, this.stateT / K.shoot); if (this.stateT > K.out) to('back'); }
+    else if (this.state === 'back') { this.len = Math.max(0, this.len - this.reach * dt / K.back); if (this.len <= 0) to('shut'); }
+    else this.len = 0;
+    this.x = this.root + this.dir * Math.max(0, this.len - 30);
+  }
+  // Somebody came down on it: it gives, and is gone into its clock.
+  bounced() { this.squash = 1; this.state = 'back'; this.stateT = 0; this.hurtful = false; }
+  // The boost knocked it silly (the world's boostPunch asks every enemy this way): for good.
+  stomped(world) { this.state = 'broken'; this.stateT = 0; this.hurtful = false; this.len = 0; world.onCuckooBroken(this); }
+  draw(g, cam, art) {
+    const A = this.dir > 0 ? art.cuckoo.R : art.cuckoo.L, d = this.dir;
+    const rx = cam.sx(this.root), sy = cam.sy(this.y);
+    const cx = rx - d * 28, top = sy - 52;
+    if (this.state === 'broken') {
+      // it hangs out of its door on its spring, and swings
+      const sw = Math.sin(this.t * 2.2) * 5, hx = rx + d * 16;
+      g.blit(A.clock[1], cx, top);
+      for (let i = 0; i < 7; i++) g.rect(Math.round((hx + sw * i / 7) / 4) * 4 + (i % 2 ? -4 : -12), sy + 4 + i * 8, 16, 4, i % 2 ? CUCKOO_LOOK.spring : CUCKOO_LOOK.springDark);
+      g.blit(A.bird[1], hx + sw, sy + 80, { rot: d * 1.35 + sw * 0.03 });
+      return;
+    }
+    if (this.state === 'tick') {
+      // the clock shakes with each tick, the door is open and the beak shows
+      const j = Math.round(Math.sin(this.stateT * 55)) * 2;
+      g.blit(A.bird[0], rx - d * 14 + d * Math.min(1, this.stateT / 0.12) * 10, sy);
+      g.blit(A.clock[1], cx + j, top);
+      return;
+    }
+    g.blit(A.clock[this.state === 'shut' ? 0 : 1], cx, top);
+    if (this.len <= 0) return;
+    const n = Math.max(1, Math.round(this.len / 28)), span = Math.max(0, this.len - 52);
+    for (let i = 0; i < n; i++) g.blit(A.link, rx + d * (10 + span * (i + 0.5) / n), sy + 6);
+    const k = this.squash;
+    g.blit(A.bird[0], rx + d * (this.len - 30), sy + k * 8, k > 0 ? { sy: 1 - 0.3 * k, sx: 1 + 0.15 * k } : undefined);
   }
 }

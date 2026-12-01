@@ -124,7 +124,8 @@ which only copies the two folders together). The design document
   `?spawn=bat` hangs a bat under the next branch, `?at=170&spawn=flock` builds a
   flock of starlings a dozen metres above the start, `?place=inside&room=kitchen&at=50&spawn=gingerbread` stands a gingerbread man on the next ledge (`art/gingerbread.js`; he
   runs away and costs no heart), `?place=inside&room=greenhouse&at=50&spawn=snapper` stands a snapping plant on the next ledge (`art/snapper.js`; shut it
-  is a spring, open it bites),
+  is a spring, open it bites), `?place=inside&room=parlour&at=50&spawn=cuckoo` hangs a cuckoo clock on the pillar over the next ledge (`art/cuckoo.js`;
+  on the tick the cuckoo shoots out over the ledge),
   `?len=stub|short|long` makes every branch that class, `?dev=1` shows
   altitude, zone and the wall's recipe, `?fx=off|bloom|lines|full` (the glow, the scan lines, both), `?veil=0.3` sets how strongly the
   tower's wall is set back outside (0 to 0.9), `?wall=stone+ivy+lanterns+gargoyles+both` shows one
@@ -223,7 +224,7 @@ which only copies the two folders together). The design document
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `settings.mjs` through the
-  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `gingerbread.mjs` through the kitchen's gingerbread man (his fright, his run and his leap, the crumbs and the suns, the cloak, where he stands), `snapper.mjs` through the greenhouse's snapping plant (its beat, the spring and the burped sun, the bite, the boost, the cloak, where it stands), `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `gingerbread.mjs` through the kitchen's gingerbread man (his fright, his run and his leap, the crumbs and the suns, the cloak, where he stands), `snapper.mjs` through the greenhouse's snapping plant (its beat, the spring and the burped sun, the bite, the boost, the cloak, where it stands), `cuckoo.mjs` through the parlour's cuckoo (its beat, the peck, the springboard, the ledge's free end, the cloak, the boost, where its clock hangs), `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).

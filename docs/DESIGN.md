@@ -465,6 +465,31 @@ is a pool to draw from, not a promise.
   lands on is free: 1.1 per 100 m of greenhouse. 💡 a mandrake beside
   it that shrieks; one that spits its seed; a big one at the room's
   top that has to be fed.
+- ✅ cuckoo (inside, the parlour only; `Cuckoo` in `src/enemies.js`,
+  `src/art/cuckoo.js`; `element/cuckoo`): the parlour's own. A cuckoo
+  clock hangs on the pillar over a ledge, in full colour and in the
+  prince's plane (the clocks on the room's wall are set back, and
+  their cuckoos only nod), its door at its side, toward the room. It
+  keeps time: shut for 1.8 s, then it ticks twice for 0.6 s (the
+  clock shakes, the door is open, the beak shows: the telegraph),
+  then the cuckoo shoots out over the ledge on lazy tongs of pale
+  steel, calls its two notes and is drawn back in after 0.7 s. It
+  reaches 150 px from the pillar and never the ledge's last 72 px:
+  the free end is always a place to land. In its clock it is nothing.
+  Out, bird and tongs are a bar across the way, 96 px over the ledge:
+  who comes up through it or runs into it is pecked, a heart; who
+  comes down on it is thrown up as off a spring (2300 px/s, no pogo
+  counted), and the bird, startled, is back in its clock at once. The
+  boost knocks it silly for good (the punch's three suns): it hangs
+  out of its door on a limp spring, eyes two crosses, and the clock
+  is only a clock. Under the cloak he passes through it. A row of the
+  parlour has one with pacing (none in a breather) over a healthy
+  long or normal ledge with nobody on it, where the pillar over the
+  ledge is plain (no torch, no hatch, no door's frame), three rows
+  apart at the least, on a stream of its own; a gallery built later
+  that covers the clock takes it away. 0.9 per 100 m of parlour.
+  💡 it strikes the hour the clock on the tower's wall shows; a long
+  case clock whose pendulum is the bar.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -584,9 +609,9 @@ to be built; each lives in its room and nowhere else):
 - ✅ snapping plant (the greenhouse; `element/snapper`, see the
   enemies above): in a pot on a ledge. Shut it is a spring, open it
   bites, in a steady beat.
-- 🔜 cuckoo (the parlour; `element/cuckoo`): its clock hangs over a
-  ledge, and on the tick it shoots out over it; out, it is a
-  springboard.
+- ✅ cuckoo (the parlour; `element/cuckoo`, see the enemies above):
+  its clock hangs over a ledge, and on the tick it shoots out over
+  it; out, it is a springboard.
 - 🔜 the broom (the potion room; `element/broom`): the sorcerer's
   apprentice's, with its two buckets. It walks its ledge and sweeps
   him off it; it costs no heart, and it always gets up again.
@@ -5043,3 +5068,27 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     jump's 1650; and the check counts over 8 seeds, not 30.
   - Seen in still pictures of a headless browser only, never moving;
     its three sounds are written without a way to hear them.
+- 2026-12-01: The cuckoo (`element/cuckoo`), the parlour's own.
+  Decisions:
+  - A thrust on a beat, and a springboard for one who times it: it
+    bars the way up through the pillar's half of its ledge for a
+    fifth of the time, and for that fifth it is a lift.
+  - The clock hangs on the pillar, not on the wall: what is in play
+    is in the prince's plane and in full colour, and the wall's own
+    cuckoo clocks stay furniture. It needs a plain stretch of pillar,
+    so there are fewer than the rule alone would give.
+  - The tongs were brass and were lost on the parlour's brown wood:
+    pale steel.
+  - A longer tick (0.6 s for 0.45 s) and a shorter call (0.7 s for
+    0.75 s) after the first measurement: a clearer warning. It moved
+    the bots little (hits 1.34 to 1.31): they come up through the bar
+    from below without looking at the clock.
+  - Measured on the parlour's stretch (850 to 1000 m inside, 120 good
+    bold runs on three seed sets, without gates and treasuries),
+    before and with it: hits per 100 m 1.16 and 1.31, the mean climb
+    141 m and 139 m, 19 and 25 runs ended, 5 and 7 of them in a fall.
+    It pecked 24 times and was a springboard 9 times. The parlour was
+    called a gentle room and is no longer the gentlest; CUCKOO_SHARE
+    in level.js makes the clocks rarer.
+  - Seen in still pictures of a headless browser only, never moving;
+    its four sounds are written without a way to hear them.

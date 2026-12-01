@@ -558,6 +558,13 @@ class Synth {
     this.tone({ type: 'sine', freq: f * 2, dur: 0.08, vol: 0.06 });
   }
   // the summary's counter ticking up
+  // The parlour's cuckoo (enemies.js Cuckoo): its clock ticks twice, quicker and louder than a clock does, before
+  // the door opens; the bird calls its two notes as it shoots out; one who comes down on it gets a squawk and
+  // the twang of the tongs; knocked silly, the spring lets go.
+  cuckooTick() { for (const d of [0, 0.27]) { this.tone({ type: 'square', freq: 1900, dur: 0.03, vol: 0.06, delay: d }); this.tone({ type: 'square', freq: 1300, dur: 0.03, vol: 0.05, delay: d + 0.13 }); } }
+  cuckoo() { this.tone({ type: 'sine', freq: 784, dur: 0.14, vol: 0.16 }); this.tone({ type: 'triangle', freq: 784, dur: 0.14, vol: 0.06 }); this.tone({ type: 'sine', freq: 622, dur: 0.22, vol: 0.16, delay: 0.17 }); this.tone({ type: 'triangle', freq: 622, dur: 0.22, vol: 0.06, delay: 0.17 }); }
+  cuckooSquawk() { this.tone({ type: 'sawtooth', freq: 900, to: 500, dur: 0.12, vol: 0.07 }); this.tone({ type: 'square', freq: 220, to: 660, dur: 0.18, vol: 0.05, delay: 0.02 }); }
+  cuckooBroken() { this.tone({ type: 'square', freq: 700, to: 90, dur: 0.5, vol: 0.08 }); this.tone({ type: 'sine', freq: 1200, to: 300, dur: 0.35, vol: 0.06, delay: 0.05 }); }
   tick() { this.tone({ type: 'square', freq: 1400, dur: 0.025, vol: 0.035 }); }
   // a small hop on the title's lawn: a soft pat instead of the bounce
   hop() {
