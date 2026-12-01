@@ -1,13 +1,18 @@
 config: {"runs":40,"skill":"good","policy":"bold","cap":1500,"startM":0,"gates":false}
-height: median 447 m, mean 531 m, max 1492 m
-reached: 100 m 100%, 200 m 90%, 300 m 78%, 500 m 45%, 800 m 15%
-deaths: {"fell":20,"caught":20}  falls: 50% of deaths, by band {"100":3,"200":3,"300":1,"400":5,"500":3,"600":1,"700":1,"1100":1,"1200":1,"1400":1}
-hits per 100 m: 0.98  by enemy: {"crow":70,"witch":37,"grabber":19,"guard":10,"squirrel":32,"bat":28,"pot":3,"spider":6,"scissors":4}
-hits per 100 m by band: {"0":0.1,"100":0.83,"200":1.32,"300":1.13,"400":1.18,"500":1.66,"600":1.25,"700":1.41,"800":0.93,"900":1,"1000":1.32,"1100":2.16,"1200":1.65,"1300":2,"1400":1.09}
-hits by band and enemy: {"0":{"crow":4},"100":{"squirrel":14,"bat":8,"crow":8,"witch":2},"200":{"crow":8,"witch":10,"grabber":4,"squirrel":11,"bat":8,"spider":3},"300":{"crow":5,"witch":5,"bat":10,"squirrel":6,"spider":2,"scissors":1,"grabber":3},"400":{"crow":9,"witch":5,"grabber":4,"bat":2,"guard":2,"spider":1,"squirrel":1},"500":{"crow":10,"witch":6,"grabber":4,"guard":3},"600":{"crow":6,"guard":2,"witch":2,"scissors":1,"grabber":1},"700":{"crow":7,"scissors":1,"witch":2},"800":{"crow":3,"grabber":1,"guard":1},"900":{"pot":1,"grabber":1,"crow":1,"scissors":1,"witch":1},"1000":{"crow":5,"pot":1},"1100":{"guard":1,"crow":3,"witch":2,"grabber":1},"1200":{"witch":1,"guard":1},"1300":{"crow":1,"witch":1},"1400":{"pot":1}}
-hearts 98, lanterns 391, boosts 966, stomps 151, boost-punches 588, witch events 198
-scissors events 52, braid cuts 45, falls within 15 m above a cut 1
-power-ups: {"magnet":51,"star":29,"feather":42,"spring":43,"cloak":22} of 260 passed, active 39% of the time; deaths by running power-up {"none":31,"magnet":3,"feather":3,"spring":3}
-suns 6783, climb speed 4.34 m/s
-flocks 50: burst through 38 times, turned back 7 times, falls at a flock 0
-magpies 232: took 512 suns; caught 66 times (294 suns back), 44 nests, gone with 161
+height: median 398 m, mean 469 m, max 1469 m
+reached: 100 m 100%, 200 m 88%, 300 m 73%, 500 m 35%, 800 m 10%
+deaths: {"fell":17,"caught":23}  falls: 42% of deaths, by band {"100":2,"200":5,"300":5,"400":1,"600":3,"700":1}
+hits per 100 m: 1.04  by enemy: {"crow":42,"bat":18,"grabber":22,"witch":42,"flask":10,"spider":2,"squirrel":25,"apprentice":3,"hedgehog":10,"gargoyle":6,"guard":8,"pot":3,"scissors":2,"wisp":2}
+hits per 100 m by band: {"0":0.15,"100":1.01,"200":1.17,"300":1.44,"400":1.59,"500":1.5,"600":0.76,"700":1.58,"800":1,"900":1.9,"1000":2.02,"1100":1,"1200":2.63,"1300":1,"1400":2.9}
+hits by band and enemy: {"0":{"apprentice":2,"crow":4},"100":{"squirrel":14,"bat":8,"witch":8,"flask":2,"crow":3,"wisp":1,"hedgehog":2},"200":{"crow":3,"bat":9,"grabber":2,"witch":9,"apprentice":1,"hedgehog":2,"squirrel":10,"flask":1},"300":{"grabber":8,"spider":2,"crow":6,"witch":5,"squirrel":1,"hedgehog":6,"flask":2,"wisp":1,"gargoyle":2},"400":{"witch":7,"flask":3,"crow":6,"grabber":4,"gargoyle":2,"scissors":1,"guard":2,"bat":1},"500":{"grabber":3,"witch":4,"flask":2,"crow":4,"guard":1,"pot":2},"600":{"witch":3,"grabber":1,"guard":2},"700":{"crow":4,"grabber":2,"witch":2,"guard":1},"800":{"crow":3,"gargoyle":1},"900":{"witch":1,"guard":2,"crow":4},"1000":{"pot":1,"witch":2,"crow":1,"grabber":1},"1100":{"scissors":1,"grabber":1},"1200":{"crow":2,"witch":1},"1300":{"gargoyle":1},"1400":{"crow":2}}
+hearts 82, lanterns 370, boosts 858, stomps 121, boost-punches 470, witch events 174
+scissors events 48, braid cuts 43, falls within 15 m above a cut 0
+power-ups: {"magnet":49,"star":20,"feather":39,"cloak":24,"spring":38} of 235 passed, active 40% of the time; deaths by running power-up {"magnet":2,"none":35,"spring":2,"feather":1}
+suns 5857, climb speed 4.35 m/s
+flocks 43: burst through 31 times, turned back 3 times, falls at a flock 0
+magpies 213: took 424 suns; caught 50 times (188 suns back), 54 nests, gone with 116
+hedgehogs: pricked 10 times, thrown on their backs 15 times, bounced on 5 times
+gargoyles: woke 56 times, hit 6 times, broken 18
+the witch's apprentice: came 120 times, hit 3 times, sent tumbling 20
+wisps: woke 68 times, burnt him 2 times, put out 21
+imps: threw 39 flasks, 10 of them hit; knocked off their seats 11

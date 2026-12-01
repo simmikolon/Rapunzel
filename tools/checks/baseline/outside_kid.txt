@@ -1,13 +1,17 @@
 config: {"runs":40,"skill":"kid","policy":"cautious","cap":1500,"startM":0,"gates":false}
-height: median 78 m, mean 76 m, max 201 m
-reached: 100 m 33%, 200 m 3%, 300 m 0%, 500 m 0%, 800 m 0%
-deaths: {"fell":35,"caught":5}  falls: 88% of deaths, by band {"0":26,"100":9}
-hits per 100 m: 1.34  by enemy: {"crow":28,"spider":5,"squirrel":3,"bat":2,"witch":3}
-hits per 100 m by band: {"0":0.96,"100":3.45,"200":100}
-hits by band and enemy: {"0":{"crow":23,"spider":2},"100":{"spider":3,"crow":5,"squirrel":3,"bat":1,"witch":3},"200":{"bat":1}}
-hearts 10, lanterns 65, boosts 133, stomps 21, boost-punches 10, witch events 7
-scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"magnet":11,"spring":13,"feather":10,"star":2} of 53 passed, active 31% of the time; deaths by running power-up {"none":28,"magnet":3,"feather":2,"spring":6,"star":1}
-suns 1065, climb speed 3.24 m/s
-flocks 1: burst through 0 times, turned back 0 times, falls at a flock 0
-magpies 39: took 85 suns; caught 14 times (80 suns back), 10 nests, gone with 0
+height: median 78 m, mean 89 m, max 365 m
+reached: 100 m 33%, 200 m 13%, 300 m 3%, 500 m 0%, 800 m 0%
+deaths: {"fell":34,"caught":6}  falls: 85% of deaths, by band {"0":27,"100":4,"200":3}
+hits per 100 m: 1.77  by enemy: {"crow":24,"apprentice":7,"spider":11,"witch":8,"squirrel":4,"wisp":1,"hedgehog":6,"bat":2}
+hits per 100 m by band: {"0":0.89,"100":3.72,"200":6.32,"300":3.08}
+hits by band and enemy: {"0":{"crow":15,"apprentice":6,"spider":2},"100":{"crow":6,"squirrel":4,"spider":6,"witch":4,"apprentice":1,"wisp":1,"hedgehog":5},"200":{"spider":3,"witch":4,"bat":1,"crow":2,"hedgehog":1},"300":{"bat":1,"crow":1}}
+hearts 21, lanterns 82, boosts 184, stomps 24, boost-punches 28, witch events 14
+scissors events 1, braid cuts 1, falls within 15 m above a cut 0
+power-ups: {"magnet":14,"star":4,"feather":12,"spring":10,"cloak":1} of 59 passed, active 31% of the time; deaths by running power-up {"none":28,"magnet":4,"feather":2,"cloak":1,"spring":5}
+suns 1185, climb speed 3.09 m/s
+flocks 2: burst through 2 times, turned back 0 times, falls at a flock 0
+magpies 42: took 103 suns; caught 11 times (70 suns back), 15 nests, gone with 0
+hedgehogs: pricked 6 times, thrown on their backs 0 times, bounced on 0 times
+the witch's apprentice: came 25 times, hit 7 times, sent tumbling 7
+wisps: woke 7 times, burnt him 1 times, put out 3
+imps: threw 2 flasks, 0 of them hit; knocked off their seats 1
