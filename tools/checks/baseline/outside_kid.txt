@@ -1,12 +1,13 @@
-config: {"runs":40,"skill":"kid","policy":"cautious","cap":1500,"startM":0}
-height: median 72 m, mean 74 m, max 229 m
+config: {"runs":40,"skill":"kid","policy":"cautious","cap":1500,"startM":0,"gates":false}
+height: median 72 m, mean 74 m, max 213 m
 reached: 100 m 25%, 200 m 5%, 300 m 0%, 500 m 0%, 800 m 0%
-deaths: {"fell":33,"caught":7}  falls: 82% of deaths, by band {"0":28,"100":5}
-hits per 100 m: 1.35  by enemy: {"crow":25,"squirrel":5,"bat":4,"spider":4,"witch":2}
-hits per 100 m by band: {"0":0.9,"100":3.85,"200":6.67}
-hits by band and enemy: {"0":{"crow":21,"spider":2},"100":{"squirrel":5,"crow":4,"bat":3,"spider":2,"witch":1},"200":{"bat":1,"witch":1}}
-hearts 7, lanterns 63, boosts 130, stomps 12, boost-punches 11, witch events 7
+deaths: {"fell":35,"caught":5}  falls: 88% of deaths, by band {"0":28,"100":6,"200":1}
+hits per 100 m: 1.31  by enemy: {"crow":26,"squirrel":5,"bat":3,"spider":4,"witch":1}
+hits per 100 m by band: {"0":0.9,"100":3.67,"200":7.14}
+hits by band and enemy: {"0":{"crow":21,"spider":2},"100":{"squirrel":5,"crow":5,"bat":2,"spider":2,"witch":1},"200":{"bat":1}}
+hearts 9, lanterns 64, boosts 130, stomps 14, boost-punches 9, witch events 6
 scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"magnet":12,"star":3,"feather":9,"spring":12} of 53 passed, active 31% of the time; deaths by running power-up {"star":2,"none":27,"magnet":4,"feather":2,"spring":5}
-suns 966, climb speed 3.26 m/s
+power-ups: {"magnet":12,"star":3,"feather":9,"spring":12,"cloak":1} of 53 passed, active 32% of the time; deaths by running power-up {"star":2,"none":27,"magnet":3,"feather":2,"spring":5,"cloak":1}
+suns 979, climb speed 3.27 m/s
 flocks 2: burst through 1 times, turned back 0 times, falls at a flock 0
+wisps: woke 3 times, burnt him 0 times, put out 2
