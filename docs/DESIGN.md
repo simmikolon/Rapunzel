@@ -4993,5 +4993,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     He took fright 386 times and was caught 114 times, by bots who do
     not go after him. So the climb is as it was; what moved in the
     hits is other enemies met on other paths, not him.
+  - On the fixed seeds (the inside's baseline, 120 good bold runs
+    from the hall, without gates and treasuries), before and with
+    him: the median 500 m and 500 m, the mean 638 m and 636 m, hits
+    per 100 m 1.03 and 1.04, 89 and 88 runs ended by a hit, 26 and
+    26 by a fall, 5 and 6 reached 1500 m. In those runs: took fright
+    130 times, caught 47. The baseline is the new report.
   - Seen in still pictures of a headless browser only, never moving;
     his three sounds are written without a way to hear them.
