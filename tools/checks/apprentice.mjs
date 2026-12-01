@@ -1,12 +1,12 @@
 // The witch's apprentice (web/src/enemies.js Apprentice), in the browser, the world stepped by hand. With
 // ?spawn=apprentice she waits outside the picture a few metres above the prince. He within reach of her height,
-// she peeks in at the edge, giggles and it is said who she is; then she crosses, the broom bucking under her (she
-// goes up and down by more than a metre), and costs a heart while she flies. Where there are trees she flies into
-// the far trunk and hangs there dazed and harmless, turns round, does it again the other way and is off. A pogo
+// she peeks in at the edge, giggles and it is said who she is; then she crosses once, the broom bucking under her
+// (she goes up and down by a metre), and costs a heart while she crosses. Where there are trees she flies into
+// the far trunk and hangs there dazed and harmless; then she is off, up and away, harmless too, and gone. A pogo
 // on her hat sends her tumbling, in flight or dazed, and so does the boost (three suns). Above the trees she
-// bumps into nothing: across, round outside the picture, back, gone. And the plan: the endless tower outside has
-// its first between 60 and 90 m (none on the first tower's stretch) and then one every 80 to 130 m, fewer higher
-// up, none inside; in the towers the first has none and the second has her. Pictures.
+// bumps into nothing: across, and gone. And the plan: the endless tower outside has its first between 60 and
+// 90 m (none on the first tower's stretch) and then one every 80 to 130 m, fewer higher up, none inside; in the
+// towers the first has none and the second has her. Pictures.
 import { launch, GAME, OUT, begin } from './lib.mjs';
 const browser = await launch();
 const errors = [];
@@ -36,7 +36,7 @@ const start = async (page) => {
     spawnNear(w, 'apprentice');
     const e = w.enemies.find((q) => q.kind === 'apprentice');
     window.__a = e;
-    window.__state = () => ({ state: e.state, x: Math.round(e.x), y: Math.round(e.y - e.baseY), dir: e.dir, hurtful: e.hurtful, passes: e.passes, dead: e.dead, alive: e.alive, hearts: pl.hearts, suns: w.suns, stomps: w.stomps });
+    window.__state = () => ({ state: e.state, x: Math.round(e.x), y: Math.round(e.y - e.baseY), dir: e.dir, hurtful: e.hurtful, dead: e.dead, alive: e.alive, hearts: pl.hearts, suns: w.suns, stomps: w.stomps });
     window.__step = (s) => { for (let t = 0; t < s; t += 1 / 120) { w.update(1 / 120); w.enemies = w.enemies.filter((q) => q === e); w.pickups.length = 0; } return window.__state(); };
     window.__run = (until, max = 12) => { let t = 0; for (; t < max && e.state !== until && e.alive && !e.dead; t += 1 / 120) window.__step(1 / 120); return { ...window.__state(), t: +t.toFixed(2) }; };
     // he flies into her from below (0) or comes down on her hat (1)
@@ -58,14 +58,13 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     while (e.state === 'fly' && t < 6) { window.__step(1 / 120); t += 1 / 120; if (e.state === 'fly') { lo = Math.min(lo, e.y - e.baseY); hi = Math.max(hi, e.y - e.baseY); hurt = hurt && e.hurtful; } }
     return { ...window.__state(), took: +t.toFixed(2), speed: Math.round(Math.abs(e.x - x0) / t), swing: Math.round(hi - lo), hurt };
   });
-  check('she crosses at 150 px/s, up and down by more than a metre, a danger all the way, and flies into the far trunk: dazed and harmless', fly.state === 'dazed' && Math.abs(fly.x) === 262 && fly.speed > 135 && fly.speed < 165 && fly.swing > 100 && fly.hurt && !fly.hurtful && fly.passes === 1, fly);
+  check('she crosses at 170 px/s, up and down by a metre, a danger all the way, and flies into the far trunk: dazed and harmless', fly.state === 'dazed' && Math.abs(fly.x) === 262 && fly.speed > 155 && fly.speed < 185 && fly.swing > 80 && fly.swing < 130 && fly.hurt && !fly.hurtful, fly);
   await page.evaluate(() => window.__step(0.3));
   await shot(page, '2_bonk');
   const dazed = await page.evaluate(() => window.__onto(0));
   check('dazed, flying into her is nothing', dazed.state === 'dazed' && dazed.hearts === fly.hearts && !dazed.dead, dazed);
-  const again = await page.evaluate(() => { const a = window.__run('fly', 3), dir = a.dir; window.__step(1.6); const mid = window.__state(); const b = window.__run('dazed', 6), c = window.__run('leave', 3), d = window.__run('none', 6); return { a, dir, mid, b, c, d }; });
-  await page.evaluate(() => {});
-  check('she turns round and does it again the other way, and after the second trunk she is off and gone', again.a.state === 'fly' && again.dir === -fly.dir && again.b.state === 'dazed' && again.b.passes === 2 && Math.sign(again.b.x) === -Math.sign(fly.x) && again.c.state === 'leave' && !again.d.alive, again);
+  const off = await page.evaluate(() => { const a = window.__run('leave', 3); window.__step(0.3); const touch = window.__onto(0); const d = window.__run('none', 6); return { a, touch, d }; });
+  check('then she has had enough: off the way she came, up and away, harmless, and gone', off.a.state === 'leave' && off.a.dir === -fly.dir && !off.a.hurtful && off.touch.hearts === fly.hearts && !off.d.alive, off);
   await page.close();
 }
 {
@@ -84,7 +83,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
 {
   const page = await open('at=70&spawn=apprentice');
   await start(page);
-  const punch = await page.evaluate(() => { window.__run('dazed', 8); const w = window.game.world, pl = w.player, e = window.__a, was = window.__state(); pl.frozen = false; pl.shield = 1; let n = 0; while (!e.dead && n++ < 40) { pl.x = e.x; pl.y = e.y - 150; pl.prevY = pl.y - 4; pl.vy = 300; pl.shield = 1; w.update(1 / 120); } return { was, now: window.__state() }; });
+  const punch = await page.evaluate(() => { window.__run('dazed', 8); window.__step(0.2); const w = window.game.world, pl = w.player, e = window.__a, was = window.__state(); pl.frozen = false; pl.shield = 1; let n = 0; while (!e.dead && n++ < 40) { pl.x = e.x; pl.y = e.y - 150; pl.prevY = pl.y - 4; pl.vy = 300; pl.shield = 1; w.update(1 / 120); } return { was, now: window.__state() }; });
   check('the boost sends her tumbling too, dazed as she is: three suns', punch.was.state === 'dazed' && punch.now.dead && punch.now.suns === punch.was.suns + 3 && punch.now.hearts === punch.was.hearts, punch);
   await page.close();
 }
@@ -92,7 +91,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   const page = await open('at=520&spawn=apprentice');
   await start(page);
   const sky = await page.evaluate(() => { window.__run('fly', 3); const e = window.__a; let t = 0, turned = 0, dir = e.dir, far = 0, states = new Set(); while (e.alive && t < 20) { window.__step(1 / 120); t += 1 / 120; states.add(e.state); far = Math.max(far, Math.abs(e.x)); if (e.dir !== dir) { turned++; dir = e.dir; } } return { alive: e.alive, turned, far: Math.round(far), states: [...states], t: +t.toFixed(1) }; });
-  check('above the trees she bumps into nothing: across, round outside the picture, back, and gone', !sky.alive && sky.turned === 1 && sky.far > 480 && !sky.states.includes('dazed'), sky);
+  check('above the trees she bumps into nothing: across, and gone', !sky.alive && sky.turned === 0 && sky.far > 480 && !sky.states.includes('dazed') && sky.t < 7, sky);
   await page.close();
 }
 

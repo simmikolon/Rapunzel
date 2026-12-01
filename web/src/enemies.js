@@ -1257,19 +1257,19 @@ export class Cat extends Enemy {
 
 // The witch's apprentice (outside): a little witch on a broom too big for
 // her, her hat over her eyes. She does not come for the prince, she cannot
-// see him: she crosses the picture at her own height, the broom bucking
-// under her (a slow sway of APPRENTICE.wobble and a quick jitter on it), so
-// that where she will be is a guess. She is planned like an event (level.js):
-// when the prince comes up to her height she peeks in at the picture's edge
-// and giggles (a "!", APPRENTICE.peek seconds), then sets off. Where there
-// are trees she flies straight into the far trunk: a thunk, stars, and for
-// APPRENTICE.dazed seconds she hangs there dazed and harmless, her hat
-// knocked off her eyes; then she turns round and does it again the other
-// way, and after the second trunk she is off, up and away. Above the trees
-// she crosses, turns outside the picture and crosses back. Flying she
-// costs a heart; a pogo on her hat or the boost sends her tumbling, in
-// flight or dazed. The witch is learnt before the witch.
-export const APPRENTICE = { peek: 0.7, speed: 150, wobble: 62, sway: 3.6, jitter: 16, bonkAt: 262, dazed: 1.3, sees: [620, 260], w: 60, h: 72 };
+// see him: she crosses the picture once at her own height, the broom
+// bucking under her (a slow sway of APPRENTICE.wobble and a quick jitter on
+// it), so that where she will be is a guess. She is planned like an event
+// (level.js): when the prince comes up to her height she peeks in at the
+// picture's edge and giggles (a "!", APPRENTICE.peek seconds), then sets
+// off. Where there are trees she flies straight into the far trunk: a
+// thunk, stars, and for APPRENTICE.dazed seconds she hangs there dazed, her
+// hat knocked off her eyes; then she has had enough and is off, up and
+// away. Above the trees she crosses and is gone. Crossing she costs a
+// heart; dazed and leaving she hurts nobody. A pogo on her hat or the boost
+// sends her tumbling, whatever she is doing. The witch is learnt before the
+// witch.
+export const APPRENTICE = { peek: 0.7, speed: 170, wobble: 48, sway: 3.6, jitter: 12, bonkAt: 262, dazed: 1.3, sees: [620, 260], w: 60, h: 72 };
 export class Apprentice extends Enemy {
   // `y`: the height she crosses at; `side`: the edge she comes from (-1 the left one); `trunks`: there are trees to fly into.
   constructor(y, side, trunks, rng = new RNG()) {
@@ -1280,13 +1280,12 @@ export class Apprentice extends Enemy {
     this.hurtful = false;
     this.state = 'wait';                     // wait | peek | fly | dazed | leave
     this.stateT = 0;
-    this.passes = 0;                         // how often she has crossed
     this.phase = rng.range(0, TAU);
     this.tilt = 0; this.vy = 0; this.spin = 0;
   }
   get stompable() { return this.state === 'fly' || this.state === 'dazed' || this.state === 'leave'; }
   hits() { return this.stompable; }           // waiting and peeking she is not in the picture yet
-  get prey() { return this.state === 'dazed'; }      // dazed she hurts nobody, and the boost sends her tumbling all the same (world.js collide)
+  get prey() { return !this.hurtful; }      // dazed and leaving she hurts nobody, and the boost sends her tumbling all the same (world.js collide)
   update(dt, world) {
     this.t += dt; this.stateT += dt;
     if (this.dead) {
@@ -1314,23 +1313,16 @@ export class Apprentice extends Enemy {
       this.tilt = Math.cos(a) * 0.16;
       if (this.trunks && this.x * this.dir >= A.bonkAt) {
         // straight into the trunk
-        this.x = this.dir * A.bonkAt; this.state = 'dazed'; this.stateT = 0; this.hurtful = false; this.passes++;
+        this.x = this.dir * A.bonkAt; this.state = 'dazed'; this.stateT = 0; this.hurtful = false;
         world.onApprenticeBonk(this);
-      } else if (!this.trunks && this.x * this.dir > W / 2 + 110) {
-        // (no trees up here: out of the picture, round, and back)
-        this.passes++;
-        if (this.passes >= 2) this.alive = false; else this.dir = -this.dir;
-      }
+      } else if (!this.trunks && this.x * this.dir > W / 2 + 110) this.alive = false;      // (no trees up here: across, and gone)
     } else if (this.state === 'dazed') {
       this.y -= 26 * dt;                      // she sinks a little
       this.tilt = Math.sin(this.stateT * 9) * 0.22;
-      if (this.stateT > A.dazed) {
-        this.dir = -this.dir; this.stateT = 0; this.hurtful = true; this.baseY = this.y - Math.sin(this.t * A.sway + this.phase) * A.wobble;
-        this.state = this.passes >= 2 ? 'leave' : 'fly';
-      }
+      if (this.stateT > A.dazed) { this.dir = -this.dir; this.stateT = 0; this.state = 'leave'; }
     } else {
-      // enough: off over the trees
-      this.x += this.dir * A.speed * 1.3 * dt; this.y += 260 * dt; this.tilt = -0.25;
+      // enough: off over the trees, the way she came, and nobody's danger any more
+      this.x += this.dir * A.speed * 1.2 * dt; this.y += 300 * dt; this.tilt = -0.25;
       if (this.y > cam.top + 120 || Math.abs(this.x) > W / 2 + 120) this.alive = false;
     }
   }
