@@ -418,8 +418,9 @@ export class Level {
     const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p);
     const branch = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
     if (!branch) return null;
-    const half = branch.boxW / 2 - 40;
-    const hog = new Hedgehog(branch, rh.range(-half, half), rh.range(30, 44), this.child(rh));
+    // (on a branch that is not a long one he keeps to the half by the trunk: enemies.js)
+    const half = branch.boxW / 2 - 40, at = branch.len === 'long' ? rh.range(-half, half) : -branch.def.dir * rh.range(16, half);
+    const hog = new Hedgehog(branch, at, rh.range(30, 44), this.child(rh));
     this.world.enemies.push(hog);
     return hog;
   }

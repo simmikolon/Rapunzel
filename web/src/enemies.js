@@ -1261,7 +1261,8 @@ export class Cat extends Enemy {
 // prince: when somebody is within HOG.sees of him, over his branch or under
 // it, he rolls up (a "!", his spines out all round) and stays where he is
 // until HOG.calm after they have gone, so he is never where he was not a
-// moment ago. Rolled up or not, his spines prick whoever touches him, from
+// moment ago; and on a branch that is not a long one he keeps to the half
+// by the trunk. Rolled up or not, his spines prick whoever touches him, from
 // above too: no pogo. The boost (or the star) throws him on his back, a
 // punch like any other, and for HOG.over seconds he lies there with his
 // feet in the air, harmless, his belly up: coming down on it is a
@@ -1284,8 +1285,10 @@ export class Hedgehog extends Enemy {
     this.vy = 0; this.spin = 0;
     this.puzzled = false;
   }
-  get left() { return this.platform.left + 24; }
-  get right() { return this.platform.right - 24; }
+  // How far he goes: all of a long branch; of a shorter one only the half by the trunk, so that the half toward
+  // the braid, where one lands, is always free of him.
+  get left() { const b = this.platform; return b.len !== 'long' && b.def.dir < 0 ? b.x + 8 : b.left + 24; }
+  get right() { const b = this.platform; return b.len !== 'long' && b.def.dir > 0 ? b.x - 8 : b.right - 24; }
   get stompable() { return false; }          // (what a touch is the world asks him: world.js meetHedgehog)
   get over() { return this.state === 'over'; }
   update(dt, world) {

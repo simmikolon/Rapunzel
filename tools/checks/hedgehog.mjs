@@ -56,7 +56,9 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     for (let i = 0; i < 16 * 120; i++) { window.__step(1 / 120); seen.add(h.state); lo = Math.min(lo, h.x); hi = Math.max(hi, h.x); fastest = Math.max(fastest, Math.abs(h.x - x0) * 120); x0 = h.x; }
     return { states: [...seen].sort(), lo: Math.round(lo), hi: Math.round(hi), left: Math.round(b.left), right: Math.round(b.right), fastest: Math.round(fastest) };
   });
-  check('he trundles along his branch, slowly, and stops for a sniff; nobody near, he does not roll up', walk.states.join() === 'sniff,walk' && walk.lo >= walk.left && walk.hi <= walk.right && walk.hi - walk.lo > 30 && walk.fastest <= 45, walk);
+  // (of a branch that is not a long one he keeps to the half by the trunk)
+  const mid = (walk.left + walk.right) / 2, half = first.len === 'long' || (first.branch === 'branchL' ? walk.hi <= mid : walk.lo >= mid);
+  check('he trundles along his branch, slowly, and stops for a sniff; nobody near, he does not roll up; the half toward the braid of a shorter branch is free of him', walk.states.join() === 'sniff,walk' && walk.lo >= walk.left && walk.hi <= walk.right && walk.hi - walk.lo > 20 && walk.fastest <= 45 && half, { ...walk, len: first.len });
   await shot(page, '1_walk');
   const ball = await page.evaluate(() => { window.__over(); const a = window.__step(0.1), x = window.__h.x, said = window.game.world.toasts.map((t) => t.text); const b = window.__step(2.5); return { a, b, still: window.__h.x === x, said }; });
   check('the prince over him: he rolls up, stays where he is, and it is said what he is', ball.a.state === 'ball' && ball.b.state === 'ball' && ball.still && ball.said.some((t) => /hedgehog/i.test(t)), ball);
