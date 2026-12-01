@@ -1254,3 +1254,85 @@ export class Cat extends Enemy {
     else if (this.puzzled) g.text('?', sx, sy - 96, 22, PUZZLED, 'center', true);
   }
 }
+
+// The will-o'-the-wisp: a small flame with a face, and the first one that
+// follows him. It hangs in the air where it was put and dozes, small and
+// dim: so it is nothing to touch. When the prince comes within WISP.sees it
+// wakes (a "!", it flares up, WISP.notice seconds: the telegraph) and is
+// after him: it steers for his middle at WISP.speed, a good deal slower
+// than he moves, for WISP.chase seconds, and while it is big and bright it
+// burns (a heart, and it has had its fun). Then it is tired: small again
+// and harmless, it drifts back to where it hung, and after WISP.rest
+// seconds it can wake once more. So it is big or small, and only big it
+// burns. A pogo from above or the boost puts it out for good, big or
+// small. It is a light: inside the tower it lights the wall around it and
+// is seen in the dark, where it lives. Under the cloak it sees nobody, and
+// loses one it was after. `keen` (0 to 1, with altitude) makes it a little
+// faster.
+export const WISP = { sees: 280, notice: 0.5, speed: 190, turn: 4, chase: 4.5, rest: 3.2, far: 900, drift: 70, w: 40, h: 48, color: '#8ff5dc' };
+export class Wisp extends Enemy {
+  constructor(x, y, keen = 0, rng = new RNG()) {
+    super(x, y);
+    this.kind = 'wisp';
+    this.homeX = x; this.homeY = y; this.keen = keen; this.rng = rng;
+    this.w = WISP.w; this.h = WISP.h;
+    this.hurtful = false;
+    this.state = 'doze';                     // doze | notice | chase | tired
+    this.stateT = 0;
+    this.phase = rng.range(0, TAU);
+    this.vx = 0; this.vy = 0;
+    this.big = 0;                            // 0 small and dim .. 1 big and bright
+    this.out = 0;                            // put out: how long ago
+    this.room = null;                        // the room's painter, for its light (inside)
+    this.puzzled = false;
+  }
+  get prey() { return !this.hurtful; }       // small it burns nobody, and the boost puts it out all the same (world.js collide)
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    this.room = world.place.inside ? world.bg.interior : null;
+    if (this.dead) { this.out += dt; this.y += 60 * dt; if (this.out > 0.7) this.alive = false; return; }
+    const p = world.player, cam = world.cam, K = WISP;
+    const dx = p.x - this.x, dy = p.y + 110 - this.y, d = Math.hypot(dx, dy);
+    const grow = (to) => { this.big += clamp(to - this.big, -dt * 4, dt * 4); };
+    if (this.state === 'doze') {
+      grow(0);
+      this.x = this.homeX + Math.sin(this.t * 0.9 + this.phase) * 24; this.y = this.homeY + Math.sin(this.t * 1.7 + this.phase) * 12;
+      const near = world.started && d < K.sees && this.y < cam.top - 30 && this.y > cam.y + 30;
+      this.puzzled = p.hidden && near;
+      if (p.seen && near) { this.state = 'notice'; this.stateT = 0; world.onWispWake(this); }
+    } else if (this.state === 'notice') {
+      grow(1);
+      if (this.stateT > K.notice) { this.state = 'chase'; this.stateT = 0; this.hurtful = true; this.vx = 0; this.vy = 0; }
+    } else if (this.state === 'chase') {
+      grow(1);
+      // it steers for his middle, and never quite straight
+      const sp = K.speed + 50 * this.keen, k = Math.min(1, K.turn * dt), n = d || 1;
+      this.vx += ((dx / n) * sp - this.vx) * k; this.vy += ((dy / n) * sp - this.vy) * k;
+      this.x += this.vx * dt + Math.sin(this.t * 6 + this.phase) * 18 * dt; this.y += this.vy * dt;
+      if (this.stateT > K.chase || !p.seen || Math.abs(dy) > K.far) this.tire();
+    } else {
+      grow(0);
+      // back to where it hung, slowly
+      const hx = this.homeX - this.x, hy = this.homeY - this.y, hd = Math.hypot(hx, hy);
+      if (hd > 4) { this.x += (hx / hd) * K.drift * dt; this.y += (hy / hd) * K.drift * dt; }
+      if (this.stateT > K.rest) { this.state = 'doze'; this.stateT = 0; this.homeX = this.x - Math.sin(this.t * 0.9 + this.phase) * 24; this.homeY = this.y - Math.sin(this.t * 1.7 + this.phase) * 12; }
+    }
+  }
+  tire() { this.state = 'tired'; this.stateT = 0; this.hurtful = false; }
+  onHit(world) { this.tire(); world.onWispBurn(this); }      // it has burnt him: it has had its fun
+  stomped(world) {
+    this.dead = true; this.hurtful = false; this.out = 0;
+    world.onWispOut(this);
+  }
+  draw(g, cam, art) {
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.dead) { g.blit(art.wisp[4], sx, sy, { alpha: clamp(1 - this.out / 0.7, 0, 1), sx: 1 + this.out, sy: 1 + this.out }); return; }
+    const b = this.big, fl = 0.9 + 0.1 * Math.sin(this.t * 13 + this.phase), s = (0.62 + 0.5 * b) * (1 + 0.04 * Math.sin(this.t * 9));
+    const frame = (b > 0.5 ? 2 : 0) + (Math.floor(this.t * (b > 0.5 ? 9 : 4)) % 2);
+    g.halo(sx, sy, 40 + 70 * b, WISP.color, (0.22 + 0.33 * b) * fl, { glow: 0.5 });
+    g.blit(art.wisp[frame], sx, sy, { sx: s, sy: s, alpha: 0.78 + 0.22 * b, glow: 0.4 + 0.5 * b });
+    if (this.room) this.room.glow(sx, sy, 120 + 110 * b, WISP.color, (0.1 + 0.1 * b) * fl);      // it lights the wall, and the dark
+    if (this.state === 'notice') g.text('!', sx, sy - 56, 22, '#ffe9a0', 'center', true);
+    else if (this.puzzled) g.text('?', sx, sy - 44, 22, PUZZLED, 'center', true);
+  }
+}

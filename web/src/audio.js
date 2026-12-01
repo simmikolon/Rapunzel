@@ -563,6 +563,14 @@ class Synth {
   hop() {
     this.noise({ dur: 0.08, vol: 0.08, filter: 'lowpass', freq: 700, to: 250 });
   }
+  // The will-o'-the-wisp (enemies.js Wisp): it wakes, a glassy shimmer going up; it has burnt him, a small laugh;
+  // it is put out, a hiss that falls.
+  wisp() { [1568, 2093, 2637].forEach((f, i) => this.tone({ type: 'sine', freq: f, to: f * 1.03, dur: 0.16, vol: 0.07, delay: i * 0.07 })); }
+  wispLaugh() { [2093, 1760, 2093, 1568].forEach((f, i) => this.tone({ type: 'sine', freq: f, dur: 0.05, vol: 0.05, delay: i * 0.06 })); }
+  wispOut() {
+    this.noise({ dur: 0.22, vol: 0.12, filter: 'highpass', freq: 2600 });
+    this.tone({ type: 'sine', freq: 1400, to: 300, dur: 0.22, vol: 0.06 });
+  }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps

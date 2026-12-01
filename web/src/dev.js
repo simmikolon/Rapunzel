@@ -19,6 +19,8 @@
 //   ?spawn=ghost     (inside) a ghost with its candle a few metres above the prince
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
+//   ?spawn=wisp      a will-o'-the-wisp a few metres above the prince, outside or inside (enemies.js Wisp); inside
+//                    they live where the lights are out: ?place=inside&at=200&spawn=dark has them by itself
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -51,7 +53,7 @@
 import { PX_PER_METER, PARALLAX_TOWER } from './config.js';
 import { Platform, BRANCH_LEN, GALLERY_X } from './platforms.js';
 import { TREELINE_Y } from './altitude.js';
-import { Lightning, Guard, Flowerpot, Grabber, Ghost } from './enemies.js';
+import { Lightning, Guard, Flowerpot, Grabber, Ghost, Wisp } from './enemies.js';
 import { windowsBetween } from './windows.js';
 import { hatchesBetween, hasDoor } from './pillars.js';
 import { STONE_STYLE } from './art/interior.js';
@@ -195,6 +197,7 @@ export function spawnNear(world, element) {
     const w = windowsBetween(ly + 100, ly + 3000, balconies)[0];
     if (w) world.enemies.push(new Grabber(w, world.level.child(world.level.rngTower), 150, world.cam.y));
   }
+  if (element === 'wisp') world.enemies.push(new Wisp(p.x < 0 ? 150 : -150, p.y + 430, 0.3, world.level.child(world.level.rngWisp)));
   if (element === 'ghost') world.enemies.push(new Ghost(-120, p.y + 460, 1, 90, 0.5, world.level.child(world.level.rngFauna)));
   if (element === 'stork') world.spawnStork();
   if (POWERS[element]) world.pickups.push(new PowerUp(element, p.x, p.y + 360));
