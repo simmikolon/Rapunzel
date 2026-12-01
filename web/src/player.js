@@ -435,6 +435,14 @@ export class Player {
     this.sx = 1.2; this.sy = 0.8;
   }
 
+  // Off something soft that is no enemy beaten (a hedgehog on his back): up as off a spring, and no pogo counted.
+  spring(top, vy) {
+    this.vy = this.jumpVy(vy);
+    this.y = Math.max(this.y, top - 4);
+    this.setState('jumping');
+    this.sx = 0.75; this.sy = 1.3;
+  }
+
   stomp(enemy) {
     this.vy = this.jumpVy(STOMP_VY);
     this.y = Math.max(this.y, enemy.top - 4);

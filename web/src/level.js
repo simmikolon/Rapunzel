@@ -1,11 +1,11 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Cuckoo } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
 import { windowsBetween } from './windows.js';
-import { hatchesBetween, pillarTile, hasDoor, HATCH } from './pillars.js';
+import { hatchesBetween, pillarTile, hasDoor, HATCH, PLAIN } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
 import { placeOf } from './places.js';
 import { VAULT } from './vault.js';
@@ -189,6 +189,15 @@ function tierAt(y) {
   return out;
 }
 
+// The cuckoo (enemies.js Cuckoo): the parlour's own, and only there (the endless tower's parlour, a stage whose
+// room is the parlour, ?room=parlour). A row of the parlour has one with CUCKOO_SHARE x pacing (none in a
+// breather: it pecks) if it has a healthy ledge long enough to land past the bird's reach, with nobody on it and
+// a plain stretch of pillar over it to hang the clock on (no torch, no hatch, no door), and the last one was
+// CUCKOO_ROWS rows ago at the least. Rolled on a stream of its own.
+const CUCKOO_SHARE = 1, CUCKOO_ROWS = 3;
+// How far a clock hangs under and over the ledge it strikes over (px): what must be plain pillar.
+const CUCKOO_HANGS = [0, 152];
+
 export class Level {
   constructor(world, rng) {
     this.world = world;
@@ -196,6 +205,7 @@ export class Level {
     this.rngHearts = rng;        // hearts depend on the prince's state, so they get a stream of their own
     this.rngTower = rng;         // what the tower does (window guards): rolled apart so the geometry stays comparable
     this.rngPower = rng;         // the power-ups: their own stream, so the tower is the same with and without them
+    this.rngCuckoo = rng;        // the parlour's cuckoos
     this.rngFauna = rng;         // bats and the flock's timing: apart again, so only the flock's two floors change the tower
     this.rngGates = rng;         // where the gates are
     this.rngDark = rng;          // where the lights are out
@@ -234,6 +244,7 @@ export class Level {
     this.lastSafeY = 0;        // the ground
     this.pendingGapCap = null; // cap the next gap after an all-dry row
     this.rowIndex = 0;
+    this.lastCuckooRow = -9;     // row index of the last cuckoo clock
     this.lastLayout = null;
     this.rowsSinceHeart = 0;
     this.lastHadCenter = true;   // the ground counts: no swing right above the start
@@ -403,6 +414,26 @@ export class Level {
     const web = new Web(ledge, this.child(this.rngFauna));
     this.world.enemies.push(web);
     return web;
+  }
+
+  // Is the pillar over this ledge plain where a cuckoo clock would hang: no torch, no hatch, no door's frame?
+  clockFits(ledge) {
+    const side = ledge.def.trunk, lo = ledge.y + CUCKOO_HANGS[0], hi = ledge.y + CUCKOO_HANGS[1];
+    const doors = this.world.platforms.filter(hasDoor);
+    if (doors.some((p) => p.side === side && p.y - 60 < hi && p.y + 160 > lo)) return false;
+    for (let k = Math.floor(lo / TILE_H); k <= Math.floor(hi / TILE_H); k++) { const t = pillarTile(k, side, doors); if (t !== PLAIN && t !== PLAIN + 1) return false; }
+    return true;
+  }
+
+  // A cuckoo clock over a healthy ledge of this row (the long one first; a normal one will do), where the pillar
+  // is plain. One thing per ledge.
+  spawnCuckoo(platforms) {
+    const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p) && this.clockFits(p);
+    const ledge = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
+    if (!ledge) return null;
+    const cuckoo = new Cuckoo(ledge, this.child(this.rngCuckoo));
+    this.world.enemies.push(cuckoo);
+    return cuckoo;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -718,6 +749,7 @@ export class Level {
     if (platforms.some(hasDoor)) {
       const galleries = this.world.platforms.filter(hasDoor);
       for (const e of this.world.enemies) if (e.kind === 'grabber' && e.win.f === 1 && pillarTile(e.win.i, e.win.side, galleries) !== HATCH) e.alive = false;
+      for (const e of this.world.enemies) if (e.kind === 'cuckoo' && !this.clockFits(e.platform)) e.alive = false;      // (and a cuckoo clock no pillar to hang on)
     }
     if (safe) this.lastSafeY = y;
     // a long branch reaches the centre lane too: no swing right above it (he would bounce into its underside)
@@ -805,6 +837,8 @@ export class Level {
     // The witch's cat (inside only): the squirrel's tier chance, on the ledges as the squirrel is on the branches.
     if (this.place.inside && this.rngFauna.chance(T.squirrel * P.enemy * this.zoneMul(y, 'cat'))) this.spawnCat(platforms);
     if (this.rngTower.chance(T.grabber * P.enemy * this.zoneMul(y, 'grabber'))) this.spawnGrabber(y, arrivalCam);
+    // The parlour's cuckoo clock, after those who were on the ledges before it.
+    if (this.place.inside && this.zone(y).room === 'parlour' && !solid && this.rngCuckoo.chance(CUCKOO_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastCuckooRow >= CUCKOO_ROWS && this.spawnCuckoo(platforms)) this.lastCuckooRow = this.rowIndex;
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;
