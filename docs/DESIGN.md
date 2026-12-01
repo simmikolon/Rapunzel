@@ -426,6 +426,24 @@ is a pool to draw from, not a promise.
   in the portraits, with yellow eyes; a thin pale contour along its top
   and its sides keeps it a shape on a dark wall, and in the dark one
   sees its eyes.
+- ✅ gingerbread man (inside, the kitchen only; `Gingerbread` in
+  `src/enemies.js`, `src/art/gingerbread.js`; `element/gingerbread`):
+  the kitchen's own, and the first who costs no heart. A biscuit cut
+  with a cutter, a smile and zigzags piped on in icing, two raisins
+  for eyes, two gumdrop buttons. He stands on a ledge and waves. When
+  the prince comes down toward his ledge (within 3.2 m over it and
+  2.8 m to either side) he takes fright, both arms up with a "!" for
+  0.3 s, then runs for the ledge's free end at 250 px/s and leaps off
+  it into the room, laughing, and is gone. A pogo on his head before
+  he is away makes crumbs of him and five suns that fly to the
+  prince; so does the boost. Touching him otherwise is nothing; under
+  the cloak he sees nobody and goes on waving. He stands away from
+  the ledge's free end, so that he has some way to run. A row of the
+  kitchen has one with a share of 0.6, in a breather too (he does no
+  harm), on a healthy long or normal ledge with nobody on it, three
+  rows apart at the least, on a stream of his own: 2.6 per 100 m of
+  kitchen. 💡 a gingerbread house's door he runs into; one who is
+  iced and slides; a row of them holding hands.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -539,9 +557,9 @@ The witch's following (the fabled ones; the second three to be built):
 
 One of its own for each of her rooms above the belfry (the third five
 to be built; each lives in its room and nowhere else):
-- 🔜 gingerbread man (the kitchen; `element/gingerbread`): he runs
-  away along his ledge, as the one in the tale does. A pogo makes
-  crumbs of him, and suns. He costs no heart.
+- ✅ gingerbread man (the kitchen; `element/gingerbread`, see the
+  enemies above): he runs away along his ledge, as the one in the
+  tale does. A pogo makes crumbs of him, and suns. He costs no heart.
 - 🔜 snapping plant (the greenhouse; `element/snapper`): in a pot on a
   ledge. Shut it is a spring, open it bites, in a steady beat.
 - 🔜 cuckoo (the parlour; `element/cuckoo`): its clock hangs over a
@@ -4958,3 +4976,22 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   sprite in the observatory (one that circles what one lands on). Five
   kinds of doing again, and each has to do with what its room already
   has: ledges, the chain, a clock.
+- 2026-12-01: The gingerbread man (`element/gingerbread`), the
+  kitchen's own. Decisions:
+  - He costs no heart and is worth catching: the first enemy who is
+    prey. What makes him one to play with is that he runs: one has to
+    be quick, or come down where he will be.
+  - He runs to the ledge's free end and leaps, so he is gone for good
+    and never in the way afterwards; he stands away from that end, so
+    there is a second or so to catch him.
+  - The boost knocks away what is prey too (`prey`, world.js
+    collide): a boost through him would otherwise do nothing.
+  - Measured on the kitchen's stretch (700 to 850 m inside, 120 good
+    bold runs on three seed sets, without gates and treasuries),
+    before and with him: hits per 100 m 1.12 and 1.20, the mean climb
+    142 m and 141 m, 20 and 21 runs ended, 5 and 4 of them in a fall.
+    He took fright 386 times and was caught 114 times, by bots who do
+    not go after him. So the climb is as it was; what moved in the
+    hits is other enemies met on other paths, not him.
+  - Seen in still pictures of a headless browser only, never moving;
+    his three sounds are written without a way to hear them.
