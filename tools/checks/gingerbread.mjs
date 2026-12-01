@@ -85,7 +85,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
 {
   const page = await open('place=inside&room=kitchen&at=50&spawn=gingerbread');
   await start(page);
-  const punch = await page.evaluate(() => { const w = window.game.world, pl = w.player, e = window.__e, was = window.__state(); pl.frozen = false; let n = 0; while (!e.dead && n++ < 30) { pl.shield = 1; pl.x = e.x; pl.y = e.y - 150; pl.prevY = pl.y - 4; pl.vy = 300; w.update(1 / 120); } pl.shield = 0; pl.x = e.platform.x; window.__step(2.5); return { was, now: window.__state() }; });
+  const punch = await page.evaluate(() => { const w = window.game.world, pl = w.player, e = window.__e, was = window.__state(); pl.frozen = false; let n = 0; while (!e.dead && n++ < 30) { pl.shield = 1; pl.x = e.x; pl.y = e.y - 150; pl.prevY = pl.y - 4; pl.vy = 300; w.update(1 / 120); } pl.shield = 0; for (let t = 0; t < 2.5; t += 1 / 120) { pl.x = e.platform.x; pl.y = e.platform.y + 150; pl.prevY = pl.y; pl.vy = 0; w.update(1 / 120); } return { was, now: window.__state() }; });      // (held in the air over the ledge while they fly to him: left to himself he may fall, and nothing flies to one who has fallen)
   check('the boost makes crumbs of him too: his five suns and the punch\'s three', punch.now.dead && punch.now.suns === punch.was.suns + 8, punch);
   await page.close();
 }

@@ -5212,11 +5212,20 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     of a good bold run, before and with its resident: the greenhouse
     1.03 and 1.20, the kitchen 1.12 and 1.20, the parlour 1.16 and
     1.31, the potion room 1.25 and 1.18, the observatory 1.26 and
-    1.33.
-  - The broom's check took a prince swept round the screen's edge
+    1.33. Tried for one of them: the parlour's stretch measured again
+    on this branch gave the same hits, climbs, deaths and falls to
+    the run as on the cuckoo's branch (the reports differ in one
+    boost of 240, and in five gingerbread men of the kitchen under
+    the parlour's floor who took fright at the start).
+  - Two checks failed by chance, on the scene a page happened to
+    load. The broom's took a prince swept round the screen's edge
     (the picture wraps, inside too) for one who had gone the other
-    way, and failed when the broom's ledge was on that side. It
-    counts the way step by step now, here and on the broom's branch.
+    way, when the broom's ledge was on that side; it counts the way
+    step by step now. The gingerbread man's let the prince go after
+    the boost and counted the suns that reached him; where nothing
+    was under him he fell, and nothing flies to one who has fallen
+    (6 suns for 8); he is held in the air over the ledge now. Both
+    mended here and on their branches; nothing of the game changed.
   - The art of all five is a quarter of a MB at the start; the
     canvases are 76 MB of the budget's 80 as before.
   - The first six (`preview/six-enemies`) are not on this branch, and
