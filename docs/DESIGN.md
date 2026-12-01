@@ -913,8 +913,10 @@ false bow on the braid that is a moth and flies up.
     where the lights are out); its own spring in the bell's slot; and
     something of the room's hanging under a third of its ledges (the
     ones that have a pennant or moss elsewhere, where nobody hangs or
-    sits). Nobody new lives in them yet: each leans on two or three of
-    the tower's creatures, as the floors below do.
+    sits). Each has one of its own who lives nowhere else (the
+    snapping plant, the gingerbread man, the cuckoo, the broom, the
+    star sprite: see the enemies above), and leans on two or three of
+    the tower's creatures besides, as the floors below do.
     One of the five is a light room, the parlour: its wall is clad
     (`cladding` in a room's art: panelling), its dusk is slight, and
     what stands at the wall steps back toward the cladding and not
@@ -5187,3 +5189,36 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     level.js makes the sprites rarer.
   - Seen in still pictures of a headless browser only, never moving;
     its chime is written without a way to hear it.
+- 2026-12-01: The rooms' five together (`preview/room-residents`).
+  Not asked for: built so that the five can be played from one
+  preview, and to see that they go together. Decisions:
+  - The five branches are merged, one after the other and each with a
+    merge commit, onto the roster's branch. They had all added to the
+    same places (the row's rolls, the world's hooks, the bots' threat
+    loop, the simulator's counters, the stats' shelves), and every
+    merge was both sides' additions kept; the bots' line for what is
+    there in a moment (a ghost fading in, a plant that stirs, a clock
+    that ticks) is one line again.
+  - The stats' board has three shelves where it had two: the forest's
+    and the sky's (squirrel, crow, spider, bat, starlings), the
+    tower's and its first rooms' (guard, flowerpot, cat, ghost,
+    snapping plant, gingerbread man), and the rooms under the roof
+    with the witch (cuckoo, broom, star sprite, witch). It is 550
+    high where it was 400, as on the first preview.
+  - They never meet: each lives in its room and nowhere else, and each
+    is rolled on a stream of its own. So a room on this branch is the
+    room measured on its resident's branch, and nobody had to give up
+    a share for another (as the six outside had to). Hits per 100 m
+    of a good bold run, before and with its resident: the greenhouse
+    1.03 and 1.20, the kitchen 1.12 and 1.20, the parlour 1.16 and
+    1.31, the potion room 1.25 and 1.18, the observatory 1.26 and
+    1.33.
+  - The broom's check took a prince swept round the screen's edge
+    (the picture wraps, inside too) for one who had gone the other
+    way, and failed when the broom's ledge was on that side. It
+    counts the way step by step now, here and on the broom's branch.
+  - The art of all five is a quarter of a MB at the start; the
+    canvases are 76 MB of the budget's 80 as before.
+  - The first six (`preview/six-enemies`) are not on this branch, and
+    these five are not on that one. Both together, and what goes to
+    `master`, is Simon's to say.

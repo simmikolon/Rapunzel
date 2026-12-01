@@ -86,9 +86,10 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     pl.frozen = false; pl.invuln = 0; pl.setState('jumping'); pl.x = e.x + 30; pl.y = b.y + 10; pl.prevY = pl.y - 4; pl.vy = 300; pl.vx = 0;
     w.input.axis = -1;      // he steers against it
     w.update(1 / 120);
-    const vx0 = Math.round(pl.vx), vy0 = Math.round(pl.vy), x0 = pl.x;
-    let held = 0; while (pl.shoved > 0 && held < 1) { w.update(1 / 120); held += 1 / 120; }
-    const carried = Math.round(pl.x - x0), vx1 = Math.round(pl.vx);
+    const vx0 = Math.round(pl.vx), vy0 = Math.round(pl.vy);
+    // (step by step: swept round the screen's edge, the picture wraps and he is on its other side)
+    let held = 0, far = 0, px = pl.x; while (pl.shoved > 0 && held < 1) { w.update(1 / 120); held += 1 / 120; if (Math.abs(pl.x - px) < 100) far += pl.x - px; px = pl.x; }
+    const carried = Math.round(far), vx1 = Math.round(pl.vx);
     for (let i = 0; i < 12; i++) w.update(1 / 120);
     const vx2 = Math.round(pl.vx);
     w.input.axis = 0;
