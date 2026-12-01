@@ -4971,3 +4971,40 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     and the catalogue has more of the kind for her rooms. They bring
     three kinds of doing the game has not had: one that follows, one
     that throws, and one that bumbles across with no aim at all.
+- 2026-12-01: The imp (`element/imp`), the third of the witch's
+  following. Decisions:
+  - He throws, which nothing in the game did, and he does nothing
+    else: he does not move, and he himself is nothing to touch. A
+    thing that sits at the trunk's end of the branch one lands on and
+    pinches was a second danger nobody had asked for (26 pinches in
+    120 runs at a first cut).
+  - What makes a thrown thing fair: it goes where the prince is when
+    it leaves the hand and not where he will be, it is a good second
+    in the air on a high arc after half a second's wind-up, there is
+    one at a time, and the boost bursts it. And he does not throw at
+    one who is right by him: a trace of the flasks that hit the bots
+    showed three of seven hitting within a sixth of a second of the
+    throw, at a prince who was at the imp's own seat.
+  - Softer than at a first cut, which a good bold run paid for with a
+    fifth of its height (the three medians 447, 424, 405 became 361,
+    328, 344; hits 0.99 to 1.08 per 100 m; 48 of 205 flasks hit): the
+    flask is 1.15 s in the air where it was 0.9, he rests 3.4 to
+    4.6 s where it was 2.6 to 3.6, his share is 0.4 where it was 0.5,
+    and he sees less far.
+  - The bots had to learn him: they reckon where a flask will be when
+    it is down at their middle and step away from that spot (stepping
+    away from the flask itself, as from a falling pot, sent them the
+    way it flew). No boost is spent on one.
+  - Measured with all of that on three seed sets (120 runs each,
+    outside, no gates), before and with him: a good bold run's
+    medians 447, 424, 405 and 406, 429, 395, the mean 503 m and
+    463 m, hits per 100 m 0.99 and 1.03, falls 44 % and 40 % of the
+    deaths; 142 flasks thrown and 40 of them hit, 70 imps knocked off
+    their seats. A cautious kid is exactly as before (he does not get
+    to where imps sit). So he costs a good player a little; and more
+    than a quarter of his flasks still hit the bots, who step aside by
+    reckoning and not by eye. Whether that is so for a player who
+    watches the arc is to be found out by playing.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); his sounds are written without a way to hear
+    them.
