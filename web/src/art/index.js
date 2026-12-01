@@ -22,6 +22,7 @@ import { buildHedgehog } from './hedgehog.js';
 import { buildGargoyle } from './gargoyle.js';
 import { buildApprentice } from './apprentice.js';
 import { buildWisp } from './wisp.js';
+import { buildImp } from './imp.js';
 import { buildVault } from './vault.js';
 import { buildBackdrop } from './backdrop.js';
 import { buildStory } from './story.js';
@@ -73,6 +74,7 @@ export function buildAllArt() {
     gargoyle: buildGargoyle(),
     apprentice: buildApprentice(),
     wisp: buildWisp(),
+    imp: buildImp(),
     vault: buildVault(),
     backdrop: buildBackdrop(),
     story: buildStory(),

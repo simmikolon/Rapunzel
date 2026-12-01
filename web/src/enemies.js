@@ -1783,3 +1783,121 @@ export class Wisp extends Enemy {
     else if (this.puzzled) g.text('?', sx, sy - 44, 22, PUZZLED, 'center', true);
   }
 }
+
+// The imp: the witch's kobold with the red cap, and the first one who
+// throws. He sits where he was put (the trunk's end of a healthy branch, or
+// a balcony) and does not move from it. When the prince is in his sight
+// (IMP.sees to either side, IMP.below under him to IMP.above over him, and
+// in the picture) he winds up, one of the witch's potion flasks held high
+// (a "!", IMP.wind seconds: the telegraph), and lobs it in a high arc to
+// where the prince is at that moment (IMP.flight seconds in the air:
+// `Flask`). Then he has to get the next one out: IMP.rest seconds, shorter
+// with `keen` (0 to 1, with altitude). So one flask at a time, and one who
+// keeps moving is never where it comes down. At one who is right by him
+// (within IMP.near) he does not throw: he hugs his flask and waits. The
+// flask is all his danger:
+// he himself is nothing to touch. A pogo on his cap or the boost knocks him
+// off his seat for good. Under the cloak he sees nobody. He goes with what
+// he sits on.
+export const IMP = { sees: 360, below: 260, above: 420, near: 150, wind: 0.55, flight: 1.15, rest: [3.4, 4.6], gravity: 1600, armed: 0.18, in: 34, rail: [52, 72], w: 44, h: 52 };
+export class Imp extends Enemy {
+  constructor(platform, keen = 0, rng = new RNG()) {
+    // on a branch at the trunk's end of it; on a balcony on the outer end of its rail, where a flowerpot stands elsewhere
+    const branch = platform.def.root != null;
+    const x = branch ? platform.x - platform.def.dir * (platform.boxW / 2 - IMP.in) : platform.x + (platform.side === 'L' ? -1 : 1) * IMP.rail[0];
+    super(x, platform.y);
+    this.kind = 'imp';
+    this.platform = platform; this.keen = keen; this.rng = rng;
+    this.seat = branch ? 0 : IMP.rail[1];      // how high over the platform's surface he sits
+    this.w = IMP.w; this.h = IMP.h;
+    this.dir = branch ? platform.def.dir : platform.side === 'L' ? 1 : -1;      // he faces the room
+    this.state = 'sit';                      // sit | wind | thrown | falling
+    this.stateT = 0;
+    this.rest = rng.range(0.3, 1.2);         // no throw while this runs
+    this.vy = 0; this.spin = 0;
+    this.puzzled = false;
+    this.hurtful = false; this.prey = true;  // nothing to touch, and the boost knocks him off all the same (world.js collide)
+  }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    const pf = this.platform;
+    if (this.dead || this.state === 'falling') {
+      this.vy -= GRAVITY * 0.9 * dt;
+      this.y += this.vy * dt; this.x -= this.dir * 70 * dt;
+      this.spin += dt * 7;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.state = 'falling'; this.prey = false; this.vy = 120; return; }
+    const seatY = pf.y + this.seat;
+    this.y = seatY + this.h / 2;
+    const p = world.player, cam = world.cam;
+    const dx = p.x - this.x, dy = p.y + 110 - (seatY + 40);
+    const near = Math.hypot(dx, dy) < IMP.near;      // too near to throw at: the flask would be on him as it left the hand
+    const within = Math.abs(dx) < IMP.sees && dy > -IMP.below && dy < IMP.above && this.y < cam.top - 20 && this.y > cam.y + 20 && world.started;
+    this.puzzled = p.hidden && within;
+    if (this.rest > 0) this.rest -= dt;
+    if (this.state === 'sit') {
+      if (p.seen && within && !near && this.rest <= 0) { this.state = 'wind'; this.stateT = 0; world.onImpWind(this); }
+    } else if (this.state === 'wind') {
+      if (!p.seen || near) { this.state = 'sit'; this.stateT = 0; this.rest = 0.7; }      // he lost him, or he is right here: the flask comes down again
+      else if (this.stateT > IMP.wind) {
+        // the flask leaves his hand over his head, for where the prince is now
+        const fx = this.x + this.dir * 20, fy = seatY + 96, T = IMP.flight;
+        const tx = p.x - fx, ty = p.y + 110 - fy;
+        world.enemies.push(new Flask(fx, fy, tx / T, ty / T + IMP.gravity * T / 2, p.y - 40));
+        this.state = 'thrown'; this.stateT = 0;
+        world.onImpThrow(this);
+      }
+    } else if (this.stateT > 0.4) { this.state = 'sit'; this.stateT = 0; this.rest = this.rng.range(IMP.rest[0], IMP.rest[1]) - 0.5 * this.keen; }
+  }
+  get stompable() { return this.state !== 'falling'; }
+  stomped(world) {
+    this.dead = true; this.prey = false; this.vy = 300;
+    world.particles.sparkles(this.x, this.y, 8, '#c9e2b0');
+    world.onImpDown(this);
+  }
+  draw(g, cam, art) {
+    const set = this.dir > 0 ? art.imp.R : art.imp.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.dead || this.state === 'falling') { g.blit(set[4], sx, cam.sy(this.y), { rot: -this.spin * this.dir }); return; }
+    const frame = this.state === 'wind' ? 2 : this.state === 'thrown' ? 3 : Math.floor(this.t * 2.5) % 2;
+    g.blit(set[frame], sx + (this.state === 'wind' ? Math.sin(this.stateT * 40) * 2 : 0), sy);
+    if (this.state === 'wind') g.text('!', sx, sy - 104, 22, '#ffe9a0', 'center', true);
+    else if (this.puzzled) g.text('?', sx, sy - 84, 22, PUZZLED, 'center', true);
+  }
+}
+
+// One of the witch's potion flasks, thrown by an imp: it turns over in the
+// air along its arc and bursts in a puff where it comes down (`floor`: the
+// height it is gone at, a little under where it was aimed) or on whom it
+// meets, once it is clear of the hand that threw it (IMP.armed seconds).
+// It costs a heart; the boost's shield bursts it for nothing (no
+// suns: an imp has as many as he likes). Under the cloak it goes through
+// him. Nothing to land on.
+export class Flask extends Enemy {
+  constructor(x, y, vx, vy, floor) {
+    super(x, y);
+    this.kind = 'flask';
+    this.vx = vx; this.vy = vy; this.floor = floor;
+    this.w = 24; this.h = 28;
+    this.spin = 0;
+  }
+  get stompable() { return false; }
+  hits() { return this.t > IMP.armed; }
+  update(dt, world) {
+    this.t += dt;
+    this.vy -= IMP.gravity * dt;
+    this.x += this.vx * dt; this.y += this.vy * dt;
+    this.spin += dt * 9 * Math.sign(this.vx || 1);
+    if ((this.vy < 0 && this.y < this.floor) || this.t > 2.4) this.burst(world);
+  }
+  burst(world) {
+    if (!this.alive) return;
+    this.alive = false; this.hurtful = false;
+    world.onFlaskBurst(this);
+  }
+  stomped(world) { this.burst(world); }
+  onHit(world) { this.burst(world); }
+  draw(g, cam, art) { g.blit(art.imp.flask, cam.sx(this.x), cam.sy(this.y), { rot: this.spin, glow: 0.4 }); }
+}

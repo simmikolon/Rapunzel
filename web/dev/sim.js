@@ -3,6 +3,7 @@
 import { buildAllArt } from '../src/art/index.js';
 import { World } from '../src/world.js';
 import { FIGURES } from '../src/player.js';
+import { IMP } from '../src/enemies.js';
 import { GRAVITY, W, PX_PER_METER } from '../src/config.js';
 import { RNG } from '../src/util.js';
 import { startAt } from '../src/dev.js';
@@ -52,6 +53,9 @@ class BotInput {
 // lands on the far end of the branch. On his back he is no threat (and
 // the bot does not seek the trampoline: it bounces on him when its way
 // leads over him).
+// An imp is nothing to it (he is nothing to touch): it comes down on him
+// when its way leads over him. A flask in the air is something to step out
+// from under; no boost is spent on one.
 class Bot {
   constructor(world, input, skill, policy, rng) {
     this.world = world; this.input = input; this.s = SKILLS[skill]; this.policy = policy; this.rng = rng;
@@ -155,6 +159,16 @@ class Bot {
         if (e.phase !== 'calm' && under && Math.abs(dx) < 90) { if (!threat) threat = { e, dx: dx || 1, dy: e.y - body }; }
         continue;
       }
+      if (e.kind === 'flask') {
+        // A flask in the air: a player sees its arc, and where it will come down. If that is where we are, step
+        // away from that spot in time (and if it is right on us, toward where it came from: it flies on the other way).
+        const up = e.y - (p.y + 110), disc = e.vy * e.vy + 2 * IMP.gravity * up;
+        if (up > -60 && disc >= 0) {
+          const tl = (e.vy + Math.sqrt(disc)) / IMP.gravity, off = e.x + e.vx * tl - p.x;
+          if (tl < 1.3 && Math.abs(off) < 90 && !threat) threat = { e, dx: Math.abs(off) > 8 ? off : e.vx || 1, dy: Math.max(1, up), noPunch: true };
+        }
+        continue;
+      }
       if (e.kind === 'pot') {
         // a falling pot above us within its column: step aside
         const body = p.y + 110, dy = e.y - body;
@@ -238,7 +252,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   if (startM) startAt(world, startM);
   world.start();
   const bot = new Bot(world, input, skill, policy, new RNG(seed * 7919 + 13));
-  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0 };
+  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0, flasks: 0, impDown: 0 };
   const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
   world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; origHurt(pl, src); };
@@ -286,6 +300,10 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   const origWisp = world.onWispWake.bind(world), origWispOut = world.onWispOut.bind(world);
   world.onWispWake = (e) => { stats.wispWakes++; origWisp(e); };
   world.onWispOut = (e) => { stats.wispOut++; origWispOut(e); };
+  // the imp: the flasks he threw, and how often one was knocked off his seat
+  const origThrow = world.onImpThrow.bind(world), origImpDown = world.onImpDown.bind(world);
+  world.onImpThrow = (e) => { stats.flasks++; origThrow(e); };
+  world.onImpDown = (e) => { stats.impDown++; origImpDown(e); };
   const seenDoors = new Set();
   const seenPowers = new Set();
   const origCut = world.cutBraid.bind(world);
@@ -396,6 +414,7 @@ function summarize(all, cfg) {
     gargWakes: total('gargWakes'), gargBroken: total('gargBroken'),
     apprentices: total('apprentices'), apprenticeDown: total('apprenticeDown'),
     wispWakes: total('wispWakes'), wispOut: total('wispOut'),
+    flasks: total('flasks'), impDown: total('impDown'),
     ...stageSummary(all),
     runsDetail: all.map((s) => ({ seed: s.seed, h: s.height, cause: s.cause, t: Math.round(s.time) })),
   };
@@ -442,6 +461,7 @@ export function formatReport(r) {
   if (r.gargWakes) lines.push(`gargoyles: woke ${r.gargWakes} times, hit ${r.hits.gargoyle || 0} times, broken ${r.gargBroken}`);
   if (r.apprentices) lines.push(`the witch's apprentice: came ${r.apprentices} times, hit ${r.hits.apprentice || 0} times, sent tumbling ${r.apprenticeDown}`);
   if (r.wispWakes) lines.push(`wisps: woke ${r.wispWakes} times, burnt him ${r.hits.wisp || 0} times, put out ${r.wispOut}`);
+  if (r.flasks) lines.push(`imps: threw ${r.flasks} flasks, ${r.hits.flask || 0} of them hit; knocked off their seats ${r.impDown}`);
   if (r.gates) lines.push(`gates: gone through ${r.gates} times`);
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
   if (r.vaultDoors) lines.push(`treasuries: ${r.vaults} entered of ${r.vaultDoors} golden doors; suns ${r.vaultSuns} of ${r.vaultSunsOf}, chests ${r.chests}, visits that restored hearts ${r.vaultHearts}, carried back up by the bubble ${r.rescues} times; ${r.vaultTime} s inside on average (longest ${r.vaultMaxTime} s), runs that ended inside ${r.endedInVault}`);

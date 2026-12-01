@@ -26,6 +26,8 @@
 //   ?spawn=apprentice  (outside) the witch's apprentice crosses the picture a few metres above the prince (enemies.js Apprentice)
 //   ?spawn=wisp      a will-o'-the-wisp a few metres above the prince, outside or inside (enemies.js Wisp); inside
 //                    they live where the lights are out: ?place=inside&at=200&spawn=dark has them by itself
+//   ?spawn=imp       (outside) an imp on the next free branch above the prince, or (above the trees) on the next free balcony
+//                    (enemies.js Imp); a balcony is made if none is in view
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -172,6 +174,14 @@ export function spawnNear(world, element) {
     let hog = null;
     for (const b of branches) { hog = world.level.spawnHedgehog([b]); if (hog) break; }
     if (!hog) { const b = new Platform('branchR', p.y + 430, { len: 'long' }); world.platforms.push(b); world.level.spawnHedgehog([b]); }
+  }
+  if (element === 'imp' && !world.place.inside) {
+    // on the first seat above that is free; above the trees a balcony is made if none is in view
+    const seats = world.platforms.filter((q) => (q.kind === 'branchL' || q.kind === 'branchR' || q.kind === 'balcony') && !q.dry && q.y > p.y + 50).sort((a, b) => a.y - b.y);
+    let imp = null;
+    for (const b of seats) { imp = world.level.spawnImp([b]); if (imp) break; }
+    if (!imp) { const y = p.y + 420, b = new Platform('balcony', y, { side: 'R', x: 210, variant: 0, ly: Platform.worldToLayer(y, Platform.layerFactor('balcony'), world.cam.y) }); world.platforms.push(b); imp = world.level.spawnImp([b]); }
+    if (imp) imp.rest = 0.4;
   }
   if (element === 'cat') {
     // on the first ledge above that has room for it; a ledge is made if none is in view

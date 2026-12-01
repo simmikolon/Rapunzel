@@ -568,6 +568,41 @@ is a pool to draw from, not a promise.
   they are on: two to a dark stretch. It hangs between two rows. A
   stream of its own. 💡 by night in the sky; several that wake one
   another; one that leads to something hidden instead of burning.
+- ✅ the imp (outside, from the deep forest up; `Imp` and `Flask` in
+  `src/enemies.js`, `src/art/imp.js`; `element/imp`): the witch's
+  kobold, and the first one who throws. Her kin, so her pale green
+  skin; a head that is half of him, ears that stand out, a grin with
+  one fang, a purple waistcoat, bare feet, and a red pointed cap with
+  a bobble, which is what one sees first. He sits where he was put and
+  does not move from it: at the trunk's end of a healthy branch, his
+  legs dangling, or above the trees on the outer end of a balcony's
+  rail, where a flowerpot stands elsewhere. In his hands one of the
+  witch's potion flasks. When the prince is in his sight (3.6 m to
+  either side, 2.6 m under him to 4.2 m over him, and in the picture)
+  he winds up, the flask held high (a "!", a fizz, 0.55 s: the
+  telegraph), and lobs it in a high arc to where the prince is at
+  that moment: 1.15 s in the air, then it bursts there in a green
+  puff. Then he needs 3.4 to 4.6 s to get the next one out (half a
+  second less at the top tiers). So one flask at a time, and one who
+  keeps moving is never where it comes down. At one who is right by
+  him (within 1.5 m) he does not throw: he hugs his flask and waits;
+  and a flask is nothing for the first moment after it leaves his
+  hand. A flask costs a heart;
+  the boost's shield bursts it for nothing (no suns: an imp has as
+  many as he likes); under the cloak it goes through him, and the imp
+  sees nobody. The flask is all his danger: he himself is nothing to
+  touch. A pogo on his cap or the boost knocks him off his seat for
+  good. He goes with what he
+  sits on. One thing per seat: never where somebody lives, hangs or
+  stands, never on a dry, short or stub branch or a balcony that is
+  falling to pieces (the long branch of a row first, then a normal
+  one, then a balcony). His chance in a row is the squirrel's tier
+  chance x 0.4 x pacing x zone (deep forest 0.5, 1 above it, none on
+  the forest floor, none inside), on a stream of his own: 0.45 per
+  100 m in the deep forest, 0.61 at the windows, 0.36 above the trees.
+  💡 inside on the galleries; snowballs when it snows; a flask that
+  leaves a puddle one slips on; an imp who throws back what is thrown
+  at him.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -672,9 +707,10 @@ The witch's following (the fabled ones; the second three to be built):
   flame with a face in the mist of the deep forest, and inside
   wherever the lights are out. It follows him for a few seconds, the
   first one that does, and then tires; it burns, and it is a light.
-- 🔜 imp (`element/imp`): the witch's kobold with a red cap, who sits
-  on a branch or a balcony and lobs her potion flasks in an arc: the
-  first missile. Landing on him is the end of it.
+- ✅ imp (`element/imp`, see the enemies above): the witch's kobold
+  with a red cap, who sits on a branch or a balcony and lobs her
+  potion flasks in an arc: the first missile. Landing on him is the
+  end of it.
 - 💡 her raven: the clever crow, who stops, looks and then aims.
 - 💡 more of the kind, one for each of her rooms: gingerbread men who
   run along the kitchen's walkways (a pogo makes crumbs of them, and
@@ -5238,4 +5274,41 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     report is the same: none lives there).
   - Seen in still pictures of a headless browser only (the world
     stepped by hand); its sounds are written without a way to hear
+    them.
+- 2026-12-01: The imp (`element/imp`), the third of the witch's
+  following. Decisions:
+  - He throws, which nothing in the game did, and he does nothing
+    else: he does not move, and he himself is nothing to touch. A
+    thing that sits at the trunk's end of the branch one lands on and
+    pinches was a second danger nobody had asked for (26 pinches in
+    120 runs at a first cut).
+  - What makes a thrown thing fair: it goes where the prince is when
+    it leaves the hand and not where he will be, it is a good second
+    in the air on a high arc after half a second's wind-up, there is
+    one at a time, and the boost bursts it. And he does not throw at
+    one who is right by him: a trace of the flasks that hit the bots
+    showed three of seven hitting within a sixth of a second of the
+    throw, at a prince who was at the imp's own seat.
+  - Softer than at a first cut, which a good bold run paid for with a
+    fifth of its height (the three medians 447, 424, 405 became 361,
+    328, 344; hits 0.99 to 1.08 per 100 m; 48 of 205 flasks hit): the
+    flask is 1.15 s in the air where it was 0.9, he rests 3.4 to
+    4.6 s where it was 2.6 to 3.6, his share is 0.4 where it was 0.5,
+    and he sees less far.
+  - The bots had to learn him: they reckon where a flask will be when
+    it is down at their middle and step away from that spot (stepping
+    away from the flask itself, as from a falling pot, sent them the
+    way it flew). No boost is spent on one.
+  - Measured with all of that on three seed sets (120 runs each,
+    outside, no gates), before and with him: a good bold run's
+    medians 447, 424, 405 and 406, 429, 395, the mean 503 m and
+    463 m, hits per 100 m 0.99 and 1.03, falls 44 % and 40 % of the
+    deaths; 142 flasks thrown and 40 of them hit, 70 imps knocked off
+    their seats. A cautious kid is exactly as before (he does not get
+    to where imps sit). So he costs a good player a little; and more
+    than a quarter of his flasks still hit the bots, who step aside by
+    reckoning and not by eye. Whether that is so for a player who
+    watches the arc is to be found out by playing.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); his sounds are written without a way to hear
     them.
