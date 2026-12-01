@@ -3,6 +3,7 @@
 import { buildAllArt } from '../src/art/index.js';
 import { World } from '../src/world.js';
 import { FIGURES } from '../src/player.js';
+import { IMP } from '../src/enemies.js';
 import { GRAVITY, W, PX_PER_METER } from '../src/config.js';
 import { RNG } from '../src/util.js';
 import { startAt } from '../src/dev.js';
@@ -151,9 +152,13 @@ class Bot {
         continue;
       }
       if (e.kind === 'flask') {
-        // a flask on its way down over us: step out from under it in time, as from under a pot (a player sees its arc)
-        const body = p.y + 110, dy = e.y - body;
-        if (e.vy < 250 && Math.abs(dx) < 80 && dy > -80 && dy < 700) { if (!threat) threat = { e, dx: dx || 1, dy, noPunch: true }; }
+        // A flask in the air: a player sees its arc, and where it will come down. If that is where we are, step
+        // away from that spot in time (and if it is right on us, toward where it came from: it flies on the other way).
+        const up = e.y - (p.y + 110), disc = e.vy * e.vy + 2 * IMP.gravity * up;
+        if (up > -60 && disc >= 0) {
+          const tl = (e.vy + Math.sqrt(disc)) / IMP.gravity, off = e.x + e.vx * tl - p.x;
+          if (tl < 1.3 && Math.abs(off) < 90 && !threat) threat = { e, dx: Math.abs(off) > 8 ? off : e.vx || 1, dy: Math.max(1, up), noPunch: true };
+        }
         continue;
       }
       if (e.kind === 'pot') {
