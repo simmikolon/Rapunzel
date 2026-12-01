@@ -5312,3 +5312,45 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Seen in still pictures of a headless browser only (the world
     stepped by hand); his sounds are written without a way to hear
     them.
+- 2026-12-01: The six together (`preview/six-enemies`). Simon: build
+  the preview with all six. Decisions:
+  - The six branches are merged, one after the other and each with a
+    merge commit, onto the roster's branch. They had all been built on
+    the same ground and added to the same places (the zones' lines,
+    the row's rolls, the world's hooks, the simulator's counters), so
+    every merge was both sides' additions kept; one line they shared
+    is one line again (`prey` in the world's collide: what does not
+    hurt just now and is knocked away by the boost all the same).
+  - The stats' board has three shelves where it had two: the forest's
+    (squirrel, crow, magpie, spider, bat, hedgehog), the sky's and the
+    tower's (starlings, guard, flowerpot, cat, ghost, gargoyle), and
+    the witch's own following with herself (wisp, imp, apprentice,
+    witch). It is 550 high where it was 400, which a 9:16 screen's
+    sign still holds.
+  - All six in one tower and nobody taken out is another game. Three
+    seed sets, 120 runs each, outside without gates, before any of
+    them and with all six: a good bold run's medians 447, 424, 405
+    and 328, 334, 330, the mean 503 m and 391 m, hits per 100 m 0.99
+    and 1.11 (1.79 between 200 and 300 m), falls 44 % and 52 % of the
+    deaths; a cautious kid's hits 1.20 and 1.53. Each of them alone
+    had cost a little; together it is a fifth of the height.
+  - So the roster's rule is applied here, in two steps that were each
+    measured: a new enemy takes an old one's share in its zone. The
+    crow is 0.85 of what it was on the forest floor, 0.75 above the
+    trees, 0.45 in the deep forest and 0.4 at the windows where it
+    was 0.6; the spider 0.4 for 0.5 in the deep forest and at the
+    windows; the squirrel 0.75 and 0.35 for 1 and 0.5; the bat 0.75
+    and 0.4 for 1 and 0.5; the window guard 0.7 for 1 at the windows
+    and 0.5 for 0.6 above the trees. And at the windows and above,
+    where all of them meet, the hedgehog and the imp are 0.8 of what
+    they are alone. The witch, who hits most of all, is as she was.
+  - With that: a good bold run's medians 398, 403, 335, the mean
+    479 m, hits 1.00 per 100 m (1.37 to 1.45 between 300 and 400 m),
+    falls 50 % of the deaths; from 450 m up the mean 790 m (765 m
+    before) and hits 1.33 (1.27). A cautious kid: the mean 81 m (76 m
+    before), hits 1.44. So a good player's tower is about what it
+    was, with sixteen kinds in it where there were ten; a slow
+    player's has a little more to it, most of it the apprentice.
+  - The six branches are as they were: what is said of each of them
+    is said of it alone. The shares given up are this branch's.
+  - Seen in still pictures of a headless browser only.
