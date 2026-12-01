@@ -36,15 +36,18 @@ const TIERS = [
 // starting at the band where its multiplier first becomes positive.
 // (With the six of the roster all here, those who were here before have
 // given up a share where the new ones live: the crow 0.85 of what it was
-// on the forest floor and above the trees and 0.45 where it was 0.6; in
-// the deep forest and at the windows the spider 0.4 for 0.5, the squirrel
-// 0.75 and 0.35 for 1 and 0.5, the bat 0.75 and 0.4 for 1 and 0.5, the
-// window guard 0.8 for 1. See the decision log, 2026-12-01.)
+// on the forest floor, 0.75 above the trees, and 0.45 and 0.4 where it
+// was 0.6; in the deep forest and at the windows the spider 0.4 for 0.5,
+// the squirrel 0.75 and 0.35 for 1 and 0.5, the bat 0.75 and 0.4 for 1
+// and 0.5; the window guard 0.7 for 1 at the windows and 0.5 for 0.6
+// above the trees. And where all of them meet, at the windows and above,
+// the hedgehog and the imp are 0.8 of what they are alone. See the
+// decision log, 2026-12-01.)
 export const ZONES = [
   { name: 'forest floor', from: 0,     mul: { crow: 0.85, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, hedgehog: 0.0, gargoyle: 0.0, wisp: 0.0, imp: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
   { name: 'deep forest',  from: 12000, mul: { crow: 0.45, spider: 0.4, squirrel: 0.75, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.75, hedgehog: 0.6, gargoyle: 0.0, apprentice: 0.8, wisp: 1.0, imp: 0.5 } },
-  { name: 'windows',      from: 25000, mul: { crow: 0.45, spider: 0.4, squirrel: 0.35, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.8, scissors: 1.0, bat: 0.4, wisp: 0.5, apprentice: 0.5, gargoyle: 0.5, hedgehog: 1.0, magpie: 0.7, cloak: 1.4, feather: 0.8 } },
-  { name: 'above the trees', from: 40000, mul: { crow: 0.85, spider: 0.3, squirrel: 0.3, stub: 0.7, storm: 1.0, balcony: 0.4, guard: 0.5, pot: 0.8, grabber: 0.6, scissors: 1.0, bat: 0.5, hedgehog: 0.3, apprentice: 0.5, wisp: 0.0, star: 1.2, cloak: 0.6, feather: 1.5 } },
+  { name: 'windows',      from: 25000, mul: { crow: 0.4, spider: 0.4, squirrel: 0.35, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.7, scissors: 1.0, bat: 0.4, imp: 0.8, wisp: 0.5, apprentice: 0.5, gargoyle: 0.5, hedgehog: 0.8, magpie: 0.7, cloak: 1.4, feather: 0.8 } },
+  { name: 'above the trees', from: 40000, mul: { crow: 0.75, spider: 0.3, squirrel: 0.3, stub: 0.7, storm: 1.0, balcony: 0.4, guard: 0.5, pot: 0.8, grabber: 0.5, scissors: 1.0, bat: 0.5, imp: 0.8, hedgehog: 0.3, apprentice: 0.5, wisp: 0.0, star: 1.2, cloak: 0.6, feather: 1.5 } },
 ];
 // Inside the tower (places.js): its own roster, floor by floor, in the same
 // bands as the outside's zones (a gate will lead from one to the other at a
