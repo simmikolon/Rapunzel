@@ -1,6 +1,6 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Gingerbread } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
@@ -169,6 +169,13 @@ export const VAULT_FIRST = [4000, 7000], VAULT_EVERY = [20000, 30000];
 // is at a height (0 to 1, fading in and out over DARK_FADE).
 export const DARK_FROM = 15000, DARK_EVERY = [14000, 22000], DARK_LEN = [3200, 4200], DARK_FADE = 520;
 
+// The gingerbread man (enemies.js Gingerbread): the kitchen's own, and only there (the endless tower's kitchen, a
+// stage whose room is the kitchen, ?room=kitchen). A row of the kitchen has one with GINGER_SHARE if it has a
+// healthy ledge long enough to land beside him, with nobody on it, and the last one was GINGER_ROWS rows ago at
+// the least; in a breather too, since he does no harm. Rolled on a stream of his own. (High up, where most ledges
+// are short, that is one or two to 100 m; in a stage's kitchen, lower down, more.)
+const GINGER_SHARE = 0.6, GINGER_ROWS = 3;
+
 export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT_MARGIN = 240, CUT_ROOM = 1000;
 // In stages (stages.js) a stage has at most one braid cut and one flock, where its zone has them at all: this is how likely.
 const STAGE_CUT = 0.5, STAGE_FLOCK = 0.35;
@@ -202,6 +209,7 @@ export class Level {
     this.darks = [];             // the dark stretches built so far: { from, to, said }
     this.gates = true;           // false: a tower without gates (the simulator's baseline)
     this.rngVault = rng;         // where the golden doors are, and which room is behind one
+    this.rngGinger = rng;        // the gingerbread men
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -254,6 +262,7 @@ export class Level {
     this.nextDarkY = this.place.inside ? DARK_FROM + this.rngDark.range(0, 6000) : Infinity;   // the first dark stretch between 150 and 210 m
     this.nextGateY = this.gates ? GATE_FROM + this.rngGates.range(0, 5000) : Infinity;   // the first gate between 120 and 170 m
     this.nextVaultY = this.vaults && this.place.inside ? this.rngVault.range(VAULT_FIRST[0], VAULT_FIRST[1]) : Infinity;   // the first golden door between 40 and 70 m
+    this.lastGingerRow = -9;     // row index of the last gingerbread man
     this.lastPower = null;       // the kind of the last power-up (never twice in a row)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
     this.stage = this.route ? { ...stageAt(this.route, 0), base: 0, y0: 0 } : null;
@@ -403,6 +412,18 @@ export class Level {
     const web = new Web(ledge, this.child(this.rngFauna));
     this.world.enemies.push(web);
     return web;
+  }
+
+  // A gingerbread man on a healthy ledge of this row that is long enough to land beside him (the long one first),
+  // away from its free end, so that he has some way to run. One thing per ledge.
+  spawnGingerbread(platforms) {
+    const rg = this.rngGinger;
+    const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p);
+    const ledge = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
+    if (!ledge) return null;
+    const man = new Gingerbread(ledge, -ledge.def.dir * rg.range(10, ledge.boxW / 2 - 40), this.child(rg));
+    this.world.enemies.push(man);
+    return man;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -805,6 +826,8 @@ export class Level {
     // The witch's cat (inside only): the squirrel's tier chance, on the ledges as the squirrel is on the branches.
     if (this.place.inside && this.rngFauna.chance(T.squirrel * P.enemy * this.zoneMul(y, 'cat'))) this.spawnCat(platforms);
     if (this.rngTower.chance(T.grabber * P.enemy * this.zoneMul(y, 'grabber'))) this.spawnGrabber(y, arrivalCam);
+    // The kitchen's gingerbread man, after those who were on the ledges before him.
+    if (this.place.inside && this.zone(y).room === 'kitchen' && !solid && this.rngGinger.chance(GINGER_SHARE) && this.rowIndex - this.lastGingerRow >= GINGER_ROWS && this.spawnGingerbread(platforms)) this.lastGingerRow = this.rowIndex;
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;

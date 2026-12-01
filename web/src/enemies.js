@@ -1254,3 +1254,67 @@ export class Cat extends Enemy {
     else if (this.puzzled) g.text('?', sx, sy - 96, 22, PUZZLED, 'center', true);
   }
 }
+
+// The gingerbread man (inside, in the kitchen): he runs away, as the one in
+// the tale does, and he costs no heart. He stands on a ledge and waves.
+// When the prince comes down toward his ledge (within GINGER.sees over it
+// and GINGER.near to either side) he takes fright (a "!", GINGER.start
+// seconds, both arms up), then runs for the ledge's free end at
+// GINGER.speed and leaps off it into the room, laughing, and is gone. A
+// pogo on his head before he is away makes crumbs of him, and GINGER.suns
+// suns that fly to the prince; so does the boost. Touching him otherwise
+// is nothing. Under the cloak he sees nobody and goes on waving. He falls
+// with his ledge.
+export const GINGER = { sees: 320, near: 280, start: 0.3, speed: 250, suns: 5, w: 44, h: 64 };
+export class Gingerbread extends Enemy {
+  constructor(platform, offset, rng = new RNG()) {
+    super(platform.x + offset, platform.y);
+    this.kind = 'gingerbread';
+    this.platform = platform; this.rng = rng;
+    this.w = GINGER.w; this.h = GINGER.h;
+    this.dir = platform.def.dir || 1;        // the ledge's free end is that way
+    this.hurtful = false; this.prey = true;  // nothing to fear, something to catch (world.js collide)
+    this.state = 'wave';                     // wave | fright | run | leap
+    this.stateT = 0;
+    this.phase = rng.range(0, TAU);
+    this.vy = 0; this.spin = 0;
+  }
+  get stompable() { return true; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    const pf = this.platform;
+    if (this.dead || this.state === 'leap') {
+      this.vy -= GRAVITY * 0.9 * dt;
+      this.y += this.vy * dt; this.x += this.dir * (this.dead ? 60 : 230) * dt;
+      if (this.dead) this.spin += dt * 6;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.state = 'leap'; this.prey = false; this.vy = 100; return; }
+    this.y = pf.y + this.h / 2;
+    const p = world.player;
+    if (this.state === 'wave') {
+      const coming = world.started && p.seen && Math.abs(p.x - this.x) < GINGER.near && p.y >= pf.y - 40 && p.y < pf.y + GINGER.sees;
+      if (coming) { this.state = 'fright'; this.stateT = 0; world.onGingerFright(this); }
+    } else if (this.state === 'fright') {
+      if (this.stateT > GINGER.start) { this.state = 'run'; this.stateT = 0; }
+    } else {
+      this.x += this.dir * GINGER.speed * dt;
+      // off the ledge's free end: a leap into the room, and away
+      if ((this.x - (pf.x + this.dir * pf.boxW / 2)) * this.dir > 6) { this.state = 'leap'; this.vy = 430; this.prey = false; world.onGingerAway(this); }
+    }
+  }
+  stomped(world) {
+    this.dead = true; this.prey = false; this.vy = 220;
+    world.onGingerCaught(this);
+  }
+  draw(g, cam, art) {
+    const set = this.dir > 0 ? art.gingerbread.R : art.gingerbread.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.dead) { g.blit(set[5], sx, cam.sy(this.y), { rot: this.spin * this.dir }); return; }
+    if (this.state === 'leap') { g.blit(set[2], sx, sy, { rot: this.dir * 0.3 }); return; }
+    if (this.state === 'fright') { g.blit(set[4], sx, sy - Math.sin(Math.min(1, this.stateT / GINGER.start) * Math.PI) * 14); g.text('!', sx, sy - 96, 22, '#ffe9a0', 'center', true); return; }
+    if (this.state === 'run') { g.blit(set[2 + (Math.floor(this.t * 12) % 2)], sx, sy); return; }
+    g.blit(set[Math.floor(this.t * 2 + this.phase) % 2], sx, sy);
+  }
+}
