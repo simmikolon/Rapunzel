@@ -44,6 +44,11 @@ class BotInput {
 // door in the row above: it goes for that side (who would not), and in the
 // treasury it climbs as it climbs the tower, taking what hangs on its way
 // (a player who looks around takes more: its suns are the least one gets).
+// A hedgehog on the branch it lands on: never a pogo. A bold player with a
+// charge who comes up under him boosts and throws him over; anyone else
+// lands on the far end of the branch. On his back he is no threat (and
+// the bot does not seek the trampoline: it bounces on him when its way
+// leads over him).
 class Bot {
   constructor(world, input, skill, policy, rng) {
     this.world = world; this.input = input; this.s = SKILLS[skill]; this.policy = policy; this.rng = rng;
@@ -177,11 +182,12 @@ class Bot {
     if (threat) {
       const e = threat.e;
       const canPunch = this.policy === 'bold' && !threat.noPunch && p.boost >= 1 && p.vy > -200 && threat.dy > 0 && threat.dy < 300;
-      if ((e.kind === 'squirrel' || e.kind === 'guard' || e.kind === 'cat') && target && e.platform === target) {
+      const prickly = e.kind === 'hedgehog';
+      if ((e.kind === 'squirrel' || e.kind === 'guard' || e.kind === 'cat' || (prickly && !canPunch)) && target && e.platform === target) {
         // A squirrel on the branch we are landing on: a bold player stomps it
         // (aim at it while falling from above), a cautious one lands on the
         // far end of the branch instead of fleeing the platform altogether.
-        if (this.policy === 'bold' && p.vy < 0 && p.y > e.y + 10) axis = e.x > p.x + 8 ? 1 : e.x < p.x - 8 ? -1 : 0;
+        if (this.policy === 'bold' && !prickly && p.vy < 0 && p.y > e.y + 10) axis = e.x > p.x + 8 ? 1 : e.x < p.x - 8 ? -1 : 0;
         else {
           const away = e.x > target.x ? target.left + 30 : target.right - 30;
           let dx = away - p.x; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
@@ -229,7 +235,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   if (startM) startAt(world, startM);
   world.start();
   const bot = new Bot(world, input, skill, policy, new RNG(seed * 7919 + 13));
-  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0 };
+  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, hogFlips: 0, hogSprings: 0 };
   const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
   world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; origHurt(pl, src); };
@@ -254,6 +260,10 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onVaultLeave = (pl, got) => { stats.vaultSuns += got.suns; stats.vaultHearts += Math.max(0, got.hearts); stats.vaultTime += got.time; stats.vaultMaxTime = Math.max(stats.vaultMaxTime, got.time); };
   world.onChest = () => { stats.chests++; };
   world.onRescue = () => { stats.rescues++; };
+  // the hedgehog: thrown on his back, bounced on
+  const origFlip = world.onHedgehogFlip.bind(world), origSpring = world.onHedgehogSpring.bind(world);
+  world.onHedgehogFlip = (e) => { stats.hogFlips++; origFlip(e); };
+  world.onHedgehogSpring = (pl, e) => { stats.hogSprings++; origSpring(pl, e); };
   const seenDoors = new Set();
   const seenPowers = new Set();
   const origCut = world.cutBraid.bind(world);
@@ -359,6 +369,7 @@ function summarize(all, cfg) {
     vaultDoors: total('vaultDoors'), vaults: total('vaults'), vaultSuns: total('vaultSuns'), vaultSunsOf: total('vaultSunsOf'), vaultHearts: total('vaultHearts'), chests: total('chests'), rescues: total('rescues'),
     vaultTime: total('vaults') ? +(total('vaultTime') / total('vaults')).toFixed(1) : 0, vaultMaxTime: +Math.max(0, ...all.map((s) => s.vaultMaxTime)).toFixed(1), endedInVault: total('endedInVault'),
     webCatch: total('webCatch'), webFree: total('webFree'), webBite: total('webBite'), webPunch: total('webPunch'),
+    hogFlips: total('hogFlips'), hogSprings: total('hogSprings'),
     ...stageSummary(all),
     runsDetail: all.map((s) => ({ seed: s.seed, h: s.height, cause: s.cause, t: Math.round(s.time) })),
   };
@@ -400,6 +411,7 @@ export function formatReport(r) {
   lines.push(`power-ups: ${JSON.stringify(r.powers)} of ${r.powerSpawns} passed, active ${Math.round(r.powerShare * 100)}% of the time; deaths by running power-up ${JSON.stringify(r.deathPower)}`);
   lines.push(`suns ${r.suns}, climb speed ${r.speed} m/s`);
   lines.push(`flocks ${r.flocks}: burst through ${r.flockPass} times, turned back ${r.flockTurn} times, falls at a flock ${r.fellAtFlock}`);
+  if (r.hogFlips || r.hits.hedgehog) lines.push(`hedgehogs: pricked ${r.hits.hedgehog || 0} times, thrown on their backs ${r.hogFlips} times, bounced on ${r.hogSprings} times`);
   if (r.gates) lines.push(`gates: gone through ${r.gates} times`);
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
   if (r.vaultDoors) lines.push(`treasuries: ${r.vaults} entered of ${r.vaultDoors} golden doors; suns ${r.vaultSuns} of ${r.vaultSunsOf}, chests ${r.chests}, visits that restored hearts ${r.vaultHearts}, carried back up by the bubble ${r.rescues} times; ${r.vaultTime} s inside on average (longest ${r.vaultMaxTime} s), runs that ended inside ${r.endedInVault}`);

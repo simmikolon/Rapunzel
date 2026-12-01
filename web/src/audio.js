@@ -563,6 +563,12 @@ class Synth {
   hop() {
     this.noise({ dur: 0.08, vol: 0.08, filter: 'lowpass', freq: 700, to: 250 });
   }
+  // The hedgehog (enemies.js Hedgehog): he rolls up, a dry rustle of spines; thrown on his back, a squeak and a soft thump.
+  bristle() { for (let i = 0; i < 3; i++) this.noise({ dur: 0.04, vol: 0.07, filter: 'highpass', freq: 3600, delay: i * 0.05 }); }
+  hogFlip() {
+    this.tone({ type: 'square', freq: 1500, to: 2400, dur: 0.09, vol: 0.05 });
+    this.noise({ dur: 0.1, vol: 0.1, filter: 'lowpass', freq: 500, delay: 0.08 });
+  }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps

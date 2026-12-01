@@ -1254,3 +1254,103 @@ export class Cat extends Enemy {
     else if (this.puzzled) g.text('?', sx, sy - 96, 22, PUZZLED, 'center', true);
   }
 }
+
+// The hedgehog (outside, on the branches of the deep forest and of the
+// windows' band): the first one not to be landed on. He trundles along a
+// healthy branch, slowly, and stops for a sniff. He never comes for the
+// prince: when somebody is within HOG.sees of him, over his branch or under
+// it, he rolls up (a "!", his spines out all round) and stays where he is
+// until HOG.calm after they have gone, so he is never where he was not a
+// moment ago. Rolled up or not, his spines prick whoever touches him, from
+// above too: no pogo. The boost (or the star) throws him on his back, a
+// punch like any other, and for HOG.over seconds he lies there with his
+// feet in the air, harmless, his belly up: coming down on it is a
+// trampoline (HOG.spring), as often as one likes. The last HOG.rock seconds
+// he rocks (the warning), then he is on his feet and trundles on. Under the
+// cloak he notices nothing and pricks nobody. He falls with his branch.
+export const HOG = { sees: 170, above: 460, below: 320, calm: 0.9, over: 4.5, rock: 0.8, spring: 2350, w: 56, h: 40 };
+export class Hedgehog extends Enemy {
+  constructor(platform, offset, speed, rng = new RNG()) {
+    super(platform.x + offset, platform.y);
+    this.kind = 'hedgehog';
+    this.platform = platform; this.speed = speed; this.rng = rng;
+    this.w = HOG.w; this.h = HOG.h;
+    this.dir = rng.sign();
+    this.state = 'walk';                     // walk | sniff | ball | over | falling
+    this.stateT = 0;
+    this.walkFor = rng.range(1.6, 3.6); this.sniffFor = rng.range(0.7, 1.5);
+    this.calm = 0;
+    this.squash = 0;                         // just thrown over, or bounced on: it gives
+    this.vy = 0; this.spin = 0;
+    this.puzzled = false;
+  }
+  get left() { return this.platform.left + 24; }
+  get right() { return this.platform.right - 24; }
+  get stompable() { return false; }          // (what a touch is the world asks him: world.js meetHedgehog)
+  get over() { return this.state === 'over'; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.squash > 0) this.squash = Math.max(0, this.squash - dt * 4);
+    const pf = this.platform;
+    if (this.state === 'falling') {
+      this.vy -= GRAVITY * 0.9 * dt;
+      this.y += this.vy * dt; this.x += this.dir * 50 * dt;
+      this.spin += dt * 7;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.state = 'falling'; this.hurtful = false; this.vy = 120; return; }
+    this.y = pf.y + this.h / 2;
+    if (this.state === 'over') {
+      if (this.stateT > HOG.over) { this.state = 'walk'; this.stateT = 0; this.hurtful = true; this.walkFor = this.rng.range(1.6, 3.6); world.onHedgehogUp(this); }
+      return;
+    }
+    const p = world.player;
+    const near = Math.abs(p.x - this.x) < HOG.sees && p.y >= pf.y - HOG.below && p.y < pf.y + HOG.above;
+    this.puzzled = p.hidden && near;
+    if (p.seen && near) {
+      if (this.state !== 'ball') { this.state = 'ball'; this.stateT = 0; world.onHedgehogBristle(this); }
+      this.calm = HOG.calm;
+      return;
+    }
+    if (this.state === 'ball') {
+      this.calm -= dt;
+      if (this.calm > 0) return;
+      this.state = 'walk'; this.stateT = 0; this.walkFor = this.rng.range(1.6, 3.6);
+    }
+    if (this.state === 'sniff') {
+      if (this.stateT > this.sniffFor) { this.state = 'walk'; this.stateT = 0; this.walkFor = this.rng.range(1.6, 3.6); if (this.rng.chance(0.35)) this.dir = -this.dir; }
+      return;
+    }
+    this.x += this.dir * this.speed * dt;
+    if (this.x < this.left) { this.x = this.left; this.dir = 1; } else if (this.x > this.right) { this.x = this.right; this.dir = -1; }
+    if (this.stateT > this.walkFor) { this.state = 'sniff'; this.stateT = 0; this.sniffFor = this.rng.range(0.7, 1.5); }
+  }
+  // The boost threw him over (the world's boostPunch asks every enemy this way).
+  stomped(world) {
+    this.state = 'over'; this.stateT = 0; this.hurtful = false; this.squash = 1; this.puzzled = false;
+    world.particles.leaves(this.x, this.y, 3);
+    world.onHedgehogFlip(this);
+  }
+  bounced() { this.squash = 1; }             // somebody came down on his belly
+  draw(g, cam, art) {
+    const A = art.hedgehog, set = this.dir > 0 ? A.R : A.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.state === 'falling') { g.blit(set[2], sx, cam.sy(this.y), { rot: this.spin * this.dir }); return; }
+    if (this.state === 'over') {
+      // on his back, his feet wriggling; rocking before he is up again; the apple lies beside him
+      const left = HOG.over - this.stateT, rock = left < HOG.rock ? Math.sin(this.stateT * 26) * 0.16 : 0;
+      const k = this.squash;
+      g.blit(A.apple, sx - this.dir * 46, sy);
+      g.blit(set[3 + (Math.floor(this.t * (left < HOG.rock ? 12 : 5)) % 2)], sx, sy, { rot: rock, sy: 1 - 0.3 * k, sx: 1 + 0.18 * k });
+      return;
+    }
+    if (this.state === 'ball') {
+      g.blit(set[2], sx + (this.stateT < 0.25 ? Math.sin(this.stateT * 60) * 2 : 0), sy);      // he bristles
+      g.text('!', sx, sy - 76, 22, '#ffe9a0', 'center', true);
+      return;
+    }
+    g.blit(set[this.state === 'sniff' ? (Math.floor(this.t * 3) % 2) : Math.floor(this.t * 6) % 2], sx, sy);
+    if (this.puzzled) g.text('?', sx, sy - 76, 22, PUZZLED, 'center', true);
+  }
+}

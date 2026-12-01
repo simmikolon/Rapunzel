@@ -19,6 +19,7 @@
 //   ?spawn=ghost     (inside) a ghost with its candle a few metres above the prince
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
+//   ?spawn=hedgehog  (outside) a hedgehog on the next healthy branch above the prince that has room for him (enemies.js Hedgehog)
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -157,6 +158,12 @@ export function spawnNear(world, element) {
   if (element === 'bat') {
     // the first branch above that has room for one (no stub, no spider on it)
     for (const b of branches) { const bat = world.level.spawnBat([b]); if (bat) { bat.rest = 0; break; } }
+  }
+  if (element === 'hedgehog' && !world.place.inside) {
+    // on the first branch above that has room for him; a long one is made if none is in view
+    let hog = null;
+    for (const b of branches) { hog = world.level.spawnHedgehog([b]); if (hog) break; }
+    if (!hog) { const b = new Platform('branchR', p.y + 430, { len: 'long' }); world.platforms.push(b); world.level.spawnHedgehog([b]); }
   }
   if (element === 'cat') {
     // on the first ledge above that has room for it; a ledge is made if none is in view
