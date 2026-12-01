@@ -5005,5 +5005,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     It pecked 24 times and was a springboard 9 times. The parlour was
     called a gentle room and is no longer the gentlest; CUCKOO_SHARE
     in level.js makes the clocks rarer.
+  - On the fixed seeds (the inside's baseline, 120 good bold runs
+    from the hall, without gates and treasuries), before and with
+    it: the median 500 m and 500 m, the mean 638 m and 622 m, hits
+    per 100 m 1.03 and 1.03, 89 and 86 runs ended by a hit, 26 and
+    29 by a fall, 5 and 5 reached 1500 m. In those runs: pecked him
+    7 times, a springboard 0 times. The baseline is the new report.
   - Seen in still pictures of a headless browser only, never moving;
     its four sounds are written without a way to hear them.
