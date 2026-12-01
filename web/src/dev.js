@@ -23,6 +23,7 @@
 //   ?spawn=hedgehog  (outside) a hedgehog on the next healthy branch above the prince that has room for him (enemies.js Hedgehog)
 //   ?spawn=gargoyle  (outside) a living gargoyle at the end of the next free string course above the prince (enemies.js Gargoyle);
 //                    with &wall=gargoyles he sits among the wall's own
+//   ?spawn=apprentice  (outside) the witch's apprentice crosses the picture a few metres above the prince (enemies.js Apprentice)
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -54,8 +55,8 @@
 //   ?letters=0       paint every text with the browser as before the letter sheets (gfx/renderer.js _sheet), to compare
 import { PX_PER_METER, PARALLAX_TOWER } from './config.js';
 import { Platform, BRANCH_LEN, GALLERY_X } from './platforms.js';
-import { TREELINE_Y } from './altitude.js';
-import { Lightning, Guard, Flowerpot, Grabber, Ghost, Magpie } from './enemies.js';
+import { TREELINE_Y, cloudAmount } from './altitude.js';
+import { Lightning, Guard, Flowerpot, Grabber, Ghost, Magpie, Apprentice } from './enemies.js';
 import { windowsBetween } from './windows.js';
 import { hatchesBetween, hasDoor } from './pillars.js';
 import { STONE_STYLE } from './art/interior.js';
@@ -98,6 +99,7 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
   world.nextStorkY = Math.max(world.nextStorkY, y + 400);
   world.level.nextPowerY = y + world.level.rngPower.range(600, 2500);   // one within the first 25 m of the start
   world.level.nextMagpieY = Math.max(world.level.nextMagpieY, y + 1500);   // not on top of the start
+  world.level.nextApprenticeY = Math.max(world.level.nextApprenticeY, y + 2500);   // not on top of the start
   world.nextMilestone = Math.floor(metres / 100) * 100 + 100;   // no stacked milestone toasts
   world.hintShown = true;
   world.platforms = world.platforms.filter((q) => q.kind === 'ground');
@@ -217,6 +219,7 @@ export function spawnNear(world, element) {
     // at the first storey from three metres above him on whose course is free at both ends
     for (let up = 700; up < 3400; up += 400) if (world.level.spawnGargoyle(p.y + up, world.cam.y, true)) break;
   }
+  if (element === 'apprentice' && world.place.witch) world.enemies.push(new Apprentice(p.y + 430, -1, cloudAmount(p.y) < 0.5, world.level.child(world.level.rngApprentice)));
   if (element === 'ghost') world.enemies.push(new Ghost(-120, p.y + 460, 1, 90, 0.5, world.level.child(world.level.rngFauna)));
   if (element === 'stork') world.spawnStork();
   if (POWERS[element]) world.pickups.push(new PowerUp(element, p.x, p.y + 360));

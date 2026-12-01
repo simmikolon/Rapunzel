@@ -516,6 +516,31 @@ is a pool to draw from, not a promise.
   the wall's gargoyles, landmarks or balconies are moves him, and the
   simulator's reports with him. 💡 he spouts when it rains; in a storm
   every gargoyle of a run wakes; a pair that crosses.
+- ✅ the witch's apprentice (outside; `Apprentice` in `src/enemies.js`,
+  `src/art/apprentice.js`; `element/apprentice`): the first of the
+  witch's following, the witch in small and in sweet: a little green
+  witch with orange pigtails and striped stockings on a broom too big
+  for her, her patched hat so much too big that its brim sits over her
+  eyes. So she does not come for the prince, she cannot see him: she
+  crosses the picture once at her own height, the broom bucking under
+  her (a sway of 48 px and a jitter of 12 on it, 170 px/s), and where
+  she will be is a guess. When the prince comes up to her height she
+  peeks in at the picture's edge and giggles (a "!", 0.7 s), then sets
+  off. Where there are trees she flies straight into the far trunk: a
+  thunk, stars, and for 1.3 s she hangs there dazed, her hat knocked
+  off her eyes (the only time one sees them: two crosses); then she
+  has had enough and is off, up and away. Above the trees she crosses
+  and is gone. Crossing she costs a heart; dazed and leaving she hurts
+  nobody. A pogo on her hat or the boost sends her tumbling, whatever
+  she is doing. Planned like an event, as the witch is and before her:
+  the first between 60 and 90 m (in the towers 20 to 50 m into a
+  stage, from the second tower on, so the first tower's debut is
+  another's), then one every 80 to 130 m divided by the zone's
+  multiplier (forest floor 1, deep forest 0.8, the windows and above
+  the trees 0.5, none inside), never in a breather, on a stream of her
+  own. Her own idea: the hat over her eyes. 💡 she loses her hat when
+  she tumbles and it floats down as something to land on; the witch
+  comes to fetch her.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -612,10 +637,10 @@ The tower wakes up (medium ones, for the high towers):
   caught with a boost one is a wish.
 
 The witch's following (the fabled ones; the second three to be built):
-- 🔜 the witch's apprentice (`element/apprentice`): a broom too big
-  for her, her hat over her eyes, she wobbles across the picture and
-  bumps into the trunk. She can be landed on: the witch is learnt
-  before the witch.
+- ✅ the witch's apprentice (`element/apprentice`, see the enemies
+  above): a broom too big for her, her hat over her eyes, she wobbles
+  across the picture and bumps into the trunk. She can be landed on:
+  the witch is learnt before the witch.
 - 🔜 will-o'-the-wisp (`element/wisp`): a small flame with a face in
   the mist of the deep forest, and inside wherever the lights are out.
   It follows him for a few seconds, the first one that does, and then
@@ -5131,3 +5156,30 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Seen in still pictures of a headless browser only (the world
     stepped by hand); the grinding and the crack are written without
     a way to hear them.
+- 2026-12-01: The witch's apprentice (`element/apprentice`), the first
+  of the witch's following. Decisions:
+  - She has no aim: her hat is over her eyes. An enemy that is in the
+    way and means nothing by it is new, and it is what makes her sweet
+    and not a small witch to be afraid of.
+  - She crosses once. At a first cut she flew into the far trunk,
+    turned round, flew into the other and only then left: ten seconds
+    at one height. Measured on three seed sets (120 runs each,
+    outside, no gates) a good bold run's three medians fell from 447,
+    424, 405 to 346, 387, 340 and falls rose from 44 % to 56 % of the
+    deaths, with 17 hits in all: she hardly hit anybody, she was in
+    the way, and the bots stepped off their line for her. Now: once
+    across (170 px/s, a sway of 48 px where it was 62), dazed at the
+    trunk, then off and harmless.
+  - Measured again with that, before and with her: a good bold run's
+    medians 447, 424, 405 and 402, 428, 392, the mean 503 m and
+    480 m, hits per 100 m 0.99 and 0.98, falls 44 % and 45 % of the
+    deaths; she comes 3.1 times a run, hits 15 times in 374 visits and
+    is sent tumbling 64 times. A cautious kid: the mean 76 m both,
+    hits 1.20 and 1.36 (she hits him in a third of her visits: he is
+    slow to step aside). Within what one set differs from the next
+    for a good player; a little more to do for a slow one.
+  - Not in the first tower: its one debut is the magpie's. She is the
+    second tower's.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); her giggle and the thunk are written without a
+    way to hear them.

@@ -1614,3 +1614,90 @@ export class Gargoyle extends Enemy {
     g.halo(ex + E.w / 2, ey + 2, 30, GARGOYLE.glow, 0.5, { glow: 0.6 });
   }
 }
+
+// The witch's apprentice (outside): a little witch on a broom too big for
+// her, her hat over her eyes. She does not come for the prince, she cannot
+// see him: she crosses the picture once at her own height, the broom
+// bucking under her (a slow sway of APPRENTICE.wobble and a quick jitter on
+// it), so that where she will be is a guess. She is planned like an event
+// (level.js): when the prince comes up to her height she peeks in at the
+// picture's edge and giggles (a "!", APPRENTICE.peek seconds), then sets
+// off. Where there are trees she flies straight into the far trunk: a
+// thunk, stars, and for APPRENTICE.dazed seconds she hangs there dazed, her
+// hat knocked off her eyes; then she has had enough and is off, up and
+// away. Above the trees she crosses and is gone. Crossing she costs a
+// heart; dazed and leaving she hurts nobody. A pogo on her hat or the boost
+// sends her tumbling, whatever she is doing. The witch is learnt before the
+// witch.
+export const APPRENTICE = { peek: 0.7, speed: 170, wobble: 48, sway: 3.6, jitter: 12, bonkAt: 262, dazed: 1.3, sees: [620, 260], w: 60, h: 72 };
+export class Apprentice extends Enemy {
+  // `y`: the height she crosses at; `side`: the edge she comes from (-1 the left one); `trunks`: there are trees to fly into.
+  constructor(y, side, trunks, rng = new RNG()) {
+    super(side * (W / 2 + 90), y);
+    this.kind = 'apprentice';
+    this.baseY = y; this.side = side; this.dir = -side; this.trunks = trunks; this.rng = rng;
+    this.w = APPRENTICE.w; this.h = APPRENTICE.h;
+    this.hurtful = false;
+    this.state = 'wait';                     // wait | peek | fly | dazed | leave
+    this.stateT = 0;
+    this.phase = rng.range(0, TAU);
+    this.tilt = 0; this.vy = 0; this.spin = 0;
+  }
+  get stompable() { return this.state === 'fly' || this.state === 'dazed' || this.state === 'leave'; }
+  hits() { return this.stompable; }           // waiting and peeking she is not in the picture yet
+  get prey() { return !this.hurtful; }      // dazed and leaving she hurts nobody, and the boost sends her tumbling all the same (world.js collide)
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.dead) {
+      this.vy -= GRAVITY * 0.8 * dt;
+      this.y += this.vy * dt; this.x += this.dir * 90 * dt;
+      this.spin += dt * 8;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    const p = world.player, cam = world.cam, A = APPRENTICE;
+    if (this.state === 'wait') {
+      // the prince has come up to her height and it is in the picture: she peeks in
+      const dy = this.baseY - (p.y + 110);
+      if (!world.started || dy > A.sees[0] || dy < -A.sees[1] || this.baseY > cam.top - 110 || this.baseY < cam.y + 110) return;
+      this.state = 'peek'; this.stateT = 0;
+      world.onApprenticeCome(this);
+    } else if (this.state === 'peek') {
+      this.x += (this.side * (W / 2 - 34) - this.x) * Math.min(1, dt * 7);
+      this.y = this.baseY + Math.sin(this.t * 8) * 5;
+      if (this.stateT > A.peek) { this.state = 'fly'; this.stateT = 0; this.hurtful = true; }
+    } else if (this.state === 'fly') {
+      this.x += this.dir * A.speed * dt;
+      const a = this.t * A.sway + this.phase;
+      this.y = this.baseY + Math.sin(a) * A.wobble + Math.sin(this.t * 7.9 + this.phase * 2) * A.jitter;
+      this.tilt = Math.cos(a) * 0.16;
+      if (this.trunks && this.x * this.dir >= A.bonkAt) {
+        // straight into the trunk
+        this.x = this.dir * A.bonkAt; this.state = 'dazed'; this.stateT = 0; this.hurtful = false;
+        world.onApprenticeBonk(this);
+      } else if (!this.trunks && this.x * this.dir > W / 2 + 110) this.alive = false;      // (no trees up here: across, and gone)
+    } else if (this.state === 'dazed') {
+      this.y -= 26 * dt;                      // she sinks a little
+      this.tilt = Math.sin(this.stateT * 9) * 0.22;
+      if (this.stateT > A.dazed) { this.dir = -this.dir; this.stateT = 0; this.state = 'leave'; }
+    } else {
+      // enough: off over the trees, the way she came, and nobody's danger any more
+      this.x += this.dir * A.speed * 1.2 * dt; this.y += 300 * dt; this.tilt = -0.25;
+      if (this.y > cam.top + 120 || Math.abs(this.x) > W / 2 + 120) this.alive = false;
+    }
+  }
+  stomped(world) {
+    this.dead = true; this.hurtful = false; this.vy = 200; this.dir = -this.dir;
+    world.particles.sparkles(this.x, this.y, 10, '#b48ad6');
+    world.onApprenticeDown(this);
+  }
+  draw(g, cam, art) {
+    if (this.state === 'wait') return;
+    const set = this.dir > 0 ? art.apprentice.R : art.apprentice.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.dead) { g.blit(set[2], sx, sy, { rot: this.spin * this.dir }); return; }
+    if (this.state === 'dazed') { g.blit(set[2], sx, sy, { rot: this.tilt }); return; }
+    g.blit(set[Math.floor(this.t * 4) % 2], sx, sy, { rot: this.tilt * this.dir });
+    if (this.state === 'peek') g.text('!', clamp(sx, 30, W - 30), sy - 84, 22, '#ffe9a0', 'center', true);
+  }
+}

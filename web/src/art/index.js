@@ -20,6 +20,7 @@ import { buildCat } from './cat.js';
 import { buildMagpie } from './magpie.js';
 import { buildHedgehog } from './hedgehog.js';
 import { buildGargoyle } from './gargoyle.js';
+import { buildApprentice } from './apprentice.js';
 import { buildVault } from './vault.js';
 import { buildBackdrop } from './backdrop.js';
 import { buildStory } from './story.js';
@@ -69,6 +70,7 @@ export function buildAllArt() {
     magpie: buildMagpie(),
     hedgehog: buildHedgehog(),
     gargoyle: buildGargoyle(),
+    apprentice: buildApprentice(),
     vault: buildVault(),
     backdrop: buildBackdrop(),
     story: buildStory(),
