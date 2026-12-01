@@ -433,6 +433,97 @@ is a pool to draw from, not a promise.
   balconies; a flock that crosses twice, or two flocks one above the
   other, for the highest tiers.
 
+**The roster to come** (2026-12-01; Simon: more enemies, small and
+medium ones, shown more and more as the towers go on; all of these he
+liked, so all of them are kept here, each to be built on a branch of
+its own)
+
+Why, and the rules for all of them:
+- Where it is thin: the forest floor has the crow and the spider only
+  (the first tower knows nobody but the crow); above the trees and at
+  night the spider, the squirrel and the bat end with the branches and
+  no small creature is left; the five rooms above the belfry have no
+  one of their own.
+- Nearly everybody does the same: touching costs a heart, a pogo beats
+  it. What is missing is other kinds of doing, not more heads: a thief,
+  a pusher, one who changes what he stands on, one who turns a rule
+  round, a missile.
+- The hits per 100 m are in their target and the second tower is too
+  hard for a child already. So a new enemy takes an old one's share in
+  its zone (the zone's multipliers), and several of the new ones cost
+  no heart.
+- One debut to a tower: first alone in a calm row, then among the
+  others. The story carries it: the first two towers have the forest's
+  animals, the third and fourth who lives in the tower, and from the
+  fifth on the witch's magic wakes more of the tower itself each time
+  it grows.
+- Small figures cost next to nothing in the atlas (a creature of
+  18 x 15 with four frames is 70 KB of the start's budget); the work is
+  the simulator, a bot that knows it and baselines set anew.
+- A pusher is hard on a child (children die by falling): inside only,
+  on wide walkways.
+
+Small ones that cost no heart:
+- 🔜 magpie (`element/magpie`): the thief. She takes the suns before
+  him and carries them off glittering in her beak; a pogo on her gives
+  them back doubled; her nest is a hoard.
+- 💡 woodpecker: hammers beside a healthy branch, after three rolls of
+  his drum the branch is dry. Heard before he is seen; driving him off
+  saves the branch.
+- 💡 snail, only when it rains: creeps along a branch and leaves it
+  slippery; its house is a spring.
+- 💡 the sorcerer's apprentice's broom (the potion room): sweeps a
+  walkway to and fro and pushes him along; a pogo on it is a short
+  ride.
+
+Small ones that turn a rule round:
+- 🔜 hedgehog (`element/hedgehog`): the first one not to be landed on.
+  The boost throws him on his back, and then his belly is a trampoline.
+  (💡 a guard with a spiked helmet is the same rule inside.)
+- 💡 sleeping guard: snores on his balcony, harmless as long as nobody
+  lands there.
+- 💡 moths round the sky lanterns: two or three circle a lantern, one
+  lands in the gap.
+- 💡 snapping plant (the greenhouse): shut it is a spring, open it
+  bites, in a steady beat. After a pogo it burps a sun.
+
+The first missiles:
+- 💡 a crossbow bolt from an arrow slit: a glint and a sight line
+  first, then it flies across. It sticks in the far pillar and is a
+  step for a few seconds.
+- 💡 red squirrel: throws its acorn in an arc (a variant by a tint).
+- 💡 a crow with a walnut: drops it above him, the forest's flowerpot.
+- 💡 icicles, only when it snows: under branches, balconies and string
+  courses; they wobble, then fall.
+
+The tower wakes up (medium ones, for the high towers):
+- 🔜 gargoyle (`element/gargoyle`): they hang on the wall as ornament
+  already. At dusk and at night one has glowing eyes, leaps off and
+  glides to the other edge.
+- 💡 a suit of armour in the guard rooms: several stand there, in one
+  the visor glows.
+- 💡 flying books (the library): flap like birds and lose pages when
+  landed on.
+- 💡 the cuckoo (the parlour): shoots out of the clock on the tick;
+  out, it is a springboard.
+- 💡 a dragon's whelp: sleeps curled round the stair turret and
+  sneezes fire; the hot air over the flame carries like an updraft.
+- 💡 shooting stars (the observatory): fall aslant after a twinkle;
+  caught with a boost one is a wish.
+
+The witch's following:
+- 💡 the witch's apprentice: a broom too big for her, her hat over her
+  eyes, she wobbles across the picture and bumps into the trunk. She
+  can be landed on: the witch is learnt before the witch.
+- 💡 her raven: the clever crow, who stops, looks and then aims.
+
+More, said in passing: a puff cloud with cheeks who blows him sideways
+(a pusher in the sky, ⚠️ a fall for a child, and the simulator does
+not know the wind); steam from the kitchen's kettles in pulses; drops
+from the potion room's flasks; a ball of wool the cat knocks down; a
+toad whose tongue pulls him to it; a hawk that stoops from above; a
+false bow on the braid that is a moth and flies up.
+
 **Platforms**
 - ✅ healthy branch, ✅ dry branch, ✅ ribbon, ✅ bow spring, ✅ plank swing.
 - ✅ branch variety: six drawings per side (straight, gnarled, forked,
@@ -4783,3 +4874,22 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   game has Christmas put up, and takes it down by itself after
   Epiphany. The handoff (`docs/STATUS.md`) has it and what is left.
 
+- 2026-12-01: More enemies (`docs/enemy-roster`). Simon: does the game
+  need more enemies? He thinks so: small and medium ones that are shown
+  more and more as the level goes on. The answer was yes, but more
+  kinds of doing rather than more heads, and a list of twenty-odd; he
+  liked all of them and wanted all of them kept. Decisions:
+  - The whole list is in the catalogue (section 7, The roster to
+    come), by what each one does: those that cost no heart, those that
+    turn a rule round, the first missiles, the tower that wakes up,
+    the witch's following.
+  - The rules for all of them are there too: a new enemy takes an old
+    one's share in its zone, several cost no heart, one debut to a
+    tower, a pusher only inside.
+  - The first three, each on a branch of its own: the magpie (a thief,
+    for the forest floor and the sky), the hedgehog (not to be landed
+    on) and the gargoyle (the wall's ornament come alive, for the
+    sky). Then one of its own for each room above the belfry.
+  - Simon: the art's budget of 80 MB is not to stand in the way of
+    them. Small figures do not come near it; if one does, the budget
+    is raised and it is said here.
