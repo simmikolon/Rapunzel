@@ -563,6 +563,14 @@ class Synth {
   hop() {
     this.noise({ dur: 0.08, vol: 0.08, filter: 'lowpass', freq: 700, to: 250 });
   }
+  // The gingerbread man (enemies.js Gingerbread): his fright, a small squeak going up; away, a laugh of three; caught,
+  // a biscuit's crunch.
+  eek() { this.tone({ type: 'square', freq: 1700, to: 2600, dur: 0.1, vol: 0.05 }); }
+  teehee() { [1480, 1760, 1480].forEach((f, i) => this.tone({ type: 'triangle', freq: f, to: f * 1.1, dur: 0.07, vol: 0.06, delay: i * 0.09 })); }
+  crunch() {
+    this.noise({ dur: 0.07, vol: 0.16, filter: 'highpass', freq: 1500 });
+    this.noise({ dur: 0.1, vol: 0.12, filter: 'bandpass', freq: 900, q: 1.5, delay: 0.06 });
+  }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps
