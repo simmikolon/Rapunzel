@@ -1260,14 +1260,15 @@ export class Cat extends Enemy {
 // a balcony) and does not move from it. When the prince is in his sight
 // (IMP.sees to either side, IMP.below under him to IMP.above over him, and
 // in the picture) he winds up, one of the witch's potion flasks held high
-// (a "!", IMP.wind seconds: the telegraph), and lobs it in an arc to where
-// the prince is at that moment (IMP.flight seconds in the air: `Flask`).
-// Then he has to get the next one out: IMP.rest seconds, shorter with
-// `keen` (0 to 1, with altitude). So one flask at a time, and one who keeps
-// moving is never where it comes down. Touching him is a pinch (a heart);
-// a pogo on his cap or the boost knocks him off his seat for good. Under
-// the cloak he sees nobody. He goes with what he sits on.
-export const IMP = { sees: 400, below: 260, above: 560, wind: 0.55, flight: 0.9, rest: [2.6, 3.6], gravity: 1600, in: 34, rail: [52, 72], w: 44, h: 52 };
+// (a "!", IMP.wind seconds: the telegraph), and lobs it in a high arc to
+// where the prince is at that moment (IMP.flight seconds in the air:
+// `Flask`). Then he has to get the next one out: IMP.rest seconds, shorter
+// with `keen` (0 to 1, with altitude). So one flask at a time, and one who
+// keeps moving is never where it comes down. The flask is all his danger:
+// he himself is nothing to touch. A pogo on his cap or the boost knocks him
+// off his seat for good. Under the cloak he sees nobody. He goes with what
+// he sits on.
+export const IMP = { sees: 360, below: 260, above: 420, wind: 0.55, flight: 1.15, rest: [3.4, 4.6], gravity: 1600, in: 34, rail: [52, 72], w: 44, h: 52 };
 export class Imp extends Enemy {
   constructor(platform, keen = 0, rng = new RNG()) {
     // on a branch at the trunk's end of it; on a balcony on the outer end of its rail, where a flowerpot stands elsewhere
@@ -1284,6 +1285,7 @@ export class Imp extends Enemy {
     this.rest = rng.range(0.3, 1.2);         // no throw while this runs
     this.vy = 0; this.spin = 0;
     this.puzzled = false;
+    this.hurtful = false; this.prey = true;  // nothing to touch, and the boost knocks him off all the same (world.js collide)
   }
   update(dt, world) {
     this.t += dt; this.stateT += dt;
@@ -1295,7 +1297,7 @@ export class Imp extends Enemy {
       if (this.y < world.cam.y - 200) this.alive = false;
       return;
     }
-    if (!pf.landable) { this.state = 'falling'; this.hurtful = false; this.vy = 120; return; }
+    if (!pf.landable) { this.state = 'falling'; this.prey = false; this.vy = 120; return; }
     const seatY = pf.y + this.seat;
     this.y = seatY + this.h / 2;
     const p = world.player, cam = world.cam;
@@ -1317,8 +1319,9 @@ export class Imp extends Enemy {
       }
     } else if (this.stateT > 0.4) { this.state = 'sit'; this.stateT = 0; this.rest = this.rng.range(IMP.rest[0], IMP.rest[1]) - 0.5 * this.keen; }
   }
+  get stompable() { return this.state !== 'falling'; }
   stomped(world) {
-    this.dead = true; this.hurtful = false; this.vy = 300;
+    this.dead = true; this.prey = false; this.vy = 300;
     world.particles.sparkles(this.x, this.y, 8, '#c9e2b0');
     world.onImpDown(this);
   }

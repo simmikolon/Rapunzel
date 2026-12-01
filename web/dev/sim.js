@@ -44,9 +44,9 @@ class BotInput {
 // door in the row above: it goes for that side (who would not), and in the
 // treasury it climbs as it climbs the tower, taking what hangs on its way
 // (a player who looks around takes more: its suns are the least one gets).
-// An imp on the branch or balcony it lands on is a squirrel to it: a bold
-// player comes down on him, a cautious one lands on the far end. A flask in
-// the air is something to step out from under; no boost is spent on one.
+// An imp is nothing to it (he is nothing to touch): it comes down on him
+// when its way leads over him. A flask in the air is something to step out
+// from under; no boost is spent on one.
 class Bot {
   constructor(world, input, skill, policy, rng) {
     this.world = world; this.input = input; this.s = SKILLS[skill]; this.policy = policy; this.rng = rng;
@@ -181,7 +181,7 @@ class Bot {
     if (threat) {
       const e = threat.e;
       const canPunch = this.policy === 'bold' && !threat.noPunch && p.boost >= 1 && p.vy > -200 && threat.dy > 0 && threat.dy < 300;
-      if ((e.kind === 'squirrel' || e.kind === 'guard' || e.kind === 'cat' || e.kind === 'imp') && target && e.platform === target) {
+      if ((e.kind === 'squirrel' || e.kind === 'guard' || e.kind === 'cat') && target && e.platform === target) {
         // A squirrel on the branch we are landing on: a bold player stomps it
         // (aim at it while falling from above), a cautious one lands on the
         // far end of the branch instead of fleeing the platform altogether.
@@ -409,7 +409,7 @@ export function formatReport(r) {
   lines.push(`power-ups: ${JSON.stringify(r.powers)} of ${r.powerSpawns} passed, active ${Math.round(r.powerShare * 100)}% of the time; deaths by running power-up ${JSON.stringify(r.deathPower)}`);
   lines.push(`suns ${r.suns}, climb speed ${r.speed} m/s`);
   lines.push(`flocks ${r.flocks}: burst through ${r.flockPass} times, turned back ${r.flockTurn} times, falls at a flock ${r.fellAtFlock}`);
-  if (r.flasks) lines.push(`imps: threw ${r.flasks} flasks, ${r.hits.flask || 0} of them hit; pinched him ${r.hits.imp || 0} times, knocked off their seats ${r.impDown}`);
+  if (r.flasks) lines.push(`imps: threw ${r.flasks} flasks, ${r.hits.flask || 0} of them hit; knocked off their seats ${r.impDown}`);
   if (r.gates) lines.push(`gates: gone through ${r.gates} times`);
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
   if (r.vaultDoors) lines.push(`treasuries: ${r.vaults} entered of ${r.vaultDoors} golden doors; suns ${r.vaultSuns} of ${r.vaultSunsOf}, chests ${r.chests}, visits that restored hearts ${r.vaultHearts}, carried back up by the bubble ${r.rescues} times; ${r.vaultTime} s inside on average (longest ${r.vaultMaxTime} s), runs that ended inside ${r.endedInVault}`);

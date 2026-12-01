@@ -435,25 +435,26 @@ is a pool to draw from, not a promise.
   does not move from it: at the trunk's end of a healthy branch, his
   legs dangling, or above the trees on the outer end of a balcony's
   rail, where a flowerpot stands elsewhere. In his hands one of the
-  witch's potion flasks. When the prince is in his sight (4 m to
-  either side, 2.6 m under him to 5.6 m over him, and in the picture)
+  witch's potion flasks. When the prince is in his sight (3.6 m to
+  either side, 2.6 m under him to 4.2 m over him, and in the picture)
   he winds up, the flask held high (a "!", a fizz, 0.55 s: the
-  telegraph), and lobs it in an arc to where the prince is at that
-  moment: 0.9 s in the air, then it bursts there in a green puff. Then
-  he needs 2.6 to 3.6 s to get the next one out (half a second less
-  at the top tiers). So one flask at a time, and one who keeps moving
-  is never where it comes down. A flask costs a heart; the boost's
-  shield bursts it for nothing (no suns: an imp has as many as he
-  likes); under the cloak it goes through him, and the imp sees
-  nobody. Touching the imp is a pinch (a heart); a pogo on his cap or
-  the boost knocks him off his seat for good. He goes with what he
+  telegraph), and lobs it in a high arc to where the prince is at
+  that moment: 1.15 s in the air, then it bursts there in a green
+  puff. Then he needs 3.4 to 4.6 s to get the next one out (half a
+  second less at the top tiers). So one flask at a time, and one who
+  keeps moving is never where it comes down. A flask costs a heart;
+  the boost's shield bursts it for nothing (no suns: an imp has as
+  many as he likes); under the cloak it goes through him, and the imp
+  sees nobody. The flask is all his danger: he himself is nothing to
+  touch. A pogo on his cap or the boost knocks him off his seat for
+  good. He goes with what he
   sits on. One thing per seat: never where somebody lives, hangs or
   stands, never on a dry, short or stub branch or a balcony that is
   falling to pieces (the long branch of a row first, then a normal
   one, then a balcony). His chance in a row is the squirrel's tier
-  chance x 0.5 x pacing x zone (deep forest 0.5, 1 above it, none on
+  chance x 0.4 x pacing x zone (deep forest 0.5, 1 above it, none on
   the forest floor, none inside), on a stream of his own: 0.45 per
-  100 m in the deep forest, 0.83 at the windows, 0.42 above the trees.
+  100 m in the deep forest, 0.61 at the windows, 0.36 above the trees.
   💡 inside on the galleries; snowballs when it snows; a flask that
   leaves a puddle one slips on; an imp who throws back what is thrown
   at him.

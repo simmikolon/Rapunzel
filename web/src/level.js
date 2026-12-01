@@ -173,7 +173,7 @@ export const DARK_FROM = 15000, DARK_EVERY = [14000, 22000], DARK_LEN = [3200, 4
 // chance in a row is the squirrel's tier chance x IMP_SHARE x pacing x the zone's multiplier (deep forest 0.5,
 // 1 above it, none on the forest floor and none inside), rolled on a stream of his own; and he needs a seat: a
 // healthy branch that is long enough to land beside him, or a balcony, with nobody on it.
-const IMP_SHARE = 0.5;
+const IMP_SHARE = 0.4;
 
 export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT_MARGIN = 240, CUT_ROOM = 1000;
 // In stages (stages.js) a stage has at most one braid cut and one flock, where its zone has them at all: this is how likely.

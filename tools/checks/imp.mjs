@@ -3,8 +3,8 @@
 // winds up (a "!", it is said), and lobs one of the witch's potion flasks in an arc to where the prince is at that
 // moment: it comes down there within a second and bursts. A prince who has stayed is hit (a heart), one who has
 // moved is not; the boost's shield bursts it for nothing; under the cloak the imp sees nobody. He throws one at
-// a time, and needs some seconds for the next. Touching him is a pinch; a pogo on his cap knocks him off his
-// seat, and so does the boost (three suns). Above the trees he sits on a balcony's rail. And the rule: none on
+// a time, and needs some seconds for the next. He himself is nothing to touch; a pogo on his cap knocks him off
+// his seat, and so does the boost (three suns). Above the trees he sits on a balcony's rail. And the rule: none on
 // the forest floor, some in the deep forest, more above it, none inside; always alone on a healthy branch that
 // is long enough or on a sound balcony. Pictures.
 import { launch, GAME, OUT } from './lib.mjs';
@@ -68,16 +68,16 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     while (f.alive && air < 3) { pl.x = aim.x; pl.y = aim.y - 110; pl.vy = 0; pl.prevY = pl.y; w.update(1 / 120); w.enemies = w.enemies.filter((q) => q === e || q.kind === 'flask'); air += 1 / 120; top = Math.max(top, f.y); }
     return { wound: +t.toFixed(2), air: +air.toFixed(2), arc: Math.round(top - Math.max(from.y, aim.y)), miss: Math.round(Math.hypot(f.x - aim.x, f.y - aim.y)), hearts: [hearts, pl.hearts], state: e.state };
   });
-  check('after 0.55 s the flask leaves his hand, goes up over them both and comes down where the prince was within a second: one who stayed is hit', thrown.wound > 0.1 && thrown.wound < 0.2 && thrown.air > 0.6 && thrown.air < 1 && thrown.arc > 40 && thrown.miss < 90 && thrown.hearts[1] === thrown.hearts[0] - 1, thrown);
+  check('after 0.55 s the flask leaves his hand, goes up high over them both and comes down where the prince was after a good second: one who stayed is hit', thrown.wound > 0.1 && thrown.wound < 0.2 && thrown.air > 0.9 && thrown.air < 1.3 && thrown.arc > 120 && thrown.miss < 130 && thrown.hearts[1] === thrown.hearts[0] - 1, thrown);
   const rest = await page.evaluate(() => { const e = window.__i; window.__at(e.dir * 220, 60); let t = 0; while (e.state !== 'wind' && t < 6) { window.__step(1 / 120); t += 1 / 120; } return { t: +t.toFixed(2), flasks: window.__flasks().length }; });
-  check('he needs some seconds for the next one', rest.t > 2 && rest.t < 4.2 && rest.flasks === 0, rest);
+  check('he needs some seconds for the next one', rest.t > 2 && rest.t < 5.2 && rest.flasks === 0, rest);
   // one who moves is not hit, and it bursts where he was
   const moved = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, e = window.__i;
     let t = 0; while (!window.__flasks().length && t < 1) { window.__step(1 / 120); t += 1 / 120; }
     const f = window.__flasks()[0], aim = { x: pl.x, y: pl.y + 110 }, hearts = pl.hearts; let max = 0, n = 0;
     window.__at(e.dir * 220 + e.dir * 150, 260);
-    window.__step(0.45);
+    window.__step(0.6);
     return { hearts: [hearts, pl.hearts], alive: f.alive, one: window.__flasks().length };
   });
   await shot(page, '3_flask');
@@ -94,9 +94,9 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     pl.shield = 0; window.__at(e.dir * 620, 60);
     return { was, now: window.__state(), air: +air.toFixed(2) };
   });
-  check('the boost\'s shield bursts a flask for nothing: no heart, no suns', shield.now.hearts === shield.was.hearts && shield.now.suns === shield.was.suns && shield.air < 1, shield);
-  const pinch = await page.evaluate(() => { const w = window.game.world, pl = w.player, e = window.__i, was = pl.hearts; e.rest = 9; window.__free(); pl.invuln = 0; let n = 0; while (pl.hearts === was && n++ < 30) { pl.x = e.x + e.dir * 30; pl.y = e.y - 60; pl.prevY = pl.y; pl.vy = 100; w.update(1 / 120); } window.__at(e.dir * 620, 60); return { hearts: [was, pl.hearts], dead: e.dead }; });
-  check('touching him is a pinch', pinch.hearts[1] === pinch.hearts[0] - 1 && !pinch.dead, pinch);
+  check('the boost\'s shield bursts a flask for nothing: no heart, no suns', shield.now.hearts === shield.was.hearts && shield.now.suns === shield.was.suns && shield.air < 1.4, shield);
+  const touch = await page.evaluate(() => { const w = window.game.world, pl = w.player, e = window.__i, was = pl.hearts; e.rest = 9; window.__free(); pl.invuln = 0; for (let n = 0; n < 30; n++) { pl.x = e.x + e.dir * 30; pl.y = e.y - 60; pl.prevY = pl.y; pl.vy = 100; w.update(1 / 120); } window.__at(e.dir * 620, 60); return { hearts: [was, pl.hearts], dead: e.dead }; });
+  check('he himself is nothing to touch', touch.hearts[1] === touch.hearts[0] && !touch.dead, touch);
   const pogo = await page.evaluate(() => { const w = window.game.world, pl = w.player, e = window.__i, was = window.__state(); window.__free(); pl.invuln = 0; pl.setState('falling'); let n = 0; while (!e.dead && n++ < 30) { pl.x = e.x; pl.y = e.y + 6; pl.prevY = pl.y + 4; pl.vy = -300; w.update(1 / 120); } return { was, now: window.__state(), up: pl.vy > 0 }; });
   await page.evaluate(() => { const w = window.game.world; for (let i = 0; i < 14; i++) w.update(1 / 120); });
   await shot(page, '4_down');
