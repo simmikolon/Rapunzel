@@ -563,6 +563,15 @@ class Synth {
   hop() {
     this.noise({ dur: 0.08, vol: 0.08, filter: 'lowpass', freq: 700, to: 250 });
   }
+  // The imp (enemies.js Imp): the fizz of the flask he lifts, the flick of the throw, the flask bursting (glass and
+  // a wet pop), and his squeak when he is knocked off his seat.
+  fizz() { this.noise({ dur: 0.4, vol: 0.06, filter: 'highpass', freq: 4200 }); this.tone({ type: 'sine', freq: 900, to: 1500, dur: 0.35, vol: 0.04 }); }
+  toss() { this.noise({ dur: 0.1, vol: 0.09, filter: 'bandpass', freq: 900, to: 2200, q: 1.5 }); }
+  flaskBurst() {
+    this.noise({ dur: 0.09, vol: 0.14, filter: 'highpass', freq: 3000 });
+    this.tone({ type: 'sine', freq: 520, to: 180, dur: 0.14, vol: 0.1, delay: 0.02 });
+  }
+  impDown() { this.tone({ type: 'square', freq: 1800, to: 700, dur: 0.18, vol: 0.06 }); }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps

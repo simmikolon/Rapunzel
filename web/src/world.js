@@ -102,6 +102,7 @@ export class World {
     this.level.rngGates = new RNG(seed == null ? undefined : hash(seed + 7));
     this.level.rngDark = new RNG(seed == null ? undefined : hash(seed + 8));
     this.level.rngVault = new RNG(seed == null ? undefined : hash(seed + 9));
+    this.level.rngImp = new RNG(seed == null ? undefined : hash(seed + 20));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -149,6 +150,7 @@ export class World {
     this.hintShown = false;
     this.floorName = 'the hall';    // the floor he is on inside the tower (events() says so when it changes)
     this.webHints = 0;            // how often this round has said how to get out of a web
+    this.impSaid = false;         // this round has said what an imp does
     this.toasts = [];
     this.over = false;
     this.overT = 0;
@@ -344,6 +346,7 @@ export class World {
       if (e.kind === 'lightning') { if (e.hurtful && !pl.shielded) pl.hit(e); continue; }
       if (e.kind === 'flock') { this.meetFlock(e); continue; }
       if (e.kind === 'web') { this.meetWeb(e); continue; }
+      if (e.kind === 'flask') { this.meetFlask(e); continue; }
       if (pl.shielded && e.hurtful) { this.boostPunch(e); continue; }
       if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
@@ -689,6 +692,19 @@ export class World {
   onWebTug(pl, e) { this.audio.webTug(e.tugs); this.particles.silk(pl.x, pl.y + 170, 6); this.cam.shake(2, 0.1); }
   onWebTear(pl, e, punched) { this.audio.webTear(); this.particles.silk(e.x, e.y, 14); }
   onWebBite(pl, e) {}
+
+  // The imp (enemies.js Imp) and his flasks. A flask that meets the prince bursts on him and costs a heart; the
+  // boost's shield bursts it for nothing (no suns: an imp has as many as he likes); under the cloak it goes through.
+  meetFlask(e) {
+    const pl = this.player;
+    if (pl.hidden) return;
+    if (pl.shielded) { e.burst(this); return; }
+    if (pl.hit(e)) e.burst(this);
+  }
+  onImpWind(e) { this.audio.fizz(); if (!this.impSaid) { this.impSaid = true; this.toast('An imp! Mind his flasks!', '#c9f0b0', 2.2); } }
+  onImpThrow(e) { this.audio.toss(); }
+  onImpDown(e) { this.audio.impDown(); }
+  onFlaskBurst(e) { this.audio.flaskBurst(); this.particles.powerBurst(e.x, e.y, '#7fe08a', 9); this.particles.shards(e.x, e.y); }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {

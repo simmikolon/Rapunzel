@@ -19,6 +19,8 @@
 //   ?spawn=ghost     (inside) a ghost with its candle a few metres above the prince
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
+//   ?spawn=imp       (outside) an imp on the next free branch above the prince, or (above the trees) on the next free balcony
+//                    (enemies.js Imp); a balcony is made if none is in view
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -157,6 +159,14 @@ export function spawnNear(world, element) {
   if (element === 'bat') {
     // the first branch above that has room for one (no stub, no spider on it)
     for (const b of branches) { const bat = world.level.spawnBat([b]); if (bat) { bat.rest = 0; break; } }
+  }
+  if (element === 'imp' && !world.place.inside) {
+    // on the first seat above that is free; above the trees a balcony is made if none is in view
+    const seats = world.platforms.filter((q) => (q.kind === 'branchL' || q.kind === 'branchR' || q.kind === 'balcony') && !q.dry && q.y > p.y + 50).sort((a, b) => a.y - b.y);
+    let imp = null;
+    for (const b of seats) { imp = world.level.spawnImp([b]); if (imp) break; }
+    if (!imp) { const y = p.y + 420, b = new Platform('balcony', y, { side: 'R', x: 210, variant: 0, ly: Platform.worldToLayer(y, Platform.layerFactor('balcony'), world.cam.y) }); world.platforms.push(b); imp = world.level.spawnImp([b]); }
+    if (imp) imp.rest = 0.4;
   }
   if (element === 'cat') {
     // on the first ledge above that has room for it; a ledge is made if none is in view

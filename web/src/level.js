@@ -1,6 +1,6 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Imp } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
@@ -35,8 +35,8 @@ const TIERS = [
 // other. An element's rule is: tier chance x pacing x zone multiplier,
 // starting at the band where its multiplier first becomes positive.
 export const ZONES = [
-  { name: 'forest floor', from: 0,     mul: { crow: 1.0, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
-  { name: 'deep forest',  from: 12000, mul: { crow: 0.6, spider: 0.5, squirrel: 1.0, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 1.0 } },
+  { name: 'forest floor', from: 0,     mul: { crow: 1.0, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, imp: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
+  { name: 'deep forest',  from: 12000, mul: { crow: 0.6, spider: 0.5, squirrel: 1.0, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 1.0, imp: 0.5 } },
   { name: 'windows',      from: 25000, mul: { crow: 0.6, spider: 0.5, squirrel: 0.5, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 1.0, scissors: 1.0, bat: 0.5, cloak: 1.4, feather: 0.8 } },
   { name: 'above the trees', from: 40000, mul: { crow: 1.0, spider: 0.3, squirrel: 0.3, stub: 0.7, storm: 1.0, balcony: 0.4, guard: 0.5, pot: 0.8, grabber: 0.6, scissors: 1.0, bat: 0.5, star: 1.2, cloak: 0.6, feather: 1.5 } },
 ];
@@ -49,7 +49,7 @@ export const ZONES = [
 // squirrel's place), the ghost in the crow's place, and
 // the flock's gate as a swarm of bats (from 160 m). Each floor leans on two
 // or three of them and on its own things to stand on.
-const OUTSIDERS = { crow: 0.0, spider: 0.0, squirrel: 0.0, balcony: 0.0, pot: 0.0, scissors: 0.0, storm: 0.0 };
+const OUTSIDERS = { crow: 0.0, spider: 0.0, squirrel: 0.0, balcony: 0.0, pot: 0.0, scissors: 0.0, storm: 0.0, imp: 0.0 };
 export const ZONES_INSIDE = [
   // The hall: the gentle part, as the forest floor is outside. No stubs, no
   // pikes, no ghost, more long ledges, the power-ups lean toward the feather.
@@ -169,6 +169,12 @@ export const VAULT_FIRST = [4000, 7000], VAULT_EVERY = [20000, 30000];
 // is at a height (0 to 1, fading in and out over DARK_FADE).
 export const DARK_FROM = 15000, DARK_EVERY = [14000, 22000], DARK_LEN = [3200, 4200], DARK_FADE = 520;
 
+// The imp (enemies.js Imp): from the deep forest up, on the branches and, above the trees, on the balconies. His
+// chance in a row is the squirrel's tier chance x IMP_SHARE x pacing x the zone's multiplier (deep forest 0.5,
+// 1 above it, none on the forest floor and none inside), rolled on a stream of his own; and he needs a seat: a
+// healthy branch that is long enough to land beside him, or a balcony, with nobody on it.
+const IMP_SHARE = 0.5;
+
 export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT_MARGIN = 240, CUT_ROOM = 1000;
 // In stages (stages.js) a stage has at most one braid cut and one flock, where its zone has them at all: this is how likely.
 const STAGE_CUT = 0.5, STAGE_FLOCK = 0.35;
@@ -202,6 +208,7 @@ export class Level {
     this.darks = [];             // the dark stretches built so far: { from, to, said }
     this.gates = true;           // false: a tower without gates (the simulator's baseline)
     this.rngVault = rng;         // where the golden doors are, and which room is behind one
+    this.rngImp = rng;           // the imps
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -403,6 +410,19 @@ export class Level {
     const web = new Web(ledge, this.child(this.rngFauna));
     this.world.enemies.push(web);
     return web;
+  }
+
+  // An imp on a seat in this row: a healthy branch that is long enough to land beside him (the long one first), or
+  // a balcony that is not falling to pieces. One thing per seat: nobody lives, hangs or stands there already.
+  spawnImp(platforms) {
+    const free = (p) => !p.dry && !this.world.enemies.some((e) => e.platform === p);
+    const seat = platforms.find((p) => (p.kind === 'branchL' || p.kind === 'branchR') && p.len === 'long' && free(p))
+      || platforms.find((p) => (p.kind === 'branchL' || p.kind === 'branchR') && p.len === 'normal' && free(p))
+      || platforms.find((p) => p.kind === 'balcony' && free(p));
+    if (!seat) return null;
+    const imp = new Imp(seat, clamp((this.tierOf(seat.y).index - 2) / 2.5, 0, 1), this.child(this.rngImp));
+    this.world.enemies.push(imp);
+    return imp;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -811,6 +831,9 @@ export class Level {
       if (r.chance(T.guard * P.enemy * this.zoneMul(y, 'guard'))) this.world.enemies.push(new Guard(p, this.child()));
       else if (r.chance(T.pot * P.enemy * this.zoneMul(y, 'pot'))) this.world.enemies.push(new Flowerpot(p, this.child()));
     }
+
+    // The imp (outside only), after those who had their seats before him.
+    if (!this.place.inside && this.rngImp.chance(T.squirrel * IMP_SHARE * P.enemy * this.zoneMul(y, 'imp'))) this.spawnImp(platforms);
 
     // --- pickups -----------------------------------------------------------
     // A stub is worth aiming for: most carry a small arc of suns.
