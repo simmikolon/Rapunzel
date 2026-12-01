@@ -6,10 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-11-30, `master` at "Merge element/christmas" (Christmas put up
-from the first of December to Epiphany; before it "Merge
-element/snow-depth", the snow as a space of flakes, and "Merge
-element/rescue", the towers and their screens).
+As of 2026-12-01, `master` at "Merge preview/room-residents" (the five
+who live in the rooms above the belfry; before it "Merge
+preview/six-enemies", six new enemies across the tower, and "Merge
+element/christmas", Christmas put up from the first of December to
+Epiphany).
 
 ## The game
 
@@ -29,6 +30,33 @@ from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
 
+- **Eleven new enemies** (`enemies.js`; each has art of its own in
+  `art/`, a rule on a stream of its own in `level.js`, a `?spawn=`
+  helper and a check; the catalogue, and the roster of what is still
+  to come, are in `docs/DESIGN.md` section 7). Six across the tower:
+  the magpie (a thief: she takes an arc of suns and flaunts it, a pogo
+  gets them back, and her nest has a hoard), the hedgehog (he rolls up
+  and is not to be landed on; the boost turns him on his back, and
+  then he is a spring), the living gargoyle (the wall's ornament: its
+  eye glows, it wakes and glides, more by night), the witch's
+  apprentice (bumbles across once on a broom too big for her, her hat
+  over her eyes), the will-o'-the-wisp (the first that follows him)
+  and the imp (the first that throws: the witch's flasks, in an arc).
+  Five who live each in one room above the belfry and nowhere else:
+  the snapping plant (greenhouse: shut a spring, open a bite, on a
+  beat), the gingerbread man (kitchen: he runs away and costs no
+  heart; crumbs and suns for catching him), the cuckoo (parlour: out
+  of its clock on the tick, a peck from below and a springboard from
+  above), the broom (potion room: it sweeps him aside and costs no
+  heart, and always gets up again) and the star sprite (observatory:
+  round the hoop of planets, a sting before it, nothing behind it,
+  stardust for a pogo). Those who were in the tower before give up a
+  share where the six live (crow, spider, squirrel, bat, window
+  guard). The stats' board has three shelves for twenty-one kinds. Who
+  plays is mostly adults now, and an enemy may be a fabled creature
+  (CLAUDE.md, Conventions; decision log, 2026-12-01). They came in by
+  two previews (`preview/six-enemies`, `preview/room-residents`), each
+  element's branch merged there; all the branches are kept.
 - **Christmas** (`art/xmas.js`; `weather.js` CHRISTMAS says when: 1
   December to 6 January, the winter's days and a table of its own;
   `?season=christmas` for a visit, `?season=winter` the snow without
@@ -95,8 +123,9 @@ from the checkout; nothing is on TestFlight yet.
   wagon wheel, a hoop of flasks, a hoop of planets) and its own spring
   where the bell is (a mushroom, a jelly, a cushion, a cauldron's
   bubble, the moon). The parlour is a light room: its wall is clad in
-  panelling, laid over the stone in pieces. No new enemies: each room
-  leans on two or three of the tower's. In the endless tower the rooms
+  panelling, laid over the stone in pieces. Each room has one of its
+  own who lives nowhere else (above), and leans on two or three of the
+  tower's besides. In the endless tower the rooms
   come from 550 m on; in stages a theme names its room (`room` in
   `stages.js`) and takes only the light in its windows from its height.
   The route is twenty stages, with two themes more outside (the
@@ -176,6 +205,24 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The eleven enemies, what is left:** Simon had them merged from
+  pictures: how each plays is to be found out. One number makes each
+  rarer (its share in `level.js`: `MAGPIE_EVERY`, `HOG_SHARE`,
+  `GARG_SHARE`, `APPRENTICE_EVERY`, `WISP_SHARE`, `IMP_SHARE`,
+  `GINGER_SHARE`, `SNAP_SHARE`, `CUCKOO_SHARE`, `BROOM_SHARE`,
+  `STAR_SHARE`). Measured with the bots: outside a good bold run is
+  about what it was (mean 503 m before, 479 m with the six; hits 0.99
+  and 1.00 per 100 m), a cautious kid has more to it (hits 1.20 and
+  1.44, most of it the apprentice). The rooms are each inside the
+  target; the parlour and the observatory are harder than they were
+  (hits 1.16 to 1.31 and 1.26 to 1.33), the broom costs falls and not
+  hearts. The bots do not go after the gingerbread man, wait for the
+  plant or look at the cuckoo's clock: a player may fare better. The
+  gargoyle is rolled more often by night and is no more frequent for
+  it (0.83 and 0.85 per 100 m: where he can sit limits him). The
+  roster has more (`docs/DESIGN.md` section 7, "The roster to come"):
+  a rule there is that a new enemy takes an old one's share in its
+  zone.
 - **The towers, what is left:** Simon's to say: whether the stars' rule
   is the one he wants, and the tuning, which he put off on purpose (a
   child bot climbs the first tower in 93 % of its runs and the second in
@@ -195,8 +242,8 @@ from the checkout; nothing is on TestFlight yet.
   chests and the hearts lost by kind are counted and not shown.
 - **The rooms, what is left:** none has a sound of its own (their springs
   sound as the bow does, the moon as the bell; the fires, the brew, the
-  frog, the bird and the cuckoo are silent). Nobody new lives in them.
-  Where each stands, in the route and in the endless tower, is a first
+  frog and the bird are silent; the wall's cuckoo clocks too, the one
+  on the pillar calls). Where each stands, in the route and in the endless tower, is a first
   order. A bath with a wall of pale tiles was built and taken out again
   (too light for the tower's atmosphere; decision log, 2026-11-29): a
   next light room wants to be warm, as the parlour's wood is.
@@ -225,10 +272,10 @@ from the checkout; nothing is on TestFlight yet.
   figure leave storms out. To do: switch it on in `web/dev/sim.js`, teach
   the bots to hold against it, measure, and set the baselines anew on
   purpose.
-- **Performance, what is left:** the sprites' own canvases (75 MB now)
+- **Performance, what is left:** the sprites' own canvases (78 MB now)
   are given back once the atlas is packed, but are all there while the
   game starts. `tools/checks/atlas.mjs` keeps a budget of 80 MB on that:
-  the budget is ours and nearly used (the atlas itself is 1024 x 1339
+  the budget is ours and nearly used (the atlas itself is 1024 x 1404
   of a possible 4096 x 4096). Before more rooms or big art: draw the
   sprites at art size from the start (a sixteenth; it reaches into the
   drawing tools, the landing page and the social pictures), or raise
@@ -267,6 +314,16 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
+- None of the eleven new enemies was played, seen moving or seen on a
+  phone before the merge: each was seen in still pictures of a
+  headless browser, the world stepped by hand, and Simon had the
+  pictures. None of their sounds was heard (a chatter, a rustle,
+  grinding stone, a giggle, a fizz, the cuckoo's two notes, straw over
+  stone, a chime, and more). To look at: whether each is read
+  at a glance for what it does (the plant's beat, the clock's tick,
+  near and far of the star sprite, that the broom and the gingerbread
+  man cost no heart), whether the broom's shove is cheeky or mean, and
+  frame times with them (the wisp and the star sprite light the wall).
 - The small title, the towers' screen with its switch, the endless
   climb's board and the stats' screen were seen here in still pictures
   of a headless browser only (the signs passing each other step by

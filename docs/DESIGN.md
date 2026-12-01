@@ -5650,3 +5650,52 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - The first six (`preview/six-enemies`) are not on this branch, and
     these five are not on that one. Both together, and what goes to
     `master`, is Simon's to say.
+- 2026-12-01: All eleven on `master`. Simon, with the pictures of the
+  five before him: merge everything into master. Decisions:
+  - What went in is the two previews, one after the other and each
+    with a merge commit: `preview/six-enemies` (the six across the
+    tower, with the shares the others gave up for them) and
+    `preview/room-residents` (the five in their rooms). Every
+    element's branch is in `master` by way of its preview, and all the
+    branches are kept.
+  - The six and the five met here for the first time. They live in
+    different places (the five in their rooms inside, from 550 m; of
+    the six only the wisp is inside at all, where the lights are out),
+    so nobody had to give up a share a second time.
+  - The stats' board: twenty-one kinds on three shelves, eight small
+    ones on each of the first two (the forest's and the sky's, the
+    tower's and its rooms') and the five big ones on the last, the
+    widest at its ends. Seven to a shelf had the apprentice and the
+    witch one over the other; a fourth shelf is more than a 9:16
+    screen's sign holds.
+  - Four checks were found wanting when all of them were run on what
+    was to go out, each a fault of the check and none of the game:
+    the gargoyle's (night against day on a dozen seeds: see the six
+    together), the cuckoo's (the rounded way the bird came out held
+    against a reach that is not a whole number), the broom's and the
+    gingerbread man's (see the rooms' five together). Mended on their
+    branches. They had passed where they were written and failed on
+    another scene or another tower: a check that draws its scene by
+    chance wants to be run more than once.
+  - The art of all eleven: the canvases at the start are 78 MB of the
+    budget's 80 (75 before any of them), the atlas 1024 x 1404. Simon
+    had said to ignore the budget if it came to that; it did not.
+  - On the fixed seeds (`tools/checks/identity.sh`), before any of the
+    eleven and with all of them. Outside, a good bold run: the median
+    447 m and 398 m, the mean 526 m and 469 m, hits per 100 m 0.98
+    and 1.04, falls 48 % and 42 % of the deaths. From 450 m: the
+    median 692 m and 735 m, the mean 725 m and 760 m, hits 1.19 and
+    1.28. A cautious kid outside: the mean 74 m and 89 m, hits 1.35
+    and 1.77, which is over what a good run's target allows and is a
+    slow player's tower now: most of it the apprentice, who crosses
+    where he is. Inside, a good bold run: the median 500 m and 481 m,
+    the mean 638 m and 566 m, hits 1.03 and 1.06, falls 23 % and 29 %
+    of the deaths, 5 and 2 runs of 120 to 1500 m. Most of what the
+    inside lost is the wisp's, where the lights are out (it burnt him
+    30 times in those runs; with the six alone the mean was 572 m);
+    the five in their rooms take the rest. A bold kid inside: the
+    mean 87 m and 90 m, hits 0.50 and 0.57. The outside's three
+    baselines are the first preview's, the inside's is new.
+  - The handoff (`docs/STATUS.md`) says what is on `master` now, what
+    is open, and that none of it was played: Simon had the pictures
+    and the numbers, nothing was seen moving and no sound was heard.
