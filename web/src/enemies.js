@@ -1270,7 +1270,7 @@ export class Cat extends Enemy {
 // door on a limp spring, and the clock is only a clock.
 // Its box is that bar, from the pillar to the bird's beak, and nothing while
 // the bird is in the clock; its x is the bird's.
-export const CUCKOO = { shut: 1.8, tick: 0.45, out: 0.75, shoot: 0.08, back: 0.2, reach: 150, keep: 72, up: 96, spring: 2300, h: 40 };
+export const CUCKOO = { shut: 1.8, tick: 0.6, out: 0.7, shoot: 0.08, back: 0.2, reach: 150, keep: 72, up: 96, spring: 2300, h: 40 };
 export class Cuckoo extends Enemy {
   constructor(platform, rng = new RNG()) {
     const dir = platform.def.dir || 1, root = platform.x - dir * platform.boxW / 2;
