@@ -2,6 +2,9 @@ import { W, H, GRAVITY, PARALLAX_TOWER } from './config.js';
 import { TAU, clamp, RNG } from './util.js';
 import { Platform } from './platforms.js';
 import { PAL as C } from './palette.js';
+import { WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
+import { GARGOYLE } from './art/hung.js';
+import { GARGOYLE_EYE } from './art/gargoyle.js';
 
 // Enemies that fit the fairy tale: crows patrol the air between the trees,
 // spiders dangle from branches on a thread, and the witch sweeps in on her
@@ -1506,5 +1509,108 @@ export class Hedgehog extends Enemy {
     }
     g.blit(set[this.state === 'sniff' ? (Math.floor(this.t * 3) % 2) : Math.floor(this.t * 6) % 2], sx, sy);
     if (this.puzzled) g.text('?', sx, sy - 76, 22, PUZZLED, 'center', true);
+  }
+}
+
+// The gargoyle (outside, from the windows' band up, most above the trees and
+// more by night): the wall's ornament come alive. He sits where the wall's
+// own gargoyles sit, at the end of a storey's string course on the tower's
+// layer, among them and the same stone (the background draws him there:
+// background.js drawEdge), but the hollow of his eye glows, slowly. When
+// the prince is level with him or up to GARG.sees below him, the eyes flare
+// and stone grinds (a "!", GARG.wake seconds: the telegraph), and he leaps
+// off: he glides across the tower in the prince's plane to the other end of
+// his course, dipping through where the prince was when he leapt (GARG.glide
+// seconds). There he clings, stone again with his eyes out, for GARG.rest
+// seconds; then they glow and he can wake once more. Only in flight does he
+// cost a heart; a pogo on his back or the boost turns him back to stone for
+// good, and he drops like the stone he is. On the wall he is the wall:
+// nothing to touch, nothing to land on. Under the cloak he sees nobody.
+// `keen` (0 to 1, with altitude) makes him wake and glide a little faster.
+export const GARG = { sees: 560, over: 140, wake: 0.7, glide: 1.5, rest: [2.6, 4], dip: [70, 430], out: 244, hang: 20, w: 80, h: 44 };
+export class Gargoyle extends Enemy {
+  // `i`: the storey whose string course he sits on (windows.js); `side`: the edge, -1 the left one. `camY` is the
+  // view's bottom at spawn time: his height starts in the prince's plane (the cull runs before the first update).
+  constructor(i, side, keen = 0, rng = new RNG(), camY = 0) {
+    const ly = WINDOW_FIRST + i * WINDOW_STOREY;
+    super(side * GARG.out, Platform.layerToWorld(ly, PARALLAX_TOWER, camY) - GARG.hang);
+    this.kind = 'gargoyle';
+    this.i = i; this.side = side; this.ly = ly; this.keen = keen; this.rng = rng;
+    this.w = GARG.w; this.h = GARG.h;
+    this.hurtful = false;
+    this.state = 'asleep';                   // asleep | wake | glide | rest
+    this.stateT = 0; this.restFor = 0;
+    this.eye = 0.5; this.shake = 0;          // (what the background draws of him on the wall)
+    this.dir = -side;                        // the way he flies
+    this.x0 = this.x; this.y0 = this.y; this.dip = 0;
+    this.phase = rng.range(0, TAU);
+    this.vy = 0; this.spin = 0; this.flap = 0;
+    this.puzzled = false;
+  }
+  get perched() { return !this.dead && this.state !== 'glide'; }
+  get stompable() { return this.state === 'glide'; }
+  hits() { return this.state === 'glide'; }  // on the wall he is the wall
+  perchY(world) { return Platform.layerToWorld(this.ly, PARALLAX_TOWER, world.cam.y) - GARG.hang; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.dead) {
+      this.vy -= GRAVITY * 1.1 * dt;
+      this.y += this.vy * dt; this.x += this.dir * 40 * dt;
+      this.spin += dt * 3;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    const cam = world.cam, p = world.player;
+    if (this.state !== 'glide') { this.x = this.side * GARG.out; this.y = this.perchY(world); }      // he goes with the tower's layer, as a window does
+    if (this.state === 'asleep') {
+      this.eye = 0.5 + 0.25 * Math.sin(this.t * 2.2 + this.phase);
+      const dy = this.y - (p.y + 110);
+      const near = world.started && dy < GARG.sees && dy > -GARG.over && this.y < cam.top - 40 && this.y > cam.y + 80;
+      this.puzzled = p.hidden && near;
+      if (p.seen && near) { this.state = 'wake'; this.stateT = 0; world.onGargoyleWake(this); }
+    } else if (this.state === 'wake') {
+      this.eye = 1; this.shake = Math.sin(this.stateT * 55) * 3;
+      if (this.stateT >= GARG.wake - 0.15 * this.keen) {
+        // he leaps: to the other end of his course, dipping through where the prince is now
+        this.state = 'glide'; this.stateT = 0; this.shake = 0; this.hurtful = true;
+        this.x0 = this.x; this.y0 = this.y; this.dir = -this.side;
+        this.dip = clamp(this.y - (p.y + 110), GARG.dip[0], GARG.dip[1]);
+        world.onGargoyleLeap(this);
+      }
+    } else if (this.state === 'glide') {
+      const u = Math.min(1, this.stateT / (GARG.glide - 0.25 * this.keen)), e = u * u * (3 - 2 * u);
+      this.x = this.x0 * (1 - 2 * e);
+      this.y = this.y0 + (this.perchY(world) - this.y0) * e - this.dip * Math.sin(Math.PI * u);
+      this.flap = Math.floor(this.t * 5) % 2;
+      if (u >= 1) {
+        this.state = 'rest'; this.stateT = 0; this.side = -this.side; this.hurtful = false; this.eye = 0;
+        this.restFor = this.rng.range(GARG.rest[0], GARG.rest[1]);
+        world.onGargoyleLand(this);
+      }
+    } else {
+      // stone again, his eyes out; they come back before he can wake
+      this.eye = clamp((this.stateT - (this.restFor - 0.8)) / 0.8, 0, 1) * 0.5;
+      if (this.stateT > this.restFor) { this.state = 'asleep'; this.stateT = 0; }
+    }
+  }
+  stomped(world) {
+    this.dead = true; this.hurtful = false; this.vy = 80; this.eye = 0;
+    world.onGargoyleBreak(this);
+  }
+  draw(g, cam, art) {
+    const sx = cam.sx(this.x), sy = cam.sy(this.y);
+    if (this.perched) {
+      // (the background draws him where he sits)
+      if (this.state === 'wake') g.text('!', sx + this.side * 20, sy - 46, 22, '#ffe9a0', 'center', true);
+      else if (this.puzzled) g.text('?', sx + this.side * 20, sy - 46, 22, PUZZLED, 'center', true);
+      return;
+    }
+    const A = art.gargoyle, set = this.dir > 0 ? A.R : A.L;
+    if (this.dead) { g.blit(set[2], sx, sy, { rot: this.spin * this.dir }); return; }
+    g.blit(set[this.flap], sx, sy);
+    // the glow in the hollow of his eye
+    const E = GARGOYLE_EYE, ex = this.dir > 0 ? sx + E.fly[0] : sx - E.fly[0] - E.w, ey = sy + E.fly[1];
+    g.rect(ex, ey, E.w, 4, GARGOYLE.glow, 1, { glow: 1 });
+    g.halo(ex + E.w / 2, ey + 2, 30, GARGOYLE.glow, 0.5, { glow: 0.6 });
   }
 }

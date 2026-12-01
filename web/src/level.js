@@ -1,10 +1,10 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
-import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
-import { windowsBetween } from './windows.js';
+import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha } from './altitude.js';
+import { windowsBetween, WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
 import { hatchesBetween, pillarTile, hasDoor, HATCH } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
 import { placeOf } from './places.js';
@@ -35,9 +35,9 @@ const TIERS = [
 // other. An element's rule is: tier chance x pacing x zone multiplier,
 // starting at the band where its multiplier first becomes positive.
 export const ZONES = [
-  { name: 'forest floor', from: 0,     mul: { crow: 1.0, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, hedgehog: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
-  { name: 'deep forest',  from: 12000, mul: { crow: 0.6, spider: 0.5, squirrel: 1.0, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 1.0, hedgehog: 0.6 } },
-  { name: 'windows',      from: 25000, mul: { crow: 0.6, spider: 0.5, squirrel: 0.5, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 1.0, scissors: 1.0, bat: 0.5, hedgehog: 1.0, magpie: 0.7, cloak: 1.4, feather: 0.8 } },
+  { name: 'forest floor', from: 0,     mul: { crow: 1.0, spider: 1.0, squirrel: 0.0, stub: 0.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 0.0, flock: 0.0, hedgehog: 0.0, gargoyle: 0.0, star: 0.5, cloak: 0.3, spring: 0.6, feather: 1.3 } },
+  { name: 'deep forest',  from: 12000, mul: { crow: 0.6, spider: 0.5, squirrel: 1.0, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 0.0, scissors: 0.0, bat: 1.0, hedgehog: 0.6, gargoyle: 0.0 } },
+  { name: 'windows',      from: 25000, mul: { crow: 0.6, spider: 0.5, squirrel: 0.5, stub: 1.0, balcony: 0.0, guard: 0.0, pot: 0.0, grabber: 1.0, scissors: 1.0, bat: 0.5, gargoyle: 0.5, hedgehog: 1.0, magpie: 0.7, cloak: 1.4, feather: 0.8 } },
   { name: 'above the trees', from: 40000, mul: { crow: 1.0, spider: 0.3, squirrel: 0.3, stub: 0.7, storm: 1.0, balcony: 0.4, guard: 0.5, pot: 0.8, grabber: 0.6, scissors: 1.0, bat: 0.5, hedgehog: 0.3, star: 1.2, cloak: 0.6, feather: 1.5 } },
 ];
 // Inside the tower (places.js): its own roster, floor by floor, in the same
@@ -49,7 +49,7 @@ export const ZONES = [
 // squirrel's place), the ghost in the crow's place, and
 // the flock's gate as a swarm of bats (from 160 m). Each floor leans on two
 // or three of them and on its own things to stand on.
-const OUTSIDERS = { crow: 0.0, spider: 0.0, squirrel: 0.0, balcony: 0.0, pot: 0.0, scissors: 0.0, storm: 0.0, magpie: 0.0, hedgehog: 0.0 };
+const OUTSIDERS = { crow: 0.0, spider: 0.0, squirrel: 0.0, balcony: 0.0, pot: 0.0, scissors: 0.0, storm: 0.0, magpie: 0.0, hedgehog: 0.0, gargoyle: 0.0 };
 export const ZONES_INSIDE = [
   // The hall: the gentle part, as the forest floor is outside. No stubs, no
   // pikes, no ghost, more long ledges, the power-ups lean toward the feather.
@@ -182,6 +182,15 @@ export const MAGPIE_FIRST = [2500, 4500], MAGPIE_STAGE = [1500, 3500], MAGPIE_EV
 // rolled on a stream of its own so that the tower is the same with and without him.
 const HOG_SHARE = 0.6;
 
+// The living gargoyle (enemies.js Gargoyle): from the windows' band up, most above the trees, and more by night.
+// He needs a place: the storey at or just under a row has to belong to a run of the wall's own gargoyles and have
+// none of them (they sit at every second course of a run, he on one between), with both ends of its course free.
+// Where a row has such a place he is there with GARG_SHARE x pacing x the zone's multiplier, and by night
+// GARG_NIGHT more of that again; rolled on a stream of his own. So he is where the wall has gargoyles, and a wall
+// without them has none that lives (towerwall.js: what the wall is like decides where he can be). About one every
+// 100 m above the trees by day.
+const GARG_SHARE = 0.3, GARG_NIGHT = 0.8;
+
 export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT_MARGIN = 240, CUT_ROOM = 1000;
 // In stages (stages.js) a stage has at most one braid cut and one flock, where its zone has them at all: this is how likely.
 const STAGE_CUT = 0.5, STAGE_FLOCK = 0.35;
@@ -217,6 +226,7 @@ export class Level {
     this.rngVault = rng;         // where the golden doors are, and which room is behind one
     this.rngMagpie = rng;        // when a magpie comes, and from which side
     this.rngHog = rng;           // the hedgehogs
+    this.rngGarg = rng;          // the living gargoyles
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -435,6 +445,28 @@ export class Level {
     const hog = new Hedgehog(branch, at, rh.range(30, 44), this.child(rh));
     this.world.enemies.push(hog);
     return hog;
+  }
+
+  // A living gargoyle at the end of a string course near this row (see GARG_SHARE for where he can be): none
+  // within two storeys of another. `any` (dev): on any storey whose course is free at both ends and has none of
+  // the wall's own, whether the wall has gargoyles there or not.
+  spawnGargoyle(y, arrivalCam, any = false) {
+    const rg = this.rngGarg, bg = this.world.bg, wall = bg.wallNow;
+    const lyRow = Platform.worldToLayer(y, PARALLAX_TOWER, arrivalCam);
+    const cover = this.world.platforms.filter((p) => p.kind === 'balcony' || p.kind === 'gate');
+    const taken = this.world.enemies.filter((e) => e.kind === 'gargoyle');
+    const free = [];
+    // (a storey at or under this row: the rows still to come can put no balcony at it any more)
+    for (let i = Math.max(2, Math.ceil((lyRow - WINDOW_STOREY + 1 - WINDOW_FIRST) / WINDOW_STOREY)); WINDOW_FIRST + i * WINDOW_STOREY <= lyRow; i++) {
+      const c = wall.edgeAt(i);
+      if (any ? c && !(c.j % 2) : !c || !(c.j % 2)) continue;
+      if (!bg.edgeOpen(wall, i, -1, cover) || !bg.edgeOpen(wall, i, 1, cover) || taken.some((e) => Math.abs(e.i - i) < 3)) continue;
+      free.push(i);
+    }
+    if (!free.length) return null;
+    const garg = new Gargoyle(rg.pick(free), rg.sign(), clamp((this.tierOf(y).index - 3) / 2, 0, 1), this.child(rg), this.world.cam.y);
+    this.world.enemies.push(garg);
+    return garg;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -839,6 +871,8 @@ export class Level {
     // The hedgehog (outside only), after those who were on the branches before him.
     if (!this.place.inside && this.rngHog.chance(T.squirrel * HOG_SHARE * P.enemy * this.zoneMul(y, 'hedgehog'))) this.spawnHedgehog(platforms);
     if (this.rngTower.chance(T.grabber * P.enemy * this.zoneMul(y, 'grabber'))) this.spawnGrabber(y, arrivalCam);
+    // The living gargoyle (outside only), where the wall has a place for him.
+    if (!this.place.inside && this.rngGarg.chance(GARG_SHARE * P.enemy * this.zoneMul(y, 'gargoyle') * (1 + GARG_NIGHT * nightAlpha(y)))) this.spawnGargoyle(y, arrivalCam);
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;

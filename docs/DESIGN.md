@@ -481,6 +481,41 @@ is a pool to draw from, not a promise.
   carries home on his spines, which lies beside him while he is on
   his back. 💡 a guard with a spiked helmet is the same rule inside;
   chestnut burrs on the branches in autumn.
+- ✅ the living gargoyle (outside, from the windows' band up, most above
+  the trees and more by night; `Gargoyle` in `src/enemies.js`,
+  `src/art/gargoyle.js`; `element/gargoyle`): the wall's ornament come
+  alive, the first of the tower that wakes up. He sits where the wall's
+  own gargoyles sit, at the end of a storey's string course on the
+  tower's layer, on a course between theirs, the same stone and drawn
+  with them (`background.js` drawEdge), but the hollow of his eye
+  glows, slowly: the tell. When the prince is level with him or up to
+  5.6 m below, the eyes flare, he shakes, stone grinds and crumbs fall
+  (a "!", 0.7 s, 0.55 s at the top tiers: the telegraph), and he
+  leaps: across the tower in the prince's plane to the other end of
+  his course, dipping through where the prince was when he leapt
+  (1.5 s, 1.25 s at the top tiers; a dip of 0.7 to 4.3 m). Only in
+  flight does he cost a heart. There he clings, stone again with his
+  eyes out, for 2.6 to 4 s; then they glow and he can wake once more,
+  from that side. A pogo on his back or the boost breaks him: his eyes
+  go out and he drops like the stone he is. On the wall he is the
+  wall: nothing to touch, nothing to land on. Under the cloak he sees
+  nobody. In flight he is the same little dragon with his wings
+  spread, in the clear tones of dressed stone (30 x 22 art px: a
+  medium one). His place: a storey of a run of the wall's gargoyles
+  that has none of them (they sit at every second course of a run),
+  both ends of its course free of a gallery, an oriel, a stair turret,
+  a balcony and a gate (`background.js` edgeOpen, which the wall's own
+  drawing asks too), the storey at or just under a row, none within
+  two storeys of another. Where a row has such a place he is there
+  with 0.3 x pacing x zone (windows 0.5, above the trees 1, none in
+  the forest, none inside), and by night 0.8 more of that again, on a
+  stream of his own: 0.44 per 100 m at the windows, 0.83 above the
+  trees, 0.96 by night. So he is where the wall has gargoyles: a
+  stage whose theme names them has him, a wall without them has none
+  that lives. ⚠️ That ties him to the wall's plan: a change to where
+  the wall's gargoyles, landmarks or balconies are moves him, and the
+  simulator's reports with him. 💡 he spouts when it rains; in a storm
+  every gargoyle of a run wakes; a pair that crosses.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -562,9 +597,9 @@ The first missiles:
   courses; they wobble, then fall.
 
 The tower wakes up (medium ones, for the high towers):
-- 🔜 gargoyle (`element/gargoyle`): they hang on the wall as ornament
-  already. At dusk and at night one has glowing eyes, leaps off and
-  glides to the other edge.
+- ✅ gargoyle (`element/gargoyle`, see the enemies above): they hang
+  on the wall as ornament already. One has glowing eyes, leaps off
+  and glides to the other edge; more of them by night.
 - 💡 a suit of armour in the guard rooms: several stand there, in one
   the visor glows.
 - 💡 flying books (the library): flap like birds and lose pages when
@@ -5059,3 +5094,40 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Seen in still pictures of a headless browser only (the world
     stepped by hand); his sounds are written without a way to hear
     them.
+- 2026-12-01: The living gargoyle (`element/gargoyle`), the third of
+  the roster and the first of the tower that wakes up. Decisions:
+  - He is one of the wall's gargoyles, not a new thing on the wall: the
+    same sprite at the end of a string course, drawn by the background
+    in the pass that draws the others, so the fog, the snow and the
+    veil lie on him as on them. What tells him is the glow in the
+    hollow of his eye. He sits on a course between the wall's own
+    pairs: one too many.
+  - So where he can be is the wall's to say (a run of gargoyles, a
+    course free at both ends). That ties the simulator's reports to
+    the wall's plan, which was for the eye only until now; it is said
+    in the catalogue and where the rule is (`level.js` GARG_SHARE). A
+    wall without gargoyles has none that lives, and a stage whose
+    theme names them has him: the crumbling tower, the sky.
+  - He glides to the other end of his own course and clings there,
+    rather than flying off: afterwards he sits on the other side and
+    looks like stone, and can do it again.
+  - His place is the storey at or just under a row. At a first cut it
+    could be one above the row, and a balcony built later could stand
+    where he sat (one in a hundred).
+  - A flat share where a row has a place for him (0.3, and 0.8 more of
+    it by night) and not a tier's chance: at a tier's chance he came
+    once in 200 m of sky.
+  - Measured on three seed sets, before and with him (good bold runs,
+    outside, no gates). From 450 m (120 runs): the three medians 692,
+    780, 715 and 708, 745, 703, the mean 765 m and 749 m, hits per
+    100 m 1.27 and 1.30, falls 42 % and 40 % of the deaths; he woke
+    2.5 times a run, hit once in seven wakes (41 hits in all) and was
+    broken 88 times. From the ground (120 runs): the mean 503 m and
+    480 m, hits 0.99 and 1.01, falls 44 % and 47 %. A cautious kid's
+    reports are exactly the same (he does not get to 250 m). Nothing
+    beyond what one set differs from the next, so nobody was taken
+    out of the sky to make room. The bots are good at him, since he
+    flies through where they were; a player may find him harder.
+  - Seen in still pictures of a headless browser only (the world
+    stepped by hand); the grinding and the crack are written without
+    a way to hear them.

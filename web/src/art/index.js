@@ -19,6 +19,7 @@ import { buildInterior } from './interior.js';
 import { buildCat } from './cat.js';
 import { buildMagpie } from './magpie.js';
 import { buildHedgehog } from './hedgehog.js';
+import { buildGargoyle } from './gargoyle.js';
 import { buildVault } from './vault.js';
 import { buildBackdrop } from './backdrop.js';
 import { buildStory } from './story.js';
@@ -67,6 +68,7 @@ export function buildAllArt() {
     cat: buildCat(),
     magpie: buildMagpie(),
     hedgehog: buildHedgehog(),
+    gargoyle: buildGargoyle(),
     vault: buildVault(),
     backdrop: buildBackdrop(),
     story: buildStory(),

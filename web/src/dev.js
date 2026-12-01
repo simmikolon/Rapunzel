@@ -21,6 +21,8 @@
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?spawn=magpie    (outside) an arc of suns a bounce above the prince and a magpie who is after it (enemies.js Magpie)
 //   ?spawn=hedgehog  (outside) a hedgehog on the next healthy branch above the prince that has room for him (enemies.js Hedgehog)
+//   ?spawn=gargoyle  (outside) a living gargoyle at the end of the next free string course above the prince (enemies.js Gargoyle);
+//                    with &wall=gargoyles he sits among the wall's own
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -210,6 +212,10 @@ export function spawnNear(world, element) {
     for (let i = 0; i < 4; i++) { const t = (i / 3) * 2 - 1; arc.push(new Sun(t * 110, y + (1 - t * t) * 70)); }
     world.pickups.push(...arc);
     world.enemies.push(new Magpie(arc, -1, world.level.child(world.level.rngMagpie)));
+  }
+  if (element === 'gargoyle' && !world.place.inside) {
+    // at the first storey from three metres above him on whose course is free at both ends
+    for (let up = 700; up < 3400; up += 400) if (world.level.spawnGargoyle(p.y + up, world.cam.y, true)) break;
   }
   if (element === 'ghost') world.enemies.push(new Ghost(-120, p.y + 460, 1, 90, 0.5, world.level.child(world.level.rngFauna)));
   if (element === 'stork') world.spawnStork();
