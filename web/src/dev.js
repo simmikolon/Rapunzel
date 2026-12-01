@@ -19,6 +19,8 @@
 //   ?spawn=ghost     (inside) a ghost with its candle a few metres above the prince
 //   ?spawn=web       (inside) a spider's web under the next healthy ledge above the prince (a ledge is made if none is in view)
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
+//   ?spawn=gargoyle  (outside) a living gargoyle at the end of the next free string course above the prince (enemies.js Gargoyle);
+//                    with &wall=gargoyles he sits among the wall's own
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -194,6 +196,10 @@ export function spawnNear(world, element) {
     const balconies = world.platforms.filter((q) => q.kind === 'balcony');
     const w = windowsBetween(ly + 100, ly + 3000, balconies)[0];
     if (w) world.enemies.push(new Grabber(w, world.level.child(world.level.rngTower), 150, world.cam.y));
+  }
+  if (element === 'gargoyle' && !world.place.inside) {
+    // at the first storey from three metres above him on whose course is free at both ends
+    for (let up = 700; up < 3400; up += 400) if (world.level.spawnGargoyle(p.y + up, world.cam.y, true)) break;
   }
   if (element === 'ghost') world.enemies.push(new Ghost(-120, p.y + 460, 1, 90, 0.5, world.level.child(world.level.rngFauna)));
   if (element === 'stork') world.spawnStork();

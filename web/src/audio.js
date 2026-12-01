@@ -563,6 +563,21 @@ class Synth {
   hop() {
     this.noise({ dur: 0.08, vol: 0.08, filter: 'lowpass', freq: 700, to: 250 });
   }
+  // The gargoyle (enemies.js Gargoyle): stone grinding as he wakes, the knock of his landing on the wall, and
+  // the crack when a pogo turns him back to stone.
+  grind() {
+    this.noise({ dur: 0.55, vol: 0.14, filter: 'bandpass', freq: 240, to: 420, q: 2.5 });
+    this.tone({ type: 'sawtooth', freq: 62, to: 88, dur: 0.5, vol: 0.07 });
+  }
+  stoneLand() {
+    this.tone({ type: 'sine', freq: 120, to: 60, dur: 0.14, vol: 0.16 });
+    this.noise({ dur: 0.08, vol: 0.1, filter: 'lowpass', freq: 700 });
+  }
+  stoneBreak() {
+    this.noise({ dur: 0.07, vol: 0.2, filter: 'highpass', freq: 1800 });
+    this.tone({ type: 'square', freq: 180, to: 60, dur: 0.2, vol: 0.12 });
+    this.noise({ dur: 0.3, vol: 0.14, filter: 'lowpass', freq: 500, delay: 0.05 });
+  }
   click() { this.tone({ type: 'square', freq: 700, dur: 0.05, vol: 0.06 }); }
   chirp() {
     // squirrel alarm: two quick rising chirps

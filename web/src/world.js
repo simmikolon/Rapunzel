@@ -31,6 +31,7 @@ import { ROOM } from './rooms.js';
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
 const DARK_DEPTH = 0.86, DARK_COLOR = '#07061a';
+const GARG_RUBBLE = [C.stoneLight, C.stone, C.stoneDark];      // what falls when a gargoyle moves (enemies.js Gargoyle)
 // The dark wood (outside; background.js `wood` and woodLamps, art/darkwood.js): a stretch of the deep forest where no
 // light comes through the leaves, so the prince carries a lantern and one sees what has a light of its own. In the
 // endless tower a round has one only if `endless` says so (it does not for now: the wood was found nearly impossible to
@@ -102,6 +103,7 @@ export class World {
     this.level.rngGates = new RNG(seed == null ? undefined : hash(seed + 7));
     this.level.rngDark = new RNG(seed == null ? undefined : hash(seed + 8));
     this.level.rngVault = new RNG(seed == null ? undefined : hash(seed + 9));
+    this.level.rngGarg = new RNG(seed == null ? undefined : hash(seed + 17));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -149,6 +151,7 @@ export class World {
     this.hintShown = false;
     this.floorName = 'the hall';    // the floor he is on inside the tower (events() says so when it changes)
     this.webHints = 0;            // how often this round has said how to get out of a web
+    this.gargSaid = false;        // this round has said that a gargoyle wakes
     this.toasts = [];
     this.over = false;
     this.overT = 0;
@@ -689,6 +692,17 @@ export class World {
   onWebTug(pl, e) { this.audio.webTug(e.tugs); this.particles.silk(pl.x, pl.y + 170, 6); this.cam.shake(2, 0.1); }
   onWebTear(pl, e, punched) { this.audio.webTear(); this.particles.silk(e.x, e.y, 14); }
   onWebBite(pl, e) {}
+
+  // The gargoyle (enemies.js Gargoyle): he wakes on the wall (stone grinds, crumbs fall), leaps, lands on the other
+  // edge, and a pogo or the boost breaks him.
+  onGargoyleWake(e) {
+    this.audio.grind();
+    this.particles.crumble(e.x, e.y - 20, 60, true, GARG_RUBBLE);
+    if (!this.gargSaid) { this.gargSaid = true; this.toast('A gargoyle wakes!', '#ffd98a', 2); }
+  }
+  onGargoyleLeap(e) { this.audio.whoosh(); }
+  onGargoyleLand(e) { this.audio.stoneLand(); this.particles.crumble(e.x, e.y - 20, 50, true, GARG_RUBBLE); }
+  onGargoyleBreak(e) { this.audio.stoneBreak(); this.particles.crumble(e.x, e.y, 80, true, GARG_RUBBLE); this.cam.shake(5, 0.2); }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {
