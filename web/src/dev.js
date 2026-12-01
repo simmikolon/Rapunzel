@@ -21,6 +21,8 @@
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?spawn=gingerbread  (inside) a gingerbread man on the next healthy ledge above the prince (enemies.js Gingerbread; his room
 //                    is the kitchen: ?place=inside&room=kitchen&at=50&spawn=gingerbread); a ledge is made if none is in view
+//   ?spawn=snapper   (inside) a snapping plant on the next healthy ledge above the prince (enemies.js Snapper; its room is the
+//                    greenhouse: ?place=inside&room=greenhouse&at=50&spawn=snapper); a ledge is made if none is in view
 //   ?place=inside    the round is climbed inside the tower (or outside), whatever the title's choice
 //   ?room=kitchen    (inside) every height is that room, whatever the floor there: greenhouse|kitchen|parlour|potions|observatory (rooms.js)
 //   ?dev=1           show altitude, zone and the wall's recipe (outside) in the corner
@@ -164,6 +166,11 @@ export function spawnNear(world, element) {
     let man = null;
     for (const b of branches) { man = world.level.spawnGingerbread([b]); if (man) break; }
     if (!man) { const b = new Platform('branchR', p.y + 430, { style: STONE_STYLE, len: 'long' }); world.platforms.push(b); world.level.spawnGingerbread([b]); }
+  }
+  if (element === 'snapper' && world.place.inside) {
+    let plant = null;
+    for (const b of branches) { plant = world.level.spawnSnapper([b]); if (plant) break; }
+    if (!plant) { const b = new Platform('branchR', p.y + 430, { style: STONE_STYLE, len: 'long' }); world.platforms.push(b); world.level.spawnSnapper([b]); }
   }
   if (element === 'cat') {
     // on the first ledge above that has room for it; a ledge is made if none is in view

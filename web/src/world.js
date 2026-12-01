@@ -9,7 +9,7 @@ import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
 import { BEAT } from './config.js';
 import { Background } from './background.js';
-import { Witch, Scissors, Flock, GINGER } from './enemies.js';
+import { Witch, Scissors, Flock, GINGER, SNAP } from './enemies.js';
 import { audio } from './audio.js';
 import { PAL as C } from './palette.js';
 import { RNG, overlaps, clamp, TAU } from './util.js';
@@ -105,6 +105,7 @@ export class World {
     this.level.rngDark = new RNG(seed == null ? undefined : hash(seed + 8));
     this.level.rngVault = new RNG(seed == null ? undefined : hash(seed + 9));
     this.level.rngGinger = new RNG(seed == null ? undefined : hash(seed + 21));
+    this.level.rngSnap = new RNG(seed == null ? undefined : hash(seed + 22));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -153,6 +154,7 @@ export class World {
     this.floorName = 'the hall';    // the floor he is on inside the tower (events() says so when it changes)
     this.webHints = 0;            // how often this round has said how to get out of a web
     this.gingerSaid = false;      // this round has said what a gingerbread man is for
+    this.snapSaid = false;        // this round has said what a snapping plant is
     this.toasts = [];
     this.over = false;
     this.overT = 0;
@@ -348,6 +350,7 @@ export class World {
       if (e.kind === 'lightning') { if (e.hurtful && !pl.shielded) pl.hit(e); continue; }
       if (e.kind === 'flock') { this.meetFlock(e); continue; }
       if (e.kind === 'web') { this.meetWeb(e); continue; }
+      if (e.kind === 'snapper') { this.meetSnapper(e); continue; }
       if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same)
       if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
@@ -707,6 +710,26 @@ export class World {
       this.pickups.push(s);
     }
   }
+
+  // The snapping plant (enemies.js Snapper): open, it bites whoever touches it, from above too, and the boost knocks
+  // it silly (a punch like any other); shut, stirring or silly it is a spring for one who comes down on it and
+  // nothing otherwise, and the first one to bounce on it is burped a sun. Under the cloak he passes through.
+  meetSnapper(e) {
+    const pl = this.player;
+    if (e.state === 'falling') return;
+    if (e.open) { if (pl.shielded) this.boostPunch(e); else if (!pl.hidden) pl.hit(e); return; }
+    if (pl.vy < 0 && pl.y > e.y - 10) {
+      e.bounced(this); pl.spring(e.top, SNAP.spring);
+      this.audio.spring(); this.cam.shake(2, 0.1);
+      if (!e.fed) { e.fed = true; this.suns++; this.audio.burp(); this.particles.sparkles(e.x, e.top + 20, 8); this.toast('+1', '#ffe9a0', 0.9); }
+      this.onSnapperSpring(pl, e);
+    }
+  }
+  onSnapperOpen(e) { if (this.inView(e)) { this.audio.snapOpen(); if (!this.snapSaid) { this.snapSaid = true; this.toast('It snaps! Bounce on it when it is shut', '#d9a0e0', 2.6); } } }
+  onSnapperShut(e) { if (this.inView(e)) this.audio.snap(); }
+  onSnapperDazed(e) { this.particles.stars(e.x, e.top + 10); }
+  onSnapperSpring(pl, e) {}
+  inView(e) { return e.y > this.cam.y - 40 && e.y < this.cam.top + 40; }
 
   // Boosting through an enemy knocks it away instead of hurting the prince.
   boostPunch(e) {

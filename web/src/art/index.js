@@ -18,6 +18,7 @@ import { buildLights } from './lights.js';
 import { buildInterior } from './interior.js';
 import { buildCat } from './cat.js';
 import { buildGingerbread } from './gingerbread.js';
+import { buildSnapper } from './snapper.js';
 import { buildVault } from './vault.js';
 import { buildBackdrop } from './backdrop.js';
 import { buildStory } from './story.js';
@@ -65,6 +66,7 @@ export function buildAllArt() {
     interior: buildInterior(),
     cat: buildCat(),
     gingerbread: buildGingerbread(),
+    snapper: buildSnapper(),
     vault: buildVault(),
     backdrop: buildBackdrop(),
     story: buildStory(),

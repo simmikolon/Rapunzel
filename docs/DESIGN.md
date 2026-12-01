@@ -444,6 +444,27 @@ is a pool to draw from, not a promise.
   rows apart at the least, on a stream of his own: 2.6 per 100 m of
   kitchen. 💡 a gingerbread house's door he runs into; one who is
   iced and slides; a row of them holding hands.
+- ✅ snapping plant (inside, the greenhouse only; `Snapper` in
+  `src/enemies.js`, `src/art/snapper.js`; `element/snapper`): the
+  greenhouse's own. A clay pot on a ledge, a thick stem with two
+  leaves, and on it a plum-coloured bud as big as the pot, with two
+  small eyes. It keeps a beat: shut for 1.7 s, then it stirs for
+  0.4 s (the seam parts, a tooth shows, the bud trembles, a "!": the
+  telegraph), then it is open for 1.2 s, two jaws wide apart with a
+  row of teeth on each, and snaps shut. Open, it bites whoever
+  touches it, from above too: a heart. Shut or stirring it is a
+  spring for one who comes down on it, 2300 px/s (a jump is 1650, a
+  bow 2650) with no pogo counted, and the first bounce off each plant
+  makes it burp a sun. The boost into an open one knocks it silly for
+  4 s (the punch's three suns): it droops, shut, and is a spring.
+  Under the cloak he passes through it. The plants are not all on one
+  beat. A row of the greenhouse has one with pacing (none in a
+  breather) on a healthy long or normal ledge with nobody on it,
+  three rows apart at the least, on a stream of its own; on a ledge
+  that is not long it stands in the pillar's half, so the half one
+  lands on is free: 1.1 per 100 m of greenhouse. 💡 a mandrake beside
+  it that shrieks; one that spits its seed; a big one at the room's
+  top that has to be fed.
 - 💡 vines / green zones that slow or stick (deep forest, jungle); prefer
   slowing.
 - 💡 mushrooms (negative power-up): dizziness, wobbly or reversed controls
@@ -560,8 +581,9 @@ to be built; each lives in its room and nowhere else):
 - ✅ gingerbread man (the kitchen; `element/gingerbread`, see the
   enemies above): he runs away along his ledge, as the one in the
   tale does. A pogo makes crumbs of him, and suns. He costs no heart.
-- 🔜 snapping plant (the greenhouse; `element/snapper`): in a pot on a
-  ledge. Shut it is a spring, open it bites, in a steady beat.
+- ✅ snapping plant (the greenhouse; `element/snapper`, see the
+  enemies above): in a pot on a ledge. Shut it is a spring, open it
+  bites, in a steady beat.
 - 🔜 cuckoo (the parlour; `element/cuckoo`): its clock hangs over a
   ledge, and on the tick it shoots out over it; out, it is a
   springboard.
@@ -4995,3 +5017,29 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     hits is other enemies met on other paths, not him.
   - Seen in still pictures of a headless browser only, never moving;
     his three sounds are written without a way to hear them.
+- 2026-12-01: The snapping plant (`element/snapper`), the
+  greenhouse's own. Decisions:
+  - One thing that is two: a spring when it is shut and a bite when
+    it is open, on a steady beat with a warning before it opens. So
+    it is read from afar and used by one who waits for it.
+  - Open, it bites from above too: a pogo does not help, only the
+    boost. Otherwise there would be no reason to wait.
+  - Its spring is less than a bow's (2300 to 2650): the bow is the
+    way up one may count on, the plant a find.
+  - The bots do not wait: they take a stirring plant for an open one
+    and land on the ledge's far end, and bounce on a shut one only
+    when their way leads there.
+  - Measured on the greenhouse's stretch (550 to 700 m inside, 120
+    good bold runs on three seed sets, without gates and treasuries),
+    before and with it: hits per 100 m 1.03 and 1.20, the mean climb
+    143 m and 141 m, 17 and 25 runs ended, 5 and 10 of them in a
+    fall. It bit 33 times and was bounced on 59 times. The greenhouse
+    was the gentlest of the rooms and is now as the kitchen is. The
+    falls doubled, from few; probably a bot thrown up by a plant it
+    did not aim for comes down where it had not planned to (not
+    traced). SNAP_SHARE in level.js makes the plants rarer.
+  - Said wrong in the branch's first commit message: a pogo does not
+    knock it silly (only the boost does); a bow's throw is 2650 and a
+    jump's 1650; and the check counts over 8 seeds, not 30.
+  - Seen in still pictures of a headless browser only, never moving;
+    its three sounds are written without a way to hear them.

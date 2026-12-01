@@ -1,6 +1,6 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Gingerbread } from './enemies.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Gingerbread, Snapper } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount } from './altitude.js';
@@ -176,6 +176,13 @@ export const DARK_FROM = 15000, DARK_EVERY = [14000, 22000], DARK_LEN = [3200, 4
 // are short, that is one or two to 100 m; in a stage's kitchen, lower down, more.)
 const GINGER_SHARE = 0.6, GINGER_ROWS = 3;
 
+// The snapping plant (enemies.js Snapper): the greenhouse's own, and only there (the endless tower's greenhouse, a
+// stage whose room is the greenhouse, ?room=greenhouse). A row of the greenhouse has one with SNAP_SHARE x pacing
+// (none in a breather: it bites) if it has a healthy ledge long enough to land beside it, with nobody on it, and
+// the last one was SNAP_ROWS rows ago at the least. Rolled on a stream of its own. (Its share is all of it: the
+// greenhouse's ledges are mostly taken, by webs and the cat, and what is left is one plant to 100 m.)
+const SNAP_SHARE = 1, SNAP_ROWS = 3;
+
 export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT_MARGIN = 240, CUT_ROOM = 1000;
 // In stages (stages.js) a stage has at most one braid cut and one flock, where its zone has them at all: this is how likely.
 const STAGE_CUT = 0.5, STAGE_FLOCK = 0.35;
@@ -210,6 +217,7 @@ export class Level {
     this.gates = true;           // false: a tower without gates (the simulator's baseline)
     this.rngVault = rng;         // where the golden doors are, and which room is behind one
     this.rngGinger = rng;        // the gingerbread men
+    this.rngSnap = rng;          // the snapping plants
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -263,6 +271,7 @@ export class Level {
     this.nextGateY = this.gates ? GATE_FROM + this.rngGates.range(0, 5000) : Infinity;   // the first gate between 120 and 170 m
     this.nextVaultY = this.vaults && this.place.inside ? this.rngVault.range(VAULT_FIRST[0], VAULT_FIRST[1]) : Infinity;   // the first golden door between 40 and 70 m
     this.lastGingerRow = -9;     // row index of the last gingerbread man
+    this.lastSnapRow = -9;       // row index of the last snapping plant
     this.lastPower = null;       // the kind of the last power-up (never twice in a row)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
     this.stage = this.route ? { ...stageAt(this.route, 0), base: 0, y0: 0 } : null;
@@ -424,6 +433,20 @@ export class Level {
     const man = new Gingerbread(ledge, -ledge.def.dir * rg.range(10, ledge.boxW / 2 - 40), this.child(rg));
     this.world.enemies.push(man);
     return man;
+  }
+
+  // A snapping plant on a healthy ledge of this row that is long enough to land beside it (the long one first). On
+  // a ledge that is not a long one it stands in the half by the pillar, so the half one lands on is free of it.
+  // One thing per ledge.
+  spawnSnapper(platforms) {
+    const rs = this.rngSnap;
+    const free = (p, len) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === len && !this.world.enemies.some((e) => e.platform === p);
+    const ledge = platforms.find((p) => free(p, 'long')) || platforms.find((p) => free(p, 'normal'));
+    if (!ledge) return null;
+    const half = ledge.boxW / 2 - 40, at = ledge.len === 'long' ? rs.range(-half, half) : -ledge.def.dir * rs.range(24, half);
+    const plant = new Snapper(ledge, at, this.child(rs));
+    this.world.enemies.push(plant);
+    return plant;
   }
 
   // The witch's cat on a healthy ledge of this row that is long enough to
@@ -828,6 +851,8 @@ export class Level {
     if (this.rngTower.chance(T.grabber * P.enemy * this.zoneMul(y, 'grabber'))) this.spawnGrabber(y, arrivalCam);
     // The kitchen's gingerbread man, after those who were on the ledges before him.
     if (this.place.inside && this.zone(y).room === 'kitchen' && !solid && this.rngGinger.chance(GINGER_SHARE) && this.rowIndex - this.lastGingerRow >= GINGER_ROWS && this.spawnGingerbread(platforms)) this.lastGingerRow = this.rowIndex;
+    // The greenhouse's snapping plant, after those who were on the ledges before it.
+    if (this.place.inside && this.zone(y).room === 'greenhouse' && !solid && this.rngSnap.chance(SNAP_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastSnapRow >= SNAP_ROWS && this.spawnSnapper(platforms)) this.lastSnapRow = this.rowIndex;
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;

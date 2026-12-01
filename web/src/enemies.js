@@ -1318,3 +1318,62 @@ export class Gingerbread extends Enemy {
     g.blit(set[Math.floor(this.t * 2 + this.phase) % 2], sx, sy);
   }
 }
+
+// The snapping plant (inside, in the greenhouse): a bud in a pot on a
+// ledge, as big as its pot, that opens and shuts on a steady beat. Shut
+// (SNAP.shut seconds) it is plump and harmless, and coming down on it is a
+// spring (SNAP.spring); the first one to do so is burped a sun. Then it
+// stirs (SNAP.stir seconds: the seam parts, a "!", the telegraph; still a
+// spring), and then it is open for SNAP.open seconds: two jaws wide apart,
+// and whoever touches it then is bitten, from above too. Then it snaps
+// shut and the beat begins again. The boost into an open one knocks it
+// silly: it is shut and drooping for SNAP.dazed seconds (a punch like any
+// other), harmless and still a spring. Under the cloak nobody is bitten.
+// On a ledge that is not a long one it stands in the half by the pillar. It
+// falls with its ledge.
+export const SNAP = { shut: 1.7, stir: 0.4, open: 1.2, dazed: 4, spring: 2300, w: 56, h: 96 };
+export class Snapper extends Enemy {
+  constructor(platform, offset, rng = new RNG()) {
+    super(platform.x + offset, platform.y);
+    this.kind = 'snapper';
+    this.platform = platform; this.rng = rng;
+    this.w = SNAP.w; this.h = SNAP.h;
+    this.dir = platform.def.dir || 1;
+    this.hurtful = false;
+    this.state = 'shut';                     // shut | stir | open | dazed | falling
+    this.stateT = rng.range(0, SNAP.shut);   // (they are not all on the same beat)
+    this.squash = 0; this.fed = false;
+    this.vy = 0; this.spin = 0;
+  }
+  get stompable() { return false; }          // (what a touch is the world asks it: world.js meetSnapper)
+  get open() { return this.state === 'open'; }
+  update(dt, world) {
+    this.t += dt; this.stateT += dt;
+    if (this.squash > 0) this.squash = Math.max(0, this.squash - dt * 4);
+    const pf = this.platform;
+    if (this.state === 'falling') {
+      this.vy -= GRAVITY * 0.9 * dt; this.y += this.vy * dt; this.spin += dt * 5;
+      if (this.y < world.cam.y - 200) this.alive = false;
+      return;
+    }
+    if (!pf.landable) { this.state = 'falling'; this.hurtful = false; this.vy = 100; return; }
+    this.y = pf.y + this.h / 2;
+    const to = (state) => { this.state = state; this.stateT = 0; this.hurtful = state === 'open'; };
+    if (this.state === 'shut') { if (this.stateT > SNAP.shut) to('stir'); }
+    else if (this.state === 'stir') { if (this.stateT > SNAP.stir) { to('open'); world.onSnapperOpen(this); } }
+    else if (this.state === 'open') { if (this.stateT > SNAP.open) { to('shut'); world.onSnapperShut(this); } }
+    else if (this.stateT > SNAP.dazed) to('shut');
+  }
+  // The boost knocked it silly (the world's boostPunch asks every enemy this way).
+  stomped(world) { this.state = 'dazed'; this.stateT = 0; this.hurtful = false; this.squash = 1; world.onSnapperDazed(this); }
+  bounced() { this.squash = 1; }             // somebody came down on it, shut
+  draw(g, cam, art) {
+    const set = this.dir > 0 ? art.snapper.R : art.snapper.L;
+    const sx = cam.sx(this.x), sy = cam.sy(this.y - this.h / 2);
+    if (this.state === 'falling') { g.blit(set[0], sx, cam.sy(this.y), { rot: this.spin }); return; }
+    const k = this.squash, o = k > 0 ? { sy: 1 - 0.22 * k, sx: 1 + 0.12 * k } : undefined;
+    if (this.state === 'open') { g.blit(set[2], sx, sy); return; }
+    if (this.state === 'stir') { g.blit(set[1], sx + Math.sin(this.stateT * 50) * 2, sy, o); g.text('!', sx, sy - 116, 22, '#ffe9a0', 'center', true); return; }
+    g.blit(set[this.state === 'dazed' ? 3 : 0], sx, sy, o);
+  }
+}
