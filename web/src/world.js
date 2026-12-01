@@ -17,7 +17,7 @@ import { PAL as C } from './palette.js';
 import { RNG, overlaps, clamp, TAU } from './util.js';
 import { hash } from './altitude.js';
 import { GLOW } from './art/darkwood.js';
-import { frontAt, isWinter, isChristmas, stormSpan, STORM_CLOCK } from './weather.js';
+import { frontAt, isWinter, isChristmas, stormSpan, STORM_CLOCK, SEASON } from './weather.js';
 import { nightAlpha } from './altitude.js';
 import { CAMERA_PLAYER_OFFSET } from './config.js';
 import { POWERS, RAINBOW } from './powerups.js';
@@ -153,9 +153,8 @@ export class World {
     this.setWood();
     // the weather (weather.js): its fronts in the endless tower and its gusts come from the round's seed
     this.weatherSeed = seed == null ? (Math.random() * 0x7fffffff) | 0 : hash(seed + 10);
-    this._winter = null;      // (a round begun on the first of December finds the lawn snowed in)
-    this._christmas = null;   // (... and decorated)
-    this.bg.setFestive(this.christmas);
+    this.phase = 'idle';      // (before the weather is asked for: the lawn is snowed in only in a round)
+    this.seasonChanged();     // (the season as it is now: by the date or the settings, or ?season=)
     this.bg.weather.reset(new RNG(seed == null ? undefined : hash(seed + 11)));
     // the endless tower's storms keep their own time (stepStorm): calm, a storm, the sun after it
     this.rngStorm = new RNG(seed == null ? undefined : hash(seed + 12));
@@ -239,10 +238,17 @@ export class World {
     c.dur = this.rngStorm.range(STORM_CLOCK[c.phase][0], STORM_CLOCK[c.phase][1]);
     c.t = 0;
   }
-  get winter() { if (this._winter == null) this._winter = this.forceSeason ? this.forceSeason === 'winter' || this.forceSeason === 'christmas' : isWinter(); return this._winter; }
-  // Whether Christmas is put up (weather.js CHRISTMAS; art/xmas.js). For the eye only.
-  get christmas() { if (this._christmas == null) this._christmas = this.forceSeason ? this.forceSeason === 'christmas' : isChristmas(); return this._christmas; }
-  set season(v) { this.forceSeason = v || null; this._winter = this._christmas = null; this.bg.setFestive(this.christmas); }      // ?season=christmas|winter|summer for a visit
+  // Whether the lawn is snowed in: by the date (weather.js SEASON.byDate, off for now), or at Christmas as the player
+  // chose it (SEASON.xmas), and then only in a round, from the countdown on: not on the title, the towers' screen or
+  // in the opening story. ?season= says it for a visit, the title too.
+  get winter() {
+    if (this._winter == null) this._winter = this.forceSeason ? this.forceSeason === 'winter' || this.forceSeason === 'christmas' : SEASON.byDate && isWinter();
+    return this._winter || (!this.forceSeason && SEASON.xmas && this.phase !== 'idle');
+  }
+  // Whether Christmas is put up (weather.js CHRISTMAS, SEASON; art/xmas.js). For the eye only.
+  get christmas() { if (this._christmas == null) this._christmas = this.forceSeason ? this.forceSeason === 'christmas' : SEASON.xmas || (SEASON.byDate && isChristmas()); return this._christmas; }
+  set season(v) { this.forceSeason = v || null; this.seasonChanged(); }      // ?season=christmas|winter|summer for a visit
+  seasonChanged() { this._winter = this._christmas = null; this.bg.setFestive(this.christmas); }      // (... or the settings' CHRISTMAS)
   // How fast a storm's gust carries the prince sideways now, px/s. Only where the world has gusts (`gusts`: the
   // game's world; the simulator's and the opening story's have none, so the bots are not blown about yet).
   // A room with walls (the chimney): how far they are from its middle; 0 where the picture's edges lead to each other.

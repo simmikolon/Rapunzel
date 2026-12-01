@@ -47,7 +47,7 @@ const state = (page) => page.evaluate(() => { const g = window.game, i = g.input
   const opened = await tap(page, 'settings');
   const on = await state(page);
   await page.screenshot({ path: `${OUT}/settings_web.png` });
-  report('SETTINGS opens the sign, with the rows a browser has', opened && on.open && on.mode === 'title' && on.rows === 'STEERING EFFECTS SOUND STORY', JSON.stringify(on));
+  report('SETTINGS opens the sign, with the rows a browser has', opened && on.open && on.mode === 'title' && on.rows === 'STEERING EFFECTS SOUND CHRISTMAS STORY', JSON.stringify(on));
   await tap(page, 'set.steer.swipe'); await tap(page, 'set.glow'); await tap(page, 'set.lines'); await tap(page, 'set.sound');
   const chosen = await state(page);
   report('a choice takes effect at once', chosen.steer === 'swipe' && chosen.fx === 'full' && chosen.muted && chosen.open, JSON.stringify(chosen));
@@ -139,7 +139,7 @@ const state = (page) => page.evaluate(() => { const g = window.game, i = g.input
   // the shell's lean: 10 degrees is 8 of the 10 between the dead zone and full at 'high' (of the 20 at 'low')
   const raw = await page.evaluate(() => { window.__nativeTilt(10); const a = window.game.input.tiltRaw; window.__nativeTilt(-40); return { ten: +a.toFixed(2), far: window.game.input.tiltRaw }; });
   const posted = await page.evaluate(() => window.__posted.filter((q) => !q.startsWith('storage')).join(' '));
-  report('the app has its rows, and tilt starts without asking', rows.rows === 'STEERING EFFECTS SOUND HAPTICS STORY' && tilt.steer === 'tilt' && tilt.tilt && tilt.full === 22 && tilt.v.tilt === 'low' && tilt.rows.includes('SENSITIVITY') && posted.includes('tilt.start'), JSON.stringify({ rows: rows.rows, tilt, posted }));
+  report('the app has its rows, and tilt starts without asking', rows.rows === 'STEERING EFFECTS SOUND CHRISTMAS HAPTICS STORY' && tilt.steer === 'tilt' && tilt.tilt && tilt.full === 22 && tilt.v.tilt === 'low' && tilt.rows.includes('SENSITIVITY') && posted.includes('tilt.start'), JSON.stringify({ rows: rows.rows, tilt, posted }));
   report('its choices take effect', set.full === 12 && set.v.tilt === 'high' && set.v.silent === false && set.v.haptics === false && raw.ten === 0.8 && raw.far === -1, JSON.stringify({ set, raw }));
   await tap(page, 'set.done');
   await page.close();

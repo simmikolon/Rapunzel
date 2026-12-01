@@ -1,17 +1,15 @@
 config: {"runs":40,"skill":"kid","policy":"cautious","cap":1500,"startM":0,"gates":false}
-height: median 78 m, mean 89 m, max 365 m
-reached: 100 m 33%, 200 m 13%, 300 m 3%, 500 m 0%, 800 m 0%
-deaths: {"fell":34,"caught":6}  falls: 85% of deaths, by band {"0":27,"100":4,"200":3}
-hits per 100 m: 1.77  by enemy: {"crow":24,"apprentice":7,"spider":11,"witch":8,"squirrel":4,"wisp":1,"hedgehog":6,"bat":2}
-hits per 100 m by band: {"0":0.89,"100":3.72,"200":6.32,"300":3.08}
-hits by band and enemy: {"0":{"crow":15,"apprentice":6,"spider":2},"100":{"crow":6,"squirrel":4,"spider":6,"witch":4,"apprentice":1,"wisp":1,"hedgehog":5},"200":{"spider":3,"witch":4,"bat":1,"crow":2,"hedgehog":1},"300":{"bat":1,"crow":1}}
-hearts 21, lanterns 82, boosts 184, stomps 24, boost-punches 28, witch events 14
-scissors events 1, braid cuts 1, falls within 15 m above a cut 0
-power-ups: {"magnet":14,"star":4,"feather":12,"spring":10,"cloak":1} of 59 passed, active 31% of the time; deaths by running power-up {"none":28,"magnet":4,"feather":2,"cloak":1,"spring":5}
-suns 1185, climb speed 3.09 m/s
-flocks 2: burst through 2 times, turned back 0 times, falls at a flock 0
-magpies 42: took 103 suns; caught 11 times (70 suns back), 15 nests, gone with 0
-hedgehogs: pricked 6 times, thrown on their backs 0 times, bounced on 0 times
-the witch's apprentice: came 25 times, hit 7 times, sent tumbling 7
-wisps: woke 7 times, burnt him 1 times, put out 3
-imps: threw 2 flasks, 0 of them hit; knocked off their seats 1
+height: median 56 m, mean 67 m, max 164 m
+reached: 100 m 28%, 200 m 0%, 300 m 0%, 500 m 0%, 800 m 0%
+deaths: {"fell":37,"caught":3}  falls: 93% of deaths, by band {"0":29,"100":8}
+hits per 100 m: 1.12  by enemy: {"crow":14,"apprentice":6,"spider":6,"squirrel":1,"witch":3}
+hits per 100 m by band: {"0":0.8,"100":3.69}
+hits by band and enemy: {"0":{"crow":11,"apprentice":5,"spider":3},"100":{"spider":3,"squirrel":1,"crow":3,"witch":3,"apprentice":1}}
+hearts 7, lanterns 70, boosts 120, stomps 17, boost-punches 14, witch events 7
+scissors events 0, braid cuts 0, falls within 15 m above a cut 0
+power-ups: {"magnet":12,"feather":10,"spring":7,"star":3,"cloak":1} of 52 passed, active 30% of the time; deaths by running power-up {"none":24,"magnet":8,"feather":2,"star":2,"cloak":1,"spring":3}
+suns 964, climb speed 3.28 m/s
+flocks 0: burst through 0 times, turned back 0 times, falls at a flock 0
+magpies 35: took 76 suns; caught 13 times (62 suns back), 9 nests, gone with 3
+the witch's apprentice: came 14 times, hit 6 times, sent tumbling 5
+wisps: woke 2 times, burnt him 0 times, put out 1

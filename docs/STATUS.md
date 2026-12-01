@@ -205,6 +205,16 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **On a branch, not merged: `cleanup/swing-xmas-endless`** (decision
+  log, 2026-12-01, "The game tidied up"): the plank swing taken out of
+  every zone; Christmas no longer by the date but by CHRISTMAS in the
+  settings, and then snow only in a round (the title, the towers'
+  screen and the opening story stay green); the endless climb open from
+  the start. Baselines set anew (a cautious kid in the endless tower
+  outside loses most, mean 89 m to 67 m; in the towers a bold kid
+  climbs the first in 98 % of runs, was 93 %, the second in 35 %, was
+  23 %). At its merge, this page's sections on the towers'
+  screen, Christmas and the weather are to be brought up to date.
 - **The eleven enemies, what is left:** Simon had them merged from
   pictures: how each plays is to be found out. One number makes each
   rarer (its share in `level.js`: `MAGPIE_EVERY`, `HOG_SHARE`,

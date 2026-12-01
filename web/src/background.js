@@ -506,14 +506,14 @@ export class Background {
     const L = this.sparks;
     for (let n = 0; n < L.length; n += 3) this.spark(g, L[n], L[n + 1], L[n + 2], time, false);
   }
-  // Christmas on the lawn (art/xmas.js): the snowman left of the gate, the fir right of it with its candles and its
+  // Christmas on the lawn (art/xmas.js): the snowman left of the gate (once the snow lies), the fir right of it with its candles and its
   // star alight, the parcels under it. They stand before the two trees' feet, and in the snow as those do.
   drawLawnFestive(g, cam, time) {
     if (!this.festive) return;
     const y = cam.sy(0) - PX;      // (the snow's edge, laid over them below, takes their last pixel)
     if (y - TREE.h * PX > H) return;
     const A = this.art.xmas, tx = W / 2 + XMAS.tree + cam.ox, sx = W / 2 + XMAS.snowman + cam.ox;
-    g.blit(A.snowman, sx, y);
+    if (this.weather.has('caps') > 0.5) g.blit(A.snowman, sx, y);      // (where snow lies: not on the title's green lawn)
     g.blit(A.tree, tx, y);
     const left = tx - TREE.w * PX / 2, top = y - TREE.h * PX;
     g.halo(left + (TREE.star[0] + 0.5) * PX, top + (TREE.star[1] + 0.5) * PX, 34, C.sun2, 0.3 + 0.08 * Math.sin(time * 2.3), this.sparkGlow);

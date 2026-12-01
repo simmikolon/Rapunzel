@@ -14,20 +14,20 @@ import { TILE_H } from './art/tiles.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
 // one or two platforms picked from fixed slots: a branch on the left tree,
-// a branch on the right tree, a ribbon on the braid, or a plank swing hung
-// between the trees. Difficulty is a smooth function of altitude. Inside
-// the tower (places.js) the slots are the same and hold the room's things.
+// a branch on the right tree, or a ribbon on the braid. Difficulty is a
+// smooth function of altitude. Inside the tower (places.js) the slots are
+// the same and hold the room's things.
 
 // Difficulty keyframes by altitude (px; 100 px = 1 m). The ramp used to
 // peak at 210 m and stay there, which capped good runs around 300 m; it now
 // stretches to 700 m with a final step beyond.
 const TIERS = [
-  { y: 0,     gap: [0.75, 1.0],  dry: 0.00, short: 0.00, stub: 0.00, long: 0.10, cloudSmall: 0.00, cloudWide: 0.30, drift: 0.00, storm: 0.00, updraft: 0.10, crow: 0.00, spider: 0.00, swing: 0.00, bow: 0.04, sway: 0,   crowSpeed: [130, 190], lantern: 0.10, sun: 0.40, double: 0.35, squirrel: 0.00, balcony: 0.00, guard: 0.00, pot: 0.00, grabber: 0.00, bat: 0.00 },
-  { y: 3500,  gap: [0.85, 1.2],  dry: 0.10, short: 0.08, stub: 0.00, long: 0.12, cloudSmall: 0.00, cloudWide: 0.30, drift: 0.00, storm: 0.00, updraft: 0.10, crow: 0.10, spider: 0.00, swing: 0.08, bow: 0.05, sway: 18,  crowSpeed: [160, 230], lantern: 0.10, sun: 0.40, double: 0.30, squirrel: 0.00, balcony: 0.00, guard: 0.00, pot: 0.00, grabber: 0.00, bat: 0.00 },
-  { y: 10000, gap: [1.0, 1.45],  dry: 0.18, short: 0.16, stub: 0.07, long: 0.12, cloudSmall: 0.05, cloudWide: 0.30, drift: 0.10, storm: 0.00, updraft: 0.10, crow: 0.17, spider: 0.10, swing: 0.12, bow: 0.06, sway: 42,  crowSpeed: [190, 270], lantern: 0.11, sun: 0.40, double: 0.26, squirrel: 0.24, balcony: 0.60, guard: 0.25, pot: 0.25, grabber: 0.09, bat: 0.14 },
-  { y: 22000, gap: [1.1, 1.65],  dry: 0.26, short: 0.22, stub: 0.12, long: 0.12, cloudSmall: 0.10, cloudWide: 0.28, drift: 0.18, storm: 0.00, updraft: 0.10, crow: 0.23, spider: 0.18, swing: 0.14, bow: 0.06, sway: 70,  crowSpeed: [230, 330], lantern: 0.12, sun: 0.40, double: 0.22, squirrel: 0.30, balcony: 1.00, guard: 0.35, pot: 0.35, grabber: 0.13, bat: 0.18 },
-  { y: 40000, gap: [1.25, 1.8],  dry: 0.33, short: 0.26, stub: 0.16, long: 0.12, cloudSmall: 0.16, cloudWide: 0.24, drift: 0.26, storm: 0.00, updraft: 0.10, crow: 0.28, spider: 0.24, swing: 0.15, bow: 0.07, sway: 100, crowSpeed: [270, 390], lantern: 0.12, sun: 0.40, double: 0.20, squirrel: 0.32, balcony: 1.00, guard: 0.40, pot: 0.40, grabber: 0.17, bat: 0.20 },
-  { y: 70000, gap: [1.3, 1.9],   dry: 0.36, short: 0.28, stub: 0.20, long: 0.12, cloudSmall: 0.26, cloudWide: 0.18, drift: 0.40, storm: 0.20, updraft: 0.16, crow: 0.32, spider: 0.28, swing: 0.15, bow: 0.07, sway: 115, crowSpeed: [300, 420], lantern: 0.12, sun: 0.40, double: 0.18, squirrel: 0.34, balcony: 1.00, guard: 0.45, pot: 0.45, grabber: 0.20, bat: 0.20 },
+  { y: 0,     gap: [0.75, 1.0],  dry: 0.00, short: 0.00, stub: 0.00, long: 0.10, cloudSmall: 0.00, cloudWide: 0.30, drift: 0.00, storm: 0.00, updraft: 0.10, crow: 0.00, spider: 0.00, bow: 0.04, sway: 0,   crowSpeed: [130, 190], lantern: 0.10, sun: 0.40, double: 0.35, squirrel: 0.00, balcony: 0.00, guard: 0.00, pot: 0.00, grabber: 0.00, bat: 0.00 },
+  { y: 3500,  gap: [0.85, 1.2],  dry: 0.10, short: 0.08, stub: 0.00, long: 0.12, cloudSmall: 0.00, cloudWide: 0.30, drift: 0.00, storm: 0.00, updraft: 0.10, crow: 0.10, spider: 0.00, bow: 0.05, sway: 18,  crowSpeed: [160, 230], lantern: 0.10, sun: 0.40, double: 0.30, squirrel: 0.00, balcony: 0.00, guard: 0.00, pot: 0.00, grabber: 0.00, bat: 0.00 },
+  { y: 10000, gap: [1.0, 1.45],  dry: 0.18, short: 0.16, stub: 0.07, long: 0.12, cloudSmall: 0.05, cloudWide: 0.30, drift: 0.10, storm: 0.00, updraft: 0.10, crow: 0.17, spider: 0.10, bow: 0.06, sway: 42,  crowSpeed: [190, 270], lantern: 0.11, sun: 0.40, double: 0.26, squirrel: 0.24, balcony: 0.60, guard: 0.25, pot: 0.25, grabber: 0.09, bat: 0.14 },
+  { y: 22000, gap: [1.1, 1.65],  dry: 0.26, short: 0.22, stub: 0.12, long: 0.12, cloudSmall: 0.10, cloudWide: 0.28, drift: 0.18, storm: 0.00, updraft: 0.10, crow: 0.23, spider: 0.18, bow: 0.06, sway: 70,  crowSpeed: [230, 330], lantern: 0.12, sun: 0.40, double: 0.22, squirrel: 0.30, balcony: 1.00, guard: 0.35, pot: 0.35, grabber: 0.13, bat: 0.18 },
+  { y: 40000, gap: [1.25, 1.8],  dry: 0.33, short: 0.26, stub: 0.16, long: 0.12, cloudSmall: 0.16, cloudWide: 0.24, drift: 0.26, storm: 0.00, updraft: 0.10, crow: 0.28, spider: 0.24, bow: 0.07, sway: 100, crowSpeed: [270, 390], lantern: 0.12, sun: 0.40, double: 0.20, squirrel: 0.32, balcony: 1.00, guard: 0.40, pot: 0.40, grabber: 0.17, bat: 0.20 },
+  { y: 70000, gap: [1.3, 1.9],   dry: 0.36, short: 0.28, stub: 0.20, long: 0.12, cloudSmall: 0.26, cloudWide: 0.18, drift: 0.40, storm: 0.20, updraft: 0.16, crow: 0.32, spider: 0.28, bow: 0.07, sway: 115, crowSpeed: [300, 420], lantern: 0.12, sun: 0.40, double: 0.18, squirrel: 0.34, balcony: 1.00, guard: 0.45, pot: 0.45, grabber: 0.20, bat: 0.20 },
 ];
 
 // Zones: altitude bands that scale each element's spawn chance, so new
@@ -68,8 +68,8 @@ export const ZONES_INSIDE = [
   // The library: dusty and haunted. Webs and ghosts, few guards; the cloak
   // helps here. Its spring is the great chained book (the bell's slot).
   { name: 'the library',     from: 25000, mul: { ...OUTSIDERS, gallery: 0.3, guard: 0.7, grabber: 1.2, bat: 1.5, web: 2.4, ghost: 1.9, cat: 1.0, bell: 1.6, cloak: 1.4 } },
-  // The belfry: bells to bounce on, scaffold boards, and the bats' home.
-  { name: 'the belfry',      from: 40000, mul: { ...OUTSIDERS, gallery: 0.3, guard: 0.7, grabber: 1.2, bat: 1.9, web: 1.2, ghost: 1.0, cat: 0.6, bell: 3.0, board: 2.0, stairs: 0.5, feather: 1.5 } },
+  // The belfry: bells to bounce on, and the bats' home.
+  { name: 'the belfry',      from: 40000, mul: { ...OUTSIDERS, gallery: 0.3, guard: 0.7, grabber: 1.2, bat: 1.9, web: 1.2, ghost: 1.0, cat: 0.6, bell: 3.0, stairs: 0.5, feather: 1.5 } },
   // Above the belfry the witch's own rooms (rooms.js has their looks; `room`
   // is the key they go by there and in a stage's theme). Nobody new lives
   // in them yet: each leans on two or three of the tower's creatures, as
@@ -83,8 +83,8 @@ export const ZONES_INSIDE = [
   { name: 'the parlour',     room: 'parlour', from: 85000, mul: { ...OUTSIDERS, gallery: 0.4, guard: 0.7, grabber: 0.9, bat: 0.7, web: 0.6, ghost: 1.0, cat: 1.4, bell: 2.0, stairs: 1.2, long: 1.3 } },
   // The potion room: bats in the fumes, webs in every corner, the cat; the cloak helps.
   { name: 'the potion room', room: 'potions', from: 100000, mul: { ...OUTSIDERS, gallery: 0.3, guard: 0.6, grabber: 1.0, bat: 1.8, web: 1.6, ghost: 1.2, cat: 1.2, bell: 2.0, cloak: 1.4 } },
-  // The observatory, under the roof: ghosts by starlight, pikes from the hatches, moons to bounce on, staging boards.
-  { name: 'the observatory', room: 'observatory', from: 115000, mul: { ...OUTSIDERS, gallery: 0.5, guard: 0.8, grabber: 1.4, bat: 1.3, web: 0.8, ghost: 2.0, cat: 0.5, bell: 2.4, board: 1.6, stairs: 0.8, feather: 1.5 } },
+  // The observatory, under the roof: ghosts by starlight, pikes from the hatches, moons to bounce on.
+  { name: 'the observatory', room: 'observatory', from: 115000, mul: { ...OUTSIDERS, gallery: 0.5, guard: 0.8, grabber: 1.4, bat: 1.3, web: 0.8, ghost: 2.0, cat: 0.5, bell: 2.4, stairs: 0.8, feather: 1.5 } },
 ];
 export function zoneAt(y, zones = ZONES) {
   let z = zones[0];
@@ -337,8 +337,6 @@ export class Level {
     this.lastStarRow = -9;       // row index of the last star sprite
     this.lastLayout = null;
     this.rowsSinceHeart = 0;
-    this.lastHadCenter = true;   // the ground counts: no swing right above the start
-    this.lastBowY = -1e9;
     this.prevRowY = 0;           // the ground
     this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
     this.modelCam = CAMERA_START_Y; // highest view bottom the climb so far implies (never descends)
@@ -426,7 +424,7 @@ export class Level {
     this.zones = this.place.inside ? ZONES_INSIDE : ZONES;
     this.nextY = y + gap; this.lastSafeY = y; this.pendingGapCap = null;
     this.lastLayout = null; this.nextLayout = null;
-    this.lastHadCenter = true; this.lastBowY = -1e9; this.lastStubRow = -9; this.lastBalconyRow = this.rowIndex; this.updraftLane = null;
+    this.lastStubRow = -9; this.lastBalconyRow = this.rowIndex; this.updraftLane = null;
     this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
     this.cutPlan = null; this.nextCutY = Math.max(this.nextCutY, y + 4000);
     this.flockPlan = null; this.flockNext = false; this.nextFlockY = Math.max(this.nextFlockY, y + 4000);
@@ -658,7 +656,7 @@ export class Level {
     if (this.forceLayout) { const l = this.forceLayout; this.forceLayout = null; this.lastLayout = l; return l; }
     // Above the treeline the branch slots become cloud lanes (left, right and
     // a centre lane that never shares a row with a ribbon); the handover is
-    // gradual through cloudAmount. Swings need trees. Balconies belong to
+    // gradual through cloudAmount. Balconies belong to
     // the tower where it stands alone, above the treeline: in the sky
     // table only, at most one balcony row in two.
     const ca = this.place.sky ? cloudAmount(y) : 0;     // no sky rows inside
@@ -666,14 +664,15 @@ export class Level {
     const b = ca >= 1 ? T.balcony * this.zoneMul(y, 'balcony') * (rowIndex - this.lastBalconyRow < 2 ? 0 : 1) : 0;
     // Inside the tower the same slots hold the room's things: a stone ledge
     // on a pillar, a chandelier on the chain where a ribbon would be, the
-    // bell for the bow, a scaffold board for the swing, and from 35 m on a
-    // gallery at a pillar's door (never two rows running).
+    // bell for the bow, and from 35 m on a gallery at a pillar's door (never
+    // two rows running). (No plank swing, outside or in: taken out on
+    // 2026-12-01, it was in the way.)
     const gl = this.place.inside ? T.balcony * this.zoneMul(y, 'gallery') * (rowIndex - this.lastBalconyRow < 2 ? 0 : 1) : 0;
     const st = this.place.inside ? 0.3 * this.zoneMul(y, 'stairs') * (rowIndex - this.lastBalconyRow < 3 ? 0 : 1) : 0;
     let items = this.place.inside ? [
       ['branchL', 1.0], ['branchR', 1.0], ['chandelier', 1.1],
       ['branchL+chandelier', T.double * 0.7], ['branchR+chandelier', T.double * 0.7], ['branchL+branchR', T.double * 0.6],
-      ['swing', T.swing * this.zoneMul(y, 'board')], ['bell', T.bow * this.zoneMul(y, 'bell')],
+      ['bell', T.bow * this.zoneMul(y, 'bell')],
       ['galleryL', gl], ['galleryR', gl], ['galleryL+chandelier', gl * T.double * 0.6], ['galleryR+chandelier', gl * T.double * 0.6],
       ['galleryL+branchR', gl * T.double * 0.5], ['branchL+galleryR', gl * T.double * 0.5],
       // a flight of stairs built out from a pillar: wide and safe, a relief like the long ledge
@@ -687,17 +686,13 @@ export class Level {
     ] : [
       ['branchL', 1.0], ['branchR', 1.0], ['ribbon', 1.1],
       ['branchL+ribbon', T.double * 0.7], ['branchR+ribbon', T.double * 0.7], ['branchL+branchR', T.double * 0.6],
-      ['swing', T.swing * (1 - ca)], ['bow', T.bow],
+      ['bow', T.bow],
     ];
     // in a planned cut's stretch nothing may hang on the braid alone
     if (this.inCut(y)) items = items.filter((it) => !braidOnly(it[0]));
     let layout = r.weighted(items.filter((it) => it[1] > 0));
     // avoid the same single slot three times in a row (keeps the climb zig-zagging)
     if (layout === this.lastLayout && this.rowIndex > 1 && r.chance(0.7)) layout = r.weighted(items.filter((it) => it[0] !== layout));
-    // A swing is solid from below: never put one straight above a platform in
-    // the center lane (you would bounce into its underside), nor within a
-    // bow's spring height.
-    if (layout === 'swing' && (this.lastHadCenter || y - this.lastBowY < 1900)) layout = r.pick(['branchL', 'branchR']);
     this.lastLayout = layout;
     return layout;
   }
@@ -808,8 +803,6 @@ export class Level {
     }
     this.nextLayout = null;
     const kinds = layout.split('+');
-    this.lastHadCenter = kinds.some((k) => k === 'ribbon' || k === 'bow' || k === 'swing' || k === 'cloudC' || k === 'chandelier' || k === 'bell' || k.startsWith('stairs') || k.startsWith('gate') || k.startsWith('vault') || k === 'bower');
-    if (kinds.includes('bow') || kinds.includes('bell')) this.lastBowY = y;
     const front = kinds.some((k) => k !== 'ribbon' && k !== 'bow' && !k.startsWith('balcony'));
     if (kinds.some((k) => k.startsWith('balcony') || k.startsWith('gallery') || k.startsWith('stairs'))) this.lastBalconyRow = this.rowIndex;
     const stairs = kinds[0].startsWith('stairs');
@@ -947,8 +940,6 @@ export class Level {
       for (const e of this.world.enemies) if (e.kind === 'cuckoo' && !this.clockFits(e.platform)) e.alive = false;      // (and a cuckoo clock no pillar to hang on)
     }
     if (safe) this.lastSafeY = y;
-    // a long branch reaches the centre lane too: no swing right above it (he would bounce into its underside)
-    if (platforms.some((p) => (p.kind === 'branchL' || p.kind === 'branchR') && p.len === 'long')) this.lastHadCenter = true;
 
     // --- enemies -----------------------------------------------------------
     let gapMin = T.gap[0] * BEAT * P.gap, gapMax = T.gap[1] * BEAT * P.gap;

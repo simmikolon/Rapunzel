@@ -181,7 +181,7 @@ which only copies the two folders together). The design document
   stats' screen (`web/src/stats.js`). A menu's sign is as high as its
   rows (`sign.js` signOf): add a row to its table, not a y by hand. In a
   check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. The towers' screen has a switch, TOWERS or
-  ENDLESS: the endless climb (open once the second tower is climbed) with
+  ENDLESS: the endless climb (open from the start) with
   its choices, where it starts, the weather all the way, the tower's doors
   open or shut (`main.js` endless, setTab, setEndless; `title.js`
   drawEndless). Nothing chooses a climber: Lord Springalot is for trying

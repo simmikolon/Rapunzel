@@ -1,6 +1,8 @@
 // Christmas (web/src/weather.js CHRISTMAS, web/src/art/xmas.js): when it is, and what is put up for it.
 //   node tools/checks/christmas.mjs
-// - by the date it is from the first of December to Epiphany, and not a day before or after;
+// - by the date it is from the first of December to Epiphany, and not a day before or after; but the date does not
+//   put it up for now (weather.js SEASON.byDate): the settings' CHRISTMAS does, and then the title's lawn is green
+//   (no snow, no snowman) and it snows from the countdown on;
 // - `?season=christmas` is the snowed-in lawn with the fir, its parcels and the snowman on it, a string of lights
 //   in its colours above the gate with snow on its bulbs, the prince's cap, and a garland along the title's sign;
 //   up the tower there are garlands with their bows;
@@ -9,7 +11,7 @@
 //   and the parlour has its fir; nothing of the outside's is drawn in there;
 // - `?season=winter` is the snow without any of it, `?season=summer` neither; Lord Springalot has no cap.
 // Each frame is counted with a spy on the renderer's blit: which of the Christmas sprites it draws. Pictures.
-import { launch, GAME, OUT } from './lib.mjs';
+import { launch, begin, GAME, OUT } from './lib.mjs';
 const browser = await launch();
 const fails = [];
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) fails.push(what); };
@@ -63,6 +65,39 @@ async function visit(query, { begin = false, shot = null, time = null } = {}) {
 
 // what is Christmas's own in a frame's count (snow on the bulbs is the weather's: it lies there in any snow)
 const own = (c) => Object.keys(c).filter((k) => k !== 'bulbSnow');
+
+// --- the date does not put it up; the settings do, and the snow is the round's only
+{
+  const ctx = await browser.newContext({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2 });      // (one storage for both starts)
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`settings: ${e.message}`));
+  await page.goto(`${GAME}/?fx=off&story=0`);
+  await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
+  await page.waitForTimeout(600);
+  const look = () => page.evaluate(() => { const w = window.game.world; return { christmas: w.christmas, winter: w.winter, festive: w.bg.festive, kind: w.bg.weather.kind, caps: w.bg.weather.has('caps'), phase: w.phase }; });
+  const plain = await look();
+  check(!plain.christmas && !plain.winter && !plain.festive && plain.kind === 'clear', `whatever the date, nothing is put up and nothing snows unless the settings say so (${JSON.stringify(plain)})`);
+  await page.evaluate(() => { const S = window.game.settings; S.show(); window.game.input.buttonHits.push('set.xmas'); });
+  await page.waitForTimeout(400);
+  const on = await look();
+  const kept = await page.evaluate(() => (JSON.parse(localStorage.getItem('bouncealot.web.v1') || '{}').set) || null);
+  await page.evaluate(() => { window.game.settings.open = false; });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${OUT}/christmas_setting_title.png` });
+  check(on.christmas && on.festive && !on.winter && on.kind === 'clear' && kept && kept.xmas === true, `CHRISTMAS in the settings puts it up at once and is kept, and the title's lawn stays green (${JSON.stringify(on)}, ${JSON.stringify(kept)})`);
+  await begin(page);
+  await page.waitForTimeout(2500);
+  const play = await look();
+  await page.screenshot({ path: `${OUT}/christmas_setting_round.png` });
+  check(play.christmas && play.winter && play.kind === 'snow' && play.caps > 0.5, `... and in a round it snows and the snow lies (${JSON.stringify(play)})`);
+  await page.close();
+  const again = await ctx.newPage();
+  await again.goto(`${GAME}/?fx=off&story=0`);
+  await again.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
+  const next = await again.evaluate(() => { const w = window.game.world; return { christmas: w.christmas, winter: w.winter, xmas: window.game.settings.v.xmas }; });
+  check(next.xmas && next.christmas && !next.winter, `the next start has it again, the lawn green until a round (${JSON.stringify(next)})`);
+  await ctx.close();
+}
 
 // --- the lawn, and the title's sign
 const title = await visit('season=christmas', { shot: 'title' });
