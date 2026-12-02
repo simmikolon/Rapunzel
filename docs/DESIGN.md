@@ -1768,27 +1768,35 @@ false bow on the braid that is a moth and flies up.
   flank of a tree far thicker than the strip of it in the picture, so
   its bark's ridges get narrower toward the inner edge, and the light,
   which for a trunk comes from that edge, lies on it in upright planes.
-  The bark is ridges between furrows, broken into plates (oak; wider
-  and darker on the giants), smooth with dark marks and the eyes where
-  branches were (birch), or dead wood with long cracks and bare
-  patches (above the trees). At the lawn a tree has a foot
+  The bark is old and not ruled (`element/organic-trees`): a mottle of
+  lighter and darker patches drawn out along the trunk over the planes
+  of light, a fine grain, and crevices that wander, break off, widen and
+  fork, the ridge left of each lit; ends of plates and pits (oak; bigger
+  patches and darker on the giants, with cushions of moss), smooth with
+  dark marks, a faint grain and the eyes where branches were (birch), or
+  dead wood with long cracks and bare patches (above the trees). A
+  crevice stands in its column at a tile's top and bottom, so the bark
+  goes on from tile to tile. At the lawn a tree has a foot
   (`art/trees.js` drawTreeFoot; `element/tower-foot`): the whole trunk
-  widens, its planes of light and its furrows swinging out with the
-  flank so that the ridges between them become the roots, which part
-  into toes with dark hollows between; the innermost runs on along the
-  ground. The two trees are not one tree mirrored: the left one has a
-  small plank door between two roots, a window with a light on beside
+  widens, its planes of light, its grain and its crevices swinging out
+  with the flank so that the ridges between them become the roots, which
+  part into toes with dark hollows between; the innermost runs on along
+  the ground. The two trees are not one tree mirrored: the left one has
+  a small plank door between two roots, a window with a light on beside
   it and mushrooms on the lawn before it (somebody lives there), the
   right one a fern in the fork and a knee of root further out. Grass
-  stands in front of both; where the lawn is snowed in, the snow's
-  edge does.
+  stands in front of both; where the lawn is snowed in, the snow's edge
+  does.
 - ✅ branches grow out of the tree (`art/trees.js` limb): a limb swells
   into a collar where it joins the trunk (the collar lies over the
   trunk's bark and casts a little shade on it), its top is flat on the
   row one stands on for nearly its whole length, and its underside
   does the tapering. Lit from above, furrows along it, the bark's
-  plates on its top. Leaves in round masses lit on their upper left
-  (oak), darker with moss hanging from the underside (the giants),
+  plates on its top, its tones down its side wandering and mottled
+  along it (its lit top stays one flat line: one stands on it).
+  Leaves in rounded masses of single leaves lit on their upper left,
+  so that their outline is leaves and not a circle (oak), darker with
+  moss hanging from the underside (the giants),
   thin twigs with leaves in pairs and catkins (birch), bare twigs
   above the trees. The six kinds are as before (plain, gnarled,
   forked, knobby, mossy with a mushroom, a nest with eggs), the stubs
@@ -5844,3 +5852,14 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the moss and the shields are where they were; damp and algae are
   laid over the stone as a thin dark and green, so they suit every
   tone of it. Nothing new in the atlas.
+- 2026-12-02: The trees as old as the wall (`element/organic-trees`,
+  branched from `element/organic-bricks-lawn`, at Simon's word). Beside
+  the reference's trunk ours read as boards: upright ridges with thin
+  dark lines and straight plate ends, a ruled grid of the kind
+  `docs/ART.md` warns against. Now the bark is a mottle with a grain and
+  wandering, broken crevices (catalogue: trees by zone), moss on a trunk
+  is a lumpy cushion and not discs (the scattered moss too), the foot's
+  bark is the trunk's, a branch's tones wander and are mottled along it
+  while its lit top stays one flat line, and leaves are masses of single
+  leaves. Same sprites and sizes: the atlas is as big as it was; purely
+  for the eye.
