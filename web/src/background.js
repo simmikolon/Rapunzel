@@ -362,7 +362,7 @@ export class Background {
       if (ly > camF + H + 30 || (this.top && ly > this.top.ly - 60)) break;
       const a = wall.skinAt(Math.floor((ly - 12) / TILE_H));
       const own = a && t.towerBands[TOWER_AREAS[a.kind].band], sy = H - (ly - camF) + cam.oy;
-      g.blit(own || t.towerBand, W / 2 + cam.ox, sy);
+      g.blit(own || t.towerBandPlain[hash(i * 13 + 5) % t.towerBandPlain.length], W / 2 + cam.ox, sy);      // (the plain course in three wears, in turn by the storey)
       // ... and under it, for some storeys running, a frieze (not where the course is a broken one or a beam)
       const c = !own && wall.courseAt && wall.courseAt(i);
       if (c) g.blit(t.towerFriezes[c.kind], W / 2 + cam.ox, sy + COURSE - PX);

@@ -1502,8 +1502,15 @@ false bow on the braid that is a moth and flies up.
   (drawPillar: blocks of uneven length, a mottle drawn out along the
   course, corners off, the light along a top stopping short, ragged
   shade at a foot and on the side away from the room, a pit, now and
-  then a crack, the lit arris chipped where the blocks meet). Purely
-  for the eye.
+  then a crack, the lit arris chipped where the blocks meet). The
+  string course too (`drawTowerBand`, in three wears that take turns
+  by the storey, so that no mark is seen again and again: blocks of
+  uneven length, the light along its top stopping short, its edges
+  knocked about, pits, a mottle, now and then a crack, lichen where it
+  is lit, a tuft of moss where it is not), and the old big stones
+  (`stoneCourse`: a mottle, the light stopping short, bites out of the
+  top edge, now and then a crack, lichen, moss in the bed under them).
+  Purely for the eye.
 - ✅ the lawn is grass, not stripes (`art/tiles.js` drawGround): three
   depths of it, each one's upper edge a row of tufts (the middle
   blades the tallest, bare places between some), the lit grass along
@@ -5878,3 +5885,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   herringbone of locks that lean with the sway, the cut end frayed, the
   end on the lawn tied off with the sign's bow), Simon liked less than
   the braid as it is: not merged, kept.
+- 2026-12-02: The string courses and the old big stones worn as the
+  rest of the wall is (`element/organic-courses-stones`, at Simon's
+  word; catalogue: the bricks are old). The course is one sprite laid
+  under every storey, so it has three wears now that take turns by the
+  storey (`towerBandPlain`; `towerBand`, the landing page's, is the
+  first), each with only small marks. The stones' wear is from a
+  stream of its own, so the blocks and their pits are where they were.
+  Two sprites more; the atlas as big as it was.

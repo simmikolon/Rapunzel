@@ -163,20 +163,39 @@ function drawTower(t, variant) {
 // The string course that runs round the tower under every row of windows
 // (background.js lays it at the storeys' rhythm): TOWER_A x 6 art px of
 // dressed stone, the anchor its top middle. Lit and jointed like the wall,
-// a line of shadow under it.
-function drawTowerBand(t) {
+// a line of shadow under it. Old as the wall is: its blocks not all of a
+// length, the light along its top stopping short and its edge knocked
+// about, its foot chipped, pits, a mottle, now and then a crack, lichen
+// where it is lit and a tuft of moss where it is not. It is laid under
+// every storey, so it comes in three `variant`s (background.js takes them
+// in turn by the storey) and its wear is small: no one mark that would be
+// seen again and again.
+function drawTowerBand(t, variant = 0) {
   const { p } = t;
-  for (const { x0, x1, plane } of joints(false)) {
+  const r = new RNG(3150 + variant * 7), S = (i) => C[STONE_PLANES[Math.max(0, Math.min(4, i))]];
+  const js = joints(false).map((q) => ({ ...q }));
+  for (let i = 0; i + 1 < js.length; i++) { const L = js[i], R = js[i + 1], room = Math.min(L.x1 - L.x0, R.x1 - R.x0), d = room >= 10 ? r.int(-2, 2) : room >= 6 ? r.int(-1, 1) : 0; L.x1 += d; R.x0 += d; }
+  for (const { x0, x1, plane } of js) {
     const w = x1 - x0;
-    p(x0, 0, w, 1, C[STONE_PLANES[Math.max(0, plane - 1)]]);
-    p(x0, 1, w, 3, C[STONE_PLANES[plane]]);
-    p(x0, 4, w, 1, C[STONE_PLANES[Math.min(4, plane + 1)]]);
-    if (w >= 6) p(x0, 1, 1, 3, C[STONE_PLANES[Math.min(4, plane + 1)]]);
+    p(x0, 0, w, 1, S(plane - 1));
+    p(x0, 1, w, 3, S(plane));
+    p(x0, 4, w, 1, S(plane + 1));
+    if (w >= 6) p(x0, 1, 1, 3, S(plane + 1));
     p(x0, 5, w, 1, plane >= 3 ? C.mortar : C.brickShade);
+    if (w < 4) continue;
+    const run = Math.round(w * r.range(0.5, 0.95)); if (run < w) p(x0 + run, 0, w - run, 1, S(plane));
+    if (r.chance(0.5)) p(x0 + (r.chance(0.5) ? 1 : w - 1), 0, 1, 1, S(plane + 1));
+    if (w >= 8 && r.chance(0.4)) { const bx = x0 + r.int(2, w - 4); p(bx, 0, r.int(1, 2), 1, S(plane + 1)); p(bx, 1, 1, 1, S(plane + 1)); }
+    if (r.chance(0.5)) p(x0 + r.int(1, w - 2), 4, r.int(1, 2), 1, S(plane + 2));
+    for (let n = Math.floor(w / 5); n > 0; n--) if (r.chance(0.6)) p(x0 + r.int(1, w - 3), r.int(1, 3), r.int(2, 3), 1, S(plane + (r.chance(0.55) ? 1 : -1)));
+    if (r.chance(0.45)) p(x0 + r.int(1, w - 2), r.int(1, 3), 1, 1, S(plane + 2));
+    if (w >= 10 && r.chance(0.12)) { let cx = x0 + r.int(2, w - 3); for (let y = 0; y < 5; y++) { p(cx, y, 1, 1, S(plane + 2)); if (r.chance(0.4)) cx += r.sign(); } }
+    if (plane <= 2 && w >= 6 && r.chance(0.16)) { const lx = x0 + r.int(1, w - 3); p(lx, 2, 2, 1, WEATHER.lichen); p(lx + 1, 1, 1, 1, WEATHER.lichen); }
+    if (plane >= 2 && w >= 5 && r.chance(0.14)) { const g = MOSS[Math.min(2, plane - 1)], mx = x0 + r.int(0, w - 4), mw = r.int(2, 4); p(mx, 0, mw, 1, g.base); p(mx + 1, 0, Math.max(1, mw - 2), 1, g.hi); }
+    if (r.chance(0.4)) p(x0 + r.int(0, w - 3), 5, r.int(2, 4), 1, plane >= 2 ? C.wallDeep : C.mortar);      // the shadow under it deeper here
   }
   p(TOWER_A - 1, 0, 1, 5, C.mortar);
 }
-
 // --- the wall's areas ---------------------------------------------------------------
 // The wall is not the same all the way up. For a stretch it is overgrown,
 // or falling apart, or built of older, bigger stones, or green with moss.
@@ -272,8 +291,12 @@ function drawTowerBandWorn(t) {
 // lit along its top and in shade along its right and its foot, its corners
 // worn, its face pitted. Where the area ends, the stones and the bricks
 // tooth into each other.
+// (Worn as the bricks are, from a stream of its own: the light along a stone's top stopping short and a little of it
+// down at the left, a mottle on its face, its top edge knocked about, now and then a crack, lichen where it is lit,
+// moss in the bed under it where it is not.)
 function stoneCourse(t, r, y, h, sparse = 0) {
   const { p } = t;
+  const wr = new RNG((r.s ^ 0x2545f491) >>> 0), O = (i) => C[OLD[Math.max(0, Math.min(4, i))]];
   let a = -ROUND.edge - r.next() * BRICK_ANGLE * 1.3;
   while (a < ROUND.edge) {
     const wide = BRICK_ANGLE * r.range(1.5, 2.5), a0 = Math.max(a, -ROUND.edge), a1 = Math.min(a + wide, ROUND.edge);
@@ -288,7 +311,16 @@ function stoneCourse(t, r, y, h, sparse = 0) {
       p(x1 - 1, y + 1, 1, h - 2, C[OLD[Math.min(4, k + 1)]]); p(x0 + 2, y + h - 2, w - 2, 1, C[OLD[Math.min(4, k + 1)]]);   // in shade along the right and the foot
       if (r.chance(0.6)) p(x0 + 1, y, 1, 1, C.mortar); if (r.chance(0.6)) p(x1 - 1, y, 1, 1, C.mortar);                 // worn corners
       for (let i = 0; i < Math.round(w / 5); i++) p(x0 + r.int(2, w - 2), y + r.int(2, h - 3), 1, 1, C[OLD[Math.min(4, k + 1)]]);   // pitted
-      if (w > 9 && h > 8 && r.chance(0.2)) p(x0 + 1, y + Math.round(h / 2) - 1, w - 1, 1, C.mortar);                    // one that is two thinner stones
+      const split = w > 9 && h > 8 && r.chance(0.2);                                                                     // one that is two thinner stones
+      // worn
+      for (let n = Math.round(w * h / 30); n > 0; n--) { const mx = x0 + wr.int(2, Math.max(2, w - 4)), my = y + wr.int(1, Math.max(1, h - 4)), mw = wr.int(2, 4), d = wr.chance(0.5) ? 1 : -1; p(mx, my, Math.min(mw, x1 - 1 - mx), 1, O(k + d)); p(mx + (d > 0 ? 1 : 0), my + 1, Math.max(1, Math.min(mw - 1, x1 - 2 - mx)), 1, O(k + d)); }
+      const run = Math.round((w - 1) * wr.range(0.5, 0.95)); if (run < w - 1) p(x0 + 1 + run, y, w - 1 - run, 1, O(k));
+      if (w > 6 && wr.chance(0.6)) p(x0 + 1, y + 1, Math.max(1, Math.round(run * wr.range(0.15, 0.4))), 1, O(k - 1));
+      if (w > 7 && wr.chance(0.5)) { const bx = x0 + wr.int(2, w - 4); p(bx, y, wr.int(1, 3), 1, C.mortar); }
+      if (w > 9 && h > 8 && wr.chance(0.25)) { let cx = x0 + wr.int(3, w - 3); for (let yy = y; yy < y + wr.int(4, h - 3); yy++) { p(cx, yy, 1, 1, O(k + 2)); if (wr.chance(0.4)) cx = Math.max(x0 + 2, Math.min(x1 - 2, cx + wr.sign())); } }
+      if (w > 6 && h > 6 && wr.chance(0.22)) { const lx = x0 + wr.int(2, w - 4), ly = y + wr.int(2, h - 4), L = k <= 2 ? WEATHER.lichen : WEATHER.lichenShade; p(lx, ly, 2, 1, L); if (wr.chance(0.6)) p(lx + 1, ly + 1, wr.int(1, 2), 1, L); }
+      if (k >= 2 && w > 5 && wr.chance(0.3)) { const g = MOSS[Math.min(2, k - 1)], mx = x0 + wr.int(1, w - 4), mw = wr.int(2, 4); p(mx, y + h - 1, mw, 1, g.base); p(mx + 1, y + h - 2, Math.max(1, mw - 2), 1, g.hi); }
+      if (split) p(x0 + 1, y + Math.round(h / 2) - 1, w - 1, 1, C.mortar);
     }
   }
   p(TOWER_A - 1, y, 1, h, C.mortar);
@@ -1032,7 +1064,8 @@ export const COURSE = ROW * PX;
 export function buildTower() {
   const tile = (draw) => makeSprite(TOWER_A, 48, draw, { ax: 0.5, ay: 1 });
   const plain = [0, 1, 2, 3, 4].map((v) => tile((t) => drawTower(t, v)));
-  const band = makeSprite(TOWER_A, 6, (t) => drawTowerBand(t), { ax: 0.5, ay: 0 });
+  const bandPlain = [0, 1, 2].map((v) => makeSprite(TOWER_A, 6, (t) => drawTowerBand(t, v), { ax: 0.5, ay: 0 }));      // (in turn up the tower, by the storey)
+  const band = bandPlain[0];
   const bandWorn = makeSprite(TOWER_A, 6, (t) => drawTowerBandWorn(t), { ax: 0.5, ay: 0 });
   const bandTimber = makeSprite(TOWER_A, 6, (t) => CLAD.bands.timber(t), { ax: 0.5, ay: 0 });
   // what runs under a string course (art/cladding.js): strips that hang from its foot, by name
@@ -1057,5 +1090,5 @@ export function buildTower() {
     free.forEach((f, n) => { f.slot = n; f.slots = free.length; });
   }
   const foot = makeSprite(FOOT_W, FOOT_H, (t) => drawFoot(t), { ax: 0.5, ay: 0 }, { ayPx: FOOT.up * PX });
-  return { plain, band, bandWorn, bands: { worn: bandWorn, timber: bandTimber }, friezes, areas, foot };
+  return { plain, band, bandPlain, bandWorn, bands: { worn: bandWorn, timber: bandTimber }, friezes, areas, foot };
 }
