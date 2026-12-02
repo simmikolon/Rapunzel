@@ -1488,6 +1488,29 @@ false bow on the braid that is a moth and flies up.
   play. Balconies, gates, the braid and its ribbons are drawn after the
   veil and keep their colours: what one stands on is lighter than the
   wall it is on.
+- ✅ the bricks are old (`art/tower.js` layWall, wearBrick;
+  `element/organic-bricks-lawn`): laid by hand, no two of a course
+  quite as long (a joint nudged up to 2 art px along it), their
+  corners knocked off, the light along a top stopping short and
+  running a little way down at the left, the shade at the foot and
+  down the right ragged, a pit here and there, and the joints a soft
+  grey that is dark only where they lie deep (under part of a brick's
+  foot, where three meet, between two of a course), darker plane by
+  plane round the drum. Every area built on the plain wall has them,
+  and a brick gone has a ragged rim. The inside's back wall the same,
+  more quietly (`art/interior.js` drawWall), and the pillars in front
+  (drawPillar: blocks of uneven length, a mottle drawn out along the
+  course, corners off, the light along a top stopping short, ragged
+  shade at a foot and on the side away from the room, a pit, now and
+  then a crack, the lit arris chipped where the blocks meet). Purely
+  for the eye.
+- ✅ the lawn is grass, not stripes (`art/tiles.js` drawGround): three
+  depths of it, each one's upper edge a row of tufts (the middle
+  blades the tallest, bare places between some), the lit grass along
+  the wall, the lawn's green with light patches, moss, sprigs and bare
+  earth toward the trees, and in front the dark grass with tufts
+  standing up out of it. Blades stand two rows over the lawn's line
+  at most, so the snow's edge covers them. Purely for the eye.
 - ✅ the tower's wall has areas (`art/tower.js`, `src/towerwall.js`): it
   is not the same all the way up. Its foot is of old big stones; from
   there, stretches of plain wall (13 to 30 m) take turns with areas of
@@ -1720,7 +1743,16 @@ false bow on the braid that is a moth and flies up.
   says "shut" is at its sides. Stepping stones lead across the lawn to
   the threshold (`tiles.path`; snowed under in winter). One sprite,
   under the veil as the windows are. Purely for the eye: nothing in
-  the simulator.
+  the simulator. It is old (`element/organic-bricks-lawn`): the
+  plinth's blocks worn as the bricks are (`wearBlock`: the light
+  stopping short, edges knocked about, pits, a crack, lichen), darker
+  where the rain splashes up from the lawn, water run down from its
+  slope, grass in its joints; the gate's quoins and arch chipped and
+  pitted, water run down the jambs, a crack in the keystone and the
+  threshold, rust on the portcullis's feet and run down from the
+  chain's rings, a grain in the door's planks and nails in its bands;
+  the stepping stones with ragged outlines, pits, a crack, lichen, a
+  hollow, moss, a shadow in the grass and grass over their edges.
 - ✅ low mist on the lawn at the start.
 - ✅ tower windows left and right of the braid (`src/windows.js`, art in
   `art/windows.js`): 88 × 120 px sprites on the tower layer with the sill
@@ -5789,3 +5821,35 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     the date: `SEASON.byDate = true`.
   - The endless climb is open from the start (`main.js` endlessOpen):
     no tower needs to be climbed for it.
+- 2026-12-02: Old bricks and a lawn of grass
+  (`element/organic-bricks-lawn`). Simon showed a picture of the
+  prototype's wall and lawn (whose colours `palette.js` was sampled
+  from) and found ours too perfect beside it: the same colours, but
+  there the bricks are worn and the lawn is tufts and patches. So the
+  bricks are worn now (catalogue: the bricks are old): the faces in
+  ragged planes of light and shade, corners off, joints of uneven
+  length and a soft grey, dark only where they lie deep. Measured on
+  the plain tiles: as bright as before (a mean of 132 against 130 on
+  0 to 255), the contrast softer (a spread of 44 against 54), the
+  drum's planes as they were. The inside's back wall had the same done
+  more quietly, so the tower is one tower. The lawn's three stripes are
+  three depths of grass with tufts along every edge, light patches,
+  moss, sprigs and bare earth. The wear is rolled from a stream of its
+  own (seeded from the wall's), so what an area does after the wall is
+  laid (a crack, a hollow, a boarded hole) stays where it was. No new
+  sprite, the atlas as big as before; the simulator's reports the
+  same. Left as they were at first: the string courses, the plinth,
+  the old big stones and the stepping stones. The string courses and
+  the old big stones still are.
+  Then, at Simon's word ("looks good"), the tower's foot the same way
+  (catalogue: the tower's foot): the plinth, the gate and the
+  stepping stones worn and weathered (lichen, rust, damp, grass in
+  the joints; `WEATHER` in `art/tower.js`, `PATH_LOOK` in
+  `art/tiles.js`). Again from streams of their own, so the blocks,
+  the moss and the shields are where they were; damp and algae are
+  laid over the stone as a thin dark and green, so they suit every
+  tone of it. Nothing new in the atlas.
+  Then the pillars inside the tower, at Simon's word: beside the worn
+  back wall their big flat blocks with straight dark joints were too
+  plain. They are worn the same way (catalogue: the bricks are old),
+  calmer than the outside's bricks, as they are the nearest stone.

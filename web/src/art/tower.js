@@ -63,22 +63,66 @@ const pickStep = (mix, r) => { let k = r; for (const [name, share] of mix) { if 
 // random stream `r`, and return them: { x, y, w, plane, col } for every
 // brick (its face without the joint at its left; `col` is its colour's
 // name), for what a variant or an area does to some of them.
+// The bricks are old and were laid by hand: no two of a course are quite
+// as long, their corners are knocked off, their faces are worn (the light
+// along the top stops short of the end and runs a little way down at the
+// left, the shade at the foot and the right is ragged, a pit here and
+// there), and the joints are a soft grey that is dark only where they lie
+// deep (under a brick's foot, where three bricks meet, between two of a
+// course). The joints darken with the planes, so the drum still reads.
+// All that is rolled from a stream of its own, so that what an area does
+// with `r` after the wall is laid stays where it was.
 const ROW = 6;
+const BRICK = ['brickHi', 'brickLight', 'brickMid', 'brickDark', 'brickShade'];         // the brick ramp, lightest first
+const brickStep = (k) => C[BRICK[Math.max(0, Math.min(4, k))]];
+const JOINT = [mixHex(C.brickMid, C.oldMid, 0.5), mixHex(C.brickDark, C.oldMid, 0.45), mixHex(C.brickDark, C.brickShade, 0.6), mixHex(C.brickShade, C.mortar, 0.45), mixHex(C.brickShade, C.mortar, 0.85)];   // by plane
+const NOOK = [C.brickShade, C.brickShade, mixHex(C.brickShade, C.mortar, 0.5), C.mortar, C.mortar];          // where a joint lies deep, by plane
+// One brick's wear (its face from x to x + fw - 1, rows y .. y + ROW - 2, of colour step k in `plane`), and the joint under it.
+function wearBrick(p, wr, x, y, fw, k, plane, top) {
+  const J = JOINT[plane], N = NOOK[plane], foot = y + ROW - 2, shade = brickStep(k + 1);
+  p(x - 1, y + ROW - 1, fw + 1, 1, J);                                                          // the joint under it
+  if (fw >= 4 && wr.chance(0.55)) { const a = wr.int(0, fw - 3); p(x + a, y + ROW - 1, wr.int(2, Math.max(2, Math.round(fw * 0.6))), 1, N); }   // deep under part of its foot
+  if (wr.chance(0.6)) p(x - 1, y + ROW - 1, 1, 1, N);                                            // where three bricks meet
+  if (fw < 3) { if (fw > 0) p(x, y, fw, 1, C[top]); return; }                                   // the narrow ones at the edges: their light, and no more
+  // lit along the top, though not all the way, and a little way down at the left
+  const run = Math.max(2, Math.round(fw * wr.range(0.45, 0.95)));
+  p(x, y, Math.min(run, fw), 1, C[top]);
+  if (fw >= 6 && wr.chance(0.6)) p(x, y + 1, Math.max(1, Math.round(run * wr.range(0.15, 0.45))), 1, C[top]);
+  // in shade at its foot from somewhere on, and down its right
+  const s0 = wr.int(Math.round(fw * 0.1), Math.round(fw * 0.6));
+  p(x + s0, foot, fw - s0, 1, shade);
+  if (fw >= 5 && wr.chance(0.7)) { const d = wr.int(1, 2); p(x + fw - 1, y + d, 1, foot - y - d, shade); }
+  if (fw >= 9 && wr.chance(0.35)) p(x + fw - 2, foot - 1, 2, 1, shade);
+  // pitted
+  if (fw >= 7 && wr.chance(fw >= 11 ? 0.75 : 0.45)) { const px = x + wr.int(1, fw - 3), py = y + wr.int(1, 3); p(px, py, wr.chance(0.35) ? 2 : 1, 1, shade); }
+  // its corners knocked off, and now and then a bite out of an edge
+  if (wr.chance(0.35)) p(x, y, 1, 1, J);
+  if (wr.chance(0.3)) p(x + fw - 1, y, 1, 1, J);
+  if (wr.chance(0.3)) p(x, foot, 1, 1, J);
+  if (wr.chance(0.45)) p(x + fw - 1, foot, 1, 1, J);
+  if (fw >= 8 && wr.chance(0.18)) { const bx = x + wr.int(2, fw - 5), low = wr.chance(0.6); p(bx, low ? foot : y, wr.int(2, 3), 1, J); }
+  if (fw >= 6 && wr.chance(0.2)) p(x, y + wr.int(1, 3), 1, wr.int(1, 2), J);                      // the joint at its left eaten into it
+}
 function layWall(t, r) {
   const { p } = t;
-  const W = TOWER_A, H = 48, rowH = ROW;
+  const W = TOWER_A, H = 48, rowH = ROW, wr = new RNG((r.s ^ 0x5bd1e995) >>> 0);
   p(0, 0, W, H, C.brickMid);
   const cells = [];
   for (let y = 0; y < H; y += rowH) {
-    for (const { x0, x1, plane } of joints((y / rowH) % 2 === 1)) {
-      const q = PLANES[plane], w = x1 - x0, name = pickStep(q.mix, r.next()), col = C[name];
-      // a brick, the line of light along its top, the joint at its left (softer where the bricks are too narrow for a dark one)
-      p(x0, y, w, rowH - 1, col);
-      if (w > 1) p(x0 + 1, y, w - 1, 1, C[q.top]);
-      p(x0, y, 1, rowH - 1, w >= 6 ? C.mortar : plane >= 3 ? C.brickShade : C.brickDark);
-      cells.push({ x: x0 + 1, y, w: w - 1, plane, col: name });
+    // the course's joints, each nudged a little along it where its two bricks are wide enough to give
+    const js = joints((y / rowH) % 2 === 1).map((q) => ({ ...q }));
+    for (let i = 0; i + 1 < js.length; i++) {
+      const L = js[i], R = js[i + 1], room = Math.min(L.x1 - L.x0, R.x1 - R.x0), d = room >= 10 ? wr.int(-2, 2) : room >= 6 ? wr.int(-1, 1) : 0;
+      L.x1 += d; R.x0 += d;
     }
-    p(0, y + rowH - 1, W, 1, C.mortar);
+    for (const { x0, x1, plane } of js) {
+      const q = PLANES[plane], ww = x1 - x0, name = pickStep(q.mix, r.next()), col = C[name];
+      // a brick, the joint at its left (softer where the bricks are too narrow for a dark one), its wear
+      p(x0, y, ww, rowH - 1, col);
+      p(x0, y, 1, rowH - 1, ww >= 6 ? NOOK[plane] : plane >= 3 ? C.brickShade : C.brickDark);
+      wearBrick(p, wr, x0 + 1, y, ww - 1, BRICK.indexOf(name), plane, q.top);
+      cells.push({ x: x0 + 1, y, w: ww - 1, plane, col: name });
+    }
   }
   // the wall's edges: the lit one a line of the wall's own shade, the far one dark, with a breath of light thrown back just inside it
   p(0, 0, 1, H, C.brickDark); p(W - 1, 0, 1, H, C.mortar);
@@ -92,7 +136,7 @@ function drawTower(t, variant) {
   const cells = layWall(t, rng);
   const wide = cells.filter((c) => c.w >= 8);
   // every wall has a few bricks that are not like the rest: a chipped corner, one that was replaced in stone
-  for (let i = 0; i < 4; i++) { const c = rng.pick(wide); p(c.x + (rng.chance(0.5) ? 0 : c.w - 1), c.y + rowH - 2, 1, 1, C.mortar); }
+  for (let i = 0; i < 4; i++) { const c = rng.pick(wide); p(c.x + (rng.chance(0.5) ? 0 : c.w - 1), c.y + rowH - 2, 1, 1, NOOK[c.plane]); }
   { const c = rng.pick(wide); p(c.x, c.y, c.w, rowH - 1, C[STONE_PLANES[Math.min(4, c.plane + 1)]]); p(c.x, c.y, c.w, 1, C[STONE_PLANES[c.plane]]); }
   if (variant === 1) {
     // moss in the joints, more of it on the side the sun does not reach, and a crack
@@ -183,7 +227,13 @@ function drawWorn(t, j) {
   const { p } = t;
   const r = new RNG(3100 + seedOf(j) * 17), cells = layWall(t, r), light = typeof j !== 'number', rowH = ROW;
   const big = cells.filter((c) => c.w >= 7), inner = (c) => c.y >= rowH && c.y <= 36;
-  const hollow = (c) => { p(c.x, c.y, c.w, rowH - 1, C[DEEP]); p(c.x, c.y + rowH - 2, c.w, 1, C.brickShade); if (c.w > 5 && r.chance(0.5)) p(c.x + r.int(1, c.w - 3), c.y + 2, 2, 2, C[OLD[Math.min(4, c.plane + 1)]]); };
+  const hollow = (c) => {
+    p(c.x, c.y, c.w, rowH - 1, C[DEEP]); p(c.x, c.y + rowH - 2, c.w, 1, C.brickShade); if (c.w > 5 && r.chance(0.5)) p(c.x + r.int(1, c.w - 3), c.y + 2, 2, 2, C[OLD[Math.min(4, c.plane + 1)]]);
+    // its rim as ragged as the bricks round it: the mortar it lay in still at two of its corners, and a stump of the brick at one end (from the wall's own stream, as the wear)
+    const k = BRICK.indexOf(c.col), wr = new RNG((r.s ^ 0x27d4eb2f) >>> 0);
+    p(c.x, c.y, 1, 1, JOINT[c.plane]); p(c.x + c.w - 1, c.y + rowH - 2, 1, 1, JOINT[c.plane]);
+    if (c.w > 4) { const right = wr.chance(0.5), h = wr.int(1, 3); p(right ? c.x + c.w - 1 : c.x, c.y + rowH - 1 - h, 1, h, brickStep(k + 1)); }
+  };
   // the facing come away over several bricks: the core's rubble in the hole
   if (!light) {
     const c0 = r.pick(big.filter((c) => inner(c) && c.plane >= 1 && c.plane <= 3));
@@ -754,7 +804,10 @@ const GATE = { half: 16, frame: 5, sill: 3, spring: 46 };      // the opening's 
 const DRESSED = [...STONE_PLANES, 'mortar'];                    // dressed stone from its lightest to the dark of a joint
 const PLINTH = [[1, 0.4], [2, 0.8], [2, 0.45], [3, 0.8], [3, 0.35]];      // the plinth's blocks by plane of light: a step of DRESSED, and the share of blocks that are that one and not the next darker
 const IRON = { hi: '#b4bec2', base: '#737e86', dark: '#444d55' };
-const DOOR = { plank: mixHex(C.plankDark, C.wallDeep, 0.5), seam: mixHex(C.plankDark, C.wallDeep, 0.8) };      // the planks, seen in the dark of the gateway
+// What the weather has done to the foot: lichen on the stone (pale where the light is, greyer in the shade, now and
+// then a speck of the golden kind), rust on the iron and run down from it, the grass that has taken root in a joint.
+const WEATHER = { lichen: '#cfd4a0', lichenShade: '#9aa27e', lichenGold: '#d9a94e', rustHi: '#c27b47', rust: '#995a37', rustDark: '#6c3f2a', weed: C.grass, weedHi: C.grassLight, weedDark: C.leaf, damp: 'rgba(28, 48, 46, 0.3)', algae: 'rgba(70, 120, 60, 0.35)' };      // (damp and algae lie over the stone's own tone)
+const DOOR = { plank: mixHex(C.plankDark, C.wallDeep, 0.5), grain: mixHex(C.plankDark, C.wallDeep, 0.66), seam: mixHex(C.plankDark, C.wallDeep, 0.8) };      // the planks, seen in the dark of the gateway
 const ARMS = { rimHi: IRON.hi, rim: IRON.base, rimDark: IRON.dark, fieldHi: '#a57fc4', field: C.tights, fieldDark: C.tightsDark, moonHi: C.gold, moon: C.braid, moonShade: C.goldDark, hat: C.witchHat, buckle: C.sun2 };
 const SHIELD = [
   '.......n.......',
@@ -783,8 +836,37 @@ const SHIELD = [
 function drawFoot(t) {
   const { p } = t;
   const r = new RNG(5200), E = ROUND.edge, mid = TOWER_A / 2;
+  const wr = new RNG(5300);              // the wear, from a stream of its own: where the blocks are stays as it was
   // by height above the lawn: a block `w` wide and `n` high whose lower left corner is at (x, h); x counts from the wall's left edge
   const b = (x, h, w, n, col) => p(x + FOOT.out, FOOT.up - h - n, w, n, col);
+  // lichen: a little cluster at (x, h), pale on lit stone, greyer in the shade, and seldom a speck of the golden kind
+  const lichen = (x, h, lit) => {
+    const L = lit ? WEATHER.lichen : WEATHER.lichenShade;
+    b(x, h, 2, 1, L); if (wr.chance(0.6)) b(x + 1, h - 1, wr.int(1, 2), 1, L); if (wr.chance(0.4)) b(x - 1, h - 1, 1, 1, WEATHER.lichenShade);
+    if (lit && wr.chance(0.25)) b(x + wr.int(-1, 2), h + 1, 1, 1, WEATHER.lichenGold);
+  };
+  // a crack from the top of a stone (x, top) down to `bottom`, finding its way
+  const crackDown = (x, top, bottom, col, lo, hi) => { for (let h = top; h >= bottom; h--) { b(x, h, 1, 1, col); if (wr.chance(0.4)) x = Math.max(lo, Math.min(hi, x + wr.sign())); } };
+  // a tuft of grass that has taken root in a joint at (x, h)
+  const weed = (x, h) => { b(x, h, 1, 2, WEATHER.weedDark); b(x + 1, h, 1, wr.int(3, 4), WEATHER.weed); b(x + 2, h, 1, 2, WEATHER.weed); b(x + 1, h + 3, 1, 1, WEATHER.weedHi); if (wr.chance(0.5)) b(x - 1, h + 1, 1, 1, WEATHER.weed); };
+  // A dressed block's wear (`S(i)`: its stone, i steps darker; `k` its own step): the light along its top stopping short
+  // and running a little way down at the left, its top edge knocked about and its corners off, shade down its right and
+  // over its bed, pits, now and then a crack, lichen where it is lit.
+  const wearBlock = (xa, h, w, n, k, S) => {
+    if (w < 3) return;
+    const top = h + n - 1, run = Math.round(w * wr.range(0.5, 0.95));
+    if (run < w) b(xa + run, top, w - run, 1, S(k));
+    if (w >= 6 && n >= 4 && wr.chance(0.5)) b(xa + 1, top - 1, Math.max(1, Math.round(run * wr.range(0.15, 0.4))), 1, S(k - 1));
+    if (wr.chance(0.5)) b(xa, top, 1, 1, S(k + 2));
+    if (wr.chance(0.55)) b(xa + w - 1, top, 1, 1, S(k + 1));
+    if (w >= 8 && wr.chance(0.45)) { const bx = xa + wr.int(2, w - 4), bw = wr.int(1, 3); b(bx, top, bw, 1, S(k + 1)); if (bw > 1) b(bx + 1, top - 1, 1, 1, S(k + 1)); }
+    if (w >= 5 && n >= 3) { const d = wr.int(1, 2); b(xa + w - 1, h + 1, 1, n - 1 - d, S(k + 1)); }
+    if (w >= 5 && n >= 3) { const s0 = wr.int(Math.round(w * 0.2), Math.round(w * 0.7)); b(xa + s0, h + 1, w - s0, 1, S(k + 1)); }
+    if (w >= 4 && wr.chance(0.4)) b(xa, h, 1, 1, S(k + 2));
+    for (let i = Math.floor(w / 5); i > 0; i--) if (wr.chance(0.55) && n >= 3) b(xa + wr.int(1, w - 2), h + wr.int(1, n - 2), wr.chance(0.3) ? 2 : 1, 1, S(k + 1));
+    if (w >= 9 && n >= 5 && wr.chance(0.25)) crackDown(xa + wr.int(2, w - 3), top, h + wr.int(1, 2), S(k + 2), xa + 1, xa + w - 2);
+    if (w >= 6 && n >= 4 && wr.chance(0.4)) lichen(xa + wr.int(1, w - 4), h + wr.int(1, n - 3), k <= 2);
+  };
   // --- the plinth: a course of blocks round the tower that stands `out` art px proud of the wall. Dressed stone like the
   // gate's, a step lighter than the old stones behind it in every plane of light (PLINTH): smooth blocks, each one of its
   // plane's two tones, lit along the top, with fine joints (`mould`: the lit, sloping top instead, a tone lighter still)
@@ -798,10 +880,11 @@ function drawFoot(t) {
       if (w < 1) continue;
       const S = (i) => C[DRESSED[Math.max(0, Math.min(DRESSED.length - 1, i))]];
       b(xa, h, w, n, S(k));
-      if (mould) { if (w >= 6) b(xa, h, 1, n, S(k + 1)); continue; }
+      if (mould) { if (w >= 6) b(xa, h, 1, n, S(k + 1)); if (w >= 4 && wr.chance(0.35)) b(xa + wr.int(1, w - 2), h, wr.int(1, 2), 1, S(k + 2)); continue; }     // (the slope chipped here and there)
       b(xa, h + n - 1, w, 1, S(k - 1));                                         // lit along the top
       b(xa, h, w, 1, S(k + 1)); if (w >= 4) b(xa, h + 1, 1, n - 1, S(k + 1));   // its bed and the fine joint at its left
       if (w > 7 && r.chance(0.35)) b(xa + r.int(2, w - 3), h + r.int(2, n - 3), 2, 1, S(k + 1));      // a chip out of its face
+      wearBlock(xa, h, w, n, k, S);
     }
     b(Math.round(X(E)) - 1, h, 1, n, C.mortar);                                 // the far edge, dark as the wall's
   };
@@ -816,6 +899,11 @@ function drawFoot(t) {
     const x = Math.round(mid + (mid + ledge[1]) * Math.sin(a) / Math.sin(E)), w = Math.max(1, Math.round(r.int(3, 7) * Math.cos(a)));
     b(x, ledge[0], w, 1, g.base); if (w > 2) b(x + 1, ledge[0] + 1, w - 2, 1, g.hi); if (r.chance(0.5)) b(x + r.int(0, w - 1), ledge[0] - r.int(1, 3), 1, 3, g.dark);
   }
+  // where the rain splashes up from the lawn the stone is darker, its edge ragged, and green at its foot; water has run
+  // down from the slope's edge; grass has taken root in the joints between the courses
+  { let dh = 2; for (let x = -PL.out; x < TOWER_A + PL.out; x++) { dh = Math.max(1, Math.min(4, dh + (wr.chance(0.4) ? wr.sign() : 0))); b(x, 3, 1, dh, WEATHER.damp); if (wr.chance(0.35)) b(x, 3, 1, 1, WEATHER.algae); } }
+  for (let i = 0; i < 12; i++) { const a = (wr.next() * 1.8 - 0.9) * E, x = Math.round(mid + (mid + PL.out) * Math.sin(a) / Math.sin(E)), len = wr.int(2, 7); b(x, PL.top - len, 1, len, WEATHER.damp); if (wr.chance(0.4)) b(x + 1, PL.top - 2, 1, 2, WEATHER.damp); }
+  for (const f of [-0.83, -0.52, 0.47, 0.78]) { const a = f * E, x = Math.round(mid + (mid + PL.out) * Math.sin(a) / Math.sin(E)); weed(x, f < 0 ? 9 : 3); }
   // --- the gate
   const G = GATE, R = G.half + G.frame, x0 = mid - G.half, x1 = mid + G.half;
   const face = (x) => (x < mid + 9 ? C.stoneLight : C.stone), edge = (x) => (x < mid + 9 ? C.stoneHi : C.stoneLight);      // the dressed stone's two planes
@@ -826,14 +914,29 @@ function drawFoot(t) {
   b(mid - 25, -FOOT.down, 1, FOOT.down + G.sill - 1, C.stoneLight); b(mid + 24, -FOOT.down, 1, FOOT.down + G.sill, C.stoneDark);
   for (const x of [mid - 9, mid + 8]) b(x, -FOOT.down, 1, FOOT.down + G.sill - 1, C.stoneDark);
   b(mid - 4, G.sill - 1, 9, 1, C.stoneLight);                                                                             // worn hollow where everybody stepped
+  // and old: its front corners broken, a crack across it at either side with moss in it, pits and lighter flecks, lichen
+  b(mid - 25, G.sill - 1, 2, 1, C.stone); b(mid - 25, G.sill - 2, 1, 1, C.stoneDark); b(mid + 23, G.sill - 1, 2, 1, C.stoneDark);
+  for (const [x, top] of [[mid - 17, G.sill - 1], [mid + 15, G.sill - 1]]) { crackDown(x, top, -FOOT.down, C.stoneDark, x - 2, x + 2); b(x + 1, top, 1, 1, MOSS[1].base); }
+  for (let i = 0; i < 7; i++) b(mid - 23 + wr.int(0, 45), wr.int(-FOOT.down, G.sill - 2), wr.chance(0.3) ? 2 : 1, 1, wr.chance(0.6) ? C.stoneDark : C.stoneLight);
+  b(mid - 21, G.sill - 1, 3, 1, WEATHER.lichen); b(mid + 19, G.sill - 2, 2, 1, WEATHER.lichenShade);
   // the jambs: quoins, long and short in turn, toothed into the wall
   for (let h = G.sill, i = 0; h < G.spring; h += 6, i++) {
     const n = Math.min(6, G.spring - h), long = i % 2 === 0 ? 4 : 1;
     for (const [xa, w] of [[x0 - G.frame - long, G.frame + long], [x1, G.frame + long]]) {
       b(xa, h, w, n, face(xa + 2)); b(xa, h + n - 1, w, 1, edge(xa + 2)); b(xa, h, w, 1, C.stoneDark);
       b(xa, h + 1, 1, n - 1, xa < mid ? edge(xa) : C.stoneDark); b(xa + w - 1, h + 1, 1, n - 2, xa < mid ? C.stone : C.stoneDark);
+      // worn: the light along its top stopping short, its outer corners knocked off, its bed deep in places, a pit, lichen
+      const left = xa < mid, outer = left ? xa : xa + w - 1, f0 = face(xa + 2), dim = f0 === C.stoneLight ? C.stone : C.stoneDark;
+      if (w >= 4) { const run = wr.int(Math.ceil(w * 0.5), w); if (run < w) b(left ? xa + run : xa, h + n - 1, w - run, 1, f0); }
+      if (wr.chance(0.6)) b(outer, h + n - 1, 1, 1, C.stoneDark);
+      if (wr.chance(0.45)) b(outer, h + 1, 1, 1, dim);
+      if (wr.chance(0.5)) b(xa + wr.int(0, w - 2), h, 2, 1, C.stoneShade);
+      if (n >= 4 && w >= 3 && wr.chance(0.55)) b(xa + wr.int(1, w - 2), h + wr.int(1, n - 3), 1, 1, dim);
+      if (left && n >= 4 && w >= 5 && wr.chance(0.35)) lichen(xa + wr.int(1, w - 4), h + wr.int(2, n - 2), true);
     }
   }
+  // water has run down the jambs from under the imposts, and rust from the chain's rings
+  for (const [x, len] of [[x0 - 4, 9], [x0 - 2, 5], [x1 + 1, 7], [x1 + 3, 11]]) b(x, G.spring - 3 - len, 1, len, x < mid ? C.stone : C.stoneDark);
   // the arch: its ring of wedge stones, lit along its back on the left
   for (let h = G.spring; h < G.spring + R; h++) {
     const dy = h - G.spring + 0.5, xo = Math.round(Math.sqrt(R * R - dy * dy)), xi = dy < G.half ? Math.round(Math.sqrt(G.half * G.half - dy * dy)) : 0;
@@ -843,10 +946,20 @@ function drawFoot(t) {
     const a = deg * Math.PI / 180;
     for (let d = G.half + 0.5; d < R - 0.5; d += 0.5) b(Math.floor(mid + d * Math.cos(a)), Math.floor(G.spring + d * Math.sin(a)), 1, 1, deg < 90 ? C.stoneDark : C.stone);
   }
+  // the arch's stones are worn too: pitted, their back knocked about here and there, the joints between them deep in places, the underside chipped
+  const ring = (deg, d) => { const a = deg * Math.PI / 180; return [Math.floor(mid + d * Math.cos(a)), Math.floor(G.spring + d * Math.sin(a))]; };
+  for (let i = 0; i < 14; i++) { const deg = wr.range(8, 172), [x, h] = ring(deg, wr.range(G.half + 1.2, R - 1.2)); b(x, h, 1, 1, x < mid + 9 ? C.stone : C.stoneDark); }
+  for (let i = 0; i < 7; i++) { const deg = wr.range(10, 170), [x, h] = ring(deg, R - 0.6); b(x, h, 1, 1, x < mid + 9 ? C.stone : C.stoneDark); }
+  for (const deg of [16, 38, 60, 120, 142, 164]) if (wr.chance(0.6)) { const [x, h] = ring(deg, wr.range(G.half + 1, R - 1)); b(x, h, 1, 1, C.stoneShade); }
+  for (let i = 0; i < 4; i++) { const deg = wr.range(20, 160), [x, h] = ring(deg, G.half + 0.6); b(x, h, 1, 1, C.stoneShade); }
+  { const [x, h] = ring(48, G.half + 2.5); lichen(x, h, true); }
   // the imposts the arch stands on
   b(x0 - G.frame - 1, G.spring - 2, G.frame + 1, 2, C.stoneLight); b(x0 - G.frame - 1, G.spring - 1, G.frame + 1, 1, C.stoneHi); b(x0 - G.frame - 1, G.spring - 3, G.frame + 1, 1, C.stoneDark);
   b(x1, G.spring - 2, G.frame + 1, 2, C.stone); b(x1, G.spring - 1, G.frame + 1, 1, C.stoneLight); b(x1, G.spring - 3, G.frame + 1, 1, C.stoneDark);
-  // the gateway: its reveal, the shade in it, the door at its back
+  b(x0 - G.frame - 1, G.spring - 1, 1, 1, C.stone); b(x0 - 2, G.spring - 2, 1, 1, C.stone); b(x1 + G.frame, G.spring - 1, 1, 1, C.stoneDark);      // their corners off
+  // the gateway: its reveal, the shade in it, the door at its back (its planks with a grain, nails in its bands, rust on them)
+  const grain = new Set();
+  for (let x = x0; x < x1; x++) for (let n = wr.int(1, 3); n > 0; n--) { const h0 = wr.int(G.sill, G.spring + 8), len = wr.int(2, 7); for (let h = h0; h < h0 + len; h++) grain.add(x * 1000 + h); }
   for (let h = G.sill; h < G.spring + G.half; h++) {
     const dy = h - G.spring + 0.5, hw = dy < 0 ? G.half : Math.round(Math.sqrt(Math.max(0, G.half * G.half - dy * dy)));
     for (let x = mid - hw; x < mid + hw; x++) {
@@ -856,8 +969,8 @@ function drawFoot(t) {
       else if (dl < 2 || du < 2) col = C.stoneShade;                             // and the one it does not, and the arch's underside
       else if (dl < 5 || du < 5) col = C.wallDeep;                               // the shade they throw on the door
       else if (x === mid - 1 || x === mid) col = C.wallDeep;                     // where its leaves meet
-      else if (h % 20 >= 9 && h % 20 < 12) col = h % 20 === 11 ? IRON.base : IRON.dark;      // its iron bands
-      else col = (x - mid + 100) % 5 === 2 ? DOOR.seam : DOOR.plank;
+      else if (h % 20 >= 9 && h % 20 < 12) col = h % 20 === 11 ? IRON.base : h % 20 === 10 && (x - mid + 100) % 5 === 4 ? IRON.base : (x * 7 + h) % 11 === 0 ? WEATHER.rustDark : IRON.dark;      // its iron bands, nailed, rusting
+      else col = (x - mid + 100) % 5 === 2 ? DOOR.seam : grain.has(x * 1000 + h) ? DOOR.grain : DOOR.plank;
       b(x, h, 1, 1, col);
     }
   }
@@ -869,10 +982,16 @@ function drawFoot(t) {
     b(mid - hw + 2, h + 1, hw * 2 - 4, 1, IRON.base); b(mid - hw + 2, h, hw * 2 - 4, 1, IRON.dark);
     for (const x of bars) b(x, h + 1, 1, 1, IRON.hi);
   }
+  // rust: most where the bars stand in the wet, a little higher up, and run out over the threshold at their feet
+  for (const x of bars) {
+    for (let h = G.sill; h < G.sill + 5; h++) if (wr.chance(h < G.sill + 2 ? 0.5 : 0.2)) b(x + (wr.chance(0.7) ? 1 : 0), h, 1, 1, wr.chance(0.25) ? WEATHER.rust : WEATHER.rustDark);
+    for (let i = wr.int(0, 2); i > 0; i--) { const h = wr.int(G.sill + 8, G.spring); b(x + 1, h, 1, 1, WEATHER.rustDark); }
+    if (wr.chance(0.5)) { b(x, G.sill - 1, 1, 1, WEATHER.rustDark); if (wr.chance(0.5)) b(x + 1, G.sill - 1, 1, 1, WEATHER.rust); }
+  }
   // the chain across it, from a ring in either jamb, and the padlock on it (left of the braid, where one sees it)
   const sag = (x) => Math.round(31 - 8 * (1 - ((x + 0.5 - mid) / (G.half + 1)) ** 2));
   for (let x = x0; x < x1; x++) { b(x, sag(x), 1, 1, (x + 100) % 2 ? IRON.hi : IRON.base); b(x, sag(x) - 1, 1, 1, C.wallDeep); }
-  for (const x of [x0 - 3, x1]) { b(x, 30, 3, 3, IRON.dark); b(x + 1, 31, 1, 1, face(x)); b(x, 32, 2, 1, IRON.base); }
+  for (const x of [x0 - 3, x1]) { b(x, 30, 3, 3, IRON.dark); b(x + 1, 31, 1, 1, face(x)); b(x, 32, 2, 1, IRON.base); b(x + 1, 30 - 3, 1, 3, WEATHER.rustDark); b(x + 1, 29, 1, 1, WEATHER.rust); }      // (rust run down from it)
   { const x = x0 + 4, h = sag(x0 + 6) - 7;
     b(x + 1, h + 5, 1, 2, IRON.hi); b(x + 4, h + 5, 1, 2, IRON.base);                                                    // its shackle
     b(x, h, 6, 5, C.goldDark); b(x, h + 4, 6, 1, C.gold); b(x, h + 1, 1, 3, C.gold); b(x + 5, h, 1, 4, C.braidDark); b(x, h, 6, 1, C.braidDark);
@@ -881,6 +1000,8 @@ function drawFoot(t) {
   b(mid - 3, G.spring + G.half - 2, 6, G.frame + 2, C.stoneLight); b(mid - 4, FOOT.up - 3, 8, 3, C.stoneLight);
   b(mid - 4, FOOT.up - 1, 8, 1, C.stoneHi); b(mid - 3, G.spring + G.half - 2, 1, G.frame + 2, C.stoneHi); b(mid - 4, FOOT.up - 3, 1, 3, C.stoneHi);
   b(mid + 2, G.spring + G.half - 2, 1, G.frame + 2, C.stone); b(mid + 3, FOOT.up - 3, 1, 2, C.stone); b(mid - 3, G.spring + G.half - 2, 6, 1, C.stoneDark);
+  b(mid + 3, FOOT.up - 1, 1, 1, C.stone); b(mid - 3, G.spring + G.half - 1, 1, 1, C.stone);                             // its corners worn
+  crackDown(mid + 1, FOOT.up - 2, G.spring + G.half + 1, C.stone, mid - 1, mid + 1); b(mid - 2, FOOT.up - 3, 2, 1, WEATHER.lichen); b(mid - 2, G.spring + G.half + 1, 1, 1, WEATHER.lichen);
   // --- her arms, left and right of the gate: the right one is round the tower from the light, and hangs a little lower
   for (const [x, top, dim, mossy] of [[10, 56, 0, false], [86, 55, 0.3, true]]) {
     const tone = (c) => (dim ? mixHex(c, C.mortar, dim) : c), A = ARMS;
