@@ -6,11 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-01, `master` at "Merge preview/room-residents" (the five
-who live in the rooms above the belfry; before it "Merge
-preview/six-enemies", six new enemies across the tower, and "Merge
-element/christmas", Christmas put up from the first of December to
-Epiphany).
+As of 2026-12-02, `master` at "Merge cleanup/swing-xmas-endless" (the
+plank swing taken out, Christmas by the settings, the endless climb
+open from the start; before it "Merge preview/room-residents", the five
+who live in the rooms above the belfry, and "Merge
+preview/six-enemies", six new enemies across the tower).
 
 ## The game
 
@@ -22,7 +22,7 @@ the witch gets him off it and makes the tower higher, seven towers in all,
 each with something new and three lives. The title is a small sign with
 PLAY, which leads to the towers' screen: there he sees how far he is,
 chooses a tower he has reached, or switches to the endless climb (open
-once the second tower is climbed) and sets where it starts, its weather
+from the start) and sets where it starts, its weather
 and its doors. STATS shows what he has done in all his rounds. Live at
 <https://www.bouncealot.de> (landing page at `/`, the game at `/play/`).
 The iOS shell around the same `web/` folder runs on Simon's iPhone Air
@@ -30,6 +30,19 @@ from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
 
+- **The game tidied up** (decision log, 2026-12-02 merge of
+  `cleanup/swing-xmas-endless`): the plank swing is gone from every
+  zone, the scaffold board inside with it (`level.js` pickLayout; its
+  kind and art are left in the code, unused). Christmas is no longer
+  put up by the date (`weather.js` SEASON.byDate, false): CHRISTMAS in
+  the settings puts it up, and then it snows only in a round, from
+  the countdown on; the title, the towers' screen and the opening
+  story stay green, the snowman stands only where snow lies. The
+  endless climb is open from the start (`main.js` endlessOpen).
+  Baselines set anew: a good bold run outside keeps its mean (469 m),
+  a cautious kid in the endless tower outside loses most (mean 89 m to
+  67 m), and in the towers a bold kid climbs the first in 98 % of runs
+  (was 93 %) and the second in 35 % (was 23 %).
 - **Eleven new enemies** (`enemies.js`; each has art of its own in
   `art/`, a rule on a stream of its own in `level.js`, a `?spawn=`
   helper and a check; the catalogue, and the roster of what is still
@@ -57,10 +70,10 @@ from the checkout; nothing is on TestFlight yet.
   (CLAUDE.md, Conventions; decision log, 2026-12-01). They came in by
   two previews (`preview/six-enemies`, `preview/room-residents`), each
   element's branch merged there; all the branches are kept.
-- **Christmas** (`art/xmas.js`; `weather.js` CHRISTMAS says when: 1
-  December to 6 January, the winter's days and a table of its own;
-  `?season=christmas` for a visit, `?season=winter` the snow without
-  it): small pieces laid over the picture as it is. Outside: a fir with
+- **Christmas** (`art/xmas.js`; put up when CHRISTMAS is on in the
+  settings, `weather.js` SEASON; by the date, 1 December to 6 January,
+  only if `SEASON.byDate` is switched on again; `?season=christmas` for
+  a visit, `?season=winter` the snow without it): small pieces laid over the picture as it is. Outside: a fir with
   twinkling candles and parcels and a snowman with the prince's crown
   on the lawn, a garland under every second storey's string course and
   a wreath between, the strings of lights in red, green, gold and white
@@ -95,7 +108,7 @@ from the checkout; nothing is on TestFlight yet.
   it. Under its head a switch. TOWERS: the chart of the seven (climbed
   ones with a bow, the one he is at lit as far as he has been, those to
   come as shadows; a tap chooses), the chosen tower's stars and
-  numbers. ENDLESS (open once the second tower is climbed): a picture
+  numbers. ENDLESS (open from the start): a picture
   of the tower without end with his best on it, and a board of choices,
   where it starts (outside, inside), the weather all the way (as it
   comes, or one of six kinds) and the tower's doors open or shut; kept,
@@ -180,9 +193,10 @@ from the checkout; nothing is on TestFlight yet.
 - **Weather** (`weather.js`): rain, snow that lies, the golden hour, and
   storms with gusts that carry the prince sideways, a grey mood and
   lightning in black and white. In stages a storm draws up inside a stage
-  now and then; in the endless tower storms keep their own time. Around
-  Christmas (1 December to 6 January) the lawn, the title and the opening
-  story are snowed in. The snow is a space of flakes (`SNOW`): four
+  now and then; in the endless tower storms keep their own time. With
+  CHRISTMAS on in the settings the lawn is snowed in in a round, from
+  the countdown on (the first stage, the endless tower's first band);
+  the title and the opening story stay green. The snow is a space of flakes (`SNOW`): four
   bands of depth from behind the forest to just before the prince, a
   flake at a depth of its own with its plane (0.32 to 1.12 of the
   camera's climb), fall, sway and brightness following from it. It
@@ -191,8 +205,8 @@ from the checkout; nothing is on TestFlight yet.
   the forest hide is not drawn. `tools/checks/snow.mjs` measures it.
 - **Settings** (`settings.js`): a sign on the title for how a touch steers
   (hold a side, slide a finger, tilt with a sensitivity of three), the two
-  effects (glow, scan lines; both off), sound, and in the app sound in
-  silent mode and haptics. Tilt is the dip of the screen's right edge.
+  effects (glow, scan lines; both off), sound, CHRISTMAS (off unless
+  chosen), and in the app sound in silent mode and haptics. Tilt is the dip of the screen's right edge.
 - **The opening story** (`story.js`): told before the title, once per
   device in a browser, at every launch in the app.
 - **Performance** (`docs/plans/performance.md`): letters from sheets, the
@@ -205,16 +219,6 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **On a branch, not merged: `cleanup/swing-xmas-endless`** (decision
-  log, 2026-12-01, "The game tidied up"): the plank swing taken out of
-  every zone; Christmas no longer by the date but by CHRISTMAS in the
-  settings, and then snow only in a round (the title, the towers'
-  screen and the opening story stay green); the endless climb open from
-  the start. Baselines set anew (a cautious kid in the endless tower
-  outside loses most, mean 89 m to 67 m; in the towers a bold kid
-  climbs the first in 98 % of runs, was 93 %, the second in 35 %, was
-  23 %). At its merge, this page's sections on the towers'
-  screen, Christmas and the weather are to be brought up to date.
 - **The eleven enemies, what is left:** Simon had them merged from
   pictures: how each plays is to be found out. One number makes each
   rarer (its share in `level.js`: `MAGPIE_EVERY`, `HOG_SHARE`,
@@ -235,8 +239,8 @@ from the checkout; nothing is on TestFlight yet.
   zone.
 - **The towers, what is left:** Simon's to say: whether the stars' rule
   is the one he wants, and the tuning, which he put off on purpose (a
-  child bot climbs the first tower in 93 % of its runs and the second in
-  a third of them: the second is too hard for a child; a good bold bot
+  child bot climbs the first tower in 98 % of its runs and the second in
+  35 %, since the swing is out: the second is too hard for a child; a good bold bot
   climbs the first three always and the fourth in 85 %). Not decided:
   what reaching her gives, the last tower's end. The landing page still
   shows the old title. The settings could be a screen of their own like
@@ -306,8 +310,11 @@ from the checkout; nothing is on TestFlight yet.
   top). It costs 80 to 340 sprites a frame over the winter outside and
   up to 300 inside (the parlour), most of it the strings of lights and
   the garlands' lights: if a phone shows it, fewer strings
-  (`lights.js` XMAS.density) or lights. After 6 January it is gone by
-  itself; the art stays in the atlas all year (a quarter of a MB).
+  (`lights.js` XMAS.density) or lights. It no longer goes by itself
+  after 6 January: it stays as long as the setting is on (the art stays
+  in the atlas all year, a quarter of a MB). Whether the setting
+  should come back to the date, or the date only set its default, is
+  Simon's to say.
 - **Weather:** nothing of it inside the tower (it could show through the
   windows), and no snow lies on the tower itself (its plinth, sills and
   string courses: an element of its own). The rain is still three
@@ -326,6 +333,12 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
+- The tidy-up (no swing, Christmas by the settings, endless open) was
+  seen here in still pictures only (the title green with Christmas up,
+  a round at 11 m in the snow, the settings' sign) and measured with
+  the bots; not played, not seen on a phone. To look at: how the snow
+  sets in at the countdown, the settings' sign in the app with its row
+  more, and how the towers play without the swing.
 - None of the eleven new enemies was played, seen moving or seen on a
   phone before the merge: each was seen in still pictures of a
   headless browser, the world stepped by hand, and Simon had the
