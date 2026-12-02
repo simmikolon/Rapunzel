@@ -5990,4 +5990,6 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   link preview (`site/og.png`, from `site/dev/og.html`) made again with
   the new prince; the preview shows today's tower and lanterns besides.
   The simulator's reports the same.
+- 2026-12-02: `element/hobbyhorse-leftovers` merged into `master` at
+  Simon's word, from the pictures.
 
