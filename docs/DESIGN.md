@@ -262,8 +262,8 @@ is a pool to draw from, not a promise.
 **Who climbs**
 - ✅ Sir Bouncealot, the prince: his master ability is the boost, a tap
   that takes a charge and throws him up at once, with a shield. His pogo
-  stick is a hobby horse (`web/src/art/prince.js`; drawn big on
-  `element/prince-hobbyhorse`, not merged yet): a stuffed white horse's
+  stick is a hobby horse (`web/src/art/prince.js`;
+  `element/prince-hobbyhorse`): a stuffed white horse's
   head on top of the pole, in front of his chest as he rides it, as big
   as his own head, that makes his faces with him.
 - ✅ Lord Springalot (`web/src/player.js` FIGURES, `web/src/art/lord.js`;
@@ -5967,4 +5967,6 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   behind the horse's head. The sprite is 30 art px wide (26 on
   `master`, 38 with the horse beside him), `PLAYER_W` 120; the atlas's
   canvases 77 MB at the start.
+- 2026-12-02: `element/prince-hobbyhorse` merged into `master` at
+  Simon's word, from the pictures (the horse in front of him).
 
