@@ -6,11 +6,12 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-02, `master` at "Merge cleanup/swing-xmas-endless" (the
-plank swing taken out, Christmas by the settings, the endless climb
-open from the start; before it "Merge preview/room-residents", the five
-who live in the rooms above the belfry, and "Merge
-preview/six-enemies", six new enemies across the tower).
+As of 2026-12-02, `master` at "Merge element/organic-trees" (the trees'
+bark, moss, branches and leaves worn and organic; before it "Merge
+element/organic-bricks-lawn", the tower's bricks, the lawn, the tower's
+foot and the pillars inside worn and organic, and "Merge
+cleanup/swing-xmas-endless", the plank swing out, Christmas by the
+settings, the endless climb open from the start).
 
 ## The game
 
@@ -29,6 +30,26 @@ The iOS shell around the same `web/` folder runs on Simon's iPhone Air
 from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **Old stone, grass and bark** (decision log, 2026-12-02;
+  `element/organic-bricks-lawn`, then `element/organic-trees` on top of
+  it): Simon showed the prototype's picture (whose colours the palette
+  is) and found ours too perfect beside it. Same colours, drawn worn:
+  the tower's bricks of uneven length with corners off, the light along
+  a top stopping short, soft joints dark only where they lie deep
+  (`art/tower.js` layWall, wearBrick; every area on the plain wall has
+  them); the lawn three depths of grass with tufts, moss, earth and
+  sprigs (`art/tiles.js` drawGround); the tower's foot weathered
+  (plinth, gate, threshold, stepping stones: lichen, rust, damp, grass
+  in the joints; `WEATHER`, `PATH_LOOK`); inside, the back wall and the
+  pillars the same, more quietly (`art/interior.js`); the trees' bark a
+  mottle with grain and wandering crevices, moss in lumpy cushions, the
+  foot's bark the trunk's, branches mottled along their length (their
+  lit top one flat line still), leaves in masses of single leaves
+  (`art/trees.js`). All of it rolled from streams of its own, so cracks,
+  holes and boards stay where they were; no new sprite and the atlas as
+  big; the simulator's reports the same. A rule for it in `docs/ART.md`
+  (what is old or grows is worn, not ruled).
 
 - **The game tidied up** (decision log, 2026-12-02 merge of
   `cleanup/swing-xmas-endless`): the plank swing is gone from every
@@ -219,6 +240,17 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The braid, plaited, not merged:** `element/braid` (on top of
+  `element/organic-trees`) draws Rapunzel's braid as a herringbone of
+  locks in lengths that lean with the sway, the cut end frayed and the
+  end on the lawn tied off with the sign's bow. Simon liked it less
+  than the braid as it is and did not want it merged; the branch is
+  kept. What he disliked was not said: ask before another try.
+- **The worn look, what is left:** the string courses, the old big
+  stones and the birch's bark were left as they were; the wall's
+  friezes and slates, timber and wisteria were not looked at for it.
+  None of it was seen on a phone before the merge (below).
+
 - **The eleven enemies, what is left:** Simon had them merged from
   pictures: how each plays is to be found out. One number makes each
   rarer (its share in `level.js`: `MAGPIE_EVERY`, `HOG_SHARE`,
@@ -332,6 +364,15 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The worn stone, the lawn, the tower's foot, the pillars and the trees
+  were seen here in still pictures of a headless browser only (the same
+  frame before and after, enlarged, with and without the wall's veil),
+  and Simon had them merged from those pictures and the branches'
+  previews; whether he played them on the phone he did not say. To look
+  at: whether the softer joints still read as bricks at the phone's
+  size, whether the bark is calm enough behind the play, and frame
+  times (the sprites are as many as before).
 
 - The tidy-up (no swing, Christmas by the settings, endless open) was
   seen here in still pictures only (the title green with Christmas up,

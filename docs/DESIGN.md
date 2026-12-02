@@ -5872,3 +5872,9 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   while its lit top stays one flat line, and leaves are masses of single
   leaves. Same sprites and sizes: the atlas is as big as it was; purely
   for the eye.
+- 2026-12-02: Both merged into `master` at Simon's word
+  (`element/organic-bricks-lawn`, then `element/organic-trees`). A third
+  branch on top of them, `element/braid` (Rapunzel's braid plaited as a
+  herringbone of locks that lean with the sway, the cut end frayed, the
+  end on the lawn tied off with the sign's bow), Simon liked less than
+  the braid as it is: not merged, kept.
