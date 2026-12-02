@@ -281,6 +281,14 @@ from the checkout; nothing is on TestFlight yet.
   Springalot's hand on his pony's dark mane is hard to see. Nothing of
   it has a sound of its own (a neigh, a whinny when he is hit).
 
+- **The ribbons as a safety net, not merged:** `element/ribbon-net`
+  (`level.js` NET): a ribbon on the braid every 8 m of climb (inside a
+  chandelier), the rows aimed at it, none rolled in between (decision
+  log, 2026-12-02). Easier by the bots (a cautious kid outside median
+  56 m to 104 m; a bold kid climbs the second tower in 58 % of runs,
+  25 % before). Seen in still pictures and a plan of the rows only; not
+  played. Open: whether 8 m is the right distance (one number), and
+  whether the towers' tuning wants a look after it.
 - **The braid, plaited, not merged:** `element/braid` (on top of
   `element/organic-trees`) draws Rapunzel's braid as a herringbone of
   locks in lengths that lean with the sway, the cut end frayed and the

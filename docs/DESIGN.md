@@ -875,6 +875,13 @@ false bow on the braid that is a moth and flies up.
   single-branch rows (never crossing the braid at a ribbon, never two at
   one height), more of them in breathers, squirrels and lanterns prefer
   them. Stubs start in the deep forest zone.
+- ✅ the net (`level.js` NET, 2026-12-02): a ribbon on the braid every
+  8 m of climb, inside a chandelier on the chain; the rows on the way are
+  spaced so that one lands on the mark, and that row keeps one thing at
+  its side. Between two marks nothing is rolled on the braid but a bow
+  spring now and then (a bow or a bell on the mark is the net); a floor
+  across the width counts as one. In a braid cut's stretch the ribbons
+  fall with the hair as before.
 - 💡 thorny branch (do not land), icy branch (slides), cross branch
   (barrier).
 - 💡 more ribbon and bow types on the hair: swinging bow, sticky bow that
@@ -2013,6 +2020,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 |---|---|
 | Gravity / bounce velocity | 2100 px/s² / 1650 px/s (~648 px bounce) |
 | Dry branch / bow spring bounce | 1550 (~572 px) / 2650 (~1670 px) |
+| The net (a ribbon, inside a chandelier) | every 800 px of climb (`NET`), the rows aimed at it; none rolled in between |
 | Boost | +1500 px/s, 3 charges, 0.5 charge per landing, 0.5 s shield, 3 suns per punch |
 | Horizontal speed (keys, a held side / tilt, a sliding finger) | 560 / 820 px/s |
 | Tilt | the dip of the screen's right edge below its left; 2° do nothing, full speed at 22° (the setting SENSITIVITY: low 22°, mid 16°, high 12°) |
@@ -5992,4 +6000,28 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   The simulator's reports the same.
 - 2026-12-02: `element/hobbyhorse-leftovers` merged into `master` at
   Simon's word, from the pictures.
-
+- 2026-12-02: The ribbons as a safety net (`element/ribbon-net`; Simon:
+  the bows on the hair should always come at the same distance, so there
+  is always a safety net; inside it was nearly so, outside not; it makes
+  the game a little easier). Measured first: they came by chance outside
+  and inside alike, two ribbons (chandeliers) a median of 7 to 13 m apart
+  and as much as 50 to 80 m. Now `NET` = 800 px: the row on each mark has
+  a ribbon in the middle (inside a chandelier), beside one thing of what
+  was rolled for it (a branch, a ledge, a cloud, a balcony; a centre
+  cloud makes way, a flight of stairs is a ledge on its side); the gaps
+  on the way are rolled so that a row lands on the mark (`aimGap`), the
+  stairs' gap too. No ribbon or chandelier is rolled between the marks;
+  the bow spring and the bell are as they were, and count as the net on
+  a mark. A floor across the width counts as one; where the row at the
+  mark is a gate's, a golden door's or a stage's door, the next row has
+  it. 8 m is three rows at the forest floor and two above 200 m; on 30
+  seeds 90 % of the nets are 8 to 8.5 m apart (the rest a flock's or a
+  door's row). Inside it was done too: it was as much by chance as
+  outside. The bots (fixed seeds, master before): a good bold run
+  outside, 120 runs, median 344 m to 405 m, mean 429 to 487, falls 45 %
+  to 38 % of deaths, hits 1.05 to 1.03 per 100 m; a cautious kid outside
+  median 56 m to 104 m, falls 93 % to 70 %; inside a bold kid median
+  68 m to 100 m; the sky from 450 m about as it was (mean 754 to 767 m).
+  In the towers a bold kid climbs the second in 58 % of 200 runs (25 %
+  before on the same seeds), a good bold one the fourth in 91 % (89 %).
+  Baselines set anew.
