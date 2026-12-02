@@ -1498,7 +1498,12 @@ false bow on the braid that is a moth and flies up.
   foot, where three meet, between two of a course), darker plane by
   plane round the drum. Every area built on the plain wall has them,
   and a brick gone has a ragged rim. The inside's back wall the same,
-  more quietly (`art/interior.js` drawWall). Purely for the eye.
+  more quietly (`art/interior.js` drawWall), and the pillars in front
+  (drawPillar: blocks of uneven length, a mottle drawn out along the
+  course, corners off, the light along a top stopping short, ragged
+  shade at a foot and on the side away from the room, a pit, now and
+  then a crack, the lit arris chipped where the blocks meet). Purely
+  for the eye.
 - ✅ the lawn is grass, not stripes (`art/tiles.js` drawGround): three
   depths of it, each one's upper edge a row of tufts (the middle
   blades the tallest, bare places between some), the lit grass along
@@ -5844,3 +5849,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the moss and the shields are where they were; damp and algae are
   laid over the stone as a thin dark and green, so they suit every
   tone of it. Nothing new in the atlas.
+  Then the pillars inside the tower, at Simon's word: beside the worn
+  back wall their big flat blocks with straight dark joints were too
+  plain. They are worn the same way (catalogue: the bricks are old),
+  calmer than the outside's bricks, as they are the nearest stone.
