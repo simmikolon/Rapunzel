@@ -150,7 +150,7 @@ async function main() {
     load('sign.js'), load('palette.js'),
   ]);
   const art = {
-    prince: buildPrince(), creatures: buildCreatures(), sign: buildSign(), logo: buildLogo(),
+    prince: buildPrince({ left: true }), creatures: buildCreatures(), sign: buildSign(), logo: buildLogo(),
     tiles: buildTiles(), lanterns: buildLanterns(), windows: buildWindows(), platforms: buildPlatforms(),
     clouds: buildClouds(),
   };
@@ -739,7 +739,7 @@ function cast(card, { art }) {
 const step = (t, fps, n) => Math.floor(t * fps) % n;
 const CAST = {
   prince: (art) => ({
-    box: [34, 68],
+    box: [40, 68],
     draw(g, t, w, h) {
       const p = (t / 0.8) % 1, lift = 4 * p * (1 - p) * 32;
       const s = art.prince.right;

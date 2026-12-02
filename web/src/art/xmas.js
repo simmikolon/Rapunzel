@@ -233,7 +233,7 @@ function drawSleigh(t, frame) {
 // stands up in the wind, as his hair does. It is drawn where his head is in each pose (art/prince.js
 // princeHeadTop), on a canvas of its own whose anchor is his: the tip of his pogo stick. So the code draws it with
 // the very options it draws him with, and it turns, squashes and flips as he does.
-const CAP = { x: 9, w: 11, h: 9 };      // its canvas: from this column of his sprite, this wide, and this far up from his crown's band
+const CAP = { x: PRINCE_SIZE.crown, w: 11, h: 9 };      // its canvas: from the column of his sprite where his crown begins, this wide, and this far up from his crown's band
 function drawCap(t, up) {
   const { p } = t, y = CAP.h;      // (y: the row of the crown's band, one below this canvas)
   // between the crown's points (they are at columns 0, 3 and 4, 7 of the crown; its gaps show the cap)
