@@ -1,10 +1,12 @@
-import { makeSprite, makeCanvas, tint } from './sprite.js';
+import { makeSprite, tint } from './sprite.js';
 import { PAL as C } from '../palette.js';
 
 // Lord Springalot, the second one who climbs the tower, on a pogo pony of
 // his own. The prince's son: sixteen, blond, his father's colours the other
-// way round (a red tunic and a blue cape), a piebald pony's head on the
-// pogo stick. What is his own is a flyer's: on his back his master
+// way round (a red tunic and a blue cape), a piebald pony's head on top of
+// the pogo stick's pole, in front of his chest as he rides it (he stands a
+// little behind the pole, as his father does on his hobby horse). What is
+// his own is a flyer's: on his back his master
 // ability, a firework rocket (player.js, the rocket), and on his forehead
 // a pair of goggles, which he pulls over his eyes when it burns (they slip
 // there by themselves when he lands, and lift off when he falls). The
@@ -14,7 +16,7 @@ import { PAL as C } from '../palette.js';
 // How he came to look like this is in docs/DESIGN.md (the decision log):
 // he was a small boy with a cooking pot on his head and a gap in his teeth
 // first, three quarters of the prince's height with a head nearly as big.
-// Now 20 x 46 art px (the prince is 26 x 58), on a pogo stick as long as
+// Now 24 x 46 art px (the prince is 30 x 58), on a pogo stick as long as
 // his father's, with long legs and a long body under a head no bigger
 // than a child's: that is what makes him sixteen and not only bigger.
 // Standing he is 43 px tall, the prince 50.
@@ -34,7 +36,7 @@ const LORD = {
   hair: '#f2cf63', hairHi: '#fff1a8', hairShade: '#d9a62c', mouth: '#7a4a2a',
   boots: '#5a3d22', bootsHi: '#8d6336',
   strap: '#5a3d22', glass: '#8fd0ff', glassHi: '#d6f0ff',
-  pony: '#f2dcb8', ponyShade: '#d9b98a', ponyPatch: '#8a4f22', ponyMane: '#5a3d22', rein: '#e04545',
+  pony: '#fff8ee', ponyShade: '#f2dcb8', ponyDeep: '#d9b98a', ponyPatch: '#8a4f22', ponyMane: '#5a3d22', ponyManeHi: '#8a5a32', rein: '#e04545',
   rocket: '#f6ecd6', rocketHi: '#ffffff', rocketRed: '#e04545', rocketRedHi: '#ff8a8a', fin: '#2865bf', nozzle: '#3a3a44',
 };
 
@@ -56,20 +58,17 @@ function drawLord(t, o) {
   const gap = o.springGap ?? 2;
   const { bottom, springTop, pegY, bootTop, legH, legTop, bodyTop, headTop, handleY, rocketTop } = rows(gap, o.legBend ?? 0);
 
-  // --- Pogo stick: rubber tip and spring ---------------------------------
-  p(8, bottom - 1, 4, 2, C.rubber);
-  p(9, bottom - 2, 2, 1, C.rubber);
+  // --- Pogo stick: rubber tip and spring (the pole is the sprite's middle;
+  // he stands two columns behind it, toward his cape) ------------------------
+  p(10, bottom - 1, 4, 2, C.rubber);
+  p(11, bottom - 2, 2, 1, C.rubber);
   for (let i = 0, y = bottom - 3; i < B.coils; i++, y -= gap) {
-    p(7, y, 6, 1, i % 2 ? C.springHi : C.spring);
-    p(7, y, 1, 1, C.pole);
-    if (i < B.coils - 1) p(9, y - gap, 2, gap, C.pole);
+    p(9, y, 6, 1, i % 2 ? C.springHi : C.spring);
+    p(9, y, 1, 1, C.pole);
+    if (i < B.coils - 1) p(11, y - gap, 2, gap, C.pole);
   }
-  p(4, pegY, 12, 2, C.pole);
-  p(4, pegY, 12, 1, C.poleHi);
-
-  // Pole from the handlebar down to the spring (behind everything else).
-  p(9, handleY, 2, springTop - handleY, C.pole);
-  p(9, handleY, 1, springTop - handleY, C.poleHi);
+  p(6, pegY, 12, 2, C.pole);
+  p(6, pegY, 12, 1, C.poleHi);
 
   // --- The cape (behind the body) ----------------------------------------
   const cape = o.cape || 'neutral', cl = B.bodyH;
@@ -121,25 +120,13 @@ function drawLord(t, o) {
   p(8, bodyTop, 4, 1, C.skin);                     // collar skin
   p(5, bodyTop, 2, 1, LORD.clasp);                 // the cape's clasp on his shoulder
 
-  // --- The pony's head on the pogo stick ---------------------------------
-  const hx = 14, hy = handleY - 5;
-  p(hx, hy + 1, 4, 4, LORD.pony);                  // head
-  p(hx + 3, hy + 2, 3, 3, LORD.pony);              // muzzle
-  p(hx + 3, hy + 4, 3, 1, LORD.ponyShade);
-  p(hx + 1, hy + 3, 2, 2, LORD.ponyPatch);         // a brown patch on its cheek
-  p(hx + 1, hy, 1, 1, LORD.ponyPatch);             // ear
-  p(hx, hy + 1, 1, 4, LORD.ponyMane);              // mane
-  p(hx + 2, hy + 2, 1, 1, C.black);                // eye
-  p(hx + 5, hy + 3, 1, 1, C.cheek);                // nostril
-  p(hx + 1, hy + 5, 4, 1, LORD.rein);              // rein
-
-  // --- Arms to the handlebar ---------------------------------------------
+  // --- Arms: his left hand on the handlebar (it goes through the pony's
+  // neck), his right one on the pony's mane with the rein (below) ------------
   p(3, handleY, 14, 1, C.pole);
-  p(3, handleY, 2, 1, C.grip); p(15, handleY, 2, 1, C.grip);
+  p(3, handleY, 2, 1, C.grip);
   p(4, bodyTop + 1, 2, handleY - bodyTop - 1, LORD.shirt);       // sleeves
   p(14, bodyTop + 1, 2, handleY - bodyTop - 1, LORD.shirt);
-  p(3, handleY - 1, 2, 2, C.skin);                 // hands
-  p(15, handleY - 1, 2, 2, C.skin);
+  p(3, handleY - 1, 2, 2, C.skin);                 // hand
 
   // --- Head ----------------------------------------------------------------
   // His eyes sit high in his face and his mouth is a mouth: a small child's
@@ -185,6 +172,50 @@ function drawLord(t, o) {
   p(4, gy, 12, 1, LORD.strap); p(4, gy + 1, 1, 1, LORD.strap); p(15, gy + 1, 1, 1, LORD.strap);
   for (const x of [6, 11]) { p(x, gy, 3, 2, LORD.glass); p(x, gy, 3, 1, LORD.glassHi); p(x, gy, 1, 1, C.white); }
   p(9, gy + 1, 2, 1, LORD.strap);
+
+  // --- The pony in front of him, on the pogo stick's pole ------------------
+  if (o.pony !== false) {
+    const hx = 8, hy = bodyTop;                    // its gold band on the pole, its ears under his chin
+    drawPony(p, hx, hy, o.eyes);
+    const top = hy + PONY.length;                  // below its band the pole goes down to the spring
+    p(11, top, 2, springTop - top, C.pole);
+    p(11, top, 1, springTop - top, C.poleHi);
+    // his right hand on the pony's mane, holding the rein that runs to the halter's ring
+    p(hx + 3, hy + 8, 6, 1, LORD.rein);
+    p(hx + 1, hy + 7, 2, 2, C.skin); p(hx + 1, hy + 8, 2, 1, C.skinShade);
+  }
+}
+
+// His pony's head, 12 x 12 art px, as his father's horse is drawn and a
+// little smaller: a piebald, white with a brown ear and a brown patch from
+// its cheek down its neck, a dark mane in tufts, a button eye with a glint, a pink
+// muzzle, a red halter with a gold ring, a gold band where it sits on the
+// pole. From a map: `.` is nothing. Its eye makes his faces, as the horse's
+// makes the prince's (`eyes`).
+const PONY = [
+  '....b.P.....',
+  '...mbPsP....',
+  '..hmPPPPP...',
+  '.hmmPPPPPP..',
+  'hmmPPEGPPPP.',
+  '.hmPPEEPPRnn',
+  'hmmPbbPPPRnN',
+  '.hmbbbbPPOnn',
+  'hmmbbbsss.n.',
+  '.hmbbssd....',
+  '..hmbsd.....',
+  '..yYYYy.....',
+];
+const PONY_COL = {
+  P: LORD.pony, s: LORD.ponyShade, d: LORD.ponyDeep, b: LORD.ponyPatch, m: LORD.ponyMane, h: LORD.ponyManeHi,
+  n: C.muzzle, N: C.nostril, E: C.black, G: C.white, R: LORD.rein, O: C.gold, Y: C.gold, y: C.goldDark,
+};
+function drawPony(p, hx, hy, eyes) {
+  PONY.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] !== '.') p(hx + x, hy + y, 1, 1, PONY_COL[row[x]]); });
+  const ex = hx + 5, ey = hy + 4;
+  if (eyes === 'squint') { p(ex, ey, 2, 2, LORD.pony); p(ex - 1, ey + 1, 3, 1, C.black); }
+  else if (eyes === 'wide') { p(ex, ey - 1, 2, 3, C.black); p(ex + 1, ey - 1, 1, 1, C.white); }
+  else if (eyes === 'x') { p(ex, ey, 2, 2, LORD.pony); for (const [dx, dy] of [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]) p(ex + dx, ey + dy, 1, 1, C.black); }
 }
 
 // His poses, facing right only: the round draws him facing left with `flip`
@@ -194,7 +225,7 @@ function drawLord(t, o) {
 // rims the power-ups draw. `life` is his head, for the lives in the HUD
 // and the title's switch.
 export function buildLord() {
-  const W = 20, H = B.H;
+  const W = 24, H = B.H;
   const mk = (o) => makeSprite(W, H, (t) => drawLord(t, o));
   const burn = (flame) => mk({ springGap: 3, lift: -2, hair: 'down', cape: 'side', eyes: 'squint', mouth: 'grit', flame });
   const right = {
@@ -208,8 +239,9 @@ export function buildLord() {
   };
   const rightSil = {};
   for (const k of Object.keys(right)) rightSil[k] = tint(right[k], '#ffffff', 1);
-  // his head: from over his hair down to his collar, out of his standing sprite (on the art grid)
-  const y0 = rows(2, 0).headTop - 3, n = 13, life = makeCanvas(W * 4, n * 4);
-  life.getContext('2d').drawImage(right.standing.canvas, 0, y0 * 4, W * 4, n * 4, 0, 0, W * 4, n * 4);
-  return { right, rightSil, flip: true, life: { canvas: life, w: W * 4, h: n * 4, ax: W * 2, ay: n * 4 }, lifeScale: 0.7 };
+  // his head: from over his hair down to his collar, standing and without the pony, 20 columns about his head's
+  // middle (on the art grid)
+  const y0 = rows(2, 0).headTop - 3, n = 13;
+  const life = makeSprite(20, n, (t) => drawLord(t, { springGap: 2, eyes: 'open', mouth: 'smile', pony: false }), undefined, { shift: [0, -y0] });
+  return { right, rightSil, flip: true, life, lifeScale: 0.7 };
 }

@@ -6,9 +6,12 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-02, `master` at "Merge element/prince-hobbyhorse" (the
-prince's hobby horse drawn big, in front of him on the pole, and the
-prince repainted; before it "Merge element/organic-birch-rooms", the
+As of 2026-12-02, `master` at "Merge element/hobbyhorse-leftovers" (the
+prince's rein, Lord Springalot's pony in front of him, the social
+pictures and the link preview anew; before it "Merge
+element/prince-hobbyhorse", the prince's hobby horse drawn big, in
+front of him on the pole, and the prince repainted, "Merge
+element/organic-birch-rooms", the
 birch's bark, the inside's ledges, the parlour's panelling and the
 rooms' bands worn too, "Merge element/organic-cladding", the
 slates, the timber, the wisteria and the friezes, "Merge
@@ -54,7 +57,12 @@ from the checkout; nothing is on TestFlight yet.
   before), drawn facing right only and turned by `flip` as Lord
   Springalot is; his life in the HUD is a head of its own. The rows are
   as they were (the cap, the wings, the halo fit); the simulator's
-  reports the same.
+  reports the same. Then (`element/hobbyhorse-leftovers`): his right
+  hand on the horse's mane with a red rein to the halter; Lord
+  Springalot on a piebald pony in front of his chest, as his father on
+  the horse (`art/lord.js` PONY; 24 art px wide, his rocket's flame at
+  `nozzleX` and the feather's wings at `backX` in `player.js` FIGURES);
+  the Instagram pictures and `site/og.png` made again.
 - **Old stone, grass and bark** (decision log, 2026-12-02;
   `element/organic-bricks-lawn`, then `element/organic-trees` on top of
   it, then `element/organic-courses-stones`: the string courses, in
@@ -268,13 +276,10 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **The prince's horse, what is left:** Lord Springalot's pony is
-  still the small one beside him (the same for him, if wanted). The
-  Instagram pictures in `docs/social/` were made with the old prince
-  and were not made again (`node tools/social.mjs`). The horse covers
-  most of the jacket's braid and his right hand, which holds the
-  handlebar behind the horse's head; a rein in that hand or a hand on
-  the mane were thought of, not tried.
+- **The hobby horse, what is left:** in the Instagram portrait the
+  horse peeks into the lower right and is cut by the ring; Lord
+  Springalot's hand on his pony's dark mane is hard to see. Nothing of
+  it has a sound of its own (a neigh, a whinny when he is hit).
 
 - **The braid, plaited, not merged:** `element/braid` (on top of
   `element/organic-trees`) draws Rapunzel's braid as a herringbone of
@@ -402,13 +407,14 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
-- The prince and his hobby horse were seen here in still pictures of a
-  headless browser only (every pose enlarged, the same frame of a round
-  before and after, facing left with the Christmas cap, the finale, the
-  landing page); not seen moving, not on a phone. Simon had it merged
-  from the pictures. To look at: whether the horse reads at a glance at
-  the phone's size, and whether the white head in front of his chest
-  is too much of him.
+- The prince and his hobby horse, his rein and Lord Springalot's pony
+  were seen here in still pictures of a headless browser only (every
+  pose enlarged, the same frame of a round before and after, facing
+  left with the Christmas cap, the rocket burning, the feather's wings,
+  the finale, the chimney, the landing page); not seen moving, not on a
+  phone. Simon had them merged from the pictures. To look at: whether
+  the horse and the pony read at a glance at the phone's size, and
+  whether the white head in front of the chest is too much of him.
 
 - The worn stone, the lawn, the tower's foot, the pillars, the trees
   and the birch, the string courses, the old big stones, the wall's
