@@ -110,22 +110,49 @@ function drawGround(t) {
 // The path to the witch's gate: stepping stones in the lawn, PATH.w x PATH.h
 // art px, the anchor the middle of its upper edge (background.js lays it on
 // the lawn under the gate's threshold). Flat stones seen from in front and a
-// little from above, as the lawn is: each a rounded slab with its top lit,
-// its near edge in shade, bigger and further apart toward the picture's foot,
-// none in line with the next. Grass grows over their edges.
+// little from above, as the lawn is, bigger and further apart toward the
+// picture's foot, none in line with the next. They were laid long ago: no
+// edge is straight (each row of a stone ends a little sooner or later, the
+// far and the near rows rounder), the top is lit along its far edge and at
+// its left and has pits, a crack, lichen, a hollow where the rain stands and
+// moss in a corner, the near edge is in shade with a shadow under it in the
+// grass, and grass has grown over the edges.
 export const PATH = { w: 44, h: 26 };
+const PATH_LOOK = { lichen: '#cfd4a0', lichenShade: '#9aa27e', shadow: 'rgba(10, 38, 20, 0.55)' };
 function drawPath(t) {
   const { p } = t;
-  const r = new RNG(61), mid = PATH.w / 2;
+  const r = new RNG(61), wr = new RNG(62), mid = PATH.w / 2;
   // [x from the middle, y, width, height]
   for (const [dx, y, w, h] of [[-9, 1, 18, 3], [-13, 6, 11, 4], [1, 5, 12, 4], [-9, 12, 13, 5], [7, 11, 11, 5], [-17, 19, 14, 6], [0, 18, 15, 6]]) {
     const x = mid + dx, face = r.chance(0.5) ? C.stone : C.oldHi;
-    p(x + 1, y, w - 2, 1, C.stoneLight); p(x, y + 1, w, h - 2, face); p(x + 1, y + h - 1, w - 2, 1, C.oldShade);
-    p(x, y + 1, 1, h - 2, C.stoneLight); p(x + w - 1, y + 1, 1, h - 2, C.oldMid); p(x + 1, y + h - 2, w - 2, 1, C.oldMid);
-    if (w > 12) { const cx = x + r.int(4, w - 5); p(cx, y + 1, 1, 2, C.oldDark); p(cx + 1, y + 3, 1, h - 5, C.oldDark); }      // a crack across it
-    if (r.chance(0.6)) p(x + r.int(2, w - 4), y + r.int(1, h - 3), 2, 1, C.oldMid);                                            // worn
-    for (let i = 0; i < 3; i++) { const gx = x + r.int(0, w - 1); p(gx, y + h - 2, 1, 2, r.chance(0.5) ? C.grass : C.grassDark); }   // grass over its near edge
-    if (r.chance(0.5)) { p(x + w - 3, y, 2, 1, C.moss); p(x + w - 2, y + 1, 2, 1, C.mossDark); }
+    // its outline: every row's ends, a little in or out at either side, more in at the far and the near row
+    const span = [];
+    let l = 0, rr = 0;
+    for (let dy = 0; dy < h; dy++) {
+      const round = dy === 0 || dy === h - 1 ? 1 : 0;
+      l = Math.max(0, Math.min(2, l + (wr.chance(0.35) ? wr.sign() : 0))); rr = Math.max(0, Math.min(2, rr + (wr.chance(0.35) ? wr.sign() : 0)));
+      span.push([x + Math.min(l, 1) + round + (dy === 0 && w > 12 ? 1 : 0), x + w - Math.min(rr, 1) - round]);
+    }
+    // the stone: its far edge lit (not all the way), its top, lit at its left and darker at its right, its near edge in shade
+    span.forEach(([a, b], dy) => {
+      const col = dy === h - 1 ? C.oldShade : dy === h - 2 ? C.oldMid : dy === 0 ? C.stoneLight : face;
+      p(a, y + dy, b - a, 1, col);
+      if (dy === 0) { const run = Math.round((b - a) * wr.range(0.55, 0.9)); p(a + run, y, b - a - run, 1, face); }
+      else if (dy < h - 2) { p(a, y + dy, 1, 1, C.stoneLight); p(b - 1, y + dy, 1, 1, C.oldMid); }
+    });
+    const [na, nb] = span[h - 1];
+    p(na + 1, y + h, Math.max(1, nb - na - 2), 1, PATH_LOOK.shadow);                                                           // its shadow in the grass
+    if (h >= 5) { const [a] = span[1]; p(a + 1, y + 1, wr.int(2, Math.max(2, Math.round(w * 0.35))), 1, C.stoneLight); }     // the light a row further at its left
+    // on top: pits, a crack across it, a hollow where the rain stands, lichen, moss in a corner
+    const top = (dy) => { const [a, b] = span[dy]; return a + wr.int(1, Math.max(1, b - a - 3)); };
+    for (let i = Math.floor(w / 5); i > 0; i--) if (wr.chance(0.7)) { const dy = wr.int(0, Math.max(0, h - 3)); p(top(dy), y + dy, 1, 1, C.oldMid); }
+    if (w > 12) { let cx = top(0); for (let dy = 0; dy < h - 1; dy++) { p(cx, y + dy, 1, 1, C.oldDark); if (wr.chance(0.45)) cx += wr.sign(); } }
+    if (h >= 5 && wr.chance(0.6)) { const dy = wr.int(1, h - 3), hx = top(dy); p(hx, y + dy, 3, 1, C.oldMid); p(hx + 1, y + dy, 1, 1, C.oldDark); }
+    if (wr.chance(0.6)) { const dy = wr.int(0, Math.max(0, h - 3)), lx = top(dy); p(lx, y + dy, 2, 1, PATH_LOOK.lichen); if (wr.chance(0.6)) p(lx + 1, y + dy + 1, 1, 1, PATH_LOOK.lichenShade); }
+    if (wr.chance(0.6)) { const right = wr.chance(0.6), [a, b] = span[0], [a1, b1] = span[1]; if (right) { p(b - 3, y, 3, 1, C.moss); p(b1 - 2, y + 1, 2, 1, C.mossDark); } else { p(a, y, 2, 1, C.moss); p(a1, y + 1, 1, 2, C.mossDark); } }
+    // grass grown over its near edge and up against its ends
+    for (let i = Math.round(w / 4); i > 0; i--) { const gx = wr.int(na, nb - 1), gh = wr.int(1, 2); p(gx, y + h - gh, 1, gh, wr.chance(0.5) ? C.grass : C.grassDark); if (gh === 2 && wr.chance(0.4)) p(gx, y + h - 2, 1, 1, C.grassLight); }
+    for (const dy of [h - 2, h - 3]) if (dy > 0 && wr.chance(0.6)) { const [a, b] = span[dy], left = wr.chance(0.5); p(left ? a : b - 1, y + dy, 1, h - dy, C.grass); }
   }
 }
 

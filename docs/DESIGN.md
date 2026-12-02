@@ -1738,7 +1738,16 @@ false bow on the braid that is a moth and flies up.
   says "shut" is at its sides. Stepping stones lead across the lawn to
   the threshold (`tiles.path`; snowed under in winter). One sprite,
   under the veil as the windows are. Purely for the eye: nothing in
-  the simulator.
+  the simulator. It is old (`element/organic-bricks-lawn`): the
+  plinth's blocks worn as the bricks are (`wearBlock`: the light
+  stopping short, edges knocked about, pits, a crack, lichen), darker
+  where the rain splashes up from the lawn, water run down from its
+  slope, grass in its joints; the gate's quoins and arch chipped and
+  pitted, water run down the jambs, a crack in the keystone and the
+  threshold, rust on the portcullis's feet and run down from the
+  chain's rings, a grain in the door's planks and nails in its bands;
+  the stepping stones with ragged outlines, pits, a crack, lichen, a
+  hollow, moss, a shadow in the grass and grass over their edges.
 - ✅ low mist on the lawn at the start.
 - ✅ tower windows left and right of the braid (`src/windows.js`, art in
   `art/windows.js`): 88 × 120 px sprites on the tower layer with the sill
@@ -5824,5 +5833,14 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   own (seeded from the wall's), so what an area does after the wall is
   laid (a crack, a hollow, a boarded hole) stays where it was. No new
   sprite, the atlas as big as before; the simulator's reports the
-  same. Not changed: the string courses, the plinth, the old big
-  stones and the stepping stones, which are dressed or already rough.
+  same. Left as they were at first: the string courses, the plinth,
+  the old big stones and the stepping stones. The string courses and
+  the old big stones still are.
+  Then, at Simon's word ("looks good"), the tower's foot the same way
+  (catalogue: the tower's foot): the plinth, the gate and the
+  stepping stones worn and weathered (lichen, rust, damp, grass in
+  the joints; `WEATHER` in `art/tower.js`, `PATH_LOOK` in
+  `art/tiles.js`). Again from streams of their own, so the blocks,
+  the moss and the shields are where they were; damp and algae are
+  laid over the stone as a thin dark and green, so they suit every
+  tone of it. Nothing new in the atlas.
