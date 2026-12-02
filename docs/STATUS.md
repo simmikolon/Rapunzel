@@ -6,9 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-02, `master` at "Merge element/organic-birch-rooms" (the
+As of 2026-12-02, `master` at "Merge element/prince-hobbyhorse" (the
+prince's hobby horse drawn big, in front of him on the pole, and the
+prince repainted; before it "Merge element/organic-birch-rooms", the
 birch's bark, the inside's ledges, the parlour's panelling and the
-rooms' bands worn too; before it "Merge element/organic-cladding", the
+rooms' bands worn too, "Merge element/organic-cladding", the
 slates, the timber, the wisteria and the friezes, "Merge
 element/organic-courses-stones", the string courses and the old
 big stones, "Merge element/organic-trees", the trees' bark, moss, branches and leaves worn
@@ -35,6 +37,24 @@ from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
 
+- **The prince and his hobby horse** (decision log, 2026-12-02;
+  `element/prince-hobbyhorse`, `art/prince.js`): the horse's head on his
+  pogo stick is the joke and nobody could tell what it was (a white
+  blot of 7 x 5 art px). It is the app icon's hobby horse now, 14 x 14
+  art px with its neck: ears, a long face, a chestnut mane, a button
+  eye, a pink muzzle, a red halter, a gold band on the pole. Its eye
+  makes his faces (shut, wide, crossed out). He rides it: seen from
+  the side and a little from the front, he stands behind the pole, the
+  horse's head is in front of his chest, the pole goes down from it
+  between his legs to the spring (Simon: beside his head it looked as
+  if it were behind him). He is repainted too: a head round on top with
+  ears, a nose and a fringe, a hussar's jacket with braid (as on the
+  icon), a leather belt, fringed epaulettes, cuffs, boots turned over
+  at the top, the cape with a fold and a lining. 30 art px wide (26
+  before), drawn facing right only and turned by `flip` as Lord
+  Springalot is; his life in the HUD is a head of its own. The rows are
+  as they were (the cap, the wings, the halo fit); the simulator's
+  reports the same.
 - **Old stone, grass and bark** (decision log, 2026-12-02;
   `element/organic-bricks-lawn`, then `element/organic-trees` on top of
   it, then `element/organic-courses-stones`: the string courses, in
@@ -248,6 +268,14 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The prince's horse, what is left:** Lord Springalot's pony is
+  still the small one beside him (the same for him, if wanted). The
+  Instagram pictures in `docs/social/` were made with the old prince
+  and were not made again (`node tools/social.mjs`). The horse covers
+  most of the jacket's braid and his right hand, which holds the
+  handlebar behind the horse's head; a rein in that hand or a hand on
+  the mane were thought of, not tried.
+
 - **The braid, plaited, not merged:** `element/braid` (on top of
   `element/organic-trees`) draws Rapunzel's braid as a herringbone of
   locks in lengths that lean with the sway, the cut end frayed and the
@@ -329,7 +357,7 @@ from the checkout; nothing is on TestFlight yet.
   figure leave storms out. To do: switch it on in `web/dev/sim.js`, teach
   the bots to hold against it, measure, and set the baselines anew on
   purpose.
-- **Performance, what is left:** the sprites' own canvases (78 MB now)
+- **Performance, what is left:** the sprites' own canvases (77 MB now)
   are given back once the atlas is packed, but are all there while the
   game starts. `tools/checks/atlas.mjs` keeps a budget of 80 MB on that:
   the budget is ours and nearly used (the atlas itself is 1024 x 1404
@@ -373,6 +401,14 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The prince and his hobby horse were seen here in still pictures of a
+  headless browser only (every pose enlarged, the same frame of a round
+  before and after, facing left with the Christmas cap, the finale, the
+  landing page); not seen moving, not on a phone. Simon had it merged
+  from the pictures. To look at: whether the horse reads at a glance at
+  the phone's size, and whether the white head in front of his chest
+  is too much of him.
 
 - The worn stone, the lawn, the tower's foot, the pillars, the trees
   and the birch, the string courses, the old big stones, the wall's

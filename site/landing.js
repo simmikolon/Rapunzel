@@ -150,7 +150,7 @@ async function main() {
     load('sign.js'), load('palette.js'),
   ]);
   const art = {
-    prince: buildPrince(), creatures: buildCreatures(), sign: buildSign(), logo: buildLogo(),
+    prince: buildPrince({ left: true }), creatures: buildCreatures(), sign: buildSign(), logo: buildLogo(),
     tiles: buildTiles(), lanterns: buildLanterns(), windows: buildWindows(), platforms: buildPlatforms(),
     clouds: buildClouds(),
   };

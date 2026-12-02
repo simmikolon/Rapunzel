@@ -261,7 +261,11 @@ is a pool to draw from, not a promise.
 
 **Who climbs**
 - ✅ Sir Bouncealot, the prince: his master ability is the boost, a tap
-  that takes a charge and throws him up at once, with a shield.
+  that takes a charge and throws him up at once, with a shield. His pogo
+  stick is a hobby horse (`web/src/art/prince.js`;
+  `element/prince-hobbyhorse`): a stuffed white horse's
+  head on top of the pole, in front of his chest as he rides it, as big
+  as his own head, that makes his faces with him.
 - ✅ Lord Springalot (`web/src/player.js` FIGURES, `web/src/art/lord.js`;
   `element/springalot-rocket`): the second main character, the prince's
   son, sixteen, on a pogo pony of his own: blond, his father's colours
@@ -5926,3 +5930,43 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   left as they are: they stand dark at the back, where wear would not
   be seen, and the greenhouse's pergola is under its leaves. No new
   sprite.
+- 2026-12-02: The prince's hobby horse drawn big, and the prince
+  repainted (`element/prince-hobbyhorse`, at Simon's word: the horse's
+  head on his pogo stick is the joke and nobody could tell what it was).
+  It was a white blot of 7 x 5 art px at the handlebar's end; it is the
+  original app icon's hobby horse now, 14 x 14 art px with its neck, as
+  big as his head and beside it: two ears, a long face, a chestnut mane
+  in tufts, a button eye with a glint, a pink muzzle, a red halter with a
+  gold ring, a gold band where it sits on its stick, which his right
+  hand holds. Its eye makes the face he makes (shut when he squints,
+  wide when he falls, crossed out when he is hit). The prince himself:
+  the head round on top with ears, a nose and a fringe of uneven locks;
+  the jacket a hussar's with three bars of light braid and gold buttons
+  (as on the app icon), a leather belt with a gold buckle, epaulettes
+  with fringes; arms with sleeves and gold cuffs; boots turned over at
+  the top with their toes the way he looks; the cape with a dark fold
+  and its gold lining where it turns. His rows are as they were (the
+  cap, the feather's wings and the shield's halo fit as before); the
+  sprite is 38 art px wide instead of 26 (the horse to one side, the
+  cape to the other), `PLAYER_W` with it, which only says when he is
+  drawn a second time at the screen's other edge. To pay for the width
+  he is drawn one way round only, facing left by `flip` on the draw
+  call as his son is (the pages that draw him without the renderer ask
+  `buildPrince({ left: true })`): the atlas's canvases 77 MB at the
+  start instead of 78, and his life in the HUD is drawn as a head of
+  its own on the grid (no more second sheet, no bit of the horse in
+  it). Purely for the eye: the simulator's reports the same.
+  Then, at Simon's word, the horse in front of him: beside his head
+  it looked as if it were behind him, and on a pogo stick it is on top
+  of the pole, before the rider. He is seen from the side and a little
+  from the front now: he stands two columns behind the pole, toward his
+  cape, the horse's head is in front of his chest (its ears under his
+  chin, his face free) and the pole goes down from its gold band, in
+  front of him and between his legs, to the spring. The handlebar goes
+  through the horse's neck; his left hand is on its end, his right one
+  behind the horse's head. The sprite is 30 art px wide (26 on
+  `master`, 38 with the horse beside him), `PLAYER_W` 120; the atlas's
+  canvases 77 MB at the start.
+- 2026-12-02: `element/prince-hobbyhorse` merged into `master` at
+  Simon's word, from the pictures (the horse in front of him).
+

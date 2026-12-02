@@ -20,7 +20,13 @@ export const PAL = {
   gold: '#ffee9e', goldDark: '#c9a84a', gem: '#e04545',
   tunic: '#2865bf', tunicHi: '#4a86de', tunicDark: '#143fa0', tights: '#7c569c', tightsDark: '#5a3f74', boots: '#352e2d',
   cape: '#8e2727', capeHi: '#b83a3a',
-  horse: '#ffffff', horseShade: '#d9d9e3', mane: '#cc7642', rein: '#cc7642',
+  horse: '#ffffff', horseShade: '#d9d9e3', mane: '#cc7642',
+  // the hobby horse drawn bigger (art/prince.js): a deeper shade under its jaw, its pink muzzle,
+  // the chestnut mane in three steps, the bridle's red leather
+  horseDeep: '#aaa9c2', muzzle: '#ffb8ae', muzzleShade: '#e58b8a', nostril: '#a84a5a',
+  maneHi: '#e89a5c', maneDark: '#8a4a26', bridle: '#e04545', bridleDark: '#a32c36',
+  // the prince repainted: the cape's dark fold and lining, his boots' leather turned over at the top
+  capeDark: '#5e1a22', capeLining: '#ffee9e', bootsHi: '#6b5650',
   pole: '#8c8c96', poleHi: '#c4c4cc', spring: '#b8b8c2', springHi: '#ececf2', rubber: '#2e2e36', grip: '#3a3a44',
   flame1: '#fff8c2', flame2: '#ffd04a', flame3: '#ff8a3d', flame4: '#d9482b',
   // rapunzel's hair & ribbons

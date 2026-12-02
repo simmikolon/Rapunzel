@@ -23,7 +23,7 @@
     const [{ buildPrince }, { buildSign }, { buildLogo, drawWord, WORD_ADVANCE }, { buildTiles }, { buildLanterns }, { buildClouds }, { PAL: C }, sign] = await Promise.all([
       load('art/prince.js'), load('art/sign.js'), load('art/logo.js'), load('art/tiles.js'), load('art/lanterns.js'), load('art/clouds.js'), load('palette.js'), load('sign.js'),
     ]);
-    const art = { prince: buildPrince(), sign: buildSign(), logo: buildLogo(), tiles: buildTiles(), lanterns: buildLanterns(), clouds: buildClouds() };
+    const art = { prince: buildPrince({ left: true }), sign: buildSign(), logo: buildLogo(), tiles: buildTiles(), lanterns: buildLanterns(), clouds: buildClouds() };
     await document.fonts.load('20px "Press Start 2P"');
 
     const c = document.getElementById('og');
