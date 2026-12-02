@@ -227,6 +227,10 @@ function drawZodiac(t) {
   disc(95, 7, 5, NIGHT.base); line(88, 4, 94, 7, MOON.shade); line(89, 3, 95, 6, MOON.base); p(95, 6, 2, 2, C.white); p(94, 7, 1, 1, C.gold);      // a comet
   disc(125, 7, 5, NIGHT.base); disc(125, 7, 2, C.broomStraw); p(121, 7, 9, 1, BRASS.hi); p(124, 6, 2, 1, C.lanternHi);
   for (const x of [39, 77, 110]) { p(x, 2, 1, 11, C.goldDark); p(x - 1, 7, 3, 1, C.goldDark); }
+  // old paint: flaked off in small places to the dark under it, the gold lines worn through, a hairline crack
+  for (let i = 18; i > 0; i--) { const x = r.int(0, 140), y = r.int(2, 12); p(x, y, r.int(1, 2), 1, r.chance(0.6) ? NIGHT.dark : NIGHT.lit); }
+  for (let i = 7; i > 0; i--) p(r.int(0, 140), r.chance(0.5) ? 0 : 14, r.int(1, 3), 1, r.chance(0.5) ? C.goldDark : NIGHT.dark);
+  { let x = r.int(30, 110); for (let y = 1; y < 14; y++) { p(x, y, 1, 1, NIGHT.dark); if (r.chance(0.4)) x += r.sign(); } }
 }
 
 // --- on the chain ----------------------------------------------------------------------

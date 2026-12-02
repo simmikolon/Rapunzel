@@ -55,6 +55,19 @@ function paintPanels(t, w, h, x0, y0, seed) {
     if (stile(X - 1)) p(x, top, 1, h - top, PANEL.groove);
     else if (stile(X + 1)) p(x, top, 1, h - top, PANEL.hi);
   }
+  // old wood (a stream of its own, so the grain below stays where it was): the grain wanders down the fields and the
+  // stiles, a knot with its ring round it, the rail's lit edge worn through in places, dents and scuffs, a split
+  const wr = new RNG(5900 + seed * 31);
+  for (let i = Math.round(w * h / 60); i > 0; i--) {
+    let x = wr.int(0, w - 1); const y = wr.int(0, h - 2), X = x0 + x;
+    if (y0 + y < 7) continue;
+    const st = stile(X), len = wr.int(5, 14), col = st ? PANEL.shade : wr.chance(0.6) ? PANEL.shade : PANEL.base;
+    for (let k = 0; k < len && y + k < h; k++) { if (k && wr.chance(0.18)) { const nx = x + wr.sign(); if (nx >= 0 && nx < w && stile(x0 + nx) === st) x = nx; } p(x, y + k, 1, 1, col); }
+  }
+  for (let i = Math.round(w * h / 700); i > 0; i--) { const x = wr.int(1, w - 3), y = wr.int(9, Math.max(9, h - 4)); if (y0 + y < 9 || stile(x0 + x) || stile(x0 + x + 1)) continue; p(x, y, 2, 2, PANEL.shade); p(x, y, 1, 1, PANEL.groove); p(x - 1, y + 1, 1, 1, PANEL.base); p(x + 2, y, 1, 1, PANEL.base); }
+  for (let x = 0; x < w; x++) if (y0 === 0 && wr.chance(0.1)) p(x, 0, wr.int(1, 3), 1, PANEL.base);
+  for (let i = Math.round(w * h / 400); i > 0; i--) { const x = wr.int(0, w - 2), y = wr.int(8, Math.max(8, h - 2)); if (y0 + y >= 7) p(x, y, wr.int(1, 2), 1, wr.chance(0.5) ? PANEL.groove : PANEL.hi); }
+  if (wr.chance(0.3)) { const x = wr.int(2, w - 3); if (!stile(x0 + x)) for (let y = Math.max(8 - y0, 0) + wr.int(0, 10), n = wr.int(6, 14); n > 0 && y < h; n--, y++) p(x, y, 1, 1, PANEL.groove); }
   // grain and a knot or two
   for (let i = 0; i < Math.round(w * h / 90); i++) {
     const x = r.int(0, w - 1), y = r.int(0, h - 1), len = r.int(4, 11);
@@ -264,6 +277,11 @@ function drawPainted(t) {
     p(x + 8, 5, 1, 1, VELVET.base); p(x + 10, 5, 1, 1, VELVET.base); p(x + 8, 6, 3, 1, VELVET.base); p(x + 9, 7, 1, 1, VELVET.base);   // a heart between
   }
   for (let x = 8; x < 142; x += 18) { p(x, 13, 2, 3, C.plankDark); p(x, 13, 1, 2, C.plank); }
+  // worn: the board's grain showing through, the paint rubbed off a petal or a dot here and there, the edges chipped
+  const r = new RNG(5980);
+  for (let x = r.int(0, 4); x < 140; x += r.int(4, 9)) p(x, r.int(3, 10), r.int(2, 5), 1, r.chance(0.5) ? C.plankDark : C.plankHi);
+  for (let i = 9; i > 0; i--) { const x = 9 + 18 * r.int(0, 7) + r.int(-4, 4); p(x, r.int(4, 8), 1, 1, C.plank); }
+  for (let i = 8; i > 0; i--) p(r.int(0, 140), r.chance(0.5) ? 1 : 12, r.int(1, 2), 1, r.chance(0.5) ? C.plankDark : C.plank);
 }
 
 // --- on the chain ----------------------------------------------------------------------

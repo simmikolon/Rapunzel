@@ -241,6 +241,10 @@ function drawRail(t) {
   const { p } = t;
   const r = new RNG(5410);
   p(0, 2, 142, 3, SHADE.base); p(0, 2, 142, 1, SHADE.hi); p(0, 4, 142, 1, SHADE.deep);
+  { const g = new RNG(5420);                                                                                 // (old wood: its grain, a knot, its edge worn)
+    for (let x = g.int(0, 4); x < 139; x += g.int(4, 9)) p(x, 3, g.int(2, 5), 1, SHADE.dark);
+    for (let x = g.int(8, 20); x < 138; x += g.int(20, 34)) { p(x, 3, 2, 1, SHADE.deep); p(x + 2, 2, 1, 1, SHADE.base); }
+    for (let x = g.int(2, 10); x < 140; x += g.int(10, 22)) p(x, 2, g.int(1, 3), 1, SHADE.base); }
   for (let x = 6; x < 142; x += 26) { p(x, 0, 2, 8, K.iron); p(x, 0, 1, 1, K.ironHi); p(x + 2, 6, 2, 1, K.iron); }
   for (let x = 12; x < 136; x += 9) {
     p(x, 5, 1, 2, K.iron);

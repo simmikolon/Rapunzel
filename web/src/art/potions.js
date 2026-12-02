@@ -25,6 +25,7 @@ const LIQUIDS = [BREW, VIOLET, BLUE, AMBER];
 const GLASS = { hi: '#e6f4ff', base: '#a9c2d4', shade: '#7896ae' };
 const POT = { hi: '#8c8ca0', lit: '#5c5c70', base: '#3a3a48', dark: '#24242e' };      // the cauldrons' iron: it has to show on the wall
 const COPPER = { hi: '#ffc892', base: '#d98a4c', shade: '#a85f33', dark: '#6e3c24' };
+const VERDIGRIS = { hi: '#9fe0c8', base: '#5fb39a', dark: '#3d7f6e' };                 // what years of steam do to copper
 const PAPER = { hi: C.white, base: K.candle, shade: '#d8c9a0', ink: '#8a7a5a' };
 const BACK = '#221e30';
 export const POTIONS_LOOK = { brewLight: BREW.lit, orbLight: '#9fd0ff', circleLight: VIOLET.base };
@@ -269,6 +270,11 @@ function drawPipes(t) {
   disc(124, 4, 3, PAPER.base); ring(124, 4, 3, COPPER.dark); p(124, 2, 1, 3, POT.base); p(125, 4, 1, 1, POT.base);
   // a spout, and what has run from it
   p(40, 15, 2, 1, COPPER.dark); p(88, 11, 2, 2, COPPER.shade); p(88, 13, 1, 2, BREW.base); p(14, 6, 1, 3, BREW.shade);
+  // old copper: verdigris round the flanges and run down under them, tarnish along the main, a dent or two
+  const r = new RNG(5560);
+  for (let x = 9; x < 142; x += 27) { p(x + r.int(0, 2), 6, r.int(1, 3), 1, VERDIGRIS.base); p(x + r.int(0, 2), 1, 1, 1, VERDIGRIS.hi); if (r.chance(0.6)) p(x + 1, 7, 1, r.int(1, 3), VERDIGRIS.dark); }
+  for (let x = r.int(0, 6); x < 140; x += r.int(6, 14)) p(x, r.int(3, 4), r.int(2, 6), 1, r.chance(0.5) ? COPPER.shade : VERDIGRIS.dark);
+  for (let i = 6; i > 0; i--) { const x = r.int(0, 139); p(x, r.chance(0.5) ? 3 : 10, 1, 1, r.chance(0.5) ? VERDIGRIS.base : COPPER.dark); }
 }
 
 // --- on the chain ----------------------------------------------------------------------

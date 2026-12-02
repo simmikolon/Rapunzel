@@ -236,14 +236,41 @@ function drawTrunk(t, style, variant, rng) {
   // the planes of light, column by column
   for (let x = 0; x < W; x++) p(x, 0, 1, H, T[trunkPlane(x)]);
   if (smooth) {
-    // a birch: smooth pale bark, dark marks across it (shorter toward the edge, as everything is), flakes of it peeling
-    for (let i = 0; i < 18; i++) {
-      const x = rng.int(1, 21), y = rng.int(0, H - 1), w = Math.max(1, Math.round((rng.int(3, 6)) * Math.cos(trunkAngle(x)) * 1.3));
-      p(x, y, Math.min(w, 23 - x), 1, B.shadow); if (rng.chance(0.45)) p(x + 1, y + 1, Math.max(1, w - 2), 1, B.deep);
+    // A birch: pale bark, but not a clean one. A grey mottle drawn out across it (the bark's grain runs round a
+    // birch), and the dark marks across it: lenticels thick in the middle and thinning to their ends, not all one
+    // dark, some in twos; rough dark patches where the bark has cracked, with the pale showing in the cracks; the eyes
+    // where branches were, each a dark chevron; and strips of bark peeling, a curl lit on its top with its shadow under.
+    const tone = (x, d) => T[Math.max(1, Math.min(5, trunkPlane(x) + d))];
+    for (let i = 9; i > 0; i--) { const x = rng.int(0, 20), y = rng.int(0, H - 1), w = rng.int(3, 7); p(x, y, Math.min(w, 24 - x), 1, tone(x, -1)); if (rng.chance(0.5)) p(x + 1, (y + 1) % H, Math.max(1, Math.min(w - 2, 23 - x)), 1, tone(x, -1)); }
+    for (let i = 24; i > 0; i--) { const x = rng.int(0, 23); p(x, rng.int(0, H - 1), 1, 1, tone(x, rng.chance(0.6) ? -1 : 1)); }
+    const mark = (x, y, w, dark) => {
+      // thick in the middle, a pixel thinner at each end, the row under it shorter still
+      w = Math.min(w, 23 - x); if (w < 1) return;
+      p(x, y, w, 1, dark ? B.deep : B.shadow);
+      if (w >= 4) { p(x, y, 1, 1, tone(x, -1)); p(x + w - 1, y, 1, 1, tone(x + w - 1, -2)); p(x + 1, y + 1, w - 2, 1, dark ? B.shadow : B.deep); }
+      else if (w >= 2 && rng.chance(0.5)) p(x + 1, y + 1, 1, 1, B.deep);
+    };
+    for (let i = 0; i < 20; i++) {
+      const x = rng.int(1, 21), y = rng.int(0, H - 2), w = Math.max(1, Math.round(rng.int(2, 7) * Math.cos(trunkAngle(x)) * 1.3));
+      mark(x, y, w, rng.chance(0.4));
+      if (rng.chance(0.25)) mark(x + rng.int(-1, 2), y + rng.int(2, 3), Math.max(1, w - rng.int(1, 3)), false);       // one under it
     }
-    for (let i = 0; i < 7; i++) { const x = rng.int(3, 17), y = rng.int(0, H - 3), w = rng.int(2, 5); p(x, y, w, 2, T[Math.min(5, trunkPlane(x) + 1)]); p(x, y + 2, w, 1, T[Math.max(1, trunkPlane(x) - 1)]); }
-    for (const [x, y] of [[6, rng.int(4, 18)], [15, rng.int(28, 44)]]) { p(x, y, 3, 1, B.shadow); p(x - 1, y + 1, 5, 1, B.shadow); p(x, y + 2, 3, 1, B.deep); p(x + 1, y + 1, 1, 1, B.deep); }   // the eyes where branches were
-    for (let i = 40; i > 0; i--) { const x = rng.int(0, 23); p(x, rng.int(0, H - 1), 1, 1, T[Math.max(1, trunkPlane(x) - 1)]); }                                     // a faint grain in the pale bark
+    for (let i = rng.int(1, 2); i > 0; i--) {
+      // a rough patch: the bark cracked dark, the pale in its cracks
+      const x0 = rng.int(3, 15), y0 = rng.int(2, H - 12), w = rng.int(4, 7), h = rng.int(6, 10);
+      for (let y = 0; y < h; y++) { const ww = Math.max(1, Math.round(w * Math.sin(Math.PI * (y + 0.5) / h)) + rng.int(-1, 1)), xs = x0 + ((w - ww) >> 1); p(xs, y0 + y, Math.min(ww, 23 - xs), 1, rng.chance(0.5) ? B.deep : B.shadow); }
+      for (let n = w; n > 0; n--) p(x0 + rng.int(0, w - 1), y0 + rng.int(1, h - 2), rng.int(1, 2), 1, tone(x0, 0));
+    }
+    for (const [x, y] of [[6, rng.int(4, 18)], [15, rng.int(28, 42)]]) {
+      // the eyes where branches were: a dark chevron, its arms sloping down from the scar
+      p(x, y, 3, 1, B.shadow); p(x - 1, y + 1, 2, 1, B.shadow); p(x + 2, y + 1, 2, 1, B.shadow); p(x - 2, y + 2, 2, 1, B.deep); p(x + 3, y + 2, 2, 1, B.deep); p(x + 1, y + 1, 1, 2, B.deep);
+    }
+    for (let i = 0; i < 5; i++) {
+      // a strip of bark peeling: lit on its top, curled at one end, its shadow on the bark under it
+      const x = rng.int(3, 16), y = rng.int(1, H - 4), w = rng.int(3, 6), right = rng.chance(0.5);
+      p(x, y, w, 1, tone(x, 1)); p(x, y + 1, w, 1, tone(x, 0)); p(x + 1, y + 2, w - 1, 1, tone(x, -2));
+      p(right ? x + w : x - 1, y, 1, 2, tone(x, 1)); p(right ? x + w : x - 1, y + 2, 1, 1, tone(x, -2));
+    }
   } else {
     // An old tree's bark: no ruled ridges but a mottle of lighter and darker patches drawn out along the trunk, laid
     // over the planes of light (a patch is a step lighter or darker than its column), and crevices that wander, break
