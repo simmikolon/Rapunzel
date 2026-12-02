@@ -87,7 +87,7 @@ export const PLAYER_FOOT_INSET = 0;   // pogo tip is the sprite bottom
 // more often than with the prince.
 export const LORD_H = 184;             // (his sprite's, art/lord.js)
 export const LORD_BODY_W = 40;        // what can be hit and what lands: as wide as the prince's, so a branch is the same branch for both
-export const LORD_W = 80;
+export const LORD_W = 96;              // his sprite's width (art/lord.js; the pony in front of him, the cape and the rocket behind)
 export const ROCKET_ACCEL = 3000;     // upward, over and above gravity, while it burns (px/s^2)
 export const ROCKET_MAX_VY = 1500;    // it pushes him no faster than this; above it, it only holds him against gravity
 export const ROCKET_BURN = 0.5;       // seconds a charge burns

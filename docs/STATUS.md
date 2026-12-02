@@ -268,13 +268,13 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **The prince's horse, what is left:** Lord Springalot's pony is
-  still the small one beside him (the same for him, if wanted). The
-  Instagram pictures in `docs/social/` were made with the old prince
-  and were not made again (`node tools/social.mjs`). The horse covers
-  most of the jacket's braid and his right hand, which holds the
-  handlebar behind the horse's head; a rein in that hand or a hand on
-  the mane were thought of, not tried.
+- **What was left of the hobby horse, not merged:**
+  `element/hobbyhorse-leftovers`: the prince's right hand on the horse's
+  mane with a red rein to the halter; Lord Springalot on a big piebald
+  pony in front of his chest, as his father on the horse (24 art px
+  wide, his rocket's flame and the feather's wings moved with him); the
+  Instagram pictures and `site/og.png` made again. Seen in still
+  pictures only.
 
 - **The braid, plaited, not merged:** `element/braid` (on top of
   `element/organic-trees`) draws Rapunzel's braid as a herringbone of

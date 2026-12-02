@@ -19,13 +19,15 @@ import { rainbow, POWER_FX } from './powerups.js';
 //   h, bodyW, w   his height, the width of what can be hit, his sprite's width (px)
 //   jump    scales what pushes him up (a platform's bounce, a boost)
 //   halo, wingX, wingY   the boost shield's radius, where the feather's wings sit
-//   nozzleY  where his rocket's nozzle is over his feet while it burns (art/lord.js: its row in the burning pose)
+//   backX    how far his back is behind the pole (px; he stands behind it, his hobby horse or pony in front)
+//   nozzleY, nozzleX  where his rocket's nozzle is over his feet while it burns, and how far behind the pole
+//            (art/lord.js: its row in the burning pose, its column)
 //   rocket  null, or his rocket's numbers (config.js ROCKET_*): accel, maxVy, burn, tap, shield
 const ROCKET = { accel: ROCKET_ACCEL, maxVy: ROCKET_MAX_VY, burn: ROCKET_BURN, tap: ROCKET_TAP, shield: ROCKET_SHIELD };
 export const FIGURES = {
-  prince: { art: 'prince', h: PLAYER_H, bodyW: PLAYER_BODY_W, w: PLAYER_W, jump: 1, rocket: null, halo: 150, wingX: 16, wingY: 138 },
-  lord: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: 1, rocket: ROCKET, halo: 126, wingX: 13, wingY: 114, nozzleY: 112 },
-  kid: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: KID_JUMP, rocket: null, halo: 126, wingX: 13, wingY: 114, nozzleY: 112 },
+  prince: { art: 'prince', h: PLAYER_H, bodyW: PLAYER_BODY_W, w: PLAYER_W, jump: 1, rocket: null, halo: 150, wingX: 16, wingY: 138, backX: 8 },
+  lord: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: 1, rocket: ROCKET, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34 },
+  kid: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: KID_JUMP, rocket: null, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34 },
 };
 
 // Those of them who climb the tower: the title's switch chooses between them.
@@ -391,7 +393,7 @@ export class Player {
     this.boostCooldown = Math.max(this.boostCooldown, 0.06);                        // (the HUD's button is pressed in while it burns)
     this.landedOn = null;
     this.trailT -= dt;
-    if (this.trailT <= 0) { this.trailT = 1 / 40; this.world.particles.boostTrail(this.x - this.facing * 26, this.y + this.fig.nozzleY - 42); }
+    if (this.trailT <= 0) { this.trailT = 1 / 40; this.world.particles.boostTrail(this.x - this.facing * this.fig.nozzleX, this.y + this.fig.nozzleY - 42); }
   }
 
   // World detected the feet crossing a platform surface while falling.
@@ -557,7 +559,7 @@ export class Player {
 
     if (this.thrusting && F.rocket && this.state !== 'dead') {
       // the rocket's flame, out of the nozzle on his back, and its glow
-      const nx = sx - this.facing * 26 * this.sx, ny = sy - (F.nozzleY - 4) * this.sy;
+      const nx = sx - this.facing * F.nozzleX * this.sx, ny = sy - (F.nozzleY - 4) * this.sy;
       g.halo(nx, ny + 34, 76, '#ffb347', 0.55, { glow: 1 });
       g.blit(art.hud.flame[Math.floor(t * 18) % 2], nx, ny, { rot: Math.PI, sy: 1.25 + 0.2 * Math.sin(t * 40), alpha, glow: 1 });
     }
@@ -570,9 +572,9 @@ export class Player {
       if (fx === 'feather') {
         // two small wings on his back: spread and beating on the way down, folded on the way up
         const wing = art.powerups.wings[this.vy < 0 ? Math.floor(t * 7) % 2 : 1];
-        const wy = fy0 - F.wingY * this.sy;
-        g.blit(wing, fx0 + dx + F.wingX, wy, { alpha });
-        g.blit(wing, fx0 + dx - F.wingX, wy, { alpha, flip: true });
+        const wy = fy0 - F.wingY * this.sy, wx = fx0 + dx - this.facing * F.backX * this.sx;
+        g.blit(wing, wx + F.wingX, wy, { alpha });
+        g.blit(wing, wx - F.wingX, wy, { alpha, flip: true });
       }
       if (fx === 'cloak') {
         // a glassy prince: a pale rim so the player still sees him, what is left of him inside it

@@ -5969,4 +5969,25 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   canvases 77 MB at the start.
 - 2026-12-02: `element/prince-hobbyhorse` merged into `master` at
   Simon's word, from the pictures (the horse in front of him).
+- 2026-12-02: What was left of the hobby horse (`element/hobbyhorse-leftovers`,
+  at Simon's word: "go at the open things"). The prince's right hand is
+  on the horse's mane now, holding a red rein that runs to the halter's
+  ring (tried: no rein, a rein with a gold cuff; the plain hand and rein
+  read best); his left hand is on the handlebar as before. Lord
+  Springalot rides his pony as his father rides the horse: a piebald
+  pony's head, 12 x 12 art px (white with a brown ear and a brown patch
+  from its cheek down its neck, a dark mane, a button eye that makes his
+  faces, a pink muzzle, a red halter and rein), on top of the pole in
+  front of his chest, he two columns behind the pole, his right hand on
+  its mane. Cream as its base read too near his skin, so it is white
+  with brown patches. His sprite is 24 art px wide (20 before),
+  `LORD_W` 96; where his rocket's flame comes out is `nozzleX` in
+  `player.js` FIGURES (34 px behind the pole, was 26 in the code), and
+  the feather's wings sit on the back of either of them (`backX`, 8 px
+  behind the pole; the prince's had stayed at the pole when he stepped
+  behind it). His life in the HUD is drawn without the pony, as it was
+  cut before. The Instagram pictures (`node tools/social.mjs`) and the
+  link preview (`site/og.png`, from `site/dev/og.html`) made again with
+  the new prince; the preview shows today's tower and lanterns besides.
+  The simulator's reports the same.
 

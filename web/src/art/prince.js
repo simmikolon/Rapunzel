@@ -19,8 +19,9 @@ import { PAL as C } from '../palette.js';
 
 // The hobby horse's head, 14 x 14 art px, looking the way he rides: two
 // ears, a long face, a chestnut mane in tufts down its neck, a button eye
-// with a glint, a pink muzzle, a red halter with a gold ring, and a gold
-// band where it sits on the pole. Hand placed, from a map: `.` is nothing.
+// with a glint, a pink muzzle, a red halter with a gold ring (his rein runs
+// from it to his right hand on the mane), and a gold band where it sits on
+// the pole. Hand placed, from a map: `.` is nothing.
 const HORSE = [
   '.....s.W......',
   '....hsWPW.....',
@@ -140,16 +141,15 @@ function drawPrince(t, o) {
   p(11, bt, 4, 1, C.skinShade);                     // his neck, in his chin's shadow
   p(10, bt, 1, 1, C.gold); p(15, bt, 1, 1, C.gold);   // the collar
 
-  // --- Arms to the handlebar (it goes through the horse's neck: his right
-  // hand holds it behind the horse's head) ----------------------------------
+  // --- Arms: his left hand on the handlebar (it goes through the horse's
+  // neck), his right one on the horse's mane with the rein (below) -----------
   const armH = handleY - bt - 2;
   p(4, handleY, 18, 1, C.pole);                    // handlebar
   p(4, handleY, 1, 1, C.grip); p(21, handleY, 1, 1, C.grip);
   p(5, bt + 1, 2, armH, C.tunic); p(5, bt + 1, 1, armH, C.tunicDark);   // sleeves
   p(19, bt + 1, 2, armH, C.tunic); p(19, bt + 1, 1, 1, C.tunicHi);
-  p(4, handleY - 2, 2, 1, C.gold); p(20, handleY - 2, 2, 1, C.gold);          // cuffs
-  p(4, handleY - 1, 2, 2, C.skin); p(20, handleY - 1, 2, 2, C.skin);          // hands
-  p(4, handleY, 1, 1, C.skinShade); p(20, handleY, 1, 1, C.skinShade);
+  p(4, handleY - 2, 2, 1, C.gold);                  // cuff
+  p(4, handleY - 1, 2, 2, C.skin); p(4, handleY, 1, 1, C.skinShade);   // hand
 
   // --- Head ----------------------------------------------------------------
   p(9, ht, 8, 1, C.skin); p(8, ht + 1, 10, 9, C.skin);   // (its top corners knocked off: the hair is round there)
@@ -204,6 +204,9 @@ function drawPrince(t, o) {
     const top = HY + HORSE.length;                  // below its collar the pole goes down to the spring
     p(HX + 3, top, 2, springTop - top, C.pole);
     p(HX + 3, top, 1, springTop - top, C.poleHi);
+    // his right hand on the horse's mane, holding the rein that runs to the halter's ring
+    p(HX + 3, HY + 8, 3, 1, C.bridle); p(HX + 6, HY + 9, 4, 1, C.bridle);
+    p(HX + 1, HY + 7, 2, 2, C.skin); p(HX + 1, HY + 8, 2, 1, C.skinShade);
   }
 }
 
