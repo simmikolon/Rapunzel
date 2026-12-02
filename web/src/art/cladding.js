@@ -59,7 +59,7 @@ export function claddingDraws(wall) {
   // lichen on it, one or two are gone and show the dark of the battens, one
   // has slipped.
   function slateCourse(t, r, y, odd, gone = 0.012) {
-    const { p } = t, da = brick / 2;
+    const { p } = t, da = brick / 2, sr = new RNG((r.s ^ 0x7feb352d) >>> 0);      // (the wear's own stream: which slates are where stays)
     p(0, y, A, ROW, SLATE[2]);
     for (let a = -E - (odd ? da / 2 : 0); a < E; a += da) {
       const a0 = Math.max(a, -E), a1 = Math.min(a + da, E), x0 = Math.round(xOf(a0)), x1 = Math.round(xOf(a1)), w = x1 - x0;
@@ -75,6 +75,17 @@ export function claddingDraws(wall) {
       if (w >= 3) { p(x0, y + 1, 1, ROW - 2, step(SLATE, k + 1)); p(x0, y + ROW - 1, 1, 1, line); p(x1 - 1, y + ROW - 1, 1, 1, line); }      // the joint at its left, its rounded foot
       if (w >= 6) { p(x0 + 1, y + ROW - 1, 1, 1, step(SLATE, k + 1)); if (plane <= 2 && r.chance(0.5)) p(x0 + 2, y + 1, w - 4, 1, step(SLATE, k - 1)); }
       if (w >= 6 && r.chance(0.02)) { p(x0 + 1, y + ROW, w - 2, 2, step(SLATE, k)); p(x0 + 1, y + ROW + 2, w - 2, 1, line); }          // one that has slipped
+      // worn: split slates hang a little lower or end a little higher, a corner off, a nick out of a foot, a sheen where
+      // the light catches one, a pit, now and then a crack across, a tuft of moss where it stays wet
+      if (w < 4) continue;
+      const v = sr.next();
+      if (v < 0.22) p(x0 + sr.int(1, w - 2), y + ROW, sr.int(1, 2), 1, step(SLATE, k + 1));
+      else if (v < 0.4) p(x0 + sr.int(1, w - 2), y + ROW - 1, sr.int(1, 2), 1, line);
+      if (sr.chance(0.3)) p(sr.chance(0.5) ? x0 + 1 : x1 - 2, y + ROW - 1, 1, 1, line);
+      if (plane <= 2 && w >= 5 && sr.chance(0.3)) { const sx = x0 + sr.int(1, w - 3), sy = y + sr.int(1, 2); p(sx, sy, 2, 1, step(SLATE, k - 1)); p(sx + 1, sy + 1, 1, 1, step(SLATE, k - 1)); }
+      if (sr.chance(0.35)) p(x0 + sr.int(1, w - 2), y + sr.int(1, ROW - 2), 1, 1, step(SLATE, k + 1));
+      if (w >= 5 && sr.chance(0.06)) { const cx = x0 + sr.int(1, w - 3); p(cx, y + 1, 1, 1, line); p(cx + 1, y + 2, 1, 1, line); p(cx + 1, y + 3, 1, 1, line); }
+      if (plane >= 2 && sr.chance(0.06)) { p(x0 + sr.int(0, w - 3), y + ROW - 1, 2, 1, step(LICHEN, plane - 1)); p(x0 + 1, y + ROW - 2, 1, 1, step(LICHEN, plane - 2)); }
     }
     p(0, y, 1, ROW, SLATE_LINE[1]); p(A - 1, y, 1, ROW, SLATE_LINE[4]);
   }
@@ -105,12 +116,17 @@ export function claddingDraws(wall) {
   for (let k = -6; k <= 6; k++) { const a = (k + 0.5) * 2 * brick; if (Math.abs(a) < E * 0.985) POSTS.push({ a, x: Math.round(xOf(a)), w: Math.max(1, Math.round(4.3 * Math.cos(a))), plane: planeAt(a) }); }
   const RAIL = 4;
   function rail(t, y, h = RAIL) {
-    const { p } = t;
+    const { p } = t, gr = new RNG(7900 + y * 7 + h);
     for (let x = 0; x < A; x++) { const k = planeX[x]; p(x, y, 1, 1, step(BEAM, k - 1)); p(x, y + 1, 1, h - 2, BEAM[k]); p(x, y + h - 1, 1, 1, step(BEAM, k + 1)); }
+    // old oak: its grain along it, its lit edge worn away here and there, a knot or two, a split along it
+    for (let x = gr.int(0, 4); x < A - 3; x += gr.int(3, 8)) { const k = planeX[x], n = gr.int(2, 5); p(x, y + 1 + gr.int(0, Math.max(0, h - 3)), Math.min(n, A - x), 1, step(BEAM, k + 1)); }
+    for (let x = gr.int(2, 10); x < A - 2; x += gr.int(8, 16)) if (gr.chance(0.5)) p(x, y, gr.int(1, 2), 1, BEAM[planeX[x]]);
+    for (let i = gr.int(1, 2); i > 0; i--) { const x = gr.int(3, A - 5), k = planeX[x]; p(x, y + 1, 2, Math.max(1, h - 2), step(BEAM, k + 2)); p(x, y + 1, 1, 1, BEAM_DEEP); p(x + 1, y + 1, 1, 1, step(BEAM, k - 1)); }
+    if (gr.chance(0.5)) { const x = gr.int(4, A - 20); p(x, y + h - 2, gr.int(6, 14), 1, BEAM_DEEP); }
     for (const q of POSTS) p(q.x + (q.w >> 1), y + 1, 1, 1, step(BEAM, q.plane + 2));          // the pegs
   }
   function fieldRow(t, r, y, h) {
-    const { p, line } = t, y0 = y + RAIL, fh = h - RAIL;
+    const { p, line } = t, y0 = y + RAIL, fh = h - RAIL, pr = new RNG((r.s ^ 0x1b873593) >>> 0);      // (`pr`: the wear's own stream, so the braces stay where they were)
     for (let x = 0; x < A; x++) { const k = planeX[x]; p(x, y0, 1, fh, PLASTER[k]); p(x, y0, 1, 1, step(PLASTER, k + 1)); }
     // what is in a field: a brace, a cross, a rail of its own, a crack, a stain
     for (let i = 0; i < POSTS.length - 1; i++) {
@@ -129,7 +145,14 @@ export function claddingDraws(wall) {
       p(x0, y0, 1, fh, step(PLASTER, k + 1));                                      // in the shade right of its post
     }
     rail(t, y);
-    for (const q of POSTS) { p(q.x, y0, q.w, fh, BEAM[q.plane]); if (q.w >= 3) p(q.x, y0, 1, fh, step(BEAM, q.plane - 1)); }
+    for (const q of POSTS) {
+      p(q.x, y0, q.w, fh, BEAM[q.plane]); if (q.w >= 3) p(q.x, y0, 1, fh, step(BEAM, q.plane - 1));
+      // old oak: its grain down it, a check split into it, a knot
+      if (q.w < 2) continue;
+      for (let yy = y0 + pr.int(0, 3); yy < y0 + fh - 2; yy += pr.int(3, 7)) p(q.x + pr.int(q.w >= 3 ? 1 : 0, q.w - 1), yy, 1, pr.int(2, 4), step(BEAM, q.plane + 1));
+      if (q.w >= 3 && pr.chance(0.35)) { const yy = y0 + pr.int(1, Math.max(1, fh - 10)); p(q.x + pr.int(1, q.w - 1), yy, 1, pr.int(4, 9), step(BEAM, q.plane + 2)); }
+      if (q.w >= 3 && pr.chance(0.3)) { const yy = y0 + pr.int(2, fh - 3); p(q.x + 1, yy, 1, 1, BEAM_DEEP); p(q.x + 1, yy - 1, 1, 1, step(BEAM, q.plane - 1)); }
+    }
     p(0, y, 1, h, BEAM[2]); p(A - 2, y, 2, h, BEAM[4]);                            // the corner posts
   }
   function drawTimber(t, j) {
@@ -150,6 +173,7 @@ export function claddingDraws(wall) {
   function drawTimberBand(t) {
     const { p } = t;
     for (let x = 0; x < A; x++) { const k = planeX[x]; p(x, 0, 1, 1, step(BEAM, k - 1)); p(x, 1, 1, 2, BEAM[k]); p(x, 3, 1, 1, step(BEAM, k + 1)); p(x, 4, 1, 2, CAST); }
+    { const gr = new RNG(7950); for (let x = gr.int(0, 4); x < A - 3; x += gr.int(3, 8)) p(x, gr.int(1, 2), Math.min(gr.int(2, 5), A - x), 1, step(BEAM, planeX[x] + 1)); for (let x = gr.int(4, 12); x < A - 2; x += gr.int(10, 20)) { p(x, 1, 1, 1, BEAM_DEEP); p(x + 1, 0, 1, 1, BEAM[planeX[x]]); } }      // (its grain, its edge worn, knots)
     for (let k = -13; k <= 13; k++) {
       const a = k * brick; if (Math.abs(a) > E * 0.97) continue;
       const x = Math.round(xOf(a)), w = Math.max(1, Math.round(4 * Math.cos(a))), q = planeAt(a);
@@ -167,13 +191,15 @@ export function claddingDraws(wall) {
   const WIST_P = CLADDING_AREAS.wisteria.loop * H;
   const stemA = (s, u) => (s.a + s.amp * Math.sin(TAU * u * s.m / WIST_P + s.ph) + 0.03 * Math.sin(TAU * u * 5 / WIST_P + s.ph * 2)) * E;
   const light = (a) => Math.min(2, Math.max(0, planeAt(a) - 1));
-  function tail(t, r, x, y, len, a) {
+  // A tail of flowers: florets, not stripes: each row as wide as the tail is there give or take one, each floret lit on
+  // the left and in shade on the right with a chance either way, now and then one standing out (from `fr`, a stream of
+  // its own, so that where the tails hang stays as it was).
+  function tail(t, r, x, y, len, a, fr) {
     const { p } = t, B = BLOOM[light(a)];
     for (let i = 0; i < len; i++) {
-      const f = i / len, w = f < 0.45 ? 3 : f < 0.8 ? 2 : 1, xx = x - (w >> 1) + (w === 3 ? 0 : i % 2);
-      p(xx, y + i, w, 1, i % 3 === 2 ? B.shade : B.base);
-      if (w >= 2) p(xx, y + i, 1, 1, i % 2 ? B.base : B.hi);
-      if (w === 3) p(xx + 2, y + i, 1, 1, B.shade);
+      const f = i / len, w0 = f < 0.45 ? 3 : f < 0.8 ? 2 : 1, w = Math.max(1, Math.min(4, w0 + (fr.chance(0.25) ? fr.sign() : 0))), xx = x - (w >> 1) + (w0 < 3 && i % 2 ? 1 : 0);
+      for (let k = 0; k < w; k++) { const v = fr.next() + (k / Math.max(1, w - 1) - 0.5) * 0.5; p(xx + k, y + i, 1, 1, v < 0.28 ? B.hi : v < 0.72 ? B.base : B.shade); }
+      if (w >= 2 && fr.chance(0.2)) p(fr.chance(0.5) ? xx - 1 : xx + w, y + i, 1, 1, fr.chance(0.5) ? B.base : B.shade);
     }
     p(x, y + len, 1, 1, B.dark);
     if (r.chance(0.5)) p(x + (r.chance(0.5) ? 2 : -2), y + r.int(1, 3), 1, 1, B.hi);          // a floret beside it
@@ -181,9 +207,10 @@ export function claddingDraws(wall) {
   function leaves(t, r, x, y, a) {
     const { p } = t, G = LEAF[light(a)];
     p(x, y - 1, 2, 1, G.base); p(x, y - 2, 1, 1, r.chance(0.6) ? G.hi : G.base); if (r.chance(0.5)) p(x + 1, y + 1, 1, 1, G.dark);
+    p(x + 2, y - 2, 1, 1, G.base); p(x - 1, y - 1, 1, 1, G.dark);                  // (its leaflets in a pair, and one at its tip)
   }
   function drawWisteria(t, j) {
-    const { p } = t, r = new RNG(7500 + seedOf(j) * 23);
+    const { p } = t, r = new RNG(7500 + seedOf(j) * 23), fr = new RNG(7600 + seedOf(j) * 29);
     const u0 = typeof j === 'number' ? j * H : j === 'enter' ? -H : 0;             // how far up its loop the tile's foot is
     // where it thins out: at the area's lower end its stems hang down so far and end, at its upper end they begin so far up
     const from = (n) => (j === 'leave' ? [20, 30, 12][n] : 0), to = (n) => (j === 'enter' ? [34, 22, 40][n] : H);
@@ -193,6 +220,7 @@ export function claddingDraws(wall) {
         const u = u0 + (H - 1 - y), a = stemA(s, u), x = Math.round(xOf(a)), S = STEM[light(a)], thin = n === 1 || y < from(n) + 5 || y > to(n) - 5;
         p(x, y, thin ? 1 : 2, 1, S.base); if (!thin) p(x, y, 1, 1, S.hi);
         if (r.chance(0.05)) p(x + (thin ? 0 : 1), y, 1, 1, S.dark);
+        if (!thin && (u + n * 3) % 6 === 0) { p(x, y, 1, 1, S.dark); p(x + 1, y - 1, 1, 1, S.dark); }        // the stem twisted round itself, as old wisteria is
       }
       // its twigs, to either side in turn, none so low in the tile that its flowers would be cut off
       for (let y = Math.max(4, from(n) + 2) + r.int(0, 3), side = r.sign(); y < Math.min(36, to(n) - 3); y += r.int(4, 8), side = -side) {
@@ -208,13 +236,13 @@ export function claddingDraws(wall) {
         const x = x0 + Math.sign(x1 - x0) * i, y = w.y + Math.round(2.2 * (i / n) ** 2), a = w.a + (a1 - w.a) * (i / n);
         p(x, y, 1, 1, S.dark);
         if (i % 3 === 1) leaves(t, r, x, y, a);
-        if ((i % 5 === 2 || i === n) && y + 3 < H) tail(t, r, x, y + 1, Math.min(H - y - 3, r.int(6, 11)), a);
+        if ((i % 5 === 2 || i === n) && y + 3 < H) tail(t, r, x, y + 1, Math.min(H - y - 3, r.int(6, 11)), a, fr);
       }
     }
     // a tail or two from the stems themselves, and leaves along them
     WIST.stems.forEach((s, n) => {
-      for (let y = from(n) + 3; y < to(n) - 2; y += r.int(5, 9)) { const a = stemA(s, u0 + (H - 1 - y)), x = Math.round(xOf(a)); leaves(t, r, x + r.pick([-2, 2]), y, a); if (r.chance(0.35) && y < 36) tail(t, r, x + r.pick([-2, 3]), y + 1, r.int(5, 8), a); }
-      if (j === 'enter') { const y = to(n), a = stemA(s, u0 + (H - 1 - y)); tail(t, r, Math.round(xOf(a)), y, 7, a); }      // each hanging end in flower
+      for (let y = from(n) + 3; y < to(n) - 2; y += r.int(5, 9)) { const a = stemA(s, u0 + (H - 1 - y)), x = Math.round(xOf(a)); leaves(t, r, x + r.pick([-2, 2]), y, a); if (r.chance(0.35) && y < 36) tail(t, r, x + r.pick([-2, 3]), y + 1, r.int(5, 8), a, fr); }
+      if (j === 'enter') { const y = to(n), a = stemA(s, u0 + (H - 1 - y)); tail(t, r, Math.round(xOf(a)), y, 7, a, fr); }      // each hanging end in flower
     });
   }
 
@@ -234,29 +262,66 @@ export function claddingDraws(wall) {
       p(x0, 2, pier, 8, st); if (pier > 1) p(x0 + pier - 1, 2, 1, 8, sh); if (pier > 2) p(x0, 2, 1, 8, step(STONE, k - 1));
       p(x0, 10, pier, 1, sh); p(x0, 11, Math.max(1, pier - 1), 1, step(STONE, k + 2));               // its corbel
     });
+    // worn (from a stream of its own, and small: the frieze runs under storey after storey): pits in the piers and the
+    // stone over the arches, a head's edge chipped, a corbel broken short, lichen, a tuft of moss on a sill
+    const r = new RNG(7810);
+    round(brick * 0.95, (x0, x1, k) => {
+      const w = x1 - x0, pier = w >= 9 ? 3 : w >= 5 ? 2 : 1, sh = step(STONE, k + 1);
+      if (w < 5) return;
+      if (r.chance(0.5)) p(x0 + r.int(0, pier - 1), r.int(3, 8), 1, 1, step(STONE, k + 2));
+      if (r.chance(0.4)) p(x0 + r.int(0, w - 2), r.int(0, 1), r.int(1, 2), 1, r.chance(0.5) ? sh : step(STONE, k - 1));
+      if (r.chance(0.35)) p(x0 + pier + r.int(1, Math.max(1, w - pier - 2)), 2, 1, 1, sh);
+      if (r.chance(0.2)) p(x0, 11, Math.max(1, pier - 1), 1, CAST);
+      if (k <= 2 && r.chance(0.2)) p(x0 + r.int(0, w - 2), 0, 2, 1, LICHEN[0]);
+      if (k >= 2 && r.chance(0.15)) { p(x0 + pier + 1, 9, 2, 1, LICHEN[2]); p(x0 + pier + 1, 8, 1, 1, LICHEN[1]); }
+    });
   }
   // Teeth: small blocks under the course with the dark between them.
   function drawDentils(t) {
     const { p } = t;
     p(0, 0, A, 2, CAST);
-    round(brick * 0.3, (x0, x1, k) => { const w = Math.max(1, Math.ceil((x1 - x0) * 0.6)); p(x0, 0, w, 3, step(STONE, k + 1)); p(x0, 0, w, 1, STONE[k]); p(x0, 3, w, 1, CAST); });
+    // (worn: here and there a tooth chipped short at its foot or its corner, one broken off, a pit)
+    const r = new RNG(7820);
+    round(brick * 0.3, (x0, x1, k) => {
+      const w = Math.max(1, Math.ceil((x1 - x0) * 0.6)), u = r.next();
+      if (u < 0.04) { p(x0, 0, w, 1, step(STONE, k + 2)); return; }                                  // broken off: its stump
+      const h = u < 0.12 ? 2 : 3;
+      p(x0, 0, w, h, step(STONE, k + 1)); p(x0, 0, w, 1, STONE[k]); p(x0, h, w, 1, CAST);
+      if (w >= 2 && r.chance(0.15)) p(x0 + (r.chance(0.5) ? 0 : w - 1), h - 1, 1, 1, CAST);
+      if (w >= 2 && r.chance(0.2)) p(x0 + r.int(0, w - 1), 1, 1, 1, step(STONE, k + 2));
+    });
   }
   // A chequer: two rows of small squares, light and dark stone in turn.
   function drawChecker(t) {
     const { p } = t;
-    round(brick * 0.22, (x0, x1, k, n) => { const w = x1 - x0, a = step(STONE, k - 1), b = step(STONE, k + 2); p(x0, 0, w, 3, n % 2 ? a : b); p(x0, 3, w, 2, n % 2 ? b : a); });
+    // (worn: not every square of quite the same stone, corners off, a pit, now and then a crack across one)
+    const r = new RNG(7830);
+    round(brick * 0.22, (x0, x1, k, n) => {
+      const w = x1 - x0, d = r.chance(0.12) ? r.sign() : 0, a = step(STONE, k - 1 + d), b = step(STONE, k + 2 + (r.chance(0.12) ? -1 : 0));
+      p(x0, 0, w, 3, n % 2 ? a : b); p(x0, 3, w, 2, n % 2 ? b : a);
+      if (w >= 2 && r.chance(0.3)) p(x0 + (r.chance(0.5) ? 0 : w - 1), r.chance(0.5) ? 0 : 4, 1, 1, step(STONE, k + 3));
+      if (w >= 2 && r.chance(0.2)) p(x0 + r.int(0, w - 1), r.int(0, 4), 1, 1, step(STONE, k + (n % 2 ? 1 : 3)));
+      if (w >= 3 && r.chance(0.08)) { p(x0, 1, 1, 1, step(STONE, k + 3)); p(x0 + 1, 2, 1, 1, step(STONE, k + 3)); p(x0 + 2, 3, 1, 1, step(STONE, k + 3)); }
+    });
     p(0, 5, A, 1, CAST);
   }
   // Glazed tiles: blue and gold in turn, each with a small flower of the other colour, between two lines of stone.
   function drawTiles(t) {
     const { p } = t, G = wall.glaze;
     for (let x = 0; x < A; x++) { const k = planeX[x]; p(x, 0, 1, 1, step(STONE, k + 1)); p(x, 6, 1, 1, step(STONE, k + 2)); }
+    // (worn: the glaze crazed on one, a corner chipped off another down to the clay, one tile gone and the bed it lay in
+    // showing, the glaze worn thin where the rain runs)
+    const r = new RNG(7840), CLAY = '#b07a5a', BED = step(STONE, 3);
     round(brick * 0.43, (x0, x1, k, n) => {
-      const w = x1 - x0, l = Math.min(2, Math.max(0, k - 1)), own = (n % 2 ? G.gold : G.blue)[l], other = (n % 2 ? G.blue : G.gold)[l], xc = x0 + (w >> 1);
+      const w = x1 - x0, l = Math.min(2, Math.max(0, k - 1)), own = (n % 2 ? G.gold : G.blue)[l], other = (n % 2 ? G.blue : G.gold)[l], xc = x0 + (w >> 1), u = r.next();
+      if (u < 0.04 && w >= 3) { p(x0, 1, w, 5, BED); p(x0, 1, 1, 5, wall.joint); p(x0 + 1, 1, w - 1, 1, CAST); return; }      // gone
       p(x0, 1, w, 5, own); p(x0, 1, 1, 5, wall.joint);
       if (w >= 3) p(xc, 3, 1, 1, other);
       if (w >= 5) { p(xc - 1, 3, 3, 1, other); p(xc, 2, 1, 3, other); p(xc, 3, 1, 1, (n % 2 ? G.gold : G.blue)[0]); }
       if (w >= 3) p(x0 + 1, 1, w - 1, 1, (n % 2 ? G.gold : G.blue)[Math.max(0, l - 1)]);
+      if (w >= 3 && u > 0.04 && u < 0.18) { p(x0 + w - 1, 5, 1, 1, CLAY); if (r.chance(0.5)) p(x0 + w - 2, 5, 1, 1, CLAY); }        // a corner chipped to the clay
+      else if (w >= 4 && u < 0.3) { p(x0 + 1, r.int(2, 4), 1, 1, (n % 2 ? G.gold : G.blue)[2]); p(x0 + 2, r.int(1, 5), 1, 1, (n % 2 ? G.gold : G.blue)[2]); }   // crazed
+      else if (w >= 3 && u < 0.4) p(x0 + 1, 4, w - 2, 1, (n % 2 ? G.gold : G.blue)[Math.max(0, l - 1)]);                       // worn thin
     });
   }
 

@@ -1510,7 +1510,15 @@ false bow on the braid that is a moth and flies up.
   is lit, a tuft of moss where it is not), and the old big stones
   (`stoneCourse`: a mottle, the light stopping short, bites out of the
   top edge, now and then a crack, lichen, moss in the bed under them).
-  Purely for the eye.
+  And the wall's other skins and friezes (`art/cladding.js`): slates
+  that hang a little lower or end a little higher, with a corner off, a
+  sheen, a pit, now and then a crack and a tuft of moss; old oak in the
+  timber, its grain along rails and down posts, knots, checks split
+  into the posts; wisteria's tails in florets, not stripes, its stems
+  twisted round themselves, its leaves in pairs; the arcade's piers
+  pitted and its corbels broken short in places, a tooth chipped or
+  broken off, the chequer's stones not all of one tone, a glazed tile
+  crazed, chipped to the clay, or gone. Purely for the eye.
 - ✅ the lawn is grass, not stripes (`art/tiles.js` drawGround): three
   depths of it, each one's upper edge a row of tufts (the middle
   blades the tallest, bare places between some), the lit grass along
@@ -5893,3 +5901,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   first), each with only small marks. The stones' wear is from a
   stream of its own, so the blocks and their pits are where they were.
   Two sprites more; the atlas as big as it was.
+- 2026-12-02: The slates, the timber, the wisteria and the friezes worn
+  as the rest of the wall is (`element/organic-cladding`, at Simon's
+  word; catalogue: the bricks are old). All from streams of their own,
+  so slates, braces, twigs and tails stay where they were. Tried and
+  taken out again: plaster fallen off a timber field to show the laths
+  behind it; at the wall's size it read as a small dark sign, not as a
+  hole. The friezes run under storey after storey, so their marks are
+  few and small. No new sprite.
