@@ -1886,6 +1886,19 @@ false bow on the braid that is a moth and flies up.
   off, when frames run long); a bitmap font for the score text.
 
 **Themes, worlds, hair**
+- ✅ Rapunzel's braid is plaited (`art/tiles.js` plaitAt, drawBraidSegment;
+  `element/braid`): a herringbone of locks, each an oval tilted down
+  toward the middle, left and right in turn, every one coming out over
+  the one above and going in under the one below; lit along its upper
+  edge with a streak of gloss on its crest, in shade along its foot and
+  where it goes under, a strand along it. A length is one turn of the
+  plait (10 art px, the step it is hung at), so the lengths join without
+  a seam; five of them lean -2 to 2 art px and the one that follows the
+  sway's curve from there to the next is hung (`background.js`
+  braidLength, inside too), two looks of stray hairs by its place. The
+  cut end frays into strands; on the lawn the plait lies along the grass,
+  tied off with the sign's bow, a tuft of loose hair beyond it. Purely
+  for the eye: where it hangs and how it sways are as they were.
 - 💡 towers in snow, rain, summer, jungle, night, space; a parallel
   universe palette; selectable worlds on a map once unlocked.
 - 💡 alternative braids and changing hair colors (also store cosmetics).
@@ -5872,3 +5885,13 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   while its lit top stays one flat line, and leaves are masses of single
   leaves. Same sprites and sizes: the atlas is as big as it was; purely
   for the eye.
+- 2026-12-02: The braid plaited (`element/braid`, branched from
+  `element/organic-trees`, at Simon's word). It was two ellipses with a
+  streak of light, 12 art px tall and hung every 10, so that it read as
+  a chain of yellow lumps, and each length was only moved sideways with
+  the sway, so that it went down in steps. Now it is a plait of three
+  strands as a field of tilted ovals (catalogue: Rapunzel's braid is
+  plaited), each length exactly one turn of it and leaning with the
+  curve; the cut end and the end on the lawn with it. Ten small
+  sprites for one; the atlas as before within its budget, nothing
+  allocated per frame (a length is picked, not built).

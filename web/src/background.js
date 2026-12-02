@@ -235,6 +235,14 @@ export class Background {
   // A new round reseeds what can touch gameplay (the gusts that swing the braid).
   reset(rng) { this.atmo.reset(rng); this.lights.reset(); this.doves.clear(); }
 
+  // The length of the braid hung at layer height ly (its top at ly + step, its foot at ly): the one that leans as the
+  // braid runs from here to the next length down (art/tiles.js braids: -2 .. 2 art px from head to foot), and one of
+  // two looks by its place, so that its stray hairs are not the same all the way down.
+  braidLength(ly, step, time) {
+    const lean = Math.max(-2, Math.min(2, Math.round((this.braidX(ly - step, time) - this.braidX(ly, time)) / PX)));
+    return this.art.tiles.braids[Math.abs(Math.round(ly / step)) % 3 === 1 ? 1 : 0][lean + 2];
+  }
+
   // Horizontal offset of the braid at world height y (a slow travelling wave).
   braidX(y, time) {
     const amp = this.swayAmp + this.atmo.gustEnv() * 40;   // gusts swing the braid a little wider
@@ -993,7 +1001,7 @@ export class Background {
     const cutLy = cut ? cut.ly : -Infinity;
     const bottom = Math.max(-240, camF - 60, cutLy);
     for (let ly = start; ly >= bottom; ly -= step) {
-      g.blit(t.braid, W / 2 + this.braidX(ly, time) + cam.ox, H - (ly + step - camF) + cam.oy);
+      g.blit(this.braidLength(ly, step, time), W / 2 + this.braidX(ly, time) + cam.ox, H - (ly + step - camF) + cam.oy);
     }
     if (rail != null && top === rail && top > camF - 40 && top < camF + H + 40) g.blit(this.art.sign.bow, W / 2 + this.braidX(top, time) + cam.ox, H - (top - camF) + cam.oy + 8);
     if (cut && cut.loose) {

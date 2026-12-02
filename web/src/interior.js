@@ -219,9 +219,9 @@ export class Interior {
 
   // The braid outside, as far as the windows show it.
   drawBraid(g, cam, time) {
-    const s = this.art.tiles.braid, step = 40, camF = cam.layerY(PARALLAX_BRAID);
+    const step = 40, camF = cam.layerY(PARALLAX_BRAID);
     for (let ly = Math.floor((camF + H + 60) / step) * step; ly >= camF - 60; ly -= step) {
-      g.blit(s, W / 2 + this.bg.braidX(ly, time) + cam.ox, H - (ly + step - camF) + cam.oy);
+      g.blit(this.bg.braidLength(ly, step, time), W / 2 + this.bg.braidX(ly, time) + cam.ox, H - (ly + step - camF) + cam.oy);
     }
   }
 

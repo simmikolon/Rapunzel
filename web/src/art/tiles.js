@@ -156,35 +156,100 @@ function drawPath(t) {
   }
 }
 
-// Braid segment: 14 x 12 art px, tiled downward along the sway curve.
-function drawBraidSegment(t) {
-  const { p, disc, ellipse } = t;
-  // two interlocking strands
-  ellipse(5, 4, 4, 3, C.braid); ellipse(9, 9, 4, 3, C.braid);
-  ellipse(9, 2, 3, 2, C.braidShade); ellipse(5, 10, 3, 2, C.braidShade);
-  p(4, 2, 3, 1, C.braidHi); p(8, 8, 3, 1, C.braidHi);
-  p(1, 5, 2, 1, C.braidDark); p(11, 11, 2, 1, C.braidDark); p(2, 11, 1, 1, C.braidDark); p(12, 3, 1, 1, C.braidDark);
+// --- Rapunzel's braid -------------------------------------------------------------
+// A plait of three strands, as it is seen from in front: a column of locks,
+// each a lens that crosses it slantwise from one side to the other, the next
+// from the other side and in front of it, so that every lock comes out over
+// the one above and goes in under the one below. Lit from the upper left:
+// a lock is lit along its upper edge with a streak of gloss, in shade along
+// its lower edge and where it goes in under the next, a dark crease there;
+// a strand or two of its hair runs along it. `plaitAt(u, v)` is the plait as
+// a field (u along it, a lock every PLAIT.half art px, v across it from its
+// middle) and gives the colour there or null; the sprites sample it.
+const PLAIT = { half: 5, off: 1.6, a: 7, b: 2.9, tilt: 55 * Math.PI / 180 };
+function plaitAt(u, v, slim = 1) {
+  const { half, off, a, b, tilt } = PLAIT, cs = Math.cos(tilt), sn = Math.sin(tilt);
+  const i1 = Math.floor(u / half) + 1;
+  for (let i = i1; i >= i1 - 2; i--) {                       // the lowest lock that reaches (u, v) is in front
+    // lock i: an oval left of the middle (i even) or right of it (i odd), its long axis tilted down toward the middle,
+    // so that two locks side by side make a V and the plait a herringbone
+    const side = ((i % 2) + 2) % 2 ? 1 : -1, ev = -side * cs, eu = sn, dv = v - side * off * slim, du = u - (i * half + half / 2);
+    const along = (dv * ev + du * eu) / a, across = ((-dv * eu + du * ev) * (ev > 0 ? 1 : -1)) / (b * slim);
+    if (along * along + across * across > 1) continue;
+    // `across` < 0 its upper edge, > 0 its lower; `along` < 0 its outer end, > 0 the end that goes in under the next
+    if (across > 0.7 || along > 0.8) return C.braidDark;     // the crease along its foot, and where it goes in under the next
+    if (across > 0.28 || along > 0.58 || along < -0.82) return C.braidShade;
+    if (across < -0.42 && along > -0.62 && along < -0.02) return C.braidHi;   // its gloss, on its crest
+    if (Math.abs(across - 0.05) < 0.13 && along > -0.2 && along < 0.45) return C.braidShade;      // a strand along it
+    return C.braid;
+  }
+  return null;
+}
+// A length of the braid, 14 x PLAIT.half * 2 art px (one turn of the plait, so that lengths laid one under the next
+// join without a seam), the anchor its top middle. `lean`: art px its foot stands right of its head, so that it
+// follows the sway's curve (background.js picks it by how the braid runs there). `look`: which stray hairs it has.
+function drawBraidSegment(t, lean = 0, look = 0) {
+  const { p } = t;
+  const H = PLAIT.half * 2, cx = 7;
+  for (let y = 0; y < H; y++) for (let x = 0; x < 14; x++) {
+    const col = plaitAt(y + 0.5, x + 0.5 - cx - lean * (y + 0.5) / H);
+    if (col) p(x, y, 1, 1, col);
+  }
+  // a hair or two that has come loose and curls off the side, from where the plait's edge is on its row
+  const r = new RNG(70 + look * 13 + lean);
+  for (let n = look ? 2 : 1; n > 0; n--) {
+    const y = r.int(1, H - 4), right = r.chance(0.5), k = right ? 1 : -1, col = right ? C.braidShade : C.braidHi;
+    let x0 = right ? 13 : 0;
+    while (x0 > 0 && x0 < 13 && !plaitAt(y + 0.5, x0 + 0.5 - cx - lean * (y + 0.5) / H)) x0 -= k;      // in from the side to the plait's edge
+    if (x0 + k < 0 || x0 + 2 * k > 13) continue;
+    p(x0 + k, y, 1, 1, col); p(x0 + 2 * k, y + 1, 1, 1, col); if (look) p(x0 + 2 * k, y + 2, 1, 1, col);
+  }
 }
 
-// The frayed end of a cut braid: 14 x 10 art px hanging from the last
-// whole bit (anchor top centre; drawn upside down for a falling piece's top).
+// The frayed end of a cut braid: 14 x 10 art px hanging from the last whole
+// length (anchor top centre; drawn upside down for a falling piece's top):
+// two rows of plait, then the hair let loose, strands of every length
+// fanning out and thinning to their tips.
 function drawBraidCut(t) {
-  const { p, line } = t;
-  p(3, 0, 8, 2, C.braid); p(4, 0, 6, 1, C.braidHi);
-  line(4, 2, 1, 8, C.braidShade); line(6, 2, 5, 9, C.braid); line(8, 2, 9, 9, C.braid); line(10, 2, 13, 8, C.braidShade);
-  p(1, 8, 1, 1, C.braidDark); p(13, 8, 1, 1, C.braidDark); p(5, 9, 1, 1, C.braidDark); p(9, 9, 1, 1, C.braidDark);
+  const { p } = t;
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 14; x++) { const col = plaitAt(y + 0.5, x + 0.5 - 7); if (col) p(x, y, 1, 1, col); }
+  for (const [x0, dx, len, col] of [[3, -2, 6, C.braidShade], [4, -1, 8, C.braid], [5, -1, 7, C.braidHi], [6, 0, 9, C.braid], [7, 0, 6, C.braidShade], [8, 1, 8, C.braid], [9, 1, 7, C.braidHi], [10, 2, 5, C.braidShade], [11, 3, 6, C.braid]]) {
+    for (let i = 0; i < len; i++) { const x = Math.round(x0 + dx * (i / len) * 1.4), y = 2 + i; p(x, y, 1, 1, i === len - 1 ? C.braidDark : col); }
+  }
 }
 
+// The loose end of the braid on the lawn, 36 x 14 art px (the anchor where it
+// lies on the lawn's line; the braid comes down at about x = 7): the plait
+// lying along the grass from there, tied off with a ribbon in a bow, and
+// beyond the bow a tuft of loose hair.
 function drawBraidEnd(t) {
-  const { p, disc, ellipse } = t;
-  // the loose end of the braid pooling on the grass
-  ellipse(16, 8, 14, 5, C.braidShade);
-  ellipse(14, 6, 12, 4, C.braid);
-  ellipse(20, 5, 6, 2, C.braidHi);
-  p(6, 7, 1, 1, C.braidDark); p(22, 10, 2, 1, C.braidDark);
-  // a bow at the end
-  disc(29, 4, 2, C.ribbon); disc(33, 4, 2, C.ribbon); p(30, 3, 3, 3, C.ribbonHi);
+  const { p } = t;
+  // the plait lying along the lawn from where it came down (seen from above, lying: a little thinner than it hangs)
+  for (let x = 2; x < 24; x++) {
+    const cy = 9.2 - Math.sin(x / 8) * 0.8, y0 = Math.round(cy - 3);
+    p(x, y0, 1, 6, C.braidShade); p(x, y0 + 5, 1, 1, C.braidDark);                         // its body, under the locks
+    for (let y = 0; y < 14; y++) { const col = plaitAt(x + 0.5, (y + 0.5 - cy) / 0.74); if (col) p(x, y, 1, 1, col); }
+  }
+  // the tuft beyond the bow: loose hair fanning out over the grass
+  for (const [y0, dy, len, col] of [[6, -2, 7, C.braid], [7, -1, 9, C.braidHi], [8, 0, 10, C.braid], [9, 0, 9, C.braidShade], [10, 1, 9, C.braid], [11, 2, 7, C.braidShade], [12, 2, 5, C.braid]]) {
+    for (let i = 0; i < len; i++) { const x = 25 + i; if (x < 36) p(x, Math.round(y0 + dy * i / len), 1, 1, i === len - 1 ? C.braidDark : col); }
+  }
+  // the ribbon round it where the plait ends, and its bow (the one on the title's sign, which reads at any size)
+  const B = { a: C.bowDark, b: C.bow, c: C.bowHi };
+  BRAID_BOW.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (B[row[x]]) p(16 + x, y, 1, 1, B[row[x]]); });
 }
+const BRAID_BOW = [
+  '..aaa....aaa..',
+  '.acbba..abbca.',
+  '.abbbaaaabbba.',
+  '.abbbaccabbba.',
+  '..abbbccbbba..',
+  '...aabccbaa...',
+  '....ab..ba....',
+  '...abb..bba...',
+  '...ab....ba...',
+  '....a....a....',
+];
 
 // Falling leaves: 5 x 4 art px, three colorways. Anchor center.
 function drawLeaf(t, variant) {
@@ -260,7 +325,9 @@ export function buildTiles() {
   const forest = [0, 1].map((v) => makeSprite(192, 48, (t) => drawForest(t, v), { ax: 0.5, ay: 1 }));
   const ground = makeSprite(192, 36, (t) => drawGround(t), { ax: 0.5, ay: 0 }, { ayPx: 4 * PX });
   const path = makeSprite(PATH.w, PATH.h, (t) => drawPath(t), { ax: 0.5, ay: 0 });
-  const braid = makeSprite(14, 12, (t) => drawBraidSegment(t), { ax: 0.5, ay: 0 });
+  // the braid's lengths: [look][lean + 2], leaning -2 .. 2 art px from head to foot; `braid` is the straight one
+  const braids = [0, 1].map((look) => [-2, -1, 0, 1, 2].map((lean) => makeSprite(14, PLAIT.half * 2, (t) => drawBraidSegment(t, lean, look), { ax: 0.5, ay: 0 })));
+  const braid = braids[0][2];
   const braidEnd = makeSprite(36, 14, (t) => drawBraidEnd(t), { ax: 0.4, ay: 1 });
   const braidCut = makeSprite(14, 10, (t) => drawBraidCut(t), { ax: 0.5, ay: 0 });
   const clouds = [[28, 10], [40, 13], [54, 16]].map(([w, h]) => makeSprite(w, h, (t) => drawCloud(t, w, h), { ax: 0.5, ay: 0.5 }));
@@ -272,5 +339,5 @@ export function buildTiles() {
   const birdL = birdR.map(flipH);
   const butterflies = [0, 1, 2].map((c) => [0, 1].map((f) => makeSprite(7, 5, (t) => drawButterfly(t, c, f), { ax: 0.5, ay: 0.5 })));
   const acorn = makeSprite(4, 5, (t) => drawAcorn(t), { ax: 0.5, ay: 0.5 });
-  return { tower, towerBand, towerBands: wall.bands, towerFriezes: wall.friezes, towerAreas: wall.areas, towerFoot: wall.foot, forest, ground, path, braid, braidEnd, braidCut, clouds, moon, leaves, boughL, boughR, birdR, birdL, butterflies, acorn };
+  return { tower, towerBand, towerBands: wall.bands, towerFriezes: wall.friezes, towerAreas: wall.areas, towerFoot: wall.foot, forest, ground, path, braid, braids, braidEnd, braidCut, clouds, moon, leaves, boughL, boughR, birdR, birdL, butterflies, acorn };
 }
