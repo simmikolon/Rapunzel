@@ -71,7 +71,7 @@ export const TILT_FEEL = { low: TILT_FULL, mid: 16, high: 12 };
 export const SWIPE = { full: 110, dead: 8, tapTime: 0.22, tapMove: 14 };
 
 // Player body
-export const PLAYER_W = 152;      // his sprite's width (art/prince.js; the hobby horse's head and his cape reach out to either side)
+export const PLAYER_W = 120;      // his sprite's width (art/prince.js; the hobby horse's head and his cape reach out to either side)
 export const PLAYER_H = 232;
 export const PLAYER_BODY_W = 40;      // narrow collision box like the original (30 pt)
 export const PLAYER_FOOT_INSET = 0;   // pogo tip is the sprite bottom

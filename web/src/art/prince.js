@@ -2,12 +2,14 @@ import { makeSprite, flipH, tint } from './sprite.js';
 import { PAL as C } from '../palette.js';
 
 // The prince on his pogo stick, which is a hobby horse: a stuffed white
-// horse's head on a stick at the handlebar's end, the joke of the whole
-// thing (the original app icon has it). 38 x 58 art pixels = 152 x 232
-// logical; he is as tall as the original RPPlayerEntity's texture, and as
-// wide in the middle (the pole is the sprite's middle), the horse's head
-// and his cape reach out to either side. Anchor: bottom-center (the
-// rubber tip of the pogo stick).
+// horse's head on top of its pole, the joke of the whole thing (the
+// original app icon has it). He rides it as one rides a hobby horse: seen
+// from the side and a little from the front, the pole stands before him
+// and the horse's head is in front of his chest, looking the way he goes;
+// he stands a little behind the pole, toward his cape. 30 x 58 art pixels
+// = 120 x 232 logical; he is as tall as the original RPPlayerEntity's
+// texture. Anchor: bottom-center (the rubber tip of the pogo stick, the
+// pole is the sprite's middle).
 //
 // All poses come from one parametrized drawing so proportions stay
 // consistent: springGap (1 compressed .. 3 extended), legBend (0..3),
@@ -18,8 +20,7 @@ import { PAL as C } from '../palette.js';
 // The hobby horse's head, 14 x 14 art px, looking the way he rides: two
 // ears, a long face, a chestnut mane in tufts down its neck, a button eye
 // with a glint, a pink muzzle, a red halter with a gold ring, and a gold
-// band where it is tied onto its stick (which his hand holds, so it is not
-// drawn). Hand placed, from a map: `.` is nothing.
+// band where it sits on the pole. Hand placed, from a map: `.` is nothing.
 const HORSE = [
   '.....s.W......',
   '....hsWPW.....',
@@ -58,29 +59,29 @@ function drawPrince(t, o) {
   const bottom = 57;
 
   // --- Pogo stick: rubber tip and spring ---------------------------------
-  p(17, bottom - 2, 4, 3, C.rubber);
-  p(18, bottom - 3, 2, 1, C.rubber);
+  p(13, bottom - 2, 4, 3, C.rubber);
+  p(14, bottom - 3, 2, 1, C.rubber);
   if (o.flame) {
     // Boost flame below / around the tip.
-    p(15, bottom - 1, 8, 2, C.flame3);
-    p(16, bottom - 3, 6, 3, C.flame2);
-    p(17, bottom - 5, 4, 3, C.flame1);
-    p(14, bottom - 4, 2, 2, C.flame2);
-    p(22, bottom - 4, 2, 2, C.flame2);
-    p(13, bottom, 1, 1, C.flame3); p(24, bottom, 1, 1, C.flame3);
+    p(11, bottom - 1, 8, 2, C.flame3);
+    p(12, bottom - 3, 6, 3, C.flame2);
+    p(13, bottom - 5, 4, 3, C.flame1);
+    p(10, bottom - 4, 2, 2, C.flame2);
+    p(18, bottom - 4, 2, 2, C.flame2);
+    p(9, bottom, 1, 1, C.flame3); p(20, bottom, 1, 1, C.flame3);
   }
   let y = bottom - 4;
   for (let i = 0; i < 5; i++) {
-    p(16, y, 6, 1, i % 2 ? C.springHi : C.spring);
-    p(16, y, 1, 1, C.pole);
-    if (i < 4) p(18, y - gap, 2, gap, C.pole); // pole segment between coils
+    p(12, y, 6, 1, i % 2 ? C.springHi : C.spring);
+    p(12, y, 1, 1, C.pole);
+    if (i < 4) p(14, y - gap, 2, gap, C.pole); // pole segment between coils
     y -= gap;
   }
   const springTop = y + gap;          // y of the top coil
   const pegY = springTop - 2;         // foot peg sits on the spring
-  p(11, pegY, 16, 2, C.pole);
-  p(11, pegY, 16, 1, C.poleHi);
-  p(11, pegY, 1, 2, C.grip); p(26, pegY, 1, 2, C.grip);
+  p(7, pegY, 16, 2, C.pole);
+  p(7, pegY, 16, 1, C.poleHi);
+  p(7, pegY, 1, 2, C.grip); p(22, pegY, 1, 2, C.grip);
 
   // --- Rider geometry (relative to the peg) ------------------------------
   const legH = 7 - legBend;
@@ -88,34 +89,30 @@ function drawPrince(t, o) {
   const legTop = bootTop - legH;
   const bt = legTop - 11;             // the top of his body
   const ht = bt - 11;                 // the top of his head
-  const handleY = bt + 5;
-
-  // Pole from handlebar down to the spring (behind everything else).
-  p(18, handleY, 2, springTop - handleY, C.pole);
-  p(18, handleY, 1, springTop - handleY, C.poleHi);
+  const HX = 11, HY = bt - 1, handleY = bt + 6;   // the horse map's corner (its gold band on the pole, its ears under his chin), the handlebar
 
   // --- Cape (behind the body) --------------------------------------------
   const capeDir = o.cape || 'neutral';
   if (capeDir === 'neutral') {
-    poly([[13, bt], [10, bt + 13], [15, bt + 12], [16, bt + 1]], C.cape);
-    p(10, bt + 2, 1, 9, C.capeHi);
-    line(12, bt + 3, 12, bt + 11, C.capeDark);
+    poly([[7, bt], [4, bt + 13], [9, bt + 12], [10, bt + 1]], C.cape);
+    p(4, bt + 2, 1, 9, C.capeHi);
+    line(6, bt + 3, 6, bt + 11, C.capeDark);
   } else if (capeDir === 'down') {
-    poly([[13, bt], [8, bt + 18], [13, bt + 17], [16, bt + 1]], C.cape);
-    line(9, bt + 3, 8, bt + 14, C.capeHi);
-    line(12, bt + 4, 11, bt + 16, C.capeDark);
+    poly([[7, bt], [2, bt + 18], [7, bt + 17], [10, bt + 1]], C.cape);
+    line(3, bt + 3, 2, bt + 14, C.capeHi);
+    line(6, bt + 4, 5, bt + 16, C.capeDark);
   } else if (capeDir === 'up') {
-    poly([[14, bt + 1], [7, bt - 6], [8, bt - 1], [10, bt + 6], [16, bt + 4]], C.cape);
-    line(8, bt - 3, 10, bt + 3, C.capeHi);
-    line(7, bt - 2, 9, bt + 4, C.capeLining);
+    poly([[8, bt + 1], [1, bt - 6], [2, bt - 1], [4, bt + 6], [10, bt + 4]], C.cape);
+    line(2, bt - 3, 4, bt + 3, C.capeHi);
+    line(1, bt - 2, 3, bt + 4, C.capeLining);
   } else if (capeDir === 'side') {
-    poly([[13, bt], [6, bt + 6], [8, bt + 10], [15, bt + 10], [16, bt + 1]], C.cape);
-    line(7, bt + 7, 11, bt + 4, C.capeHi);
-    line(7, bt + 10, 13, bt + 10, C.capeDark);
+    poly([[7, bt], [0, bt + 6], [2, bt + 10], [9, bt + 10], [10, bt + 1]], C.cape);
+    line(1, bt + 7, 5, bt + 4, C.capeHi);
+    line(1, bt + 10, 7, bt + 10, C.capeDark);
   }
 
   // --- Legs and boots ------------------------------------------------------
-  const spread = o.legSpread ?? 0, lx = 14 - spread, rx = 21 + spread;
+  const spread = o.legSpread ?? 0, lx = 8 - spread, rx = 15 + spread;
   p(lx, legTop, 3, legH, C.tights);
   p(rx, legTop, 3, legH, C.tights);
   p(lx, legTop, 1, legH, C.tightsDark);
@@ -127,86 +124,92 @@ function drawPrince(t, o) {
   }
 
   // --- Body / tunic: a hussar's jacket with gold braid across it ------------
-  p(13, bt, 12, 11, C.tunic);
-  p(13, bt, 2, 11, C.tunicDark);
+  p(7, bt, 12, 11, C.tunic);
+  p(7, bt, 2, 11, C.tunicDark);
   for (const r of [2, 4, 6]) {
-    p(16, bt + r, 6, 1, C.tunicHi);
-    p(15, bt + r, 1, 1, C.gold); p(22, bt + r, 1, 1, C.goldDark);
+    p(10, bt + r, 6, 1, C.tunicHi);
+    p(9, bt + r, 1, 1, C.gold); p(16, bt + r, 1, 1, C.goldDark);
   }
-  p(13, bt + 8, 12, 2, C.boots);                    // belt
-  p(13, bt + 8, 12, 1, C.bootsHi);
-  p(18, bt + 8, 2, 2, C.gold); p(19, bt + 9, 1, 1, C.goldDark);   // buckle
-  p(18, bt + 10, 1, 1, C.tunicDark);                // the skirt's split
-  p(12, bt, 4, 1, C.gold); p(22, bt, 4, 1, C.gold);   // epaulettes
-  p(12, bt + 1, 1, 1, C.goldDark); p(14, bt + 1, 1, 1, C.goldDark);
-  p(23, bt + 1, 1, 1, C.goldDark); p(25, bt + 1, 1, 1, C.goldDark);
-  p(17, bt, 4, 1, C.skinShade);                     // his neck, in his chin's shadow
-  p(16, bt, 1, 1, C.gold); p(21, bt, 1, 1, C.gold);   // the collar
+  p(7, bt + 8, 12, 2, C.boots);                    // belt
+  p(7, bt + 8, 12, 1, C.bootsHi);
+  p(12, bt + 8, 2, 2, C.gold); p(13, bt + 9, 1, 1, C.goldDark);   // buckle
+  p(12, bt + 10, 1, 1, C.tunicDark);                // the skirt's split
+  p(6, bt, 4, 1, C.gold); p(16, bt, 4, 1, C.gold);   // epaulettes
+  p(6, bt + 1, 1, 1, C.goldDark); p(8, bt + 1, 1, 1, C.goldDark);
+  p(17, bt + 1, 1, 1, C.goldDark); p(19, bt + 1, 1, 1, C.goldDark);
+  p(11, bt, 4, 1, C.skinShade);                     // his neck, in his chin's shadow
+  p(10, bt, 1, 1, C.gold); p(15, bt, 1, 1, C.gold);   // the collar
 
-  // --- Arms to the handlebar ---------------------------------------------
-  p(9, handleY, 20, 1, C.pole);                     // handlebar
-  p(9, handleY, 1, 1, C.grip); p(28, handleY, 1, 1, C.grip);
-  p(11, bt + 1, 2, 3, C.tunic); p(11, bt + 2, 1, 2, C.tunicDark);   // sleeves
-  p(25, bt + 1, 2, 3, C.tunic); p(25, bt + 1, 1, 1, C.tunicHi);
-
-  // --- The hobby horse's head, on its stick at the handlebar's end -------------
-  if (o.horse !== false) drawHorse(p, 24, bt - 10, o.eyes);
-
-  p(10, bt + 3, 2, 1, C.gold); p(26, bt + 3, 2, 1, C.gold);          // cuffs
-  p(10, bt + 4, 2, 2, C.skin); p(26, bt + 4, 2, 2, C.skin);          // hands
-  p(10, bt + 5, 1, 1, C.skinShade); p(26, bt + 5, 1, 1, C.skinShade);
+  // --- Arms to the handlebar (it goes through the horse's neck: his right
+  // hand holds it behind the horse's head) ----------------------------------
+  const armH = handleY - bt - 2;
+  p(4, handleY, 18, 1, C.pole);                    // handlebar
+  p(4, handleY, 1, 1, C.grip); p(21, handleY, 1, 1, C.grip);
+  p(5, bt + 1, 2, armH, C.tunic); p(5, bt + 1, 1, armH, C.tunicDark);   // sleeves
+  p(19, bt + 1, 2, armH, C.tunic); p(19, bt + 1, 1, 1, C.tunicHi);
+  p(4, handleY - 2, 2, 1, C.gold); p(20, handleY - 2, 2, 1, C.gold);          // cuffs
+  p(4, handleY - 1, 2, 2, C.skin); p(20, handleY - 1, 2, 2, C.skin);          // hands
+  p(4, handleY, 1, 1, C.skinShade); p(20, handleY, 1, 1, C.skinShade);
 
   // --- Head ----------------------------------------------------------------
-  p(15, ht, 8, 1, C.skin); p(14, ht + 1, 10, 9, C.skin);   // (its top corners knocked off: the hair is round there)
-  p(15, ht + 10, 8, 1, C.skinShade);                // the chin's underside
-  p(14, ht + 9, 1, 1, C.skinShade); p(23, ht + 8, 1, 2, C.skinShade);
-  p(13, ht + 5, 1, 2, C.skin); p(24, ht + 5, 1, 2, C.skinShade);    // ears
+  p(9, ht, 8, 1, C.skin); p(8, ht + 1, 10, 9, C.skin);   // (its top corners knocked off: the hair is round there)
+  p(9, ht + 10, 8, 1, C.skinShade);                // the chin's underside
+  p(8, ht + 9, 1, 1, C.skinShade); p(17, ht + 8, 1, 2, C.skinShade);
+  p(7, ht + 5, 1, 2, C.skin); p(18, ht + 5, 1, 2, C.skinShade);    // ears
   // hair: rounded on top, a fringe of uneven locks swept the way he looks, sideburns
   const hairDir = o.hair || 'neutral';
-  p(15, ht, 8, 1, C.hair); p(14, ht + 1, 10, 2, C.hair);
-  p(16, ht, 3, 1, C.hairHi); p(15, ht + 1, 2, 1, C.hairHi);
-  p(14, ht + 3, 6, 1, C.hair); p(21, ht + 3, 3, 1, C.hair);
-  p(17, ht + 4, 2, 1, C.hair); p(22, ht + 4, 1, 1, C.hair);
-  p(14, ht + 4, 1, 3, C.hair); p(23, ht + 4, 1, 3, C.hair);
+  p(9, ht, 8, 1, C.hair); p(8, ht + 1, 10, 2, C.hair);
+  p(10, ht, 3, 1, C.hairHi); p(9, ht + 1, 2, 1, C.hairHi);
+  p(8, ht + 3, 6, 1, C.hair); p(15, ht + 3, 3, 1, C.hair);
+  p(11, ht + 4, 2, 1, C.hair); p(16, ht + 4, 1, 1, C.hair);
+  p(8, ht + 4, 1, 3, C.hair); p(17, ht + 4, 1, 3, C.hair);
   if (hairDir === 'up') {
-    p(15, ht - 2, 1, 2, C.hair); p(18, ht - 3, 2, 3, C.hair); p(22, ht - 2, 1, 2, C.hair);
-    p(13, ht - 1, 1, 2, C.hair); p(24, ht - 1, 1, 2, C.hair);
+    p(9, ht - 2, 1, 2, C.hair); p(12, ht - 3, 2, 3, C.hair); p(16, ht - 2, 1, 2, C.hair);
+    p(7, ht - 1, 1, 2, C.hair); p(18, ht - 1, 1, 2, C.hair);
   } else if (hairDir === 'down') {
-    p(13, ht + 2, 1, 3, C.hair); p(24, ht + 2, 1, 3, C.hair);
-    p(12, ht + 3, 1, 2, C.hair); p(25, ht + 3, 1, 2, C.hair);
+    p(7, ht + 2, 1, 3, C.hair); p(18, ht + 2, 1, 3, C.hair);
+    p(6, ht + 3, 1, 2, C.hair); p(19, ht + 3, 1, 2, C.hair);
   } else {
-    p(13, ht + 1, 1, 3, C.hair); p(24, ht + 1, 1, 3, C.hair);
+    p(7, ht + 1, 1, 3, C.hair); p(18, ht + 1, 1, 3, C.hair);
   }
   // crown
-  p(15, ht - 1, 8, 1, C.gold);
-  p(15, ht - 2, 2, 1, C.gold); p(18, ht - 2, 2, 1, C.gold); p(21, ht - 2, 2, 1, C.gold);
-  p(15, ht - 3, 1, 1, C.gold); p(18, ht - 3, 1, 1, C.gold); p(22, ht - 3, 1, 1, C.gold);
-  p(18, ht - 1, 2, 1, C.gem);
-  p(15, ht - 1, 1, 1, C.goldDark); p(22, ht - 1, 1, 1, C.goldDark);
+  p(9, ht - 1, 8, 1, C.gold);
+  p(9, ht - 2, 2, 1, C.gold); p(12, ht - 2, 2, 1, C.gold); p(15, ht - 2, 2, 1, C.gold);
+  p(9, ht - 3, 1, 1, C.gold); p(12, ht - 3, 1, 1, C.gold); p(16, ht - 3, 1, 1, C.gold);
+  p(12, ht - 1, 2, 1, C.gem);
+  p(9, ht - 1, 1, 1, C.goldDark); p(16, ht - 1, 1, 1, C.goldDark);
   // face
   const eyes = o.eyes || 'open';
   if (eyes === 'open') {
-    p(16, ht + 5, 2, 2, C.eyeWhite); p(20, ht + 5, 2, 2, C.eyeWhite);
-    p(17, ht + 6, 1, 1, C.black); p(21, ht + 6, 1, 1, C.black);
+    p(10, ht + 5, 2, 2, C.eyeWhite); p(14, ht + 5, 2, 2, C.eyeWhite);
+    p(11, ht + 6, 1, 1, C.black); p(15, ht + 6, 1, 1, C.black);
   } else if (eyes === 'squint') {
-    p(16, ht + 6, 2, 1, C.black); p(20, ht + 6, 2, 1, C.black);
+    p(10, ht + 6, 2, 1, C.black); p(14, ht + 6, 2, 1, C.black);
   } else if (eyes === 'x') {
-    for (const ex of [16, 20]) { p(ex, ht + 5, 1, 1, C.black); p(ex + 1, ht + 6, 1, 1, C.black); p(ex, ht + 6, 1, 1, C.black); p(ex + 1, ht + 5, 1, 1, C.black); }
+    for (const ex of [10, 14]) { p(ex, ht + 5, 1, 1, C.black); p(ex + 1, ht + 6, 1, 1, C.black); p(ex, ht + 6, 1, 1, C.black); p(ex + 1, ht + 5, 1, 1, C.black); }
   } else if (eyes === 'wide') {
-    p(16, ht + 4, 2, 3, C.eyeWhite); p(20, ht + 4, 2, 3, C.eyeWhite);
-    p(17, ht + 5, 1, 1, C.black); p(21, ht + 5, 1, 1, C.black);
+    p(10, ht + 4, 2, 3, C.eyeWhite); p(14, ht + 4, 2, 3, C.eyeWhite);
+    p(11, ht + 5, 1, 1, C.black); p(15, ht + 5, 1, 1, C.black);
   }
-  p(19, ht + 7, 1, 1, C.skinShade);                 // nose
+  p(13, ht + 7, 1, 1, C.skinShade);                 // nose
   const mouth = o.mouth || 'smile';
-  if (mouth === 'smile') { p(18, ht + 9, 2, 1, C.hair); p(17, ht + 8, 1, 1, C.hair); p(20, ht + 8, 1, 1, C.hair); }
-  else if (mouth === 'o') { p(18, ht + 8, 2, 2, C.hair); }
-  else if (mouth === 'grit') { p(17, ht + 9, 4, 1, C.hair); }
-  p(15, ht + 7, 1, 1, C.cheek); p(22, ht + 7, 1, 1, C.cheek); // cheeks
+  if (mouth === 'smile') { p(12, ht + 9, 2, 1, C.hair); p(11, ht + 8, 1, 1, C.hair); p(14, ht + 8, 1, 1, C.hair); }
+  else if (mouth === 'o') { p(12, ht + 8, 2, 2, C.hair); }
+  else if (mouth === 'grit') { p(11, ht + 9, 4, 1, C.hair); }
+  p(9, ht + 7, 1, 1, C.cheek); p(16, ht + 7, 1, 1, C.cheek); // cheeks
+
+  // --- The hobby horse in front of him, on the pogo stick's pole -------------------
+  if (o.horse !== false) {
+    drawHorse(p, HX, HY, o.eyes);
+    const top = HY + HORSE.length;                  // below its collar the pole goes down to the spring
+    p(HX + 3, top, 2, springTop - top, C.pole);
+    p(HX + 3, top, 1, springTop - top, C.poleHi);
+  }
 }
 
 // His sprite's size in art px, and what the pose `hurt` is tinted with.
 // `crown`: the column at which his crown begins (art/xmas.js fits his cap to it).
-export const PRINCE_SIZE = { w: 38, h: 58, hurt: ['#ff2a2a', 0.45], crown: 15 };
+export const PRINCE_SIZE = { w: 30, h: 58, hurt: ['#ff2a2a', 0.45], crown: 9 };
 // His poses: what drawPrince is given for each (`hurt`: tinted). What is put on him for a season is fitted to
 // them (art/xmas.js: his cap).
 export const PRINCE_POSES = {

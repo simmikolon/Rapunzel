@@ -250,12 +250,14 @@ from the checkout; nothing is on TestFlight yet.
 
 - **The prince's hobby horse, drawn big, not merged:**
   `element/prince-hobbyhorse` draws the horse's head on his pogo stick
-  as the app icon's (14 x 14 art px with its neck, beside his head;
-  its eye makes his faces) and repaints him (hussar's braid, belt,
-  cuffs, boots, hair, ears, the cape's folds). 38 art px wide instead
-  of 26, drawn facing right only (`flip` on the draw call, as Lord
-  Springalot). Seen in still pictures only. Lord Springalot's pony is
-  still the small one: the same for him if Simon likes the horse.
+  as the app icon's (14 x 14 art px with its neck; its eye makes his
+  faces), on top of the pole in front of his chest as he rides it (he
+  is seen a little from the front, standing behind the pole), and
+  repaints him (hussar's braid, belt, cuffs, boots, hair, ears, the
+  cape's folds). 30 art px wide instead of 26, drawn facing right only
+  (`flip` on the draw call, as Lord Springalot). Seen in still pictures
+  only. Lord Springalot's pony is still the small one beside him: the
+  same for him if Simon likes the horse.
 
 - **The braid, plaited, not merged:** `element/braid` (on top of
   `element/organic-trees`) draws Rapunzel's braid as a herringbone of

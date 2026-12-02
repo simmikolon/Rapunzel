@@ -264,8 +264,8 @@ is a pool to draw from, not a promise.
   that takes a charge and throws him up at once, with a shield. His pogo
   stick is a hobby horse (`web/src/art/prince.js`; drawn big on
   `element/prince-hobbyhorse`, not merged yet): a stuffed white horse's
-  head on the handlebar's end, as big as his own head, that makes his
-  faces with him.
+  head on top of the pole, in front of his chest as he rides it, as big
+  as his own head, that makes his faces with him.
 - ✅ Lord Springalot (`web/src/player.js` FIGURES, `web/src/art/lord.js`;
   `element/springalot-rocket`): the second main character, the prince's
   son, sixteen, on a pogo pony of his own: blond, his father's colours
@@ -5956,4 +5956,15 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   start instead of 78, and his life in the HUD is drawn as a head of
   its own on the grid (no more second sheet, no bit of the horse in
   it). Purely for the eye: the simulator's reports the same.
+  Then, at Simon's word, the horse in front of him: beside his head
+  it looked as if it were behind him, and on a pogo stick it is on top
+  of the pole, before the rider. He is seen from the side and a little
+  from the front now: he stands two columns behind the pole, toward his
+  cape, the horse's head is in front of his chest (its ears under his
+  chin, his face free) and the pole goes down from its gold band, in
+  front of him and between his legs, to the spring. The handlebar goes
+  through the horse's neck; his left hand is on its end, his right one
+  behind the horse's head. The sprite is 30 art px wide (26 on
+  `master`, 38 with the horse beside him), `PLAYER_W` 120; the atlas's
+  canvases 77 MB at the start.
 

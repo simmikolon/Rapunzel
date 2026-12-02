@@ -739,7 +739,7 @@ function cast(card, { art }) {
 const step = (t, fps, n) => Math.floor(t * fps) % n;
 const CAST = {
   prince: (art) => ({
-    box: [40, 68],
+    box: [34, 68],
     draw(g, t, w, h) {
       const p = (t / 0.8) % 1, lift = 4 * p * (1 - p) * 32;
       const s = art.prince.right;
