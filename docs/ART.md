@@ -68,6 +68,10 @@ sprite fit the rule.
 - Hand-placed irregularity over geometry: lobes off centre, a seeded RNG
   for repeated things (clouds, branches, tiles). No ruled grids of thin
   lines, and no exact mirror symmetry for anything organic.
+- What is old or grows is worn, not ruled: bricks of uneven length with
+  corners knocked off, the light along a top stopping short, joints soft
+  and dark only where they lie deep (`layWall` in `art/tower.js`); grass
+  edges in tufts, patches as blobs of uneven rows (`drawGround`).
 
 ## Free
 - Shape and silhouette of each element; new materials with their own

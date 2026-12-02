@@ -63,22 +63,66 @@ const pickStep = (mix, r) => { let k = r; for (const [name, share] of mix) { if 
 // random stream `r`, and return them: { x, y, w, plane, col } for every
 // brick (its face without the joint at its left; `col` is its colour's
 // name), for what a variant or an area does to some of them.
+// The bricks are old and were laid by hand: no two of a course are quite
+// as long, their corners are knocked off, their faces are worn (the light
+// along the top stops short of the end and runs a little way down at the
+// left, the shade at the foot and the right is ragged, a pit here and
+// there), and the joints are a soft grey that is dark only where they lie
+// deep (under a brick's foot, where three bricks meet, between two of a
+// course). The joints darken with the planes, so the drum still reads.
+// All that is rolled from a stream of its own, so that what an area does
+// with `r` after the wall is laid stays where it was.
 const ROW = 6;
+const BRICK = ['brickHi', 'brickLight', 'brickMid', 'brickDark', 'brickShade'];         // the brick ramp, lightest first
+const brickStep = (k) => C[BRICK[Math.max(0, Math.min(4, k))]];
+const JOINT = [mixHex(C.brickMid, C.oldMid, 0.5), mixHex(C.brickDark, C.oldMid, 0.45), mixHex(C.brickDark, C.brickShade, 0.6), mixHex(C.brickShade, C.mortar, 0.45), mixHex(C.brickShade, C.mortar, 0.85)];   // by plane
+const NOOK = [C.brickShade, C.brickShade, mixHex(C.brickShade, C.mortar, 0.5), C.mortar, C.mortar];          // where a joint lies deep, by plane
+// One brick's wear (its face from x to x + fw - 1, rows y .. y + ROW - 2, of colour step k in `plane`), and the joint under it.
+function wearBrick(p, wr, x, y, fw, k, plane, top) {
+  const J = JOINT[plane], N = NOOK[plane], foot = y + ROW - 2, shade = brickStep(k + 1);
+  p(x - 1, y + ROW - 1, fw + 1, 1, J);                                                          // the joint under it
+  if (fw >= 4 && wr.chance(0.55)) { const a = wr.int(0, fw - 3); p(x + a, y + ROW - 1, wr.int(2, Math.max(2, Math.round(fw * 0.6))), 1, N); }   // deep under part of its foot
+  if (wr.chance(0.6)) p(x - 1, y + ROW - 1, 1, 1, N);                                            // where three bricks meet
+  if (fw < 3) { if (fw > 0) p(x, y, fw, 1, C[top]); return; }                                   // the narrow ones at the edges: their light, and no more
+  // lit along the top, though not all the way, and a little way down at the left
+  const run = Math.max(2, Math.round(fw * wr.range(0.45, 0.95)));
+  p(x, y, Math.min(run, fw), 1, C[top]);
+  if (fw >= 6 && wr.chance(0.6)) p(x, y + 1, Math.max(1, Math.round(run * wr.range(0.15, 0.45))), 1, C[top]);
+  // in shade at its foot from somewhere on, and down its right
+  const s0 = wr.int(Math.round(fw * 0.1), Math.round(fw * 0.6));
+  p(x + s0, foot, fw - s0, 1, shade);
+  if (fw >= 5 && wr.chance(0.7)) { const d = wr.int(1, 2); p(x + fw - 1, y + d, 1, foot - y - d, shade); }
+  if (fw >= 9 && wr.chance(0.35)) p(x + fw - 2, foot - 1, 2, 1, shade);
+  // pitted
+  if (fw >= 7 && wr.chance(fw >= 11 ? 0.75 : 0.45)) { const px = x + wr.int(1, fw - 3), py = y + wr.int(1, 3); p(px, py, wr.chance(0.35) ? 2 : 1, 1, shade); }
+  // its corners knocked off, and now and then a bite out of an edge
+  if (wr.chance(0.35)) p(x, y, 1, 1, J);
+  if (wr.chance(0.3)) p(x + fw - 1, y, 1, 1, J);
+  if (wr.chance(0.3)) p(x, foot, 1, 1, J);
+  if (wr.chance(0.45)) p(x + fw - 1, foot, 1, 1, J);
+  if (fw >= 8 && wr.chance(0.18)) { const bx = x + wr.int(2, fw - 5), low = wr.chance(0.6); p(bx, low ? foot : y, wr.int(2, 3), 1, J); }
+  if (fw >= 6 && wr.chance(0.2)) p(x, y + wr.int(1, 3), 1, wr.int(1, 2), J);                      // the joint at its left eaten into it
+}
 function layWall(t, r) {
   const { p } = t;
-  const W = TOWER_A, H = 48, rowH = ROW;
+  const W = TOWER_A, H = 48, rowH = ROW, wr = new RNG((r.s ^ 0x5bd1e995) >>> 0);
   p(0, 0, W, H, C.brickMid);
   const cells = [];
   for (let y = 0; y < H; y += rowH) {
-    for (const { x0, x1, plane } of joints((y / rowH) % 2 === 1)) {
-      const q = PLANES[plane], w = x1 - x0, name = pickStep(q.mix, r.next()), col = C[name];
-      // a brick, the line of light along its top, the joint at its left (softer where the bricks are too narrow for a dark one)
-      p(x0, y, w, rowH - 1, col);
-      if (w > 1) p(x0 + 1, y, w - 1, 1, C[q.top]);
-      p(x0, y, 1, rowH - 1, w >= 6 ? C.mortar : plane >= 3 ? C.brickShade : C.brickDark);
-      cells.push({ x: x0 + 1, y, w: w - 1, plane, col: name });
+    // the course's joints, each nudged a little along it where its two bricks are wide enough to give
+    const js = joints((y / rowH) % 2 === 1).map((q) => ({ ...q }));
+    for (let i = 0; i + 1 < js.length; i++) {
+      const L = js[i], R = js[i + 1], room = Math.min(L.x1 - L.x0, R.x1 - R.x0), d = room >= 10 ? wr.int(-2, 2) : room >= 6 ? wr.int(-1, 1) : 0;
+      L.x1 += d; R.x0 += d;
     }
-    p(0, y + rowH - 1, W, 1, C.mortar);
+    for (const { x0, x1, plane } of js) {
+      const q = PLANES[plane], ww = x1 - x0, name = pickStep(q.mix, r.next()), col = C[name];
+      // a brick, the joint at its left (softer where the bricks are too narrow for a dark one), its wear
+      p(x0, y, ww, rowH - 1, col);
+      p(x0, y, 1, rowH - 1, ww >= 6 ? NOOK[plane] : plane >= 3 ? C.brickShade : C.brickDark);
+      wearBrick(p, wr, x0 + 1, y, ww - 1, BRICK.indexOf(name), plane, q.top);
+      cells.push({ x: x0 + 1, y, w: ww - 1, plane, col: name });
+    }
   }
   // the wall's edges: the lit one a line of the wall's own shade, the far one dark, with a breath of light thrown back just inside it
   p(0, 0, 1, H, C.brickDark); p(W - 1, 0, 1, H, C.mortar);
@@ -92,7 +136,7 @@ function drawTower(t, variant) {
   const cells = layWall(t, rng);
   const wide = cells.filter((c) => c.w >= 8);
   // every wall has a few bricks that are not like the rest: a chipped corner, one that was replaced in stone
-  for (let i = 0; i < 4; i++) { const c = rng.pick(wide); p(c.x + (rng.chance(0.5) ? 0 : c.w - 1), c.y + rowH - 2, 1, 1, C.mortar); }
+  for (let i = 0; i < 4; i++) { const c = rng.pick(wide); p(c.x + (rng.chance(0.5) ? 0 : c.w - 1), c.y + rowH - 2, 1, 1, NOOK[c.plane]); }
   { const c = rng.pick(wide); p(c.x, c.y, c.w, rowH - 1, C[STONE_PLANES[Math.min(4, c.plane + 1)]]); p(c.x, c.y, c.w, 1, C[STONE_PLANES[c.plane]]); }
   if (variant === 1) {
     // moss in the joints, more of it on the side the sun does not reach, and a crack
@@ -183,7 +227,13 @@ function drawWorn(t, j) {
   const { p } = t;
   const r = new RNG(3100 + seedOf(j) * 17), cells = layWall(t, r), light = typeof j !== 'number', rowH = ROW;
   const big = cells.filter((c) => c.w >= 7), inner = (c) => c.y >= rowH && c.y <= 36;
-  const hollow = (c) => { p(c.x, c.y, c.w, rowH - 1, C[DEEP]); p(c.x, c.y + rowH - 2, c.w, 1, C.brickShade); if (c.w > 5 && r.chance(0.5)) p(c.x + r.int(1, c.w - 3), c.y + 2, 2, 2, C[OLD[Math.min(4, c.plane + 1)]]); };
+  const hollow = (c) => {
+    p(c.x, c.y, c.w, rowH - 1, C[DEEP]); p(c.x, c.y + rowH - 2, c.w, 1, C.brickShade); if (c.w > 5 && r.chance(0.5)) p(c.x + r.int(1, c.w - 3), c.y + 2, 2, 2, C[OLD[Math.min(4, c.plane + 1)]]);
+    // its rim as ragged as the bricks round it: the mortar it lay in still at two of its corners, and a stump of the brick at one end (from the wall's own stream, as the wear)
+    const k = BRICK.indexOf(c.col), wr = new RNG((r.s ^ 0x27d4eb2f) >>> 0);
+    p(c.x, c.y, 1, 1, JOINT[c.plane]); p(c.x + c.w - 1, c.y + rowH - 2, 1, 1, JOINT[c.plane]);
+    if (c.w > 4) { const right = wr.chance(0.5), h = wr.int(1, 3); p(right ? c.x + c.w - 1 : c.x, c.y + rowH - 1 - h, 1, h, brickStep(k + 1)); }
+  };
   // the facing come away over several bricks: the core's rubble in the hole
   if (!light) {
     const c0 = r.pick(big.filter((c) => inner(c) && c.plane >= 1 && c.plane <= 3));

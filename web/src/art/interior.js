@@ -1,6 +1,6 @@
 import { makeSprite, flipH, pixelLine } from './sprite.js';
 import { PAL as C } from '../palette.js';
-import { RNG } from '../util.js';
+import { RNG, mixHex } from '../util.js';
 import { BRANCH_LEN } from '../platforms.js';
 
 // The inside of the tower (places.js, interior.js): the back wall with its
@@ -51,6 +51,7 @@ const K = {
 // through.
 export { K as STONEWORK };            // the room's stone, for what else is built in here (art/vault.js)
 export const WALL_W = 150;
+const WALL_JOINT = mixHex(K.wallDark, K.wallMortar, 0.5);       // a joint between the bricks, softer than where it lies deep (K.wallMortar)
 const WIN_X0 = 60, WIN_W = 30, WIN_CX = WIN_X0 + WIN_W / 2;
 function drawWall(t, variant, rng) {
   const { p, line, ctx } = t;
@@ -63,20 +64,33 @@ function drawWall(t, variant, rng) {
   const hole = walled
     ? (x, y, w, h) => { p(x, y, w, h, K.wallDark); for (let yy = Math.ceil(y / 4) * 4; yy < y + h; yy += 4) p(x, yy, w, 1, K.wallMortar); for (let yy = Math.ceil(y / 8) * 8 + 1; yy < y + h - 2; yy += 8) for (let xx = x + 5; xx < x + w; xx += 9) p(xx, yy, 1, 3, K.wallMortar); }
     : (x, y, w, h) => ctx.clearRect(x * PXS, y * PXS, w * PXS, h * PXS);
-  p(0, 0, WALL_W, H, K.wall);
+  // The bricks are old and laid by hand, as the outside's are (art/tower.js layWall): no two quite as long, their
+  // corners knocked off, the light along a top stopping short, the shade at a foot ragged, the joints a soft dark that
+  // is darkest where they lie deep. All that from a stream of its own, so the rest of the tile is as it was.
+  const wr = new RNG((rng.s ^ 0x5bd1e995) >>> 0), J = WALL_JOINT, N = K.wallMortar, foot = rowH - 2;
+  p(0, 0, WALL_W, H, J);
   for (let y = 0; y < H; y += rowH) {
     const off = (y / rowH) % 2 ? 7 : 0;
-    for (let x = -brickW + off; x < WALL_W; x += brickW) {
-      const s = rng.next(), x0 = Math.max(0, x), w = Math.min(x + brickW - 1, WALL_W) - x0;
+    // where the course's joints are, each nudged a little along it
+    const at = [];
+    for (let x = -brickW + off; x < WALL_W; x += brickW) at.push(x > 0 ? x + wr.int(-1, 1) : x);
+    at.push(at[at.length - 1] + brickW);
+    for (let i = 0; i + 1 < at.length; i++) {
+      const s = rng.next(), x0 = Math.max(0, at[i] + 1), w = Math.min(at[i + 1], WALL_W) - x0, col = s < 0.14 ? K.wallHi : s < 0.74 ? K.wall : K.wallDark;
       if (w <= 0) continue;
-      p(x0, y, w, rowH - 1, s < 0.14 ? K.wallHi : s < 0.74 ? K.wall : K.wallDark);
+      p(x0, y, w, rowH - 1, col);
       if (s > 0.9) p(x0, y, w, 1, K.wallHi);            // a course catching the light
+      else if (w >= 4 && col !== K.wallHi && wr.chance(0.6)) p(x0, y, Math.max(2, Math.round(w * wr.range(0.3, 0.8))), 1, col === K.wall ? K.wallHi : K.wall);
+      if (w >= 4) { const s0 = wr.int(1, Math.round(w * 0.6)); p(x0 + s0, y + foot, w - s0, 1, col === K.wallDark ? J : K.wallDark); }
+      if (w >= 4) {
+        if (wr.chance(0.35)) p(x0, y, 1, 1, J);
+        if (wr.chance(0.3)) p(x0 + w - 1, y, 1, 1, J);
+        if (wr.chance(0.45)) p(x0 + w - 1, y + foot, 1, 1, J);
+        if (w >= 8 && wr.chance(0.4)) p(x0 + wr.int(1, w - 3), y + wr.int(1, 3), 1, 1, col === K.wallDark ? J : K.wallDark);   // a pit
+      }
+      if (wr.chance(0.5)) p(x0 + wr.int(0, Math.max(0, w - 4)), y + rowH - 1, wr.int(2, 6), 1, N);                         // deep under part of it
+      if (x0 > 0) p(x0 - 1, y, 1, rowH, N);                                                                                    // the joint at its left
     }
-    p(0, y + rowH - 1, WALL_W, 1, K.wallMortar);
-  }
-  for (let y = 0; y < H; y += rowH) {
-    const off = (y / rowH) % 2 ? 7 : 0;
-    for (let x = off; x < WALL_W; x += brickW) line(x, y, x, y + rowH - 2, K.wallMortar);
   }
   if (variant === 1) {
     // damp: dark streaks under a course, a crack

@@ -1,7 +1,7 @@
 import { makeSprite, flipH } from './sprite.js';
 import { PAL as C } from '../palette.js';
 import { PX } from '../config.js';
-import { RNG } from '../util.js';
+import { RNG, mixHex } from '../util.js';
 import { TOWER_W, buildTower } from './tower.js';
 
 // Environment tiles. The world is 768 logical px wide (192 art px).
@@ -40,20 +40,71 @@ function drawForest(t, variant) {
   if (variant === 1) { line(60, 10, 63, 8, C.nightDeep); line(63, 8, 66, 10, C.nightDeep); line(140, 30, 143, 28, C.nightDeep); line(143, 28, 146, 30, C.nightDeep); }
 }
 
-// Ground at the foot of the tower: 192 x 36 art px with grass, flowers and
-// the end of Rapunzel's braid curled up on the lawn.
+// Ground at the foot of the tower: 192 x 36 art px, the lawn's line at row
+// 4 (background.js anchors it there; blades stand up to two rows over it,
+// no higher, so that the snow's edge covers them). Seen from in front and a
+// little from above, it is three depths of grass, each one's upper edge a
+// row of blades in tufts and none of them ruled: the lit grass along the
+// wall, the lawn's own green, and the dark grass nearest the eye. In the
+// green, patches of moss and of bare earth (most of it toward the trees,
+// where the roots keep the grass thin), each a blob of uneven rows lit
+// along its top; sprigs, and flowers along the wall. The rows under the
+// sprite are the lawn's dark (background.js), so its foot is that.
+const LAWN = {
+  far: C.grassLight, mid: C.grass, near: C.grassDark, deep: C.leafDark,          // the three depths of grass, and the shade in the nearest
+  moss: C.moss, mossHi: mixHex(C.moss, C.grassLight, 0.45), sprig: mixHex(C.moss, C.grassDark, 0.35),
+  earthHi: C.barkMid, earth: C.barkDark, earthDark: C.barkDeep,
+};
 function drawGround(t) {
-  const { p, disc, line } = t;
-  const W = 192, H = 36;
-  p(0, 6, W, H - 6, C.grassDark);
-  p(0, 6, W, 6, C.grass);
-  p(0, 4, W, 3, C.grassLight);
+  const { p } = t;
+  const W = 192, H = 36, LINE = 4;
   const r = new RNG(7);
-  for (let i = 0; i < 70; i++) { const x = r.int(0, W - 1); p(x, 2 + r.int(0, 2), 1, 2 + r.int(0, 2), r.chance(0.5) ? C.grassLight : C.grass); }
-  for (let i = 0; i < 40; i++) { const x = r.int(0, W - 2), y = r.int(12, H - 2); p(x, y, r.int(1, 3), 1, C.grass); }
-  for (let i = 0; i < 14; i++) { const x = r.int(3, W - 3); const col = r.pick([C.ribbonHi, C.gold, C.white, C.ribbon]); p(x, 3, 1, 1, col); p(x - 1, 4, 3, 1, col); p(x, 5, 1, 2, C.grass); }
-  // dirt patches
-  for (let i = 0; i < 10; i++) { const x = r.int(0, W - 6), y = r.int(14, H - 4); p(x, y, r.int(3, 8), 2, C.barkDeep); }
+  // a band of grass from about row y down: its top wanders by up to `wander` rows, and on it blades stand in tufts,
+  // none taller than `tall` and none above row `ceil`
+  const band = (y, col, tall, tip, wander = 1.8, ceil = 0) => {
+    const ph = r.range(0, 6.3), ph2 = r.range(0, 6.3), tops = [];
+    for (let x = 0; x < W; x++) { tops[x] = y + Math.round((Math.sin(x / 13 + ph) * 0.67 + Math.sin(x / 5.1 + ph2) * 0.33) * wander); p(x, tops[x], 1, H - tops[x], col); }
+    // a tuft is a few blades, the middle ones the tallest; between tufts now and then a bare place
+    for (let x = r.int(0, 3); x < W;) {
+      const n = r.int(2, 5), peak = r.int(1, tall);
+      for (let i = 0; i < n && x < W; i++, x++) {
+        const h = Math.min(Math.max(1, Math.round(peak * Math.sin(Math.PI * (i + 0.5) / n) + r.range(-0.4, 0.4))), tops[x] - ceil);
+        if (h > 0) p(x, tops[x] - h, 1, h, col);
+        if (tip && h >= 2 && r.chance(0.35)) p(x, tops[x] - h, 1, 1, tip);
+      }
+      x += r.chance(0.4) ? r.int(1, 3) : 0;
+    }
+  };
+  // a patch: rows of uneven length about (cx, y), fullest in its middle, lit along its top row
+  const patch = (cx, y, w, h, col, hi, dark) => {
+    for (let dy = 0; dy < h; dy++) {
+      const f = 1 - Math.abs(((dy + 0.5) / h) * 2 - 1) * 0.55, ww = Math.max(2, Math.round(w * f) + r.int(-2, 2)), x0 = Math.round(cx - ww / 2) + r.int(-1, 1);
+      p(x0, y + dy, ww, 1, dy === 0 && hi ? hi : col);
+      if (dark && dy === h - 1 && ww > 3) p(x0 + r.int(1, ww - 3), y + dy, 2, 1, dark);
+    }
+  };
+  band(LINE, LAWN.far, 2, null, 0.9, LINE - 2);
+  // what stands along the wall in the lit grass: flowers on their stems
+  for (let i = 0; i < 14; i++) { const x = r.int(3, W - 3), col = r.pick([C.ribbonHi, C.gold, C.white, C.ribbon]); p(x, LINE + 1, 1, 2, LAWN.mid); p(x, LINE - 1, 1, 1, col); p(x - 1, LINE, 3, 1, col); }
+  band(LINE + 5, LAWN.mid, 3, LAWN.far);
+  // in the green: lighter grass where the sun gets in, moss, bare earth toward the trees, sprigs
+  for (let i = 0; i < 9; i++) patch(r.int(8, W - 8), r.int(LINE + 6, LINE + 13), r.int(6, 16), r.int(2, 3), LAWN.far, null, null);
+  for (let i = 0; i < 6; i++) patch(r.int(6, W - 6), r.int(LINE + 7, LINE + 15), r.int(5, 12), r.int(2, 3), LAWN.moss, LAWN.mossHi, LAWN.sprig);
+  for (const [cx, w] of [[18, 16], [42, 10], [150, 12], [174, 18], [r.int(60, 130), 7]]) {
+    // bare earth: a blob and a smaller one beside it, grass growing back over its near edge
+    const x = cx + r.int(-3, 3), y = r.int(LINE + 8, LINE + 13), h = r.int(3, 4);
+    patch(x, y, w, h, LAWN.earth, LAWN.earthHi, LAWN.earthDark);
+    patch(x + r.sign() * Math.round(w * 0.45), y + 1, Math.round(w * 0.6), h - 1, LAWN.earth, LAWN.earthHi, LAWN.earthDark);
+    for (let i = Math.round(w / 3); i > 0; i--) p(x + r.int(-w / 2, w / 2), y + h - 1, 1, r.int(1, 2), LAWN.mid);
+  }
+  for (let i = 0; i < 12; i++) { const x = r.int(2, W - 4), y = r.int(LINE + 7, LINE + 16); p(x, y, 1, 1, LAWN.sprig); p(x + 2, y, 1, 1, LAWN.sprig); p(x + 1, y + 1, 1, 1, LAWN.sprig); }
+  band(LINE + 17, LAWN.near, 4, null);
+  // in the nearest grass: blades of the green standing up out of its dark, and its shade
+  for (let i = 0; i < 26; i++) {
+    // a tuft of three or four blades, the middle ones the tallest: of the green standing up out of the dark, or of its shade
+    const x = r.int(0, W - 4), y = r.int(LINE + 21, H - 2), n = r.int(3, 4), col = r.chance(0.55) ? LAWN.mid : LAWN.deep, peak = r.int(2, 3);
+    for (let k = 0; k < n; k++) { const h = Math.max(1, Math.round(peak * Math.sin(Math.PI * (k + 0.5) / n))); p(x + k, y - h, 1, h, col); }
+  }
 }
 
 // The path to the witch's gate: stepping stones in the lawn, PATH.w x PATH.h
