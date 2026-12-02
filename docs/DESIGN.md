@@ -1518,7 +1518,14 @@ false bow on the braid that is a moth and flies up.
   twisted round themselves, its leaves in pairs; the arcade's piers
   pitted and its corbels broken short in places, a tooth chipped or
   broken off, the chequer's stones not all of one tone, a glazed tile
-  crazed, chipped to the clay, or gone. Purely for the eye.
+  crazed, chipped to the clay, or gone. Inside, the stone ledges one
+  lands on (`art/interior.js` drawLedge: a mottle, pits, the front's
+  foot chipped, the joints not quite straight; their lit top one line
+  still), the parlour's panelling (the grain wandering down fields and
+  stiles, knots with their ring, the rail's edge worn through, dents, a
+  split) and the rooms' bands (the kitchen's beam with its grain, the
+  parlour's painted board rubbed, verdigris on the potion room's copper,
+  the observatory's night flaked and its gold worn). Purely for the eye.
 - ✅ the lawn is grass, not stripes (`art/tiles.js` drawGround): three
   depths of it, each one's upper edge a row of tufts (the middle
   blades the tallest, bare places between some), the lit grass along
@@ -1793,7 +1800,9 @@ false bow on the braid that is a moth and flies up.
   of light, a fine grain, and crevices that wander, break off, widen and
   fork, the ridge left of each lit; ends of plates and pits (oak; bigger
   patches and darker on the giants, with cushions of moss), smooth with
-  dark marks, a faint grain and the eyes where branches were (birch), or
+  dark marks thick in the middle and thinning to their ends, a grey
+  mottle, rough dark patches cracked to the pale, peeling strips and the
+  eyes where branches were as dark chevrons (birch), or
   dead wood with long cracks and bare patches (above the trees). A
   crevice stands in its column at a tile's top and bottom, so the bark
   goes on from tile to tile. At the lawn a tree has a foot
@@ -5909,3 +5918,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   behind it; at the wall's size it read as a small dark sign, not as a
   hole. The friezes run under storey after storey, so their marks are
   few and small. No new sprite.
+- 2026-12-02: The birch's bark and the rooms above the belfry worn as
+  the rest (`element/organic-birch-rooms`, at Simon's word; catalogue:
+  trees by zone, the bricks are old). The rooms' walls and pillars had
+  it already; what is theirs was done: the ledges (all of the inside's),
+  the parlour's panelling, the bands across the wall. The walkways were
+  left as they are: they stand dark at the back, where wear would not
+  be seen, and the greenhouse's pergola is under its leaves. No new
+  sprite.

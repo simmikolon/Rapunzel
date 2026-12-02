@@ -248,6 +248,14 @@ function drawLedge(t, variant, L, cracked = false) {
     p(at(0.45), 17, 1, 1, k.shade); p(at(0.7), 16, 2, 1, k.shade); p(at(0.5), 20, 1, 1, k.dark);         // crumbs on their way down
     return;
   }
+  // worn, as the walls are (from a stream of its own; the top it is stood on stays one lit line): a mottle on its face,
+  // pits, its front's lower edge chipped, the joints between its stones not quite straight, a corner off its corbel
+  { const wr = new RNG(6100 + L * 7 + variant);
+    for (let n = Math.round(R / 7); n > 0; n--) { const x = wr.int(4, R - 4), y = wr.int(8, 11), w = wr.int(2, 4); p(x, y, Math.min(w, R - x), 1, wr.chance(0.55) ? k.shade : k.hi); }
+    for (let n = Math.round(R / 9); n > 0; n--) p(wr.int(4, R - 2), wr.int(9, 12), 1, 1, k.dark);
+    for (let n = Math.round(R / 10); n > 0; n--) { const x = wr.int(4, R - 4); p(x, 13, wr.int(1, 3), 1, k.dark); }
+    for (let x = R - 11; x > 8; x -= 13) if (wr.chance(0.6)) { const y = wr.int(9, 11); p(x, y, 1, 1, k.base); p(x + (wr.chance(0.5) ? 1 : -1), y, 1, 1, k.shade); }
+    if (wr.chance(0.6)) p(R - c1 + 1, 16, 1, 1, k.dark); if (wr.chance(0.5)) p(R - c2 + 1, 19, 1, 1, k.dark); }
   if (stub) { if (variant === 1) { cut(3, 7, 2, 1); p(5, 7, 1, 1, k.shade); } return; }
   if (variant === 1) { cut(3, 11, 2, 3); p(5, 13, 1, 1, k.dark); }                                       // a chipped tip
   if (variant === 2) { const x = at(0.3); p(x, 4, 2, 3, K.candle); p(x, 2, 1, 2, C.flame2); p(x, 3, 1, 1, C.flame1); p(x - 1, 6, 4, 1, k.hi); }   // a candle stub
