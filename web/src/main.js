@@ -65,7 +65,7 @@ class Game {
     // towers' screen among those (the highest, until he chooses another).
     this.towers = { open: 1, best: [], stars: [], time: [], suns: [] };
     this.pick = 1;
-    // The endless climb as the towers' screen sets it up (its switch; open once the second tower is climbed):
+    // The endless climb as the towers' screen sets it up (its switch; open from the start):
     // where it starts, the weather it is climbed in ('auto': as it comes) and whether the tower's doors are open
     // (the gates between outside and inside), which are kept; `endlessOn`: the switch stands on it (kept too).
     // `direct`: this visit's round was chosen by a helper or a key (?place=, ?at=, ?spawn=, O, I), for trying
@@ -166,7 +166,7 @@ class Game {
   get bests() { return this.allBests[this.who]; }
   // The tower he is in (in a round), or the one chosen on the title; and the best height: in the towers that
   // tower's, in an endless climb that climb's.
-  get endlessOpen() { return this.towers.open >= 3; }      // the endless climb is his once the second tower is climbed
+  get endlessOpen() { return true; }      // the endless climb is open from the start (it waited for the second tower before 2026-12-01)
   get towerNow() { const st = this.world.route && this.world.level.stage; return st ? st.tower + 1 : this.pick; }
   get best() { return (this.staged ? this.towers.best[this.towerNow - 1] : this.bests[this.round.place]) || 0; }
   set best(v) { if (this.staged) this.towers.best[this.towerNow - 1] = v; else this.bests[this.round.place] = v; }
@@ -209,10 +209,8 @@ class Game {
     if (this.staged && this.pick > 1 && !this.dev.scene) startTower(this.world, this.pick);      // at the foot of the tower chosen
   }
 
-  // The towers' screen's switch: the towers, or the endless climb with the choices made there. The endless
-  // climb is not open before the second tower is climbed.
+  // The towers' screen's switch: the towers, or the endless climb with the choices made there (open from the start).
   setTab(name) {
-    if (name === 'endless' && !this.endlessOpen) { audio.boostEmpty(); this.notice('Opens when the second tower is climbed', 3); return; }
     if (!this.direct && (name === 'endless') === !this.staged) return;
     this.direct = false;
     this.endlessOn = name === 'endless';

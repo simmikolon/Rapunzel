@@ -135,6 +135,11 @@ export function isChristmas(d = new Date()) {
   const m = d.getMonth() + 1, day = d.getDate(), X = CHRISTMAS;
   return (m === X.from[0] && day >= X.from[1]) || (m === X.to[0] && day <= X.to[1]);
 }
+// Whether it is: by the date (the two tables above) only where `byDate` says so; it said so until 2026-12-01 and
+// is off for now. Christmas is the player's choice instead (settings.js `xmas`, which sets `xmas` here): put up
+// wherever the world is drawn, and the lawn snowed in only in a round, from the countdown on (world.js `winter`),
+// never on the title, the towers' screen or in the opening story.
+export const SEASON = { byDate: false, xmas: false };
 const SPAN_PAD = 120;
 const mod = (v, m) => ((v % m) + m) % m;
 

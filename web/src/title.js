@@ -106,7 +106,7 @@ export function drawTitle(g, game, t, o = {}) {
 // behind it (hud.js towersLayout). Every round is begun from here (the
 // title's PLAY leads here, and so does MENU out of a round), so that he
 // sees how far he is before he climbs. Under its head a switch: the
-// towers, or the endless climb (open once the second tower is climbed).
+// towers, or the endless climb (open from the start).
 // The towers: their chart, which is where one is chosen; under it what
 // there is to say of the one chosen: its stars and what each is for, how
 // high it is and how far he has been, his best time and his most suns.

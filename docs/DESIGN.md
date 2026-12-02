@@ -11,7 +11,7 @@ when playing the game teaches us something; when that happens, update the
 document and add a line to the decision log at the end. Ideas are kept
 even when they are not planned, so nothing gets lost.
 
-Legend: ✅ exists · 🔜 planned next · 💡 idea · ❓ open question · ⚠️ caveat
+Legend: ✅ exists · 🔜 planned next · 💡 idea · ❓ open question · ⚠️ caveat · ❌ taken out
 
 ---
 
@@ -851,7 +851,9 @@ toad whose tongue pulls him to it; a hawk that stoops from above; a
 false bow on the braid that is a moth and flies up.
 
 **Platforms**
-- ✅ healthy branch, ✅ dry branch, ✅ ribbon, ✅ bow spring, ✅ plank swing.
+- ✅ healthy branch, ✅ dry branch, ✅ ribbon, ✅ bow spring, ❌ plank swing
+  (taken out of every zone, 2026-12-01: it was in the way; its kind and
+  art are still in `platforms.js` and `art/platforms.js`).
 - ✅ branch variety: six drawings per side (straight, gnarled, forked,
   knobby, mossy with a mushroom shelf, with a nest) in the look of the
   zone's tree, a slight bark tint and a length of 88–112 %. Branches are
@@ -994,7 +996,7 @@ false bow on the braid that is a moth and flies up.
     on the chain, 112 px; it lights the room around it.
   - ✅ bell (the bow's place): a brass bell under a wooden headstock; a
     landing on the headstock rings it and throws him up like a bow.
-  - ✅ scaffold board: the plank swing on chains.
+  - ❌ scaffold board: the plank swing on chains (out with it, 2026-12-01).
   - ✅ gallery (the balcony's place, from 35 m): a wooden landing with a
     railing in front of a door in a pillar, 160 px, in the prince's
     plane. Never two rows running. A guard may stand on it.
@@ -1297,11 +1299,13 @@ false bow on the braid that is a moth and flies up.
   storm draws up and passes over 5 s. For the rest the endless tower
   has fronts, bands of 90 m with a weather or none, by the round's seed and
   by what the height is like. `?weather=rain|storm|snow|blizzard|golden|clear`
-  for a visit. None inside the tower yet. Around Christmas (the first
-  of December to Epiphany; `?season=winter` for a visit, and
-  `?season=christmas` with Christmas put up as well) the lawn is
-  snowed in: the first stage, the endless tower's first band, the
-  title, and the opening story all the way down her tower. For the eye
+  for a visit. None inside the tower yet. At Christmas (by the date
+  until 2026-12-01; now when CHRISTMAS is on in the settings;
+  `?season=winter` for a visit, and `?season=christmas` with
+  Christmas put up as well) the lawn is snowed in: the first stage and
+  the endless tower's first band, from the countdown on. (By the date
+  the title and the opening story were snowed in too; by the
+  settings they are not.) For the eye
   and the ear but one thing: a storm's gust carries the prince
   sideways while it blows, up to 230 px/s (his own steering is 560),
   and the curls show 0.9 s before it does. That is in the game's world
@@ -1800,8 +1804,10 @@ false bow on the braid that is a moth and flies up.
   the gust whoosh, acorn plinks.
 - 🔜 Christmas (`art/xmas.js`; `weather.js` CHRISTMAS says when: the
   first of December to Epiphany, the winter's days and a table of its
-  own; `?season=christmas` for a visit, `?season=winter` the snow
-  without it), a first cut, all of it small pieces laid over the
+  own; but the date puts it up only where `SEASON.byDate` says so,
+  off since 2026-12-01: CHRISTMAS in the settings does, and it snows
+  only in a round; `?season=christmas` for a visit, `?season=winter`
+  the snow without it), a first cut, all of it small pieces laid over the
   picture as it is. On the lawn a fir nearly the prince's height
   before the right tree's foot, with baubles, a star, candles that
   twinkle and parcels under it, and before the left tree's foot a
@@ -1893,7 +1899,8 @@ its numbers and its open questions is `docs/plans/towers.md`):
   a tap chooses), each tower's stars and numbers, and CLIMB, which
   begins the round (`src/title.js`). Every round of the towers is begun
   from there. A tower reached stays reached. The endless climb is
-  behind the screen's switch, open once the second tower is climbed,
+  behind the screen's switch, open from the start (it waited for the
+  second tower until 2026-12-01),
   with where it starts, its weather and its doors to choose (the plan;
   the decision log, 2026-11-30). The second climber is off the title
   and comes back inside the game later.
@@ -5748,3 +5755,37 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - The handoff (`docs/STATUS.md`) says what is on `master` now, what
     is open, and that none of it was played: Simon had the pictures
     and the numbers, nothing was seen moving and no sound was heard.
+
+- 2026-12-01: The game tidied up (`cleanup/swing-xmas-endless`), as
+  Simon asked: three things.
+  - The plank swing is out, outside and in (the scaffold board in the
+    belfry and the observatory): it was in the way. Its rows are the
+    others' now (`level.js` pickLayout; the tiers' `swing` and the
+    zones' `board` are gone, and with them the rule that kept a swing
+    off the centre lane). The platform's kind, its art and the bots'
+    way round its underside are left in the code, unused. On the
+    fixed seeds, before and after: outside, a good bold run, the
+    median 398 m and 421 m, the mean 469 m both, hits per 100 m 1.04
+    and 0.98, falls 42 % and 50 % of the deaths. From 450 m: the
+    mean 760 m and 754 m, hits 1.28 and 1.31. A cautious kid outside
+    loses most: the median 78 m and 56 m, the mean 89 m and 67 m, 100 m
+    reached in 33 % and 28 % of the runs, falls 85 % and 93 % of the
+    deaths (the swing was a wide board in the middle). Inside, a good
+    bold run: the median 481 m and 433 m, the mean 566 m and 567 m,
+    hits 1.06 and 1.04; a bold kid: the mean 90 m and 82 m. The five
+    baselines are set anew. In the towers it goes the other way: a
+    bold kid (40 runs, three lives) climbs the first tower in 93 % and
+    98 % of the runs, the second in 23 % and 35 % (the swing's
+    underside had thrown him back down where the stages are short).
+  - Christmas is no longer put up by the date (`weather.js`
+    SEASON.byDate, false): the settings have a row CHRISTMAS, off
+    unless chosen, kept with the rest. On, it is put up wherever the
+    world is drawn (the title's garland, the lawn's fir and parcels,
+    the strings of lights, the tower's garlands, the cap, inside), and
+    it snows only in a round: the lawn is green on the title, the
+    towers' screen and in the opening story, and from the countdown on
+    the snow comes as weather does (`world.js` winter: the phase not
+    idle). The snowman stands only where the snow lies. To go back to
+    the date: `SEASON.byDate = true`.
+  - The endless climb is open from the start (`main.js` endlessOpen):
+    no tower needs to be climbed for it.

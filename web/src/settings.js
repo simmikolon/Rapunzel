@@ -3,6 +3,7 @@ import { platform } from './platform.js';
 import { audio } from './audio.js';
 import { drawSign, paint, signOf } from './sign.js';
 import { tagButton, ribbonButton, signShift } from './hud.js';
+import { SEASON } from './weather.js';
 
 // The player's settings and the sign they are chosen on. The sign hangs
 // where the title's does (SETTINGS on the title opens it, DONE closes it):
@@ -17,12 +18,14 @@ import { tagButton, ribbonButton, signShift } from './hud.js';
 //   lines    scan lines over the picture     } the player wants them
 //   silent   (the app) sound although the phone's switch says silent
 //   haptics  (the app) taps of the Taptic Engine
+//   xmas     Christmas put up (weather.js SEASON: no longer by the date, for
+//            now), and the lawn snowed in once a round begins
 //
 // Sound on or off is the audio's own (audio.js keeps it); it has its board
 // here too. What a platform cannot do is not shown: steering only with a
 // touch screen, tilt only where the phone can, `silent` and `haptics` only
 // in the app.
-export const DEFAULTS = { steer: 'tap', tilt: 'low', glow: false, lines: false, silent: true, haptics: true };
+export const DEFAULTS = { steer: 'tap', tilt: 'low', glow: false, lines: false, silent: true, haptics: true, xmas: false };
 const CHOICES = { steer: ['tap', 'swipe', 'tilt'], tilt: Object.keys(TILT_FEEL) };
 
 // The sign's layout, on the title's sign (768 x 1364, moved with it on a taller screen).
@@ -69,6 +72,7 @@ export class Settings {
     if (!game.fxForced) game.gfx.setFx(v.glow, v.lines);
     platform.haptics = v.haptics;
     if (platform.isNative) audio.setThroughSilent(v.silent);
+    if (SEASON.xmas !== v.xmas) { SEASON.xmas = v.xmas; if (game.world) game.world.seasonChanged(); }
   }
   // Tilt was asked for and refused (a browser's prompt declined, or the phone has none).
   tiltRefused() {
@@ -93,6 +97,7 @@ export class Settings {
     const sound = [{ id: 'set.sound', text: audio.muted ? 'OFF' : 'ON', on: !audio.muted }];
     if (app) sound.push({ id: 'set.silent', text: 'IN SILENT MODE', on: v.silent, size: 11 });
     rows.push({ label: 'SOUND', boards: sound });
+    rows.push({ label: 'CHRISTMAS', boards: [{ id: 'set.xmas', text: v.xmas ? 'ON' : 'OFF', on: v.xmas }] });
     if (app) rows.push({ label: 'HAPTICS', boards: [{ id: 'set.haptics', text: v.haptics ? 'ON' : 'OFF', on: v.haptics }] });
     if (!game.world.place.inside) rows.push({ label: 'STORY', boards: [{ id: 'set.story', text: 'WATCH AGAIN', on: false }] });
     return rows;
@@ -142,6 +147,7 @@ export class Settings {
       } else {
         v[key] = !v[key];
         if (key === 'silent') this.say(v.silent ? "Sound plays even when the phone is silent" : "The phone's silent switch mutes the game");
+        if (key === 'xmas') this.say(v.xmas ? 'Christmas is put up, and it snows in a round' : 'Christmas is taken down');
       }
       changed = true;
       audio.click();
