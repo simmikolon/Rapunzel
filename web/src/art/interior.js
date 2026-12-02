@@ -137,21 +137,51 @@ function drawWall(t, variant, rng) {
 // 0 and 1 plain, 2 with a guard's hatch (an arched opening 13 wide around
 // column 12 whose bottom edge is at row 34; pillars.js knows where that is
 // in the world), 3 with the iron plate a torch hangs on.
+// The blocks are old as the walls are (drawWall, art/tower.js layWall): no two of a course quite as long, their
+// corners knocked off, the light along a top stopping short, a mottle on their faces drawn out along the course, the
+// shade at a foot and down the side away from the room ragged, pits, and the joints a soft dark that is darkest where
+// they lie deep; the arris toward the room lit, but chipped where the blocks meet. The wear from a stream of its own.
+const PIL = [K.pilHi, K.pil, K.pilDark, K.pilDeep];                                  // the pillar's stone, lightest first
+const PIL_JOINT = mixHex(K.pilDark, K.pilDeep, 0.6);
 function drawPillar(t, variant, rng) {
   const { p, line, disc } = t;
-  const W = 25, H = 48, course = 12;
-  p(0, 0, W, H, K.pil);
+  const W = 25, H = 48, course = 12, wr = new RNG((rng.s ^ 0x5bd1e995) >>> 0), foot = course - 2;
+  const step = (k) => PIL[Math.max(0, Math.min(3, k))];
+  p(0, 0, W, H, PIL_JOINT);
   for (let y = 0; y < H; y += course) {
-    const off = (y / course) % 2 ? 9 : 0;
-    for (let x = -16 + off; x < W; x += 16) {
-      const s = rng.next(), x0 = Math.max(0, x), w = Math.min(x + 15, W) - x0;
-      if (w > 0) { p(x0, y, w, course - 1, s < 0.25 ? K.pilHi : s < 0.8 ? K.pil : K.pilDark); p(x0, y, w, 1, K.pilHi); }
+    const off = (y / course) % 2 ? 9 : 0, at = [];
+    for (let x = -16 + off; x < W; x += 16) at.push(x > 0 && x < W - 2 ? x + wr.int(-2, 1) : x);
+    at.push(at[at.length - 1] + 16);
+    for (let i = 0; i + 1 < at.length; i++) {
+      const s = rng.next(), x0 = Math.max(0, at[i]), w = Math.min(at[i + 1] - 1, W) - x0, k = s < 0.25 ? 0 : s < 0.8 ? 1 : 2;
+      if (w <= 0) continue;
+      p(x0, y, w, course - 1, step(k));
+      // a mottle drawn out along the course, and grain
+      for (let n = Math.round(w / 5); n > 0; n--) { const px = x0 + wr.int(0, Math.max(0, w - 3)), py = y + wr.int(1, foot - 1), pw = wr.int(2, 5); p(px, py, Math.min(pw, x0 + w - px), 1, step(k + (wr.chance(0.5) ? 1 : -1))); if (wr.chance(0.4)) p(px + 1, py + 1, Math.max(1, Math.min(pw - 2, x0 + w - px - 1)), 1, step(k + 1)); }
+      for (let n = Math.round(w / 3); n > 0; n--) p(x0 + wr.int(0, w - 1), y + wr.int(1, foot), 1, 1, step(k + (wr.chance(0.55) ? 1 : -1)));
+      // lit along its top, though not all the way; in shade at its foot and down its side away from the room, ragged
+      const run = Math.max(2, Math.round(w * wr.range(0.5, 0.95)));
+      p(x0 + w - run, y, run, 1, K.pilHi); if (w >= 6 && wr.chance(0.5)) p(x0 + w - Math.round(run * 0.35), y + 1, Math.round(run * 0.35), 1, K.pilHi);
+      const s0 = wr.int(Math.round(w * 0.3), Math.round(w * 0.8)); p(x0, y + foot, s0, 1, step(k + 1));
+      if (w >= 5) { const d = wr.int(1, 3); p(x0, y + d, 1, foot - d, step(k + 1)); }
+      // pits, now and then a crack, its corners off and a bite out of an edge
+      for (let n = wr.int(0, 1); n > 0; n--) p(x0 + wr.int(1, Math.max(1, w - 2)), y + wr.int(2, foot - 1), wr.chance(0.3) ? 2 : 1, 1, step(k + 2));
+      if (w >= 10 && wr.chance(0.1)) { let cx = x0 + wr.int(3, w - 4); for (let yy = y; yy < y + wr.int(4, foot); yy++) { p(cx, yy, 1, 1, K.pilDeep); if (wr.chance(0.4)) cx += wr.sign(); } }
+      if (wr.chance(0.45)) p(x0, y, 1, 1, PIL_JOINT);
+      if (wr.chance(0.45)) p(x0 + w - 1, y, 1, 1, PIL_JOINT);
+      if (wr.chance(0.4)) p(x0, y + foot, 1, 1, PIL_JOINT);
+      if (wr.chance(0.5)) p(x0 + w - 1, y + foot, 1, 1, PIL_JOINT);
+      if (w >= 8 && wr.chance(0.3)) p(x0 + wr.int(2, w - 5), wr.chance(0.6) ? y + foot : y, wr.int(2, 3), 1, PIL_JOINT);
+      // the joints round it: deep under part of its foot and where three blocks meet
+      if (wr.chance(0.6)) p(x0 + wr.int(0, Math.max(0, w - 4)), y + course - 1, wr.int(2, 6), 1, K.pilMortar);
+      if (x0 > 0) { p(x0 - 1, y + course - 1, 1, 1, K.pilMortar); if (wr.chance(0.5)) p(x0 - 1, y + wr.int(1, foot - 2), 1, wr.int(2, 4), K.pilMortar); }
     }
-    p(0, y + course - 1, W, 1, K.pilMortar);
-    for (let x = off; x < W; x += 16) if (x > 0) line(x, y, x, y + course - 2, K.pilMortar);
   }
-  p(0, 0, 4, H, K.pilDark); p(0, 0, 1, H, K.pilDeep);            // the far side, toward the screen's edge
-  p(21, 0, 3, H, K.pilHi); p(24, 0, 1, H, K.pilDeep);            // the lit arris toward the room
+  // the far side, toward the screen's edge: in shade, its edge ragged; the arris toward the room: lit, chipped where the blocks meet
+  for (let y = 0; y < H; y++) { const e = 3 + (wr.chance(0.3) ? wr.sign() : 0); p(0, y, e, 1, (y % course) === course - 1 ? K.pilDeep : K.pilDark); }
+  p(0, 0, 1, H, K.pilDeep);
+  for (let y = 0; y < H; y++) { const joint = (y % course) === course - 1, near = (y % course) === 0 || (y % course) === course - 2; p(21, y, 3, 1, joint ? K.pilDark : K.pilHi); if (near && wr.chance(0.6)) p(23, y, 1, 1, K.pil); if (!joint && wr.chance(0.12)) p(21, y, 1, 1, K.pil); }
+  p(24, 0, 1, H, K.pilDeep);
   if (variant === 1) { line(9, 6, 11, 14, K.pilMortar); line(11, 14, 8, 22, K.pilMortar); p(14, 30, 2, 1, K.pilDark); p(6, 40, 3, 1, K.pilDark); }
   if (variant === 2) {
     p(4, 14, 17, 20, K.frame); disc(12, 14, 8, K.frame); p(4, 14, 1, 20, K.frameHi);
