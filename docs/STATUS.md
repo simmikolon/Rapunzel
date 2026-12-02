@@ -6,10 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-02, `master` at "Merge element/organic-trees" (the trees'
-bark, moss, branches and leaves worn and organic; before it "Merge
-element/organic-bricks-lawn", the tower's bricks, the lawn, the tower's
-foot and the pillars inside worn and organic, and "Merge
+As of 2026-12-02, `master` at "Merge element/organic-courses-stones"
+(the string courses and the old big stones worn too; before it "Merge
+element/organic-trees", the trees' bark, moss, branches and leaves worn
+and organic, "Merge element/organic-bricks-lawn", the tower's bricks,
+the lawn, the tower's foot and the pillars inside, and "Merge
 cleanup/swing-xmas-endless", the plank swing out, Christmas by the
 settings, the endless climb open from the start).
 
@@ -33,7 +34,8 @@ from the checkout; nothing is on TestFlight yet.
 
 - **Old stone, grass and bark** (decision log, 2026-12-02;
   `element/organic-bricks-lawn`, then `element/organic-trees` on top of
-  it): Simon showed the prototype's picture (whose colours the palette
+  it, then `element/organic-courses-stones`: the string courses, in
+  three wears by the storey, and the old big stones): Simon showed the prototype's picture (whose colours the palette
   is) and found ours too perfect beside it. Same colours, drawn worn:
   the tower's bricks of uneven length with corners off, the light along
   a top stopping short, soft joints dark only where they lie deep
@@ -246,10 +248,10 @@ from the checkout; nothing is on TestFlight yet.
   end on the lawn tied off with the sign's bow. Simon liked it less
   than the braid as it is and did not want it merged; the branch is
   kept. What he disliked was not said: ask before another try.
-- **The worn look, what is left:** the string courses, the old big
-  stones and the birch's bark were left as they were; the wall's
-  friezes and slates, timber and wisteria were not looked at for it.
-  None of it was seen on a phone before the merge (below).
+- **The worn look, what is left:** the birch's bark was left as it
+  was; the wall's friezes (arches, teeth, chequer, tiles) and its
+  slates, timber and wisteria were not looked at for it. None of it was
+  seen on a phone before the merge (below).
 
 - **The eleven enemies, what is left:** Simon had them merged from
   pictures: how each plays is to be found out. One number makes each
@@ -365,8 +367,8 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
-- The worn stone, the lawn, the tower's foot, the pillars and the trees
-  were seen here in still pictures of a headless browser only (the same
+- The worn stone, the lawn, the tower's foot, the pillars, the trees,
+  the string courses and the old big stones were seen here in still pictures of a headless browser only (the same
   frame before and after, enlarged, with and without the wall's veil),
   and Simon had them merged from those pictures and the branches'
   previews; whether he played them on the phone he did not say. To look
