@@ -6025,3 +6025,9 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   In the towers a bold kid climbs the second in 58 % of 200 runs (25 %
   before on the same seeds), a good bold one the fourth in 91 % (89 %).
   Baselines set anew.
+- 2026-12-03: `element/ribbon-net` merged into `master` at Simon's word,
+  at 8 m, from the pictures and the bots' numbers (asked whether the
+  ribbons should be close enough to reach one from the last with a
+  plain bounce: that would be a ladder up the braid without steering,
+  so 8 m is to be played first, 7 m the next step if it is still too
+  hard).
