@@ -6485,7 +6485,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     and the landing page are as they were.
   - How it was checked: `tools/checks/splash.mjs` (the picture, its
     frame in four windows, the wait, a tap, a helper's visit, the
-    switches, a start that fails). Seen in still pictures and a film
+    switches, a start that fails). With it `origin`, `story`, `flow`,
+    `stages`, `settings`, `towers`, `finale`, `endless` and `stats`
+    are ok, `atlas` is as it was (1127 sprites, 79 of 80 MB) and
+    `identity.sh`'s five reports are the same. Seen in still pictures
+    and a film
     of a headless browser; not on a phone, where the wait's length and
     whether it keeps moving while the art is built are to be looked
     at.
