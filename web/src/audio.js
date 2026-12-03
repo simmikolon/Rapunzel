@@ -23,6 +23,47 @@ function silentWavUrl() {
 
 export const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
 
+// The beds (Synth.bed, hold): asked for at most every BED_EVERY seconds; silent BED_HOLD after the last asking,
+// falling in about BED_FALL. The rocket's lets go sooner: it stops when the thumb does.
+const BED_EVERY = 0.04, BED_HOLD = 0.5, BED_FALL = 0.2, ROCKET_HOLD = 0.14;
+// The rain's hiss at its fullest, a storm's (Synth.weather). (0.06 until 2026-12-03: Simon found it loud.)
+const RAIN = 0.03;
+// The wind (Synth.weather). `level` is all of it: 1 as it is, 0.7 quieter still. `breeze` and `gust`: how loud its
+// voices are at a full breeze and at a gust's height (low, mid, and for a gust the howl); `leaves`: the leaves at
+// their loudest; `howlQ`: how thin the whistling is; `howls`: the share of the gusts that whistle.
+// (Until 2026-12-03 it was one voice: a band of noise at 240 to 800 Hz and up to 0.13.)
+const WIND = { level: 1, breeze: [0.055, 0.024], gust: [0.07, 0.07, 0.11], leaves: 0.03, howlQ: 11, howls: 0.4 };
+const CALM = { pitch: 1, low: 1, mid: 1, howl: 0, howlAt: 1200 };
+// Another gust: how high it is pitched, how much of it is body and how much rush, whether it whistles and where.
+function gustVoice() {
+  const r = Math.random;
+  return { pitch: 0.65 + 0.55 * r(), low: 0.45 + 0.85 * r(), mid: 0.45 + r(), howl: r() < WIND.howls ? 0.5 + r() : 0, howlAt: 700 + 900 * r() };
+}
+// 0..1, going up and down slowly and never quite the same way twice (two sines that do not fit each other).
+const wander = (t, f1, f2, ph) => 0.5 + 0.3 * Math.sin(t * f1 + ph) + 0.2 * Math.sin(t * f2 + ph * 2.3);
+// The steps a run of suns goes up by (Synth.sun): a pentatonic scale over an octave.
+const SUN_RUN = [1, 1.122, 1.26, 1.498, 1.682, 2];
+// The air rushing past (Synth.rush): how loud its body and its hiss are at full speed, and how soon after the
+// last asking it lets go and how softly.
+const RUSH = { body: 0.08, hiss: 0.05, hold: 0.3, fall: 0.15 };
+// Who speaks in a bubble (Synth.voice): the wave of the voice, where it is pitched (Hz), how loud it is and how
+// it wavers ([times a second, Hz]). Rapunzel high and clear, the witch low and nasal, the prince in between and
+// cheerful, his son a little higher. And the steps a line's syllables are taken from (semitones over the pitch).
+const VOICES = {
+  rapunzel: { type: 'triangle', at: 830, vol: 0.09, vib: [6.5, 16] },
+  witch: { type: 'sawtooth', at: 290, vol: 0.075, vib: [9, 14] },
+  prince: { type: 'square', at: 392, vol: 0.05, vib: [5.5, 6] },
+  lord: { type: 'square', at: 494, vol: 0.048, vib: [5.5, 7] },
+};
+const SPEECH = [0, 2, 4, 2, 5, 4, 7, 4];
+// How many syllables a line has, near enough: its groups of vowels, a word's silent last e not counted ("here",
+// "come"; "bubble" and "rescue" keep theirs).
+function syllables(text) {
+  let n = 0;
+  for (const w of text.toLowerCase().split(/[^a-z']+/)) { const g = (w.match(/[aeiouy]+/g) || []).length; n += g > 1 && /[^aeiouyl]e$/.test(w) ? g - 1 : g; }
+  return n;
+}
+
 class Synth {
   constructor() {
     this.ctx = null;
@@ -31,6 +72,12 @@ class Synth {
     this.noiseBuf = null;
     this.silentEl = null;
     this.sessionPrimed = false;
+    this.longBuf = null;          // four seconds of noise for the beds (bed)
+    this.wx = null;               // the weather's beds (weather)
+    this.jet = null;              // the rocket's (rocket)
+    this.air = null;              // the air rushing past (rush)
+    this.cues = new Map();        // what was last heard of things that are only drawn (cue)
+    this.sunAt = -9; this.sunRun = 0;      // when the last sun was taken, and how many in a row (sun)
     // Sound although the phone's ring/silent switch says silent. A browser always tries (the silent <audio> element
     // below); in the app it is the player's setting (setThroughSilent), and off means the switch mutes the game.
     this.throughSilent = !platform.isNative;
@@ -53,15 +100,7 @@ class Synth {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      this.ctx = new AC();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.5;
-      this.master.connect(this.ctx.destination);
-      // 1 second of white noise, reused by every noisy effect.
-      const len = this.ctx.sampleRate;
-      this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const d = this.noiseBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.use(new AC());
     }
     // 'suspended' before the first gesture, 'interrupted' after backgrounding on iOS.
     if (this.ctx.state !== 'running') {
@@ -75,6 +114,23 @@ class Synth {
       } catch (_) { /* ignore */ }
     }
     if (this.throughSilent) this.primeSession();
+  }
+  // Everything is played on `ctx` from now on: the speaker's (unlock), or one that renders into a buffer
+  // (tools/checks/sounds.mjs measures the effects that way).
+  use(ctx) {
+    this.ctx = ctx;
+    this.master = ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 0.5;
+    this.master.connect(ctx.destination);
+    // 1 second of white noise, reused by every noisy effect; the beds have a longer one, made when one is first
+    // asked for (bed): a second that comes round again is heard in a sound that stays.
+    const len = ctx.sampleRate;
+    this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.longBuf = null; this.wx = null; this.jet = null; this.air = null;
+    this.cues.clear();
+    this.sunAt = -9; this.sunRun = 0;
   }
 
   // The app's setting "sound in silent mode". WebKit decides the audio session by what plays: Web Audio alone is
@@ -114,7 +170,8 @@ class Synth {
   get ready() { return !!this.ctx && !this.muted; }
 
   // Helpers -------------------------------------------------------------
-  tone({ type = 'sine', freq = 440, to = null, dur = 0.2, vol = 0.3, attack = 0.005, slide = 'exp', delay = 0 }) {
+  // `vib`: [times a second, Hz either way] shakes the pitch (a neigh, an owl, a shriek).
+  tone({ type = 'sine', freq = 440, to = null, dur = 0.2, vol = 0.3, attack = 0.005, slide = 'exp', delay = 0, vib = null }) {
     if (!this.ready) return;
     const t0 = this.ctx.currentTime + delay;
     const o = this.ctx.createOscillator();
@@ -125,6 +182,12 @@ class Synth {
       if (slide === 'exp') o.frequency.exponentialRampToValueAtTime(Math.max(1, to), t0 + dur);
       else o.frequency.linearRampToValueAtTime(to, t0 + dur);
     }
+    if (vib) {
+      const l = this.ctx.createOscillator(), lg = this.ctx.createGain();
+      l.frequency.value = vib[0]; lg.gain.value = vib[1];
+      l.connect(lg).connect(o.frequency);
+      l.start(t0); l.stop(t0 + dur + 0.05);
+    }
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.linearRampToValueAtTime(vol, t0 + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
@@ -133,7 +196,7 @@ class Synth {
     o.stop(t0 + dur + 0.05);
   }
 
-  noise({ dur = 0.2, vol = 0.2, filter = 'lowpass', freq = 1000, to = null, q = 1, delay = 0 }) {
+  noise({ dur = 0.2, vol = 0.2, filter = 'lowpass', freq = 1000, to = null, q = 1, delay = 0, attack = 0.01 }) {
     if (!this.ready) return;
     const t0 = this.ctx.currentTime + delay;
     const s = this.ctx.createBufferSource();
@@ -146,36 +209,126 @@ class Synth {
     if (to != null) f.frequency.exponentialRampToValueAtTime(Math.max(10, to), t0 + dur);
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.linearRampToValueAtTime(vol, t0 + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     s.connect(f).connect(g).connect(this.master);
-    s.start(t0);
+    s.start(t0, Math.random());      // (not the same grain of it every time)
     s.stop(t0 + dur + 0.05);
   }
 
-  // The weather's two beds of noise (weather.js): rain, a hiss, and wind, a low rush that rises in a gust, each
-  // at a level 0..1. Made when one is first asked for and left running, silent while there is no weather.
-  weather(rain, wind) {
+  // A bed: noise through a filter, running all the time, at a level that is asked for again and again while it
+  // is to be heard (hold). Nobody asking, it falls silent by itself: a paused game and a menu are quiet, and so is
+  // a round that is over. Its noise is four seconds long and each bed reads it at a pace of its own (`rate`), so
+  // that no two of them are the same noise and none comes round soon.
+  bed(type, freq, q, rate = 1) {
+    const c = this.ctx;
+    if (!this.longBuf) {
+      const len = c.sampleRate * 4;
+      this.longBuf = c.createBuffer(1, len, c.sampleRate);
+      const d = this.longBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const s = c.createBufferSource();
+    s.buffer = this.longBuf; s.loop = true; s.playbackRate.value = rate;
+    const f = c.createBiquadFilter();
+    f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = c.createGain();
+    g.gain.value = 0;
+    s.connect(f).connect(g).connect(this.master);
+    s.start(0, Math.random() * 3);
+    return { f, g: g.gain };
+  }
+  // `param` goes toward `v` from now on (in about `tc` seconds), and to nothing `after` seconds after the last
+  // time this was said, in about `fall`. (What is taken back each time is only that fall, which has not begun.)
+  hold(param, v, t, tc, after = BED_HOLD, fall = after < BED_HOLD ? 0.05 : BED_FALL) {
+    param.cancelScheduledValues(t);
+    param.setTargetAtTime(v, t, tc);
+    param.setTargetAtTime(0, t + after, fall);
+  }
+
+  // The weather's beds (background.js updateAtmosphere says each step how much of each there is, 0..1 and a little
+  // over): the rain, a hiss; the wind; and the leaves the wind goes through, where there are trees.
+  // The wind is three voices and not one, and none of them stands still (WIND): `low`, the body of it; `mid`, the
+  // rush; `howl`, a thin whistling as round a corner of the tower, which only some gusts have. A breeze is the low
+  // voice and a breath of the middle one, swelling and sinking by itself. A gust comes on top, and every gust is
+  // another one: it is rolled when it begins how high it is pitched, how much of it is body and how much rush, and
+  // whether it whistles (gustVoice).
+  weather(rain, breeze = 0, gust = 0, leaves = 0) {
     if (!this.ctx) return;
-    if (!this.wx) {
-      if (rain <= 0 && wind <= 0) return;
-      const bed = (type, freq, q) => {
-        const s = this.ctx.createBufferSource();
-        s.buffer = this.noiseBuf; s.loop = true;
-        const f = this.ctx.createBiquadFilter();
-        f.type = type; f.frequency.value = freq; f.Q.value = q;
-        const g = this.ctx.createGain();
-        g.gain.value = 0;
-        s.connect(f).connect(g).connect(this.master);
-        s.start();
-        return { f, g };
-      };
-      this.wx = { rain: bed('highpass', 2400, 0.5), wind: bed('bandpass', 280, 0.8) };
+    let x = this.wx;
+    if (!x) {
+      if (rain <= 0 && breeze <= 0 && gust <= 0 && leaves <= 0) return;
+      x = this.wx = { t: -1, was: 0, still: false, voice: CALM,
+        rain: this.bed('highpass', 2400, 0.5),
+        low: this.bed('lowpass', 320, 0.7, 0.62), mid: this.bed('bandpass', 560, 1.1), howl: this.bed('bandpass', 1300, WIND.howlQ, 1.31),
+        leaves: this.bed('highpass', 3400, 0.7, 1.17) };
     }
     const t = this.ctx.currentTime;
-    this.wx.rain.g.gain.setTargetAtTime(0.06 * rain, t, 0.5);
-    this.wx.wind.g.gain.setTargetAtTime(0.12 * wind, t, 0.25);
-    this.wx.wind.f.frequency.setTargetAtTime(240 + 560 * wind, t, 0.3);
+    if (t - x.t < BED_EVERY) return;      // (the world asks every step: far more often than an ear follows)
+    x.t = t;
+    // (a fine day with no wind: said once, and then nothing is set until there is something again)
+    const still = rain <= 0 && breeze <= 0 && gust <= 0 && leaves <= 0;
+    if (still && x.still) return;
+    x.still = still;
+    if (gust > 0.02 && x.was <= 0.02) x.voice = gustVoice();
+    x.was = gust;
+    const V = x.voice, L = WIND.level, a = wander(t, 0.31, 0.83, 1.3), b = wander(t, 0.47, 1.21, 4.1), c = wander(t, 1.9, 3.1, 2.2);
+    this.hold(x.rain.g, RAIN * rain, t, 0.5);
+    this.hold(x.low.g, L * (WIND.breeze[0] * breeze * (0.45 + 0.55 * a) + WIND.gust[0] * gust * V.low * (0.7 + 0.3 * b)), t, 0.3);
+    x.low.f.frequency.setTargetAtTime((280 + 140 * a + 260 * gust) * V.pitch, t, 0.3);
+    this.hold(x.mid.g, L * (WIND.breeze[1] * breeze * (0.3 + 0.7 * b) + WIND.gust[1] * gust * V.mid * (0.7 + 0.3 * c)), t, 0.25);
+    x.mid.f.frequency.setTargetAtTime((430 + 240 * b + 380 * gust) * V.pitch, t, 0.3);
+    this.hold(x.howl.g, L * WIND.gust[2] * V.howl * gust * gust * (0.3 + 0.7 * c), t, 0.2);
+    x.howl.f.frequency.setTargetAtTime(V.howlAt * (0.95 + 0.1 * a + 0.2 * gust), t, 0.25);
+    this.hold(x.leaves.g, L * WIND.leaves * Math.min(1, leaves) * (0.4 + 0.6 * wander(t, 9.7, 15.1, 0.7)), t, 0.06);
+  }
+  // Lord Springalot's rocket while it burns (player.js updateRocket says so every step it does): a roar, a hiss
+  // over it and the nozzle's drone, none of them steady.
+  rocket(level = 1) {
+    if (!this.ready) return;
+    let x = this.jet;
+    if (!x) {
+      const c = this.ctx, o = c.createOscillator(), og = c.createGain(), of = c.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = 92; of.type = 'lowpass'; of.frequency.value = 700; og.gain.value = 0;
+      o.connect(of).connect(og).connect(this.master); o.start();
+      x = this.jet = { t: -1, roar: this.bed('bandpass', 820, 0.8, 0.83), hiss: this.bed('highpass', 3600, 0.6, 1.41), drone: og.gain, pitch: o.frequency };
+    }
+    const t = this.ctx.currentTime;
+    if (t - x.t < BED_EVERY) return;
+    x.t = t;
+    const a = wander(t, 23, 37, 0.4), b = wander(t, 5.3, 8.9, 2);
+    this.hold(x.roar.g, level * 0.085 * (0.7 + 0.3 * a), t, 0.03, ROCKET_HOLD);
+    x.roar.f.frequency.setTargetAtTime(700 + 320 * b, t, 0.08);
+    this.hold(x.hiss.g, level * 0.03 * (0.6 + 0.4 * a), t, 0.03, ROCKET_HOLD);
+    this.hold(x.drone, level * 0.05, t, 0.04, ROCKET_HOLD);
+    x.pitch.setTargetAtTime(88 + 22 * b, t, 0.1);
+  }
+  // The air rushing past: the opening story's ride down the tower with the braid's end, and a tower growing in its
+  // finale. `level`, 0..1, is how fast it goes by; it is said every step it does, and stops by itself.
+  rush(level = 1) {
+    if (!this.ready) return;
+    let x = this.air;
+    if (!x) x = this.air = { t: -1, body: this.bed('lowpass', 420, 0.7, 0.71), hiss: this.bed('bandpass', 1000, 0.9, 1.23) };
+    const t = this.ctx.currentTime;
+    if (t - x.t < BED_EVERY) return;
+    x.t = t;
+    const v = Math.min(1, Math.max(0, level)), a = wander(t, 2.3, 3.7, 1.1);
+    this.hold(x.body.g, RUSH.body * v * (0.75 + 0.25 * a), t, 0.12, RUSH.hold, RUSH.fall);
+    x.body.f.frequency.setTargetAtTime(240 + 420 * v, t, 0.15);
+    this.hold(x.hiss.g, RUSH.hiss * v * v * (0.7 + 0.3 * a), t, 0.12, RUSH.hold, RUSH.fall);
+    x.hiss.f.frequency.setTargetAtTime(600 + 800 * v, t, 0.15);
+  }
+  // What is heard of something that is only drawn (a frog on a barrel, a fire in a stove: rooms.js): the painter
+  // says in every frame it draws the thing which beat `n` of its own it is in, and the sound comes once when that
+  // has changed. Never at first sight: what has just come into the picture does not all call out at once.
+  cue(id, n, name) {
+    if (!this.ready) return;
+    const C = this.cues;
+    if (C.get(id) === n) return;
+    const known = C.has(id);
+    if (C.size > 80) C.clear();
+    C.set(id, n);
+    if (known) this[name]();
   }
   // Thunder after sheet lightning: a crack, then a long low roll.
   thunder() {
@@ -543,9 +696,10 @@ class Synth {
   witchSwoosh() {
     this.noise({ dur: 0.7, vol: 0.28, filter: 'bandpass', freq: 300, to: 2500, q: 0.8 });
   }
-  gameOver() {
+  // (`after`: seconds it waits, for what is heard first: the whistle of a fall)
+  gameOver(after = 0) {
     platform.haptic('over');
-    [392, 330, 262, 196].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: 0.45, vol: 0.2, delay: i * 0.22 }));
+    [392, 330, 262, 196].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: 0.45, vol: 0.2, delay: after + i * 0.22 }));
   }
   // GO: the round's jingle
   start() {
@@ -659,6 +813,272 @@ class Synth {
   }
   milestone() {
     [784, 988, 1175, 1568].forEach((f, i) => this.tone({ type: 'sine', freq: f, dur: 0.3, vol: 0.14, delay: i * 0.06 }));
+  }
+
+  // --- What was silent until 2026-12-03 ------------------------------------------------------------------
+  // What he lands on has a voice of its own under the bounce, a quiet one: stone is a dry tock with grit in it,
+  // boards knock hollow, a branch's twigs and leaves shake, a ribbon's silk snaps taut, iron rings.
+  surface(kind) {
+    if (kind === 'stone') { this.tone({ type: 'sine', freq: 210, to: 120, dur: 0.07, vol: 0.1 }); this.noise({ dur: 0.04, vol: 0.05, filter: 'highpass', freq: 2600 }); }
+    else if (kind === 'boards') { this.tone({ type: 'triangle', freq: 250, to: 160, dur: 0.09, vol: 0.1 }); this.tone({ type: 'square', freq: 500, to: 320, dur: 0.04, vol: 0.02 }); }
+    else if (kind === 'leaf') this.noise({ dur: 0.13, vol: 0.04, filter: 'bandpass', freq: 4400, to: 2600, q: 0.7, delay: 0.02 });
+    else if (kind === 'silk') this.noise({ dur: 0.07, vol: 0.045, filter: 'bandpass', freq: 1800, to: 3800, q: 1.2 });
+    else if (kind === 'metal') { this.tone({ type: 'triangle', freq: 1480, dur: 0.2, vol: 0.05 }); this.tone({ type: 'sine', freq: 2230, dur: 0.12, vol: 0.025 }); }
+  }
+  // ... and what lies on it: snow packs down under him (a soft crump), rain flies up (a small splash).
+  snowStep() {
+    this.noise({ dur: 0.12, vol: 0.1, filter: 'bandpass', freq: 1000, to: 520, q: 1.4 });
+    this.noise({ dur: 0.07, vol: 0.05, filter: 'lowpass', freq: 600, delay: 0.03 });
+  }
+  splash() {
+    this.noise({ dur: 0.09, vol: 0.05, filter: 'bandpass', freq: 2400, to: 5200, q: 1 });
+    this.tone({ type: 'sine', freq: 900, to: 1500, dur: 0.05, vol: 0.025 });
+  }
+  // A sun taken. One by itself is the pickup's two notes; taken one soon after the other they go up a scale, so
+  // an arc of suns is a run of notes (and a magnet's catch a flourish).
+  sun() {
+    platform.haptic('bounce', 0.8);
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    this.sunRun = t - this.sunAt < 0.7 ? Math.min(this.sunRun + 1, SUN_RUN.length - 1) : 0;
+    this.sunAt = t;
+    const k = SUN_RUN[this.sunRun];
+    this.tone({ type: 'sine', freq: 880 * k, dur: 0.1, vol: 0.18 });
+    this.tone({ type: 'sine', freq: 1320 * k, dur: 0.18, vol: 0.18, delay: 0.07 });
+  }
+  // The hobby horse on his pogo stick (and Lord Springalot's pony, `pitch` higher): it neighs as the round
+  // begins (`after` the jingle's first notes), up and then a long way down, shaking; and when he is hit it whinnies, short and startled.
+  neigh(pitch = 1, after = 0) {
+    this.tone({ type: 'sawtooth', freq: 720 * pitch, to: 1250 * pitch, dur: 0.12, vol: 0.075, delay: after, vib: [27, 50 * pitch] });
+    this.tone({ type: 'sawtooth', freq: 1250 * pitch, to: 520 * pitch, dur: 0.5, vol: 0.08, delay: after + 0.11, slide: 'linear', vib: [21, 95 * pitch] });
+    this.noise({ dur: 0.5, vol: 0.035, filter: 'bandpass', freq: 1900 * pitch, q: 1.5, delay: after + 0.05 });
+  }
+  whinny(pitch = 1) {
+    this.tone({ type: 'sawtooth', freq: 1050 * pitch, to: 1500 * pitch, dur: 0.06, vol: 0.075, delay: 0.1, vib: [30, 70 * pitch] });
+    this.tone({ type: 'sawtooth', freq: 1500 * pitch, to: 780 * pitch, dur: 0.24, vol: 0.075, delay: 0.16, slide: 'linear', vib: [26, 110 * pitch] });
+  }
+  // Down to his last heart: it beats, twice.
+  lowHeart() {
+    for (const [d, f, v] of [[0.42, 190, 0.2], [0.6, 170, 0.15]]) { this.tone({ type: 'sine', freq: f, to: f * 0.62, dur: 0.11, vol: v, delay: d }); this.tone({ type: 'triangle', freq: f * 2, to: f * 1.24, dur: 0.06, vol: v * 0.2, delay: d }); }
+  }
+  // Out of the bottom of the picture: a whistle that falls after him, and a thump far below.
+  fall() {
+    this.whistle(0.6);
+    this.noise({ dur: 0.14, vol: 0.14, filter: 'lowpass', freq: 420, delay: 0.62 });
+    this.tone({ type: 'sine', freq: 150, to: 70, dur: 0.16, vol: 0.16, delay: 0.62 });
+  }
+  // In the towers a fall or a last heart costs a life and he goes on from the door: three notes down, lighter
+  // than the end's four. And at the door, with one life left: two low knocks.
+  lifeLost(after = 0) {
+    [523, 415, 311].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: 0.24, vol: 0.13, delay: after + 0.3 + i * 0.14 }));
+  }
+  lastLife() {
+    for (let i = 0; i < 2; i++) { this.tone({ type: 'sine', freq: 233, dur: 0.18, vol: 0.16, delay: i * 0.24 }); this.tone({ type: 'triangle', freq: 466, dur: 0.1, vol: 0.05, delay: i * 0.24 }); }
+  }
+  // The title's show-off hop: he turns right over, a little whirl with glitter on it.
+  flourish() {
+    this.noise({ dur: 0.32, vol: 0.04, filter: 'bandpass', freq: 700, to: 2600, q: 1.2 });
+    [784, 988, 1175, 1568].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: 0.1, vol: 0.045, delay: 0.06 + i * 0.05 }));
+  }
+  // Every hundred metres (the five hundreds have the milestone's four): two small notes.
+  mark() {
+    this.tone({ type: 'triangle', freq: 988, dur: 0.09, vol: 0.07 });
+    this.tone({ type: 'triangle', freq: 1319, dur: 0.16, vol: 0.07, delay: 0.08 });
+  }
+  // A stage's door, the way on: the latch and the creak as at any gate, and then a stage is done, four notes up.
+  stageDoor() {
+    platform.haptic('spring');
+    this.noise({ dur: 0.08, vol: 0.14, filter: 'lowpass', freq: 500 });
+    this.tone({ type: 'sawtooth', freq: 140, to: 260, dur: 0.24, vol: 0.05, slide: 'lin' });
+    [523, 659, 784, 1047].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: i === 3 ? 0.4 : 0.18, vol: 0.12, delay: 0.28 + i * 0.1 }));
+    this.tone({ type: 'sine', freq: 2093, dur: 0.5, vol: 0.04, delay: 0.6 });
+  }
+  // Where it goes on is said ("To the door!"): a small horn call.
+  hint() {
+    this.tone({ type: 'triangle', freq: 659, dur: 0.14, vol: 0.09 });
+    this.tone({ type: 'triangle', freq: 880, dur: 0.3, vol: 0.09, delay: 0.13 });
+  }
+  // Inside, a new floor says its name: a soft low fifth, as in a big room.
+  floor() {
+    this.tone({ type: 'sine', freq: 262, dur: 0.7, vol: 0.08, attack: 0.03 });
+    this.tone({ type: 'sine', freq: 392, dur: 0.7, vol: 0.06, attack: 0.03, delay: 0.07 });
+    this.tone({ type: 'triangle', freq: 784, dur: 0.3, vol: 0.02, delay: 0.07 });
+  }
+  // The storm has passed: three soft notes up, and a bird tries its voice again.
+  stormPassed() {
+    [523, 659, 784].forEach((f, i) => this.tone({ type: 'sine', freq: f, dur: 0.6, vol: 0.06, attack: 0.04, delay: i * 0.14 }));
+    this.tweet(0.7);
+  }
+
+  // --- The older enemies: each has a voice now ---
+  // The crow: its call as it comes into the picture, twice and hoarse; sent spinning, one squawk that falls.
+  caw() {
+    for (let i = 0; i < 2; i++) {
+      this.tone({ type: 'sawtooth', freq: 540, to: 430, dur: 0.14, vol: 0.045, delay: i * 0.2, vib: [41, 45] });
+      this.noise({ dur: 0.13, vol: 0.03, filter: 'bandpass', freq: 1500, q: 2, delay: i * 0.2 });
+    }
+  }
+  crowOut() {
+    this.tone({ type: 'sawtooth', freq: 660, to: 290, dur: 0.22, vol: 0.08, vib: [36, 55] });
+    this.noise({ dur: 0.15, vol: 0.05, filter: 'bandpass', freq: 1400, q: 2 });
+  }
+  // The spider: its thread paying out as it drops at him, a quick zip down; pogoed, the thread twangs.
+  spiderDrop() {
+    this.tone({ type: 'triangle', freq: 1600, to: 480, dur: 0.24, vol: 0.05 });
+    this.noise({ dur: 0.05, vol: 0.03, filter: 'highpass', freq: 4000 });
+  }
+  spiderOut() {
+    this.tone({ type: 'triangle', freq: 300, to: 900, dur: 0.1, vol: 0.09 });
+    this.tone({ type: 'triangle', freq: 600, to: 1500, dur: 0.08, vol: 0.04, delay: 0.04 });
+    this.tone({ type: 'square', freq: 2500, to: 1800, dur: 0.05, vol: 0.025, delay: 0.02 });
+  }
+  // The squirrel knocked off its branch: two squeaks, each lower.
+  squirrelOut() {
+    this.tone({ type: 'square', freq: 2300, to: 1300, dur: 0.11, vol: 0.05 });
+    this.tone({ type: 'square', freq: 1800, to: 900, dur: 0.12, vol: 0.04, delay: 0.1 });
+  }
+  // The bat: leathery wings as it lets go and swoops; knocked out of the air, a squeak that drops.
+  batFlap() {
+    for (let i = 0; i < 4; i++) this.noise({ dur: 0.055, vol: 0.12 - i * 0.014, filter: 'bandpass', freq: 950, to: 500, q: 1.4, delay: i * 0.085 });
+  }
+  batOut() { this.tone({ type: 'square', freq: 3600, to: 1500, dur: 0.14, vol: 0.045 }); }
+  // The guard's halberd as he thrusts: a swish and the blade's ring.
+  thrust() {
+    this.noise({ dur: 0.13, vol: 0.12, filter: 'bandpass', freq: 1200, to: 3800, q: 1.3 });
+    this.tone({ type: 'triangle', freq: 2700, dur: 0.12, vol: 0.03, delay: 0.09 });
+  }
+  // The witch thrown off her broom's course by the boost: a shriek, up and away.
+  witchOuch() {
+    this.tone({ type: 'sawtooth', freq: 700, to: 1350, dur: 0.1, vol: 0.07 });
+    this.tone({ type: 'sawtooth', freq: 1350, to: 480, dur: 0.36, vol: 0.07, delay: 0.1, slide: 'linear', vib: [17, 80] });
+    this.tone({ type: 'square', freq: 2700, to: 960, dur: 0.3, vol: 0.015, delay: 0.1 });
+  }
+  // The hedgehog on his feet again: two small grunts. And one knocked silly (the snapping plant): a wobble.
+  hogUp() {
+    for (let i = 0; i < 2; i++) this.tone({ type: 'sawtooth', freq: 250 + i * 40, to: 200 + i * 40, dur: 0.06, vol: 0.05, delay: i * 0.1 });
+  }
+  daze() { this.tone({ type: 'triangle', freq: 950, to: 480, dur: 0.45, vol: 0.06, slide: 'linear', vib: [9, 130] }); }
+
+  // --- What lives in the forest and on the wall, and is only for the eye and the ear ---
+  // A small bird: a few chirps, never the same phrase (`vol`: how near).
+  tweet(vol = 1) {
+    const n = 2 + Math.floor(Math.random() * 3), base = 2600 + Math.random() * 1500;
+    for (let i = 0; i < n; i++) {
+      const f = base * (0.85 + Math.random() * 0.4), up = Math.random() < 0.6;
+      this.tone({ type: 'sine', freq: f, to: f * (up ? 1.35 : 0.72), dur: 0.05 + Math.random() * 0.05, vol: 0.035 * vol, delay: i * (0.09 + Math.random() * 0.05) });
+    }
+  }
+  // ... taking off from its bough as he comes near: quick small wings.
+  flutter() {
+    for (let i = 0; i < 4; i++) this.noise({ dur: 0.035, vol: 0.045, filter: 'bandpass', freq: 1900, q: 1.5, delay: i * 0.055 });
+  }
+  // An owl in its knot hole: hoo, hooo.
+  hoot() {
+    const f = 330 + Math.random() * 60;
+    this.tone({ type: 'sine', freq: f, to: f * 0.94, dur: 0.2, vol: 0.05, attack: 0.04 });
+    this.tone({ type: 'sine', freq: f * 0.97, to: f * 0.86, dur: 0.5, vol: 0.05, attack: 0.06, delay: 0.32, vib: [5, 4] });
+    this.tone({ type: 'triangle', freq: f * 2, to: f * 1.72, dur: 0.4, vol: 0.006, attack: 0.06, delay: 0.32 });
+  }
+  // Doves flying up from a string course: wings clapping, quick and then away.
+  doves() {
+    for (let i = 0; i < 6; i++) this.noise({ dur: 0.05, vol: 0.07 - i * 0.008, filter: 'bandpass', freq: 1100 - i * 60, q: 1.1, delay: i * (0.07 + i * 0.006) });
+    this.tone({ type: 'sine', freq: 520, to: 430, dur: 0.22, vol: 0.03, attack: 0.03, delay: 0.1, vib: [24, 16] });
+  }
+  // The tower's clock as he climbs past it: one stroke of its bell.
+  strike() {
+    this.tone({ type: 'sine', freq: 330, dur: 1.5, vol: 0.07 });
+    this.tone({ type: 'sine', freq: 662, dur: 0.9, vol: 0.03 });
+    this.tone({ type: 'triangle', freq: 991, dur: 0.4, vol: 0.016 });
+    this.tone({ type: 'square', freq: 1650, dur: 0.04, vol: 0.015 });
+  }
+  // Inside the tower: water somewhere, one drop and what the walls give back of it.
+  drip() {
+    const f = 1300 + Math.random() * 700;
+    this.tone({ type: 'sine', freq: f, to: f * 0.6, dur: 0.05, vol: 0.05 });
+    this.tone({ type: 'sine', freq: f * 1.5, dur: 0.03, vol: 0.02, delay: 0.04 });
+    this.tone({ type: 'sine', freq: f, to: f * 0.6, dur: 0.05, vol: 0.016, delay: 0.19 });
+    this.tone({ type: 'sine', freq: f, to: f * 0.6, dur: 0.05, vol: 0.006, delay: 0.38 });
+  }
+  // --- The rooms above the belfry (rooms.js): what stands in them is heard ---
+  // The greenhouse: the frog on the barrel's rim, and the bird in the cage's open door.
+  ribbit() {
+    for (const d of [0, 0.15]) this.tone({ type: 'sawtooth', freq: 190, to: 270, dur: 0.1, vol: 0.05, delay: d, vib: [48, 35] });
+  }
+  birdsong() {
+    [3100, 3700, 3300].forEach((f, i) => this.tone({ type: 'sine', freq: f, to: f * 1.2, dur: 0.07, vol: 0.03, delay: i * 0.1 }));
+  }
+  // A fire (the kitchen's oven, the parlour's stove): it spits, a few sparks.
+  crackle() {
+    const n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) this.noise({ dur: 0.016, vol: 0.03 + Math.random() * 0.035, filter: 'highpass', freq: 1800 + Math.random() * 1500, attack: 0.002, delay: Math.random() * 0.4 });
+  }
+  // The kitchen's mouse, on its way under the table.
+  mouse() {
+    for (const d of [0, 0.08]) this.tone({ type: 'square', freq: 4300, to: 5200, dur: 0.035, vol: 0.024, delay: d });
+  }
+  // The potion room's brew: a bubble comes up and bursts.
+  blub() {
+    const f = 170 + Math.random() * 90;
+    this.tone({ type: 'sine', freq: f, to: f * 2.4, dur: 0.09, vol: 0.07 });
+    if (Math.random() < 0.5) this.tone({ type: 'sine', freq: f * 1.3, to: f * 3, dur: 0.07, vol: 0.05, delay: 0.13 });
+  }
+  // The observatory: the sphere's rings turn, a small glassy chime.
+  twinkle() {
+    const notes = [2093, 2349, 2637, 3136, 3520];
+    for (let i = 0; i < 3; i++) this.tone({ type: 'sine', freq: notes[Math.floor(Math.random() * notes.length)], dur: 0.5, vol: 0.022, delay: i * 0.13 });
+  }
+
+  // --- The signs ---
+  // A sign comes down on its ropes and knocks against its post, twice.
+  sign() {
+    this.noise({ dur: 0.24, vol: 0.035, filter: 'bandpass', freq: 500, to: 950, q: 1 });
+    this.tone({ type: 'triangle', freq: 230, to: 150, dur: 0.08, vol: 0.1, delay: 0.3 });
+    this.tone({ type: 'triangle', freq: 280, to: 200, dur: 0.05, vol: 0.04, delay: 0.44 });
+  }
+  // BACK, DONE, MENU: the click, a step lower. A pause is two notes down, on again two notes up.
+  back() { this.tone({ type: 'square', freq: 520, dur: 0.05, vol: 0.06 }); }
+  pauseOn() {
+    this.tone({ type: 'triangle', freq: 660, dur: 0.07, vol: 0.09 });
+    this.tone({ type: 'triangle', freq: 494, dur: 0.12, vol: 0.09, delay: 0.08 });
+  }
+  pauseOff() {
+    this.tone({ type: 'triangle', freq: 494, dur: 0.07, vol: 0.09 });
+    this.tone({ type: 'triangle', freq: 660, dur: 0.12, vol: 0.09, delay: 0.08 });
+  }
+  // A tower chosen on the towers' screen: the higher the tower, the higher its note.
+  pick(n = 1) {
+    const f = 392 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14][Math.max(0, Math.min(6, n - 1))] / 12);
+    this.tone({ type: 'triangle', freq: f, dur: 0.14, vol: 0.1 });
+    this.tone({ type: 'sine', freq: f * 2, dur: 0.1, vol: 0.04 });
+  }
+
+  // --- the opening story and a tower's finale (story.js, finale.js) -------------------------------------------
+  // Somebody speaks: a bubble pops up, and there are no words, a syllable for each of the line's in the speaker's
+  // voice (VOICES). A line always sounds the same (its notes are taken from its letters); its last syllable is
+  // the longest, held for a call and going up for a question.
+  voice(who, text = '') {
+    if (!this.ready) return;
+    const V = VOICES[who] || VOICES.prince;
+    const n = Math.max(1, Math.min(5, syllables(text)));
+    let h = 0;
+    for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+    const asks = /\?/.test(text);
+    this.tone({ type: 'sine', freq: 420, to: 780, dur: 0.045, vol: 0.05 });
+    for (let i = 0; i < n; i++) {
+      const last = i === n - 1, f = V.at * Math.pow(2, (SPEECH[(h + i * 3) % SPEECH.length] + (last ? (asks ? 5 : 3) : 0)) / 12);
+      this.tone({ type: V.type, freq: f, to: f * (last ? (asks ? 1.25 : 1.04) : 0.9), dur: last ? 0.16 : 0.085, vol: V.vol, attack: 0.012, delay: 0.06 + i * 0.115, vib: V.vib });
+    }
+  }
+  // Rapunzel's fright as the witch comes: a breath drawn in, sharply.
+  gasp() {
+    this.tone({ type: 'triangle', freq: 990, to: 1560, dur: 0.1, vol: 0.07, attack: 0.02 });
+    this.noise({ dur: 0.12, vol: 0.03, filter: 'bandpass', freq: 2800, q: 1.4 });
+  }
+  // He comes down out of the sky, for `dur` seconds: a whistle that falls with him (a fall out of the picture; onto
+  // the lawn after one of the witch's tricks).
+  whistle(dur = 0.6) {
+    this.tone({ type: 'sine', freq: 1150, to: 240, dur, vol: 0.1 });
+    this.tone({ type: 'triangle', freq: 1150, to: 240, dur, vol: 0.03 });
   }
 }
 

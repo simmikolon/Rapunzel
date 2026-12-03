@@ -24,6 +24,7 @@ import { ROOM } from './rooms.js';
 // canvas to the viewport while keeping that aspect ratio. Rendering is WebGL
 // through PixiJS (see src/gfx/), which makes the bloom and CRT passes possible.
 
+const SIGN_HEARD = { title: 1, towers: 1, stats: 1 };      // the modes whose sign is heard coming down (audio.js sign; the round's end has its tune)
 export const FX_LABELS = { full: 'glow and scan lines', bloom: 'glow', lines: 'scan lines', off: 'off' };
 
 class Game {
@@ -178,7 +179,7 @@ class Game {
     if (n === this.pick) return;
     this.pick = n;
     this.resetWorld();
-    audio.click();
+    audio.pick(n);
   }
   // He has landed on Rapunzel's balcony: the tower is climbed, the next one is his to climb. What the climb was
   // like is its stars (one for reaching her, a second if it cost no life, a third if it cost no heart either); the
@@ -325,6 +326,8 @@ class Game {
     this.stats.keep(this.world);    // (a pause, the round's end, a tower climbed: the stats are written)
     this.cameFrom = this.mode;      // (the sign of the screen left behind is pulled up while the new one's comes down)
     this.mode = m; this.modeT = 0;
+    this.world.audio = audio;       // (the opening story has the lawn's world silent while it is far above it: story.js)
+    if (SIGN_HEARD[m] && this.cameFrom !== m) audio.sign();      // its sign comes down
     if (m === 'title' || m === 'intro') this.world.hop();
     if (m === 'intro') this.startIntro();
   }
@@ -334,6 +337,7 @@ class Game {
   // landed, and the next tower's countdown follows; ?scene=finale shows it by itself, and the title follows.
   showFinale(opts) {
     this.intro = null; this.story = null;
+    this.world.audio = audio;      // (a story cut short had its world silent: story.js)
     this.scene = new Finale(this, opts);
     this.mode = 'scene'; this.modeT = 0;
   }
@@ -519,13 +523,13 @@ class Game {
         input.consumeBoost();            // clicks, space and tilt-taps queue boosts; none belongs to the title
         if (this.settings.open) {
           // the settings' sign hangs in the title's place: taps are its own, Esc closes it
-          if (input.consumePause()) { this.settings.open = false; audio.click(); }
+          if (input.consumePause()) { this.settings.open = false; audio.back(); }
           else if (this.settings.update(dt, input) === 'story') { this.tellStory = true; this.setMode('intro'); }
           input.consumeTap(); input.consumePlace(); input.consumeStep();
           break;
         }
         input.consumePause();
-        if (input.consumeButton('settings')) { this.settings.show(); audio.click(); break; }
+        if (input.consumeButton('settings')) { this.settings.show(); audio.click(); audio.sign(); break; }
         if (input.consumeButton('stats')) { input.consumeTap(); this.setMode('stats'); audio.click(); break; }
         const play = input.consumeButton('play');
         input.consumeStep(); input.consumeGo();
@@ -542,7 +546,7 @@ class Game {
         // left and right) chooses the one to climb; CLIMB (or space) begins the round; BACK (or Esc) is the title again
         input.consumeBoost();
         const key = input.consumeGo();
-        if (input.consumePause() || input.consumeButton('back')) { input.consumeTap(); this.setMode('title'); audio.click(); break; }
+        if (input.consumePause() || input.consumeButton('back')) { input.consumeTap(); this.setMode('title'); audio.back(); break; }
         // its switch (the towers, the endless climb), and under it the towers to choose from, or the endless
         // climb's choices
         if (input.consumeButton('tab.stages')) this.setTab('stages');
@@ -564,7 +568,7 @@ class Game {
       case 'stats': {
         // the stats' screen: the world behind it stands still and is not drawn. BACK (or Esc) is the title again
         input.consumeBoost(); input.consumeGo(); input.consumeStep(); input.consumePlace(); input.consumeWho();
-        if (input.consumePause() || input.consumeButton('back')) { this.setMode('title'); audio.click(); }
+        if (input.consumePause() || input.consumeButton('back')) { this.setMode('title'); audio.back(); }
         input.consumeTap();
         break;
       }
@@ -576,7 +580,7 @@ class Game {
         break;
       }
       case 'playing': {
-        if (input.consumePause() || input.consumeButton('pause')) { this.setMode('paused'); audio.click(); break; }
+        if (input.consumePause() || input.consumeButton('pause')) { this.setMode('paused'); audio.pauseOn(); break; }
         this.stepWorld(dt);
         this.stats.tick(dt);
         if (this.topDue) {
@@ -590,14 +594,14 @@ class Game {
         break;
       }
       case 'paused': {
-        if (input.consumeButton('menu')) { this.toTitle(true); audio.click(); break; }
-        if (input.consumePause() || input.consumeButton('pause') || tapOutsideButtons()) { input.consumeBoost(); this.setMode('playing'); audio.click(); }
+        if (input.consumeButton('menu')) { this.toTitle(true); audio.back(); break; }
+        if (input.consumePause() || input.consumeButton('pause') || tapOutsideButtons()) { input.consumeBoost(); this.setMode('playing'); audio.pauseOff(); }
         break;
       }
       case 'gameover': {
         input.consumeBoost();
         this.hud.updateSummary(this.modeT);
-        if (input.consumeButton('menu')) { this.toTitle(true); audio.click(); break; }
+        if (input.consumeButton('menu')) { this.toTitle(true); audio.back(); break; }
         const again = input.consumeButton('again') || tapOutsideButtons();
         if (!this.hud.summaryDone(this.modeT)) {
           // a tap while the summary counts finishes it; the next one starts the round

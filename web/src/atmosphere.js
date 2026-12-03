@@ -186,14 +186,17 @@ export class Atmosphere {
         if (this.birds.has(k)) continue;
         const bough = this.boughAt(k);
         if (!bough || hash(k * 19 + 11) % 100 >= 55) continue;
-        this.birds.set(k, { state: 'perched', x: bough.x, y: bough.y + 8, dir: bough.side === 'L' ? 1 : -1, t: Math.random() * 3, vx: 0, vy: 0, hop: 0 });
+        this.birds.set(k, { state: 'perched', x: bough.x, y: bough.y + 8, dir: bough.side === 'L' ? 1 : -1, t: Math.random() * 3, vx: 0, vy: 0, hop: 0, sing: 4 + Math.random() * 8 });
       }
     }
     for (const [k, b] of this.birds) {
       b.t += dt;
       if (b.state === 'perched') {
+        // (one that sits in the picture sings now and then)
+        if (b.t > b.sing) { b.sing = b.t + 5 + Math.random() * 9; if (world.audio && world.audio.tweet && b.y > cam.y + 60 && b.y < cam.top - 60) world.audio.tweet(0.6); }
         if (p.seen && Math.abs(p.x - b.x) < 200 && Math.abs(p.y - b.y) < 170) {   // not from a prince under the cloak
           b.state = 'flying'; b.vx = (b.x < p.x ? -1 : 1) * (240 + Math.random() * 80); b.vy = 260; b.dir = Math.sign(b.vx); b.t = 0;
+          if (world.audio && world.audio.flutter) { world.audio.flutter(); if (Math.random() < 0.5) world.audio.tweet(0.8); }
         }
       } else {
         b.vy = approach(b.vy, 110, 1.2, dt);

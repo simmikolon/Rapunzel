@@ -290,8 +290,8 @@ is a pool to draw from, not a promise.
   of the deaths a fall (half of them against 42 %); a cautious kid gets
   further with him (115 m against 72 m). See the decision log.
   🔜 open: he is free to choose for now, to be unlocked once the game's
-  shape is settled; no sound of his own (the boost's when the rocket is
-  lit, nothing while it burns). 💡 a third later, the mother, Lady
+  shape is settled. ✅ the rocket roars while
+  it burns and his pony neighs (see The sounds, below). 💡 a third later, the mother, Lady
   Sparkalot. Lives are nobody's ability: they are kept for the good
   fairy (💡 a short scene when a life is lost in stages, she brings it
   and says "don't give up").
@@ -1185,8 +1185,10 @@ false bow on the braid that is a moth and flies up.
     kitchen is climbed with the forest outside, the greenhouse by day
     and the parlour in the evening's gold.
     `?room=kitchen` shows a room at any height.
-    Purely visual but for the rosters; no sound of their own yet (the
-    springs sound as the bow does, the moon as the bell).
+    Purely visual but for the rosters. Their springs sound as the bow
+    does, the moon as the bell.
+    ✅ what stands in them is heard (the frog, the bird in its cage,
+    the fires, the mouse, the brew, the sphere; The sounds, below).
   - ✅ where the lights are out (from 150 m, a stretch of 32 to 42 m
     every 140 to 220 m of climb, never in the hall): the torches are
     out, the windows walled up, and the picture goes down to nearly
@@ -1704,7 +1706,10 @@ false bow on the braid that is a moth and flies up.
   then. In stages: the rose wall has niches and teeth, the deep forest
   an arcade, above the trees tiles and all four landmarks in turn, the
   night sky a chequer. `?wall=arches+niches+all`. Purely for the eye:
-  nothing in the simulator. No sound (a clock that strikes, wings).
+  nothing in the simulator.
+  ✅ the clock strikes as he passes it, the doves' wings are heard
+  (The sounds, below); torches, banners and the gargoyles' water are
+  silent on purpose.
   💡 more figures (the witch, Rapunzel, a dragon); a clock with a
   moon's face; doves that come back; swallows' nests under a course.
 - ✅ the dark wood (built, and in no round for now: `?at=150&spawn=dark`
@@ -1875,8 +1880,10 @@ false bow on the braid that is a moth and flies up.
   forest's amount toward 70 and 290 m), so a height always shows the
   same string whatever the seed. Purely visual plus the bell: the
   simulator reads the same numbers with and without them.
-- 💡 sound for all of it: ambience (wind in the leaves, birdsong, an owl),
-  the gust whoosh, acorn plinks.
+- ✅ sound for it (The sounds, below): the wind in the leaves
+  (in a gust of the forest's own and in a storm's), the small birds
+  (a call now and then, wings when they fly up), an owl by night.
+  💡 acorn plinks.
 - 🔜 Christmas (`art/xmas.js`; `weather.js` CHRISTMAS says when: the
   first of December to Epiphany, the winter's days and a table of its
   own; but the date puts it up only where `SEASON.byDate` says so,
@@ -1919,6 +1926,72 @@ false bow on the braid that is a moth and flies up.
   field, god rays and the portal's light trails are straightforward.
 - 💡 an automatic preset fallback for slower phones (drop to bloom, then
   off, when frames run long); a bitmap font for the score text.
+- ✅ The sounds gone through (`web/src/audio.js`;
+  `element/sound-effects`; decision log, 2026-12-03): every
+  sound is synthesised, none is a file, and there is no music yet. What
+  was silent has a sound now, 47 effects more and three that stay:
+  - the prince: what he lands on (stone, boards, a branch, a ribbon,
+    iron under the bounce; snow or rain on it outside), his hobby horse
+    (a neigh at GO, a whinny when he is hit; Lord Springalot's pony
+    higher), the last heart (two beats), a fall (a whistle and a thump
+    far below), a life lost and the last life in the towers, the
+    title's show-off flip, and Lord Springalot's rocket for as long as
+    it burns;
+  - the way up: every 100 m (the 500s keep their four notes), a
+    stage's door, "To the door!", a new floor's name, the storm passed;
+    a sun taken soon after another is a step up a scale, so an arc of
+    suns is a run of notes;
+  - who was in the tower from the start: the crow calls as it comes
+    into the picture and squawks when it is sent spinning, the spider
+    drops with a hiss and is squashed, the squirrel is knocked off, the
+    bat's wings and its squeak, the guard's halberd as he thrusts, the
+    witch thrown off course, the hedgehog back on his feet, the plant
+    knocked silly;
+  - for the ear only: small birds (a call now and then, wings when
+    they fly up), an owl by night, doves' wings, the tower's clock as
+    he passes it, a drop inside the tower, and in the rooms the frog,
+    the bird in its cage, the fires, the mouse, the brew, the sphere.
+    All of them quiet (a peak of 0.07 of full scale at most, a bounce
+    is 0.17);
+  - the signs: a board that leads back, a sign coming down, pause and
+    on again, a tower chosen (a note higher for each).
+  The wind is three voices and not one (`WIND` in `audio.js`: a low
+  body, a rush, a thin whistling that four gusts in ten have), each
+  swelling and sinking by itself, and every gust is rolled anew (how
+  high, how full, whether it whistles); where there are trees the
+  leaves are heard in it, and in the forest's own gusts on a fine day.
+  A gust is 4.8 dB quieter than it was on average (1.7 to 8 dB, by the
+  gust); `WIND.level` is the one number for all of it. The rain's hiss
+  is half of what it was (`RAIN`; Simon, having listened: still a bit
+  loud). Rain, wind and the rocket fall silent by themselves when
+  nobody asks for them (they went on in a pause and on the towers'
+  screen before).
+  A thing that is only drawn says which beat it is in (`audio.cue`) and
+  is heard once when that changes, never at first sight. No sound rolls
+  on a round's stream: the simulator's reports are the same.
+  `web/dev/sounds.html` has a button for every sound;
+  `tools/checks/sounds.mjs` renders them all and measures them. Nothing
+  of it was heard.
+  The opening story and a tower's finale (Simon asked for them after
+  the rest): whoever speaks in a bubble is heard, a pop and a syllable
+  for each of the line's in a voice of their own (`audio.voice`,
+  `VOICES`: Rapunzel high and wavering, the witch low and croaking,
+  the prince, Lord Springalot a third above him; no words, a babble
+  whose notes are the line's own, so a line sounds the same every
+  time). The story: the night's wind at her window, the witch's broom
+  each time she passes it, the air rushing past on the braid's way
+  down by its speed (`audio.rush`, `RUSH`), on each of the three looks
+  something that lives there (doves, a small bird, the owl), and his
+  horse neighs with his answer. The lawn's own world, which runs under
+  the story, is silent until it is seen. The finale: Rapunzel's door,
+  his hops for joy, her fright as the witch comes, the witch's word
+  for her trick, the same rush under the tower as it grows, Rapunzel's
+  call from up there, the witch off again, the board on the lawn, and
+  in the tricks the witch's dive, the cloud drawing up, the frog's
+  leap, a whistle down and the stars he sees.
+  💡 left out: the parlour's pendulum and the wall's cuckoo clocks (the
+  cuckoo's tick is a warning), torches, banners and gargoyles' water
+  (they would never stop), acorn plinks, weather through the windows.
 
 **Themes, worlds, hair**
 - 💡 towers in snow, rain, summer, jungle, night, space; a parallel
@@ -2092,6 +2165,10 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the same seeds gives the same numbers every time.
 - Generator stress test: ~3900 rows, every consecutive pair reachable even
   with the camera far above the model.
+- The sounds (`web/src/audio.js`, every one synthesised): the page
+  `web/dev/sounds.html` has a button for each, to hear it, and
+  `tools/checks/sounds.mjs` renders the same list (`web/dev/sounds.js`)
+  into buffers and measures it, since nothing here can hear.
 - Real-device checks stay manual (iOS audio, tilt, performance). The iOS
   shell in `ios/` runs any checkout on the phone from Xcode, with the dev
   helpers as the launch argument `-gameQuery "at=150&dev=1"`.
@@ -6031,3 +6108,166 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   plain bounce: that would be a ladder up the braid without steering,
   so 8 m is to be played first, 7 m the next step if it is still too
   hard).
+- 2026-12-03: The sounds gone through (`element/sound-effects`). Simon:
+  sound effects are missing in many places, analyse and deliver them;
+  not the music, that comes later; and the wind may be a little more
+  subtle and more varied.
+  - How it was looked for: every hook of the world (`world.js`, its
+    `on...` methods), every enemy's states, every painter of something
+    that moves and every sign, held against `audio.js`. Silent were:
+    the older enemies (the eleven of 2026-12-01 came with their sounds;
+    the crow, the spider, the squirrel beaten, the bat's dive and the
+    guard's thrust had none), what he lands on (one bounce for everything), a fall, a life
+    lost, the last heart, his horse, the rocket while it burns, the
+    hundreds, a stage's door, the hints, and everything that is only
+    drawn (birds, owls, doves, the clock, the rooms' pieces); the signs
+    had one click for everything.
+  - What was built is in the catalogue (FX and atmosphere, The sounds).
+    Decided on the way: a landing is the bounce as it was with the
+    material under it, quiet (it is heard a thousand times a round);
+    snow and rain on it only outside and only on what lies open. The
+    horse is a voice among the creatures' (a peak of 0.04; the bounce
+    0.17), and it is the hit's own sound that says he is hurt. A sun's
+    run goes five steps up and stays there, and begins again after
+    0.7 s without one. The 100 m marks are two small notes, so the 500s
+    keep their weight. In the towers a life lost is three notes down,
+    the end stays the four it was; a fall whistles first, and the end's
+    tune waits half a second for it.
+  - For the ear only: all of it under a peak of 0.07, none of it a
+    warning of anything. A thing that is drawn and not simulated (the
+    rooms' pieces) tells `audio.cue` which beat of its own it is in and
+    sounds once when that changes; what has just come into the picture
+    is silent the first time, so a room does not call out all at once.
+    The fires spit unevenly, the brew too. The birds, the owl and the
+    drops keep their own clocks (`Math.random`): no sound rolls on a
+    round's stream, and `identity.sh` reads all five reports the same.
+  - The wind. It was one band of noise (240 to 800 Hz, gain up to
+    0.13), the same in every gust. It is three voices now: a low body
+    (a low-pass at 200 to 800 Hz), a rush (a band at 300 to 1200 Hz)
+    and a thin whistling (a narrow band at 700 to 2000 Hz) that 40 % of
+    the gusts have. Each swells and sinks on two slow sines that do not
+    fit each other, and a gust rolls as it begins how high it is
+    pitched (0.65 to 1.2 of that), how much of it is body, how much
+    rush and whether it whistles. Where there are trees a fourth voice,
+    the leaves, goes with a storm's gusts and with the forest's own
+    (`atmosphere.js` gustEnv), which had no sound. Measured on the same
+    gusts, rendered into buffers (the loudest quarter second's RMS): a
+    gust 0.0067 before, 0.0039 now on average (24 gusts: 0.0026 to
+    0.0055), 4.8 dB less; over 350 Hz, which is what a phone's speaker
+    gives, 6 dB less; a storm's wind over 20 s with four gusts 4 dB
+    less; the breeze between the gusts about as loud as it was and no
+    longer steady. `WIND.level` scales all of it (0.7 is 3 dB less
+    again), `WIND.howls` how many gusts whistle.
+  - Mended on the way: the rain's and the wind's beds were set by the
+    world's step and so went on in a pause, at a round's end and on the
+    towers' screen after MENU. A bed now falls silent half a second
+    after the last time it was asked for (`hold`), the rocket's after
+    0.14 s; inside the tower nobody asks.
+  - A noise burst begins at a random place in its second of noise, so
+    two of the same are not the same grain (it changes the sounds that
+    were there by that much and no more).
+  - Left out on purpose: music; the opening story and the finale (the
+    story's own world is silent by design, the finale has its sounds);
+    the parlour's pendulum and the cuckoo clocks on the wall (the
+    cuckoo's tick is a warning and must stay the only tick); torches,
+    banners and the gargoyles' water (sounds that never stop); a sound
+    for every sign's every board.
+  - How it was checked, since nothing here can hear:
+    `tools/checks/sounds.mjs` plays every sound of `audio.js` into a
+    buffer (`Synth.use` puts an offline context in the speaker's place)
+    and reads the samples: each is there, no louder alone than 0.45 of
+    full scale, ended within three seconds; the list behind
+    `web/dev/sounds.html` and `audio.js` agree; the sun's run, the cue,
+    the beds (there while asked for, silent after, the wind not steady,
+    no two gusts alike, a gust under 0.8 of what it was). The game was
+    loaded in a headless browser outside, in a storm, inside, in the
+    kitchen and with Lord Springalot: no error, and the new sounds were
+    asked for. Not one of them was heard: how each sounds is Simon's
+    to say, on `web/dev/sounds.html` (the new ones have a golden rim)
+    and in a round.
+- 2026-12-03: The rain quieter (`element/sound-effects`). Simon, having
+  listened: the rain is still a bit loud, to be honest. Its hiss was
+  the loudest thing that stays by far (a storm's 0.0172 RMS, a gust of
+  the new wind 0.0039) and had not been touched. Halved: `RAIN` in
+  `audio.js`, 0.06 to 0.03, so a storm's rain is 0.0086 and plain
+  rain 0.0058 (6 dB less); its sound is as it was (noise above
+  2.4 kHz). `sounds.mjs` holds it under 0.6 of what it was. Of the
+  other sounds he said nothing yet.
+- 2026-12-03: The opening story and a tower's finale, heard
+  (`element/sound-effects`). Simon: the opening story and the finale
+  should be tackled too. They had been left as they were on purpose
+  (the entry above): the story with four sounds of its own in fourteen
+  seconds (the witch's cackle, the braid thrown, its end on the lawn,
+  a chime for his answer), a finale with nineteen in twenty.
+  - What was silent: every speech bubble; the ride down the tower,
+    eight seconds with one whoosh at its start; the night at her
+    window; the witch's broom; in the finale Rapunzel's door, her
+    fright, his hops for joy, the board coming down on the lawn, and
+    moments of the tricks (the witch's dive before the shove, the
+    cloud before the bolt, the frog's leap off the rail, the way down
+    again, the stars he sees).
+  - Speech (`audio.voice`, `VOICES` in `audio.js`): a bubble's pop,
+    then a syllable for each of the line's (five at most; counted by
+    its groups of vowels, a silent last e left out), in the speaker's
+    voice: Rapunzel a high triangle with a wide vibrato, the witch a
+    low saw that croaks, the prince a square, Lord Springalot the same
+    a third higher. No words and no sampled speech: the notes are
+    taken from the line's letters, so a line sounds the same every
+    time and no two lines alike; the last syllable is the longest and
+    goes up, further for a question. As quiet as the horse (a peak of
+    0.024 to 0.044; the bounce is 0.17): it marks who speaks and is
+    not meant to carry the line.
+  - The ride down (`audio.rush`, `RUSH`): a bed as the wind's are, a
+    low body and a hiss, both by the speed of the braid's end
+    (`STORY.rushAt`: 180 m/s is all of it), so it swells on the
+    stretches and sinks to next to nothing on the three looks; there
+    something that lives at that height is heard (`STORY.looks`:
+    doves' wings in the evening sky, a small bird between the
+    windows, the owl in the deep forest). At its fullest 0.0062 RMS,
+    between a gust (0.0039) and a storm's rain (0.0086), and lower
+    pitched than both. The night's wind at her window is the
+    weather's breeze, less of it toward the lawn (`STORY.wind`). The
+    same rush is under the tower while it grows in the finale, from
+    the speed at which its streaks are drawn.
+  - The lawn's own world runs under the story (the prince hops on
+    while it is told) and was heard from the tower's top all the way:
+    his hops, and since this branch the lawn's birds, the leaves and
+    the show-off flip. It is silent now while the picture is far above
+    the lawn (`STORY.handover`) and heard again where it is seen; a
+    change of mode gives it its sound back whatever became of the
+    story (`main.js` setMode). So the hops that were heard under the
+    witch and "Rescue me!" before are gone, on purpose.
+  - The witch's cackle is the one she had (`witchWarn`), her broom
+    the swoosh she had; nothing new was made where a sound was there
+    (the door is the gate's creak, the board the signs' own, the
+    frog's hops the greenhouse frog's, the stars the plant's daze).
+    New are the voices, Rapunzel's fright (`gasp`) and the rush; the
+    whistle of a fall is a sound of its own now (`whistle`, with a
+    length), for the shove's tumble and the bolt's way down.
+  - How high the mount under him neighs is the figure's
+    (`FIGURES.neigh` in `player.js`; it was a table in `world.js`),
+    since the story and the finale ask for it too.
+  - As before nothing is heard while the rest is skipped; the beds
+    fall silent by themselves (the rush after 0.3 s).
+  - How it was checked: the voices, the fright and the whistle are in
+    the list behind `web/dev/sounds.html` and `sounds.mjs` (which also
+    holds the rush: there at full speed, a quarter of it or less at a
+    tenth of the speed, silent after nobody asks). The story's and
+    every trick's finale were stepped by their clocks in a headless
+    browser with every sound written down: twelve of the story's own
+    now and the two beds, thirty-five of a finale's; no error; with a
+    tap that skips nothing more of them, and the lawn's world heard
+    at the end; Lord Springalot answers in his voice and his pony's.
+    `identity.sh` reads the reports the same. Nothing of it was
+    heard: whether the voices are sweet or silly, and whether the
+    rush is too much, is Simon's to say (`?story=1`,
+    `?scene=finale&trick=...`).
+- 2026-12-03: `element/sound-effects` merged into `master` at Simon's
+  word. He had listened to it before the story and the finale were
+  done and said one thing, that the rain was still a bit loud (halved
+  since); of the voices, the rush and the rest he said nothing, and
+  whether he heard them before the merge he did not say. So the
+  levels are a first setting: each has one number (`WIND.level`,
+  `RAIN`, `RUSH`, `VOICES` in `audio.js`), and what is for the ear
+  only can go again without a trace in a round. Music is still to
+  come.

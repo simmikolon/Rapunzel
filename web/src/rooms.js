@@ -41,6 +41,12 @@ import { PARLOUR_LOOK, STOVE_FIRE, TEA, PENDULUM, WHEEL, CUCKOO_DOOR } from './a
 //   wall around its arch }. A room so clad is a light room: its art steps back toward its cladding, not the stone.
 //   The parlour is the one there is. A bath with a wall of tiles was built and taken out again: too light for the tower.)
 const sway = (time, k, speed = 0.8, amp = 0.03) => Math.sin(time * speed + k) * amp;
+// What a piece is heard doing (audio.js cue): `beat` counts up as the piece's own time goes by, and each time it
+// has, `sound` comes once, for as long as the piece is in the picture. `k` is the piece's storey and `n` says
+// which kind of piece it is (0 to 7), so no two share a beat. Some go by a beat that is not even (`uneven`): a
+// fire does not spit like a clock.
+const heard = (world, k, n, beat, sound) => { if (world && world.audio && world.audio.cue) world.audio.cue(k * 8 + n, Math.floor(beat), sound); };
+const uneven = (time, k, rate) => time * rate + k * 0.7 + Math.sin(time * rate * 0.6 + k) * 0.5;
 const ARCH = 240;      // from a window's sill up to where its arch begins: a curtain's rod hangs there
 const blit = (name) => (I, g, A, d, dx, dy) => g.blit(A[name], dx, dy);
 
@@ -53,15 +59,17 @@ const GREENHOUSE = {
   pieces: {
     bench: blit('bench'), lemon: blit('lemon'), trellis: blit('trellis'), tools: blit('tools'), drying: blit('drying'),
     // the frog on the barrel's rim blinks, and now and then it croaks
-    barrel(I, g, A, d, dx, dy, side, k, time) {
+    barrel(I, g, A, d, dx, dy, side, k, time, world) {
       g.blit(A.barrel, dx, dy);
       const u = (time * 0.19 + k * 0.37) % 1;
+      heard(world, k, 0, time * 0.19 + k * 0.37, 'ribbit');
       g.blit(A.frog[u < 0.07 ? 2 : u > 0.5 && u < 0.53 ? 1 : 0], dx - 22, dy + 16);
     },
     basket(I, g, A, d, dx, dy, side, k, time) { g.blit(A.basket, dx, dy, { rot: sway(time, k) }); },
     // the bird in the cage's open door: it chirps, tail up
-    cage(I, g, A, d, dx, dy, side, k, time) {
+    cage(I, g, A, d, dx, dy, side, k, time, world) {
       g.blit(A.cage, dx, dy);
+      heard(world, k, 1, (time * 1.1 + k * 0.29) / 5, 'birdsong');      // (it is heard every fifth time its tail goes up)
       g.blit(A.bird[(time * 1.1 + k * 0.29) % 1 < 0.14 ? 1 : 0], dx, dy + 96, d.look ? { flip: true } : undefined);
     },
   },
@@ -126,8 +134,9 @@ const KITCHEN = {
   pieces: {
     dresser: blit('dresser'), stores: blit('stores'), pans: blit('pans'), strings: blit('strings'), plateRack: blit('plateRack'),
     // the fire in the oven's mouth, its light on the room, the kettle on the mantel steaming
-    oven(I, g, A, d, dx, dy, side, k, time) {
+    oven(I, g, A, d, dx, dy, side, k, time, world) {
       const fl = 0.8 + 0.2 * Math.sin(time * 10 + k * 1.9) * Math.sin(time * 2.7 + k);
+      heard(world, k, 2, uneven(time, k, 0.36), 'crackle');
       g.blit(A.oven, dx, dy);
       g.halo(dx, dy + 168, 60, KITCHEN_LOOK.fireLight, 0.5 * fl, { glow: 0.5 });
       g.blit(A.fire[Math.floor(time * 8 + k) % 2], dx, dy + 188, { glow: 0.4 });
@@ -135,8 +144,9 @@ const KITCHEN = {
       steam(g, dx - 58, dy + 44, time, k);
     },
     // the table with the baking on it; now and then a mouse crosses under it
-    baking(I, g, A, d, dx, dy, side, k, time) {
+    baking(I, g, A, d, dx, dy, side, k, time, world) {
       const u = (time * 0.09 + k * 0.53) % 1, dir = d.look ? 1 : -1;
+      heard(world, k, 3, time * 0.09 + k * 0.53, 'mouse');
       if (u < 0.22) g.blit(A.mouse[Math.floor(time * 10) % 2], dx - dir * (70 - u / 0.22 * 140), dy + 128, dir < 0 ? { flip: true } : undefined);
       g.blit(A.table, dx, dy);
     },
@@ -164,8 +174,9 @@ const POTIONS = {
     hung: [['croc', 3], ['slate', 3], ['dried', 3], ['niche', 1], ['none', 2]] },
   pieces: {
     // the brew glows and seethes: bubbles rise from it and are gone
-    cauldron(I, g, A, d, dx, dy, side, k, time) {
+    cauldron(I, g, A, d, dx, dy, side, k, time, world) {
       const fl = 0.75 + 0.25 * Math.sin(time * 3.1 + k) * Math.sin(time * 1.3 + k * 2);
+      heard(world, k, 4, uneven(time, k, 0.42), 'blub');
       g.halo(dx, dy + 48, 90, POTIONS_LOOK.brewLight, 0.3 * fl, { glow: 0.5 });
       g.blit(A.cauldron, dx, dy);
       for (let i = 0; i < 3; i++) {
@@ -239,7 +250,8 @@ const OBSERVATORY = {
     globe: blit('globe'), phases: blit('phases'),
     telescope(I, g, A, d, dx, dy, side) { g.blit(A.telescope, dx, dy, side > 0 ? { flip: true } : undefined); },      // it looks out of the window
     // a planet goes round the sphere on its level hoop: behind it, then before it
-    armillary(I, g, A, d, dx, dy, side, k, time) {
+    armillary(I, g, A, d, dx, dy, side, k, time, world) {
+      heard(world, k, 6, (time * 0.7 + k) / 6.2832, 'twinkle');      // (each time the planet has been round)
       const a = time * 0.7 + k, px = Math.round((dx + (SPHERE.x - 15 + Math.cos(a) * SPHERE.rx) * 4) / 4) * 4, py = Math.round((dy + (SPHERE.y + Math.sin(a) * SPHERE.ry) * 4) / 4) * 4;
       if (Math.sin(a) < 0) g.blit(A.planet, px, py);
       g.blit(A.armillary, dx, dy);
@@ -294,8 +306,9 @@ const PARLOUR = {
   pieces: {
     sampler: blit('sampler'),
     // the fire behind the stove's door
-    stove(I, g, A, d, dx, dy, side, k, time) {
+    stove(I, g, A, d, dx, dy, side, k, time, world) {
       const fl = 0.8 + 0.2 * Math.sin(time * 9 + k * 1.7) * Math.sin(time * 2.3 + k), fx = dx + (STOVE_FIRE.x - 18) * 4, fy = dy + STOVE_FIRE.y * 4;
+      heard(world, k, 5, uneven(time, k, 0.32), 'crackle');
       g.blit(A.stove, dx, dy);
       g.halo(fx, fy, 44, PARLOUR_LOOK.fireLight, 0.45 * fl, { glow: 0.5 });
       I.glow(fx, fy, 220, PARLOUR_LOOK.fireLight, 0.15 * fl);

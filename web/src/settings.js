@@ -137,7 +137,7 @@ export class Settings {
     for (const id of input.buttonHits.slice()) {
       if (!id.startsWith('set.') || !input.consumeButton(id)) continue;
       const [, key, value] = id.split('.');
-      if (key === 'done') { this.open = false; audio.click(); continue; }
+      if (key === 'done') { this.open = false; audio.back(); continue; }
       if (key === 'story') { this.open = false; result = 'story'; audio.click(); continue; }
       if (key === 'sound') { audio.unlock(); audio.toggleMute(); audio.click(); continue; }
       if (CHOICES[key]) {

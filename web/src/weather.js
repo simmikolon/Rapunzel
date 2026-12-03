@@ -29,6 +29,8 @@ import { TOWER_W } from './art/tiles.js';
 // storm draws up out of the rain. What falls is not kept as particles: a drop's place is worked
 // out from the clock and the camera each frame, from tables made once (a flake's from the snow's own two clocks,
 // how far it has fallen and how far the wind has carried it: `fallen`, `blown`).
+// What is heard of it is the audio's to make (audio.js weather: the rain's hiss, the wind in three voices, the
+// leaves): `hiss`, `air` and `gusting` say how much of each there is.
 // All of it is for the eye and the ear but one thing: a storm's gust leans
 // on the prince (`push`, read by world.js windPush where the world has
 // gusts: the game's has, the simulator's bots are not blown about yet).
@@ -181,6 +183,7 @@ export class Weather {
     this.fallen = 0; this.blown = 0;
     this.flakeOpt = { alpha: 1, sx: 1, sy: 1 };      // (one for every flake drawn: nothing is made per frame)
     this.flash = 0;           // lightning, 1 fading to 0
+    this.hiss = 0; this.air = 0; this.gusting = 0;      // what is heard of it: the rain, the breeze, the gust (update)
     this.flashIn = 6;
     this.rng = new RNG();
     this.gust = { phase: 'calm', t: 0, dur: 5, dir: 1 };
@@ -254,8 +257,10 @@ export class Weather {
       this.flashIn -= dt;
       if (this.flashIn <= 0) { this.flash = 1; this.flashIn = 5 + Math.random() * 9; if (sound && sound.thunder) sound.thunder(); }
     }
-    // what is heard of it: the rain's hiss, the wind's rush
-    if (sound && sound.weather) sound.weather(Math.min(1, this.num('rain') / 1.5), breeze * 0.45 + (this.blow * 0.9 + (g.phase === 'warn' ? 0.3 * g.t / g.dur : 0)) * gusts);
+    // what is heard of it (background.js hands it on, with what the leaves add): the rain's hiss, the breeze, and
+    // the gust, of which a little is heard already while its curls only show
+    this.hiss = Math.min(1, this.num('rain') / 1.5); this.air = breeze;
+    this.gusting = (this.blow * 0.9 + (g.phase === 'warn' ? 0.3 * g.t / g.dur : 0)) * gusts;
   }
 
   // The sky's colours under this weather. At night it stays a night.

@@ -45,6 +45,7 @@ export class Crow extends Enemy {
     this.vy = 0; this.spin = 0;
     this.flap = 0;
     this.alert = 0;
+    this.called = false;          // it has been heard (once, as it comes into the picture)
   }
   update(dt, world) {
     this.t += dt;
@@ -72,6 +73,7 @@ export class Crow extends Enemy {
     else if (this.x < -W / 2 - margin) this.x = W / 2 + margin;
     this.y = this.baseY + Math.sin(this.t * 4 + this.phase) * 16;
     this.flap = Math.floor(this.t * (9 + this.alert * 6)) % 2;
+    if (!this.called && world.started && Math.abs(this.x) < W / 2 - 40 && this.y > world.cam.y + 80 && this.y < world.cam.top - 80) { this.called = true; world.audio.caw(); }
   }
   stomped(world) {
     this.dead = true; this.hurtful = false;
@@ -113,7 +115,7 @@ export class Spider extends Enemy {
     if (this.cooldown > 0) this.cooldown -= dt;
     if (this.lungeT < 0 && this.lunge > 0 && this.cooldown <= 0 && p.seen) {
       const below = this.y - this.h / 2 - p.headY;
-      if (Math.abs(p.x - this.x) < 110 && below > 0 && below < 260 + this.lunge * 200) { this.lungeT = 0; this.frame = 0; }
+      if (Math.abs(p.x - this.x) < 110 && below > 0 && below < 260 + this.lunge * 200) { this.lungeT = 0; this.frame = 0; world.audio.spiderDrop(); }
     }
     if (this.lungeT >= 0) {
       this.lungeT += dt;
@@ -428,7 +430,7 @@ export class Guard extends Enemy {
     const near = p.seen && within;
     this.puzzled = p.hidden && within;
     if (this.state === 'windup') {
-      if (this.stateT > 0.35) { this.state = 'thrust'; this.stateT = 0; }
+      if (this.stateT > 0.35) { this.state = 'thrust'; this.stateT = 0; world.audio.thrust(); }
     } else if (this.state === 'thrust') {
       if (this.stateT > 0.45) { this.state = 'stand'; this.stateT = 0; this.cooldown = 1.2; this.standFor = this.rng.range(0.8, 1.6); }
     } else if (near && this.cooldown <= 0) {
@@ -792,7 +794,7 @@ export class Bat extends Enemy {
       }
     } else if (this.state === 'wake') {
       this.x = this.roostX; this.y = this.roostY;
-      if (this.stateT > 0.45) this.dive(p);
+      if (this.stateT > 0.45) { this.dive(p); world.audio.batFlap(); }
     } else if (this.state === 'swoop') {
       const u = Math.min(1, this.stateT / this.dur), v = 1 - u;
       const x = v * v * this.from[0] + 2 * u * v * this.ctrl[0] + u * u * this.to[0];
