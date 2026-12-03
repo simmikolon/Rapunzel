@@ -6816,8 +6816,13 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     keys, in time; the recorder's notes against the tune as written;
     the bar line; a pause, a stop, slow frames, a page that was
     away; silence with MUSIC or SOUND off; which mood the game asks
-    for in which mode; the row on the sign). Not one note was heard
-    here. Simon has five renderings to listen to (a round outside,
+    for in which mode; the row on the sign). The other checks are as
+    they were (`identity.sh`, flow, stages, story, settings with its
+    new row, sounds, finale, origin, splash, towers, endless, stats).
+    `lessons.mjs` failed once in three runs and has nothing to do
+    with the music: a round whose seed rolls a bow just over the
+    lessons' top has three things on the braid where the check counts
+    two; run it again. Not one note was heard here. Simon has five renderings to listen to (a round outside,
     the title, inside, a round with bounces and suns over it at the
     game's levels, and a walk through the moods), a picture of the
     tune and of who plays when, and the branch's preview.
