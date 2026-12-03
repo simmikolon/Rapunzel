@@ -304,9 +304,10 @@ export class HUD {
   // The first tower's lessons (lessons.js) say what to do now in a picture, not
   // in a sentence: the game is in English and a child cannot read it, and a
   // picture is read without stopping. `world.hint` names it: 'right' or
-  // 'left', which side to steer to, and 'boost'. Two things are shown. By
-  // the prince, three arrowheads lit one after the other: where he is to go
-  // (to that side; for the boost, up). And at the screen's edge how this
+  // 'left', which side to steer to, 'boost', and 'punch', the boost through
+  // the crow over him (the same picture, and rings about the crow). Two
+  // things are shown. By the prince, three arrowheads lit one after the
+  // other: where he is to go (to that side; for the boost, up). And at the screen's edge how this
   // player does that (settings.js): a gloved hand that holds that side of
   // the screen down, or slides that way, a phone that leans, a key; for the
   // boost a hand that taps the flame's button (Lord Springalot's rocket: it
@@ -330,9 +331,12 @@ export class HUD {
     // where he is to go: three arrowheads from (x, y) on, `step` apart, lit one after the other
     const lead = (x, y, dx, dy, o) => { for (let i = 0; i < 3; i++) g.blit(A.arrowhead, x + dx * i, y + dy * i, { ...o, alpha: a * (Math.floor(t * 5) % 4 === i ? 1 : 0.4) }); };
     const px = cam.sx(pl.x), py = cam.sy(pl.y);
-    if (h.kind === 'boost') {
+    if (h.kind === 'boost' || h.kind === 'punch') {
       const rocket = pl.fig.rocket, ready = rocket ? pl.boost > 0.02 : pl.boost >= 1;
       lead(px, py - pl.h - 44, 0, -36, { rot: -Math.PI / 2 });
+      // through the crow that keeps over him: rings about it, as about what is to be pressed
+      const crow = h.kind === 'punch' && world.lessons ? world.lessons.crow : null;
+      if (crow && crow.alive && !crow.dead) rings(cam.sx(crow.x), cam.sy(crow.y), t % 0.8);
       if (!touch) {
         // the space bar, pressed and let go
         const x = W / 2, y = H - 190 - SAFE.bottom, down = rocket ? t % 2.2 < 1.7 : t % 0.9 < 0.3;

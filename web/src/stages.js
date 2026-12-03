@@ -180,5 +180,6 @@ export function stagePacing(route, st, y) {
   const t = clamp((y - st.from) / Math.max(1, st.to - route.calmBefore - st.from), 0, 1);
   // (a gentle stage, `gentle` 0..1: so much less crumbles and is small, so many fewer creatures, the rows closer, the branches longer)
   const g = st.gentle || 0;
-  return { breather: false, enemy: y < st.from + route.calmAfter ? 0 : (0.75 + 0.45 * t) * (1 - 0.6 * g), dry: (0.8 + 0.4 * t) * (1 - g), short: (0.8 + 0.4 * t) * (1 - g), long: 1 + 0.5 * g, gap: 1 - 0.12 * g, sun: 1 + 0.3 * g, lantern: 1 };
+  // (and nobody waits right over the first tower's lessons either: the boost that ends them carries him a way past their last floor)
+  return { breather: false, enemy: y < (st.lessons ? st.lessons.top : st.from) + route.calmAfter ? 0 : (0.75 + 0.45 * t) * (1 - 0.6 * g), dry: (0.8 + 0.4 * t) * (1 - g), short: (0.8 + 0.4 * t) * (1 - g), long: 1 + 0.5 * g, gap: 1 - 0.12 * g, sun: 1 + 0.3 * g, lantern: 1 };
 }

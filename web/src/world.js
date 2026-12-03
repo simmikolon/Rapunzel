@@ -690,14 +690,15 @@ export class World {
   }
   // What he is to do now, for the picture that says so (hud.js drawHint), or null: 'right' on the lawn, 'left' on
   // the branch at the right, nothing on the one at the left (by what he last bounced on: back on the lawn it is
-  // 'right' again), and 'boost' on the floor a bounce does not lead on from. Only where somebody is taught
-  // (`teach`).
+  // 'right' again), 'boost' on the floor a bounce does not lead on from, and 'punch' on the one after it while the
+  // crow is over him (the boost again, through it). Only where somebody is taught (`teach`).
   get hint() {
     const L = this.lessons, pl = this.player;
     if (!this.teach || !L || L.done || !this.started || this.over || !pl.alive || pl.carried) return null;
     const under = (y, mark) => y < L.marks[mark] - LESSONS.slack;
     if (L.i === 0) return under(L.last, 'right') ? 'right' : under(L.last, 'left') ? 'left' : null;
     if (L.i === 2 && !under(L.high, 'boost')) return 'boost';
+    if (L.i === 3) return L.crow.alive && !L.crow.dead ? 'punch' : 'boost';
     return null;
   }
   // Where the dark wood is now: in stages the middle of a stage whose theme says so, else this round's own stretch.
@@ -966,6 +967,7 @@ export class World {
     if (e.kind === 'witch' || e.kind === 'scissors') { if (e.phase === 'warn' || e.deflected) return; e.deflect(this); }
     else e.stomped(this);
     this.suns += PUNCH_SUNS;
+    if (this.teach && this.lessons && e === this.lessons.crow) this.toast('Boost through enemies!', '#fff2a8', 2.4);      // (the lesson's crow: what he has just done, in words)
     this.onBoostPunch(this.player, e);
   }
 

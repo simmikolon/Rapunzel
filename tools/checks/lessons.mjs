@@ -1,11 +1,12 @@
 // The first tower's lessons (web/src/lessons.js), in the browser, the world stepped by hand. The first tower's
 // lower part is laid by hand: over the lawn a branch at the right and one at the left over it, a floor; a ribbon
-// and a bow on the braid, a column of suns, a second floor; and a third one out of a bounce's reach. The game
+// and a bow on the braid, a column of suns, a second floor; a third one out of a bounce's reach; and a fourth
+// over a crow that keeps over him, out of a bounce's reach: the boost up leads through it. The game
 // waits: with nothing done he bounces on the lawn for ever and loses nothing; the camera stays with a section's
 // floor in the picture until he has left the section, and who drops out of the picture beside a floor is carried
 // back up to it. What to do is said in a picture, by the prince (arrowheads) and at the screen's edge (a hand on
 // that side, on the flame's button; a key for whoever plays with keys): right, then left, then nothing, then the
-// boost. Passed once, the device keeps it and the pictures are not shown again, not after a fall in the same
+// boost, then the boost with rings about the crow. Passed once, the device keeps it and the pictures are not shown again, not after a fall in the same
 // round and not on the next visit; ?tutorial=1 shows them again and ?tutorial=0 never. The layout stays. No
 // other tower has them and the endless climb has none; a device that had climbed the first tower before needs
 // none. Lord Springalot passes with his rocket. Pictures go to check-out/.
@@ -78,18 +79,21 @@ const phone = await device(true);
     const floors = {}; for (const p of ps) if (p.len === 'long') (floors[p.y] = floors[p.y] || []).push(p);
     const whole = (f) => { const [a, b] = f.slice().sort((p, q) => p.left - q.left); return f.length === 2 && a.left <= -280 && b.right >= 280 && a.right >= b.left - 1; };
     return { ps, floors: Object.keys(floors).map(Number), whole: Object.values(floors).every(whole),
-      enemies: w.enemies.filter((e) => e.y < top).length, suns: w.pickups.filter((k) => k.kind === 'sun' && k.y < top + 200).length, sections: L.sections.map((s) => s.cap), top, next: Math.round(w.level.nextY > top ? Math.min(...w.platforms.filter((p) => p.layer === 1 && p.y > top + 1).map((p) => p.y)) - top : 0), reach: 1650 * 1650 / 4200 };
+      enemies: w.enemies.filter((e) => e.y < top).map((e) => ({ kind: e.kind, x: Math.round(e.x), y: Math.round(e.baseY), hover: !!e.hover, h: e.h })), suns: w.pickups.filter((k) => k.kind === 'sun' && k.y < top + 200).length, sections: L.sections.map((s) => s.cap), top, next: Math.round(w.level.nextY > top ? Math.min(...w.platforms.filter((p) => p.layer === 1 && p.y > top + 1).map((p) => p.y)) - top : 0), reach: 1650 * 1650 / 4200 };
   });
   const [r1, l1] = lay.ps, braid = lay.ps.filter((p) => p.kind === 'ribbon' || p.kind === 'bow');
   check('over the lawn a branch at the right, over it one at the left, each of the normal length and sound', r1.kind === 'branchR' && l1.kind === 'branchL' && r1.y < l1.y && r1.len === 'normal' && l1.len === 'normal' && !lay.ps.some((p) => p.dry), [r1, l1]);
   check('the branch at the right is out of reach for one who does not steer', r1.left > 20 + 40, { left: r1.left });
   check('the branch at the left is out of a bounce\'s reach from the lawn and within one from the branch at the right', l1.y > lay.reach + 80 && l1.y - r1.y < lay.reach - 120, { fromLawn: l1.y, fromRight: l1.y - r1.y, bounce: Math.round(lay.reach) });
-  check('three floors across the width, each of two long branches that meet', lay.floors.length === 3 && lay.whole, lay.floors);
+  check('four floors across the width, each of two long branches that meet', lay.floors.length === 4 && lay.whole, lay.floors);
   check('the first floor is out of a bounce\'s reach from the branch at the right and within one from the left', lay.floors[0] - r1.y > lay.reach + 80 && lay.floors[0] - l1.y < lay.reach - 120, { fromRight: lay.floors[0] - r1.y, fromLeft: lay.floors[0] - l1.y, bounce: Math.round(lay.reach) });
   check('a ribbon and over it a bow on the braid, between the first floor and the second', braid.length === 2 && braid[0].kind === 'ribbon' && braid[1].kind === 'bow' && braid[0].y > lay.floors[0] && braid[1].y < lay.floors[1], braid);
   check('the third floor is out of a bounce\'s reach over the second and within a bounce and a boost', lay.floors[2] - lay.floors[1] > lay.reach + 100 && lay.floors[2] - lay.floors[1] < lay.reach + 535 - 100, { gap: lay.floors[2] - lay.floors[1], bounce: Math.round(lay.reach) });
-  check('nobody lives in the lessons, and suns show the way', lay.enemies === 0 && lay.suns >= 15, { enemies: lay.enemies, suns: lay.suns });
-  check('a section for each floor below, the first the lawn\'s; the tower\'s rows go on a bounce over the last floor', lay.sections.length === 3 && lay.sections[0] === -100 && lay.sections[1] === lay.floors[0] - 110 && lay.sections[2] === lay.floors[1] - 110 && lay.next > 150 && lay.next < lay.reach, { sections: lay.sections, next: lay.next });
+  const crow0 = lay.enemies[0];
+  check('one lives in the lessons, the crow of the last one; suns show the way', lay.enemies.length === 1 && crow0.kind === 'crow' && crow0.hover && lay.suns >= 15, { enemies: lay.enemies, suns: lay.suns });
+  // (his body's top comes 216 px over his feet; the crow bobs 16 px)
+  check('the crow is over the third floor out of the reach of a bounce, and the fourth floor over the crow, within a bounce and a boost', crow0.y - crow0.h / 2 - 16 > lay.floors[2] + lay.reach + 216 + 20 && crow0.y + crow0.h / 2 + 16 < lay.floors[3] && lay.floors[3] - lay.floors[2] < lay.reach + 535 - 100, { crow: crow0.y - lay.floors[2], floor: lay.floors[3] - lay.floors[2], head: Math.round(lay.reach + 216) });
+  check('a section for each floor below, the first the lawn\'s; the tower\'s rows go on a bounce over the last floor', lay.sections.length === 4 && lay.sections[0] === -100 && lay.sections[1] === lay.floors[0] - 110 && lay.sections[2] === lay.floors[1] - 110 && lay.sections[3] === lay.floors[2] - 110 && lay.next > 150 && lay.next < lay.reach, { sections: lay.sections, next: lay.next });
 
   // hands off: the game waits
   await go(page, '() => false', null, 8);
@@ -154,12 +158,54 @@ const phone = await device(true);
   await shot(page, '5_boost');
 
   // the boost
-  await go(page, '() => __w.lessons.done', null, 5, '() => __pl.vy > 0 && __pl.vy < 200 && __pl.y > ' + (lay.floors[1] + 400));
+  // (one tap: `once` lets a condition through a single time)
+  const once = (cond) => `(() => { let d = 0; return () => !d && (${cond}) && (d = 1) === 1; })()`;
+  await go(page, '() => __w.lessons.i === 3', null, 5, once('__pl.vy > 0 && __pl.vy < 200 && __pl.y > ' + (lay.floors[1] + 400)));
   s = await state(page);
-  check('the boost at the top of a bounce leads up to the third floor: the lessons are passed', s.done && s.cap === null && s.hint === null && s.y >= lay.floors[2] - 1, s);
+  check('the boost at the top of a bounce leads up to the third floor: the next section', s.sec === 3 && !s.done && s.y >= lay.floors[2] - 1 && s.lives === 3 && s.hearts === 3, s);
+
+  // the boost through the crow
+  const crow = () => page.evaluate(() => { const w = window.__w, c = w.lessons.crow, pl = window.__pl; return { x: Math.round(c.x), y: Math.round(c.y), dx: Math.round(c.x - pl.x), dead: c.dead, alive: c.alive, sx: Math.round(w.cam.sx(c.x)), sy: Math.round(w.cam.sy(c.y)) }; });
+  await go(page, '() => false', null, 6);
+  s = await state(page);
+  let c = await crow();
+  check('hands off for six seconds on the third floor: he bounces there, the camera with it, the crow keeps over him and out of his reach, nothing is lost', s.sec === 3 && s.cam === lay.floors[2] - 110 && s.hearts === 3 && s.lives === 3 && Math.abs(c.dx) < 30 && !c.dead, { ...s, crow: c });
+  await go(page, '() => false', '() => 190', 2.5);
+  c = await crow();
+  check('he goes to the side: so does the crow', Math.abs(c.dx) < 40 && c.x > 120, c);
+  s = await state(page);
+  check('and it says: the boost through it', s.hint === 'punch', s.hint);
+  // (nothing is lost in the lessons: put to the crow without the boost, he loses no heart)
+  const bite = await page.evaluate(() => {
+    const w = window.__w, pl = window.__pl, cr = w.lessons.crow, was = { x: pl.x, y: pl.y, vy: pl.vy, state: pl.state };
+    pl.x = cr.x; pl.y = cr.y - 120; pl.prevY = pl.y; pl.vy = 200; pl.landedOn = null; pl.setState('jumping');
+    for (let i = 0; i < 12; i++) w.update(1 / 120);
+    const out = { hearts: pl.hearts, state: pl.state, dead: cr.dead, shielded: pl.shielded };
+    window.__go(() => pl.state === 'bouncing', null, 4);
+    return out;
+  });
+  check('put to the crow without the boost he loses no heart, and the crow is as it was', bite.hearts === 3 && bite.state !== 'hurt' && !bite.dead && !bite.shielded, bite);
+  await go(page, '() => __pl.vy > 0 && __pl.vy < 300', null, 3);
+  pic = await seen(page);
+  c = await crow();
+  const hand2 = sides(pic, 'hand')[0];
+  check('in a picture: the arrowheads point up over the prince, a hand taps the flame\'s button, and a ring is about the crow', sides(pic, 'arrow').length === 3 && sides(pic, 'arrow').every((a) => a.rot < -1.5) && !!hand2 && hand2.x > zone.x && hand2.x < zone.x + zone.w && sides(pic, 'ring').some((r) => Math.abs(r.x - c.sx) < 30 && Math.abs(r.y - c.sy) < 30), { pic, crow: c });
+  await shot(page, '6_crow');
+  const punch = await page.evaluate(() => {
+    const w = window.__w, pl = window.__pl, c = w.lessons.crow, suns = w.suns;
+    let tapped = false;
+    window.__go(() => c.dead, null, 3, () => !tapped && pl.vy > 0 && pl.vy < 200 && pl.y > w.lessons.marks.punch + 400 && (tapped = true));
+    const shield = pl.shielded;
+    const toasts = w.toasts.map((t) => t.text);
+    window.__go(() => w.lessons.done, null, 4);
+    return { dead: c.dead, shield, suns: w.suns - suns, toasts, ...window.__state() };
+  });
+  check('the boost at the top of a bounce leads through the crow: it is knocked out under the boost\'s shield, three suns are his, and it is said in words', punch.dead && punch.shield && punch.suns >= 3 && punch.toasts.includes('Boost through enemies!') && punch.hearts === 3, punch);
+  check('and up to the fourth floor: the lessons are passed', punch.done && punch.cap === null && punch.hint === null && punch.y >= lay.floors[3] - 1 && punch.lives === 3, punch);
+  s = await state(page);
   check('the device keeps it, and nothing more is said in this round', s.learned && !s.teach && (await kept(page)).learned === 1, { learned: s.learned, teach: s.teach, kept: (await kept(page)).learned });
-  await go(page, '() => __pl.vy < 0 && __pl.y < ' + (lay.floors[2] + 500), null, 3);
-  await shot(page, '6_passed');
+  await go(page, '() => __pl.vy < 0 && __pl.y < ' + (lay.floors[3] + 500), null, 3);
+  await shot(page, '7_passed');
 
   // a fall above them: back to the lawn, where the lessons stand again and say nothing
   await page.evaluate(() => { const w = window.__w, pl = window.__pl; pl.die('fell'); window.__go(() => !w.passage && pl.alive && w.started === false, null, 6); });
@@ -236,9 +282,9 @@ const phone = await device(true);
     let out = -1e9;      // (how far his head was over the picture's top edge at the worst)
     const t = window.__go(() => w.lessons.done, null, 8, () => { g.input.boostHeld = pl.y > w.lessons.marks.boost + 200; out = Math.max(out, pl.headY - w.cam.top); return false; });
     g.input.boostHeld = false;
-    return { t, out: Math.round(out), ...window.__state() };
+    return { t, out: Math.round(out), crow: w.lessons.crow.dead, ...window.__state() };
   });
-  check('his rocket, held all the way, carries him over the third floor: the picture goes with him, and the lessons are passed where he lands', lord.done && lord.alive && lord.lives === 3 && lord.out <= 40, lord);
+  check('his rocket, held all the way, carries him over the floors and through the crow: the picture goes with him, the crow is knocked out, and the lessons are passed where he lands', lord.done && lord.alive && lord.lives === 3 && lord.hearts === 3 && lord.crow && lord.out <= 40, lord);
   await page.close();
   await desk.close();
 }

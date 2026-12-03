@@ -44,7 +44,7 @@ with the simulator ❓:
 
 | Tower | New in it | The way up | High |
 |---|---|---|---|
-| 1 | the forest floor: branches, bows, a crow or two; gentle. Its lower 35 m are the lessons (`src/lessons.js`: steer, the bow, the boost; the game waits) | one stretch outside, no door (`glade`) | 60 m |
+| 1 | the forest floor: branches, bows, a crow or two; gentle. Its lower 43 m are the lessons (`src/lessons.js`: steer, the bow, the boost, the boost through a crow; the game waits), and nobody else who bites lives in it | one stretch outside, no door (`glade`) | 60 m |
 | 2 | the deep forest: squirrels, bats, fog; still gentle | one stretch outside (`wood`) | 150 m |
 | 3 | the inside: the first door, the hall, the treasury | the lawn, the hall, the deep forest | 279 m |
 | 4 | the guard rooms and the kitchen | the lawn, the guard rooms, the ivy wall, the kitchen, the deep forest | 460 m |

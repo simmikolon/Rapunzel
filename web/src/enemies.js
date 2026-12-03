@@ -58,6 +58,7 @@ export class Crow extends Enemy {
       return;
     }
     const p = world.player;
+    if (this.hover) return this.keepOver(dt, world);
     let dx = p.x - this.x; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
     const near = this.track > 0 && p.seen && Math.abs(dx) < 360 && Math.abs(p.y + 100 - this.y) < 700;
     this.alert = near ? Math.min(1, this.alert + dt * 3) : Math.max(0, this.alert - dt);
@@ -74,6 +75,21 @@ export class Crow extends Enemy {
     this.y = this.baseY + Math.sin(this.t * 4 + this.phase) * 16;
     this.flap = Math.floor(this.t * (9 + this.alert * 6)) % 2;
     if (!this.called && world.started && Math.abs(this.x) < W / 2 - 40 && this.y > world.cam.y + 80 && this.y < world.cam.top - 80) { this.called = true; world.audio.caw(); }
+  }
+  // The first tower's lesson in the boost through an enemy (lessons.js; `hover`: { speed, from }): it stays at
+  // its height, out of a bounce's reach, and once he is on the floor under it (at `from` or above) it keeps over
+  // him, the short way round the picture's edge as he goes, so that his boost up from there leads through it.
+  keepOver(dt, world) {
+    const p = world.player, h = this.hover;
+    if (p.alive && p.y >= h.from) {
+      let dx = p.x - this.x; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
+      this.x += clamp(dx, -h.speed * dt, h.speed * dt);
+      if (Math.abs(dx) > 24) this.dir = dx > 0 ? 1 : -1;
+      if (this.x > W / 2) this.x -= W; else if (this.x < -W / 2) this.x += W;
+    }
+    this.y = this.baseY + Math.sin(this.t * 4 + this.phase) * 16;
+    this.flap = Math.floor(this.t * 9) % 2;
+    if (!this.called && world.started && this.y > world.cam.y + 80 && this.y < world.cam.top - 80) { this.called = true; world.audio.caw(); }
   }
   stomped(world) {
     this.dead = true; this.hurtful = false;
