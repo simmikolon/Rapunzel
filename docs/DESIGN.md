@@ -2048,6 +2048,38 @@ false bow on the braid that is a moth and flies up.
   keeps it for 1.8 s at least and fades it into the game; a tap ends
   the wait; a visit with a helper has it only while the game loads
   (`?splash=1|8|0`; the decision log, 2026-12-03).
+- ✅ the first tower's lessons (`src/lessons.js`; `element/tutorial`):
+  the tutorial is no level of its own and stops nothing. The first
+  tower's lower 43 m are laid by hand, the same every time, and they
+  wait: what he has to do next is the only way on, and until he has
+  done it nothing is lost. Over the lawn a branch at the right (steer
+  right); a branch at the left that a bounce reaches from the right one
+  alone (steer left); a floor across the width that a bounce reaches
+  from the left one alone; a ribbon and a bow on the braid, and the bow
+  throws him through a column of suns to a second floor; a third floor
+  out of a bounce's reach and within the boost's; and a fourth over a
+  crow that keeps over him wherever he goes, out of a bounce's reach,
+  so that the boost up leads through it (the boost is his weapon: the
+  lesson that matters most). The camera stays with a section's floor
+  in the picture until he has left the section, and who drops out of
+  the picture beside a floor is carried back up in a bubble: no life
+  is lost down there, and the lesson's crow does not bite. What to do
+  is said in pictures (`hud.js` drawHint, the pictograms in
+  `art/hud.js`): three arrowheads by the prince, and at the screen's
+  edge a hand on the side to hold (a sliding hand, a leaning phone or
+  an arrow key, by how he steers), a hand on the flame's button for
+  the boost (the space bar without a touch screen), rings about the
+  crow he is to go through. They are shown until the lessons have been
+  passed once on a device (`?tutorial=1` shows them again, `0` never);
+  the layout stays. Nobody else who bites lives in the first tower:
+  above the lessons it is a calm climb to her balcony, with a magpie
+  on the way. Decision log, 2026-12-03 (two entries).
+- 💡 the lessons to come: dodging what cannot be boosted through (it
+  wants a danger in a bounce's way, where the game cannot wait: the
+  decision log), a first stomp, a heart and a power-up's bubble; Lady
+  Sparkalot as the one who shows it; a card at the first meeting with
+  each new creature (the game slowed, not stopped); HOW TO PLAY on the
+  settings' sign.
 - 💡 the last tower's end: the witch beaten, the way down the braid
   together.
 
@@ -2176,6 +2208,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
+| The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | Sky / light keyframes | floor 0, deep forest 120, dawn at the windows 250, open sky 400, sunset 550, night 700 m |
 | 1 m | 100 px |
@@ -6500,3 +6533,163 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   phone he did not say, and nothing of the scene was heard here. Left
   as first settings: Lady Sparkalot's looks and her wand's part, the
   splash's 1.8 s (`SPLASH.min`). The art's budget is at 79 of 80 MB.
+- 2026-12-03: The first tower's lessons (`element/tutorial`). Simon:
+  the game needs a tutorial level; a tower of its own? does the game
+  stop and explain in a popup when something new comes? A free hand.
+  Proposed and agreed ("Ja"): no tower of its own and no popup. A
+  tutorial apart from the game is skipped or forgotten, and a popup
+  takes the game out of the player's hands at the moment he has
+  something to try. This game has a kinder pause: he bounces by
+  himself, so a place where nothing can happen waits for as long as
+  it takes. The first tower itself teaches, lessons 1 to 4 first
+  (steer right, steer left, the bow, the boost).
+  - What it is: the first tower's lower 35 m (of 60) are laid by hand,
+    not rolled (`lessons.js` layLessons, called from `level.js`
+    beginStage for a theme with `teach`; `glade` has it). The right
+    branch 3 m over the lawn; the left one 4.8 m over that, a metre
+    out of a bounce's reach from the lawn; the first floor 2.7 m over
+    it, a metre out of reach from the right branch; a ribbon and a bow
+    on the braid; the second floor 11 m over the bow (it throws him
+    16.7 m); the third 8.2 m over the second (a bounce is 6.5 m, a
+    bounce and a boost 11.8 m). A floor is two long branches that meet
+    in the middle. Nothing lives down there; 20 suns show the way.
+    Nothing of it rolls on the round's streams, and the generator's
+    rows go on a bounce over the last floor.
+  - How it waits: three sections, each with a floor at its foot. The
+    camera's `cap` is the section's (the lawn's start, then a floor
+    110 px over the picture's lower edge, as at a stage's end) until
+    he has left it by a landing on the floor above or on the bow.
+    Carried up over a section's exit in flight (a boost through a
+    floor, the rocket held) the picture goes with him and does not
+    come back. A fall out of the picture is the bubble's ride back to
+    the lowest floor in it (`rescue`, as in a treasury and at a
+    stage's end): beside a floor there is a way down at either trunk,
+    and nobody is lost there.
+  - What is said, in pictures and one word each (`hud.js` drawHint):
+    by what he last bounced on, right on the lawn, left on the right
+    branch, nothing on the left one (so right again if he is back on
+    the lawn); the boost on the second floor until he is up. Three arrowheads by the prince, lit one after the other; at
+    the screen's edge, over the trunk and clear of what he is to land
+    on, how to do it: a gloved hand that holds that side (`hold`), one
+    that slides (`slide`), a phone that leans (`lean`), an arrow key
+    (`hold`); for the boost a hand that taps the flame's button
+    (`tap`; `hold` for Lord Springalot's rocket), the space bar where
+    there is no touch. Eight small sprites in the HUD's art (a hand, an
+    arrowhead, three rings, two keys, a phone), in the palette.
+  - Who sees it: a device that has not passed the lessons (`learned`
+    in the save, set when he first lands above the last section; a
+    save with the first tower climbed counts as passed). After that
+    the first tower has the same layout, the same waiting camera and
+    the same rescue, and says nothing. `?tutorial=1` says it on a
+    visit and begins at the first tower, `?tutorial=0` never says it.
+  - First layout and what the check found in it: with every rise 2.7 m
+    the left branch was in reach from the lawn and the first floor in
+    reach from the right branch, so either steering lesson could be
+    passed over; hence the heights above. A hint by the highest thing
+    reached said "left" to one who had fallen back to the lawn, where
+    only right leads on; hence by what he last bounced on. And the
+    picture, let go for one carried up over an exit, came down again
+    with him to where the rows were gone; hence it never comes back.
+  - Measured (the simulator's towers, 120 runs each, seeds from 1, cap
+    300 m; before is `master`): a bold kid climbs the first tower in
+    99 % of runs (98 %) and the second in 55 % (57 %), and goes on from
+    the first stage's lawn after a life lost 13 times (42); a cautious
+    kid 98 % (98 %) and 53 % (53 %), 15 times (47); a good bold bot
+    100 % and 100 % as before, none in the first stage either way. The
+    first stage takes 21, 22 and 14 s, as before. In 200 runs each no
+    bot lost a life inside the lessons (all of them above 41 m); they
+    take a kid a median of 12 s (the slowest 68 s, most of it getting
+    onto the first branch: the kid bot swings to and fro across it)
+    and a good bot 7.5 s; the bubble carried a kid back 7 times in 217
+    passes. `identity.sh`'s five reports are the same (the endless
+    climb has no lessons). The bot got one rule for it (`dev/sim.js`):
+    with something to stand on below and the next thing above out of
+    that thing's own reach, it boosts near the top of a bounce.
+  - Not done, on purpose, until these four are played: the lessons to
+    come (a stomp, the boost through an enemy, a heart and a bubble),
+    Lady Sparkalot as the one who shows it, a card at the first
+    meeting with each creature, HOW TO PLAY on the settings' sign.
+    Who begins with the endless climb sees no pictures. The words are
+    English, as everything in the game.
+  - How it was checked: `tools/checks/lessons.mjs` (the layout and
+    what is in whose reach, the waiting, each picture by what is drawn,
+    the rescue, passed and kept, who sees none, Lord Springalot).
+    Seen in still pictures of a headless browser at a phone's size,
+    the world stepped by hand; not played, not seen moving (the hand's
+    tap, the arrowheads' run, the fade), not on a phone.
+- 2026-12-03: The lesson in the boost through an enemy
+  (`element/tutorial`). Simon, with the pictures of the four lessons:
+  good so; but a tutorial for the boost through enemies is still
+  needed, that is very important; and perhaps for dodging.
+  - What it is: a fourth section over the boost's floor. A crow 9.3 m
+    over the third floor, where no bounce comes (his body's top comes
+    to 8.6 m), and the fourth floor 10 m over the third, over the crow
+    and out of a bounce's reach: the boost is the way again. From the
+    moment he is on the third floor the crow keeps over him wherever
+    he goes (`Crow.keepOver`; 520 px/s against his 560, the short way
+    round the picture's edge), so the boost up leads through it from
+    anywhere. The shield knocks it out for the usual three suns, and a
+    toast says what he has done, "Boost through enemies!" (as "Tap to
+    tear free!" at the first webs). The lessons end on the fourth
+    floor, at 43.1 m; the flight over the bow is 9 m (11 before) to
+    make room.
+  - The picture is the boost's (arrowheads up over the prince, a hand
+    on the flame's button, `tap`) with rings about the crow; `world.hint`
+    calls it 'punch', and 'boost' once the crow is gone.
+  - Nothing is lost here either: the crow is out of reach by where it
+    is, and for what is left (a boost that gave out just under it) it
+    does not bite (`hurtful` false and `prey`, as a magpie: the boost
+    knocks it out all the same).
+  - Why a crow that keeps over him: the lesson must be met, not
+    passed by. A crow on its patrol is in the way of one boost in
+    nine; a spider on a thread is walked round; the starlings' gate
+    does it by itself and is no creature that bites. With the crow at
+    300 px/s, and biting, a cautious kid bot ran from it and got past
+    it in 42 % of its passes (and lost a heart to it in 3 %); at
+    520 px/s, and nothing to keep clear of, every bot goes through it
+    (215 of 217 passes for either kid, 201 of 201 for a good one).
+  - The rows over the lessons: the boost that ends them carries him
+    1.8 m past the last floor with his shield spent, into what the
+    generator put there (the check lost a heart so). No creature for
+    5 m over the lessons' top now (`calmAfter`, as behind a door:
+    `stagePacing`). With the stage's breather from 48 m on, the first
+    tower has no creature that bites but the lesson's crow: above the
+    lessons it is a calm climb to her balcony, with a magpie in every
+    run (60 of 60). The plan's "a crow or two" for the first tower is
+    this crow; the first that bites is met in the second tower.
+  - Dodging, not built, and why: dodging wants a danger in a bounce's
+    way, and there the game cannot wait, for hands off he is hit.
+    Either a miss costs a heart, which the lessons promise it does
+    not, or the creature does not bite, and then nothing about dodging
+    is learnt. And the first tower is 43 of its 60 m lessons already.
+    Put to Simon instead: a section more (a crow to and fro over the
+    way up, a side to wait on, a touch throws him back down as the
+    starlings do and costs nothing) in a first tower of 80 m; or a
+    mark on the first creatures of the second tower; or leave it to
+    the first heart lost. His to say.
+  - Measured (the simulator's towers, 120 runs each; before is
+    `master`): a bold kid climbs the first tower in 99 % of runs (98 %)
+    and the second in 59 % (57 %), and goes on from the first stage's
+    lawn after a life lost 11 times (42); a cautious kid 99 % (98 %) and
+    44 % (53 %), 11 times (47); a good bold bot 100 % and 100 %, once
+    (never). The cautious kid's second tower moved with every cut of
+    the lessons (53, 48, 44 %): what is rolled in the later stages is
+    another draw each time the first stage rolls less. In 200 runs
+    each no bot lost a life inside the lessons (the lowest at 50.9 m);
+    they take a kid a median of 13 s (the slowest 38 s) and a good
+    bot 8 s; the bubble carried a kid back 9 times in 212 passes.
+    `identity.sh`'s five reports are the same.
+  - How it was checked: `tools/checks/lessons.mjs` has the crow's
+    place, that it keeps over him, that it does not bite, the picture
+    with its ring, the tap that leads through it and Lord Springalot's
+    rocket through it. Seen in still pictures of a headless browser;
+    not played, not seen moving, not on a phone.
+- 2026-12-03: `element/tutorial` merged into `master` at Simon's word,
+  from the pictures and the bots' numbers. Of dodging he chose
+  nothing. Recommended to him: play the crow's lesson first; if
+  something is missed, a ring and a line on the first creature that
+  bites in the second tower, and a fifth section (a crow across the
+  way that only throws him back, in a first tower of 80 m) only if
+  that is not enough. On his own phone the pictures show only with
+  `?tutorial=1`: a device that has climbed the first tower counts as
+  taught.

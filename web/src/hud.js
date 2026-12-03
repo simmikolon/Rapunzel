@@ -1,7 +1,7 @@
 import { W, H, H_MIN, SAFE, BOOST_CHARGES, MAX_HEARTS, POWER_WARN } from './config.js';
 import { POWERS } from './powerups.js';
 import { PAL as C } from './palette.js';
-import { clamp, easeOutBack } from './util.js';
+import { clamp, easeOutBack, easeInOutCubic } from './util.js';
 import { drawSign, signHeight, signOf, drawPlankTag, drawRibbon, drawPlaque, paint, INK_RED, FRAME, BOARD } from './sign.js';
 import { drawWord, wordWidth } from './art/logo.js';
 import { audio } from './audio.js';
@@ -160,6 +160,8 @@ export class HUD {
     this.game = game; this.summary = null;
     // the boost's flames: the round they were last drawn for, its charge then, and when each one was lit
     this.flames = { world: null, last: 0, lit: new Array(BOOST_CHARGES).fill(-9) };
+    // the lessons' picture (drawHint): which one is up, how far it has faded in, and its own clock
+    this.hint = { kind: null, a: 0, t: 0 };
   }
 
   beginSummary(world, isNewBest) {
@@ -244,6 +246,7 @@ export class HUD {
       g.rect(cx - 8, cy - 8, Math.round(72 * k / 4) * 4, 16, P.color, on ? 1 : 0.5, { glow: 0.2 });
     }
     this.drawBoost(g, world);
+    this.drawHint(g, world);
     // Buttons
     iconButton(g, ZONES.pause, art.hud.pause);
     iconButton(g, ZONES.sound, speakerIcon(this.game));
@@ -296,6 +299,86 @@ export class HUD {
     if (can) g.blit(A.rim, cx, cy, { glow: 0.4 });
     if (can) g.blit(A.bigFlame[Math.floor(t * (down ? 14 : 5)) % 2], cx, cy + 44, { glow: down ? 1 : 0.6 });
     else g.blit(pl.boost > 0 ? A.bigFlameHalf : A.bigFlameOff, cx, cy + 44, pl.boost > 0 ? { glow: 0.2 } : undefined);
+  }
+
+  // The first tower's lessons (lessons.js) say what to do now in a picture, not
+  // in a sentence: the game is in English and a child cannot read it, and a
+  // picture is read without stopping. `world.hint` names it: 'right' or
+  // 'left', which side to steer to, 'boost', and 'punch', the boost through
+  // the crow over him (the same picture, and rings about the crow). Two
+  // things are shown. By the prince, three arrowheads lit one after the
+  // other: where he is to go (to that side; for the boost, up). And at the screen's edge how this
+  // player does that (settings.js): a gloved hand that holds that side of
+  // the screen down, or slides that way, a phone that leans, a key; for the
+  // boost a hand that taps the flame's button (Lord Springalot's rocket: it
+  // holds it), or the space bar. A word under it, the game's own for it.
+  // The hand for a side lies over that side's trunk, which is where a thumb
+  // rests and where nothing of the game is in its way. It fades in and out,
+  // and one picture goes before the next comes.
+  drawHint(g, world) {
+    const want = world.hint, h = this.hint, dt = this.game.dt || 0;
+    if (h.kind !== want && h.a <= 0) { h.kind = want; h.t = 0; }
+    h.a = clamp(h.a + (h.kind && h.kind === want ? 4 : -5) * dt, 0, 1);
+    if (!h.kind || h.a <= 0) return;
+    h.t += dt;
+    const A = this.game.art.hud, input = this.game.input, a = h.a, t = h.t;
+    const steer = this.game.settings.v.steer, touch = input.isTouch, pl = world.player, cam = world.cam;
+    const word = (str, x, y) => g.text(str, x, y, 18, '#ffffff', 'center', true, { alpha: a });
+    // the rings a press sends out: three sizes, one after the other, fading
+    const rings = (x, y, age) => { if (age < 0 || age >= 0.6) return; const i = age < 0.14 ? 0 : age < 0.32 ? 1 : 2; g.blit(A.hintRing[i], x, y, { alpha: a * (1 - age / 0.6) }); };
+    // a hand whose finger comes down at (x, y) when `down` is 1 and is lifted off it when 0 (`flip`: the left hand)
+    const hand = (x, y, down, flip) => g.blit(A.hand, x + (flip ? -1 : 1) * Math.round((1 - down) * 3) * 4, y + Math.round((1 - down) * 4) * 4, { alpha: a, flip });
+    // where he is to go: three arrowheads from (x, y) on, `step` apart, lit one after the other
+    const lead = (x, y, dx, dy, o) => { for (let i = 0; i < 3; i++) g.blit(A.arrowhead, x + dx * i, y + dy * i, { ...o, alpha: a * (Math.floor(t * 5) % 4 === i ? 1 : 0.4) }); };
+    const px = cam.sx(pl.x), py = cam.sy(pl.y);
+    if (h.kind === 'boost' || h.kind === 'punch') {
+      const rocket = pl.fig.rocket, ready = rocket ? pl.boost > 0.02 : pl.boost >= 1;
+      lead(px, py - pl.h - 44, 0, -36, { rot: -Math.PI / 2 });
+      // through the crow that keeps over him: rings about it, as about what is to be pressed
+      const crow = h.kind === 'punch' && world.lessons ? world.lessons.crow : null;
+      if (crow && crow.alive && !crow.dead) rings(cam.sx(crow.x), cam.sy(crow.y), t % 0.8);
+      if (!touch) {
+        // the space bar, pressed and let go
+        const x = W / 2, y = H - 190 - SAFE.bottom, down = rocket ? t % 2.2 < 1.7 : t % 0.9 < 0.3;
+        g.blit(A.keyWide, x, y + (down ? 4 : 0), { alpha: a });
+        g.text('space', x, y + (down ? 4 : 0) - 2, 16, '#3b2a1e', 'center', false, { alpha: a });
+        word(rocket ? 'hold' : 'tap', x, y - 52);
+        return;
+      }
+      // the flame's button: its rim flares, and a finger taps it
+      const z = ZONES.boost, cx = z.x + z.w / 2, cy = z.y + z.h / 2, fx = cx - 46, fy = cy + 2;
+      const period = rocket ? 2.2 : 0.9, u = t % period, down = rocket ? u > 0.15 && u < 1.8 : u < 0.3;
+      if (ready) g.blit(A.rim, cx, cy, { alpha: a * (0.5 + 0.5 * Math.sin(t * 9)), glow: 1 });
+      rings(fx, fy, rocket ? (u - 0.15) % 0.8 : u);
+      hand(fx, fy, down ? 1 : 0, false);
+      word(rocket ? 'hold' : 'tap', cx, z.y - 26);
+      return;
+    }
+    const dir = h.kind === 'left' ? -1 : 1, flip = dir < 0;
+    lead(px + dir * 68, py - 112, dir * 36, 0, { flip });
+    const x = W / 2 + dir * 320, y = H - 440 - SAFE.bottom;
+    if (!touch) {
+      // the arrow key, held down
+      const down = t % 2.2 > 0.2 && t % 2.2 < 1.9;
+      g.blit(A.key, x, y + 26 + (down ? 4 : 0), { alpha: a, flip });
+      word('hold', x, y + 82);
+    } else if (steer === 'tilt' && input.tiltEnabled) {
+      // the phone, leaned to that side and back
+      const u = (t % 2) / 2, lean = easeInOutCubic(u < 0.3 ? u / 0.3 : u < 0.75 ? 1 : (1 - u) / 0.25);
+      g.blit(A.phone, x - dir * 8, y + 42, { alpha: a, rot: dir * 0.42 * lean });
+      word('lean', x, y + 116);
+    } else if (steer === 'swipe') {
+      // a finger set down, slid that way, and lifted
+      const u = (t % 1.8) / 1.8, down = u > 0.1 && u < 0.8, slide = easeInOutCubic(clamp((u - 0.2) / 0.45, 0, 1));
+      hand(x + dir * (slide * 72 - 72), y, down ? 1 : 0, flip);
+      word('slide', x - dir * 16, y + 116);
+    } else {
+      // a finger that holds this side of the screen down
+      const u = t % 2.4, down = u > 0.15 && u < 2.1;
+      rings(x, y, (u - 0.15) % 0.9);
+      hand(x, y, down ? 1 : 0, flip);
+      word('hold', x, y + 116);
+    }
   }
 
   // One-line message at the top, used for device hints (e.g. iOS silent switch).

@@ -177,8 +177,90 @@ const MUTED = [
 const GLYPH_COL = { i: INK, x: C.gem };
 const glyph = (rows) => makeSprite(rows[0].length, rows.length, ({ p }) => rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) p(x, y, 1, 1, GLYPH_COL[row[x]]); }), { ax: 0.5, ay: 0.5 });
 
+// The first tower's lessons (lessons.js) say what to do in pictures (hud.js
+// drawHint): a gloved hand that presses, the rings its press sends out, an
+// arrowhead for where that leads, and for whoever plays with keys or by
+// leaning the phone a key and a phone. They lie over the game wherever it
+// is, light or dark, so each has the dark edge the game's letters have.
+// The hand points up; its fingertip is its anchor. A white glove lit from
+// the upper left, the sleeve the prince's blue with a gold band.
+const HAND = [
+  '....oo.........',
+  '...owso........',
+  '...owso........',
+  '...owso........',
+  '...owso........',
+  '...owsooo......',
+  '...owsowsooo...',
+  '...owsowsowsoo.',
+  '.ooowsowsowsoso',
+  'owsowwwwwwwwwso',
+  'owwowwwwwwwwwso',
+  'owwwwwwwwwwwsso',
+  '.owwwwwwwwwwsso',
+  '.oswwwwwwwwssdo',
+  '..oswwwwwwssdo.',
+  '..oossssssddo..',
+  '...obbbbbbBBo..',
+  '...oggggggGGo..',
+  '...obbbbbbBBo..',
+  '...oooooooooo..',
+];
+const ARROWHEAD = [
+  'oo.....',
+  'owo....',
+  'owwo...',
+  '.owwo..',
+  '..owwo.',
+  '...owwo',
+  '..owwo.',
+  '.owwo..',
+  'owwo...',
+  'owo....',
+  'oo.....',
+];
+// a key with an arrow on it (to the right; the left one is this one flipped), and a wide one (the HUD writes on it)
+const KEY = [
+  '.ooooooooooo.',
+  'owwwwwwwwwwso',
+  'owwwwwiwwwwso',
+  'owwwwwiiwwwso',
+  'owiiiiiiiwwso',
+  'owiiiiiiiiwso',
+  'owiiiiiiiwwso',
+  'owwwwwiiwwwso',
+  'owwwwwiwwwwso',
+  'owwwwwwwwwwso',
+  'ossssssssssso',
+  'odddddddddddo',
+  '.ooooooooooo.',
+];
+const HINT_COL = { o: C.uiDark, w: C.horse, s: C.horseShade, d: C.horseDeep, b: C.tunic, B: C.tunicDark, g: C.gold, G: C.goldDark, i: INK };
+const hintMap = (rows, anchor) => makeSprite(rows[0].length, rows.length, ({ p }) => rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) p(x, y, 1, 1, HINT_COL[row[x]]); }), anchor);
+// a ring of radius r (art px): white, a dark edge outside and inside it
+const hintRing = (r) => makeSprite(2 * r + 5, 2 * r + 5, ({ ring }) => { const c = r + 2; ring(c, c, r + 1, C.uiDark); ring(c, c, r - 1, C.uiDark); ring(c, c, r, C.white); }, { ax: 0.5, ay: 0.5 });
+function drawWideKey({ p, w, h }) {
+  p(1, 0, w - 2, h, C.uiDark); p(0, 1, w, h - 2, C.uiDark);
+  p(1, 1, w - 2, h - 2, C.horse);
+  p(w - 2, 1, 1, h - 4, C.horseShade); p(1, h - 3, w - 2, 1, C.horseShade); p(1, h - 2, w - 2, 1, C.horseDeep);
+}
+// a phone seen from the front, its screen the game's teal with the tower's braid down it
+function drawPhone({ p, w, h }) {
+  p(1, 0, w - 2, h, C.uiDark); p(0, 1, w, h - 2, C.uiDark);
+  p(1, 1, w - 2, h - 2, C.horse); p(w - 2, 2, 1, h - 3, C.horseShade); p(1, h - 2, w - 2, 1, C.horseShade);
+  p(2, 2, w - 4, h - 5, C.tealDark); p(2, 2, w - 4, 1, C.teal);
+  p(Math.floor(w / 2), 3, 1, h - 7, C.braid);
+  p(Math.floor(w / 2) - 1, h - 2, 2, 1, C.horseDeep);
+}
+
 export function buildHud() {
   return {
+    hand: hintMap(HAND, { ax: 4.5 / 15, ay: 0 }),
+    hintRing: [4, 7, 10].map(hintRing),
+    arrowhead: hintMap(ARROWHEAD, { ax: 0.5, ay: 0.5 }),
+    key: hintMap(KEY, { ax: 0.5, ay: 0.5 }),
+    keyWide: makeSprite(41, 13, drawWideKey, { ax: 0.5, ay: 0.5 }),
+    phone: makeSprite(13, 21, drawPhone, { ax: 0.5, ay: 0.5 }),
     flame: SMALL.map((rows) => flame(rows, 'lit')),
     flameHalf: flame(SMALL[0], 'ember', SMALL_EMBER),
     flameOff: flame(SMALL[0], 'off'),

@@ -4,7 +4,7 @@ import { buildAllArt } from '../src/art/index.js';
 import { World } from '../src/world.js';
 import { FIGURES } from '../src/player.js';
 import { IMP } from '../src/enemies.js';
-import { GRAVITY, W, PX_PER_METER } from '../src/config.js';
+import { GRAVITY, JUMP_VY, W, PX_PER_METER } from '../src/config.js';
 import { RNG } from '../src/util.js';
 import { startAt } from '../src/dev.js';
 import { STAGES } from '../src/stages.js';
@@ -61,6 +61,8 @@ class BotInput {
 // it when its way leads there).
 // The parlour's cuckoo over the ledge it lands on: out, or ticking and out in a moment, it lands on the ledge's
 // far end, past the bird's reach; shut, the clock is nothing to it.
+// The first tower's lessons (lessons.js): it steers and lands as ever, and on the floor a bounce does not lead on
+// from it boosts at the top of a bounce, as one who was shown the flame.
 // The potion room's broom on the ledge it lands on: as a squirrel there (a bold one comes down on its head, a
 // cautious one lands on the far end); anywhere else it keeps clear of nothing, for the broom takes no heart.
 // What it costs shows in the falls.
@@ -224,6 +226,11 @@ class Bot {
       } else if (canPunch) this.input.boostQueued++;
       else axis = threat.dx > 0 ? -1 : 1;               // steer away
     }
+    // Something to stand on below and the next thing above it out of the reach of what that gives (a bow throws
+    // further than a branch): the first tower's lesson in the boost (lessons.js). A bounce will never do, so the
+    // boost near the top of one.
+    const reachOf = (q) => { const v = q.def.bounce || JUMP_VY; return v * v / (2 * GRAVITY); };
+    const stuck = p.vy > 0 && p.vy < 500 && above && below && above.y - below.y > reachOf(below) + 40 && above.y - p.y > apexLeft + 40;
     if (this.input.rocket) {
       // With the lord's rocket (it is no sudden push: it has to be lit in time, and it can hold him in the air).
       // Save a fall: nothing landable below in view, and he has begun to come down.
@@ -236,11 +243,13 @@ class Bot {
       }
       // Reach a platform that is just out of bounce range.
       if (p.vy > 0 && p.vy < 500 && above && !below && above.y - p.y > apexLeft + 40 && p.boost >= 0.5 && this.input.holdT <= 0) this.input.boostQueued++;
+      if (stuck && p.boost >= 0.5 && this.input.holdT <= 0) this.input.boostQueued++;
     } else {
       // Save a fall: nothing landable below in view.
       if (p.vy < -300 && p.boost >= 1 && !below && p.boostCooldown <= 0) this.input.boostQueued++;
       // Reach a platform that is just out of bounce range.
       if (p.vy > 0 && p.vy < 500 && above && !below && above.y - p.y > apexLeft + 40 && p.boost >= 1) this.input.boostQueued++;
+      if (stuck && p.boost >= 1 && p.boostCooldown <= 0) this.input.boostQueued++;
     }
     this.input.axis = axis;
   }

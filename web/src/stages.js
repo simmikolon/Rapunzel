@@ -73,6 +73,8 @@ import { clamp } from './util.js';
 //   dark    (inside) the lights are out for the whole stage; in the others
 //           they stay on
 //   vault   (inside) a golden door to the treasury stands in it
+//   teach   the stage begins with the first tower's lessons (lessons.js): its
+//           lower part is laid by hand, and the rows go on above it
 //   gentle  0 to 1: a stage for beginners (stagePacing): so much less crumbles
 //           and is small, so many fewer creatures, the rows closer, the
 //           branches longer. The first two towers are.
@@ -86,7 +88,7 @@ export const THEMES = {
   // outside
   // (the first two towers are one stretch each, from the lawn to the balcony: roses up to it as in the opening story,
   // then twice as far, into the deep forest)
-  glade:     { name: 'the forest floor', place: 'outside', at: 0, len: 60, wall: 'foot', growth: 'briar', roses: 0, gentle: 1 },
+  glade:     { name: 'the forest floor', place: 'outside', at: 0, len: 60, wall: 'foot', growth: 'briar', roses: 0, gentle: 1, teach: true },
   wood:      { name: 'the deep forest', place: 'outside', at: 0, len: 150, wall: 'foot', growth: 'ivy', hung: 'lanterns', gentle: 0.8 },
   lawn:      { name: 'the forest floor', place: 'outside', at: 0, len: 60, wall: 'foot' },
   roses:     { name: 'the rose wall', place: 'outside', at: 18, len: 95, growth: 'briar', roses: 0, hung: 'niches', course: 'dentils', weather: 'golden' },
@@ -178,5 +180,6 @@ export function stagePacing(route, st, y) {
   const t = clamp((y - st.from) / Math.max(1, st.to - route.calmBefore - st.from), 0, 1);
   // (a gentle stage, `gentle` 0..1: so much less crumbles and is small, so many fewer creatures, the rows closer, the branches longer)
   const g = st.gentle || 0;
-  return { breather: false, enemy: y < st.from + route.calmAfter ? 0 : (0.75 + 0.45 * t) * (1 - 0.6 * g), dry: (0.8 + 0.4 * t) * (1 - g), short: (0.8 + 0.4 * t) * (1 - g), long: 1 + 0.5 * g, gap: 1 - 0.12 * g, sun: 1 + 0.3 * g, lantern: 1 };
+  // (and nobody waits right over the first tower's lessons either: the boost that ends them carries him a way past their last floor)
+  return { breather: false, enemy: y < (st.lessons ? st.lessons.top : st.from) + route.calmAfter ? 0 : (0.75 + 0.45 * t) * (1 - 0.6 * g), dry: (0.8 + 0.4 * t) * (1 - g), short: (0.8 + 0.4 * t) * (1 - g), long: 1 + 0.5 * g, gap: 1 - 0.12 * g, sun: 1 + 0.3 * g, lantern: 1 };
 }

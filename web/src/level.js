@@ -10,6 +10,7 @@ import { STONE_STYLE, STAIR } from './art/interior.js';
 import { placeOf } from './places.js';
 import { VAULT } from './vault.js';
 import { stageAt, stagePacing } from './stages.js';
+import { layLessons, LESSONS, BOUNCE_REACH } from './lessons.js';
 import { TILE_H } from './art/tiles.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
@@ -407,6 +408,15 @@ export class Level {
     this.nextApprenticeY = this.place.witch && st.tower >= 1 ? st.from + this.rngApprentice.range(APPRENTICE_STAGE[0], APPRENTICE_STAGE[1]) : Infinity;
     this.nextPowerY = st.from + this.rngPower.range(600, 2500);
     this.planStage();
+    if (st.teach) this.layLessons();
+  }
+  // The first tower's lessons (lessons.js): its lower part is laid by hand, from the lawn up, and the generator's
+  // rows go on over their last floor (a net of its own, as every floor is).
+  layLessons() {
+    const L = this.stage.lessons = layLessons(this);
+    this.nextY = L.top + LESSONS.rise; this.lastSafeY = L.top; this.netY = L.top + NET;
+    this.prevRowY = L.top; this.prevRowApex = BOUNCE_REACH;
+    this.lastLayout = null; this.nextLayout = null;
   }
   // What a stage has besides its rows: no gate but the door at its end, and
   // (`vault`) a golden door, once, where the treasury behind it still lets

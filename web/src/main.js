@@ -58,6 +58,7 @@ class Game {
     this.storyAt = 0;       // when it was last told (ms; 0: a save from before this was kept)
     this.tellStory = false; // the next intro tells it
     this.seenOrigin = false; // how it began has been told on this device (origin.js): a first start tells it
+    this.learned = false;    // the first tower's lessons have been passed on this device (lessons.js): they say nothing any more
     this.modeT = 0;
     // What startRound() plays: the mode ('stages': the tower in stages, in and out through its doors, stages.js;
     // 'endless': one place all the way up) and, for the endless game, where (places.js); a tower with its seed later.
@@ -108,12 +109,13 @@ class Game {
     this.world.gusts = true;                                                          // a storm's gusts lean on the prince (weather.js)
     this.loadSave();
     if (this.dev.tower) this.pick = this.dev.tower;                                   // ?tower=3 for this visit
+    if (this.dev.tutorial === '1') this.pick = 1;                                     // ?tutorial=1 for this visit: the first tower, its lessons spoken
     if (PLACES[this.dev.place]) this.round.place = this.dev.place;                    // ?place= for this visit
     if (ROOM[this.dev.room]) { this.world.level.forceRoom = this.dev.room; this.round.place = 'inside'; }      // ?room= for this visit: inside, and every height is that room
     if (CLIMBERS.includes(this.dev.who)) this.round.who = this.dev.who;               // ?who= for this visit
     // ?stages=1|0 picks the mode for this visit, ?stage=3 starts at that stage; the helpers that put something into
     // the endless tower (?place=, ?at=, ?spawn=) mean the endless game unless stages are asked for.
-    if (this.dev.stages === '1' || this.dev.stage || this.dev.tower) this.round.mode = 'stages';
+    if (this.dev.stages === '1' || this.dev.stage || this.dev.tower || this.dev.tutorial === '1') this.round.mode = 'stages';
     else if (this.dev.stages === '0' || this.dev.place || this.dev.at || this.dev.spawn || ROOM[this.dev.room]) { this.round.mode = 'endless'; this.direct = true; }
     else if (this.endlessOn && this.endlessOpen) this.round = { ...this.round, mode: 'endless', place: this.endless.place };      // (as the towers' screen was left)
     this.route = { ...STAGES };
@@ -124,16 +126,18 @@ class Game {
     // ?story=1 tells it on this visit, ?story=0 does not.
     const hours = platform.isNative ? STORY.again.app : STORY.again.web;
     const due = !this.seenStory || hours === 0 || Date.now() - this.storyAt >= hours * 3600e3;
-    this.tellStory = this.dev.story === '1' || (this.dev.story !== '0' && due && this.climb !== 'inside');
+    this.tellStory = this.dev.story === '1' || (this.dev.story !== '0' && due && this.climb !== 'inside' && this.dev.tutorial === '');      // (a visit for the lessons begins with them)
     // How it began (origin.js), the story behind the game: before everything else the first time the game is
     // started on a device, in place of the opening story (it ends as that one does: the braid comes down, and the
     // title follows; the opening story is told at the start after it). Not on a visit that begins somewhere else
     // (a helper, ?story=): ?origin=1 tells it on this visit, ?origin=0 does not.
-    const plain = !this.direct && !this.dev.stage && !this.dev.tower && !this.dev.scene && this.dev.story === '';
+    const plain = !this.direct && !this.dev.stage && !this.dev.tower && !this.dev.scene && this.dev.story === '' && this.dev.tutorial === '';
     this.tellOrigin = this.dev.origin === '1' || (this.dev.origin !== '0' && plain && !this.seenOrigin);
     this.world.onStage = () => this.keepBest();
     this.world.onRetry = () => this.keepBest();
     this.world.onTop = () => { this.topDue = true; };
+    // the lessons are passed: they are not said again, not on a later visit and not after a fall in this round
+    this.world.onLessons = () => { if (!this.learned) { this.learned = true; this.save(); } this.world.teach = this.teaching; };
     this.stats.forVisit(this.dev);
     this.stats.load();
     this.stats.watch(this.world);
@@ -177,6 +181,9 @@ class Game {
   get bests() { return this.allBests[this.who]; }
   // The tower he is in (in a round), or the one chosen on the title; and the best height: in the towers that
   // tower's, in an endless climb that climb's.
+  // Whether the first tower's lessons say what to do (lessons.js): until they have been passed once on this
+  // device; ?tutorial=1 has them say it on this visit, ?tutorial=0 not.
+  get teaching() { return this.dev.tutorial === '1' || (this.dev.tutorial !== '0' && !this.learned); }
   get endlessOpen() { return true; }      // the endless climb is open from the start (it waited for the second tower before 2026-12-01)
   get towerNow() { const st = this.world.route && this.world.level.stage; return st ? st.tower + 1 : this.pick; }
   get best() { return (this.staged ? this.towers.best[this.towerNow - 1] : this.bests[this.round.place]) || 0; }
@@ -215,6 +222,7 @@ class Game {
     this.world.level.gates = E ? E.gates : true;
     this.world.forceWeather = this.dev.weather || (E && E.weather !== 'auto' ? E.weather : null);
     this.world.who = this.who;
+    this.world.teach = this.teaching;
     this.world.route = this.staged ? this.route : null;
     this.world.reset(seed, this.round.place);
     if (this.staged && this.pick > 1 && !this.dev.scene) startTower(this.world, this.pick);      // at the foot of the tower chosen
@@ -288,6 +296,7 @@ class Game {
       this.seenStory = !!s.story;
       this.storyAt = +s.storyAt || 0;
       this.seenOrigin = !!s.origin;
+      this.learned = !!s.learned || this.towers.open > 1;      // (who has climbed the first tower needs no lesson)
       // (An effects preset from before the settings, `fx` or `fxPick`, is not read: the effects are off until
       // they are switched on there.)
       this.settings.load(s.set);
@@ -295,7 +304,7 @@ class Game {
   }
   save() {
     const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined } : undefined;
-    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: this.endlessOn ? 1 : undefined, p: this.endless.place, w: this.endless.weather, g: this.endless.gates ? 1 : 0 } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
+    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: this.endlessOn ? 1 : undefined, p: this.endless.place, w: this.endless.weather, g: this.endless.gates ? 1 : 0 } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, learned: this.learned ? 1 : undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
   }
   recordBest() {
     this.isNewBest = this.world.heightM > this.best || this.bestBeaten;
