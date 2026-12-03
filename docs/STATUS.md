@@ -307,9 +307,11 @@ from the checkout; nothing is on TestFlight yet.
   towers' screen. `web/dev/sounds.html` has a button for every sound
   (the new ones with a golden rim); `tools/checks/sounds.mjs` renders
   and measures them. The simulator's reports are the same. Not one
-  sound was heard: Simon is to listen (the page first, then a round
-  outside, a storm, the inside, a room) and say what is too loud, too
-  much or wrong. If it is merged, the lines below that say "no sound
+  sound was heard here. Simon has listened and found the rain still a
+  bit loud: its hiss is halved (`RAIN` in `audio.js`, 6 dB less). Of
+  the rest he has said nothing yet: he is to say what is too loud, too
+  much or wrong (the page first, then a round outside, a storm, the
+  inside, a room). If it is merged, the lines below that say "no sound
   of its own" (the rooms, the wall, the rocket, the hobby horse) want
   bringing up to date.
 - **The hobby horse, what is left:** in the Instagram portrait the
@@ -451,8 +453,9 @@ from the checkout; nothing is on TestFlight yet.
 - The sounds of `element/sound-effects` (not merged) were rendered
   into buffers and measured (there, how loud, how long, the wind's
   level and variety against the old one's), and the game was loaded
-  with them in a headless browser; none was heard, by anybody. To
-  listen for: whether the landing's material is too much under a
+  with them in a headless browser; none was heard here. Simon has
+  listened to some of it (the rain was too loud and is halved; what
+  else he heard he did not say). To listen for: whether the landing's material is too much under a
   bounce heard so often, whether the horse is sweet or a nuisance,
   whether the wind is now subtle enough and the whistling in some
   gusts is welcome, whether the birds and the rooms' pieces are quiet

@@ -26,6 +26,8 @@ export const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.pl
 // The beds (Synth.bed, hold): asked for at most every BED_EVERY seconds; silent BED_HOLD after the last asking,
 // falling in about BED_FALL. The rocket's lets go sooner: it stops when the thumb does.
 const BED_EVERY = 0.04, BED_HOLD = 0.5, BED_FALL = 0.2, ROCKET_HOLD = 0.14;
+// The rain's hiss at its fullest, a storm's (Synth.weather). (0.06 until 2026-12-03: Simon found it loud.)
+const RAIN = 0.03;
 // The wind (Synth.weather). `level` is all of it: 1 as it is, 0.7 quieter still. `breeze` and `gust`: how loud its
 // voices are at a full breeze and at a gust's height (low, mid, and for a gust the howl); `leaves`: the leaves at
 // their loudest; `howlQ`: how thin the whistling is; `howls`: the share of the gusts that whistle.
@@ -250,7 +252,7 @@ class Synth {
     if (gust > 0.02 && x.was <= 0.02) x.voice = gustVoice();
     x.was = gust;
     const V = x.voice, L = WIND.level, a = wander(t, 0.31, 0.83, 1.3), b = wander(t, 0.47, 1.21, 4.1), c = wander(t, 1.9, 3.1, 2.2);
-    this.hold(x.rain.g, 0.06 * rain, t, 0.5);
+    this.hold(x.rain.g, RAIN * rain, t, 0.5);
     this.hold(x.low.g, L * (WIND.breeze[0] * breeze * (0.45 + 0.55 * a) + WIND.gust[0] * gust * V.low * (0.7 + 0.3 * b)), t, 0.3);
     x.low.f.frequency.setTargetAtTime((280 + 140 * a + 260 * gust) * V.pitch, t, 0.3);
     this.hold(x.mid.g, L * (WIND.breeze[1] * breeze * (0.3 + 0.7 * b) + WIND.gust[1] * gust * V.mid * (0.7 + 0.3 * c)), t, 0.25);

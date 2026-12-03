@@ -9,7 +9,7 @@
 //   - what is for the ear only (birds, an owl, a drop, the rooms' pieces) stays under the game's own sounds;
 //   - a run of suns goes up a scale, five steps and no further, and begins again after a rest;
 //   - the beds: rain and wind are there while they are asked for and silent soon after nobody asks (a pause, a
-//     menu); the wind is not steady under a steady gust; no two gusts sound alike; a storm's gust is quieter
+//     menu); the rain is half of what it was until 2026-12-03 and still heard; the wind is not steady under a steady gust; no two gusts sound alike; a storm's gust is quieter
 //     than the one voice it was until 2026-12-03; the leaves are heard only where they are asked for; the rocket
 //     is there while it burns and gone when it stops;
 //   - a thing that is only drawn (audio.js cue) is silent at first sight and heard once each time its beat changes.
@@ -19,6 +19,8 @@ const PEAK = 0.45, AMBIENT_PEAK = 0.07;
 // a gust at its height as the one voice of before 2026-12-03 rendered it (the loudest quarter second's RMS,
 // measured with this file's own method on the old audio.js): the wind is to stay under WIND_UNDER of it
 const OLD_GUST = 0.0067, WIND_UNDER = 0.8;
+// a storm's rain as it was until 2026-12-03 (the RMS of its hiss alone, this file's method): Simon found it loud
+const OLD_RAIN = 0.0172, RAIN_UNDER = 0.6;
 const table = process.argv[2] === 'table';
 const browser = await launch();
 const page = await browser.newPage();
@@ -86,6 +88,11 @@ const r = await page.evaluate(async () => {
     beds.storm = { peak: measure(b).peak, ...windows(b, 0.25, 0.5, 20) };
   }
   {
+    // a storm's rain by itself
+    const b = await renderBed(audio, () => [1, 0, 0, 0], 5);
+    beds.rain = rms(b, 2 * RATE, 5 * RATE);
+  }
+  {
     // asked for two seconds (a gust at its height, and rain), then nobody asks: a pause, a menu
     const b = await renderBed(audio, (t) => (t < 2 ? [1, 0.4, 0.9, 0.5] : null), 4);
     beds.hush = { while: rms(b, RATE, 2 * RATE), after: rms(b, 3.2 * RATE, 4 * RATE) };
@@ -151,6 +158,7 @@ ok(r.cues.join() === '0,0,0,1,1,2', `a thing that is only drawn was heard ${r.cu
 const B = r.beds;
 ok(B.storm.peak < 0.3, `a storm's beds peak at ${f(B.storm.peak)}`);
 ok(B.storm.lo > 0.002, `a storm falls silent between its gusts: ${f(B.storm.lo, 4)}`);
+ok(B.rain < OLD_RAIN * RAIN_UNDER && B.rain > OLD_RAIN * 0.2, `a storm's rain is ${f(B.rain, 4)}: not between 0.2 and ${RAIN_UNDER} of the ${OLD_RAIN} it was`);
 ok(B.hush.while > 0.005 && B.hush.after < 0.0002, `the beds after nobody asks: ${f(B.hush.while, 4)} while, ${f(B.hush.after, 5)} after`);
 ok(B.nothing < 0.0005, `no weather is not silent: ${f(B.nothing, 5)}`);
 ok(B.steady.hi / B.steady.lo > 1.25, `a gust held is steady: ${f(B.steady.lo, 4)} to ${f(B.steady.hi, 4)}`);
@@ -162,6 +170,6 @@ ok(mean > OLD_GUST * 0.3, `a gust is ${f(mean, 4)} at its height: hardly heard`)
 ok(B.leaves.with > B.leaves.without * 1.5, `the leaves are not heard: ${f(B.leaves.without, 5)} without, ${f(B.leaves.with, 5)} with`);
 ok(B.rocket.while > 0.01 && B.rocket.after < 0.0005 && B.rocket.peak < 0.3, `the rocket: ${f(B.rocket.while, 4)} while it burns, ${f(B.rocket.after, 5)} after, peak ${f(B.rocket.peak)}`);
 
-console.log(`${r.sounds.length} sounds rendered (${r.sounds.filter((s) => s.isNew).length} new); a gust ${f(mean, 4)} at its height (it was ${OLD_GUST}), pitched ${Math.min(...pitch)} to ${Math.max(...pitch)}; a storm ${f(B.storm.lo, 4)} to ${f(B.storm.hi, 4)}`);
+console.log(`${r.sounds.length} sounds rendered (${r.sounds.filter((s) => s.isNew).length} new); a gust ${f(mean, 4)} at its height (it was ${OLD_GUST}), pitched ${Math.min(...pitch)} to ${Math.max(...pitch)}; a storm ${f(B.storm.lo, 4)} to ${f(B.storm.hi, 4)}, its rain ${f(B.rain, 4)} (it was ${OLD_RAIN})`);
 if (fails.length) { console.log('FAILED:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log('sounds: all good');

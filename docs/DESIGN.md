@@ -1960,9 +1960,11 @@ false bow on the braid that is a moth and flies up.
   high, how full, whether it whistles); where there are trees the
   leaves are heard in it, and in the forest's own gusts on a fine day.
   A gust is 4.8 dB quieter than it was on average (1.7 to 8 dB, by the
-  gust); `WIND.level` is the one number for all of it. Rain, wind and
-  the rocket fall silent by themselves when nobody asks for them (they
-  went on in a pause and on the towers' screen before).
+  gust); `WIND.level` is the one number for all of it. The rain's hiss
+  is half of what it was (`RAIN`; Simon, having listened: still a bit
+  loud). Rain, wind and the rocket fall silent by themselves when
+  nobody asks for them (they went on in a pause and on the towers'
+  screen before).
   A thing that is only drawn says which beat it is in (`audio.cue`) and
   is heard once when that changes, never at first sight. No sound rolls
   on a round's stream: the simulator's reports are the same.
@@ -6165,3 +6167,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     asked for. Not one of them was heard: how each sounds is Simon's
     to say, on `web/dev/sounds.html` (the new ones have a golden rim)
     and in a round.
+- 2026-12-03: The rain quieter (`element/sound-effects`). Simon, having
+  listened: the rain is still a bit loud, to be honest. Its hiss was
+  the loudest thing that stays by far (a storm's 0.0172 RMS, a gust of
+  the new wind 0.0039) and had not been touched. Halved: `RAIN` in
+  `audio.js`, 0.06 to 0.03, so a storm's rain is 0.0086 and plain
+  rain 0.0058 (6 dB less); its sound is as it was (noise above
+  2.4 kHz). `sounds.mjs` holds it under 0.6 of what it was. Of the
+  other sounds he said nothing yet.
