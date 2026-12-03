@@ -15,6 +15,7 @@ import { PLACES } from './places.js';
 import { STAGES, towerHeight } from './stages.js';
 import { Story, STORY } from './story.js';
 import { Finale } from './finale.js';
+import { Origin } from './origin.js';
 import { Perf, RES } from './perf.js';
 import { CLIMBERS } from './player.js';
 import { ROOM } from './rooms.js';
@@ -48,7 +49,7 @@ class Game {
     this.mode = 'title';
     this.intro = null;      // { from, dur, t, ease } while the camera rides down to the lawn
     this.story = null;      // the opening story while it is told instead of that ride (story.js)
-    this.scene = null;      // a tower's finale while it is shown (finale.js)
+    this.scene = null;      // a tower's finale while it is shown (finale.js), or how it began (origin.js)
     this.seenFinale = false; // one has been shown since the game was opened (the next offers "tap to skip")
     this.topDue = false;    // he has landed on Rapunzel's balcony in this step (world.onTop): the finale follows
     this.plainCount = false; // the countdown that runs is a next tower's: no title sign is pulled up over it
@@ -156,6 +157,7 @@ class Game {
     // the dev teleport goes straight to the title; everyone else rides down to the lawn first
     // (?scene=finale shows a tower's finale by itself: &tower=2 another tower's, &top=300 its top at another height)
     if (this.dev.scene === 'finale') { this.round.mode = 'stages'; this.showFinale({ tower: this.dev.tower || 1, at: this.dev.top, trick: this.dev.trick, stars: 3 }); }
+    else if (this.dev.scene === 'origin') this.showOrigin();      // (?scene=origin: how it began, origin.js)
     else this.setMode((this.dev.at || this.dev.spawn || this.dev.stage) && this.dev.story !== '1' ? 'title' : 'intro');
     requestAnimationFrame((t) => this.frame(t));
   }
@@ -339,6 +341,13 @@ class Game {
     this.intro = null; this.story = null;
     this.world.audio = audio;      // (a story cut short had its world silent: story.js)
     this.scene = new Finale(this, opts);
+    this.mode = 'scene'; this.modeT = 0;
+  }
+  // How it began (origin.js): the story behind the game, on a lawn of its own. The title follows.
+  showOrigin() {
+    this.intro = null; this.story = null;
+    this.world.audio = audio;
+    this.scene = new Origin(this);
     this.mode = 'scene'; this.modeT = 0;
   }
   endFinale() {

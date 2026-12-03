@@ -2020,6 +2020,19 @@ false bow on the braid that is a moth and flies up.
   is another scene from tower to tower: the witch has five tricks (a
   bubble, a shove, a frog, lightning, a puff of smoke), every second
   tower the picture is mirrored, and what is said changes.
+- 🚧 how it began (`src/origin.js`, art in `art/origin.js`): the story
+  behind the game, which the landing page tells as a letter, told in
+  the game's own world. A lawn in the forest with no tower on it; Emma,
+  five, runs to her dad (the prince without horse or crown: no hair,
+  glasses, a cap, a hoodie in the prince's blue) with her drawing,
+  "You're the prince!"; the drawing goes into the lawn and the tower's
+  top comes up out of it, and no further; life gets busy, ten years
+  are counted over the little tower, a winter among them; they come
+  back with Mats, dad is the prince and Mats is Lord Springalot, the
+  tower comes up to its height, the braid comes down; "This one's for
+  you, Emma and Mats. Love, Dad". 42 s, a tap skips it. A first cut
+  for Simon to look at: `?scene=origin` shows it, nothing in the game
+  leads to it yet (branch `element/how-it-began`).
 - 💡 the last tower's end: the witch beaten, the way down the braid
   together.
 
@@ -6271,3 +6284,37 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   `RAIN`, `RUSH`, `VOICES` in `audio.js`), and what is for the ear
   only can go again without a trace in a round. Music is still to
   come.
+- 2026-12-03: How it began, a first cut (`element/how-it-began`). Simon:
+  the story behind the game is only on the landing page, and it
+  matters; how can it be in the game? Proposed: a screen of pictures
+  with a sentence each. Simon: not pictures, rebuild the scenes with
+  the engine; Emma comes to me, I look like the prince but am not on
+  the horse yet, in normal clothes, no hair, glasses and a cap. So it
+  is a scene as the opening story and a finale are (`src/origin.js`),
+  on a lawn of its own that nobody plays in.
+  - The picture that carries it: the lawn has no tower at first. The
+    tower is the game's own, let down under the lawn (`cam.rise`
+    below zero, a `top` on it as in the opening story), and it comes
+    up out of the grass: first only its top (the "prototype" that was
+    put aside: roof, window and Rapunzel standing on the lawn), ten
+    years later all of it. Nothing new had to be drawn for that.
+  - The family are the scene's own figures (`art/origin.js`): dad in
+    six poses, Emma at five in five, Emma ten years on and Mats in
+    four each, the drawing small in her hand and big (60 x 78 art px,
+    after hers: battlements, Rapunzel in the window, the braid down
+    the wall, the prince with his arms open). Dad's eyes are never
+    shut: two dark bars behind his glasses read as sunglasses.
+    1 MB more at the start (78 of 80).
+  - Guessed, and Simon's to say: what Emma and Mats look like (both
+    blond here, she in Rapunzel's pink, he in Lord Springalot's red
+    shirt), every line that is said, that ten years are a counter on
+    the board with one winter, that Emma stays on the lawn at the end
+    and Rapunzel is in the window from the drawing on.
+  - Not done: a way to it in the game (the title, the settings, after
+    the first tower's finale); sounds of its own (it uses what there
+    is, and a child's voice for Emma, `VOICES.emma`); the landing
+    page calls Mats "Squire Springalot", the game "Lord".
+  - How it was checked: `tools/checks/origin.mjs` steps its clock
+    through every moment (where the tower is, who is where and as
+    what, what is said, the title after it, a tap skips). Seen in
+    still pictures of a headless browser only; nothing heard.

@@ -57,6 +57,7 @@
 //   ?scene=finale    show a tower's finale by itself (finale.js): he reaches Rapunzel's balcony, the witch makes the tower
 //                    grow; &tower=2 for another tower's number, &top=300 for its top at another height (m)
 //   ?trick=frog      the witch's trick in every finale of this visit, by itself or in a round: bubble|shove|frog|bolt|poof
+//   ?scene=origin    show how it began (origin.js): the story behind the game, on a lawn with no tower on it yet
 //   ?perf=1          the performance readout: frame times, where they go, the longest frames; a tap on its numbers takes the next
 //                    resolution, a tap on its graph scales the picture up with hard pixels or smoothly (perf.js)
 //   ?res=1.5         the drawing resolution in pixels per logical pixel (1.5, 1.25, 1, 0.75 or 0.5; screen: the screen's own;
