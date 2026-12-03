@@ -6,9 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-02, `master` at "Merge element/hobbyhorse-leftovers" (the
+As of 2026-12-03, `master` at "Merge element/ribbon-net" (a ribbon on
+the braid every 8 m as a safety net; before it "Merge
+element/hobbyhorse-leftovers", the
 prince's rein, Lord Springalot's pony in front of him, the social
-pictures and the link preview anew; before it "Merge
+pictures and the link preview anew, "Merge
 element/prince-hobbyhorse", the prince's hobby horse drawn big, in
 front of him on the pole, and the prince repainted, "Merge
 element/organic-birch-rooms", the
@@ -39,6 +41,21 @@ The iOS shell around the same `web/` folder runs on Simon's iPhone Air
 from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The ribbons as a safety net** (decision log, 2026-12-02;
+  `element/ribbon-net`, `level.js` NET): Simon wanted the bows on the
+  braid at the same distance, so there is always one to make for. They
+  came by chance (two a median of 7 to 13 m apart, up to 50 to 80 m);
+  now the row on every 8 m mark has a ribbon in the middle beside one
+  thing at its side (inside a chandelier on the chain), the gaps on the
+  way aimed at the mark, no ribbon rolled in between (a bow spring and
+  a bell as before). A floor across the width counts as one; a gate's,
+  a golden door's or a stage's door row hands it on to the next. The
+  bots find it easier: a good bold run outside median 344 m to 405 m,
+  a cautious kid outside 56 m to 104 m, a bold kid inside 68 m to
+  100 m; in the towers a bold kid climbs the second in 58 % of runs
+  (25 % on the same seeds before), a good bold one the fourth in 91 %.
+  Baselines set anew.
 
 - **The prince and his hobby horse** (decision log, 2026-12-02;
   `element/prince-hobbyhorse`, `art/prince.js`): the horse's head on his
@@ -281,6 +298,11 @@ from the checkout; nothing is on TestFlight yet.
   Springalot's hand on his pony's dark mane is hard to see. Nothing of
   it has a sound of its own (a neigh, a whinny when he is hit).
 
+- **The ribbons as a safety net, what is left:** whether 8 m is the
+  right distance (`NET` in `level.js`, one number; 7 m would be every
+  second row and still no ladder, 6.5 m or less a ladder up the braid
+  that needs no steering: Simon asked, the answer was to play 8 m
+  first), and whether the towers' tuning wants a look after it.
 - **The braid, plaited, not merged:** `element/braid` (on top of
   `element/organic-trees`) draws Rapunzel's braid as a herringbone of
   locks in lengths that lean with the sway, the cut end frayed and the
@@ -314,8 +336,8 @@ from the checkout; nothing is on TestFlight yet.
 - **The towers, what is left:** Simon's to say: whether the stars' rule
   is the one he wants, and the tuning, which he put off on purpose (a
   child bot climbs the first tower in 98 % of its runs and the second in
-  35 %, since the swing is out: the second is too hard for a child; a good bold bot
-  climbs the first three always and the fourth in 85 %). Not decided:
+  58 % since the ribbon net (35 % before it, since the swing is out); a
+  good bold bot climbs the first three always and the fourth in 91 %). Not decided:
   what reaching her gives, the last tower's end. The landing page still
   shows the old title. The settings could be a screen of their own like
   the towers'.
@@ -406,6 +428,13 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The ribbons as a net were seen here in still pictures (a scene at
+  40 m and 300 m before and after) and in a plan of the rows from 0 to
+  80 m on four seeds, outside and inside, and measured with the bots;
+  not played, not seen on a phone. Simon had it merged from that. To
+  look at: whether 8 m feels right, whether the rhythm becomes too even,
+  and whether the second tower is now too easy.
 
 - The prince and his hobby horse, his rein and Lord Springalot's pony
   were seen here in still pictures of a headless browser only (every

@@ -240,6 +240,26 @@ export const CUT_FROM = 30000, CUT_EVERY = [12000, 18000], CUT_AHEAD = 1600, CUT
 const STAGE_CUT = 0.5, STAGE_FLOCK = 0.35;
 const braidOnly = (layout) => layout.split('+').every((k) => k === 'ribbon' || k === 'bow');
 
+// The safety net: a ribbon on the braid every NET of climb, in the middle where it can be
+// reached from either side (inside a chandelier on the chain, its place there). The rows on
+// the way are spaced so that one lands on the net's mark; between two marks nothing hangs on
+// the braid but a bow spring now and then. A floor across the width counts as a net. Where
+// the row at the mark cannot take one (a gate, a golden door, stairs, a stage's door) the
+// next row does.
+export const NET = 800;
+const MIDDLE = ['ribbon', 'bow', 'chandelier', 'bell'];
+// The gap to the next row so that the climb arrives on the net's mark, R above this row, in
+// gaps of lo to hi (as random as that leaves it). Where it cannot, an ordinary gap: the next
+// row past the mark is the net's.
+function aimGap(R, lo, hi, r) {
+  if (R >= 0.75 * lo && R <= hi) return R;
+  const k = Math.ceil(R / hi);
+  const a = Math.max(lo, R - (k - 1) * hi), b = Math.min(hi, R - (k - 1) * lo);
+  if (R > hi && a <= b) return r.range(a, b);
+  if (R > hi && R / k >= 0.75 * lo) return R / k;
+  return r.range(lo, hi);
+}
+
 function tierAt(y) {
   // Linear interpolation between tier rows so difficulty ramps smoothly.
   let i = 0;
@@ -330,6 +350,7 @@ export class Level {
     this.zones = this.place.inside ? ZONES_INSIDE : ZONES;
     this.nextY = 300;
     this.lastSafeY = 0;        // the ground
+    this.netY = NET;           // the next net's mark (NET): the ground is the first
     this.pendingGapCap = null; // cap the next gap after an all-dry row
     this.rowIndex = 0;
     this.lastCuckooRow = -9;     // row index of the last cuckoo clock
@@ -423,6 +444,7 @@ export class Level {
   restartFrom(y, gap) {
     this.zones = this.place.inside ? ZONES_INSIDE : ZONES;
     this.nextY = y + gap; this.lastSafeY = y; this.pendingGapCap = null;
+    this.netY = y + NET;
     this.lastLayout = null; this.nextLayout = null;
     this.lastStubRow = -9; this.lastBalconyRow = this.rowIndex; this.updraftLane = null;
     this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
@@ -688,6 +710,8 @@ export class Level {
       ['branchL+ribbon', T.double * 0.7], ['branchR+ribbon', T.double * 0.7], ['branchL+branchR', T.double * 0.6],
       ['bow', T.bow],
     ];
+    // the ribbons (the chandeliers) are the net's: none rolled between its marks
+    items = items.filter((it) => !it[0].split('+').some((k) => k === 'ribbon' || k === 'chandelier'));
     // in a planned cut's stretch nothing may hang on the braid alone
     if (this.inCut(y)) items = items.filter((it) => !braidOnly(it[0]));
     let layout = r.weighted(items.filter((it) => it[1] > 0));
@@ -695,6 +719,17 @@ export class Level {
     if (layout === this.lastLayout && this.rowIndex > 1 && r.chance(0.7)) layout = r.weighted(items.filter((it) => it[0] !== layout));
     this.lastLayout = layout;
     return layout;
+  }
+
+  // The net's row: what was rolled for it, with a ribbon in the middle (inside a chandelier).
+  // One thing at the side stays (a centre cloud makes way, a flight of stairs is a ledge
+  // on its side). A bow or a bell is a net already.
+  netLayout(layout) {
+    const kinds = layout.split('+');
+    if (kinds.some((k) => MIDDLE.includes(k))) return layout;
+    const sides = kinds.filter((k) => k !== 'cloudC').map((k) => (k.startsWith('stairs') ? 'branch' + k[6] : k));      // (a flight of stairs: a ledge on its side)
+    const side = sides.length ? this.rng.pick(sides) : this.rng.chance(0.5) ? 'cloudL' : 'cloudR';
+    return side + '+' + (this.place.inside ? 'chandelier' : 'ribbon');
   }
 
   // Length class of a branch in a row of `kinds`. Stubs and short branches
@@ -800,6 +835,11 @@ export class Level {
       layout = this.rngVault.chance(0.5) ? 'vaultL+branchR' : 'branchL+vaultR';
       this.nextVaultY = y + VAULT.rise + this.rngVault.range(VAULT_EVERY[0], VAULT_EVERY[1]);
       this.nextGateY = Math.max(this.nextGateY, y + 1500);        // two doors are not side by side
+    }
+    // the net: the row on its mark has a ribbon in the middle (a floor is a net of its own)
+    if (solid) this.netY = y + NET;
+    else if (!doorRow && !gateRow && !vaultRow && y >= this.netY - 1) {
+      layout = this.netLayout(layout); this.netY = y + NET;
     }
     this.nextLayout = null;
     const kinds = layout.split('+');
@@ -951,11 +991,13 @@ export class Level {
     const nextTowerOnly = nextLayout.split('+').every((k) => k === 'ribbon' || k === 'bow' || k.startsWith('balcony'));
     if (front && nextTowerOnly) gapMax = Math.min(gapMax, platforms.some((p) => p.dry) ? LAYER_GAP_CAP_DRY : LAYER_GAP_CAP);
     gapMax = Math.max(gapMax, gapMin);
-    let gap = r.range(gapMin, gapMax);
+    let gap = aimGap(this.netY - y, gapMin, gapMax, r);      // (the net's mark: aimed at)
     this.nextLayout = nextLayout;
     if (stairs) {
       // from the lowest tread the next row is still within one bounce; from the top one it is close
-      gap = (STAIR.steps - 1) * STAIR.rise + r.range(170, 300);
+      // (aimed at the net's mark too, where a gap of that kind can be)
+      const up = (STAIR.steps - 1) * STAIR.rise, R = this.netY - y - up;
+      gap = up + (R >= 170 && R <= 300 ? R : R >= 170 + 0.75 * gapMin ? r.range(170, Math.min(300, R - 0.75 * gapMin)) : r.range(170, 300));
       // a sun over each tread shows the way up
       if (r.chance(0.7)) for (const p of platforms) if (p.kind === 'step') this.world.pickups.push(new Sun(p.x, p.y + 96, r));
     }
