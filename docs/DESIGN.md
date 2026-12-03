@@ -6415,7 +6415,10 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     own figure and no sprite of the game: how Lady Sparkalot looks
     and what she does in a round is still to be decided.
   - 45 s now (the change takes half a second longer); nothing before
-    mum's beat is moved.
+    mum's beat is moved. The fairy's four frames are a third of a MB
+    at the start: 79 of the budget's 80 now (78 before), so the next
+    big art wants the budget looked at first (`docs/STATUS.md`,
+    Performance).
   - How it was checked: `origin.mjs` (nobody at the window until the
     change, who is what before and after it, Emma gone from the lawn,
     the fairy's wand while the tower grows). Seen in still pictures
