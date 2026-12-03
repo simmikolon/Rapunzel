@@ -84,7 +84,8 @@ which only copies the two folders together). The design document
   `art/hung.js` lanterns, torches, banners, niches, the clock, doves, gargoyles,
   `art/outline.js` the gallery round the tower, the oriel and the stair turret.
 - `stages.js` the stages' themes and the towers they make; `story.js` the
-  opening story; `finale.js` a tower's finale (he reaches Rapunzel's
+  opening story; `origin.js` how it began (the story behind the game, a
+  scene; art in `art/origin.js`); `finale.js` a tower's finale (he reaches Rapunzel's
   balcony, the witch makes the tower grow; art in `art/finale.js`; the
   plan is `docs/plans/towers.md`);
   `settings.js` the settings and their sign; `stats.js` what was done in
@@ -177,7 +178,8 @@ which only copies the two folders together). The design document
   (a sign as high as the screen, nothing of the game behind it: the
   chart of the seven, a tap chooses the one to climb, each tower's stars
   and numbers, and CLIMB, which begins the round; MENU out of a round
-  leads back to it; `web/src/title.js`); its STATS board leads to the
+  leads back to it; `web/src/title.js`); its STORY board tells how it
+  began (`web/src/origin.js`), its STATS board leads to the
   stats' screen (`web/src/stats.js`). A menu's sign is as high as its
   rows (`sign.js` signOf): add a row to its table, not a y by hand. In a
   check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. The towers' screen has a switch, TOWERS or
@@ -189,9 +191,17 @@ which only copies the two folders together). The design document
   keys O, I (T: the towers again) mean the endless tower as it comes, begun
   from the title at once and with none of the screen's choices in it
   (`main.js` direct), for the visit only.
+  How it began (`web/src/origin.js`, art in `art/origin.js`): the story
+  behind the game told as a scene, the family on a lawn where the tower
+  comes up out of the grass. A device's first plain start tells it, in
+  the opening story's place, and the title's STORY board tells it
+  again; `?scene=origin` shows it, `?origin=1` tells it at a visit's
+  start, `?origin=0` does not (a visit with `?story=`, `?at=`,
+  `?spawn=`, `?place=`, `?stage=` or `?tower=` never does).
   The opening story (`web/src/story.js`, told before the title: once per
-  device in a browser, at every start in the iOS shell): `?story=1` tells
-  it on a visit, `?story=0` does not.
+  device in a browser, at every start in the iOS shell; a device's very
+  first start tells how it began instead; INTRO on the settings' sign
+  tells it again): `?story=1` tells it on a visit, `?story=0` does not.
   A tower's finale (`web/src/finale.js`; in a round it follows the landing
   on Rapunzel's balcony): `?scene=finale` shows it by itself, `&tower=3`
   another tower's, `&top=300` its top at another height, `&who=lord` with
@@ -235,7 +245,7 @@ which only copies the two folders together). The design document
   reports in `tools/checks/baseline/`: a change that is only for the eye
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
-  its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `settings.mjs` through the
+  its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `origin.mjs` through how it began (the scene behind the game: the lawn without a tower, the drawing, the little tower, ten years, mum, who each becomes, the tower and the braid, whom it is for; a device's first start, the title's STORY board), `settings.mjs` through the
   settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `magpie.mjs` through the magpie (her theft, the pogo that gives it back doubled, her nest, her plan), `hedgehog.mjs` through the hedgehog (no pogo, the boost throws him over, his belly a trampoline, where he lives), `gargoyle.mjs` through the living gargoyle (asleep on the wall, his waking and his glide, how he is broken, where he sits), `apprentice.mjs` through the witch's apprentice (her crossing, the trunk, how she is sent tumbling, her plan), `wisp.mjs` through the will-o'-the-wisp (dozing, waking, following, tiring, how it is put out, its light in the dark, where it lives), `imp.mjs` through the imp (his seat, the wind-up and the flask's arc, what a flask is to the shield and the cloak, how he is knocked off, where he sits), `gingerbread.mjs` through the kitchen's gingerbread man (his fright, his run and his leap, the crumbs and the suns, the cloak, where he stands), `snapper.mjs` through the greenhouse's snapping plant (its beat, the spring and the burped sun, the bite, the boost, the cloak, where it stands), `cuckoo.mjs` through the parlour's cuckoo (its beat, the peck, the springboard, the ledge's free end, the cloak, the boost, where its clock hangs), `broom.mjs` through the potion room's broom (its walk, the sweep, the shove, the cloak, how it is knocked over and gets up again, where it walks), `starsprite.mjs` through the observatory's star sprite (its ring, near and far, the sting, the stardust, the cloak, the boost, where it rides), `sounds.mjs` through the sounds (each one rendered into a buffer: there, not too loud, ended; the wind's variety and level; rain, wind, the rocket and the air rushing past silent when nobody asks), `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where

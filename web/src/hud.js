@@ -64,7 +64,8 @@ export function drawBest(g, art, cx, cy, best, alpha = 1) {
 // The title's is small, so that the lawn and the prince are seen under it: its
 // rows (sign.js signOf: a row more is a line more here, and the sign is as high
 // as they need) are the name, PLAY with a line over it that says how far he
-// is, and a row of boards: the stats, the settings, sound.
+// is, and a row of boards: the story behind the game, the stats, the
+// settings, sound.
 const TITLE_ROWS = [['name', 264], ['play', 156], ['more', 84]];
 export const SIGNS = {
   title: signOf(TITLE_ROWS, { y: 108 }),     // down to 648; the prince hops under it
@@ -121,11 +122,12 @@ export const ZONES = {
   pause: { id: 'pause', x: W - 84, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   sound: { id: 'sound', x: W - 164, get y() { return 112 + SAFE.top; }, w: 64, h: 64 },
   boost: { id: 'boost', x: W - 190, get y() { return H - 200 - SAFE.bottom; }, w: 160, h: 160 },
-  // on the title's sign: PLAY (it leads to the towers' screen), and under it the stats' screen (stats.js), the
-  // settings' sign (settings.js) and sound
+  // on the title's sign: PLAY (it leads to the towers' screen), and under it how it began (origin.js: the story
+  // behind the game), the stats' screen (stats.js), the settings' sign (settings.js) and sound
   play: { id: 'play', x: W / 2 - 248, y: SIGNS.title.at.play.y + 52, w: 496, h: 88 },     // a ribbon: its tails take the outer 48 px
-  stats: { id: 'stats', x: 68, y: MORE, w: 232, h: 56 },
-  settings: { id: 'settings', x: 312, y: MORE, w: 320, h: 56 },
+  origin: { id: 'origin', x: 68, y: MORE, w: 160, h: 56 },
+  stats: { id: 'stats', x: 240, y: MORE, w: 160, h: 56 },
+  settings: { id: 'settings', x: 412, y: MORE, w: 220, h: 56 },
   titleSound: { id: 'sound', x: 644, y: MORE, w: 56, h: 56 },
   // Rapunzel, peeking over the title sign's upper right corner: a tap and she tells the opening story again
   story: { id: 'story', x: SIGNS.title.x + SIGNS.title.w - 108 - 48, y: SIGNS.title.y - 88, w: 96, h: 96 },
@@ -194,7 +196,7 @@ export class HUD {
       // (the settings' sign, while it is open, hangs in the title's place with boards of its own)
       if (this.game.settings.open) zones.push(...this.game.settings.zones());
       else {
-        zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.stats), shiftZone(ZONES.settings), shiftZone(ZONES.story));
+        zones.push(shiftZone(ZONES.play), shiftZone(ZONES.titleSound), shiftZone(ZONES.origin), shiftZone(ZONES.stats), shiftZone(ZONES.settings), shiftZone(ZONES.story));
       }
     }
     if (mode === 'stats') zones.push(...this.game.stats.zones());

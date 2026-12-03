@@ -99,7 +99,7 @@ export class Settings {
     rows.push({ label: 'SOUND', boards: sound });
     rows.push({ label: 'CHRISTMAS', boards: [{ id: 'set.xmas', text: v.xmas ? 'ON' : 'OFF', on: v.xmas }] });
     if (app) rows.push({ label: 'HAPTICS', boards: [{ id: 'set.haptics', text: v.haptics ? 'ON' : 'OFF', on: v.haptics }] });
-    if (!game.world.place.inside) rows.push({ label: 'STORY', boards: [{ id: 'set.story', text: 'WATCH AGAIN', on: false }] });
+    if (!game.world.place.inside) rows.push({ label: 'INTRO', boards: [{ id: 'set.story', text: 'WATCH AGAIN', on: false }] });      // (the opening story; STORY on the title is how it began, origin.js)
     return rows;
   }
 

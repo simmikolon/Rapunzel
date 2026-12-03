@@ -41,7 +41,7 @@ const tap = async (page, id) => {
   const a = await state(page);
   await page.screenshot({ path: `${OUT}/towers_title_first.png` });
   const sign = await page.evaluate(async () => { const { SIGNS } = await import('/src/hud.js'); return { h: SIGNS.title.h, rows: Object.keys(SIGNS.title.at) }; });
-  report('a first start: a small sign, PLAY and the first tower', a.climb === 'stages' && a.who === 'prince' && a.open === 1 && a.pick === 1 && a.tower === 1 && a.key === 'glade' && sign.h < 600 && a.zones.join() === 'play,sound,stats,settings,story'
+  report('a first start: a small sign, PLAY and the first tower', a.climb === 'stages' && a.who === 'prince' && a.open === 1 && a.pick === 1 && a.tower === 1 && a.key === 'glade' && sign.h < 600 && a.zones.join() === 'play,sound,origin,stats,settings,story'
     && a.texts.includes('TOWER 1') && a.texts.includes('STATS') && a.texts.includes('SETTINGS') && !page.errors.length, JSON.stringify({ a, sign, errors: page.errors }));
   // PLAY leads to the towers' screen: the world behind it is not drawn; a tower to come cannot be chosen; BACK
   await tap(page, 'play');

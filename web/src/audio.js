@@ -54,6 +54,8 @@ const VOICES = {
   witch: { type: 'sawtooth', at: 290, vol: 0.075, vib: [9, 14] },
   prince: { type: 'square', at: 392, vol: 0.05, vib: [5.5, 6] },
   lord: { type: 'square', at: 494, vol: 0.048, vib: [5.5, 7] },
+  emma: { type: 'triangle', at: 1046, vol: 0.085, vib: [7.5, 18] },      // a child of five (origin.js)
+  mum: { type: 'triangle', at: 622, vol: 0.085, vib: [6, 12] },         // her mother (origin.js): a woman's voice, lower than Rapunzel's
 };
 const SPEECH = [0, 2, 4, 2, 5, 4, 7, 4];
 // How many syllables a line has, near enough: its groups of vowels, a word's silent last e not counted ("here",

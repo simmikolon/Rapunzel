@@ -2020,6 +2020,26 @@ false bow on the braid that is a moth and flies up.
   is another scene from tower to tower: the witch has five tricks (a
   bubble, a shove, a frog, lightning, a puff of smoke), every second
   tower the picture is mirrored, and what is said changes.
+- 🚧 how it began (`src/origin.js`, art in `art/origin.js`): the story
+  behind the game, which the landing page tells as a letter, told in
+  the game's own world. A lawn in the forest with no tower on it; Emma,
+  five, runs to her dad (the prince without horse or crown: no hair,
+  glasses, a cap, a hoodie in the prince's blue) with her drawing,
+  "You're the prince!"; the drawing goes into the lawn and the tower's
+  top comes up out of it, nobody at its window, and no further; life
+  gets busy, ten years are counted over the little tower, a winter
+  among them; they come back with Mats, who wants to play too, and so
+  does mum, who comes over the lawn to them; and each is who the game
+  has them be: dad the prince, Mats Lord Springalot, mum the good
+  fairy Lady Sparkalot (a first drawing of her, the scene's own), and
+  Emma Rapunzel, at the window; the fairy raises her wand, the tower
+  comes up to its height and takes Rapunzel with it, the braid comes
+  down; "This one's for you, Emma and Mats. Love, Dad". 45 s, a tap
+  skips it. A device's first plain start tells it, in the opening story's
+  place (that one is told at the start after it), and the title's
+  STORY board tells it again; `?scene=origin` shows it, `?origin=1|0`
+  tells it at a visit's start or not (branch `element/how-it-began`,
+  not merged).
 - 💡 the last tower's end: the witch beaten, the way down the braid
   together.
 
@@ -2055,6 +2075,10 @@ its numbers and its open questions is `docs/plans/towers.md`):
 - The title's STATS board leads to the stats' screen: what was done in
   all the rounds on this device (`src/stats.js`; the decision log,
   2026-11-30).
+- 🚧 The title's STORY board (the first of its row, Emma's drawing as
+  its mark) tells how it began (`src/origin.js`; the decision log,
+  2026-12-03). The opening story's row on the settings' sign is called
+  INTRO since, so that there are not two stories.
 
 ❓ Open: what a lost round costs (proposal: a tower reached stays
 reached), what a tower's score is (proposal: stars for time, suns and
@@ -6271,3 +6295,131 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   `RAIN`, `RUSH`, `VOICES` in `audio.js`), and what is for the ear
   only can go again without a trace in a round. Music is still to
   come.
+- 2026-12-03: How it began, a first cut (`element/how-it-began`). Simon:
+  the story behind the game is only on the landing page, and it
+  matters; how can it be in the game? Proposed: a screen of pictures
+  with a sentence each. Simon: not pictures, rebuild the scenes with
+  the engine; Emma comes to me, I look like the prince but am not on
+  the horse yet, in normal clothes, no hair, glasses and a cap. So it
+  is a scene as the opening story and a finale are (`src/origin.js`),
+  on a lawn of its own that nobody plays in.
+  - The picture that carries it: the lawn has no tower at first. The
+    tower is the game's own, let down under the lawn (`cam.rise`
+    below zero, a `top` on it as in the opening story), and it comes
+    up out of the grass: first only its top (the "prototype" that was
+    put aside: roof, window and Rapunzel standing on the lawn), ten
+    years later all of it. Nothing new had to be drawn for that.
+  - The family are the scene's own figures (`art/origin.js`): dad in
+    six poses, Emma at five in five, Emma ten years on and Mats in
+    four each, the drawing small in her hand and big (60 x 78 art px,
+    after hers: battlements, Rapunzel in the window, the braid down
+    the wall, the prince with his arms open). Dad's eyes are never
+    shut: two dark bars behind his glasses read as sunglasses.
+    1 MB more at the start (78 of 80).
+  - Guessed, and Simon's to say: what Emma and Mats look like (both
+    blond here, she in Rapunzel's pink, he in Lord Springalot's red
+    shirt), every line that is said, that ten years are a counter on
+    the board with one winter, that Emma stays on the lawn at the end
+    and Rapunzel is in the window from the drawing on.
+  - Not done: a way to it in the game (the title, the settings, after
+    the first tower's finale); sounds of its own (it uses what there
+    is, and a child's voice for Emma, `VOICES.emma`); the landing
+    page calls Mats "Squire Springalot", the game "Lord".
+  - How it was checked: `tools/checks/origin.mjs` steps its clock
+    through every moment (where the tower is, who is where and as
+    what, what is said, the title after it, a tap skips). Seen in
+    still pictures of a headless browser only; nothing heard.
+- 2026-12-03: How it began, where it is told, and mum
+  (`element/how-it-began`). Simon, of the first cut: really good; it
+  should come at the start of the game the first time it is started
+  after it is installed, then be there by a STORY button on the
+  title's menu; and the mother is missing, we would be leaving her
+  out: in the game she will be the good fairy, Lady Sparkalot, in the
+  story simply someone who joins, "I want to play too" or the like.
+  - A first start (`main.js` tellOrigin, `seenOrigin`, kept in the
+    save as `origin: 1`): the first plain start on a device tells it,
+    in the opening story's place and not before it (two stories in a
+    row would be over a minute before the first hop, and this one
+    ends as that one does: the braid comes down, "Rescue me!", "On my
+    way!", the title). The opening story is told at the start after
+    it: once in a browser, at every start in the app, as before. A
+    device that had the game before has no `origin` in its save and
+    is told it once at its next start. A visit that says where it
+    begins (`?story=`, `?at=`, `?spawn=`, `?place=`, `?stage=`,
+    `?tower=`, `?scene=`) does not tell it and does not use the first
+    start up; `?origin=1` tells it, `?origin=0` does not. As with the
+    opening story, the first telling does not offer "tap to skip" (a
+    tap skips it all the same); every later one does.
+  - The title's STORY board (`hud.js` ZONES.origin, `title.js`): the
+    first in the row under PLAY, before STATS and SETTINGS, which gave
+    up width for it (160, 160, 220 and the sound's 56). Its mark is
+    Emma's drawing, the small sheet she carries. The settings' row
+    for the opening story was called STORY and is INTRO now (WATCH
+    AGAIN as before; Rapunzel on the title's sign tells it too).
+  - Mum (`art/origin.js` drawMum, 22 x 37 art px, five poses): she
+    comes over the lawn from the left after Mats's "Can I play too?",
+    dad turns to her, "I want to play too!" with a hand up; she
+    stands at dad's side from then on and cheers with them. She stays
+    who she is when dad and Mats are changed: only the gold star
+    clipped into her hair twinkles once, for the fairy she will be.
+    Her looks are a guess (chestnut hair to her shoulders, a lilac
+    cardigan over a creamy top, jeans, the star, an earring): Simon's
+    to say. A voice of her own (`VOICES.mum`, between the lord's and
+    Rapunzel's), a button for it on the sounds' page. Her beat makes
+    the scene 44 s (42 s before); nothing before it is moved, Simon
+    liked its pace.
+  - Mended on the way: dad's jeans ended two art pixels above his
+    shoes in every pose (the lawn showed through at his ankles).
+  - Left as it is: whom it is for ("Emma and Mats. Love, Dad", his
+    letter's words on the landing page), though mum is in the picture
+    now: Simon's to say.
+  - How it was checked: `origin.mjs` goes through mum's beat, and
+    through when it is told on a fresh device (a visit that says
+    where it begins, the first plain start, a tap, the start after
+    it and the one after that, the STORY board by a click on its
+    place in the picture, `?origin=`, a save from before); the
+    opening story's check says `?origin=0` on its plain visits. Seen
+    in still pictures of a headless browser only (the title's row
+    before and after, mum's poses enlarged beside dad's, her beat
+    and what follows); not played, not seen moving but in a film of
+    frames, nothing heard, not tried in the app.
+- 2026-12-03: How it began, who they are and who they become
+  (`element/how-it-began`). Simon, of the family as it was drawn: Mats
+  has blond hair of middling length; Emma has long brown-blond hair,
+  as her mother has; Emma is Rapunzel in the game, so to speak, and
+  mum is Lady Sparkalot, the enchanting fairy (not in the game yet,
+  no sprite of her).
+  - Hair (`art/origin.js`): one ramp between brown and blond for Emma
+    and mum (`LOOK.fair`); Emma at five has it long down her back with
+    one bow (two blond bunches before), Emma ten years on the same
+    colour, mum long down her back (chestnut to her shoulders before);
+    Mats a blond mop over his ears with a fringe (short with a tuft
+    before).
+  - Who they become: the change was dad's and Mats's, mum only had a
+    star twinkle and Emma stayed on the lawn while Rapunzel had been
+    at the window since the drawing. Now all four are changed at
+    once. Emma is gone from the lawn in her puff and is Rapunzel at
+    the tower's window half a second later (the game's own Rapunzel,
+    golden hair and all). So the little tower's window is empty until
+    then (`top.nobody` in `background.js`): it waits ten years for
+    her. And she is taken up with the tower when it grows, which is
+    what "Rescue me!" then means.
+  - Lady Sparkalot (`art/origin.js` drawFairy, 34 x 41 art px, four
+    frames: her wings' beat, the wand before her or raised): mum's
+    face and hair, a small crown with a star, a long gown in her
+    cardigan's lilac with gold stars and a gold sash, two pairs of
+    pale wings with a pink vein, a wand whose star is the one she
+    wore in her hair. She hovers at dad's side, and she raises her
+    wand before the tower comes, sparks falling from it while it
+    grows: mum makes it happen. It is a first drawing, the scene's
+    own figure and no sprite of the game: how Lady Sparkalot looks
+    and what she does in a round is still to be decided.
+  - 45 s now (the change takes half a second longer); nothing before
+    mum's beat is moved. The fairy's four frames are a third of a MB
+    at the start: 79 of the budget's 80 now (78 before), so the next
+    big art wants the budget looked at first (`docs/STATUS.md`,
+    Performance).
+  - How it was checked: `origin.mjs` (nobody at the window until the
+    change, who is what before and after it, Emma gone from the lawn,
+    the fairy's wand while the tower grows). Seen in still pictures
+    of a headless browser and a film of frames; nothing heard.

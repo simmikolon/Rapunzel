@@ -89,7 +89,9 @@ export function drawTitle(g, game, t, o = {}) {
     if (game.best > 0) paint(g, `best ${game.best} m`, W / 2 + 84, line + 1, 15, 'left', { alpha });
   }
   ribbonButton(g, art, zone(ZONES.play), 'PLAY', { alpha, t });
-  // under PLAY: the stats' screen (stats.js), the settings' sign, and sound
+  // under PLAY: how it began (origin.js; its mark is Emma's drawing), the stats' screen (stats.js), the settings'
+  // sign, and sound
+  tagButton(g, zone(ZONES.origin), 'STORY', { alpha, size: 14, icon: (gg, x, y, a) => gg.blit(art.origin.sheet, x - 6, y, { alpha: a }) });
   tagButton(g, zone(ZONES.stats), 'STATS', { alpha, size: 14, icon: (gg, x, y, a) => gg.blit(art.sign.tally, x - 4, y, { alpha: a }) });
   tagButton(g, zone(ZONES.settings), 'SETTINGS', { alpha, size: 14, icon: (gg, x, y, a) => gg.blit(art.sign.sparkle, x - 4, y, { alpha: a }) });
   iconButton(g, zone(ZONES.titleSound), speakerIcon(game), alpha);

@@ -42,6 +42,7 @@ import { buildBroom } from './broom.js';
 import { buildStarSprite } from './starsprite.js';
 import { buildFinale } from './finale.js';
 import { buildXmas } from './xmas.js';
+import { buildOrigin } from './origin.js';
 
 export function buildAllArt() {
   const prince = buildPrince();
@@ -91,5 +92,6 @@ export function buildAllArt() {
     starsprite: buildStarSprite(),
     finale: buildFinale(),
     xmas: buildXmas(),
+    origin: buildOrigin(),
   };
 }
