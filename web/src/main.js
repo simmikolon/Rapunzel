@@ -2,6 +2,7 @@ import { W, H, SAFE, setViewport, STORAGE_KEY, LEGACY_STORAGE_KEY, FX, CAMERA_ST
 import { buildAllArt } from './art/index.js';
 import { Input } from './input.js';
 import { audio, isIOS } from './audio.js';
+import { music, MUSIC, MOODS, moodOf } from './music.js';
 import { World } from './world.js';
 import { HUD, SIGNS, signTravel, towersLayout, ENDLESS_WEATHER } from './hud.js';
 import { drawTitle, drawTowers, drawCount } from './title.js';
@@ -175,6 +176,21 @@ class Game {
   }
 
   get muted() { return audio.muted; }
+  // What the music plays now (music.js; asked in every frame): on the signs its quiet arrangement, in a round the
+  // one of where he is, and none while a round is counted in, in a scene (a story and a finale have their own
+  // sounds) and at a round's end until its tune is over. A pause holds it. ?music=0 for a visit: none;
+  // ?music=inside: a round is played in that mood wherever he is.
+  get tune() {
+    if (this.dev.music === '0') return null;
+    switch (this.mode) {
+      case 'title': case 'towers': case 'stats': return 'sign';
+      case 'intro': return this.story ? null : 'sign';
+      case 'gameover': return this.modeT > MUSIC.after ? 'sign' : null;
+      case 'paused': return 'hold';
+      case 'playing': { const mood = moodOf(this.world); return MOODS[mood] && MOODS[this.dev.music] ? this.dev.music : mood; }
+      default: return null;
+    }
+  }
   get staged() { return this.round.mode === 'stages'; }
   get climb() { return this.staged ? 'stages' : this.round.place; }      // what is climbed: the towers, or (for trying things out) the endless tower in one place
   get who() { return this.round.who || 'prince'; }                      // who climbs
@@ -471,6 +487,7 @@ class Game {
       const t0 = performance.now();
       this.input.poll(dt);
       this.update(dt);
+      music.play(this.tune);
       const t1 = performance.now();
       this.draw();
       this.perf.frame(now - this.perfLast, t1 - t0, performance.now() - t1);

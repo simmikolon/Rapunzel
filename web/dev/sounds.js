@@ -95,6 +95,11 @@ export const BEDS = [
   ["the opening story: the air rushing past on the way down", 8.6, (t) => [ride(t)], N, 'rush'],
   ['a tower grows: the air rushing past', 2.8, (t) => [Math.sin((Math.PI * t) / 2.8) ** 2], N, 'rush'],
 ];
+// The music's moods (src/music.js MOODS): [what the button says, the mood].
+export const MUSIC_MOODS = [
+  ['the signs: title, towers, stats', 'sign'], ['a round outside', 'outside'], ['above the trees', 'sky'], ['inside the tower', 'inside'],
+  ['the treasury', 'vault'], ['a storm', 'storm'], ['the lights are out', 'dark'],
+];
 // One step of a bed: what `ask` says there is at second t is asked of `audio` (its weather, or `method`).
 export const askBed = (audio, ask, t, method = 'weather') => { const v = ask(t); if (v) audio[method](...v); };
 
@@ -124,5 +129,19 @@ export async function renderBed(audio, ask, seconds, rate = 44100, method = 'wea
   for (let t = 0.02; t < seconds; t += 0.02) off.suspend(t).then(() => { askBed(audio, ask, t, method); off.resume(); });
   const buf = (await off.startRendering()).getChannelData(0);
   audio.ctx = live; audio.master = liveMaster; audio.noiseBuf = liveNoise; audio.muted = muted; audio.longBuf = saved.long; audio.wx = saved.wx; audio.jet = saved.jet; audio.air = saved.air;
+  return buf;
+}
+// The music (src/music.js) rendered for `seconds`: `ask(t)` says 50 times a second which mood is wanted there
+// (a name of MOODS, 'hold', or none), as the game does in every frame. `also(t)`: called beside it (effects over it).
+export async function renderMusic(audio, music, ask, seconds, rate = 44100, also = null) {
+  const live = audio.ctx, liveMaster = audio.master, liveNoise = audio.noiseBuf, muted = audio.muted, saved = { long: audio.longBuf, wx: audio.wx, jet: audio.jet, air: audio.air };
+  const off = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
+  audio.muted = false;
+  audio.use(off);
+  music.play(ask(0)); if (also) also(0);
+  for (let t = 0.02; t < seconds; t += 0.02) off.suspend(t).then(() => { music.play(ask(t)); if (also) also(t); off.resume(); });
+  const buf = (await off.startRendering()).getChannelData(0);
+  audio.ctx = live; audio.master = liveMaster; audio.noiseBuf = liveNoise; audio.muted = muted; audio.longBuf = saved.long; audio.wx = saved.wx; audio.jet = saved.jet; audio.air = saved.air;
+  music.play(null);      // (its players are built anew on the speaker's context)
   return buf;
 }

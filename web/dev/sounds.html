@@ -20,7 +20,8 @@ ones with a golden rim are new (<span id="day"></span>). If the first tap is sil
 <div id="board"></div>
 <script type="module">
 import { audio } from '../src/audio.js';
-import { SOUNDS, BEDS, NEW, askBed } from './sounds.js';
+import { music } from '../src/music.js';
+import { SOUNDS, BEDS, NEW, MUSIC_MOODS, askBed } from './sounds.js';
 document.getElementById('day').textContent = NEW;
 const board = document.getElementById('board');
 const fresh = [];
@@ -56,6 +57,24 @@ for (const [label, seconds, ask, isNew, method] of BEDS) {
     };
     frame();
   });
+}
+// the music (src/music.js): a mood is asked for in every frame, as the game asks, until another is or it is stopped
+{
+  const h = document.createElement('h2'), row = document.createElement('div');
+  h.textContent = 'The music: one tune, played by where he is (a mood is taken at the next bar line)'; row.className = 'row';
+  board.append(h, row);
+  let mood = null, at = null;
+  const frame = () => { music.play(mood); if (mood) requestAnimationFrame(frame); };
+  const pick = (name) => (b) => {
+    const was = mood;
+    mood = name;
+    if (at) at.classList.remove('on');
+    at = name ? b : null;
+    if (at) at.classList.add('on');
+    if (!was && name) frame();
+  };
+  for (const [label, name] of MUSIC_MOODS) add(row, label, true, pick(name));
+  add(row, 'stop', false, pick(null));
 }
 document.getElementById('newOnly').addEventListener('click', (e) => {
   const on = e.target.classList.toggle('on');

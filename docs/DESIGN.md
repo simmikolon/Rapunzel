@@ -1992,6 +1992,39 @@ false bow on the braid that is a moth and flies up.
   💡 left out: the parlour's pendulum and the wall's cuckoo clocks (the
   cuckoo's tick is a warning), torches, banners and gargoyles' water
   (they would never stop), acorn plinks, weather through the windows.
+- ✅ The music (`web/src/music.js`; `element/music`; decision log,
+  2026-12-03): no file, as no sound is one. A score is written down
+  in `music.js` and played note by note on the game's synthesizer:
+  one tune, a troubadour's, in 6/8 and in C major (the key the
+  jingles are in), a bar as long as a bounce on the spot (1.57 s). A
+  lute (a bass string on the beat and two strings after it, um-pa-pa,
+  or rolling up and down the chord), a recorder with the tune, a
+  music box, a tambourine. What is played where is a mood, taken at
+  the next bar line while the tune goes on:
+  - the signs (title, the towers' screen, stats, a round's end): the
+    music box over the lute rolling;
+  - a round outside: all of them, taking turns from part to part;
+    above the trees lighter, with more echo;
+  - inside the tower: the same tune in the minor (its notes two steps
+    down the scale: A minor, so the jingles still fit), in a hall;
+  - the treasury: the music box; a storm or a blizzard: the minor,
+    the recorder an octave lower; where the lights are out: the tune
+    is gone and a string or two go on.
+  None while a round is counted in, in a scene (the opening story, a
+  finale, how it began: those have their own sounds) and when he has
+  fallen. A pause holds it, and so does a life lost: it goes on
+  where it was. MUSIC on the settings' sign switches it (on unless
+  chosen); SOUND off silences it with everything else. `?music=0`
+  for a visit without, `?music=inside` for a round in that mood;
+  `web/dev/sounds.html` has a button for each mood,
+  `tools/checks/music.mjs` renders and measures them. Purely for the
+  ear: nothing in the simulator.
+- 💡 music, more of it: a tune of its own for a tower's finale and
+  for the opening story; sleigh bells in the tambourine's place when
+  Christmas is put up; each room above the belfry a colour of its
+  own (the potion room's bubbling, the observatory's glass); the hops
+  on the title's lawn and the tune's beat brought together (0.78 s
+  and 0.79 s as they are: a coincidence).
 
 **Themes, worlds, hair**
 - 💡 towers in snow, rain, summer, jungle, night, space; a parallel
@@ -2233,7 +2266,9 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 - The sounds (`web/src/audio.js`, every one synthesised): the page
   `web/dev/sounds.html` has a button for each, to hear it, and
   `tools/checks/sounds.mjs` renders the same list (`web/dev/sounds.js`)
-  into buffers and measures it, since nothing here can hear.
+  into buffers and measures it, since nothing here can hear. The
+  music (`web/src/music.js`) has a button for each of its moods there
+  and a check of its own, `tools/checks/music.mjs`.
 - Real-device checks stay manual (iOS audio, tilt, performance). The iOS
   shell in `ios/` runs any checkout on the phone from Xcode, with the dev
   helpers as the launch argument `-gameQuery "at=150&dev=1"`.
@@ -6693,3 +6728,102 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   that is not enough. On his own phone the pictures show only with
   `?tutorial=1`: a device that has climbed the first tower counts as
   taught.
+
+- 2026-12-03: The music, a first try (`element/music`,
+  `web/src/music.js`). Simon: the game has no music yet, try
+  something; playing in the background, light, fitting. A free hand.
+  - No file. Every sound of the game is made by code, and so is
+    this: a score written down in `music.js` (the tune a line to a
+    bar, the chords, the form) and played note by note on
+    `audio.js`'s context, through its master. A recording would be
+    megabytes to load and one arrangement; a score is a few lines and
+    can be played differently by where he is.
+  - What it is: one tune, a troubadour's for a prince, in 6/8 as a
+    jig is (a hopping dance for a hopping man). C major, because the
+    game's jingles are (GO, a lantern, a run of suns, a stage's door,
+    the towers' notes on their screen): they fall into the tune
+    instead of across it. A bar is `2 * JUMP_VY / GRAVITY`, a bounce
+    on the spot, 1.57 s, 76 beats a minute: his pace, without
+    following him (a bounce is longer or shorter by what he lands
+    on, so nothing is synchronised and nothing can drift apart).
+  - The form: a theme of eight bars, A (up the chord and down again,
+    a half close after four bars and a full one after eight), played
+    twice; a middle part B that runs and leans on A minor and E
+    minor; A again with its first half another way round; four bars
+    of air with the lute alone. 36 bars, 57 s; then again with the
+    players in other places, so it is 113 s until the same is heard
+    twice. Two bars of the lute alone before it, once.
+  - Who plays: a lute (the chord's root on the first beat, its fifth
+    on the second, two strings after each: um-pa-pa; or rolling up
+    and down the chord, as a harp), a recorder, a music box, a
+    tambourine. Each note is an oscillator with a wave of its own
+    (`WAVES`: how strong each harmonic is) and an envelope; a string
+    goes through a filter that closes as it rings, and is a few
+    milliseconds off the beat and a little louder or softer every
+    time, on purpose; the recorder wavers once a note has stood a
+    moment. An echo a beat long, more of it in a hall.
+  - What is played where (`MOODS`, `moodOf`): the signs have the
+    music box over the lute; a round outside all of them; above the
+    trees (460 m) it is lighter and further away; inside the tower
+    it is the minor; the treasury is the music box; a storm and a
+    blizzard are the minor with the recorder an octave down; where
+    the lights are out the tune is gone and a string or two go on.
+    The minor is the same notes moved two steps down the scale
+    (`shift`), which stays on the white keys: C major's chords
+    become A minor's (C, F, G, Am, Em: Am, Dm, Em, F, C), and the
+    jingles still fit. A mood asked for is taken at the next bar
+    line and the tune goes on: through a gate the next bar is in the
+    minor, two seconds later at most.
+  - When there is none: while a round is counted in (the count's
+    three notes are A major's, with a C sharp across the tune, and a
+    round begins better out of a silence: GO's jingle, then the lute
+    0.45 s after it); in a scene (the opening story, a finale, how
+    it began: their sounds were made to be heard alone); when he has
+    fallen (a life lost and a round's end have their tunes). At a
+    round's end the signs' music comes 2.6 s after it.
+  - What is held: a pause, and a fall with a life left. Begun anew
+    after every fall, a beginner who falls often would hear the two
+    bars of lute and the theme's first line and nothing else; held,
+    it goes on at the stage's door where it was.
+  - How it is driven: as the beds are. The game asks in every frame
+    for the mood it wants (`main.js` tune, `music.play`), the notes
+    are put down 0.35 s ahead on the context's clock, and when
+    nobody asks it stops. No timer of its own, so a hidden page and
+    a paused game are quiet by themselves. A frame of a quarter of a
+    second moves no note; after the page was away it goes on from
+    where it was and makes up for nothing.
+  - How loud: under the effects. Behind the master a mood is 0.012
+    to 0.016 RMS and peaks under 0.08 (a storm's rain is 0.009 RMS,
+    a bounce peaks at 0.2); the dark is half of that. Four fifths of
+    its energy and more lie under 1 kHz: nothing in it is shrill. One number
+    for all of it, `MUSIC.level`; one for each player, `MUSIC.vol`.
+  - What it costs: six or seven notes a second, two or three audio
+    nodes each, given back when the note has rung out. Nothing is
+    drawn and nothing rolled on a round's stream: `identity.sh`'s
+    five reports are the same.
+  - A click, found by measuring and mended: the tambourine is noise,
+    and noise that begins between two samples was heard at full for
+    one of them, because its gain was "nothing from its beginning
+    on" and one sample lies before that (a peak of 0.33 in a tune
+    that peaks at 0.08). Every voice's gain is nothing from the
+    start now; the check looks for a step between two samples as big
+    as the sound itself.
+  - MUSIC is a row of its own on the settings' sign, on unless
+    chosen, kept with the other settings; SOUND off is all of it.
+    `?music=0` and `?music=inside` for a visit.
+  - How it was checked: `tools/checks/music.mjs` (the score; every
+    mood rendered: there, under the effects, no click, on the white
+    keys, in time; the recorder's notes against the tune as written;
+    the bar line; a pause, a stop, slow frames, a page that was
+    away; silence with MUSIC or SOUND off; which mood the game asks
+    for in which mode; the row on the sign). Not one note was heard
+    here. Simon has five renderings to listen to (a round outside,
+    the title, inside, a round with bounces and suns over it at the
+    game's levels, and a walk through the moods), a picture of the
+    tune and of who plays when, and the branch's preview.
+  - Not done: music for the opening story and the finale (silence
+    and their own sounds, as they were); anything of its own for the
+    rooms above the belfry; a way to set how loud it is other than
+    on or off. Whether the tune is one he wants to hear for an hour
+    only he can say: the notes are one table (`TUNE`), the tempo one
+    number, the players' levels one each.

@@ -1,6 +1,7 @@
 import { W, TILT_FEEL } from './config.js';
 import { platform } from './platform.js';
 import { audio } from './audio.js';
+import { music } from './music.js';
 import { drawSign, paint, signOf } from './sign.js';
 import { tagButton, ribbonButton, signShift } from './hud.js';
 import { SEASON } from './weather.js';
@@ -18,6 +19,7 @@ import { SEASON } from './weather.js';
 //   lines    scan lines over the picture     } the player wants them
 //   silent   (the app) sound although the phone's switch says silent
 //   haptics  (the app) taps of the Taptic Engine
+//   music    the music (music.js); SOUND off silences it too
 //   xmas     Christmas put up (weather.js SEASON: no longer by the date, for
 //            now), and the lawn snowed in once a round begins
 //
@@ -25,12 +27,12 @@ import { SEASON } from './weather.js';
 // here too. What a platform cannot do is not shown: steering only with a
 // touch screen, tilt only where the phone can, `silent` and `haptics` only
 // in the app.
-export const DEFAULTS = { steer: 'tap', tilt: 'low', glow: false, lines: false, silent: true, haptics: true, xmas: false };
+export const DEFAULTS = { steer: 'tap', tilt: 'low', glow: false, lines: false, silent: true, haptics: true, xmas: false, music: true };
 const CHOICES = { steer: ['tap', 'swipe', 'tilt'], tilt: Object.keys(TILT_FEEL) };
 
 // The sign's layout, on the title's sign (768 x 1364, moved with it on a taller screen).
 // Its rows from the top (sign.js signOf): the head, a row to every setting there is here (`step` each), a line for
-// what a choice means, and DONE. The sign is as high as they need: three settings in a browser on a desk, six in
+// what a choice means, and DONE. The sign is as high as they need: five settings in a browser on a desk, eight in
 // the app with tilt chosen.
 const LAY = { top: 108, head: 84, step: 72, note: 36, foot: 108, label: 64, left: 252, right: 706, gap: 12, h: 52, one: 232, done: { w: 320, h: 80 } };
 
@@ -72,6 +74,7 @@ export class Settings {
     if (!game.fxForced) game.gfx.setFx(v.glow, v.lines);
     platform.haptics = v.haptics;
     if (platform.isNative) audio.setThroughSilent(v.silent);
+    music.on = v.music;
     if (SEASON.xmas !== v.xmas) { SEASON.xmas = v.xmas; if (game.world) game.world.seasonChanged(); }
   }
   // Tilt was asked for and refused (a browser's prompt declined, or the phone has none).
@@ -97,6 +100,7 @@ export class Settings {
     const sound = [{ id: 'set.sound', text: audio.muted ? 'OFF' : 'ON', on: !audio.muted }];
     if (app) sound.push({ id: 'set.silent', text: 'IN SILENT MODE', on: v.silent, size: 11 });
     rows.push({ label: 'SOUND', boards: sound });
+    rows.push({ label: 'MUSIC', boards: [{ id: 'set.music', text: v.music ? 'ON' : 'OFF', on: v.music }] });
     rows.push({ label: 'CHRISTMAS', boards: [{ id: 'set.xmas', text: v.xmas ? 'ON' : 'OFF', on: v.xmas }] });
     if (app) rows.push({ label: 'HAPTICS', boards: [{ id: 'set.haptics', text: v.haptics ? 'ON' : 'OFF', on: v.haptics }] });
     if (!game.world.place.inside) rows.push({ label: 'INTRO', boards: [{ id: 'set.story', text: 'WATCH AGAIN', on: false }] });      // (the opening story; STORY on the title is how it began, origin.js)
@@ -147,6 +151,7 @@ export class Settings {
       } else {
         v[key] = !v[key];
         if (key === 'silent') this.say(v.silent ? "Sound plays even when the phone is silent" : "The phone's silent switch mutes the game");
+        if (key === 'music') this.say(v.music ? 'The music plays' : 'No music, the sounds stay');
         if (key === 'xmas') this.say(v.xmas ? 'Christmas is put up, and it snows in a round' : 'Christmas is taken down');
       }
       changed = true;
