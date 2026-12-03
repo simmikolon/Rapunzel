@@ -30,6 +30,7 @@ import { VAULT_LOOK } from './art/vault.js';
 import { STONE_STYLE, INSIDE } from './art/interior.js';
 import { ROOM } from './rooms.js';
 import { Sun, Treasure } from './pickups.js';
+import { LESSONS } from './lessons.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
@@ -91,6 +92,7 @@ export class World {
     this.placeName = (game.round && game.round.place) || 'outside';
     this.who = 'prince';          // who climbs this tower (player.js FIGURES): the prince, or Lord Springalot; set before reset() like the route
     this.route = null;            // the tower in stages (stages.js): set before reset() by whoever starts the round; null is the endless game
+    this.teach = false;           // the first tower's lessons say what to do, in pictures (lessons.js; whoever runs the round sets it)
     this.reset();
   }
 
@@ -324,6 +326,7 @@ export class World {
     for (const k of this.pickups) k.update(dt);
     this.magnet(dt);
     this.particles.update(dt);
+    if (this.inLessons) this.cam.cap = this.lessonCap();      // (a lesson waits: its floor stays in the picture)
     this.cam.follow(pl, dt);
 
     this.level.generateUpTo(this.cam.top + 900);
@@ -336,8 +339,9 @@ export class World {
       this.braidCut.pieces = this.braidCut.pieces.filter((pc) => pc.top - fallDist(pc.t) > camF - 200);
     }
 
-    // Out of the bottom of the picture: the end of the round, except in the treasury and on a stage's last floor (rescue).
-    if (pl.alive && pl.headY < this.cam.y - 10) { if (!this.vault && !this.atStageEnd) pl.die('fell'); else if (!pl.carried) this.rescue(); }
+    // Out of the bottom of the picture: the end of the round, except in the treasury, on a stage's last floor and in
+    // the first tower's lessons (rescue).
+    if (pl.alive && pl.headY < this.cam.y - 10) { if (!this.vault && !this.atStageEnd && !this.inLessons) pl.die('fell'); else if (!pl.carried) this.rescue(); }
     if (!pl.alive) {
       this.overT += dt;
       // (in stages he goes on from the last door while he may: retry())
@@ -650,6 +654,52 @@ export class World {
     this.onRetry(pl, this.level.stage, cause);
   }
   onDark(pl, d) {}                          // and here
+
+  // --- The first tower's lessons (lessons.js) ---------------------------------
+  // Its lower part is laid by hand in sections, each a screen high over a
+  // floor. While he is in one the camera stays with its floor in the picture
+  // (update: `cap`) and a fall out of the picture is a ride back up (rescue):
+  // the game waits until he has done what leads on. A landing says how far
+  // he is; the section is left by its exit (the floor above, or the bow that
+  // throws him there), the last one into the tower as it is everywhere.
+  // Whoever is carried up over a section's exit (a boost through a floor, the
+  // rocket held) has the picture go with him as far as the next section
+  // allows: nobody flies out of its top. The picture never comes back down:
+  // what it has left is gone (level.js), and a fall from up there is a ride
+  // back to the lowest floor it shows.
+  get lessons() { const st = this.route && this.level.stage; return (st && st.lessons) || null; }
+  get inLessons() { const L = this.lessons; return !!L && !L.done; }
+  lessonLanding(p) {
+    const L = this.lessons;
+    if (!L || L.done || !this.started) return;
+    L.last = p.kind === 'ground' ? 0 : p.y;
+    if (p.kind === 'ground') return;
+    L.high = Math.max(L.high, p.y);
+    while (L.i < L.sections.length && (p === L.sections[L.i].on || L.high >= L.sections[L.i].y - LESSONS.slack)) L.i++;
+    if (L.i < L.sections.length) return;
+    L.done = true;
+    this.cam.cap = null;
+    this.onLessons(this.player);
+  }
+  onLessons(pl) {}                          // the lessons are passed (the game keeps it: main.js `learned`)
+  lessonCap() {
+    const L = this.lessons, S = L.sections, y = this.player.y;
+    if (L.seen < L.i) L.seen = L.i;
+    while (L.seen < S.length && y >= S[L.seen].y) L.seen++;
+    return L.seen < S.length ? S[L.seen].cap : null;
+  }
+  // What he is to do now, for the picture that says so (hud.js drawHint), or null: 'right' on the lawn, 'left' on
+  // the branch at the right, nothing on the one at the left (by what he last bounced on: back on the lawn it is
+  // 'right' again), and 'boost' on the floor a bounce does not lead on from. Only where somebody is taught
+  // (`teach`).
+  get hint() {
+    const L = this.lessons, pl = this.player;
+    if (!this.teach || !L || L.done || !this.started || this.over || !pl.alive || pl.carried) return null;
+    const under = (y, mark) => y < L.marks[mark] - LESSONS.slack;
+    if (L.i === 0) return under(L.last, 'right') ? 'right' : under(L.last, 'left') ? 'left' : null;
+    if (L.i === 2 && !under(L.high, 'boost')) return 'boost';
+    return null;
+  }
   // Where the dark wood is now: in stages the middle of a stage whose theme says so, else this round's own stretch.
   setWood(st = this.route && this.level.stage) {
     this.bg.setWood(st ? (st.gloom && st.place === 'outside' ? { from: st.from + WOOD.stage[0], to: st.to - this.route.calmBefore - WOOD.stage[1] } : null) : this.woodSpan);
@@ -1129,6 +1179,7 @@ export class World {
   // ---------------------------------------------------------------- callbacks
   onPlayerLand(pl, p) {
     if (p.kind === 'ground' && !this.started) return this.groundLanding(pl);
+    this.lessonLanding(p);
     if (p.kind === 'gate' && !p.used && this.started && !this.passage) this.enterGate(p);
     if (p.kind === 'bower' && this.started && !this.topReached) this.reachTop(p);
     if (p.kind === 'chest') {
