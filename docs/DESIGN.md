@@ -290,7 +290,7 @@ is a pool to draw from, not a promise.
   of the deaths a fall (half of them against 42 %); a cautious kid gets
   further with him (115 m against 72 m). See the decision log.
   🔜 open: he is free to choose for now, to be unlocked once the game's
-  shape is settled. 🔜 `element/sound-effects`: the rocket roars while
+  shape is settled. ✅ the rocket roars while
   it burns and his pony neighs (see The sounds, below). 💡 a third later, the mother, Lady
   Sparkalot. Lives are nobody's ability: they are kept for the good
   fairy (💡 a short scene when a life is lost in stages, she brings it
@@ -1185,10 +1185,10 @@ false bow on the braid that is a moth and flies up.
     kitchen is climbed with the forest outside, the greenhouse by day
     and the parlour in the evening's gold.
     `?room=kitchen` shows a room at any height.
-    Purely visual but for the rosters; no sound of their own yet (the
-    springs sound as the bow does, the moon as the bell).
-    🔜 `element/sound-effects`: what stands in them is heard (the frog,
-    the bird in its cage, the fires, the mouse, the brew, the sphere).
+    Purely visual but for the rosters. Their springs sound as the bow
+    does, the moon as the bell.
+    ✅ what stands in them is heard (the frog, the bird in its cage,
+    the fires, the mouse, the brew, the sphere; The sounds, below).
   - ✅ where the lights are out (from 150 m, a stretch of 32 to 42 m
     every 140 to 220 m of climb, never in the hall): the torches are
     out, the windows walled up, and the picture goes down to nearly
@@ -1706,9 +1706,10 @@ false bow on the braid that is a moth and flies up.
   then. In stages: the rose wall has niches and teeth, the deep forest
   an arcade, above the trees tiles and all four landmarks in turn, the
   night sky a chequer. `?wall=arches+niches+all`. Purely for the eye:
-  nothing in the simulator. No sound (a clock that strikes, wings).
-  🔜 `element/sound-effects`: the clock strikes as he passes it, the
-  doves' wings are heard.
+  nothing in the simulator.
+  ✅ the clock strikes as he passes it, the doves' wings are heard
+  (The sounds, below); torches, banners and the gargoyles' water are
+  silent on purpose.
   💡 more figures (the witch, Rapunzel, a dragon); a clock with a
   moon's face; doves that come back; swallows' nests under a course.
 - ✅ the dark wood (built, and in no round for now: `?at=150&spawn=dark`
@@ -1879,7 +1880,7 @@ false bow on the braid that is a moth and flies up.
   forest's amount toward 70 and 290 m), so a height always shows the
   same string whatever the seed. Purely visual plus the bell: the
   simulator reads the same numbers with and without them.
-- 🔜 sound for it (`element/sound-effects`): the wind in the leaves
+- ✅ sound for it (The sounds, below): the wind in the leaves
   (in a gust of the forest's own and in a storm's), the small birds
   (a call now and then, wings when they fly up), an owl by night.
   💡 acorn plinks.
@@ -1925,8 +1926,8 @@ false bow on the braid that is a moth and flies up.
   field, god rays and the portal's light trails are straightforward.
 - 💡 an automatic preset fallback for slower phones (drop to bloom, then
   off, when frames run long); a bitmap font for the score text.
-- 🔜 The sounds gone through (`web/src/audio.js`;
-  `element/sound-effects`, not merged; decision log, 2026-12-03): every
+- ✅ The sounds gone through (`web/src/audio.js`;
+  `element/sound-effects`; decision log, 2026-12-03): every
   sound is synthesised, none is a file, and there is no music yet. What
   was silent has a sound now, 47 effects more and three that stay:
   - the prince: what he lands on (stone, boards, a branch, a ribbon,
@@ -6261,3 +6262,12 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     heard: whether the voices are sweet or silly, and whether the
     rush is too much, is Simon's to say (`?story=1`,
     `?scene=finale&trick=...`).
+- 2026-12-03: `element/sound-effects` merged into `master` at Simon's
+  word. He had listened to it before the story and the finale were
+  done and said one thing, that the rain was still a bit loud (halved
+  since); of the voices, the rush and the rest he said nothing, and
+  whether he heard them before the merge he did not say. So the
+  levels are a first setting: each has one number (`WIND.level`,
+  `RAIN`, `RUSH`, `VOICES` in `audio.js`), and what is for the ear
+  only can go again without a trace in a round. Music is still to
+  come.

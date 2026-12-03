@@ -6,9 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-03, `master` at "Merge element/ribbon-net" (a ribbon on
-the braid every 8 m as a safety net; before it "Merge
-element/hobbyhorse-leftovers", the
+As of 2026-12-03, `master` at "Merge element/sound-effects" (the
+sounds gone through: effects for what was silent, a wind in three
+voices, the opening story and the finale heard; before it "Merge
+element/ribbon-net", a ribbon on the braid every 8 m as a safety
+net, "Merge element/hobbyhorse-leftovers", the
 prince's rein, Lord Springalot's pony in front of him, the social
 pictures and the link preview anew, "Merge
 element/prince-hobbyhorse", the prince's hobby horse drawn big, in
@@ -41,6 +43,35 @@ The iOS shell around the same `web/` folder runs on Simon's iPhone Air
 from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The sounds gone through** (decision log, 2026-12-03;
+  `element/sound-effects`, `audio.js`; the catalogue's FX and
+  atmosphere, The sounds): Simon asked for the missing effects (no
+  music, that comes later) and a wind more subtle and more varied;
+  then found the rain a bit loud; then asked for the opening story
+  and the finale too. Every sound is synthesised. 47 effects more:
+  what he lands on (stone, boards, a branch, a ribbon, iron; snow or
+  rain on it), his horse (a neigh at GO, a whinny when he is hit, the
+  pony higher), the last heart, a fall, a life lost, the older
+  enemies' voices, the 100 m marks, a stage's door, a run of notes
+  for an arc of suns, the rocket while it burns, the signs; and for
+  the ear only small birds, an owl by night, doves, the tower's
+  clock, a drop inside and the rooms' pieces (frog, cage bird, fires,
+  mouse, brew, sphere). The wind is three voices and every gust
+  another one, 4.8 dB quieter on average (`WIND`, `level` the one
+  number), with leaves in it where there are trees; the rain's hiss
+  is halved (`RAIN`). Rain, wind and the rocket fall silent by
+  themselves in a pause and on the towers' screen. In the opening
+  story and a finale whoever speaks in a bubble has a voice (a pop
+  and a babble of syllables, `VOICES`), the braid's ride down and the
+  growing tower have the air rushing past by its speed (`RUSH`), the
+  night's wind is at her window, each look on the way has a sound of
+  its place, and the finale has Rapunzel's door, her fright, his
+  hops, the board and the tricks' missing moments; the lawn's world
+  under the story is silent until it is seen. `web/dev/sounds.html`
+  has a button for every sound (the new ones with a golden rim),
+  `tools/checks/sounds.mjs` renders and measures them. No sound rolls
+  on a round's stream: the simulator's reports are the same.
 
 - **The ribbons as a safety net** (decision log, 2026-12-02;
   `element/ribbon-net`, `level.js` NET): Simon wanted the bows on the
@@ -293,39 +324,21 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **The sounds gone through, not merged:** `element/sound-effects`
-  (decision log, 2026-12-03; the catalogue's FX and atmosphere, The
-  sounds). Simon asked for the missing effects (no music) and for a
-  wind more subtle and more varied. 47 effects more, among them what
-  he lands on, his horse, a fall and a life lost, the older enemies'
-  voices, the 100 m marks, a run of notes for an arc of suns, the
-  rocket while it burns, and for the ear only birds, an owl, the
-  clock, drops and the rooms' pieces. The wind is three voices and
-  every gust another one, 4.8 dB quieter on average (`WIND` in
-  `audio.js`, `level` the one number), with leaves in it where there
-  are trees. Rain and wind no longer go on in a pause and on the
-  towers' screen. `web/dev/sounds.html` has a button for every sound
-  (the new ones with a golden rim); `tools/checks/sounds.mjs` renders
-  and measures them. The simulator's reports are the same. Not one
-  sound was heard here. Simon has listened and found the rain still a
-  bit loud: its hiss is halved (`RAIN` in `audio.js`, 6 dB less). Then
-  he asked for the opening story and the finale too: whoever speaks in
-  a bubble has a voice (a pop and a babble of syllables, `VOICES`),
-  the braid's ride down has the air rushing past by its speed
-  (`RUSH`, `audio.rush`; under the growing tower too), the night's
-  wind is at her window, each look on the way has a sound of its
-  place, and the finale has Rapunzel's door, her fright, his hops,
-  the board and the tricks' missing moments. The lawn's world under
-  the story is silent until it is seen. Of
-  the rest he has said nothing yet: he is to say what is too loud, too
-  much or wrong (the page first, then a round outside, a storm, the
-  inside, a room, `?story=1` and `?scene=finale&trick=frog`). If it is merged, the lines below that say "no sound
-  of its own" (the rooms, the wall, the rocket, the hobby horse) want
-  bringing up to date.
+- **The sounds, what is left:** Simon had them merged having said one
+  thing of them, that the rain was loud (halved since); what else he
+  heard he did not say, and not one sound was heard here. So the
+  levels are a first setting, each with one number in `audio.js`
+  (`WIND.level`, `RAIN`, `RUSH`, `VOICES`; what is for the ear only
+  is under a peak of 0.07). To hear: `web/dev/sounds.html` first,
+  then a round outside, a storm, the inside, a room, `?story=1` and
+  `?scene=finale&trick=frog`. Left silent on purpose: the parlour's
+  pendulum and the wall's cuckoo clocks (the cuckoo's tick is a
+  warning), torches, banners and the gargoyles' water (they would
+  never stop). Not built: acorn plinks, weather heard through the
+  windows inside, and the music.
 - **The hobby horse, what is left:** in the Instagram portrait the
   horse peeks into the lower right and is cut by the ring; Lord
-  Springalot's hand on his pony's dark mane is hard to see. Nothing of
-  it has a sound of its own (a neigh, a whinny when he is hit).
+  Springalot's hand on his pony's dark mane is hard to see.
 
 - **The ribbons as a safety net, what is left:** whether 8 m is the
   right distance (`NET` in `level.js`, one number; 7 m would be every
@@ -379,17 +392,16 @@ from the checkout; nothing is on TestFlight yet.
 - **The stats, what is left:** no way to set them back, nothing across
   devices (that would be iCloud or Game Center, with the shell); the
   chests and the hearts lost by kind are counted and not shown.
-- **The rooms, what is left:** none has a sound of its own (their springs
-  sound as the bow does, the moon as the bell; the fires, the brew, the
-  frog and the bird are silent; the wall's cuckoo clocks too, the one
-  on the pillar calls). Where each stands, in the route and in the endless tower, is a first
+- **The rooms, what is left:** their springs have no sound of their
+  own (they sound as the bow does, the moon as the bell); what stands
+  in them is heard since the sounds were gone through. Where each
+  stands, in the route and in the endless tower, is a first
   order. A bath with a wall of pale tiles was built and taken out again
   (too light for the tower's atmosphere; decision log, 2026-11-29): a
   next light room wants to be warm, as the parlour's wood is.
 - **The tower's wall, what is left:** how often what comes at which
   height (`RECIPES`, `STOREYS`, `LANDMARKS` in `towerwall.js`) is a first
-  guess: Simon wanted the material first and the rhythm later. Nothing of
-  it has a sound (a torch, a clock that strikes, wings). Noted: more
+  guess: Simon wanted the material first and the rhythm later. Noted: more
   figures for the niches, swallows' nests, snow on sills and courses, a
   timber storey that stands out all round. He prefers detail to effects.
 - **The dark wood wants to be softer** before it comes into a round
@@ -397,8 +409,7 @@ from the checkout; nothing is on TestFlight yet.
   and not blacked out.
 - **Lord Springalot, what is left:** he is off the title; Simon wants the
   characters unlocked once the game's shape is settled, and chosen on the
-  towers' screen then. The rocket has no
-  sound of its own (the boost's when it is lit, nothing while it burns).
+  towers' screen then.
   A third character is thought of, the mother, Lady Sparkalot; and a good
   fairy who brings a life in stages. The figure in the chimney is drawn as
   the lord and is to be somebody else (a chimney sweep was suggested).
@@ -458,12 +469,12 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
-- The sounds of `element/sound-effects` (not merged) were rendered
+- The sounds gone through (`element/sound-effects`) were rendered
   into buffers and measured (there, how loud, how long, the wind's
   level and variety against the old one's), and the game was loaded
   with them in a headless browser; none was heard here. Simon has
   listened to some of it (the rain was too loud and is halved; what
-  else he heard he did not say). To listen for: whether the landing's material is too much under a
+  else he heard he did not say) and had it merged. To listen for: whether the landing's material is too much under a
   bounce heard so often, whether the horse is sweet or a nuisance,
   whether the wind is now subtle enough and the whistling in some
   gusts is welcome, whether the birds and the rooms' pieces are quiet
