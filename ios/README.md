@@ -28,6 +28,10 @@ What the shell adds over Safari:
   session by what the page plays, so the page does the switching
   (`web/src/audio.js` setThroughSilent).
 - Haptics can be switched off in the settings.
+- The launch screen is a plain colour (`LaunchBackground`, the page's
+  dark). The page's splash (`web/src/splash.js`: the wordmark, the
+  prince, whose game it is) comes up on that same dark and stays until
+  the game is up, 1.8 s at least.
 - The opening story is told at every launch (in a browser once per
   device), with its sounds from the first second: the shell lets Web Audio
   start without a tap, and the page starts it at launch there

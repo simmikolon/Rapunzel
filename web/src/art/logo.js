@@ -133,10 +133,18 @@ function charSet(k, pal) {
   return { k, adv: advance(k), space: (Math.floor((GW * k) / 2) + 1) * PX, body: (GH * k + BOLD) * PX, map };
 }
 
-export function buildLogo() {
+// The wordmark by itself: SIR under its crown, and BOUNCEALOT a letter to a
+// sprite. The splash (splash.js) builds it before the rest of the art is.
+export function buildWordmark() {
   return {
     sir: wordSprite('SIR', 2, PINK, { gap: 1, crown: true }),
     letters: WORD.split('').map((ch) => wordSprite(ch, WORD_SCALE, GOLD)),
+  };
+}
+
+export function buildLogo() {
+  return {
+    ...buildWordmark(),
     crown: makeSprite(9, 5, ({ p }) => drawCrown(p, 4, 0), { ax: 0.5, ay: 0.5 }),
     gold2: charSet(2, GOLD),
     gold3: charSet(3, GOLD),

@@ -59,6 +59,9 @@
 //   ?trick=frog      the witch's trick in every finale of this visit, by itself or in a round: bubble|shove|frog|bolt|poof
 //   ?scene=origin    show how it began (origin.js): the story behind the game, on a lawn with no tower on it yet
 //   ?origin=1        tell how it began at the start of this visit, as a first start on a device does (0: not)
+//   ?splash=1        keep the splash up for its time and fade it into the game, as a plain start does (a visit with a
+//                    helper has it only while the game loads); ?splash=8 keeps it for 8 s, ?splash=0 shows none (splash.js,
+//                    which reads this itself: it is up before this module is)
 //   ?perf=1          the performance readout: frame times, where they go, the longest frames; a tap on its numbers takes the next
 //                    resolution, a tap on its graph scales the picture up with hard pixels or smoothly (perf.js)
 //   ?res=1.5         the drawing resolution in pixels per logical pixel (1.5, 1.25, 1, 0.75 or 0.5; screen: the screen's own;

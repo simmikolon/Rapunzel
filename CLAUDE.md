@@ -62,7 +62,10 @@ which only copies the two folders together). The design document
   result afterwards.
 
 ## Where things are (`web/src/`)
-- `main.js` the game's loop and modes (intro, title, the towers' screen,
+- `splash.js` the splash (what is on screen until the game is up: the
+  wordmark, the prince bouncing, whose game it is; its box and its line
+  are in `index.html` and `style.css`);
+  `main.js` the game's loop and modes (intro, title, the towers' screen,
   countdown, playing, paused, game over, a tower's finale); `world.js` a round: platforms, enemies, pickups, the
   prince, the weather's choice, stages and retries; `level.js` what is
   built where (tiers, pacing, `ZONES`); `player.js` (who is played: the prince with his
@@ -202,6 +205,12 @@ which only copies the two folders together). The design document
   device in a browser, at every start in the iOS shell; a device's very
   first start tells how it began instead; INTRO on the settings' sign
   tells it again): `?story=1` tells it on a visit, `?story=0` does not.
+  The splash (`web/src/splash.js`): up while the game loads; a plain
+  start (nothing after the `?`) keeps it for 1.8 s at least and fades it
+  into the game, a tap ends the wait. `?splash=1` shows it so on a visit
+  with a helper, `?splash=8` keeps it for 8 s, `?splash=0` shows none.
+  `window.game` is the canvas until the game is up: a check waits for
+  `window.game.gfx`.
   A tower's finale (`web/src/finale.js`; in a round it follows the landing
   on Rapunzel's balcony): `?scene=finale` shows it by itself, `&tower=3`
   another tower's, `&top=300` its top at another height, `&who=lord` with
@@ -246,7 +255,7 @@ which only copies the two folders together). The design document
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `origin.mjs` through how it began (the scene behind the game: the lawn without a tower, the drawing, the little tower, ten years, mum, who each becomes, the tower and the braid, whom it is for; a device's first start, the title's STORY board), `settings.mjs` through the
-  settings' sign and the ways to steer, `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `magpie.mjs` through the magpie (her theft, the pogo that gives it back doubled, her nest, her plan), `hedgehog.mjs` through the hedgehog (no pogo, the boost throws him over, his belly a trampoline, where he lives), `gargoyle.mjs` through the living gargoyle (asleep on the wall, his waking and his glide, how he is broken, where he sits), `apprentice.mjs` through the witch's apprentice (her crossing, the trunk, how she is sent tumbling, her plan), `wisp.mjs` through the will-o'-the-wisp (dozing, waking, following, tiring, how it is put out, its light in the dark, where it lives), `imp.mjs` through the imp (his seat, the wind-up and the flask's arc, what a flask is to the shield and the cloak, how he is knocked off, where he sits), `gingerbread.mjs` through the kitchen's gingerbread man (his fright, his run and his leap, the crumbs and the suns, the cloak, where he stands), `snapper.mjs` through the greenhouse's snapping plant (its beat, the spring and the burped sun, the bite, the boost, the cloak, where it stands), `cuckoo.mjs` through the parlour's cuckoo (its beat, the peck, the springboard, the ledge's free end, the cloak, the boost, where its clock hangs), `broom.mjs` through the potion room's broom (its walk, the sweep, the shove, the cloak, how it is knocked over and gets up again, where it walks), `starsprite.mjs` through the observatory's star sprite (its ring, near and far, the sting, the stardust, the cloak, the boost, where it rides), `sounds.mjs` through the sounds (each one rendered into a buffer: there, not too loud, ended; the wind's variety and level; rain, wind, the rocket and the air rushing past silent when nobody asks), `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `splash.mjs` through the splash (its picture, the wait of a plain start, a tap, a helper's visit, a start that fails), `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `magpie.mjs` through the magpie (her theft, the pogo that gives it back doubled, her nest, her plan), `hedgehog.mjs` through the hedgehog (no pogo, the boost throws him over, his belly a trampoline, where he lives), `gargoyle.mjs` through the living gargoyle (asleep on the wall, his waking and his glide, how he is broken, where he sits), `apprentice.mjs` through the witch's apprentice (her crossing, the trunk, how she is sent tumbling, her plan), `wisp.mjs` through the will-o'-the-wisp (dozing, waking, following, tiring, how it is put out, its light in the dark, where it lives), `imp.mjs` through the imp (his seat, the wind-up and the flask's arc, what a flask is to the shield and the cloak, how he is knocked off, where he sits), `gingerbread.mjs` through the kitchen's gingerbread man (his fright, his run and his leap, the crumbs and the suns, the cloak, where he stands), `snapper.mjs` through the greenhouse's snapping plant (its beat, the spring and the burped sun, the bite, the boost, the cloak, where it stands), `cuckoo.mjs` through the parlour's cuckoo (its beat, the peck, the springboard, the ledge's free end, the cloak, the boost, where its clock hangs), `broom.mjs` through the potion room's broom (its walk, the sweep, the shove, the cloak, how it is knocked over and gets up again, where it walks), `starsprite.mjs` through the observatory's star sprite (its ring, near and far, the sting, the stardust, the cloak, the boost, where it rides), `sounds.mjs` through the sounds (each one rendered into a buffer: there, not too loud, ended; the wind's variety and level; rain, wind, the rocket and the air rushing past silent when nobody asks), `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).
