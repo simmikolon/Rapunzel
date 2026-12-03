@@ -13,13 +13,15 @@ import { PAL as C } from './palette.js';
 // five, runs to her dad with a drawing: Rapunzel in her tower and the
 // prince who comes to save her. "You're the prince!" They make a game of
 // it: the drawing goes into the lawn and the tower's top comes up out of
-// it, roof, window and Rapunzel, and no further. Life gets busy; ten years
-// go by over the little tower, a winter among them. Then they come back,
-// and her brother Mats with them, who wants to play too, and so does mum,
-// who comes over the lawn to them: dad is the prince on his hobby horse,
-// Mats is Lord Springalot, the tower shoots up out of the lawn to its
-// height, the braid comes down, and the game begins. Whom it is for is
-// written over the last picture.
+// it, its roof and its window with nobody at it, and no further. Life gets
+// busy; ten years go by over the little tower, a winter among them. Then
+// they come back, and her brother Mats with them, who wants to play too,
+// and so does mum, who comes over the lawn to them. And each is who the
+// game has them be: dad the prince on his hobby horse, Mats Lord
+// Springalot, mum the good fairy Lady Sparkalot, and Emma Rapunzel, at the
+// tower's window. The fairy raises her wand, the tower shoots up out of
+// the lawn to its height and takes Rapunzel with it, the braid comes down,
+// and the game begins. Whom it is for is written over the last picture.
 // The lawn is a world of its own that nobody plays in (`show`); the family
 // are the scene's own figures (art/origin.js). ?scene=origin shows it.
 export const ORIGIN = {
@@ -54,12 +56,14 @@ export const ORIGIN = {
   mumIn: [26.7, 28.2],
   mum: [28.3, 30.2],     // "I want to play too!"
   finish: [30.5, 32.3],  // "Let's finish it!"
-  poof: 32.5,            // dad is the prince, Mats is Lord Springalot (mum is who she is: a star in her hair twinkles)
-  grow: [33.0, 35.8],    // the tower shoots up
-  braid: [36.2, 37.3],   // the braid comes down
-  call: [36.7, 38.4],    // "Rescue me!"
-  answer: [38.0, 39.7],  // "On my way!"
-  card: 39.5,            // whom it is for, over the picture,
+  poof: 32.5,            // dad is the prince, Mats is Lord Springalot, mum is the good fairy Lady Sparkalot,
+  window: 33.0,          // and Emma, gone from the lawn, is Rapunzel at the tower's window
+  fairyUp: 34,           // (how high the fairy hovers over the lawn, px)
+  grow: [33.9, 36.7],    // the fairy raises her wand, and the tower shoots up
+  braid: [37.1, 38.2],   // the braid comes down
+  call: [37.6, 39.3],    // "Rescue me!"
+  answer: [38.9, 40.6],  // "On my way!"
+  card: 40.4,            // whom it is for, over the picture,
   cardT: 4.2,            // for so long;
   black: 0.5,            // then the picture closes, and the title follows
   hop: 420,              // a hop for joy (px/s)
@@ -67,7 +71,7 @@ export const ORIGIN = {
 };
 const QUIET = new Proxy({}, { get: () => () => {} });      // the scene's world makes no sound of its own
 const NOBODY = new Set();
-const FLIP = { flip: true };
+const FLIP = { flip: true }, GLOW = { glow: 0.3 };
 const GOLD = ['#ffe9a0', '#ffffff', '#ffd43a'];
 const WALK = ['walkA', 'stand', 'walkB', 'stand'];
 
@@ -102,7 +106,8 @@ export class Origin {
     show.platforms = show.platforms.filter((p) => p.kind === 'ground');
     show.enemies.length = 0; show.pickups.length = 0; show.fields.length = 0;
     show.player.y = -1e6; show.player.prevY = -1e6;
-    show.bg.top = { ly: this.topLy, sill: this.sillLy, look: { dy: 0 } };
+    this.look = { dy: 0 };
+    show.bg.top = { ly: this.topLy, sill: this.sillLy, look: this.look, nobody: true };      // (nobody at its window until Emma is Rapunzel)
     show.braidCut = { ly: 1e7, pieces: [], loose: true, top: this.sillLy };
     show.cam.jumpTo(CAMERA_START_Y);
     show.cam.rise = -this.sunk;
@@ -163,8 +168,8 @@ export class Origin {
   // Ten years on: Emma walks in from the right, and Mats runs ahead of her.
   teen(t) {
     const O = ORIGIN, w = this.walk(t, [O.back[0] + 0.3, O.back[1]], 500, 222);
-    const f = { x: w.x, u: 0, pose: w.going ? WALK[w.step] : 'stand', flip: true, seen: t >= O.back[0] };
-    if (t >= O.poof) { f.pose = 'cheer'; f.u = this.hopAt(t + 0.1, O.poof).u * 0.6; }
+    const f = { x: w.x, u: 0, pose: w.going ? WALK[w.step] : 'stand', flip: true, seen: t >= O.back[0] && t < O.poof };      // (from then on she is Rapunzel, at the window)
+    if (t >= O.finish[0]) { f.pose = 'cheer'; f.u = this.hopAt(t + 0.1, O.finish[0]).u * 0.6; }
     return f;
   }
   mats(t) {
@@ -176,14 +181,22 @@ export class Origin {
     if (t >= O.poof) f.x = 120;
     return f;
   }
-  // Mum: she comes over the lawn from the left and wants to play too. She stays who she is.
+  // Mum: she comes over the lawn from the left and wants to play too; and then she is the good fairy, Lady
+  // Sparkalot, who hovers on her wings and raises her wand for the tower to grow.
   mum(t) {
     const O = ORIGIN, w = this.walk(t, O.mumIn, -480, O.mumX);
-    const f = { x: w.x, u: 0, pose: w.going ? WALK[w.step] : 'stand', flip: false, seen: t >= O.mumIn[0] };
-    if (t >= O.finish[0]) { f.pose = 'cheer'; f.u = this.hopAt(t + 0.3, t >= O.poof ? O.poof : O.finish[0]).u * 0.5; }
+    const f = { x: w.x, u: 0, pose: w.going ? WALK[w.step] : 'stand', flip: false, seen: t >= O.mumIn[0], form: 'mum' };
+    if (t >= O.poof) {
+      const beat = Math.floor(t * 9) % 2 ? 'A' : 'B', casts = t >= O.grow[0] - 0.5 && t < O.grow[1] + 0.2;
+      f.form = 'fairy'; f.pose = (casts ? 'cast' : 'fly') + beat;
+      f.u = Math.round(O.fairyUp * easeOutBack(clamp((t - O.poof) / 0.5, 0, 1)) + Math.sin(t * 3.1) * 6);
+    }
+    else if (t >= O.finish[0]) { f.pose = 'cheer'; f.u = this.hopAt(t + 0.3, O.finish[0]).u * 0.5; }
     else if (t >= O.mum[0] && t < O.mum[1]) { f.pose = 'wave'; f.u = this.hopAt(t, O.mum[0]).u * 0.35; }
     return f;
   }
+  // Where the fairy's wand ends, raised (the lawn's px): sparks fall from it.
+  wand(t) { const f = this.mum(t); return { x: f.x + 46, u: f.u + 154 }; }
   // The drawing: in her hand, then big over the two of them, then into the lawn. null: it is not there.
   drawing(t) {
     const O = ORIGIN, E = this.emma(t), hand = { x: E.x - 30, u: E.u + 50 }, big = { x: -12, u: 486 };
@@ -219,6 +232,14 @@ export class Origin {
     if (t < B[0]) show.braidCut = { ly: 1e7, pieces: [], loose: true, top: this.sillLy };
     else if (t < B[1]) { const k = (t - B[0]) / (B[1] - B[0]); show.braidCut = { ly: lerp(toLayer(cam.y) + H + 80, toLayer(-300), k * k * (3 - 2 * k)), pieces: [], loose: true, top: this.sillLy }; }
     else show.braidCut = { ly: -Infinity, pieces: [], top: this.sillLy };
+    // Rapunzel's window: nobody at it until Emma is her; then she bobs up over its sill
+    show.bg.top.nobody = t < O.window;
+    this.look.dy = 16 * (1 - easeOutBack(clamp((t - O.window) / 0.4, 0, 1)));
+    // sparks from the fairy's wand while the tower comes
+    if (t >= O.grow[0] - 0.4 && t < O.grow[1] && this.skipT == null) {
+      this.sparkT = (this.sparkT || 0) - dt;
+      if (this.sparkT <= 0) { this.sparkT = 0.09; const q = this.wand(t); show.particles.sparkles(q.x, q.u, 2, GOLD[Math.floor(this.rng.range(0, 3))]); }
+    }
     // hearts over dad, once he knows who he is
     if (t >= O.heart && t < O.game[0]) {
       this.heartT = (this.heartT || 0) - dt;
@@ -249,9 +270,10 @@ export class Origin {
     this.say('finish', O.finish[0], () => audio.voice('prince', "Let's finish it!"));
     this.say('poof', O.poof, () => {
       audio.poof(); audio.spell();
-      for (const [x, h] of [[-176, PLAYER_H], [120, LORD_H]]) { P.cloudPuff(x, h * 0.4, 150, 14); P.sparkles(x, h * 0.5, 16, GOLD[0]); }
+      for (const [x, h] of [[-176, PLAYER_H], [120, LORD_H], [O.mumX, 150], [222, 140]]) { P.cloudPuff(x, h * 0.4, 150, 14); P.sparkles(x, h * 0.5, 16, GOLD[0]); }      // dad, Mats, mum, and Emma, who is gone from the lawn
     });
-    this.say('star', O.poof + 0.5, () => P.sparkles(O.mumX + 8, 150, 7, GOLD[0]));      // the star in mum's hair
+    this.say('window', O.window, () => { audio.chime(1); P.cloudPuff(-10, O.peek + 56, 90, 8); P.sparkles(-10, O.peek + 70, 14, GOLD[0]); });      // and is Rapunzel, at the window
+    this.say('wand', O.grow[0] - 0.45, () => audio.spell());
     this.say('neigh', O.poof + 0.35, () => audio.neigh(1, 0));
     this.say('grow', O.grow[0], () => audio.towerGrow(O.grow[1] - O.grow[0]));
     this.say('stands', O.grow[1] - 0.05, () => { audio.towerStop(); this.jolt = 8; });
@@ -291,7 +313,7 @@ export class Origin {
     if (D && !D.small && t >= O.plant) g.blit(F.drawing, cam.sx(D.x), cam.sy(D.u), { sx: D.s, sy: D.s, rot: D.rot });
     // mum
     const mum = this.mum(t);
-    if (mum.seen) g.blit(F.mum[mum.pose], ...at(mum), mum.flip ? FLIP : undefined);
+    if (mum.seen) g.blit(mum.form === 'fairy' ? F.fairy[mum.pose] : F.mum[mum.pose], ...at(mum), mum.form === 'fairy' ? GLOW : mum.flip ? FLIP : undefined);
     // dad, or the prince he is
     const dad = this.dad(t);
     if (dad.form === 'prince') this.drawRider(g, A.prince, dad.x, t, O.poof + 0.3, false);

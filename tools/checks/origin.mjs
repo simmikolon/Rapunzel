@@ -1,9 +1,10 @@
 // How it began (web/src/origin.js; ?scene=origin shows it): the story behind the game on a lawn of its own. No
 // tower at first; Emma runs in with her drawing and tells dad who he is; the drawing goes into the lawn and the
 // tower's top comes up out of it, and no further; they go, ten years are counted, a winter among them; they come
-// back with Mats, and mum comes over the lawn and wants to play too; dad is the prince and Mats is Lord
-// Springalot, the tower comes up to its height, the braid comes down; whom it is for is written over the
-// picture; the title follows. A tap skips it. A device's first plain start tells it, in the opening story's
+// back with Mats, and mum comes over the lawn and wants to play too; each is who the game has them be (dad the
+// prince, Mats Lord Springalot, mum the good fairy Lady Sparkalot, Emma Rapunzel at the tower's window, which
+// was empty until then), the fairy raises her wand, the tower comes up to its height and takes Rapunzel with it,
+// the braid comes down; whom it is for is written over the picture; the title follows. A tap skips it. A device's first plain start tells it, in the opening story's
 // place (which is told at the start after it); the title's STORY board tells it again.
 // Pictures of its moments go to check-out/ (the scene's clock is stepped by hand for them).
 //   node tools/checks/origin.mjs      (needs tools/serve.py; FX=full DSF=2 for pictures to show)
@@ -28,7 +29,7 @@ const stepTo = (page, t) => page.evaluate(([t, texts]) => {
   while (s.t < t && !s.done) s.update(1 / 60);
   g.draw();
   const w = s.show, d = s.drawing(s.t);
-  return { t: +s.t.toFixed(2), down: Math.round(-w.cam.rise), dad: s.dad(s.t), emma: s.emma(s.t), teen: s.teen(s.t), mats: s.mats(s.t), mum: s.mum(s.t), drawing: d ? (d.small ? 'small' : 'big') : 'none', weather: w.bg.weather.kind,
+  return { t: +s.t.toFixed(2), down: Math.round(-w.cam.rise), dad: s.dad(s.t), emma: s.emma(s.t), teen: s.teen(s.t), mats: s.mats(s.t), mum: s.mum(s.t), drawing: d ? (d.small ? 'small' : 'big') : 'none', weather: w.bg.weather.kind, nobody: !!w.bg.top.nobody,
     braid: w.braidCut.ly, loose: !!w.braidCut.loose, things: w.platforms.length + w.enemies.length + w.pickups.length, done: s.done, texts: eval(texts) };
 }, [t, TEXTS]);
 {
@@ -36,7 +37,7 @@ const stepTo = (page, t) => page.evaluate(([t, texts]) => {
   await fromTheStart(page);
   const { O, sunk, little, total } = await page.evaluate(async () => { const { ORIGIN } = await import('/src/origin.js'); const s = window.game.scene; return { O: ORIGIN, sunk: s.sunk, little: s.little, total: s.total }; });
   const at = { lawn: 0.8, runs: 1.5, look: O.look[0] + 0.8, prince: O.prince[0] + 0.8, touched: O.heart + 0.6, game: O.game[0] + 0.8, plant: O.plant + 0.3, comes: (O.proto[0] + O.proto[1]) / 2, little: O.proto[1] + 0.8, busy: O.busy[0] + 2.2, alone: O.leave[1] + 0.6,
-    winter: O.snow[0] + 2.4, years: O.years[1] - 0.1, back: O.back[1] + 0.2, mats: O.mats[0] + 0.8, mumComes: (O.mumIn[0] + O.mumIn[1]) / 2, mum: O.mum[0] + 0.8, finish: O.finish[0] + 0.8, poof: O.poof + 0.3, grows: (O.grow[0] + O.grow[1]) / 2, stands: O.grow[1] + 0.2, braid: O.braid[1] + 0.2, call: O.call[0] + 0.8, answer: O.answer[0] + 0.8, card: O.card + 3.2 };
+    winter: O.snow[0] + 2.4, years: O.years[1] - 0.1, back: O.back[1] + 0.2, mats: O.mats[0] + 0.8, mumComes: (O.mumIn[0] + O.mumIn[1]) / 2, mum: O.mum[0] + 0.8, finish: O.finish[0] + 0.8, poof: O.poof + 0.3, window: O.window + 0.3, grows: (O.grow[0] + O.grow[1]) / 2, stands: O.grow[1] + 0.2, braid: O.braid[1] + 0.2, call: O.call[0] + 0.8, answer: O.answer[0] + 0.8, card: O.card + 3.2 };
   const q = {};
   for (const [name, t] of Object.entries(at)) {
     q[name] = await stepTo(page, t);
@@ -48,13 +49,14 @@ const stepTo = (page, t) => page.evaluate(([t, texts]) => {
   report('Emma runs in from the right with her drawing in her hand', q.runs.emma.x > O.emmaX + 40 && /^run/.test(q.runs.emma.pose) && q.runs.drawing === 'small' && q.look.emma.x === O.emmaX && says(q.look, 'Daddy, look!'), JSON.stringify([q.runs.emma, q.look.texts]));
   report('the drawing is seen big, and she tells him who he is', q.prince.drawing === 'big' && says(q.prince, "You're the prince!") && q.prince.dad.pose === 'awe' && q.touched.dad.pose === 'touched', JSON.stringify([q.prince.dad.pose, q.touched.dad.pose, q.prince.texts]));
   report('they make a game of it', says(q.game, "Let's make it a game!") && q.game.dad.pose === 'cheer' && q.game.emma.pose === 'cheer', JSON.stringify(q.game.texts));
-  report('the drawing goes into the lawn and the tower\'s top comes up out of it, and no further', q.plant.drawing === 'big' && q.comes.drawing === 'none' && q.comes.down < sunk && q.comes.down > little && q.little.down === little && q.busy.down === little && says(q.little, 'We began to build it ...'), JSON.stringify([sunk, q.comes.down, q.little.down, little]));
+  report('the drawing goes into the lawn and the tower\'s top comes up out of it, and no further', q.plant.drawing === 'big' && q.comes.drawing === 'none' && q.comes.down < sunk && q.comes.down > little && q.little.down === little && q.busy.down === little && says(q.little, 'We began to build it ...') && q.little.nobody && q.years.nobody, JSON.stringify([sunk, q.comes.down, q.little.down, little, q.little.nobody]));
   report('life gets busy: they go, he to the left and she to the right', says(q.busy, '... but life got busy.') && q.busy.dad.x < O.dadX && q.busy.dad.flip && q.busy.emma.x > O.emmaX && !q.alone.emma.seen && q.alone.dad.x < -400, JSON.stringify([q.busy.dad.x, q.busy.emma.x, q.alone.dad.x]));
   report('ten years are counted over the little tower, a winter among them', q.winter.weather === 'snow' && /years later$/.test(q.winter.texts.join('|')) && says(q.years, '10 years later') && q.years.weather === 'clear' && q.years.down === little, JSON.stringify([q.winter.weather, q.winter.texts, q.years.texts]));
   report('they come back, and Mats with them', q.back.teen.seen && q.back.mats.seen && q.back.mats.form === 'mats' && q.back.dad.form === 'dad' && q.back.dad.x > -200 && says(q.mats, 'Can I play too?') && says(q.finish, "Let's finish it!"), JSON.stringify([q.back.dad.x, q.back.mats.x, q.back.teen.x, q.mats.texts, q.finish.texts]));
   report('mum comes over the lawn from the left and wants to play too, and dad turns to her', !q.back.mum.seen && q.mumComes.mum.seen && q.mumComes.mum.x < O.mumX && /^walk|stand/.test(q.mumComes.mum.pose) && q.mum.mum.x === O.mumX && q.mum.mum.pose === 'wave' && says(q.mum, 'I want to play too!') && q.mum.dad.flip && !q.finish.dad.flip && q.finish.mum.pose === 'cheer' && q.mum.mum.x < q.mum.dad.x - 90, JSON.stringify([q.mumComes.mum, q.mum.mum, q.mum.dad.flip, q.mum.texts]));
-  report('dad is the prince and Mats is Lord Springalot, mum is who she is', q.poof.dad.form === 'prince' && q.poof.mats.form === 'lord' && q.finish.dad.form === 'dad' && q.poof.mum.seen && q.poof.mum.form == null && q.card.mum.seen, JSON.stringify([q.poof.dad.form, q.poof.mats.form, q.poof.mum]));
-  report('the tower comes up out of the lawn to its height', q.poof.down === little && q.grows.down < little && q.grows.down > 0 && q.stands.down === 0, JSON.stringify([little, q.grows.down, q.stands.down]));
+  report('each is who the game has them be: dad the prince, Mats Lord Springalot, mum the good fairy', q.finish.dad.form === 'dad' && q.finish.mats.form === 'mats' && q.finish.mum.form === 'mum' && q.poof.dad.form === 'prince' && q.poof.mats.form === 'lord' && q.poof.mum.form === 'fairy' && /^fly[AB]$/.test(q.poof.mum.pose) && q.window.mum.u > 10 && q.card.mum.form === 'fairy', JSON.stringify([q.poof.dad.form, q.poof.mats.form, q.poof.mum, q.window.mum.u]));
+  report('and Emma is Rapunzel: gone from the lawn, at the tower\'s window, where nobody was', q.finish.teen.seen && q.finish.nobody && !q.poof.teen.seen && q.poof.nobody && !q.window.teen.seen && !q.window.nobody && !q.card.nobody, JSON.stringify([q.finish.teen.seen, q.finish.nobody, q.poof.teen.seen, q.poof.nobody, q.window.nobody]));
+  report('the fairy raises her wand and the tower comes up out of the lawn to its height', q.window.down === little && /^fly/.test(q.window.mum.pose) && q.grows.down < little && q.grows.down > 0 && /^cast[AB]$/.test(q.grows.mum.pose) && q.stands.down === 0 && /^fly/.test(q.braid.mum.pose), JSON.stringify([little, q.grows.down, q.stands.down, q.window.mum.pose, q.grows.mum.pose, q.braid.mum.pose]));
   report('the braid comes down, she calls and he answers', q.stands.braid > 1e6 && q.braid.braid < -1e6 && !q.braid.loose && says(q.call, 'Rescue me!') && says(q.answer, 'On my way!'), JSON.stringify([q.stands.braid, q.braid.braid, q.call.texts, q.answer.texts]));
   report('whom it is for is written over the picture', says(q.card, "This one's for you,") && says(q.card, 'Emma and Mats.') && says(q.card, 'Love, Dad') && !says(q.card, 'tap to skip'), JSON.stringify(q.card.texts));
   // to its end: the title follows, on the game's own lawn with its own prince

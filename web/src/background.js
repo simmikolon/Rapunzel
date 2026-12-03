@@ -189,7 +189,7 @@ export class Background {
     this.sleighHeard = -1;       // the sleigh's ride whose bells were last heard
     this.sparks = [];            // the garlands' lights in this frame, three numbers each: where, and which of them it is
     this.pools = [];             // what throws a Christmas light on what is about it in this frame, four numbers each: where, how wide, how high
-    this.top = null;             // the opening story (story.js): where the tower ends, { ly: the wall's upper edge, sill: Rapunzel's window, look: { dy, blink } } (layer px); null: it has no end
+    this.top = null;             // the opening story (story.js): where the tower ends, { ly: the wall's upper edge, sill: Rapunzel's window, look: { dy, blink } } (layer px; `nobody`: her window is empty, origin.js); null: it has no end
                                  // (a tower's finale, finale.js: { ly, sill: her balcony's floor, balcony: true, on: who stands on it, drawn })
     const r = new RNG(42);
     this.stars = Array.from({ length: 90 }, () => ({ x: r.range(0, W), y: r.range(0, H), s: r.chance(0.2) ? 6 : 4, ph: r.range(0, TAU) }));
@@ -765,9 +765,9 @@ export class Background {
     g.halo(x, wy - 80, 260, '#ffb347', 0.2 + 0.04 * Math.sin(time * 2.3), { glow: 0.5 });
     g.blit(A.windowBack, x, wy);
     const blink = look.blink != null ? look.blink : (time % 4.3) < 0.13;
-    g.blit(blink ? S.rapunzelBlink : S.rapunzel, x - 10, wy + 14 + dy + Math.sin(time * 1.7) * 2);
+    if (!T.nobody) g.blit(blink ? S.rapunzelBlink : S.rapunzel, x - 10, wy + 14 + dy + Math.sin(time * 1.7) * 2);      // (how it began, origin.js: nobody is at the window until Emma is)
     g.blit(A.windowFront, x, wy);
-    if (dy < 18) g.blit(S.hands, x - 10, wy + 2);
+    if (dy < 18 && !T.nobody) g.blit(S.hands, x - 10, wy + 2);
   }
 
   // Windows left and right of the braid in their storey rhythm (windows.js

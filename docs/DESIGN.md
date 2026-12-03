@@ -2026,13 +2026,16 @@ false bow on the braid that is a moth and flies up.
   five, runs to her dad (the prince without horse or crown: no hair,
   glasses, a cap, a hoodie in the prince's blue) with her drawing,
   "You're the prince!"; the drawing goes into the lawn and the tower's
-  top comes up out of it, and no further; life gets busy, ten years
-  are counted over the little tower, a winter among them; they come
-  back with Mats, who wants to play too, and so does mum, who comes
-  over the lawn to them; dad is the prince and Mats is Lord
-  Springalot, the tower comes up to its height, the braid comes down;
-  "This one's for you, Emma and Mats. Love, Dad". 44 s, a tap skips
-  it. A device's first plain start tells it, in the opening story's
+  top comes up out of it, nobody at its window, and no further; life
+  gets busy, ten years are counted over the little tower, a winter
+  among them; they come back with Mats, who wants to play too, and so
+  does mum, who comes over the lawn to them; and each is who the game
+  has them be: dad the prince, Mats Lord Springalot, mum the good
+  fairy Lady Sparkalot (a first drawing of her, the scene's own), and
+  Emma Rapunzel, at the window; the fairy raises her wand, the tower
+  comes up to its height and takes Rapunzel with it, the braid comes
+  down; "This one's for you, Emma and Mats. Love, Dad". 45 s, a tap
+  skips it. A device's first plain start tells it, in the opening story's
   place (that one is told at the start after it), and the title's
   STORY board tells it again; `?scene=origin` shows it, `?origin=1|0`
   tells it at a visit's start or not (branch `element/how-it-began`,
@@ -6380,3 +6383,40 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     before and after, mum's poses enlarged beside dad's, her beat
     and what follows); not played, not seen moving but in a film of
     frames, nothing heard, not tried in the app.
+- 2026-12-03: How it began, who they are and who they become
+  (`element/how-it-began`). Simon, of the family as it was drawn: Mats
+  has blond hair of middling length; Emma has long brown-blond hair,
+  as her mother has; Emma is Rapunzel in the game, so to speak, and
+  mum is Lady Sparkalot, the enchanting fairy (not in the game yet,
+  no sprite of her).
+  - Hair (`art/origin.js`): one ramp between brown and blond for Emma
+    and mum (`LOOK.fair`); Emma at five has it long down her back with
+    one bow (two blond bunches before), Emma ten years on the same
+    colour, mum long down her back (chestnut to her shoulders before);
+    Mats a blond mop over his ears with a fringe (short with a tuft
+    before).
+  - Who they become: the change was dad's and Mats's, mum only had a
+    star twinkle and Emma stayed on the lawn while Rapunzel had been
+    at the window since the drawing. Now all four are changed at
+    once. Emma is gone from the lawn in her puff and is Rapunzel at
+    the tower's window half a second later (the game's own Rapunzel,
+    golden hair and all). So the little tower's window is empty until
+    then (`top.nobody` in `background.js`): it waits ten years for
+    her. And she is taken up with the tower when it grows, which is
+    what "Rescue me!" then means.
+  - Lady Sparkalot (`art/origin.js` drawFairy, 34 x 41 art px, four
+    frames: her wings' beat, the wand before her or raised): mum's
+    face and hair, a small crown with a star, a long gown in her
+    cardigan's lilac with gold stars and a gold sash, two pairs of
+    pale wings with a pink vein, a wand whose star is the one she
+    wore in her hair. She hovers at dad's side, and she raises her
+    wand before the tower comes, sparks falling from it while it
+    grows: mum makes it happen. It is a first drawing, the scene's
+    own figure and no sprite of the game: how Lady Sparkalot looks
+    and what she does in a round is still to be decided.
+  - 45 s now (the change takes half a second longer); nothing before
+    mum's beat is moved.
+  - How it was checked: `origin.mjs` (nobody at the window until the
+    change, who is what before and after it, Emma gone from the lawn,
+    the fairy's wand while the tower grows). Seen in still pictures
+    of a headless browser and a film of frames; nothing heard.
