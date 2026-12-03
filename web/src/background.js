@@ -155,6 +155,9 @@ const GLOWS = ['#8ff5dc', '#ffd596', '#ffd34a'];      // the colours of what goe
 const FACE = { nicheUp: 52, clockUp: 156 };
 const DOVES = { share: [0.16, 0.34], near: 420, past: 160, fly: [150, 210], beat: 9, time: 2.6 };
 const QUARTER = Math.PI / 2;
+// The leaves in the wind (audio.js weather): they thin out from this height to the treeline; how much of them a
+// gust of the forest's own, a storm's gust and a breeze are heard in. An owl in the picture calls every so many seconds.
+const LEAVES = { thin: 36000, gust: 0.45, storm: 1, breeze: 0.5 }, OWL_CALLS = [9, 22];
 const FIRST_DOVE = 4;             // the lowest storey doves sit on: above the lawn's picture on the tallest screen (as towerwall.js FIRST_STOREY)
 const SIDES = [-1, 1], FLIP = { flip: true }, FLIP_SHADE = { flip: true, tint: '#a6b0b6' }, SOFT_ADD = { soft: true, blend: 'add' }, HALO_GLOW = { glow: 0.5 };      // (the right gargoyle is round the tower from the light)
 
@@ -171,6 +174,8 @@ export class Background {
     this.fireOpt = { flip: false, glow: 0.8 };
     this.fireTime = 0;
     this.doves = new Map();      // the doves that have flown up in this round: the storey they sat on -> when they went
+    this.struck = new Set();     // the clocks that have struck in this round, by their storey (drawHung)
+    this.owlSeen = false; this.owlIn = 4;      // an owl was drawn in this frame; seconds until one calls (hear)
     this.handOpt = { rot: 0 };
     this.clock = { at: -1, long: 0, short: 0 };      // the tower's clock: the second it was last read in, and its two hands' places of twelve
     this.wood = null;            // the dark wood: { from, to } (px), the stretch of the forest where no light comes through the leaves; null: none (setWood)
@@ -212,7 +217,7 @@ export class Background {
   // its theme's recipe, and when the theme comes round again what that leaves open is rolled from the round's seed).
   // setWall(null) gives the tower its own plan back.
   setWall(st, cam) {
-    this.doves.clear();      // (a stage is another piece of the tower, though it may be built at heights he has climbed before)
+    this.doves.clear(); this.struck.clear();      // (a stage is another piece of the tower, though it may be built at heights he has climbed before)
     if (!st) { this.wall = null; return; }
     const R = stageRecipe(st, this.wallSeed || 0);
     this.wall = stageWall(R, Math.floor(cam.layerY(PARALLAX_TOWER) / TILE_H), st.n, R.roses);
@@ -233,7 +238,7 @@ export class Background {
   skyColors(cam) { return skyAt(cam.y); }
 
   // A new round reseeds what can touch gameplay (the gusts that swing the braid).
-  reset(rng) { this.atmo.reset(rng); this.lights.reset(); this.doves.clear(); }
+  reset(rng) { this.atmo.reset(rng); this.lights.reset(); this.doves.clear(); this.struck.clear(); }
 
   // Horizontal offset of the braid at world height y (a slow travelling wave).
   braidX(y, time) {
@@ -389,7 +394,7 @@ export class Background {
     }
     this.drawWindows(g, cam, camF, time, world);
     const blockers = world ? world.platforms.filter((p) => p.kind === 'balcony' || p.kind === 'gate') : [];
-    this.drawHung(g, cam, camF, time, wall, blockers);
+    this.drawHung(g, cam, camF, time, wall, blockers, world);
     this.drawFestive(g, cam, camF, wall, blockers);
     this.drawDoves(g, cam, camF, time, wall, blockers, world);
     // the tower's foot (art/tower.js): its plinth, the witch's gate and her arms, over the lowest tiles and the first string course
@@ -423,7 +428,7 @@ export class Background {
   // dark (toward sunset and at night, in the deep forest's shade, under a storm), each at its own moment, and its
   // light is drawn after the veil (drawHungLights). A banner blows in whatever wind there is: the rain's breeze, the
   // forest's gusts, a storm's blow. Where it snows, snow lies on a lantern's roof and on a banner's rod.
-  drawHung(g, cam, camF, time, wall, blockers) {
+  drawHung(g, cam, camF, time, wall, blockers, world) {
     const A = this.art.hung, lamps = this.lamps, weather = this.weather;
     lamps.length = 0; this.fires.length = 0;
     const dark = this.dark = Math.max(lanternAmount(cam.y), deepForestAmount(cam.y), Math.min(1, weather.num('grey') * 2), this.gloom);
@@ -435,7 +440,13 @@ export class Background {
       if (!c || (this.top && ly > this.top.sill - 420)) continue;
       const w = windowAt(i), side = w.side === 'L' ? 'R' : 'L', flip = side === 'R';
       if (blockedBy({ side, ly }, blockers)) continue;
-      if (clock) { this.drawClock(g, W / 2 - w.x + cam.ox, H - (ly - camF) + cam.oy - FACE.clockUp); continue; }
+      if (clock) {
+        const cy = H - (ly - camF) + cam.oy - FACE.clockUp;
+        this.drawClock(g, W / 2 - w.x + cam.ox, cy);
+        // it strikes once as he climbs past it, in a round
+        if (world && world.started && !this.struck.has(i) && cy > H * 0.3 && cy < H * 0.7 && world.audio && world.audio.strike) { this.struck.add(i); world.audio.strike(); }
+        continue;
+      }
       const skin = wall.skinAt(Math.floor((ly + 60) / TILE_H));
       if (skin && skin.kind === 'mended') continue;
       const x = W / 2 - w.x + cam.ox, base = H - (ly - camF) + cam.oy;
@@ -556,7 +567,7 @@ export class Background {
       let t0 = this.doves.get(i);
       if (t0 === undefined && pl && pl.alive) {      // (by where both are in the picture: the wall goes by more slowly than he climbs)
         const under = cam.sy(pl.y + pl.h) - sy;
-        if (under < DOVES.near && under > -DOVES.past) { t0 = time; this.doves.set(i, time); }
+        if (under < DOVES.near && under > -DOVES.past) { t0 = time; this.doves.set(i, time); if (world.started && world.audio && world.audio.doves) world.audio.doves(); }
       }
       const t = t0 === undefined ? -1 : time - t0;
       if (t > DOVES.time) continue;
@@ -936,6 +947,7 @@ export class Background {
           g.rect(cx + dx - 1 + look, cy - 1, 3, 3, '#2a1a10', amount);
         }
         if (this.gloom > 0.01) this.glows.push(cx, cy, WOOD.owl[0], WOOD.owl[1], 2);
+        if (amount > 0.5 && cy > 0 && cy < H) this.owlSeen = true;      // (it is heard, now and then: hear)
       }
     }
   }
@@ -1061,21 +1073,36 @@ export class Background {
 
   // No weather indoors: no gusts, fog, leaves or string lights.
   updateAtmosphere(dt, cam, time, world) {
-    if (this.inside) { if (world && world.audio && world.audio.weather) world.audio.weather(0, 0); return; }      // (its rain and wind are not heard in here)
+    if (this.inside) return;      // (its rain and wind are not heard in here: nobody asks for them, and they fall silent, audio.js hold)
     this.atmo.update(dt, cam, time, world);
     const kind = world && world.weatherKind ? world.weatherKind() : 'clear';
     // a storm draws up: it is said, and a first thunder rolls, well before its first gust
     if (world && world.toast && WEATHER[kind] && WEATHER[kind].gusts && !this.weather.b.gusts) { world.toast('A storm is coming!', '#cfe0ff', 2.6); if (world.audio && world.audio.thunder) world.audio.thunder(); }
     // ... and that it has passed
-    else if (world && world.toast && WEATHER[kind] && !WEATHER[kind].gusts && this.weather.b.gusts) world.toast('The storm has passed', '#ffe9a8', 2.2);
+    else if (world && world.toast && WEATHER[kind] && !WEATHER[kind].gusts && this.weather.b.gusts) { world.toast('The storm has passed', '#ffe9a8', 2.2); if (world.audio && world.audio.stormPassed) world.audio.stormPassed(); }
     this.weather.want(kind);
     this.weather.update(dt, time, world && world.audio);
+    this.hear(dt, cam, world && world.audio);
     // the sleigh's bells, as it comes in (where it is night and Christmas)
     if (this.festive && world && world.audio && world.audio.jingle) {
       const ride = this.sleighRide(time);
       if (ride.u < 0.2 && ride.n !== this.sleighHeard && nightAlpha(cam.y) > SLEIGH_RIDE.night) { this.sleighHeard = ride.n; world.audio.jingle(7, 0.7); }
     }
     this.lights.update(dt, cam, time, world, this.atmo.gustEnv());
+  }
+
+  // What is heard out here besides what happens to the prince: the weather's beds, the rain, the wind, and the
+  // leaves it goes through where the trees have some (a gust of the forest's own, on a fine day, is heard in them
+  // and in nothing else); and now and then an owl, where one looks out of its knot hole in this frame (drawOwls).
+  hear(dt, cam, sound) {
+    if (!sound || !sound.weather) return;
+    const w = this.weather, leafy = 1 - smoothstep(invLerp(LEAVES.thin, TREELINE_Y, cam.y));
+    sound.weather(w.hiss, w.air, w.gusting, leafy * (LEAVES.gust * this.atmo.gustEnv() + LEAVES.storm * w.gusting + LEAVES.breeze * w.air));
+    if (this.owlSeen) {
+      this.owlSeen = false;
+      this.owlIn -= dt;
+      if (this.owlIn <= 0) { this.owlIn = OWL_CALLS[0] + Math.random() * (OWL_CALLS[1] - OWL_CALLS[0]); if (sound.hoot) sound.hoot(); }
+    }
   }
 
   // Fireflies wander, gather in a loose orbit around lanterns and scatter

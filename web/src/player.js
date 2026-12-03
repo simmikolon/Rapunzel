@@ -394,6 +394,7 @@ export class Player {
     this.landedOn = null;
     this.trailT -= dt;
     if (this.trailT <= 0) { this.trailT = 1 / 40; this.world.particles.boostTrail(this.x - this.facing * this.fig.nozzleX, this.y + this.fig.nozzleY - 42); }
+    this.world.audio.rocket(1);      // it is heard for as long as it burns (audio.js: it stops by itself when this does)
   }
 
   // World detected the feet crossing a platform surface while falling.

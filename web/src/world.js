@@ -59,6 +59,18 @@ const RESCUE_MIN = 100;
 
 const LORD_LEFT = { flip: true }, LORD_ON_MANTEL = 112;      // (the mantel's top over the fireplace's landing, art/chimney.js)
 
+// What is heard besides the bounce (audio.js): what a thing to land on is made of (`surface`; a ledge inside the
+// tower is stone whatever it is); which of them rain splashes on and snow lies on (weather.js CAPPED, and the
+// landings); the voice of an enemy sent off by a pogo or the boost, for those that say nothing themselves; and
+// how high the mount under each of them neighs (the prince's hobby horse, Lord Springalot's pony).
+const MATERIAL = { branchL: 'leaf', branchR: 'leaf', ribbon: 'silk', balcony: 'stone', step: 'stone', gate: 'stone', vaultFloor: 'stone', flue: 'stone', gallery: 'boards', swing: 'boards', kettle: 'metal', damper: 'metal' };
+const WEATHERED = { branchL: 1, branchR: 1, balcony: 1, swing: 1, step: 1, gate: 1 };
+const KO = { crow: 'crowOut', spider: 'spiderOut', squirrel: 'squirrelOut', bat: 'batOut', witch: 'witchOuch', scissors: 'witchOuch' };
+const NEIGH = { prince: 1, lord: 1.3, kid: 1.3 };
+// Inside the tower, where nothing else is to be heard: a drop of water every so many seconds (not in the rooms
+// above the belfry, which have sounds of their own, rooms.js; not in the treasury).
+const DRIPS = [5, 13];
+
 // Before the round starts the prince hops on the lawn by himself.
 const UNDER_AT = 0.08;      // what hangs under a ledge in a room above the belfry (rooms.js): this far from the ledge's middle toward its tip, in its lengths
 const IDLE_INPUT = { axis: 0, usingTilt: false, boostHeld: false, consumeBoost: () => false };
@@ -177,6 +189,7 @@ export class World {
     this.gingerSaid = false;      // this round has said what a gingerbread man is for
     this.snapSaid = false;        // this round has said what a snapping plant is
     this.toasts = [];
+    this.dripIn = DRIPS[0];        // seconds until a drop is heard inside (ambience)
     this.over = false;
     this.overT = 0;
     this.started = false;
@@ -263,6 +276,7 @@ export class World {
     this.player.maxY = this.player.y;    // the hops on the lawn were not a climb
     this.player.launch();
     this.audio.start();
+    this.audio.neigh(NEIGH[this.player.who], 0.3);
   }
 
   // The title's idle hop; a no-op while he is already in the air.
@@ -315,7 +329,7 @@ export class World {
 
     this.level.generateUpTo(this.cam.top + 900);
     this.cull();
-    if (this.started) this.events();
+    if (this.started) { this.events(); this.ambience(dt); }
     // cut braid pieces fall out of the view and are forgotten
     if (this.braidCut.pieces.length) {
       const camF = this.cam.layerY(PARALLAX_TOWER);
@@ -431,7 +445,7 @@ export class World {
     gate.used = true;
     this.passage = { gate, t: 0, switched: false };
     this.player.frozen = true;
-    if (gate.gold && !gate.chimney) this.audio.goldDoor(); else this.audio.gate();
+    if (gate.gold && !gate.chimney) this.audio.goldDoor(); else if (gate.exit) this.audio.stageDoor(); else this.audio.gate();
   }
   updatePassage(dt) {
     const ps = this.passage, pl = this.player;
@@ -633,6 +647,7 @@ export class World {
     this.bg.weather.want(this.weatherKind(), true);      // at the door again: the weather the stage begins with
     this.nextWitchY = Math.max(this.nextWitchY, y + 3000);
     this.toast(this.lives === 1 ? 'Last life!' : `${this.lives} lives left`, this.lives === 1 ? '#ff9ab0' : '#fff2a8', 2.2);
+    if (this.lives === 1) this.audio.lastLife();
     this.onRetry(pl, this.level.stage, cause);
   }
   onDark(pl, d) {}                          // and here
@@ -773,7 +788,7 @@ export class World {
   onHedgehogBristle(e) { this.audio.bristle(); if (!this.hogSaid) { this.hogSaid = 1; this.toast('A hedgehog! Not to be landed on!', '#ffd98a', 2.4); } }
   onHedgehogFlip(e) { this.audio.hogFlip(); if (this.hogSaid < 2) { this.hogSaid = 2; this.toast('His belly is bouncy!', '#ffe9a0', 2); } }
   onHedgehogSpring(pl, e) { this.audio.spring(); this.particles.landingDust(e.x, e.top, 0.7); this.cam.shake(2, 0.1); }
-  onHedgehogUp(e) {}
+  onHedgehogUp(e) { if (this.inView(e)) this.audio.hogUp(); }
 
   // The gargoyle (enemies.js Gargoyle): he wakes on the wall (stone grinds, crumbs fall), leaps, lands on the other
   // edge, and a pogo or the boost breaks him.
@@ -839,7 +854,7 @@ export class World {
   }
   onSnapperOpen(e) { if (this.inView(e)) { this.audio.snapOpen(); if (!this.snapSaid) { this.snapSaid = true; this.toast('It snaps! Bounce on it when it is shut', '#d9a0e0', 2.6); } } }
   onSnapperShut(e) { if (this.inView(e)) this.audio.snap(); }
-  onSnapperDazed(e) { this.particles.stars(e.x, e.top + 10); }
+  onSnapperDazed(e) { this.audio.daze(); this.particles.stars(e.x, e.top + 10); }
   onSnapperSpring(pl, e) {}
   inView(e) { return e.y > this.cam.y - 40 && e.y < this.cam.top + 40; }
 
@@ -909,7 +924,7 @@ export class World {
     const pl = this.player;
     if (k.kind === 'sun') {
       this.suns++;
-      this.audio.pickup();
+      this.audio.sun();
       this.particles.sparkles(k.x, k.y, 8);
     } else if (k.kind === 'lantern') {
       pl.boost = 3;
@@ -978,11 +993,21 @@ export class World {
     this.fields = this.fields.filter((f) => f.alive);
   }
 
+  // What is heard where nothing happens: inside the tower, under the belfry's rooms, water drips somewhere.
+  // (For the ear only; Math.random, so no stream of the round's is touched.)
+  ambience(dt) {
+    if (!this.place.inside || this.vault || this.over) return;
+    this.dripIn -= dt;
+    if (this.dripIn > 0) return;
+    this.dripIn = DRIPS[0] + Math.random() * (DRIPS[1] - DRIPS[0]);
+    if (!this.roomOf(this.player)) this.audio.drip();
+  }
+
   // Height milestones
   milestones() {
     if (this.heightM < this.nextMilestone) return;
     this.toast(`${this.nextMilestone} m`, '#fff2a8', 1.4);
-    if (this.nextMilestone % 500 === 0) this.audio.milestone();
+    if (this.nextMilestone % 500 === 0) this.audio.milestone(); else this.audio.mark();
     this.nextMilestone += 100;
   }
 
@@ -1059,11 +1084,11 @@ export class World {
     if (wood && !wood.said && pl.maxY > wood.from - 500 && pl.maxY < wood.to) { wood.said = true; this.toast('The dark wood', '#bff3e2', 2.4); }
     // A stage's end comes into view: where it goes on is said.
     const st = this.route && this.level.stage;
-    if (st && st.end && !st.end.said && pl.maxY > st.end.floorY - 700) { st.end.said = true; this.toast(st.top ? 'To Rapunzel!' : 'To the door!', '#fff2a8', 2); }
+    if (st && st.end && !st.end.said && pl.maxY > st.end.floorY - 700) { st.end.said = true; this.toast(st.top ? 'To Rapunzel!' : 'To the door!', '#fff2a8', 2); this.audio.hint(); }
     // Inside the tower a new floor says its name (in stages the stage has said it).
     if (this.place.inside && !this.route) {
       const floor = this.level.zone(pl.maxY).name;
-      if (floor !== this.floorName) { this.floorName = floor; this.toast(floor[0].toUpperCase() + floor.slice(1), '#e9e6f7', 2.2); }
+      if (floor !== this.floorName) { this.floorName = floor; this.toast(floor[0].toUpperCase() + floor.slice(1), '#e9e6f7', 2.2); this.audio.floor(); }
     }
     this.milestones();
   }
@@ -1150,12 +1175,19 @@ export class World {
       return;
     }
     else if (p.dry) { this.audio.weakBounce(); this.particles.crumble(pl.x, pl.y, 60, true, p.style === STONE_STYLE ? INSIDE.rubble : null); }
-    else { this.audio.bounce(pl.combo); }
+    else { this.audio.bounce(pl.combo); this.audio.surface(p.style === STONE_STYLE ? 'stone' : MATERIAL[p.kind]); }
+    this.landedIn(p);
     if (p.style === STONE_STYLE) this.particles.landingDust(pl.x, pl.y, 0.9);      // a stone ledge: dust, no leaves
     else if (p.kind === 'branchL' || p.kind === 'branchR') this.particles.leaves(pl.x, pl.y, p.dry ? 2 : 5);
     else if (p.kind === 'ribbon') this.particles.petals(pl.x, pl.y, 4);
     else if (p.kind === 'swing') this.particles.landingDust(pl.x, pl.y, 0.6);
     else this.particles.landingDust(pl.x, pl.y, 1.4);
+  }
+  // What lies on the thing he landed on, out in the weather: snow packs down under him, rain flies up.
+  landedIn(p) {
+    if (this.place.inside || this.vault || !WEATHERED[p.kind]) return;
+    const w = this.bg.weather;
+    if (w.has('caps') > 0.5) this.audio.snowStep(); else if (w.num('rain') > 0.3) this.audio.splash();
   }
   // The lawn before the round: small hops at rest, the countdown's beats, then
   // the launch. Player.land() set bounceVy from the ground; this has the last word.
@@ -1188,6 +1220,7 @@ export class World {
       this.showoffPending = false;
       this.showoff = { t: 0, dur: (2 * SHOWOFF_VY) / GRAVITY };
       this.particles.sparkles(pl.x, pl.y + 40, 10, '#ffd04a');
+      this.audio.flourish();
     }
     if (p && p.dry && p.used) {
       if (p.kind === 'cloud') { this.audio.dissolve(); this.particles.cloudPuff(p.x, p.y, p.w, 16); }
@@ -1196,15 +1229,26 @@ export class World {
   }
   onPlayerBoost(pl) { this.audio.boost(); this.particles.sparkles(pl.x, pl.y, 8, '#ffd04a'); }
   onPlayerBonk(pl, p) { this.audio.bonk(); this.particles.stars(pl.x, pl.headY); this.cam.shake(5, 0.2); }
-  onPlayerStomp(pl, e) { this.audio.stomp(); this.stomps++; this.cam.shake(3, 0.15); }
+  onPlayerStomp(pl, e) { this.audio.stomp(); if (KO[e.kind]) this.audio[KO[e.kind]](); this.stomps++; this.cam.shake(3, 0.15); }
   onBoostPunch(pl, e) {
-    this.audio.stomp(); this.stomps++;
+    this.audio.stomp(); if (KO[e.kind]) this.audio[KO[e.kind]](); this.stomps++;
     this.particles.sparkles(e.x, e.y, 14, '#ffd04a');
     this.cam.shake(4, 0.15);
     this.toast(`+${PUNCH_SUNS}`, '#ffe9a0', 0.9);
   }
-  onPlayerHurt(pl, src) { this.tally.hurts++; this.audio.hurt(); this.particles.hurtPuff(pl.x, pl.y + 100); this.cam.shake(10, 0.35); }
-  onPlayerDie(pl, cause) { if (this.canRetry) this.audio.hurt(); else this.audio.gameOver(); this.cam.shake(14, 0.5); }      // (no game-over tune while he goes on from a door)
+  // (the mount under him whinnies; down to his last heart, it is heard beating)
+  onPlayerHurt(pl, src) {
+    this.tally.hurts++;
+    this.audio.hurt(); this.audio.whinny(NEIGH[pl.who]); if (pl.hearts === 1) this.audio.lowHeart();
+    this.particles.hurtPuff(pl.x, pl.y + 100); this.cam.shake(10, 0.35);
+  }
+  // (a fall is heard falling; no game-over tune while he goes on from a door: a life lost has three notes of its own)
+  onPlayerDie(pl, cause) {
+    const fell = cause === 'fell';
+    if (fell) this.audio.fall();
+    if (this.canRetry) this.audio.lifeLost(fell ? 0.45 : 0); else this.audio.gameOver(fell ? 0.5 : 0);      // (a last heart has just been heard: onPlayerHurt)
+    this.cam.shake(14, 0.5);
+  }
 
   // ------------------------------------------------------------------- draw
   // The room above the belfry a platform belongs to (rooms.js), or null: the

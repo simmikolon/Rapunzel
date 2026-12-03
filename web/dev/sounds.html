@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sir Bouncealot sounds</title>
+<style>
+body{background:#1e3c3f;margin:0;padding:16px;font-family:monospace;color:#cde;-webkit-text-size-adjust:100%}
+h2{font-size:15px;margin:22px 0 8px;color:#ffe9a0}
+p{max-width:60em;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:14px;color:#f4ead0;background:#2c5357;border:2px solid #4a7c80;border-radius:6px;padding:10px 12px;touch-action:manipulation}
+button:active{background:#4a7c80}
+button.new{border-color:#ffd04a;color:#fff2a8}
+button.on{background:#7a5a1c}
+#all{margin-top:10px}
+</style>
+</head><body>
+<p>Every sound of the game (dev tool). Each is made by code in <code>src/audio.js</code>: tap one to hear it. The
+ones with a golden rim are new (<span id="day"></span>). If the first tap is silent, tap again. The check
+<code>tools/checks/sounds.mjs</code> renders the same list and measures it.</p>
+<div class="row"><button id="newOnly">only the new ones</button><button id="run">play the new ones, one after the other</button></div>
+<div id="board"></div>
+<script type="module">
+import { audio } from '../src/audio.js';
+import { SOUNDS, BEDS, NEW } from './sounds.js';
+document.getElementById('day').textContent = NEW;
+const board = document.getElementById('board');
+const fresh = [];
+const add = (parent, label, isNew, play) => {
+  const b = document.createElement('button');
+  b.textContent = label;
+  if (isNew) b.className = 'new';
+  b.addEventListener('click', () => { audio.unlock(); if (audio.muted) audio.setMuted(false); play(b); });
+  parent.appendChild(b);
+  return b;
+};
+for (const [group, list] of SOUNDS) {
+  const h = document.createElement('h2'), row = document.createElement('div');
+  h.textContent = group; row.className = 'row';
+  board.append(h, row);
+  for (const [label, name, args = [], isNew] of list) { const play = () => audio[name](...args); add(row, label, isNew, play); if (isNew) fresh.push([label, play]); }
+}
+// what stays: asked for in every frame for its seconds, as the game's world asks
+const h = document.createElement('h2'), row = document.createElement('div');
+h.textContent = 'What stays as long as it lasts: rain, wind, leaves, the rocket'; row.className = 'row';
+board.append(h, row);
+let running = 0;
+for (const [label, seconds, ask, isNew] of BEDS) {
+  add(row, `${label} (${seconds} s)`, isNew, (b) => {
+    const mine = ++running, t0 = performance.now();
+    document.querySelectorAll('button.on').forEach((o) => o.classList.remove('on'));
+    b.classList.add('on');
+    const frame = () => {
+      const t = (performance.now() - t0) / 1000;
+      if (mine !== running || t > seconds) { b.classList.remove('on'); return; }
+      if (ask === 'rocket') audio.rocket(1); else { const v = ask(t); audio.weather(v[0], v[1], v[2], v[3]); }
+      requestAnimationFrame(frame);
+    };
+    frame();
+  });
+}
+document.getElementById('newOnly').addEventListener('click', (e) => {
+  const on = e.target.classList.toggle('on');
+  document.querySelectorAll('#board button').forEach((b) => { b.style.display = on && !b.classList.contains('new') ? 'none' : ''; });
+  document.querySelectorAll('#board h2').forEach((h) => { h.style.display = on && !h.nextElementSibling.querySelector('button.new') ? 'none' : ''; });      // (a group with nothing new in it)
+});
+document.getElementById('run').addEventListener('click', () => {
+  audio.unlock(); if (audio.muted) audio.setMuted(false);
+  fresh.forEach(([, play], i) => setTimeout(play, i * 1100));
+});
+window.__soundsReady = true;
+</script></body></html>

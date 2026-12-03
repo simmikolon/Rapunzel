@@ -293,6 +293,25 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The sounds gone through, not merged:** `element/sound-effects`
+  (decision log, 2026-12-03; the catalogue's FX and atmosphere, The
+  sounds). Simon asked for the missing effects (no music) and for a
+  wind more subtle and more varied. 44 effects more, among them what
+  he lands on, his horse, a fall and a life lost, the older enemies'
+  voices, the 100 m marks, a run of notes for an arc of suns, the
+  rocket while it burns, and for the ear only birds, an owl, the
+  clock, drops and the rooms' pieces. The wind is three voices and
+  every gust another one, 4.8 dB quieter on average (`WIND` in
+  `audio.js`, `level` the one number), with leaves in it where there
+  are trees. Rain and wind no longer go on in a pause and on the
+  towers' screen. `web/dev/sounds.html` has a button for every sound
+  (the new ones with a golden rim); `tools/checks/sounds.mjs` renders
+  and measures them. The simulator's reports are the same. Not one
+  sound was heard: Simon is to listen (the page first, then a round
+  outside, a storm, the inside, a room) and say what is too loud, too
+  much or wrong. If it is merged, the lines below that say "no sound
+  of its own" (the rooms, the wall, the rocket, the hobby horse) want
+  bringing up to date.
 - **The hobby horse, what is left:** in the Instagram portrait the
   horse peeks into the lower right and is cut by the ring; Lord
   Springalot's hand on his pony's dark mane is hard to see. Nothing of
@@ -429,6 +448,16 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
+- The sounds of `element/sound-effects` (not merged) were rendered
+  into buffers and measured (there, how loud, how long, the wind's
+  level and variety against the old one's), and the game was loaded
+  with them in a headless browser; none was heard, by anybody. To
+  listen for: whether the landing's material is too much under a
+  bounce heard so often, whether the horse is sweet or a nuisance,
+  whether the wind is now subtle enough and the whistling in some
+  gusts is welcome, whether the birds and the rooms' pieces are quiet
+  enough, and the levels on the phone's speaker (the wind's low voice
+  is mostly below what it gives).
 - The ribbons as a net were seen here in still pictures (a scene at
   40 m and 300 m before and after) and in a plan of the rows from 0 to
   80 m on four seeds, outside and inside, and measured with the bots;
