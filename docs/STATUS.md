@@ -6,9 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-03, `master` at "Merge element/splash" (a splash until
-the game is up: the wordmark, the prince bouncing, whose game it is;
-before it "Merge element/how-it-began", the story behind the game as
+As of 2026-12-03, `master` at "Merge element/tutorial" (the first
+tower's lessons: its lower 43 m laid by hand, where the game waits,
+and pictures that say what to do; before it "Merge element/splash", a
+splash until the game is up: the wordmark, the prince bouncing, whose
+game it is, "Merge element/how-it-began", the story behind the game as
 a scene, told at a device's first start and by the title's STORY
 board, "Merge element/sound-effects", the
 sounds gone through: effects for what was silent, a wind in three
@@ -37,7 +39,10 @@ braid: he bounces by himself, the player steers and boosts. Three hearts,
 enemies to stomp or dodge, power-ups in soap bubbles, suns to collect. The
 goal is Rapunzel's balcony at the tower's top: each time he reaches her
 the witch gets him off it and makes the tower higher, seven towers in all,
-each with something new and three lives. The title is a small sign with
+each with something new and three lives. The first tower's lower part
+is the tutorial: steering, the bow, the boost and the boost through an
+enemy, each the only way on, and the game waits until it is done. The
+title is a small sign with
 PLAY, which leads to the towers' screen: there he sees how far he is,
 chooses a tower he has reached, or switches to the endless climb (open
 from the start) and sets where it starts, its weather
@@ -49,6 +54,36 @@ The iOS shell around the same `web/` folder runs on Simon's iPhone Air
 from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The first tower's lessons** (decision log, 2026-12-03, two
+  entries; `element/tutorial`, `lessons.js`, `hud.js` drawHint, the
+  pictograms in `art/hud.js`): Simon asked for a tutorial with a free
+  hand; then, with the first pictures, for the boost through enemies
+  (very important) and perhaps dodging. No tower of its own and
+  nothing that stops the game: the first tower's lower 43 m are laid
+  by hand, the same every time, and they wait. Each thing is the only
+  way on: a branch at the right (steer right), one at the left (steer
+  left), a ribbon and a bow that throws him up, a floor out of a
+  bounce's reach (the boost), and one more over a crow that keeps over
+  him wherever he goes (the boost through an enemy: three suns and
+  "Boost through enemies!"). Under each is a floor across the width;
+  the camera stays with it until he has gone on, and who drops out of
+  the picture is carried back up in a bubble: no heart and no life is
+  lost down there, and the crow does not bite. What to do is said in
+  pictures: three arrowheads by the prince and, at the screen's edge,
+  how this player does it (a hand that holds a side or slides, a
+  leaning phone, a key; a hand on the flame's button; rings about the
+  crow). They are shown until the lessons have been passed once on a
+  device (one that has climbed the first tower counts as taught;
+  `?tutorial=1` shows them, `0` never); the layout stays for
+  everybody. Above the lessons the first tower has no creature that
+  bites, and a magpie: the first that costs a heart is met in the
+  second tower. The bots (120 runs each): a bold kid climbs the first
+  tower in 99 % (98 %) and the second in 59 % (57 %), a cautious kid
+  99 % and 44 % (53 %: another draw of the later stages); no bot lost
+  a life in the lessons, and the first stage is begun again after a
+  life lost 11 times (42 to 47 before). `tools/checks/lessons.mjs`
+  goes through it. The endless tower's reports are the same.
 
 - **The splash** (decision log, 2026-12-03; `element/splash`,
   `splash.js`, its box and its line in `index.html` and `style.css`):
@@ -370,6 +405,21 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The lessons, what is left:** dodging has no lesson. It wants a
+  danger in a bounce's way, and there the game cannot wait: either a
+  miss costs a heart or the creature does not bite and nothing is
+  learnt. Put to Simon, who had it merged without choosing: play the
+  crow first; if something is missed, a ring and a line on the first
+  creature that bites in the second tower (the small way), or a fifth
+  section with a crow across the way that only throws him back, in a
+  first tower of 80 m (the big one). The first tower is 43 of its
+  60 m lessons on every climb of it: whether that is long when it is
+  climbed again. The toast is the one thing said in words. Noted (the
+  catalogue's lessons to come): a first stomp, a heart and a
+  power-up's bubble, Lady Sparkalot as the one who shows it, a card at
+  the first meeting with each new creature, HOW TO PLAY on the
+  settings' sign.
+
 - **How it began and the splash, what is left:** Lady Sparkalot is a
   first drawing, the scene's own figure: how she looks and what she
   does in a round is to be decided (that her wand makes the tower
@@ -437,8 +487,9 @@ from the checkout; nothing is on TestFlight yet.
   zone.
 - **The towers, what is left:** Simon's to say: whether the stars' rule
   is the one he wants, and the tuning, which he put off on purpose (a
-  child bot climbs the first tower in 98 % of its runs and the second in
-  58 % since the ribbon net (35 % before it, since the swing is out); a
+  child bot climbs the first tower in 99 % of its runs and the second in
+  59 % with the lessons (98 % and 58 % since the ribbon net, 35 % before
+  it); a
   good bold bot climbs the first three always and the fourth in 91 %). Not decided:
   what reaching her gives, the last tower's end. The landing page still
   shows the old title. The settings could be a screen of their own like
@@ -529,6 +580,20 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The first tower's lessons were seen here in still pictures of a
+  headless browser only (the world stepped by hand, in a phone's
+  window and a desktop's, with each way to steer); not played, not
+  seen moving, not on a phone, the crow's caw not heard. Simon found
+  the first four good from their pictures and had all of it merged
+  after the crow's. On his phone the pictures show only with
+  `?tutorial=1` (in the app `-gameQuery "tutorial=1"`): his device has
+  climbed the first tower. To look at: whether the crow over his head
+  reads as "through it" and not as something to run from, whether the
+  hand at the screen's edge is seen while one looks at the prince,
+  whether the camera's waiting feels like being held back, how the
+  leaning phone's picture reads with tilt, and whether 43 m of
+  lessons are long the second time.
 
 - How it began and the splash were seen here in still pictures and
   films of a headless browser only (the scene's clock stepped by hand

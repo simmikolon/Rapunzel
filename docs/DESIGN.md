@@ -6684,3 +6684,12 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     with its ring, the tap that leads through it and Lord Springalot's
     rocket through it. Seen in still pictures of a headless browser;
     not played, not seen moving, not on a phone.
+- 2026-12-03: `element/tutorial` merged into `master` at Simon's word,
+  from the pictures and the bots' numbers. Of dodging he chose
+  nothing. Recommended to him: play the crow's lesson first; if
+  something is missed, a ring and a line on the first creature that
+  bites in the second tower, and a fifth section (a crow across the
+  way that only throws him back, in a first tower of 80 m) only if
+  that is not enough. On his own phone the pictures show only with
+  `?tutorial=1`: a device that has climbed the first tower counts as
+  taught.
