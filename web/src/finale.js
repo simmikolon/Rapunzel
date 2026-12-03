@@ -291,16 +291,27 @@ export class Finale {
     if (k > 0 && k < 1) for (let n = 0; n < 3; n++) if (this.rng.range(0, 1) < dt * 40) this.spark((this.rng.range(0, 1) < 0.5 ? -1 : 1) * (TOWER_W / 2 + this.rng.range(-10, 26)), this.rng.range(-H * 0.3, H * 0.8) - (cam.y - this.cam0), 60, 0.5, -this.speed * 0.5);
     for (const s of this.sparks) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; }
     this.sparks = this.sparks.filter((s) => s.t < s.life);
-    // what is heard
+    // what is heard: his landing, her door, each of his hops for joy, what she says, the ribbon and its stars; the
+    // witch's cackle and her broom, Rapunzel's fright, what the witch says (to them, to her trick, to the tower);
+    // the tower on its way up with the air rushing past, Rapunzel's call from up there, and the witch off again
     if (!this.live) this.say('up', 0, () => audio.whoosh());
     this.say('land', this.landT, () => { audio.bounce(2); audio.heart(); });
+    this.say('door', F.out[0], () => audio.creak());
     this.say('glad', this.landT + 0.35, () => audio.milestone());
+    for (let n = 1, at = this.landT + this.hopT; at < F.witch - 0.1; n++, at += this.hopT) this.say('hop' + n, at, () => audio.hop());
+    this.say('hero', F.hero[0], () => audio.voice('rapunzel', this.line('hero')));
     this.say('cheer', F.ribbon[0], () => audio.start());
     for (let i = 0; i < this.stars; i++) this.say('star' + i, F.ribbon[0] + 0.5 + i * 0.22, () => audio.chime(i));
     this.say('witch', F.witch, () => { audio.witchWarn(); audio.witchSwoosh(); });
-    this.say('spell', F.growSay[0], () => audio.spell());
+    this.say('gasp', F.witch + 0.25, () => audio.gasp());
+    this.say('halt', F.halt[0], () => audio.voice('witch', this.line('halt')));
+    this.say('word', F.spell[0], () => audio.voice('witch', TRICKS[this.trick].word));
+    this.say('spell', F.growSay[0], () => { audio.spell(); audio.voice('witch', this.line('grow')); });
     this.say('grow', F.grow, () => audio.towerGrow(F.growT));
+    if (this.speed > 1200 && this.skipT == null) audio.rush((this.speed - 1200) / 5000);      // (as its streaks are drawn: drawTop)
+    this.say('call', F.grow + 0.5, () => audio.voice('rapunzel', this.line('call')));
     this.say('stands', arrive - 0.05, () => { audio.towerStop(); audio.witchWarn(); });
+    this.say('off', arrive + 0.3, () => audio.witchSwoosh());
     // the picture shakes with the tower's speed, and once more as it stands
     const shake = k > 0 && k < 1 ? clamp(2 + this.speed / 1500, 2, 9) : t >= arrive && t < arrive + 0.3 ? 8 * (1 - (t - arrive) / 0.3) : this.jolt > 0 ? this.jolt : 0;
     if (this.jolt > 0) this.jolt -= dt * 24;
@@ -334,6 +345,7 @@ export class Finale {
     const P = this.prince, Wt = this.witch, hit = 0.4;
     if (tau < 1.4) { const q = along([[0, 150, 352], [hit, -30, 140], [0.8, -310, 290], [1.4, 150, 352]], tau); Wt.x = q.x; Wt.u = q.u; Wt.left = q.left; }
     this.gust = tau > 0.05 && tau < 0.95 ? Math.min(1, (0.95 - tau) * 4) : 0;
+    this.say('dive', FINALE.zap, () => audio.witchSwoosh());
     if (tau < hit) { P.pose = 'falling'; P.u = 0; return; }      // (he sees her coming)
     const k = tau - hit;
     P.behind = false; P.pose = 'falling';
@@ -355,11 +367,13 @@ export class Finale {
     else { const k = tau - off; P.x -= 250 * k; P.u = BALCONY.rail + 520 * k - 0.5 * 1700 * k * k; P.leap = true; P.behind = false; }
     this.say('frog', FINALE.zap + turn, () => { audio.poof(); this.burst(-BALCONY.stand, mid, 18, 260, 0.6, PUFF, 26); this.burst(-BALCONY.stand, mid, 10, 200, 0.5, GREEN); });
     this.say('croak', FINALE.zap + up + 0.1, () => audio.croak());
+    this.say('leap', FINALE.zap + off, () => audio.ribbit());
   }
   // A storm cloud over him, her lightning: he stands there black with soot, smoking, and then goes up like a cork.
   boltTop(tau, dt) {
     const P = this.prince, strike = 0.45, go = 0.95;
     this.cloud = clamp(tau / 0.35, 0, 1) * (1 - clamp((tau - 1.1) / 0.4, 0, 1));
+    this.say('cloud', FINALE.zap, () => audio.thunderWarn());
     if (tau < strike) { P.pose = 'standing'; return; }
     P.tint = FINALE.soot; P.pose = 'falling';
     if (tau < strike + 0.25) {
@@ -373,6 +387,7 @@ export class Finale {
     if (this.rng.range(0, 1) < dt * (tau < go ? 26 : 50)) this.spark(P.x + this.rng.range(-26, 26), P.u + this.fig.h * (tau < go ? 0.9 : 0.1), 40, 0.7, 120, SMOKE, 14);
     this.say('bolt', FINALE.zap + strike, () => { audio.thunderCrack(); this.jolt = 9; });
     this.say('cork', FINALE.zap + go, () => audio.whoosh());
+    this.say('gone', FINALE.zap + go + 0.5, () => audio.twinkle());
   }
   // Gone in a puff of smoke.
   poofTop(tau) {
@@ -421,9 +436,10 @@ export class Finale {
     if (t < B[0]) real.braidCut = { ly: 1e7, pieces: [], loose: true };
     else if (t < B[1]) { const k = (t - B[0]) / (B[1] - B[0]); real.braidCut = { ly: lerp(camF + H + 80, toLayer(-300), k * k * (3 - 2 * k)), pieces: [], loose: true }; }
     else real.braidCut = { ly: -Infinity, pieces: [] };
+    this.say('board', at + F.board[0], () => audio.sign());
     this.say('throw', at + B[0], () => audio.whoosh());
     this.say('braid', at + B[1] - 0.12, () => audio.poof(true));
-    this.say('answer', at + F.answer, () => audio.chime(2));
+    this.say('answer', at + F.answer, () => { audio.chime(2); audio.voice(this.game.who, this.line('answer')); audio.neigh(this.fig.neigh, 0.4); });
   }
   // --- her tricks, on the lawn: `t` seconds after its picture has opened; `f` is he ------
   // The bubble sets him down and bursts.
@@ -435,9 +451,11 @@ export class Finale {
   // He comes down head over heels, sits there and sees stars.
   shoveLawn(t, f, top, real, at) {
     const down = 0.9;
+    this.say('tumble', at + 0.05, () => audio.whistle(down - 0.1));
     if (t < down) { const k = t / down; f.x = lerp(-300, -150, k); f.y = lerp(top + 200, 0, k * k); f.rot = (1 - k) * TAU * 2.5; return; }
     f.x = -150; f.y = 0; f.pose = 'hurt'; f.dizzy = true; f.rot = Math.sin(t * 9) * 0.07; f.sq = clamp(1 - (t - down) / 0.15, 0, 1);
     this.say('thump', at + down, () => { audio.bonk(); real.particles.landingDust(this.m * f.x, 0, 2.2); real.cam.shake(6, 0.25); });
+    this.say('dizzy', at + down + 0.3, () => audio.daze());
   }
   // The frog drops in, hops twice toward the tower, and is himself again in a puff.
   frogLawn(t, f, top, real, at) {
@@ -447,12 +465,14 @@ export class Finale {
     else if (t < back) { const n = Math.floor((t - down) / 0.5), p = ((t - down) % 0.5) / 0.5; f.x = -200 + 45 * (n + p); f.y = 4 * 70 * p * (1 - p); f.leap = p > 0.08 && p < 0.92; }
     else { f.form = 'prince'; f.pose = 'standing'; f.x = -110; f.y = 0; }
     this.say('plop', at + down, () => { audio.croak(); real.particles.landingDust(this.m * f.x, 0, 0.8); });
+    this.say('hop', at + down + 0.5, () => audio.ribbit());
     this.say('back', at + back, () => { audio.poof(); real.particles.cloudPuff(this.m * -110, this.fig.h * 0.4, 150, 14); real.particles.sparkles(this.m * -110, this.fig.h * 0.5, 14, FINALE.magic[0]); });
   }
   // He comes down as fast as he went up, black with soot; it wears off.
   boltLawn(t, f, top, real, at) {
     const from = 0.25, down = 0.8;
     f.x = -150; f.tint = mixHex(FINALE.soot, '#ffffff', clamp((t - 1.0) / 0.8, 0, 1));
+    this.say('down', at + from, () => audio.whistle(down - from));
     if (t < from) { f.form = 'none'; return; }
     if (t < down) { const k = (t - from) / (down - from); f.y = lerp(top + 200, 0, k * k); return; }
     f.y = 0; f.pose = 'standing'; f.sq = clamp(1 - (t - down) / 0.18, 0, 1);

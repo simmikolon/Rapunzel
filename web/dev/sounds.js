@@ -11,7 +11,7 @@ export const SOUNDS = [
     ['hit: the horse whinnies', 'whinny', [1], N], ['hit: the pony', 'whinny', [1.3], N], ['down to the last heart', 'lowHeart', [], N],
     ['GO: the jingle', 'start'], ['GO: the horse neighs', 'neigh', [1], N], ['GO: the pony', 'neigh', [1.3], N],
     ['3', 'count', [3]], ['2', 'count', [2]], ['1', 'count', [1]], ['a hop on the lawn', 'hop'], ['the show-off flip', 'flourish', [], N],
-    ['he falls', 'fall', [], N], ['a life lost', 'lifeLost', [], N], ['the last life', 'lastLife', [], N], ['the round is over', 'gameOver'],
+    ['he falls', 'fall', [], N], ['a whistle down, 0.8 s', 'whistle', [0.8], N], ['a life lost', 'lifeLost', [], N], ['the last life', 'lastLife', [], N], ['the round is over', 'gameOver'],
   ]],
   ['What he lands on', [
     ['stone', 'surface', ['stone'], N], ['boards', 'surface', ['boards'], N], ['a branch', 'surface', ['leaf'], N], ['a ribbon', 'surface', ['silk'], N], ['iron', 'surface', ['metal'], N],
@@ -61,7 +61,11 @@ export const SOUNDS = [
   ['The weather', [
     ['thunder', 'thunder'], ['the storm has passed', 'stormPassed', [], N],
   ]],
-  ["A tower's finale", [
+  ["The opening story and a tower's finale", [
+    ['Rapunzel: "Rescue me!"', 'voice', ['rapunzel', 'Rescue me!'], N], ['Rapunzel: "My hero!"', 'voice', ['rapunzel', 'My hero!'], N], ['Rapunzel: "Even higher?!"', 'voice', ['rapunzel', 'Even higher?!'], N],
+    ['the witch: "Not so fast!"', 'voice', ['witch', 'Not so fast!'], N], ['the witch: "Grow, tower, grow!"', 'voice', ['witch', 'Grow, tower, grow!'], N], ['the witch: "Zap!"', 'voice', ['witch', 'Zap!'], N],
+    ['the prince: "On my way!"', 'voice', ['prince', 'On my way!'], N], ['Lord Springalot: "Here I come!"', 'voice', ['lord', 'Here I come!'], N],
+    ["Rapunzel's fright", 'gasp', [], N],
     ["the witch's spell", 'spell'], ['a frog', 'croak'], ['the tower grows', 'towerGrow', [2.8]], ['... and stands', 'towerStop'],
   ]],
   ['The signs', [
@@ -70,10 +74,13 @@ export const SOUNDS = [
   ]],
 ];
 
-// What stays as long as it is asked for (audio.js weather, rocket): [what the button says, seconds, and what is
-// asked for at second t of it: rain, breeze, gust, leaves; or `rocket`]. A gust is weather.js's: its curls show for
-// 0.9 s, then it blows, swelling and sinking.
+// What stays as long as it is asked for (audio.js weather, rocket, rush): [what the button says, seconds, what is
+// asked for at second t of it, whether it is new, and of which of them: the weather by default (rain, breeze, gust,
+// leaves), or `rocket` or `rush` (how much of it)]. A gust is weather.js's: its curls show for 0.9 s, then it
+// blows, swelling and sinking. The story's ride is story.js's: the braid's end falls fast, and slowly three times.
 const gust = (t, at = 0, dur = 2.4) => { const u = t - at; return u < 0 ? 0 : u < 0.9 ? 0.3 * u / 0.9 : u < 0.9 + dur ? 0.9 * Math.sin((Math.PI * (u - 0.9)) / dur) ** 2 : 0; };
+// (how fast the braid's end falls in the story, 0..1: fast, and slow where there is something to look at)
+const ride = (t) => (t < 0.3 || t > 8.3 ? 0 : Math.max(0, Math.min(1, 0.9 * Math.abs(Math.sin((Math.PI * (t - 0.4)) / 1.75)) ** 1.5)));
 export const BEDS = [
   ['rain', 6, (t) => [0.67, 0.22, 0, 0]],
   ['rain in the forest', 6, (t) => [0.67, 0.22, 0, 0.11], N],
@@ -83,34 +90,39 @@ export const BEDS = [
   ['a blizzard: 12 s, two gusts', 12, (t) => [0, 0.5, gust(t, 2) + gust(t, 7.5, 2.6), 0], N],
   ['snow falling', 6, (t) => [0, 0.12, 0, 0], N],
   ['a gust in the leaves, on a fine day', 4, (t) => [0, 0, 0, 0.45 * Math.sin((Math.PI * Math.min(t, 3.2)) / 3.2) ** 2], N],
-  ["Lord Springalot's rocket", 2.5, 'rocket', N],
+  ["Lord Springalot's rocket", 2.5, () => [1], N, 'rocket'],
+  ["the opening story: the night's wind at her window", 5, () => [0, 1, 0, 0], N],
+  ["the opening story: the air rushing past on the way down", 8.6, (t) => [ride(t)], N, 'rush'],
+  ['a tower grows: the air rushing past', 2.8, (t) => [Math.sin((Math.PI * t) / 2.8) ** 2], N, 'rush'],
 ];
+// One step of a bed: what `ask` says there is at second t is asked of `audio` (its weather, or `method`).
+export const askBed = (audio, ask, t, method = 'weather') => { const v = ask(t); if (v) audio[method](...v); };
 
 // What of audio.js is not a sound to list: how it works.
-export const INNER = ['constructor', 'unlock', 'use', 'setThroughSilent', 'primeSession', 'setMuted', 'toggleMute', 'tone', 'noise', 'bed', 'hold', 'weather', 'rocket', 'cue', 'running', 'ready'];
+export const INNER = ['constructor', 'unlock', 'use', 'setThroughSilent', 'primeSession', 'setMuted', 'toggleMute', 'tone', 'noise', 'bed', 'hold', 'weather', 'rocket', 'rush', 'cue', 'running', 'ready'];
 
 // `call` on `audio`, rendered into a buffer of `seconds` instead of played: its samples (Float32Array, at `rate`).
 // (An effect is all scheduled in the instant it is called, so it is called once and the buffer is rendered.)
 export async function render(audio, name, args = [], seconds = 3.2, rate = 44100) {
-  const live = audio.ctx, liveMaster = audio.master, liveNoise = audio.noiseBuf, muted = audio.muted, saved = { long: audio.longBuf, wx: audio.wx, jet: audio.jet };
+  const live = audio.ctx, liveMaster = audio.master, liveNoise = audio.noiseBuf, muted = audio.muted, saved = { long: audio.longBuf, wx: audio.wx, jet: audio.jet, air: audio.air };
   const off = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
   audio.muted = false;
   audio.use(off);
   try { audio[name](...args); } finally {
-    audio.ctx = live; audio.master = liveMaster; audio.noiseBuf = liveNoise; audio.muted = muted; audio.longBuf = saved.long; audio.wx = saved.wx; audio.jet = saved.jet;
+    audio.ctx = live; audio.master = liveMaster; audio.noiseBuf = liveNoise; audio.muted = muted; audio.longBuf = saved.long; audio.wx = saved.wx; audio.jet = saved.jet; audio.air = saved.air;
   }
   return (await off.startRendering()).getChannelData(0);
 }
-// A bed rendered for `seconds`: `ask(t)` is asked 50 times a second what there is, as the game's world would.
-export async function renderBed(audio, ask, seconds, rate = 44100) {
-  const live = audio.ctx, liveMaster = audio.master, liveNoise = audio.noiseBuf, muted = audio.muted, saved = { long: audio.longBuf, wx: audio.wx, jet: audio.jet };
+// A bed rendered for `seconds`: `ask(t)` is asked 50 times a second what there is, as the game's world would
+// (of the weather, or of `method`).
+export async function renderBed(audio, ask, seconds, rate = 44100, method = 'weather') {
+  const live = audio.ctx, liveMaster = audio.master, liveNoise = audio.noiseBuf, muted = audio.muted, saved = { long: audio.longBuf, wx: audio.wx, jet: audio.jet, air: audio.air };
   const off = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
   audio.muted = false;
   audio.use(off);
-  const say = (t) => { if (ask === 'rocket') audio.rocket(1); else { const v = ask(t); if (v) audio.weather(v[0], v[1], v[2], v[3]); } };
-  say(0);
-  for (let t = 0.02; t < seconds; t += 0.02) off.suspend(t).then(() => { say(t); off.resume(); });
+  askBed(audio, ask, 0, method);
+  for (let t = 0.02; t < seconds; t += 0.02) off.suspend(t).then(() => { askBed(audio, ask, t, method); off.resume(); });
   const buf = (await off.startRendering()).getChannelData(0);
-  audio.ctx = live; audio.master = liveMaster; audio.noiseBuf = liveNoise; audio.muted = muted; audio.longBuf = saved.long; audio.wx = saved.wx; audio.jet = saved.jet;
+  audio.ctx = live; audio.master = liveMaster; audio.noiseBuf = liveNoise; audio.muted = muted; audio.longBuf = saved.long; audio.wx = saved.wx; audio.jet = saved.jet; audio.air = saved.air;
   return buf;
 }

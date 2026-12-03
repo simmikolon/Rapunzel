@@ -11,7 +11,7 @@
 //   - the beds: rain and wind are there while they are asked for and silent soon after nobody asks (a pause, a
 //     menu); the rain is half of what it was until 2026-12-03 and still heard; the wind is not steady under a steady gust; no two gusts sound alike; a storm's gust is quieter
 //     than the one voice it was until 2026-12-03; the leaves are heard only where they are asked for; the rocket
-//     is there while it burns and gone when it stops;
+//     is there while it burns and gone when it stops, and so is the air rushing past (the story's ride, a tower growing);
 //   - a thing that is only drawn (audio.js cue) is silent at first sight and heard once each time its beat changes.
 import { launch, GAME } from './lib.mjs';
 
@@ -123,8 +123,13 @@ const r = await page.evaluate(async () => {
     audio.muted = false; audio.use(off2); audio.rocket(1);
     for (let t = 0.02; t < 1; t += 0.02) off2.suspend(t).then(() => { audio.rocket(1); off2.resume(); });
     const b = (await off2.startRendering()).getChannelData(0);
-    audio.ctx = keep.ctx; audio.master = keep.master; audio.noiseBuf = keep.noise; audio.muted = keep.muted; audio.jet = null; audio.wx = null; audio.longBuf = null;
+    audio.ctx = keep.ctx; audio.master = keep.master; audio.noiseBuf = keep.noise; audio.muted = keep.muted; audio.jet = null; audio.wx = null; audio.air = null; audio.longBuf = null;
     beds.rocket = { peak: measure(b).peak, while: rms(b, 0.3 * RATE, RATE), after: rms(b, 1.5 * RATE, 2 * RATE) };
+  }
+  {
+    // the air rushing past: at full speed for two seconds, at a tenth of it (a look on the story's way down), then nobody asks
+    const b = await renderBed(audio, (t) => (t < 2 ? [1] : t < 4 ? [0.1] : null), 5.5, RATE, 'rush');
+    beds.rush = { peak: measure(b).peak, fast: rms(b, RATE, 2 * RATE), slow: rms(b, 3 * RATE, 4 * RATE), after: rms(b, 5 * RATE, 5.5 * RATE) };
   }
   return out;
 });
@@ -168,8 +173,9 @@ ok(Math.max(...loud) / Math.min(...loud) > 1.25, `the gusts are as loud as each 
 ok(mean < OLD_GUST * WIND_UNDER, `a gust is ${f(mean, 4)} at its height: not under ${WIND_UNDER} of the ${OLD_GUST} it was`);
 ok(mean > OLD_GUST * 0.3, `a gust is ${f(mean, 4)} at its height: hardly heard`);
 ok(B.leaves.with > B.leaves.without * 1.5, `the leaves are not heard: ${f(B.leaves.without, 5)} without, ${f(B.leaves.with, 5)} with`);
+ok(B.rush.fast > 0.004 && B.rush.fast < 0.012 && B.rush.slow < B.rush.fast * 0.25 && B.rush.after < 0.0003 && B.rush.peak < 0.3, `the air rushing past: ${f(B.rush.fast, 4)} at full speed, ${f(B.rush.slow, 4)} at a tenth of it, ${f(B.rush.after, 5)} after, peak ${f(B.rush.peak)}`);
 ok(B.rocket.while > 0.01 && B.rocket.after < 0.0005 && B.rocket.peak < 0.3, `the rocket: ${f(B.rocket.while, 4)} while it burns, ${f(B.rocket.after, 5)} after, peak ${f(B.rocket.peak)}`);
 
-console.log(`${r.sounds.length} sounds rendered (${r.sounds.filter((s) => s.isNew).length} new); a gust ${f(mean, 4)} at its height (it was ${OLD_GUST}), pitched ${Math.min(...pitch)} to ${Math.max(...pitch)}; a storm ${f(B.storm.lo, 4)} to ${f(B.storm.hi, 4)}, its rain ${f(B.rain, 4)} (it was ${OLD_RAIN})`);
+console.log(`${r.sounds.length} sounds rendered (${r.sounds.filter((s) => s.isNew).length} new); a gust ${f(mean, 4)} at its height (it was ${OLD_GUST}), pitched ${Math.min(...pitch)} to ${Math.max(...pitch)}; a storm ${f(B.storm.lo, 4)} to ${f(B.storm.hi, 4)}, its rain ${f(B.rain, 4)} (it was ${OLD_RAIN}); the air rushing past ${f(B.rush.fast, 4)}`);
 if (fails.length) { console.log('FAILED:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log('sounds: all good');

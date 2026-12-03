@@ -1928,7 +1928,7 @@ false bow on the braid that is a moth and flies up.
 - 🔜 The sounds gone through (`web/src/audio.js`;
   `element/sound-effects`, not merged; decision log, 2026-12-03): every
   sound is synthesised, none is a file, and there is no music yet. What
-  was silent has a sound now, 44 effects more and two that stay:
+  was silent has a sound now, 47 effects more and three that stay:
   - the prince: what he lands on (stone, boards, a branch, a ribbon,
     iron under the bounce; snow or rain on it outside), his hobby horse
     (a neigh at GO, a whinny when he is hit; Lord Springalot's pony
@@ -1970,8 +1970,25 @@ false bow on the braid that is a moth and flies up.
   on a round's stream: the simulator's reports are the same.
   `web/dev/sounds.html` has a button for every sound;
   `tools/checks/sounds.mjs` renders them all and measures them. Nothing
-  of it was heard. 💡 left out: the opening story and the finale (as
-  they were), the parlour's pendulum and the wall's cuckoo clocks (the
+  of it was heard.
+  The opening story and a tower's finale (Simon asked for them after
+  the rest): whoever speaks in a bubble is heard, a pop and a syllable
+  for each of the line's in a voice of their own (`audio.voice`,
+  `VOICES`: Rapunzel high and wavering, the witch low and croaking,
+  the prince, Lord Springalot a third above him; no words, a babble
+  whose notes are the line's own, so a line sounds the same every
+  time). The story: the night's wind at her window, the witch's broom
+  each time she passes it, the air rushing past on the braid's way
+  down by its speed (`audio.rush`, `RUSH`), on each of the three looks
+  something that lives there (doves, a small bird, the owl), and his
+  horse neighs with his answer. The lawn's own world, which runs under
+  the story, is silent until it is seen. The finale: Rapunzel's door,
+  his hops for joy, her fright as the witch comes, the witch's word
+  for her trick, the same rush under the tower as it grows, Rapunzel's
+  call from up there, the witch off again, the board on the lawn, and
+  in the tricks the witch's dive, the cloud drawing up, the frog's
+  leap, a whistle down and the stars he sees.
+  💡 left out: the parlour's pendulum and the wall's cuckoo clocks (the
   cuckoo's tick is a warning), torches, banners and gargoyles' water
   (they would never stop), acorn plinks, weather through the windows.
 
@@ -6175,3 +6192,72 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   rain 0.0058 (6 dB less); its sound is as it was (noise above
   2.4 kHz). `sounds.mjs` holds it under 0.6 of what it was. Of the
   other sounds he said nothing yet.
+- 2026-12-03: The opening story and a tower's finale, heard
+  (`element/sound-effects`). Simon: the opening story and the finale
+  should be tackled too. They had been left as they were on purpose
+  (the entry above): the story with four sounds of its own in fourteen
+  seconds (the witch's cackle, the braid thrown, its end on the lawn,
+  a chime for his answer), a finale with nineteen in twenty.
+  - What was silent: every speech bubble; the ride down the tower,
+    eight seconds with one whoosh at its start; the night at her
+    window; the witch's broom; in the finale Rapunzel's door, her
+    fright, his hops for joy, the board coming down on the lawn, and
+    moments of the tricks (the witch's dive before the shove, the
+    cloud before the bolt, the frog's leap off the rail, the way down
+    again, the stars he sees).
+  - Speech (`audio.voice`, `VOICES` in `audio.js`): a bubble's pop,
+    then a syllable for each of the line's (five at most; counted by
+    its groups of vowels, a silent last e left out), in the speaker's
+    voice: Rapunzel a high triangle with a wide vibrato, the witch a
+    low saw that croaks, the prince a square, Lord Springalot the same
+    a third higher. No words and no sampled speech: the notes are
+    taken from the line's letters, so a line sounds the same every
+    time and no two lines alike; the last syllable is the longest and
+    goes up, further for a question. As quiet as the horse (a peak of
+    0.024 to 0.044; the bounce is 0.17): it marks who speaks and is
+    not meant to carry the line.
+  - The ride down (`audio.rush`, `RUSH`): a bed as the wind's are, a
+    low body and a hiss, both by the speed of the braid's end
+    (`STORY.rushAt`: 180 m/s is all of it), so it swells on the
+    stretches and sinks to next to nothing on the three looks; there
+    something that lives at that height is heard (`STORY.looks`:
+    doves' wings in the evening sky, a small bird between the
+    windows, the owl in the deep forest). At its fullest 0.0062 RMS,
+    between a gust (0.0039) and a storm's rain (0.0086), and lower
+    pitched than both. The night's wind at her window is the
+    weather's breeze, less of it toward the lawn (`STORY.wind`). The
+    same rush is under the tower while it grows in the finale, from
+    the speed at which its streaks are drawn.
+  - The lawn's own world runs under the story (the prince hops on
+    while it is told) and was heard from the tower's top all the way:
+    his hops, and since this branch the lawn's birds, the leaves and
+    the show-off flip. It is silent now while the picture is far above
+    the lawn (`STORY.handover`) and heard again where it is seen; a
+    change of mode gives it its sound back whatever became of the
+    story (`main.js` setMode). So the hops that were heard under the
+    witch and "Rescue me!" before are gone, on purpose.
+  - The witch's cackle is the one she had (`witchWarn`), her broom
+    the swoosh she had; nothing new was made where a sound was there
+    (the door is the gate's creak, the board the signs' own, the
+    frog's hops the greenhouse frog's, the stars the plant's daze).
+    New are the voices, Rapunzel's fright (`gasp`) and the rush; the
+    whistle of a fall is a sound of its own now (`whistle`, with a
+    length), for the shove's tumble and the bolt's way down.
+  - How high the mount under him neighs is the figure's
+    (`FIGURES.neigh` in `player.js`; it was a table in `world.js`),
+    since the story and the finale ask for it too.
+  - As before nothing is heard while the rest is skipped; the beds
+    fall silent by themselves (the rush after 0.3 s).
+  - How it was checked: the voices, the fright and the whistle are in
+    the list behind `web/dev/sounds.html` and `sounds.mjs` (which also
+    holds the rush: there at full speed, a quarter of it or less at a
+    tenth of the speed, silent after nobody asks). The story's and
+    every trick's finale were stepped by their clocks in a headless
+    browser with every sound written down: twelve of the story's own
+    now and the two beds, thirty-five of a finale's; no error; with a
+    tap that skips nothing more of them, and the lawn's world heard
+    at the end; Lord Springalot answers in his voice and his pony's.
+    `identity.sh` reads the reports the same. Nothing of it was
+    heard: whether the voices are sweet or silly, and whether the
+    rush is too much, is Simon's to say (`?story=1`,
+    `?scene=finale&trick=...`).

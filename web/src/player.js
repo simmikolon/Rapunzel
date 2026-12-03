@@ -23,11 +23,12 @@ import { rainbow, POWER_FX } from './powerups.js';
 //   nozzleY, nozzleX  where his rocket's nozzle is over his feet while it burns, and how far behind the pole
 //            (art/lord.js: its row in the burning pose, its column)
 //   rocket  null, or his rocket's numbers (config.js ROCKET_*): accel, maxVy, burn, tap, shield
+//   neigh   how high the mount under him neighs (audio.js neigh, whinny: the hobby horse 1, the pony higher)
 const ROCKET = { accel: ROCKET_ACCEL, maxVy: ROCKET_MAX_VY, burn: ROCKET_BURN, tap: ROCKET_TAP, shield: ROCKET_SHIELD };
 export const FIGURES = {
-  prince: { art: 'prince', h: PLAYER_H, bodyW: PLAYER_BODY_W, w: PLAYER_W, jump: 1, rocket: null, halo: 150, wingX: 16, wingY: 138, backX: 8 },
-  lord: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: 1, rocket: ROCKET, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34 },
-  kid: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: KID_JUMP, rocket: null, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34 },
+  prince: { art: 'prince', h: PLAYER_H, bodyW: PLAYER_BODY_W, w: PLAYER_W, jump: 1, rocket: null, halo: 150, wingX: 16, wingY: 138, backX: 8, neigh: 1 },
+  lord: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: 1, rocket: ROCKET, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34, neigh: 1.3 },
+  kid: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: KID_JUMP, rocket: null, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34, neigh: 1.3 },
 };
 
 // Those of them who climb the tower: the title's switch chooses between them.

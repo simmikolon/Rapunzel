@@ -296,7 +296,7 @@ from the checkout; nothing is on TestFlight yet.
 - **The sounds gone through, not merged:** `element/sound-effects`
   (decision log, 2026-12-03; the catalogue's FX and atmosphere, The
   sounds). Simon asked for the missing effects (no music) and for a
-  wind more subtle and more varied. 44 effects more, among them what
+  wind more subtle and more varied. 47 effects more, among them what
   he lands on, his horse, a fall and a life lost, the older enemies'
   voices, the 100 m marks, a run of notes for an arc of suns, the
   rocket while it burns, and for the ear only birds, an owl, the
@@ -308,10 +308,18 @@ from the checkout; nothing is on TestFlight yet.
   (the new ones with a golden rim); `tools/checks/sounds.mjs` renders
   and measures them. The simulator's reports are the same. Not one
   sound was heard here. Simon has listened and found the rain still a
-  bit loud: its hiss is halved (`RAIN` in `audio.js`, 6 dB less). Of
+  bit loud: its hiss is halved (`RAIN` in `audio.js`, 6 dB less). Then
+  he asked for the opening story and the finale too: whoever speaks in
+  a bubble has a voice (a pop and a babble of syllables, `VOICES`),
+  the braid's ride down has the air rushing past by its speed
+  (`RUSH`, `audio.rush`; under the growing tower too), the night's
+  wind is at her window, each look on the way has a sound of its
+  place, and the finale has Rapunzel's door, her fright, his hops,
+  the board and the tricks' missing moments. The lawn's world under
+  the story is silent until it is seen. Of
   the rest he has said nothing yet: he is to say what is too loud, too
   much or wrong (the page first, then a round outside, a storm, the
-  inside, a room). If it is merged, the lines below that say "no sound
+  inside, a room, `?story=1` and `?scene=finale&trick=frog`). If it is merged, the lines below that say "no sound
   of its own" (the rooms, the wall, the rocket, the hobby horse) want
   bringing up to date.
 - **The hobby horse, what is left:** in the Instagram portrait the
@@ -460,7 +468,14 @@ from the checkout; nothing is on TestFlight yet.
   whether the wind is now subtle enough and the whistling in some
   gusts is welcome, whether the birds and the rooms' pieces are quiet
   enough, and the levels on the phone's speaker (the wind's low voice
-  is mostly below what it gives).
+  is mostly below what it gives). The opening story's and the
+  finale's sounds were checked by their clocks only (every sound
+  written down as the scenes were stepped, all five tricks, a skip,
+  Lord Springalot): whether the voices' babble is sweet or silly,
+  whether Rapunzel, the witch and the prince are told apart, whether
+  the rush on the ride down is too much, and whether the story is now
+  too quiet at its start (his hops on the lawn are no longer heard up
+  there).
 - The ribbons as a net were seen here in still pictures (a scene at
   40 m and 300 m before and after) and in a plan of the rows from 0 to
   80 m on four seeds, outside and inside, and measured with the bots;

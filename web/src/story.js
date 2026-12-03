@@ -44,8 +44,17 @@ export const STORY = {
   // that is about once a day, and a tap skips it. In a browser never (Infinity): every page opened is a start, and
   // who comes back wants to play. (24 would be: at most once a day.)
   again: { app: 0, web: Infinity },
+  // What is heard of it (update). The night's wind at her window, as the weather's breeze (audio.js weather), and
+  // how much of it is left at the lawn; the air rushing past on the way down is at its loudest at this speed of
+  // the braid's end (m/s); and on each of the three looks something that lives there is heard, so long after the
+  // throw: doves on the wall in the evening sky, a small bird between the windows, an owl in the deep forest.
+  wind: [1, 0.25],
+  rushAt: 180,
+  looks: [[2.2, 'doves'], [4.15, 'tweet'], [5.85, 'hoot']],
 };
-const QUIET = new Proxy({}, { get: () => () => {} });      // the ride's world makes no sound
+// The ride's world makes no sound, and neither does the round's own on the lawn while the picture is far above
+// it (his hops, the lawn's birds): it is heard again where it is seen, on the last stretch.
+const QUIET = new Proxy({}, { get: () => () => {} });
 const INK = '#3b2a1e', PAPER = '#fffdf6';
 
 // A curve through points [x, y] that never overshoots (monotone cubic): the braid's fall through its keyframes.
@@ -118,7 +127,7 @@ export class Story {
   build() {
     const real = this.real, game = this.game;
     const show = this.show = new World({ art: game.art, input: game.input, round: { place: 'outside' } });
-    show.audio = QUIET;
+    show.audio = QUIET; real.audio = QUIET;      // (the round's world until the picture is its own: update)
     show.forceWeather = this.real.weatherKind();      // the weather of the lawn it ends on, all the way down (around Christmas it snows on her tower too)
     show.season = this.real.forceSeason;              // (... and a season said for a visit is the story's too)
     show.reset((Math.random() * 0x7fffffff) | 0, 'outside');
@@ -158,10 +167,17 @@ export class Story {
     this.t += dt;
     const t = this.t, fall = t - STORY.throwAt;
     const once = (name, at, f) => { if (!this.said[name] && t >= at) { this.said[name] = true; if (this.skipT == null) f(); } };
-    once('witch', STORY.witch[0] + 0.2, () => audio.witchWarn());
+    // what is heard: the witch's cackle and her broom each time she passes the window, Rapunzel's call, the braid
+    // thrown, something of each place it passes slowly, its end on the lawn, and his answer (his horse's too)
+    const W1 = STORY.witch, round = W1[1] - W1[0], fig = this.real.player.fig;
+    once('witch', W1[0] + 0.2, () => audio.witchWarn());
+    once('pass', W1[0] + 0.172 * round - 0.25, () => audio.witchSwoosh());      // (witchAt: she is before the window at 0.172 and 0.862 of her way)
+    once('call', STORY.bubble[0], () => audio.voice('rapunzel', 'Rescue me!'));
+    once('away', W1[0] + 0.862 * round - 0.25, () => audio.witchSwoosh());
     once('throw', STORY.throwAt, () => audio.whoosh());
+    for (const [at, sound] of STORY.looks) once(sound, STORY.throwAt + at, () => audio[sound]());
     once('land', STORY.throwAt + this.fallT - 0.15, () => audio.poof(true));
-    once('answer', STORY.throwAt + this.fallT + STORY.answer, () => audio.chime(2));
+    once('answer', STORY.throwAt + this.fallT + STORY.answer, () => { audio.chime(2); audio.voice(this.game.who, 'On my way!'); audio.neigh(fig.neigh, 0.4); });
     // the braid: not let down yet, on its way, or down (then it is the tower's braid as ever)
     const end = fall < 0 ? this.topLy : this.endLy(fall), down = fall >= this.fallT;
     const braid = down ? { ly: -Infinity, pieces: [] } : { ly: end, pieces: [], top: this.sillLy, loose: true };
@@ -175,7 +191,16 @@ export class Story {
     // the ride's world
     this.show.cam.jumpTo(this.camY(end));
     this.show.tick(dt, this.guests);
-    if (t >= this.total) { this.real.braidCut = { ly: -Infinity, pieces: [] }; this.done = true; }
+    // ... and what stays: the night's wind up there, less of it on the way down, and the air rushing past as fast
+    // as the braid's end falls. Where the picture is the round's own world, that world is heard as ever.
+    const lift = this.show.cam.y - CAMERA_START_Y, far = lift > STORY.handover && !down;
+    this.real.audio = far ? QUIET : audio;
+    if (far && this.skipT == null) {
+      const top = toWorld(this.sillLy), mps = fall > 0 && fall < this.fallT ? Math.abs(this.endLy(fall) - this.endLy(fall - 0.05)) / 0.05 / PARALLAX_TOWER / 100 : 0;
+      audio.weather(0, STORY.wind[1] + (STORY.wind[0] - STORY.wind[1]) * clamp(this.show.cam.y / top, 0, 1), 0, 0);
+      if (mps > 0) audio.rush(mps / STORY.rushAt);
+    }
+    if (t >= this.total) { this.real.braidCut = { ly: -Infinity, pieces: [] }; this.real.audio = audio; this.done = true; }
   }
 
   // The witch on her way round the tower at u (0 to 1): where she is, seen from the window's middle (px), which way

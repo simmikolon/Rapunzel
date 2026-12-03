@@ -20,7 +20,7 @@ ones with a golden rim are new (<span id="day"></span>). If the first tap is sil
 <div id="board"></div>
 <script type="module">
 import { audio } from '../src/audio.js';
-import { SOUNDS, BEDS, NEW } from './sounds.js';
+import { SOUNDS, BEDS, NEW, askBed } from './sounds.js';
 document.getElementById('day').textContent = NEW;
 const board = document.getElementById('board');
 const fresh = [];
@@ -40,10 +40,10 @@ for (const [group, list] of SOUNDS) {
 }
 // what stays: asked for in every frame for its seconds, as the game's world asks
 const h = document.createElement('h2'), row = document.createElement('div');
-h.textContent = 'What stays as long as it lasts: rain, wind, leaves, the rocket'; row.className = 'row';
+h.textContent = 'What stays as long as it lasts: rain, wind, leaves, the rocket, the air rushing past'; row.className = 'row';
 board.append(h, row);
 let running = 0;
-for (const [label, seconds, ask, isNew] of BEDS) {
+for (const [label, seconds, ask, isNew, method] of BEDS) {
   add(row, `${label} (${seconds} s)`, isNew, (b) => {
     const mine = ++running, t0 = performance.now();
     document.querySelectorAll('button.on').forEach((o) => o.classList.remove('on'));
@@ -51,7 +51,7 @@ for (const [label, seconds, ask, isNew] of BEDS) {
     const frame = () => {
       const t = (performance.now() - t0) / 1000;
       if (mine !== running || t > seconds) { b.classList.remove('on'); return; }
-      if (ask === 'rocket') audio.rocket(1); else { const v = ask(t); audio.weather(v[0], v[1], v[2], v[3]); }
+      askBed(audio, ask, t, method);
       requestAnimationFrame(frame);
     };
     frame();

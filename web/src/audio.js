@@ -43,6 +43,26 @@ function gustVoice() {
 const wander = (t, f1, f2, ph) => 0.5 + 0.3 * Math.sin(t * f1 + ph) + 0.2 * Math.sin(t * f2 + ph * 2.3);
 // The steps a run of suns goes up by (Synth.sun): a pentatonic scale over an octave.
 const SUN_RUN = [1, 1.122, 1.26, 1.498, 1.682, 2];
+// The air rushing past (Synth.rush): how loud its body and its hiss are at full speed, and how soon after the
+// last asking it lets go and how softly.
+const RUSH = { body: 0.08, hiss: 0.05, hold: 0.3, fall: 0.15 };
+// Who speaks in a bubble (Synth.voice): the wave of the voice, where it is pitched (Hz), how loud it is and how
+// it wavers ([times a second, Hz]). Rapunzel high and clear, the witch low and nasal, the prince in between and
+// cheerful, his son a little higher. And the steps a line's syllables are taken from (semitones over the pitch).
+const VOICES = {
+  rapunzel: { type: 'triangle', at: 830, vol: 0.09, vib: [6.5, 16] },
+  witch: { type: 'sawtooth', at: 290, vol: 0.075, vib: [9, 14] },
+  prince: { type: 'square', at: 392, vol: 0.05, vib: [5.5, 6] },
+  lord: { type: 'square', at: 494, vol: 0.048, vib: [5.5, 7] },
+};
+const SPEECH = [0, 2, 4, 2, 5, 4, 7, 4];
+// How many syllables a line has, near enough: its groups of vowels, a word's silent last e not counted ("here",
+// "come"; "bubble" and "rescue" keep theirs).
+function syllables(text) {
+  let n = 0;
+  for (const w of text.toLowerCase().split(/[^a-z']+/)) { const g = (w.match(/[aeiouy]+/g) || []).length; n += g > 1 && /[^aeiouyl]e$/.test(w) ? g - 1 : g; }
+  return n;
+}
 
 class Synth {
   constructor() {
@@ -55,6 +75,7 @@ class Synth {
     this.longBuf = null;          // four seconds of noise for the beds (bed)
     this.wx = null;               // the weather's beds (weather)
     this.jet = null;              // the rocket's (rocket)
+    this.air = null;              // the air rushing past (rush)
     this.cues = new Map();        // what was last heard of things that are only drawn (cue)
     this.sunAt = -9; this.sunRun = 0;      // when the last sun was taken, and how many in a row (sun)
     // Sound although the phone's ring/silent switch says silent. A browser always tries (the silent <audio> element
@@ -107,7 +128,7 @@ class Synth {
     this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    this.longBuf = null; this.wx = null; this.jet = null;
+    this.longBuf = null; this.wx = null; this.jet = null; this.air = null;
     this.cues.clear();
     this.sunAt = -9; this.sunRun = 0;
   }
@@ -218,11 +239,11 @@ class Synth {
     return { f, g: g.gain };
   }
   // `param` goes toward `v` from now on (in about `tc` seconds), and to nothing `after` seconds after the last
-  // time this was said. (What is taken back each time is only that fall, which has not begun.)
-  hold(param, v, t, tc, after = BED_HOLD) {
+  // time this was said, in about `fall`. (What is taken back each time is only that fall, which has not begun.)
+  hold(param, v, t, tc, after = BED_HOLD, fall = after < BED_HOLD ? 0.05 : BED_FALL) {
     param.cancelScheduledValues(t);
     param.setTargetAtTime(v, t, tc);
-    param.setTargetAtTime(0, t + after, after < BED_HOLD ? 0.05 : BED_FALL);
+    param.setTargetAtTime(0, t + after, fall);
   }
 
   // The weather's beds (background.js updateAtmosphere says each step how much of each there is, 0..1 and a little
@@ -281,6 +302,21 @@ class Synth {
     this.hold(x.hiss.g, level * 0.03 * (0.6 + 0.4 * a), t, 0.03, ROCKET_HOLD);
     this.hold(x.drone, level * 0.05, t, 0.04, ROCKET_HOLD);
     x.pitch.setTargetAtTime(88 + 22 * b, t, 0.1);
+  }
+  // The air rushing past: the opening story's ride down the tower with the braid's end, and a tower growing in its
+  // finale. `level`, 0..1, is how fast it goes by; it is said every step it does, and stops by itself.
+  rush(level = 1) {
+    if (!this.ready) return;
+    let x = this.air;
+    if (!x) x = this.air = { t: -1, body: this.bed('lowpass', 420, 0.7, 0.71), hiss: this.bed('bandpass', 1000, 0.9, 1.23) };
+    const t = this.ctx.currentTime;
+    if (t - x.t < BED_EVERY) return;
+    x.t = t;
+    const v = Math.min(1, Math.max(0, level)), a = wander(t, 2.3, 3.7, 1.1);
+    this.hold(x.body.g, RUSH.body * v * (0.75 + 0.25 * a), t, 0.12, RUSH.hold, RUSH.fall);
+    x.body.f.frequency.setTargetAtTime(240 + 420 * v, t, 0.15);
+    this.hold(x.hiss.g, RUSH.hiss * v * v * (0.7 + 0.3 * a), t, 0.12, RUSH.hold, RUSH.fall);
+    x.hiss.f.frequency.setTargetAtTime(600 + 800 * v, t, 0.15);
   }
   // What is heard of something that is only drawn (a frog on a barrel, a fire in a stove: rooms.js): the painter
   // says in every frame it draws the thing which beat `n` of its own it is in, and the sound comes once when that
@@ -827,8 +863,7 @@ class Synth {
   }
   // Out of the bottom of the picture: a whistle that falls after him, and a thump far below.
   fall() {
-    this.tone({ type: 'sine', freq: 1150, to: 240, dur: 0.6, vol: 0.1 });
-    this.tone({ type: 'triangle', freq: 1150, to: 240, dur: 0.6, vol: 0.03 });
+    this.whistle(0.6);
     this.noise({ dur: 0.14, vol: 0.14, filter: 'lowpass', freq: 420, delay: 0.62 });
     this.tone({ type: 'sine', freq: 150, to: 70, dur: 0.16, vol: 0.16, delay: 0.62 });
   }
@@ -1015,6 +1050,35 @@ class Synth {
     const f = 392 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14][Math.max(0, Math.min(6, n - 1))] / 12);
     this.tone({ type: 'triangle', freq: f, dur: 0.14, vol: 0.1 });
     this.tone({ type: 'sine', freq: f * 2, dur: 0.1, vol: 0.04 });
+  }
+
+  // --- the opening story and a tower's finale (story.js, finale.js) -------------------------------------------
+  // Somebody speaks: a bubble pops up, and there are no words, a syllable for each of the line's in the speaker's
+  // voice (VOICES). A line always sounds the same (its notes are taken from its letters); its last syllable is
+  // the longest, held for a call and going up for a question.
+  voice(who, text = '') {
+    if (!this.ready) return;
+    const V = VOICES[who] || VOICES.prince;
+    const n = Math.max(1, Math.min(5, syllables(text)));
+    let h = 0;
+    for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+    const asks = /\?/.test(text);
+    this.tone({ type: 'sine', freq: 420, to: 780, dur: 0.045, vol: 0.05 });
+    for (let i = 0; i < n; i++) {
+      const last = i === n - 1, f = V.at * Math.pow(2, (SPEECH[(h + i * 3) % SPEECH.length] + (last ? (asks ? 5 : 3) : 0)) / 12);
+      this.tone({ type: V.type, freq: f, to: f * (last ? (asks ? 1.25 : 1.04) : 0.9), dur: last ? 0.16 : 0.085, vol: V.vol, attack: 0.012, delay: 0.06 + i * 0.115, vib: V.vib });
+    }
+  }
+  // Rapunzel's fright as the witch comes: a breath drawn in, sharply.
+  gasp() {
+    this.tone({ type: 'triangle', freq: 990, to: 1560, dur: 0.1, vol: 0.07, attack: 0.02 });
+    this.noise({ dur: 0.12, vol: 0.03, filter: 'bandpass', freq: 2800, q: 1.4 });
+  }
+  // He comes down out of the sky, for `dur` seconds: a whistle that falls with him (a fall out of the picture; onto
+  // the lawn after one of the witch's tricks).
+  whistle(dur = 0.6) {
+    this.tone({ type: 'sine', freq: 1150, to: 240, dur, vol: 0.1 });
+    this.tone({ type: 'triangle', freq: 1150, to: 240, dur, vol: 0.03 });
   }
 }
 

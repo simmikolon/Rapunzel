@@ -61,12 +61,11 @@ const LORD_LEFT = { flip: true }, LORD_ON_MANTEL = 112;      // (the mantel's to
 
 // What is heard besides the bounce (audio.js): what a thing to land on is made of (`surface`; a ledge inside the
 // tower is stone whatever it is); which of them rain splashes on and snow lies on (weather.js CAPPED, and the
-// landings); the voice of an enemy sent off by a pogo or the boost, for those that say nothing themselves; and
-// how high the mount under each of them neighs (the prince's hobby horse, Lord Springalot's pony).
+// landings); and the voice of an enemy sent off by a pogo or the boost, for those that say nothing themselves.
+// (How high the mount under him neighs is the figure's: player.js FIGURES, `neigh`.)
 const MATERIAL = { branchL: 'leaf', branchR: 'leaf', ribbon: 'silk', balcony: 'stone', step: 'stone', gate: 'stone', vaultFloor: 'stone', flue: 'stone', gallery: 'boards', swing: 'boards', kettle: 'metal', damper: 'metal' };
 const WEATHERED = { branchL: 1, branchR: 1, balcony: 1, swing: 1, step: 1, gate: 1 };
 const KO = { crow: 'crowOut', spider: 'spiderOut', squirrel: 'squirrelOut', bat: 'batOut', witch: 'witchOuch', scissors: 'witchOuch' };
-const NEIGH = { prince: 1, lord: 1.3, kid: 1.3 };
 // Inside the tower, where nothing else is to be heard: a drop of water every so many seconds (not in the rooms
 // above the belfry, which have sounds of their own, rooms.js; not in the treasury).
 const DRIPS = [5, 13];
@@ -276,7 +275,7 @@ export class World {
     this.player.maxY = this.player.y;    // the hops on the lawn were not a climb
     this.player.launch();
     this.audio.start();
-    this.audio.neigh(NEIGH[this.player.who], 0.3);
+    this.audio.neigh(this.player.fig.neigh, 0.3);
   }
 
   // The title's idle hop; a no-op while he is already in the air.
@@ -1239,7 +1238,7 @@ export class World {
   // (the mount under him whinnies; down to his last heart, it is heard beating)
   onPlayerHurt(pl, src) {
     this.tally.hurts++;
-    this.audio.hurt(); this.audio.whinny(NEIGH[pl.who]); if (pl.hearts === 1) this.audio.lowHeart();
+    this.audio.hurt(); this.audio.whinny(pl.fig.neigh); if (pl.hearts === 1) this.audio.lowHeart();
     this.particles.hurtPuff(pl.x, pl.y + 100); this.cam.shake(10, 0.35);
   }
   // (a fall is heard falling; no game-over tune while he goes on from a door: a life lost has three notes of its own)

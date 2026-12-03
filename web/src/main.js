@@ -326,6 +326,7 @@ class Game {
     this.stats.keep(this.world);    // (a pause, the round's end, a tower climbed: the stats are written)
     this.cameFrom = this.mode;      // (the sign of the screen left behind is pulled up while the new one's comes down)
     this.mode = m; this.modeT = 0;
+    this.world.audio = audio;       // (the opening story has the lawn's world silent while it is far above it: story.js)
     if (SIGN_HEARD[m] && this.cameFrom !== m) audio.sign();      // its sign comes down
     if (m === 'title' || m === 'intro') this.world.hop();
     if (m === 'intro') this.startIntro();
@@ -336,6 +337,7 @@ class Game {
   // landed, and the next tower's countdown follows; ?scene=finale shows it by itself, and the title follows.
   showFinale(opts) {
     this.intro = null; this.story = null;
+    this.world.audio = audio;      // (a story cut short had its world silent: story.js)
     this.scene = new Finale(this, opts);
     this.mode = 'scene'; this.modeT = 0;
   }
