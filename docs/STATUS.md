@@ -6,9 +6,13 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-03, `master` at "Merge element/sound-effects" (the
+As of 2026-12-03, `master` at "Merge element/splash" (a splash until
+the game is up: the wordmark, the prince bouncing, whose game it is;
+before it "Merge element/how-it-began", the story behind the game as
+a scene, told at a device's first start and by the title's STORY
+board, "Merge element/sound-effects", the
 sounds gone through: effects for what was silent, a wind in three
-voices, the opening story and the finale heard; before it "Merge
+voices, the opening story and the finale heard, "Merge
 element/ribbon-net", a ribbon on the braid every 8 m as a safety
 net, "Merge element/hobbyhorse-leftovers", the
 prince's rein, Lord Springalot's pony in front of him, the social
@@ -37,12 +41,54 @@ each with something new and three lives. The title is a small sign with
 PLAY, which leads to the towers' screen: there he sees how far he is,
 chooses a tower he has reached, or switches to the endless climb (open
 from the start) and sets where it starts, its weather
-and its doors. STATS shows what he has done in all his rounds. Live at
+and its doors. STATS shows what he has done in all his rounds, STORY
+tells how the game began (a device's first start tells it too). A
+splash is up while the game starts. Live at
 <https://www.bouncealot.de> (landing page at `/`, the game at `/play/`).
 The iOS shell around the same `web/` folder runs on Simon's iPhone Air
 from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The splash** (decision log, 2026-12-03; `element/splash`,
+  `splash.js`, its box and its line in `index.html` and `style.css`):
+  Simon asked for a splash screen, a short screen when the game starts
+  or loads, with something like "(c) Simon Kemper 2026" on it. From
+  the page's first paint until the game is up there was an empty teal
+  box; now the page's dark shows the wordmark, its letters hopping as
+  on the title, the prince hopping on the spot in his poses, and at
+  the foot "© 2026 Simon Kemper" in the game's font. It is drawn by
+  the game's art (no picture file to go out of date) and moves by
+  transform and opacity alone, so that it goes on while the art is
+  built. A plain start keeps it for 1.8 s at least from when it was
+  first seen (`SPLASH.min`), begins the game only then and fades into
+  it; a tap ends the wait and is not the game's. A visit with a
+  helper has it only while the game loads (`?splash=1` holds it there
+  too, `?splash=8` for 8 s, `?splash=0` shows none). The app's launch
+  screen is its plain dark as before, and the splash comes up on it.
+  `tools/checks/splash.mjs` goes through it. Nothing in the atlas,
+  nothing in the simulator.
+- **How it began** (decision log, 2026-12-03, three entries;
+  `element/how-it-began`, `origin.js`, `art/origin.js`): the story
+  behind the game, which the landing page tells as a letter, as a
+  scene of 45 s in the game's own world. A lawn with no tower on it;
+  Emma, five, runs to her dad with her drawing, "You're the prince!";
+  the drawing goes into the lawn and the tower's top comes up out of
+  it, nobody at its window, and no further; ten years are counted, a
+  winter among them; they come back with Mats, and mum comes over the
+  lawn, "I want to play too!"; then each is who the game has them be,
+  dad the prince, Mats Lord Springalot, mum the good fairy Lady
+  Sparkalot, Emma Rapunzel at the window; the fairy raises her wand,
+  the tower comes up to its height, the braid comes down; whom it is
+  for is written over the picture. A device's first plain start tells
+  it, in the opening story's place (which is told at the start after
+  it); the title has a STORY board that tells it again, with "tap to
+  skip"; the opening story's row in the settings is called INTRO
+  since. The family is drawn as Simon described it (dad without hair,
+  with glasses and a cap; Emma and mum with long brown-blond hair,
+  Mats a blond mop). `?scene=origin`, `?origin=1|0`;
+  `tools/checks/origin.mjs`. Its art brought the start to 79 of the
+  atlas's 80 MB. The simulator's reports are the same.
 
 - **The sounds gone through** (decision log, 2026-12-03;
   `element/sound-effects`, `audio.js`; the catalogue's FX and
@@ -207,7 +253,7 @@ from the checkout; nothing is on TestFlight yet.
 - **The title and the towers' screen** (`title.js`, `hud.js`; a sign is
   as high as its rows, `sign.js` signOf): the title is a small sign over
   the lawn, the scene behind it not dimmed: PLAY with a line that says
-  how far he is, STATS, SETTINGS, sound. PLAY leads to the towers'
+  how far he is, STORY, STATS, SETTINGS, sound. PLAY leads to the towers'
   screen, a sign as high as the screen with nothing of the game behind
   it; every round begins there and MENU out of a round leads back to
   it. Under its head a switch. TOWERS: the chart of the seven (climbed
@@ -324,6 +370,20 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **How it began and the splash, what is left:** Lady Sparkalot is a
+  first drawing, the scene's own figure: how she looks and what she
+  does in a round is to be decided (that her wand makes the tower
+  grow was made up here). Rapunzel at the window is the game's, with
+  golden hair, where Emma's is brown-blond. The landing page calls
+  the son Squire Springalot and the game Lord: not asked. In a
+  browser the first start has no sound before a tap, and a tap skips
+  the scene; the app sounds from the start. The splash's wait is one
+  number (`SPLASH.min`, 1.8 s): it costs about a second at every
+  plain start. If a module of the game does not arrive, the splash
+  stays (an empty box did before). The app's launch screen has no
+  picture; the landing page and the web manifest are as they were.
+  The art's budget is at 79 of 80 MB (Performance, below).
+
 - **The sounds, what is left:** Simon had them merged having said one
   thing of them, that the rain was loud (halved since); what else he
   heard he did not say, and not one sound was heard here. So the
@@ -410,8 +470,9 @@ from the checkout; nothing is on TestFlight yet.
 - **Lord Springalot, what is left:** he is off the title; Simon wants the
   characters unlocked once the game's shape is settled, and chosen on the
   towers' screen then.
-  A third character is thought of, the mother, Lady Sparkalot; and a good
-  fairy who brings a life in stages. The figure in the chimney is drawn as
+  A third character is thought of, the mother, Lady Sparkalot, the
+  good fairy (so Simon; she is drawn for how it began, below), who could
+  bring a life in stages. The figure in the chimney is drawn as
   the lord and is to be somebody else (a chimney sweep was suggested).
 - **`stages.mjs` can still fail by chance:** its prince sometimes hops
   through the stage's door by himself before the check looks at the
@@ -424,10 +485,10 @@ from the checkout; nothing is on TestFlight yet.
   figure leave storms out. To do: switch it on in `web/dev/sim.js`, teach
   the bots to hold against it, measure, and set the baselines anew on
   purpose.
-- **Performance, what is left:** the sprites' own canvases (77 MB now)
+- **Performance, what is left:** the sprites' own canvases (79 MB now)
   are given back once the atlas is packed, but are all there while the
   game starts. `tools/checks/atlas.mjs` keeps a budget of 80 MB on that:
-  the budget is ours and nearly used (the atlas itself is 1024 x 1404
+  the budget is ours and used but for 1 MB (the atlas itself is 1024 x 1422
   of a possible 4096 x 4096). Before more rooms or big art: draw the
   sprites at art size from the start (a sixteenth; it reaches into the
   drawing tools, the landing page and the social pictures), or raise
@@ -468,6 +529,18 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- How it began and the splash were seen here in still pictures and
+  films of a headless browser only (the scene's clock stepped by hand
+  for a film of frames; a real start filmed for the splash); nothing
+  of the scene was heard (its voices, chimes and the spell). Simon
+  had the films and pictures, found them good and had both merged;
+  whether he saw either on the phone he did not say. To look at on
+  the phone: the first start (the splash, then the scene with its
+  sound), whether the family is told apart at that size, whether
+  1.8 s of splash is right, whether it keeps moving while the art is
+  built (so it is made, and so it was in the film here), and how the
+  launch screen's dark goes over into it.
 
 - The sounds gone through (`element/sound-effects`) were rendered
   into buffers and measured (there, how loud, how long, the wind's

@@ -2020,7 +2020,7 @@ false bow on the braid that is a moth and flies up.
   is another scene from tower to tower: the witch has five tricks (a
   bubble, a shove, a frog, lightning, a puff of smoke), every second
   tower the picture is mirrored, and what is said changes.
-- 🚧 how it began (`src/origin.js`, art in `art/origin.js`): the story
+- ✅ how it began (`src/origin.js`, art in `art/origin.js`): the story
   behind the game, which the landing page tells as a letter, told in
   the game's own world. A lawn in the forest with no tower on it; Emma,
   five, runs to her dad (the prince without horse or crown: no hair,
@@ -2038,9 +2038,8 @@ false bow on the braid that is a moth and flies up.
   skips it. A device's first plain start tells it, in the opening story's
   place (that one is told at the start after it), and the title's
   STORY board tells it again; `?scene=origin` shows it, `?origin=1|0`
-  tells it at a visit's start or not (branch `element/how-it-began`,
-  not merged).
-- 🚧 the splash (`src/splash.js`; its box and its line in `index.html`
+  tells it at a visit's start or not (`element/how-it-began`).
+- ✅ the splash (`src/splash.js`; its box and its line in `index.html`
   and `style.css`): what is on screen from the page's first moments
   until the game is up, where there was an empty teal box. On the
   page's dark: the wordmark, its letters hopping one after the other
@@ -2084,7 +2083,7 @@ its numbers and its open questions is `docs/plans/towers.md`):
 - The title's STATS board leads to the stats' screen: what was done in
   all the rounds on this device (`src/stats.js`; the decision log,
   2026-11-30).
-- 🚧 The title's STORY board (the first of its row, Emma's drawing as
+- ✅ The title's STORY board (the first of its row, Emma's drawing as
   its mark) tells how it began (`src/origin.js`; the decision log,
   2026-12-03). The opening story's row on the settings' sign is called
   INTRO since, so that there are not two stories.
@@ -6493,3 +6492,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     of a headless browser; not on a phone, where the wait's length and
     whether it keeps moving while the art is built are to be looked
     at.
+- 2026-12-03: `element/how-it-began` and `element/splash` merged into
+  `master` at Simon's word, one after the other (the splash was built
+  on top of the scene, as it is up before the first start's telling).
+  He had the scene's film and pictures ("that all fits") and the
+  splash's picture and film ("fits"); whether he saw either on the
+  phone he did not say, and nothing of the scene was heard here. Left
+  as first settings: Lady Sparkalot's looks and her wand's part, the
+  splash's 1.8 s (`SPLASH.min`). The art's budget is at 79 of 80 MB.
