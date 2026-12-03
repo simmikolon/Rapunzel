@@ -19,6 +19,7 @@ import { Origin } from './origin.js';
 import { Perf, RES } from './perf.js';
 import { CLIMBERS } from './player.js';
 import { ROOM } from './rooms.js';
+import { splash } from './splash.js';
 
 // Sir Bouncealot - browser port of the SpriteKit prototype (which was called Rapunzel).
 // Logical resolution is fixed at 768 x 1364 (portrait phone); CSS scales the
@@ -705,6 +706,7 @@ function measureViewport(canvas) {
 }
 
 function showFallback(message) {
+  splash.leave(true);
   if (document.getElementById('nowebgl')) return;
   const stage = document.getElementById('stage');
   const box = document.createElement('div');
@@ -716,6 +718,7 @@ function showFallback(message) {
 const boot = async () => {
   const canvas = document.getElementById('game');
   try {
+    await splash.seen;           // building the art holds the page up: the splash is on screen first
     measureViewport(canvas);     // H must be known before the renderer and the world exist
     const art = buildAllArt();
     let gfx;
@@ -726,7 +729,9 @@ const boot = async () => {
       showFallback('Sir Bouncealot needs WebGL for this preview, and the browser did not provide it.');
       return;
     }
+    await splash.held;           // a plain start keeps the splash up for its time, and begins when it goes
     window.game = new Game(canvas, gfx, art);
+    splash.leave();
   } catch (err) {
     console.error('Sir Bouncealot failed to start', err);
     showFallback(`Sir Bouncealot could not start: ${err && err.message ? err.message : err}`);

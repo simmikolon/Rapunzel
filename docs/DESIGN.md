@@ -2040,6 +2040,15 @@ false bow on the braid that is a moth and flies up.
   STORY board tells it again; `?scene=origin` shows it, `?origin=1|0`
   tells it at a visit's start or not (branch `element/how-it-began`,
   not merged).
+- 🚧 the splash (`src/splash.js`; its box and its line in `index.html`
+  and `style.css`): what is on screen from the page's first moments
+  until the game is up, where there was an empty teal box. On the
+  page's dark: the wordmark, its letters hopping one after the other
+  as on the title, the prince bouncing on the spot in his poses, and
+  at the foot "© 2026 Simon Kemper" in the game's font. A plain start
+  keeps it for 1.8 s at least and fades it into the game; a tap ends
+  the wait; a visit with a helper has it only while the game loads
+  (`?splash=1|8|0`; the decision log, 2026-12-03).
 - 💡 the last tower's end: the witch beaten, the way down the braid
   together.
 
@@ -6423,3 +6432,60 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     change, who is what before and after it, Emma gone from the lawn,
     the fairy's wand while the tower grows). Seen in still pictures
     of a headless browser and a film of frames; nothing heard.
+- 2026-12-03: The splash (`element/splash`, on top of
+  `element/how-it-began`). Simon: a splash screen, a short screen when
+  the game starts or loads, with something like "(c) Simon Kemper 2026"
+  on it.
+  - What there was: from the page's first paint until the game was up
+    (1.4 s in a headless browser here, most of it the art being built)
+    an empty box in the canvas's teal; in the app the launch screen's
+    plain dark before it.
+  - What is on it: the wordmark as the title has it (SIR bobbing, the
+    ten letters hopping in a wave with a little squash), the prince
+    hopping on the spot under it (150 px, as his hops on the title; his
+    poses by how fast he rises and falls, as in a round; a lighter
+    spot under him that is small while he is up, as a shadow does not
+    show on the dark), and at the foot the line "© 2026 Simon Kemper"
+    in the game's font and the HUD's pale teal. Its ground is the
+    page's own dark (`#0b1a1c`, the app's launch colour, with the
+    stage's faint glow), so in the app the picture comes up on the
+    launch screen as it stands; the launch screen itself is left a
+    plain colour (a picture on it would be a second copy of the art,
+    and nothing of the shell can be built here).
+  - Drawn by the game's art, not a picture file: `splash.js` builds the
+    wordmark (`buildWordmark`, the two sprites `buildLogo` begins with)
+    and the prince once more and puts their canvases into the page. A
+    file would show at once and would be out of date with the next
+    stroke on the prince; this way the module and the four it needs
+    are asked for before `main.js` (a script of its own in
+    `index.html`) and are there first.
+  - Building the art holds the page up, and that is the moment the
+    splash is for. So nothing on it is drawn frame by frame: every
+    movement is an animation of transform or opacity (the poses lie
+    over each other and take turns by opacity), which a browser runs
+    beside the page; and the start waits until the splash has been on
+    screen for a frame (`splash.seen`) before it builds.
+  - How long: as long as the game takes to start, and on a plain start
+    1.8 s at least from when it was first seen (`SPLASH.min`), then a
+    fade of 0.45 s into the game, which begins only then (the story's
+    first second is not told under it). A tap ends the wait and is not
+    the game's (it does not skip the story that follows). A visit with
+    anything after the `?` is one to try something out: it has the
+    splash only while the game loads and nothing of it the moment the
+    game is up, so no check waits and no check's picture has a veil
+    over it. `?splash=1` holds it on such a visit, `?splash=8` for 8 s,
+    `?splash=0` shows none. Where the game cannot start, the splash
+    goes and the message is seen.
+  - What it costs: a second or so at every plain start (here the game
+    is up 1.9 s after the page opens, 1.0 s without the wait); nothing
+    in a round (it is taken out of the page and its animations are
+    stopped), nothing in the atlas, nothing in the simulator.
+  - Not done: if a module of the game fails to arrive, the splash
+    stays (there was an empty box for ever before); the web manifest
+    and the landing page are as they were.
+  - How it was checked: `tools/checks/splash.mjs` (the picture, its
+    frame in four windows, the wait, a tap, a helper's visit, the
+    switches, a start that fails). Seen in still pictures and a film
+    of a headless browser; not on a phone, where the wait's length and
+    whether it keeps moving while the art is built are to be looked
+    at.
