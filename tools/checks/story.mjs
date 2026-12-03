@@ -1,6 +1,8 @@
 // The opening story (web/src/story.js): it is told on a first visit and ends on the title; a tap skips the rest;
 // a second visit gets the plain ride in a browser and the story again in the app (the iOS shell, stood in for
 // here); a tap on Rapunzel on the title sign tells it again; "tap to skip" is offered from the second telling on.
+// (A device's very first start tells how it began in its place, origin.js: the plain visits here say ?origin=0,
+// and origin.mjs goes through that first start.)
 // Pictures of its moments go to check-out/ (the story's clock is stepped by hand for them, so they do not depend
 // on this machine's speed).
 //   node tools/checks/story.mjs      (needs tools/serve.py)
@@ -73,12 +75,12 @@ const open = async (url, context) => {
   await first.waitForFunction(() => window.game.mode === 'title', null, { timeout: 40000 });
   const plain = await first.evaluate(() => ({ story: !!window.game.story, seen: window.game.seenStory }));
   await first.close();
-  const second = await open(GAME + '/', context);
+  const second = await open(GAME + '/?origin=0', context);
   await second.waitForFunction(() => window.game.story || window.game.mode === 'title', null, { timeout: 40000 });
   const fresh = await second.evaluate(() => ({ story: !!window.game.story }));       // not seen yet on this device: it is told
   await second.waitForFunction(() => window.game.seenStory, null, { timeout: 5000 }).catch(() => {});
   await second.close();
-  const third = await open(GAME + '/', context);
+  const third = await open(GAME + '/?origin=0', context);
   await third.waitForFunction(() => window.game.mode === 'title', null, { timeout: 40000 });
   const later = await third.evaluate(() => ({ story: !!window.game.story, seen: window.game.seenStory }));
   report('once per device', !plain.story && !plain.seen && fresh.story && !later.story && later.seen && !third.errors.length, JSON.stringify({ plain, fresh, later, errors: third.errors }));
@@ -95,7 +97,7 @@ const open = async (url, context) => {
   });
   const starts = [];
   for (let k = 0; k < 3; k++) {
-    const page = await open(GAME + '/', context);
+    const page = await open(GAME + '/?origin=0', context);
     await page.waitForFunction(() => window.game.story || window.game.mode === 'title', null, { timeout: 40000 });
     const native = await page.evaluate(async () => (await import('/src/platform.js')).platform.isNative);
     const at = await stepTo(page, 2.2);

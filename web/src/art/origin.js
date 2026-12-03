@@ -6,7 +6,8 @@ import { PAL as C } from '../palette.js';
 // and his crown yet: no hair, glasses, a cap, a hoodie in the prince's blue.
 // Emma at five, who drew the picture, in the pink of the Rapunzel she drew,
 // and Emma ten years on. Mats, her brother, who will be Lord Springalot, in
-// his red shirt already. And the drawing itself, small in her hand and big
+// his red shirt already. Mum, who wants to play too: chestnut hair with a
+// gold star in it, a lilac cardigan. And the drawing itself, small in her hand and big
 // when it is looked at: her tower with its battlements, Rapunzel in the
 // window, the braid down the wall and the prince with his arms open.
 // Everybody is drawn facing right and turned by `flip`; anchor the feet.
@@ -18,6 +19,10 @@ const LOOK = {
   frame: '#4a3f48', lens: '#dff0ff', mouth: '#7a4a2a',
   shirt: '#d8503a', shirtHi: '#f07a5c', shirtDark: '#a53328',      // Mats: Lord Springalot's
   hair: '#f2cf63', hairHi: '#fff1a8', hairShade: '#d9a62c',
+  cardi: '#b79be8', cardiHi: '#d9c8f7', cardiDark: '#8465c4',      // Mum: a lilac cardigan
+  top: '#fff6ea', topShade: '#e3d6cc',                             // over a creamy top,
+  bob: '#a0562e', bobHi: '#cc7c45', bobShade: '#6e351f',           // chestnut hair to her shoulders
+  lips: '#cf5468',
 };
 // Her crayons, and the paper.
 const PAPER = {
@@ -37,9 +42,9 @@ function drawDad(t, o) {
   // --- legs: jeans, and sneakers with their toes the way he looks
   const leg = (x, y, h, far) => { p(x, y, 4, h, far ? LOOK.jeansDark : LOOK.jeans); if (!far) { p(x + 2, y, 1, h, LOOK.jeansHi); p(x, y, 1, h, LOOK.jeansDark); } };
   const shoe = (x, y) => { p(x, y, 6, 2, LOOK.shoe); p(x, y + 1, 6, 1, LOOK.sole); p(x, y, 2, 1, LOOK.shoeShade); p(x + 3, y, 1, 1, LOOK.cap); };
-  if (o.legs === 'a') { leg(X - 1, lt, 8, true); shoe(X - 3, bottom - 3); leg(X + 6, lt, 9); shoe(X + 6, bottom - 1); p(X + 3, lt, 4, 3, LOOK.jeans); }
-  else if (o.legs === 'b') { leg(X + 4, lt + 1, 7, true); shoe(X + 4, bottom - 2); leg(X + 1, lt + 1, 8); shoe(X + 1, bottom - 1); }
-  else { leg(X, lt, 9); leg(X + 6, lt, 9); shoe(X - 1, bottom - 1); shoe(X + 6, bottom - 1); p(X + 4, lt, 2, 2, LOOK.jeansDark); }
+  if (o.legs === 'a') { leg(X - 1, lt, 9, true); shoe(X - 3, bottom - 3); leg(X + 6, lt, 11); shoe(X + 6, bottom - 1); p(X + 3, lt, 4, 3, LOOK.jeans); }
+  else if (o.legs === 'b') { leg(X + 4, lt + 1, 9, true); shoe(X + 4, bottom - 2); leg(X + 1, lt + 1, 10); shoe(X + 1, bottom - 1); }
+  else { leg(X, lt, 11); leg(X + 6, lt, 11); shoe(X - 1, bottom - 1); shoe(X + 6, bottom - 1); p(X + 4, lt, 2, 2, LOOK.jeansDark); }
   // --- body: a hoodie in the prince's blue, its hood bunched behind his neck, a pocket in front
   const by = bt + y0;
   p(X - 1, by, 12, 11, C.tunic);
@@ -206,6 +211,62 @@ const TEEN = {
   cheer: { arms: 'up', legs: 'a', face: 'laugh' },
 };
 
+// Mum, 22 x 37 art px: chestnut hair to her shoulders with a gold star clipped
+// into it (in the game she will be the good fairy, Lady Sparkalot; here she
+// is who she is), a long lilac cardigan open over a creamy top, jeans.
+// `arms`: 'down', 'wave' (a hand up: me too!), 'up'; `legs`: 'stand' or the
+// two steps of her walk; `face`: 'smile', 'laugh'.
+function drawMum(t, o) {
+  const { p } = t;
+  const X = 6, bottom = 36, bob = o.legs === 'b' ? 1 : 0, hy = 2 + bob, by = hy + 10, lt = 23;      // her head's left edge and top, her body's top, her legs' top
+  // legs: jeans, and white sneakers
+  const leg = (x, y, h, far) => { p(x, y, 3, h, far ? LOOK.jeansDark : LOOK.jeans); if (!far) p(x + 1, y, 1, h, LOOK.jeansHi); };
+  const shoe = (x, y) => { p(x, y, 5, 2, LOOK.shoe); p(x, y + 1, 5, 1, LOOK.sole); p(x, y, 1, 1, LOOK.shoeShade); };
+  if (o.legs === 'a') { leg(X, lt, 10, true); shoe(X - 2, bottom - 3); leg(X + 6, lt, 12); shoe(X + 6, bottom - 1); p(X + 3, lt, 3, 3, LOOK.jeans); }
+  else if (o.legs === 'b') { leg(X + 5, lt, 11, true); shoe(X + 5, bottom - 2); leg(X + 2, lt, 12); shoe(X + 2, bottom - 1); }
+  else { leg(X + 1, lt, 12); leg(X + 6, lt, 12); shoe(X, bottom - 1); shoe(X + 6, bottom - 1); p(X + 4, lt, 2, 2, LOOK.jeansDark); }
+  // her hair down her back, behind her shoulder
+  p(X - 1, hy + 2, 3, 11, LOOK.bob); p(X - 1, hy + 2, 1, 10, LOOK.bobHi); p(X + 1, hy + 9, 1, 4, LOOK.bobShade); p(X - 2, hy + 11, 2, 2, LOOK.bob); p(X - 2, hy + 12, 3, 1, LOOK.bobShade);
+  // a creamy top, and the cardigan over it: open in front, down over her hips
+  p(X + 1, by, 8, 11, LOOK.top); p(X + 4, by + 10, 3, 1, LOOK.topShade);
+  p(X + 1, by, 3, 12, LOOK.cardi); p(X + 1, by, 1, 12, LOOK.cardiDark); p(X + 2, by, 2, 1, LOOK.cardiHi); p(X + 1, by + 11, 3, 1, LOOK.cardiDark);
+  p(X + 7, by, 2, 12, LOOK.cardi); p(X + 7, by, 2, 1, LOOK.cardiHi); p(X + 7, by + 11, 2, 1, LOOK.cardiDark);
+  p(X + 4, by, 3, 1, C.skinShade);
+  p(X + 5, by + 2, 1, 1, C.gold);                                                                       // a pendant
+  // arms: the cardigan's sleeves
+  const hand = (x, y) => { p(x, y, 2, 2, C.skin); p(x, y + 1, 2, 1, C.skinShade); };
+  const down = (x, far) => { p(x, by + 1, 2, 8, LOOK.cardi); p(far ? x + 1 : x, by + 1, 1, far ? 1 : 8, far ? LOOK.cardiHi : LOOK.cardiDark); hand(x, by + 9); };
+  const up = (x, far) => { p(far ? x - 2 : x, by, 4, 2, LOOK.cardi); p(x, by - 5, 2, 6, LOOK.cardi); if (!far) p(x, by - 5, 1, 6, LOOK.cardiDark); else p(x + 1, by - 5, 1, 1, LOOK.cardiHi); hand(x, by - 7); };
+  if (o.arms === 'up') { up(X - 3, false); up(X + 11, true); }
+  else if (o.arms === 'wave') { down(X - 1, false); up(X + 11, true); }
+  else { down(X - 1, false); down(X + 9, true); }
+  // her head
+  p(X + 1, hy, 8, 1, C.skin); p(X, hy + 1, 10, 8, C.skin); p(X + 1, hy + 9, 8, 1, C.skinShade); p(X + 9, hy + 7, 1, 2, C.skinShade);
+  // her hair: over her crown, a fringe swept to the side, a strand before her ear
+  p(X + 1, hy - 1, 8, 1, LOOK.bob); p(X, hy, 10, 2, LOOK.bob); p(X - 1, hy + 1, 3, 3, LOOK.bob);
+  p(X + 2, hy - 1, 4, 1, LOOK.bobHi); p(X, hy, 3, 1, LOOK.bobHi);
+  p(X + 2, hy + 2, 3, 1, LOOK.bob); p(X + 2, hy + 3, 1, 1, LOOK.bob); p(X + 7, hy + 2, 3, 1, LOOK.bob); p(X + 9, hy + 3, 1, 3, LOOK.bobShade);
+  p(X, hy + 4, 2, 5, LOOK.bob); p(X + 1, hy + 4, 1, 5, LOOK.bobShade);
+  p(X + 6, hy - 1, 3, 1, C.gold); p(X + 7, hy - 2, 1, 3, C.gold); p(X + 7, hy - 1, 1, 1, C.white);    // the star
+  // her face
+  if (o.face === 'laugh') {
+    p(X + 3, hy + 5, 2, 1, C.hair); p(X + 7, hy + 5, 2, 1, C.hair);                                    // her eyes shut with it
+    p(X + 5, hy + 7, 2, 2, C.heartDark); p(X + 5, hy + 7, 2, 1, C.white);
+  } else {
+    p(X + 4, hy + 4, 1, 2, C.hair); p(X + 7, hy + 4, 1, 2, C.hair);
+    p(X + 5, hy + 8, 2, 1, LOOK.lips); p(X + 7, hy + 7, 1, 1, LOOK.lips);
+  }
+  p(X + 3, hy + 7, 1, 1, C.cheek); p(X + 8, hy + 7, 1, 1, C.cheek);
+  p(X + 2, hy + 7, 1, 1, C.gold);                                                                       // an earring
+}
+const MUM = {
+  stand: { arms: 'down', legs: 'stand', face: 'smile' },
+  walkA: { arms: 'down', legs: 'a', face: 'smile' },
+  walkB: { arms: 'down', legs: 'b', face: 'smile' },
+  wave: { arms: 'wave', legs: 'stand', face: 'laugh' },
+  cheer: { arms: 'up', legs: 'stand', face: 'laugh' },
+};
+
 // Her drawing, as she drew it. Big (60 x 78 art px, anchor its middle): the
 // tower's outline in pencil, widening to its foot, battlements along its
 // top; Rapunzel in her window with her yellow hair down the wall; the
@@ -254,6 +315,7 @@ export function buildOrigin() {
     emma: set(18, 24, drawEmma, EMMA),
     teen: set(18, 36, drawTeen, TEEN, 'emma'),
     mats: set(18, 32, drawTeen, TEEN, 'mats'),
+    mum: set(22, 37, drawMum, MUM),
     drawing: makeSprite(60, 78, drawDrawing, { ax: 0.5, ay: 0.5 }),
     sheet: makeSprite(9, 11, drawSheet, { ax: 0.5, ay: 0.5 }),
   };

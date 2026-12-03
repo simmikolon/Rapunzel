@@ -56,6 +56,7 @@ class Game {
     this.seenStory = false; // it has been told on this device (Rapunzel on the title sign tells it again)
     this.storyAt = 0;       // when it was last told (ms; 0: a save from before this was kept)
     this.tellStory = false; // the next intro tells it
+    this.seenOrigin = false; // how it began has been told on this device (origin.js): a first start tells it
     this.modeT = 0;
     // What startRound() plays: the mode ('stages': the tower in stages, in and out through its doors, stages.js;
     // 'endless': one place all the way up) and, for the endless game, where (places.js); a tower with its seed later.
@@ -123,6 +124,12 @@ class Game {
     const hours = platform.isNative ? STORY.again.app : STORY.again.web;
     const due = !this.seenStory || hours === 0 || Date.now() - this.storyAt >= hours * 3600e3;
     this.tellStory = this.dev.story === '1' || (this.dev.story !== '0' && due && this.climb !== 'inside');
+    // How it began (origin.js), the story behind the game: before everything else the first time the game is
+    // started on a device, in place of the opening story (it ends as that one does: the braid comes down, and the
+    // title follows; the opening story is told at the start after it). Not on a visit that begins somewhere else
+    // (a helper, ?story=): ?origin=1 tells it on this visit, ?origin=0 does not.
+    const plain = !this.direct && !this.dev.stage && !this.dev.tower && !this.dev.scene && this.dev.story === '';
+    this.tellOrigin = this.dev.origin === '1' || (this.dev.origin !== '0' && plain && !this.seenOrigin);
     this.world.onStage = () => this.keepBest();
     this.world.onRetry = () => this.keepBest();
     this.world.onTop = () => { this.topDue = true; };
@@ -157,7 +164,7 @@ class Game {
     // the dev teleport goes straight to the title; everyone else rides down to the lawn first
     // (?scene=finale shows a tower's finale by itself: &tower=2 another tower's, &top=300 its top at another height)
     if (this.dev.scene === 'finale') { this.round.mode = 'stages'; this.showFinale({ tower: this.dev.tower || 1, at: this.dev.top, trick: this.dev.trick, stars: 3 }); }
-    else if (this.dev.scene === 'origin') this.showOrigin();      // (?scene=origin: how it began, origin.js)
+    else if (this.dev.scene === 'origin' || this.tellOrigin) { this.tellStory = false; this.showOrigin(); }      // (how it began, origin.js: a first start, or ?scene=origin)
     else this.setMode((this.dev.at || this.dev.spawn || this.dev.stage) && this.dev.story !== '1' ? 'title' : 'intro');
     requestAnimationFrame((t) => this.frame(t));
   }
@@ -279,6 +286,7 @@ class Game {
       this.endlessOn = !!en.on;
       this.seenStory = !!s.story;
       this.storyAt = +s.storyAt || 0;
+      this.seenOrigin = !!s.origin;
       // (An effects preset from before the settings, `fx` or `fxPick`, is not read: the effects are off until
       // they are switched on there.)
       this.settings.load(s.set);
@@ -286,7 +294,7 @@ class Game {
   }
   save() {
     const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined } : undefined;
-    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: this.endlessOn ? 1 : undefined, p: this.endless.place, w: this.endless.weather, g: this.endless.gates ? 1 : 0 } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
+    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: this.endlessOn ? 1 : undefined, p: this.endless.place, w: this.endless.weather, g: this.endless.gates ? 1 : 0 } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
   }
   recordBest() {
     this.isNewBest = this.world.heightM > this.best || this.bestBeaten;
@@ -343,11 +351,13 @@ class Game {
     this.scene = new Finale(this, opts);
     this.mode = 'scene'; this.modeT = 0;
   }
-  // How it began (origin.js): the story behind the game, on a lawn of its own. The title follows.
+  // How it began (origin.js): the story behind the game, on a lawn of its own. A first start tells it, and the
+  // title's STORY board tells it again. The title follows.
   showOrigin() {
     this.intro = null; this.story = null;
     this.world.audio = audio;
     this.scene = new Origin(this);
+    if (!this.seenOrigin) { this.seenOrigin = true; this.save(); }
     this.mode = 'scene'; this.modeT = 0;
   }
   endFinale() {
@@ -540,6 +550,7 @@ class Game {
         input.consumePause();
         if (input.consumeButton('settings')) { this.settings.show(); audio.click(); audio.sign(); break; }
         if (input.consumeButton('stats')) { input.consumeTap(); this.setMode('stats'); audio.click(); break; }
+        if (input.consumeButton('origin')) { input.consumeTap(); audio.click(); this.showOrigin(); break; }      // the STORY board: how it began
         const play = input.consumeButton('play');
         input.consumeStep(); input.consumeGo();
         // (for trying things out: T, O and I for what is climbed, C for who climbs)

@@ -2028,11 +2028,15 @@ false bow on the braid that is a moth and flies up.
   "You're the prince!"; the drawing goes into the lawn and the tower's
   top comes up out of it, and no further; life gets busy, ten years
   are counted over the little tower, a winter among them; they come
-  back with Mats, dad is the prince and Mats is Lord Springalot, the
-  tower comes up to its height, the braid comes down; "This one's for
-  you, Emma and Mats. Love, Dad". 42 s, a tap skips it. A first cut
-  for Simon to look at: `?scene=origin` shows it, nothing in the game
-  leads to it yet (branch `element/how-it-began`).
+  back with Mats, who wants to play too, and so does mum, who comes
+  over the lawn to them; dad is the prince and Mats is Lord
+  Springalot, the tower comes up to its height, the braid comes down;
+  "This one's for you, Emma and Mats. Love, Dad". 44 s, a tap skips
+  it. A device's first plain start tells it, in the opening story's
+  place (that one is told at the start after it), and the title's
+  STORY board tells it again; `?scene=origin` shows it, `?origin=1|0`
+  tells it at a visit's start or not (branch `element/how-it-began`,
+  not merged).
 - 💡 the last tower's end: the witch beaten, the way down the braid
   together.
 
@@ -2068,6 +2072,10 @@ its numbers and its open questions is `docs/plans/towers.md`):
 - The title's STATS board leads to the stats' screen: what was done in
   all the rounds on this device (`src/stats.js`; the decision log,
   2026-11-30).
+- 🚧 The title's STORY board (the first of its row, Emma's drawing as
+  its mark) tells how it began (`src/origin.js`; the decision log,
+  2026-12-03). The opening story's row on the settings' sign is called
+  INTRO since, so that there are not two stories.
 
 ❓ Open: what a lost round costs (proposal: a tower reached stays
 reached), what a tower's score is (proposal: stars for time, suns and
@@ -6318,3 +6326,57 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     through every moment (where the tower is, who is where and as
     what, what is said, the title after it, a tap skips). Seen in
     still pictures of a headless browser only; nothing heard.
+- 2026-12-03: How it began, where it is told, and mum
+  (`element/how-it-began`). Simon, of the first cut: really good; it
+  should come at the start of the game the first time it is started
+  after it is installed, then be there by a STORY button on the
+  title's menu; and the mother is missing, we would be leaving her
+  out: in the game she will be the good fairy, Lady Sparkalot, in the
+  story simply someone who joins, "I want to play too" or the like.
+  - A first start (`main.js` tellOrigin, `seenOrigin`, kept in the
+    save as `origin: 1`): the first plain start on a device tells it,
+    in the opening story's place and not before it (two stories in a
+    row would be over a minute before the first hop, and this one
+    ends as that one does: the braid comes down, "Rescue me!", "On my
+    way!", the title). The opening story is told at the start after
+    it: once in a browser, at every start in the app, as before. A
+    device that had the game before has no `origin` in its save and
+    is told it once at its next start. A visit that says where it
+    begins (`?story=`, `?at=`, `?spawn=`, `?place=`, `?stage=`,
+    `?tower=`, `?scene=`) does not tell it and does not use the first
+    start up; `?origin=1` tells it, `?origin=0` does not. As with the
+    opening story, the first telling does not offer "tap to skip" (a
+    tap skips it all the same); every later one does.
+  - The title's STORY board (`hud.js` ZONES.origin, `title.js`): the
+    first in the row under PLAY, before STATS and SETTINGS, which gave
+    up width for it (160, 160, 220 and the sound's 56). Its mark is
+    Emma's drawing, the small sheet she carries. The settings' row
+    for the opening story was called STORY and is INTRO now (WATCH
+    AGAIN as before; Rapunzel on the title's sign tells it too).
+  - Mum (`art/origin.js` drawMum, 22 x 37 art px, five poses): she
+    comes over the lawn from the left after Mats's "Can I play too?",
+    dad turns to her, "I want to play too!" with a hand up; she
+    stands at dad's side from then on and cheers with them. She stays
+    who she is when dad and Mats are changed: only the gold star
+    clipped into her hair twinkles once, for the fairy she will be.
+    Her looks are a guess (chestnut hair to her shoulders, a lilac
+    cardigan over a creamy top, jeans, the star, an earring): Simon's
+    to say. A voice of her own (`VOICES.mum`, between the lord's and
+    Rapunzel's), a button for it on the sounds' page. Her beat makes
+    the scene 44 s (42 s before); nothing before it is moved, Simon
+    liked its pace.
+  - Mended on the way: dad's jeans ended two art pixels above his
+    shoes in every pose (the lawn showed through at his ankles).
+  - Left as it is: whom it is for ("Emma and Mats. Love, Dad", his
+    letter's words on the landing page), though mum is in the picture
+    now: Simon's to say.
+  - How it was checked: `origin.mjs` goes through mum's beat, and
+    through when it is told on a fresh device (a visit that says
+    where it begins, the first plain start, a tap, the start after
+    it and the one after that, the STORY board by a click on its
+    place in the picture, `?origin=`, a save from before); the
+    opening story's check says `?origin=0` on its plain visits. Seen
+    in still pictures of a headless browser only (the title's row
+    before and after, mum's poses enlarged beside dad's, her beat
+    and what follows); not played, not seen moving but in a film of
+    frames, nothing heard, not tried in the app.

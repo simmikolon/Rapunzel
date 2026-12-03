@@ -64,7 +64,7 @@ export const SOUNDS = [
   ["The opening story and a tower's finale", [
     ['Rapunzel: "Rescue me!"', 'voice', ['rapunzel', 'Rescue me!'], N], ['Rapunzel: "My hero!"', 'voice', ['rapunzel', 'My hero!'], N], ['Rapunzel: "Even higher?!"', 'voice', ['rapunzel', 'Even higher?!'], N],
     ['the witch: "Not so fast!"', 'voice', ['witch', 'Not so fast!'], N], ['the witch: "Grow, tower, grow!"', 'voice', ['witch', 'Grow, tower, grow!'], N], ['the witch: "Zap!"', 'voice', ['witch', 'Zap!'], N],
-    ['the prince: "On my way!"', 'voice', ['prince', 'On my way!'], N], ['Lord Springalot: "Here I come!"', 'voice', ['lord', 'Here I come!'], N], ['Emma: "Daddy, look!"', 'voice', ['emma', 'Daddy, look!'], N],
+    ['the prince: "On my way!"', 'voice', ['prince', 'On my way!'], N], ['Lord Springalot: "Here I come!"', 'voice', ['lord', 'Here I come!'], N], ['Emma: "Daddy, look!"', 'voice', ['emma', 'Daddy, look!'], N], ['Mum: "I want to play too!"', 'voice', ['mum', 'I want to play too!'], N],
     ["Rapunzel's fright", 'gasp', [], N],
     ["the witch's spell", 'spell'], ['a frog', 'croak'], ['the tower grows', 'towerGrow', [2.8]], ['... and stands', 'towerStop'],
   ]],

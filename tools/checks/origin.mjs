@@ -1,8 +1,10 @@
 // How it began (web/src/origin.js; ?scene=origin shows it): the story behind the game on a lawn of its own. No
 // tower at first; Emma runs in with her drawing and tells dad who he is; the drawing goes into the lawn and the
 // tower's top comes up out of it, and no further; they go, ten years are counted, a winter among them; they come
-// back with Mats, dad is the prince and Mats is Lord Springalot, the tower comes up to its height, the braid comes
-// down; whom it is for is written over the picture; the title follows. A tap skips it.
+// back with Mats, and mum comes over the lawn and wants to play too; dad is the prince and Mats is Lord
+// Springalot, the tower comes up to its height, the braid comes down; whom it is for is written over the
+// picture; the title follows. A tap skips it. A device's first plain start tells it, in the opening story's
+// place (which is told at the start after it); the title's STORY board tells it again.
 // Pictures of its moments go to check-out/ (the scene's clock is stepped by hand for them).
 //   node tools/checks/origin.mjs      (needs tools/serve.py; FX=full DSF=2 for pictures to show)
 import { launch, GAME, OUT } from './lib.mjs';
@@ -26,7 +28,7 @@ const stepTo = (page, t) => page.evaluate(([t, texts]) => {
   while (s.t < t && !s.done) s.update(1 / 60);
   g.draw();
   const w = s.show, d = s.drawing(s.t);
-  return { t: +s.t.toFixed(2), down: Math.round(-w.cam.rise), dad: s.dad(s.t), emma: s.emma(s.t), teen: s.teen(s.t), mats: s.mats(s.t), drawing: d ? (d.small ? 'small' : 'big') : 'none', weather: w.bg.weather.kind,
+  return { t: +s.t.toFixed(2), down: Math.round(-w.cam.rise), dad: s.dad(s.t), emma: s.emma(s.t), teen: s.teen(s.t), mats: s.mats(s.t), mum: s.mum(s.t), drawing: d ? (d.small ? 'small' : 'big') : 'none', weather: w.bg.weather.kind,
     braid: w.braidCut.ly, loose: !!w.braidCut.loose, things: w.platforms.length + w.enemies.length + w.pickups.length, done: s.done, texts: eval(texts) };
 }, [t, TEXTS]);
 {
@@ -34,7 +36,7 @@ const stepTo = (page, t) => page.evaluate(([t, texts]) => {
   await fromTheStart(page);
   const { O, sunk, little, total } = await page.evaluate(async () => { const { ORIGIN } = await import('/src/origin.js'); const s = window.game.scene; return { O: ORIGIN, sunk: s.sunk, little: s.little, total: s.total }; });
   const at = { lawn: 0.8, runs: 1.5, look: O.look[0] + 0.8, prince: O.prince[0] + 0.8, touched: O.heart + 0.6, game: O.game[0] + 0.8, plant: O.plant + 0.3, comes: (O.proto[0] + O.proto[1]) / 2, little: O.proto[1] + 0.8, busy: O.busy[0] + 2.2, alone: O.leave[1] + 0.6,
-    winter: O.snow[0] + 2.4, years: O.years[1] - 0.1, back: O.back[1] + 0.2, mats: O.mats[0] + 0.8, finish: O.finish[0] + 0.8, poof: O.poof + 0.3, grows: (O.grow[0] + O.grow[1]) / 2, stands: O.grow[1] + 0.2, braid: O.braid[1] + 0.2, call: O.call[0] + 0.8, answer: O.answer[0] + 0.8, card: O.card + 3.2 };
+    winter: O.snow[0] + 2.4, years: O.years[1] - 0.1, back: O.back[1] + 0.2, mats: O.mats[0] + 0.8, mumComes: (O.mumIn[0] + O.mumIn[1]) / 2, mum: O.mum[0] + 0.8, finish: O.finish[0] + 0.8, poof: O.poof + 0.3, grows: (O.grow[0] + O.grow[1]) / 2, stands: O.grow[1] + 0.2, braid: O.braid[1] + 0.2, call: O.call[0] + 0.8, answer: O.answer[0] + 0.8, card: O.card + 3.2 };
   const q = {};
   for (const [name, t] of Object.entries(at)) {
     q[name] = await stepTo(page, t);
@@ -50,7 +52,8 @@ const stepTo = (page, t) => page.evaluate(([t, texts]) => {
   report('life gets busy: they go, he to the left and she to the right', says(q.busy, '... but life got busy.') && q.busy.dad.x < O.dadX && q.busy.dad.flip && q.busy.emma.x > O.emmaX && !q.alone.emma.seen && q.alone.dad.x < -400, JSON.stringify([q.busy.dad.x, q.busy.emma.x, q.alone.dad.x]));
   report('ten years are counted over the little tower, a winter among them', q.winter.weather === 'snow' && /years later$/.test(q.winter.texts.join('|')) && says(q.years, '10 years later') && q.years.weather === 'clear' && q.years.down === little, JSON.stringify([q.winter.weather, q.winter.texts, q.years.texts]));
   report('they come back, and Mats with them', q.back.teen.seen && q.back.mats.seen && q.back.mats.form === 'mats' && q.back.dad.form === 'dad' && q.back.dad.x > -200 && says(q.mats, 'Can I play too?') && says(q.finish, "Let's finish it!"), JSON.stringify([q.back.dad.x, q.back.mats.x, q.back.teen.x, q.mats.texts, q.finish.texts]));
-  report('dad is the prince and Mats is Lord Springalot', q.poof.dad.form === 'prince' && q.poof.mats.form === 'lord' && q.finish.dad.form === 'dad', JSON.stringify([q.poof.dad.form, q.poof.mats.form]));
+  report('mum comes over the lawn from the left and wants to play too, and dad turns to her', !q.back.mum.seen && q.mumComes.mum.seen && q.mumComes.mum.x < O.mumX && /^walk|stand/.test(q.mumComes.mum.pose) && q.mum.mum.x === O.mumX && q.mum.mum.pose === 'wave' && says(q.mum, 'I want to play too!') && q.mum.dad.flip && !q.finish.dad.flip && q.finish.mum.pose === 'cheer' && q.mum.mum.x < q.mum.dad.x - 90, JSON.stringify([q.mumComes.mum, q.mum.mum, q.mum.dad.flip, q.mum.texts]));
+  report('dad is the prince and Mats is Lord Springalot, mum is who she is', q.poof.dad.form === 'prince' && q.poof.mats.form === 'lord' && q.finish.dad.form === 'dad' && q.poof.mum.seen && q.poof.mum.form == null && q.card.mum.seen, JSON.stringify([q.poof.dad.form, q.poof.mats.form, q.poof.mum]));
   report('the tower comes up out of the lawn to its height', q.poof.down === little && q.grows.down < little && q.grows.down > 0 && q.stands.down === 0, JSON.stringify([little, q.grows.down, q.stands.down]));
   report('the braid comes down, she calls and he answers', q.stands.braid > 1e6 && q.braid.braid < -1e6 && !q.braid.loose && says(q.call, 'Rescue me!') && says(q.answer, 'On my way!'), JSON.stringify([q.stands.braid, q.braid.braid, q.call.texts, q.answer.texts]));
   report('whom it is for is written over the picture', says(q.card, "This one's for you,") && says(q.card, 'Emma and Mats.') && says(q.card, 'Love, Dad') && !says(q.card, 'tap to skip'), JSON.stringify(q.card.texts));
@@ -67,6 +70,80 @@ const stepTo = (page, t) => page.evaluate(([t, texts]) => {
   report('told again it offers "tap to skip", and a tap ends it', says(again, 'tap to skip') && skipped.done, JSON.stringify([again.texts, skipped]));
   report('no errors', !page.errors.length, page.errors.join(' | '));
   await page.close();
+}
+{
+  // When it is told. A device's first plain start tells it, without the offer to skip, and keeps that it has; a
+  // visit that says where it begins (?story=0, a helper) does not, and does not use the first start up. The start
+  // after it tells the opening story (story.js), the one after that neither (a browser). ?origin=1 tells it on a
+  // visit, and the title's STORY board tells it again: then a tap is offered.
+  const context = await browser.newContext({ viewport: { width: 432, height: 768 } });
+  const errors = [];
+  const visit = async (query = '') => {
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto(`${GAME}/${query}`);
+    await page.waitForFunction(() => window.game && (window.game.scene || window.game.story || window.game.mode === 'title'), null, { timeout: 40000 });
+    return page;
+  };
+  const what = (page) => page.evaluate((texts) => { const g = window.game, s = g.scene; return { mode: g.mode, origin: !!(s && 'sunk' in s), story: !!g.story, first: s ? s.first : null, kept: JSON.parse(localStorage.getItem('bouncealot.web.v1') || '{}').origin || 0, hint: eval(texts).includes('tap to skip') }; }, TEXTS);
+  const title = (page) => page.waitForFunction(() => window.game.mode === 'title' && !window.game.scene && !window.game.story, null, { timeout: 40000 }).then(() => true, () => false);
+  let page = await visit('?story=0&fx=off');
+  await title(page);
+  const noStory = await what(page);
+  await page.close();
+  page = await visit('?at=20&fx=off');
+  const helper = await what(page);
+  await page.close();
+  report('a visit that says where it begins does not tell it, and does not use the first start up', !noStory.origin && !noStory.kept && !helper.origin && !helper.kept, JSON.stringify({ noStory, helper }));
+  page = await visit('?fx=off');
+  await page.waitForFunction(() => window.game.scene && window.game.scene.t > 2.5, null, { timeout: 40000 }).catch(() => {});
+  const firstStart = await what(page);
+  await page.keyboard.press('Space');      // a tap skips it all the same
+  const t0 = Date.now(), over = await title(page), took = (Date.now() - t0) / 1000;
+  const afterIt = await what(page);
+  await page.close();
+  report('a first plain start tells it, in the opening story\'s place, and keeps that it has', firstStart.origin && firstStart.mode === 'scene' && !firstStart.story && firstStart.first && !firstStart.hint && firstStart.kept === 1, JSON.stringify(firstStart));
+  report('a tap skips it, and the title follows (no opening story after it)', over && took < 8 && afterIt.mode === 'title' && !afterIt.story, JSON.stringify({ took, afterIt }));
+  page = await visit('?fx=off');
+  const second = await what(page);
+  await page.waitForFunction(() => window.game.seenStory, null, { timeout: 5000 }).catch(() => {});
+  await page.close();
+  page = await visit('?fx=off');
+  await title(page);
+  const third = await what(page);
+  report('the start after it tells the opening story, the one after that neither', !second.origin && second.story && !third.origin && !third.story && third.mode === 'title', JSON.stringify({ second, third }));
+  // the title's STORY board: a tap on it (the board's own place in the picture) tells it again
+  await page.waitForTimeout(600);
+  const board = await page.evaluate(async () => { const { ZONES } = await import('/src/hud.js'); const z = ZONES.origin, c = document.querySelector('canvas').getBoundingClientRect(), k = c.width / 768; return { x: c.left + (z.x + z.w / 2) * k, y: c.top + (z.y + z.h / 2) * k, w: z.w }; });
+  await page.mouse.click(board.x, board.y);
+  await page.waitForFunction(() => window.game.scene && window.game.scene.t > 2.5, null, { timeout: 20000 }).catch(() => {});
+  const told = await what(page);
+  await page.screenshot({ path: `${OUT}/origin_again.png` });
+  await page.keyboard.press('Space');
+  const back = await title(page);
+  report('the title\'s STORY board tells it again, with the offer to skip, and the title follows', told.origin && told.mode === 'scene' && !told.first && told.hint && back, JSON.stringify({ board, told, back }));
+  await page.close();
+  page = await visit('?origin=1&fx=off');
+  const asked = await what(page);
+  await page.close();
+  page = await visit('?origin=0&fx=off');
+  const refused = await what(page);
+  await page.close();
+  report('?origin=1 tells it on a visit, ?origin=0 does not', asked.origin && !refused.origin, JSON.stringify({ asked, refused }));
+  report('no errors on the way', !errors.length, errors.join(' | '));
+  await context.close();
+}
+{
+  // An app that was there before (a save without it): its next start tells it once.
+  const context = await browser.newContext({ viewport: { width: 432, height: 768 } });
+  await context.addInitScript(() => { if (!localStorage.getItem('bouncealot.web.v1')) localStorage.setItem('bouncealot.web.v1', JSON.stringify({ best: 120, story: 1, storyAt: Date.now() })); });
+  const page = await context.newPage();
+  await page.goto(`${GAME}/?fx=off`);
+  await page.waitForFunction(() => window.game && (window.game.scene || window.game.mode === 'title'), null, { timeout: 40000 });
+  const old = await page.evaluate(() => { const g = window.game; return { origin: !!(g.scene && 'sunk' in g.scene), best: g.allBests.prince.outside, kept: JSON.parse(localStorage.getItem('bouncealot.web.v1')) }; });
+  report('a device that had the game before is told it once at its next start, its save as it was', old.origin && old.best === 120 && old.kept.origin === 1 && old.kept.best === 120 && old.kept.story === 1, JSON.stringify(old));
+  await context.close();
 }
 await browser.close();
 console.log(bad ? `${bad} failed` : 'all ok');

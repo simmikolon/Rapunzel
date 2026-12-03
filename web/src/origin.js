@@ -15,7 +15,8 @@ import { PAL as C } from './palette.js';
 // it: the drawing goes into the lawn and the tower's top comes up out of
 // it, roof, window and Rapunzel, and no further. Life gets busy; ten years
 // go by over the little tower, a winter among them. Then they come back,
-// and her brother Mats with them: dad is the prince on his hobby horse,
+// and her brother Mats with them, who wants to play too, and so does mum,
+// who comes over the lawn to them: dad is the prince on his hobby horse,
 // Mats is Lord Springalot, the tower shoots up out of the lawn to its
 // height, the braid comes down, and the game begins. Whom it is for is
 // written over the last picture.
@@ -49,13 +50,16 @@ export const ORIGIN = {
   // --- now
   back: [23.8, 25.6],    // they come back, and Mats with them
   mats: [26.0, 27.8],    // "Can I play too?"
-  finish: [28.0, 29.8],  // "Let's finish it!"
-  poof: 30.0,            // dad is the prince, Mats is Lord Springalot
-  grow: [30.5, 33.3],    // the tower shoots up
-  braid: [33.7, 34.8],   // the braid comes down
-  call: [34.2, 35.9],    // "Rescue me!"
-  answer: [35.5, 37.2],  // "On my way!"
-  card: 37.0,            // whom it is for, over the picture,
+  mumX: -292,            // mum: she comes over the lawn from the left, behind dad,
+  mumIn: [26.7, 28.2],
+  mum: [28.3, 30.2],     // "I want to play too!"
+  finish: [30.5, 32.3],  // "Let's finish it!"
+  poof: 32.5,            // dad is the prince, Mats is Lord Springalot (mum is who she is: a star in her hair twinkles)
+  grow: [33.0, 35.8],    // the tower shoots up
+  braid: [36.2, 37.3],   // the braid comes down
+  call: [36.7, 38.4],    // "Rescue me!"
+  answer: [38.0, 39.7],  // "On my way!"
+  card: 39.5,            // whom it is for, over the picture,
   cardT: 4.2,            // for so long;
   black: 0.5,            // then the picture closes, and the title follows
   hop: 420,              // a hop for joy (px/s)
@@ -74,8 +78,7 @@ export class Origin {
     this.done = false;
     this.skipT = null;
     this.said = {};
-    this.hint = !!game.seenOrigin;                       // "tap to skip" is offered to whoever has seen it before
-    game.seenOrigin = true;
+    this.first = !game.seenOrigin;                       // told for the first time on this device: the picture stays free of "tap to skip" (a tap skips it all the same)
     this.rng = new RNG(2014);
     this.topLy = ORIGIN.topTile * TILE_H;
     this.sillLy = this.topLy - ORIGIN.sillBelow;
@@ -134,6 +137,7 @@ export class Origin {
       const w = this.walk(t, [O.back[0], O.back[1] - 0.2], -470, -176);
       f.x = w.x; f.pose = w.going ? WALK[w.step] : t >= O.finish[0] ? 'cheer' : 'stand';
       if (t >= O.finish[0] && t < O.poof) f.u = this.hopAt(t, O.finish[0]).u * 0.5;
+      f.flip = t >= O.mumIn[0] + 0.5 && t < O.mum[1] + 0.1;      // he turns to mum as she comes
       return f;
     }
     if (t >= O.leave[0]) { const w = this.walk(t, [O.leave[0], O.leave[1] - 0.2], O.dadX, -470); f.x = w.x; f.flip = true; f.pose = w.going ? WALK[w.step] : 'stand'; return f; }
@@ -170,6 +174,14 @@ export class Origin {
     else if (t >= O.mats[0] && t < O.mats[1]) { f.pose = 'cheer'; f.u = this.hopAt(t, O.mats[0]).u * 0.5; }
     else if (t >= O.finish[0] && t < O.poof) { f.pose = 'cheer'; f.u = this.hopAt(t + 0.15, O.finish[0]).u * 0.5; }
     if (t >= O.poof) f.x = 120;
+    return f;
+  }
+  // Mum: she comes over the lawn from the left and wants to play too. She stays who she is.
+  mum(t) {
+    const O = ORIGIN, w = this.walk(t, O.mumIn, -480, O.mumX);
+    const f = { x: w.x, u: 0, pose: w.going ? WALK[w.step] : 'stand', flip: false, seen: t >= O.mumIn[0] };
+    if (t >= O.finish[0]) { f.pose = 'cheer'; f.u = this.hopAt(t + 0.3, t >= O.poof ? O.poof : O.finish[0]).u * 0.5; }
+    else if (t >= O.mum[0] && t < O.mum[1]) { f.pose = 'wave'; f.u = this.hopAt(t, O.mum[0]).u * 0.35; }
     return f;
   }
   // The drawing: in her hand, then big over the two of them, then into the lawn. null: it is not there.
@@ -232,11 +244,14 @@ export class Origin {
     for (let n = 1; n <= 10; n++) this.say('year' + n, Y[0] + (n - 1) * each, () => audio.tick());
     this.say('forgot', O.forgot[0], () => audio.sign());
     this.say('mats', O.mats[0], () => audio.voice('lord', 'Can I play too?'));
+    for (let n = 0, at = O.mumIn[0] + 0.15; at < O.mumIn[1]; n++, at += 0.25) this.say('mumStep' + n, at, () => audio.hop());
+    this.say('mum', O.mum[0], () => audio.voice('mum', 'I want to play too!'));
     this.say('finish', O.finish[0], () => audio.voice('prince', "Let's finish it!"));
     this.say('poof', O.poof, () => {
       audio.poof(); audio.spell();
       for (const [x, h] of [[-176, PLAYER_H], [120, LORD_H]]) { P.cloudPuff(x, h * 0.4, 150, 14); P.sparkles(x, h * 0.5, 16, GOLD[0]); }
     });
+    this.say('star', O.poof + 0.5, () => P.sparkles(O.mumX + 8, 150, 7, GOLD[0]));      // the star in mum's hair
     this.say('neigh', O.poof + 0.35, () => audio.neigh(1, 0));
     this.say('grow', O.grow[0], () => audio.towerGrow(O.grow[1] - O.grow[0]));
     this.say('stands', O.grow[1] - 0.05, () => { audio.towerStop(); this.jolt = 8; });
@@ -274,6 +289,9 @@ export class Origin {
     // the drawing on its way into the lawn goes behind them
     const D = this.drawing(t);
     if (D && !D.small && t >= O.plant) g.blit(F.drawing, cam.sx(D.x), cam.sy(D.u), { sx: D.s, sy: D.s, rot: D.rot });
+    // mum
+    const mum = this.mum(t);
+    if (mum.seen) g.blit(F.mum[mum.pose], ...at(mum), mum.flip ? FLIP : undefined);
     // dad, or the prince he is
     const dad = this.dad(t);
     if (dad.form === 'prince') this.drawRider(g, A.prince, dad.x, t, O.poof + 0.3, false);
@@ -305,11 +323,12 @@ export class Origin {
     this.board(g, 'We never forgot it.', O.forgot);
     // what is said
     const say = (text, T, x, y, tx, ty) => { if (t > T[0] && t < T[1]) { const w = 26 * text.length + 44; speech(g, text, clamp(x, w / 2 + 12, W - w / 2 - 12), y, tx, ty, clamp((t - T[0]) / 0.22, 0, 1), clamp((T[1] - t) / 0.2, 0, 1)); } };
-    const [ex, ey] = at(emma), [dx, dy] = at(dad), [mx, my] = at(mats);
+    const [ex, ey] = at(emma), [dx, dy] = at(dad), [mx, my] = at(mats), [ux, uy] = at(mum);
     say('Daddy, look!', O.look, ex + 120, ey - 190, ex + 10, ey - 104);
     say("You're the prince!", O.prince, ex + 60, ey - 190, ex + 10, ey - 104);
     say("Let's make it a game!", O.game, dx + 60, dy - 250, dx + 10, dy - 160);
     say('Can I play too?', O.mats, mx + 60, my - 220, mx, my - 136);
+    say('I want to play too!', O.mum, ux + 200, uy - 244, ux + 14, uy - 158);
     say("Let's finish it!", O.finish, dx + 40, dy - 250, dx + 10, dy - 160);
     say('Rescue me!', O.call, W / 2 + 150, SAFE.top + 150, W / 2 + 60, SAFE.top + 20);
     say('On my way!', O.answer, cam.sx(-176) + 150, cam.sy(PLAYER_H) - 96, cam.sx(-176) + 30, cam.sy(PLAYER_H) - 10);
@@ -325,7 +344,7 @@ export class Origin {
       const k = clamp((c - 2.2) / 0.4, 0, 1);
       if (k > 0) { const s = 2 * easeOutBack(k) * (1 + 0.06 * Math.sin(t * 6)); g.blit(A.creatures.heart, W / 2, mid + 178, { sx: s, sy: s, glow: 0.6 }); }
     }
-    if (this.hint && t > 1.6 && t < O.card && this.skipT == null) g.text('tap to skip', W / 2, H - 44 - SAFE.bottom, 14, '#ffffff', 'center', true, { alpha: 0.75 });
+    if (!this.first && t > 1.6 && t < O.card && this.skipT == null) g.text('tap to skip', W / 2, H - 44 - SAFE.bottom, 14, '#ffffff', 'center', true, { alpha: 0.75 });
     // out of black at the start, into black at the end, and through black when the rest is skipped
     let black = Math.max(1 - clamp(t / O.fadeIn, 0, 1), clamp((t - (this.total - O.black)) / (O.black - 0.1), 0, 1));
     if (this.skipT != null) black = Math.max(black, clamp(this.skipT / O.skipFade, 0, 1));
