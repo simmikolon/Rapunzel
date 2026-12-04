@@ -71,7 +71,10 @@ which only copies the two folders together). The design document
   built where (tiers, pacing, `ZONES`); `player.js` (who is played: the prince with his
   boost, Lord Springalot with his rocket; `FIGURES`), `chimney.js` (a hidden
   room), `enemies.js`,
-  `platforms.js`, `pickups.js`, `powerups.js`.
+  `platforms.js`, `pickups.js`, `powerups.js`; `fairy.js` the good fairy
+  (Lady Sparkalot: an endless climb's three lives, `FAIRY`, and how she
+  is seen bringing him back in a bubble; the rule is `world.js`
+  fairyRescue; what somebody says in a bubble is `speech.js`).
 - `background.js` sky, tower, forest, trees and the drawing order;
   `atmosphere.js` fog, leaves, forest life; `weather.js` rain, snow,
   storm, golden hour, and when it is winter and Christmas (`art/xmas.js` what is put up for it; `lights.js` the
@@ -189,7 +192,10 @@ which only copies the two folders together). The design document
   `?stages=1|0` picks the mode or the endless game for a visit, `?tower=3`
   begins at that tower's foot, `?stage=4` at that stage's door (counted
   through all the towers), `?lives=5` (or `inf`) sets the lives of a
-  tower (`?place=`, `?at=` and `?spawn=` mean the endless tower).
+  tower, and of an endless climb (three: a fall or a last heart costs
+  one and the good fairy brings him back, `web/src/fairy.js`;
+  `?at=150&lives=1` is a climb without her) (`?place=`, `?at=` and
+  `?spawn=` mean the endless tower).
   The title is a small sign with PLAY, which leads to the towers' screen
   (a sign as high as the screen, nothing of the game behind it: the
   chart of the seven, a tap chooses the one to climb, each tower's stars
@@ -263,7 +269,11 @@ which only copies the two folders together). The design document
   `on` (or a number of lives, or `inf`) climbs the towers:
   `... 40 kid bold 300 1 0 outside on on on`; a twelfth says who climbs,
   `prince` or `lord`: `... 40 good bold 1500 1 0 outside off on off lord`,
-  and `TUNE='{"rocket":{"accel":2500}}'` before it tries other numbers for him). Target for
+  and `TUNE='{"rocket":{"accel":2500}}'` before it tries other numbers for him;
+  a thirteenth is the endless tower's lives: it is measured by one, how
+  far a life gets, as the baselines are, and `... 40 good bold 3000 1 0
+  outside on on off prince 3` is the game as played, with the good
+  fairy). Target for
   a good bold run: 0.8 to 1.5 hits per 100 m in every zone, median height
   not collapsing, falls not above half the deaths.
 - Checks before a push: `tools/checks/` (its README says what each does).
@@ -272,7 +282,7 @@ which only copies the two folders together). The design document
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `origin.mjs` through how it began (the scene behind the game: the lawn without a tower, the drawing, the little tower, ten years, mum, who each becomes, the tower and the braid, whom it is for; a device's first start, the title's STORY board), `settings.mjs` through the
-  settings' sign and the ways to steer, `splash.mjs` through the splash (its picture, the wait of a plain start, a tap, a helper's visit, a start that fails), `lessons.mjs` through the first tower's lessons (the layout and what is in whose reach, the waiting, the pictures, the rescue, the crow that keeps over him and the boost through it, passed and kept, who sees none), `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `magpie.mjs` through the magpie (her theft, the pogo that gives it back doubled, her nest, her plan), `hedgehog.mjs` through the hedgehog (no pogo, the boost throws him over, his belly a trampoline, where he lives), `gargoyle.mjs` through the living gargoyle (asleep on the wall, his waking and his glide, how he is broken, where he sits), `apprentice.mjs` through the witch's apprentice (her crossing, the trunk, how she is sent tumbling, her plan), `wisp.mjs` through the will-o'-the-wisp (dozing, waking, following, tiring, how it is put out, its light in the dark, where it lives), `imp.mjs` through the imp (his seat, the wind-up and the flask's arc, what a flask is to the shield and the cloak, how he is knocked off, where he sits), `gingerbread.mjs` through the kitchen's gingerbread man (his fright, his run and his leap, the crumbs and the suns, the cloak, where he stands), `snapper.mjs` through the greenhouse's snapping plant (its beat, the spring and the burped sun, the bite, the boost, the cloak, where it stands), `cuckoo.mjs` through the parlour's cuckoo (its beat, the peck, the springboard, the ledge's free end, the cloak, the boost, where its clock hangs), `broom.mjs` through the potion room's broom (its walk, the sweep, the shove, the cloak, how it is knocked over and gets up again, where it walks), `starsprite.mjs` through the observatory's star sprite (its ring, near and far, the sting, the stardust, the cloak, the boost, where it rides), `sounds.mjs` through the sounds (each one rendered into a buffer: there, not too loud, ended; the wind's variety and level; rain, wind, the rocket and the air rushing past silent when nobody asks), `music.mjs` through the music (the five scores, every mood rendered and measured: there, under the effects, no click, in tune and in time; the bar line, the witch's beat, sting and stay, a storm's, the treasury's other piece, the tower's piece through a gate, a power-up's from its beat to its end, a round's end, a pause, slow frames, silence when it is off; which mood the game asks for when), `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `splash.mjs` through the splash (its picture, the wait of a plain start, a tap, a helper's visit, a start that fails), `lessons.mjs` through the first tower's lessons (the layout and what is in whose reach, the waiting, the pictures, the rescue, the crow that keeps over him and the boost through it, passed and kept, who sees none), `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `magpie.mjs` through the magpie (her theft, the pogo that gives it back doubled, her nest, her plan), `hedgehog.mjs` through the hedgehog (no pogo, the boost throws him over, his belly a trampoline, where he lives), `gargoyle.mjs` through the living gargoyle (asleep on the wall, his waking and his glide, how he is broken, where he sits), `apprentice.mjs` through the witch's apprentice (her crossing, the trunk, how she is sent tumbling, her plan), `wisp.mjs` through the will-o'-the-wisp (dozing, waking, following, tiring, how it is put out, its light in the dark, where it lives), `imp.mjs` through the imp (his seat, the wind-up and the flask's arc, what a flask is to the shield and the cloak, how he is knocked off, where he sits), `gingerbread.mjs` through the kitchen's gingerbread man (his fright, his run and his leap, the crumbs and the suns, the cloak, where he stands), `snapper.mjs` through the greenhouse's snapping plant (its beat, the spring and the burped sun, the bite, the boost, the cloak, where it stands), `cuckoo.mjs` through the parlour's cuckoo (its beat, the peck, the springboard, the ledge's free end, the cloak, the boost, where its clock hangs), `broom.mjs` through the potion room's broom (its walk, the sweep, the shove, the cloak, how it is knocked over and gets up again, where it walks), `starsprite.mjs` through the observatory's star sprite (its ring, near and far, the sting, the stardust, the cloak, the boost, where it rides), `fairy.mjs` through the good fairy (the endless climb's three lives, a fall and a last heart, the bubble, where she sets him down, what cannot touch him, her word, the round's end, the towers and the treasury as they were, the simulator's one life and three), `sounds.mjs` through the sounds (each one rendered into a buffer: there, not too loud, ended; the wind's variety and level; rain, wind, the rocket and the air rushing past silent when nobody asks), `music.mjs` through the music (the five scores, every mood rendered and measured: there, under the effects, no click, in tune and in time; the bar line, the witch's beat, sting and stay, a storm's, the treasury's other piece, the tower's piece through a gate, a power-up's from its beat to its end, a round's end, a pause, slow frames, silence when it is off; which mood the game asks for when), `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).

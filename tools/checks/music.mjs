@@ -395,8 +395,9 @@ const game = {};
   await p.waitForTimeout(200);
   game.last = await state();
   // a round's end: its own tune first, then the recap under the summary
+  // (an endless climb's last life: with one left the good fairy brings him back and the music plays on)
   await up('&at=30'); await p.mouse.click(30, 30); await begin(p);
-  await p.evaluate(() => window.game.world.player.die('fell'));
+  await p.evaluate(() => { const w = window.game.world; w.lives = 1; w.player.die('fell'); });
   await p.waitForFunction(() => window.game.mode === 'gameover', null, { timeout: 30000 }).catch(() => {});
   game.ended = await state();
   await p.waitForFunction(() => window.game.tune === 'over' && window.__music.name === 'over', null, { timeout: 30000 }).catch(() => {});

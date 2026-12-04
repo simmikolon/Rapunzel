@@ -140,6 +140,8 @@ and haptics.
   from one to the other between 120 and 400 m. A best height for each
   starting place.
 - Three hearts; game over on zero hearts or falling off the bottom.
+  (Since 2026-12-04 that costs a life: a tower has three and a door to go
+  on from, the endless climb has three and the good fairy, section 7.)
 - Procedural level in rows (the original's beats) with difficulty by
   altitude and a stress-tested reachability guarantee.
 - Parallax layers like the SpriteKit prototype: sky, the forest behind, tower
@@ -292,9 +294,52 @@ is a pool to draw from, not a promise.
   🔜 open: he is free to choose for now, to be unlocked once the game's
   shape is settled. ✅ the rocket roars while
   it burns and his pony neighs (see The sounds, below). 💡 a third later, the mother, Lady
-  Sparkalot. Lives are nobody's ability: they are kept for the good
-  fairy (💡 a short scene when a life is lost in stages, she brings it
-  and says "don't give up").
+  Sparkalot. Lives are nobody's ability: they are the good fairy's
+  (next).
+- ✅ Lady Sparkalot, the good fairy, and the endless climb's lives
+  (`web/src/fairy.js`, `world.js` fairyRescue and fairySpot;
+  `element/fairy-rescue`; `?lives=1` is a climb without her). An
+  endless climb has three lives, as a tower has. A fall out of the
+  picture or a last heart lost costs one, and while he has one left
+  she comes: the treasury's golden bubble has him where he is (under
+  the picture after a fall; in the air, 0.75 s into his tumble, after
+  a last heart), he is himself again in it with all his hearts and
+  the boost full, and it carries him to the lowest thing in the
+  picture that will hold him and lets him go over it, as in the
+  treasury. By choice that is something that stays and that nobody
+  stands on (a branch or a ledge that is not dry, a ribbon, a
+  chandelier, a balcony, a gallery, a cloud that neither drifts nor
+  storms, a sky lantern), at least 160 px above the picture's bottom
+  edge; failing that the lowest thing there is, never a gate. The
+  picture stays where it is and the tower goes on around him; nothing
+  can touch him in the bubble, nor for 2 s after it has burst (he
+  blinks, as after a hit). She is the fairy of how it began
+  (`art/origin.js`, her four frames; no new art): she flies in from
+  the picture's edge on the side the bubble will go to, keeps by it
+  with her wand raised, dust falling from it and a thread of it to
+  the bubble, says a word in a speech bubble when it bursts ("Don't
+  give up!", "Careful now!" with the last life) while a toast says
+  the lives left, and flies off. The first time in a round a toast
+  names her. Her coming has a sound (`audio.js` fairy: a glitter
+  running up, a small bell) which is what a life lost sounds like
+  there, and her mother's voice from the scene; the music plays on.
+  The HUD shows the lives as in a tower, a head for each. In the dark
+  she and the bubble are lights. Lord Springalot is brought back as
+  his father is. The towers are as they were (a life lost is the last
+  door) and so is the treasury's own bubble (it costs nothing). In
+  the simulator the endless tower is measured by one life as before
+  (how far a life gets; the baselines are the same), and with her on
+  request: with three lives a good bold run ends at a median of
+  1330 m outside (511 m with one) and 1318 m inside (401 m), a
+  cautious kid at 242 m outside (104 m), a bold kid at 279 m inside
+  (129 m). `tools/checks/fairy.mjs`. See the decision log.
+  🔜 open: whether a last heart should be hers too or only a fall
+  (Simon spoke of falling), whether she should come in the towers
+  (💡 the door stays and she brings the life there, with her word),
+  how she looks (the scene's first drawing still), and the best
+  heights, which three lives make another measure of. 💡 she leaves a
+  heart or a lantern behind; a word of hers at the round's end; a
+  life to be won back (every 100 suns, or a pickup she hangs up).
 - ❓ The chimney (`web/src/chimney.js`, `web/src/art/chimney.js`;
   `?place=inside&at=50&spawn=chimney`): a hidden room, built as Lord
   Springalot's and played: cool and funny for a moment, no fun as his
@@ -2281,6 +2326,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
+| The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); set down 130 px over the lowest thing that holds, itself at least 160 px above the bottom edge (`min`) and with room for him under the picture's top; nothing touches him in the bubble nor for 2 s after it (`grace`); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), stays 1.5 s after the burst with her line up for 1.35 s, and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | Sky / light keyframes | floor 0, deep forest 120, dawn at the windows 250, open sky 400, sunset 550, night 700 m |
@@ -2300,7 +2346,12 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   hits per 100 m by band. See `docs/ANALYSIS-phase1.md`. A seed replays
   exactly (enemies, pickups and the gusts that swing the braid roll on
   seeded streams), so two builds are compared on paired seeds; a batch of
-  the same seeds gives the same numbers every time.
+  the same seeds gives the same numbers every time. The endless tower is
+  measured by one life, how far a life gets, and so are the baselines
+  and every height in this document unless it says otherwise; the game
+  gives three (the good fairy), and `tools/analyze.mjs` takes them as its
+  thirteenth argument (`... 40 good bold 3000 1 0 outside on on off
+  prince 3`: the report then has a line for what she did).
 - Generator stress test: ~3900 rows, every consecutive pair reachable even
   with the camera far above the model.
 - The sounds (`web/src/audio.js`, every one synthesised): the page
@@ -7045,3 +7096,104 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the levels and the pace are a first setting, each one number
   (`MUSIC.level`, `MUSIC.vol`, a mood's `level`, `MUSIC.pace`), and
   MUSIC on the settings' sign switches all of it off.
+- 2026-12-04: the good fairy and the endless climb's lives
+  (`element/fairy-rescue`). Simon's idea for the endless mode: bring in
+  the prince's three lives, and when he falls Lady Sparkalot, the
+  fairy of the story, comes flying and helps him back up with a
+  bubble, as in the treasury. It is what the lives were kept for
+  (2026-11-27: "lives are meant for a good fairy later").
+  - The rule. An endless climb has three lives (`FAIRY.lives`), as a
+    tower has, counted the same way: the third one lost is the
+    round's end, so she comes twice. What costs one was Simon's fall
+    and, decided here, a last heart too: a life is a life in a tower,
+    and a player who has just been brought back from a fall would not
+    understand why three hearts later it is all over. One line makes
+    it a fall only (`retry()`, by `pl.deathCause`).
+  - A new life is all hearts and a full boost, as at a tower's door.
+  - No door, no picture that closes. The tower's rescue is the last
+    door because a stage is built from its door; the endless tower has
+    no such place, and the treasury already had the answer: the camera
+    stays (it only climbs), the bubble comes up from under the picture
+    and lets him go over the lowest thing he can stand on. So the
+    round does not stop: everything goes on around him, and he is back
+    in a second and a half.
+  - Where to. The lowest thing in the picture, not the nearest and not
+    the highest: it is a rescue, not a lift (after a last heart the
+    bubble sinks to it; until now a bubble could only rise). But one
+    that will hold: no dry branch, no wisp of cloud, nothing that
+    drifts or flies, no storm cloud, no spring (it would throw him),
+    nothing somebody stands on, never a gate (it would lead him
+    through). 160 px above the bottom edge at least, clear of the
+    boost's flames. Where the picture has nothing better she takes
+    what there is. In the bots' runs she set him down on a ribbon, a
+    chandelier or a branch in seven rescues of eight, on a spring 4
+    times in 319.
+  - Nothing can touch him in the bubble (as in the treasury, where
+    nothing is about), nor for 2 s after it: whatever the tower does
+    meanwhile, the life she brought is not lost at once. Measured: a
+    life was lost again within 3 s of her bubble in 6 of 319 rescues
+    (5 of them a bold kid inside, who falls a lot).
+  - Who is seen. Lady Sparkalot as how it began draws her (34 x 41 art
+    px, four frames: wings up and down, the wand out and raised); no
+    new art, the atlas and its budget are as they were. She comes in
+    from the edge the bubble is going to, so she leads it and faces
+    it; at the picture's edge, where there is no room beside it, she
+    keeps over its shoulder. She never goes under the picture. When
+    the bubble has burst she turns to her word and keeps in the
+    picture as it goes up with him, then leaves with a dip and dust
+    behind her. `fairy.js` is hers alone and rolls nothing on a
+    round's stream.
+  - What is said. A toast names her the first time in a round ("Lady
+    Sparkalot to the rescue!"), as a new creature is said once. Her
+    word is a speech bubble, the scenes' own (moved to `speech.js`;
+    drawn with the HUD, over the picture's light and dark): "Don't
+    give up!" (the line the catalogue had noted for her), "Careful
+    now!" when the life is his last; the lives left are a toast as at
+    a door, "Last life!" in pink with its two knocks.
+  - What is heard, and was not heard here: her coming (a run of five
+    notes up, C to E on the white keys, and two small bells) with the
+    bubble's two notes, the pop, and her mother's voice from the scene
+    for her word. No three notes down for a life lost there: her
+    coming is that. The music is not held for her (a tower's door
+    holds it): the round goes on.
+  - The HUD shows the lives where a tower shows them, a line higher.
+  - The simulator. With lives the bots get about two and a half times
+    as far, and a round lasts as much longer (40 runs each, the tower
+    with its gates, cap 3000 m; one life against three): a good bold
+    run outside median 511 m to 1330 m (mean 678 m to 1492 m), inside
+    401 m to 1318 m; a cautious kid outside 104 m to 242 m; a bold kid
+    inside 129 m to 279 m. Hits per 100 m by band are the tower's and
+    do not move (outside, a good bold run: 1.09 with one life, 1.2
+    with three, more of the run being high up). In a run with three
+    lives the first is lost exactly where the one-life run ends
+    (median 511 m both): she changes nothing before she comes. So the
+    measure stays one life: `runOne` gives the endless tower one
+    unless asked, the five baselines are byte for byte what they
+    were, and every height in this document is still a life's. The
+    report has a line for her when a run has lives.
+  - What it does to the game, for Simon to weigh: the best heights of
+    an endless climb are a third of what three lives will reach, and
+    the old ones stay in the list (not set back). A good player's
+    round is two and a half times as long. The rooms above the belfry
+    (from 550 m) and the night are now seen in most good rounds, where
+    before a median round ended under them.
+  - `?lives=1` is a climb without her, `?lives=5` or `inf` more (it
+    was the towers' helper and is both now).
+  - How it was checked: `tools/checks/fairy.mjs` (three lives; a
+    fall, the bubble, hearts and boost; where she sets him down, with
+    a dry branch and a taken one under it; in the bubble and after it
+    nothing touches him, then it does; her word and the lives; a last
+    heart, taken in the air, sinking; the last life said; the third
+    loss is the end; the dry branch when there is nothing else and
+    never a gate; in the dark inside; Lord Springalot; `?lives=1`; a
+    tower's door as it was; the treasury's bubble as it was; the
+    simulator's one life and three). `music.mjs` has the endless
+    tower's fall in its table of moods, and the round it ends is on
+    its last life. Seen in still pictures of a headless browser and
+    in a film of frames taken as the world was stepped by hand (two
+    falls at 162 m outside, 12 s): not played, not on a phone,
+    nothing heard.
+  - Not done: she does not come in the towers; nothing counts her
+    rescues in the stats (a life lost is counted as before); the
+    towers' screen does not say that the endless climb has lives; her
+    looks are the scene's first drawing.

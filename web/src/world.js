@@ -323,6 +323,8 @@ export class World {
     for (const p of this.platforms) p.update(dt, this.time, braidX, this.cam);
 
     const pl = this.player;
+    // (what the fairy's bubble was going to is gone, a ribbon on a braid just cut: it goes to the next thing that holds)
+    if (pl.carried && this.fairy.busy && !pl.carried.platform.landable) { const to = this.fairySpot(); if (to) pl.carried.platform = to; }
     pl.update(dt, this.started ? this.input : IDLE_INPUT);
     if (this.showoff) { this.showoff.t += dt; pl.flip = clamp(this.showoff.t / this.showoff.dur, 0, 1) * TAU; }
     if (pl.alive && !pl.frozen && !pl.carried) this.collide();
@@ -669,7 +671,7 @@ export class World {
   // if there is one with room for him over it in the picture; else the
   // lowest thing there is to land on.
   fairySpot() {
-    const pl = this.player, floor = this.cam.y + FAIRY.min;
+    const pl = this.player, bottom = Math.max(this.cam.y, this.cam.target), floor = bottom + FAIRY.min;      // (the picture's bottom edge where it is going to be: it may still be on its way up)
     const lower = (p, q) => !q || p.y < q.y - 40 || (Math.abs(p.y - q.y) <= 40 && Math.abs(p.x - pl.x) < Math.abs(q.x - pl.x));
     let good = null, any = null;
     for (const p of this.platforms) {
@@ -677,7 +679,7 @@ export class World {
       if (!p.def.gate && lower(p, any)) any = p;
       if (HOLDS[p.kind] && !p.dry && !p.vx && !p.drift && p.cloud !== 'storm' && !this.standsOn(p) && lower(p, good)) good = p;
     }
-    return good && good.y <= this.cam.top - PLAYER_H - CARRY_ABOVE - 60 ? good : any || good;
+    return good && good.y <= bottom + H - PLAYER_H - CARRY_ABOVE - 60 ? good : any || good;
   }
   // Whether somebody stands on a thing to land on, or right over it.
   standsOn(p) {
