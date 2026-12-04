@@ -5,6 +5,7 @@ import { clamp, easeOutBack, easeInOutCubic } from './util.js';
 import { drawSign, signHeight, signOf, drawPlankTag, drawRibbon, drawPlaque, paint, INK_RED, FRAME, BOARD } from './sign.js';
 import { drawWord, wordWidth } from './art/logo.js';
 import { audio } from './audio.js';
+import { FAIRY } from './fairy.js';
 
 // Heads-up display and screens, drawn through the renderer facade `g`
 // (see gfx/renderer.js). Everything is in logical coordinates, 768 wide.
@@ -222,11 +223,10 @@ export class HUD {
     if (world.suns) { g.blit(art.creatures.sun[0], 44, top + 152, { glow: 0.5 }); g.text(`${world.suns}`, 76, top + 154, 18, '#ffe9a0'); }
     // in stages: which tower he is climbing
     const stage = world.stageInfo;
-    if (stage) {
-      g.text(`tower ${stage.tower}`, 28, top + 196, 16, '#cfe8e3');
-      // and his lives: a little prince for each he still has, this one included
-      if (isFinite(world.lives)) for (let i = 0, A = art[world.who === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5; i < world.lives; i++) g.blit(A.life, 44 + i * 44, top + 258, { sx: k, sy: k });      // (his head, whoever climbs)
-    }
+    if (stage) g.text(`tower ${stage.tower}`, 28, top + 196, 16, '#cfe8e3');
+    // and his lives: a little prince for each he still has, this one included (in the endless tower, where no
+    // tower is named, a line higher; none where a climb has but one)
+    if (isFinite(world.lives) && (stage || world.endlessLives > 1)) for (let i = 0, A = art[world.who === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5, y = top + (stage ? 258 : 222); i < world.lives; i++) g.blit(A.life, 44 + i * 44, y, { sx: k, sy: k });      // (his head, whoever climbs)
     // Hearts
     for (let i = 0; i < MAX_HEARTS; i++) {
       const full = i < pl.hearts;
@@ -250,6 +250,7 @@ export class HUD {
     // Buttons
     iconButton(g, ZONES.pause, art.hud.pause);
     iconButton(g, ZONES.sound, speakerIcon(this.game));
+    world.fairy.drawSpeech(g, world.cam);      // what the good fairy says (fairy.js)
     // Toasts
     let ty = H * 0.3;
     for (const t of world.toasts) {
@@ -314,7 +315,9 @@ export class HUD {
   // holds it), or the space bar. A word under it, the game's own for it.
   // The hand for a side lies over that side's trunk, which is where a thumb
   // rests and where nothing of the game is in its way. It fades in and out,
-  // and one picture goes before the next comes.
+  // and one picture goes before the next comes. The boost's picture is also
+  // what the good fairy's bubble waits for ('go', fairy.js), for whoever
+  // plays, taught or not, with a line that says so.
   drawHint(g, world) {
     const want = world.hint, h = this.hint, dt = this.game.dt || 0;
     if (h.kind !== want && h.a <= 0) { h.kind = want; h.t = 0; }
@@ -331,9 +334,12 @@ export class HUD {
     // where he is to go: three arrowheads from (x, y) on, `step` apart, lit one after the other
     const lead = (x, y, dx, dy, o) => { for (let i = 0; i < 3; i++) g.blit(A.arrowhead, x + dx * i, y + dy * i, { ...o, alpha: a * (Math.floor(t * 5) % 4 === i ? 1 : 0.4) }); };
     const px = cam.sx(pl.x), py = cam.sy(pl.y);
-    if (h.kind === 'boost' || h.kind === 'punch') {
-      const rocket = pl.fig.rocket, ready = rocket ? pl.boost > 0.02 : pl.boost >= 1;
-      lead(px, py - pl.h - 44, 0, -36, { rot: -Math.PI / 2 });
+    if (h.kind === 'boost' || h.kind === 'punch' || h.kind === 'go') {
+      // ('go': the good fairy holds him in her bubble and waits for a boost, fairy.js; a tap, whoever climbs, and
+      // the one thing here that is said in words as well, for it is said to everybody and the game stands still)
+      const go = h.kind === 'go', rocket = pl.fig.rocket && !go, ready = go || (rocket ? pl.boost > 0.02 : pl.boost >= 1);
+      lead(px, py - pl.h - (go ? 76 : 44), 0, -36, { rot: -Math.PI / 2 });
+      if (go) g.text(FAIRY.prompt, W / 2, H - 270 - SAFE.bottom, 30, '#fff2a8', 'center', true, { alpha: a * (0.88 + 0.12 * Math.sin(t * 6)), glow: 0.35 });
       // through the crow that keeps over him: rings about it, as about what is to be pressed
       const crow = h.kind === 'punch' && world.lessons ? world.lessons.crow : null;
       if (crow && crow.alive && !crow.dead) rings(cam.sx(crow.x), cam.sy(crow.y), t % 0.8);
@@ -342,7 +348,7 @@ export class HUD {
         const x = W / 2, y = H - 190 - SAFE.bottom, down = rocket ? t % 2.2 < 1.7 : t % 0.9 < 0.3;
         g.blit(A.keyWide, x, y + (down ? 4 : 0), { alpha: a });
         g.text('space', x, y + (down ? 4 : 0) - 2, 16, '#3b2a1e', 'center', false, { alpha: a });
-        word(rocket ? 'hold' : 'tap', x, y - 52);
+        if (!go) word(rocket ? 'hold' : 'tap', x, y - 52);
         return;
       }
       // the flame's button: its rim flares, and a finger taps it

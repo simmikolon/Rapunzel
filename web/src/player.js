@@ -125,7 +125,7 @@ export class Player {
     if (this.boostCooldown > 0) this.boostCooldown -= dt;
     if (this.boostDenied > 0) this.boostDenied -= dt;
     // In the treasury the power-up he brought waits (there is nothing to use it on); the magnet he finds there runs.
-    if (this.power && !(this.world.vault && this.power !== 'magnet')) this.updatePower(dt);
+    if (this.power && !(this.world.vault && this.power !== 'magnet') && !this.world.held) this.updatePower(dt);      // (nor while the good fairy has him: time stands still)
     this.prevY = this.y;
     if (this.heldBy) { this.updateHeld(dt, input); return; }
     if (this.carried) { this.updateCarried(dt); return; }
@@ -237,9 +237,11 @@ export class Player {
   // Taken where he fell out of the picture: nothing steers, nothing falls.
   // The bubble rises with him, quickly at first and gently at the end, to a
   // little above `platform`, drifting over its middle, and lets him go
-  // there: he drops onto it and bounces on.
-  carry(platform) {
-    this.carried = { platform, t: 0 };
+  // there: he drops onto it and bounces on. (The good fairy's, `wait`, goes
+  // to `above` its top, which is under it, and waits there: world.js
+  // fairyRescue.)
+  carry(platform, wait = false, above = CARRY_ABOVE) {
+    this.carried = { platform, t: 0, wait, above, there: false, thereT: 0 };
     this.vx = 0; this.vy = 0;
     this.landedOn = null;
     this.salto = null; this.sway = false; this.flip = 0;
@@ -248,19 +250,36 @@ export class Player {
   updateCarried(dt) {
     const c = this.carried, p = c.platform;
     c.t += dt;
-    const tx = p.x, ty = p.y + CARRY_ABOVE;
+    const tx = p.x, ty = p.y + c.above;
     this.vx = 0; this.vy = 0;
     this.x += clamp(tx - this.x, -CARRY_VX * dt, CARRY_VX * dt);
-    this.y = Math.min(ty, this.y + clamp((ty - this.y) * 3.2, CARRY_VY[0], CARRY_VY[1]) * dt);
+    if (ty >= this.y) this.y = Math.min(ty, this.y + clamp((ty - this.y) * 3.2, CARRY_VY[0], CARRY_VY[1]) * dt);
+    else this.y = Math.max(ty, this.y - clamp((this.y - ty) * 3.2, CARRY_VY[0], CARRY_VY[1]) * dt);      // (taken in the air over it, by the fairy's: it sinks to it)
     this.flip = Math.sin(this.idleT * 3.2) * 0.07;
     this.sx = approach(this.sx, 1, 14, dt);
     this.sy = approach(this.sy, 1, 14, dt);
     this.updatePowerFx(dt);
-    if ((ty - this.y < 2 && Math.abs(tx - this.x) < 10) || c.t > 4 || !p.landable) {
+    const at = Math.abs(ty - this.y) < 2 && Math.abs(tx - this.x) < 10;
+    // (the good fairy's waits there with him, for as long as it takes: the world lets him go, kick)
+    if (c.wait) { if (at || c.t > 4) { if (!c.there) { c.there = true; this.world.onCarryThere(this); } c.thereT += dt; } return; }
+    if (at || c.t > 4 || !p.landable) {
       this.carried = null; this.flip = 0;
       this.setState('falling');
       this.world.onCarryEnd(this);
     }
+  }
+  // Out of the fairy's bubble with a boost that is hers to give: up as a
+  // boost throws him, its shield about him, and none of his charges spent
+  // (Lord Springalot too: a kick, and his rocket is his to light after it).
+  kick() {
+    this.carried = null; this.flip = 0;
+    this.vx = 0; this.vy = BOOST_VY * this.fig.jump;
+    this.landedOn = null;
+    this.shield = BOOST_SHIELD_TIME;
+    this.boostCooldown = BOOST_COOLDOWN;
+    this.setState(this.fig.rocket ? 'jumping' : 'boosting');
+    this.sx = 0.72; this.sy = 1.36;
+    this.world.onPlayerBoost(this);
   }
 
   // --- The spider's web ------------------------------------------------------------
@@ -503,6 +522,15 @@ export class Player {
     this.world.onPlayerDie(this, cause);
   }
 
+  // A life more (the good fairy, World.fairyRescue): he is himself again where he is, with all his hearts and the
+  // boost full, and whatever carries him on has him from here.
+  revive() {
+    this.state = 'falling'; this.stateT = 0;
+    this.hearts = MAX_HEARTS; this.boost = BOOST_CHARGES; this.boostCooldown = 0;
+    this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.shoved = 0;
+    this.sx = 1; this.sy = 1;
+  }
+
   // A heart restores all hearts: with a cap of three, one at a time was
   // too little to keep up with the attrition higher up.
   heal() { this.hearts = MAX_HEARTS; }
@@ -536,7 +564,7 @@ export class Player {
     // anchored as he is, so it is drawn with his options and mirrored where he is.
     const cap = F.art === 'prince' && this.world.christmas ? art.xmas.caps[pose] : null, capFlip = left;
     const t = this.idleT;
-    const blink = this.invuln > 0 && this.state !== 'dead' && Math.floor(this.invuln * 14) % 2 === 0;
+    const blink = this.invuln > 0 && this.state !== 'dead' && !this.carried && Math.floor(this.invuln * 14) % 2 === 0;      // (not in the fairy's bubble: nothing can touch him there, and it shows)
     const alpha = blink ? 0.35 : 1;
     const bob = this.state === 'standing' ? Math.sin(this.idleT * 3) * 0.03 : 0;
     const opts = { sx: this.sx, sy: this.sy + bob, alpha, rot: this.state === 'dead' ? this.spin : this.flip, flip: left && !A.left };

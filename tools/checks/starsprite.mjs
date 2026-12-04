@@ -56,7 +56,9 @@ const start = async (page) => {
 const shot = async (page, name) => { await page.waitForTimeout(160); await page.screenshot({ path: `${OUT}/starsprite_${name}.png` }); };
 
 {
-  const page = await open('place=inside&room=observatory&at=50&spawn=starsprite');
+  // (one life, a climb without the good fairy: parked beside the hoop the prince can be under the picture, and she
+  // would come for him and hold time)
+  const page = await open('place=inside&room=observatory&at=50&spawn=starsprite&lives=1');
   await start(page);
   const first = await page.evaluate(() => { const e = window.__e, b = e.platform, w = window.game.world; return { on: b.kind, room: w.level.zone(b.y).room }; });
   check('in the observatory it rides round a chandelier, the room\'s hoop of planets', first.on === 'chandelier' && first.room === 'observatory', first);

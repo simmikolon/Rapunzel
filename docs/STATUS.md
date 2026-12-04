@@ -6,9 +6,12 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-04, `master` at "Merge element/music" (the music: five
-pieces played note by note, by where he is and what happens; before
-it "Merge element/tutorial", the first tower's lessons: its lower
+As of 2026-12-04, `master` at "Merge element/fairy-rescue" (the good
+fairy: three lives in the endless climb too, and Lady Sparkalot
+brings him back in a bubble, time standing still until he boosts,
+in the towers as well; before it "Merge element/music", the music: five
+pieces played note by note, by where he is and what happens,
+"Merge element/tutorial", the first tower's lessons: its lower
 43 m laid by hand, where the game waits, and pictures that say what
 to do, "Merge element/splash", a
 splash until the game is up: the wordmark, the prince bouncing, whose
@@ -41,7 +44,10 @@ braid: he bounces by himself, the player steers and boosts. Three hearts,
 enemies to stomp or dodge, power-ups in soap bubbles, suns to collect. The
 goal is Rapunzel's balcony at the tower's top: each time he reaches her
 the witch gets him off it and makes the tower higher, seven towers in all,
-each with something new and three lives. The first tower's lower part
+each with something new and three lives; the endless climb has three
+too. A fall or a last heart costs one, and the good fairy, Lady
+Sparkalot, brings him back in a bubble: time stands still until he
+boosts. The first tower's lower part
 is the tutorial: steering, the bow, the boost and the boost through an
 enemy, each the only way on, and the game waits until it is done. The
 title is a small sign with
@@ -57,6 +63,40 @@ The iOS shell around the same `web/` folder runs on Simon's iPhone Air
 from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The good fairy and the lives** (decision log, two entries of
+  2026-12-04; `element/fairy-rescue`, `fairy.js`, `world.js`
+  fairyRescue, fairySpot, updateHeld): Simon's idea for the endless
+  mode, the prince's three lives there too, and Lady Sparkalot, the
+  fairy of the story, who helps him back up with a bubble as in the
+  treasury; then, having seen it: do not set him down, freeze
+  picture and game but for the two of them, ask for a boost, at no
+  cost, and let her come in the towers too. A fall out of the picture
+  or a last heart costs a life, and while one is left time stands
+  still (the round's clock, the picture, platforms, creatures, the
+  weather; the music plays on) and the tower is dimmed a little into
+  dusk. The golden bubble has him, himself again with all hearts and
+  the boost full; she leads it to a place under the lowest thing in
+  the picture that will hold him and waits there, as long as he
+  likes: her word in a speech bubble, the lives left as a toast,
+  "Boost to go on!" with the lessons' picture of the boost. The boost
+  costs none, throws him up through that thing (he comes down on it
+  if he does nothing) and time goes on; nothing touches him for 2 s.
+  Under a thing and not over it: a boost takes the picture up with
+  him, and what he had been set over was gone. In a tower the stage
+  goes on where he is; the last door is left for when nothing in the
+  picture can hold him (`FAIRY.towers` false is the door as it was).
+  She is the scene's drawing (no new art). The HUD shows the lives in
+  the endless climb as in a tower. The simulator measures the endless
+  tower by one life as before (the baselines are the same; its
+  thirteenth argument gives more) and the towers with her. With
+  three lives a good bold run ends at a median of 1327 m outside
+  (511 m with one) and 1313 m inside (401 m), a cautious kid at
+  210 m outside (104 m). In the towers a bold kid climbs the second
+  in 93 % of runs (59 % from the door), a cautious kid in 80 %
+  (44 %), a good bold run the fourth in 95 % (85 %).
+  `?lives=1` is a climb without her; `tools/checks/fairy.mjs` goes
+  through it.
 
 - **The music** (decision log, 2026-12-03 and three entries of
   2026-12-04; `element/music`, `music.js`): Simon asked for music with
@@ -439,6 +479,23 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The good fairy, what is left:** Simon had it merged from a film
+  and pictures: how it plays is to be found out. The towers are much
+  easier with her (above), and their tuning was put off: his to look
+  at now. The best heights of an endless climb were a life's and are
+  three lives' now, the old ones kept (Simon: they can stay). Each a
+  number in `FAIRY` (`fairy.js`): how much the tower is dimmed
+  (`hush`, 0 is not at all), how far under a thing the bubble waits,
+  how soon a press counts. Her looks are the scene's first drawing.
+  Nothing counts her rescues in the stats; the towers' screen does
+  not say that the endless climb has lives. Noted: she leaves a heart
+  or a lantern behind, a word of hers at the round's end, a life to
+  be won back.
+- **Two checks fail apart from her, on `master` before this merge
+  too:** `wisp.mjs` at its count (0.89 wisps per 100 m at the windows
+  against 0.83 in the deep forest, where it wants fewer) and
+  `magpie.mjs` by chance in about one run of three (one sun too many
+  by her nest). Neither was looked into.
 - **The music, what is left:** not one note was heard here. Simon
   heard renderings of each step (the second: really good; the third:
   all seems to fit) and had it merged; what he heard in the game on
@@ -466,9 +523,9 @@ from the checkout; nothing is on TestFlight yet.
   settings' sign.
 
 - **How it began and the splash, what is left:** Lady Sparkalot is a
-  first drawing, the scene's own figure: how she looks and what she
-  does in a round is to be decided (that her wand makes the tower
-  grow was made up here). Rapunzel at the window is the game's, with
+  first drawing, the scene's own figure: how she looks is to be
+  decided (that her wand makes the tower grow was made up here; in a
+  round she brings the lives, above). Rapunzel at the window is the game's, with
   golden hair, where Emma's is brown-blond. The landing page calls
   the son Squire Springalot and the game Lord: not asked. In a
   browser the first start has no sound before a tap, and a tap skips
@@ -534,8 +591,8 @@ from the checkout; nothing is on TestFlight yet.
   is the one he wants, and the tuning, which he put off on purpose (a
   child bot climbs the first tower in 99 % of its runs and the second in
   59 % with the lessons (98 % and 58 % since the ribbon net, 35 % before
-  it); a
-  good bold bot climbs the first three always and the fourth in 91 %). Not decided:
+  it), and in 93 % since the good fairy brings him back; a
+  good bold bot climbs the first three always and the fourth in 95 %). Not decided:
   what reaching her gives, the last tower's end. The landing page still
   shows the old title. The settings could be a screen of their own like
   the towers'.
@@ -566,9 +623,9 @@ from the checkout; nothing is on TestFlight yet.
 - **Lord Springalot, what is left:** he is off the title; Simon wants the
   characters unlocked once the game's shape is settled, and chosen on the
   towers' screen then.
-  A third character is thought of, the mother, Lady Sparkalot, the
-  good fairy (so Simon; she is drawn for how it began, below), who could
-  bring a life in stages. The figure in the chimney is drawn as
+  A third character was thought of, the mother, Lady Sparkalot: she
+  is the good fairy who brings the lives now (above), not somebody to
+  play. The figure in the chimney is drawn as
   the lord and is to be somebody else (a chimney sweep was suggested).
 - **`stages.mjs` can still fail by chance:** its prince sometimes hops
   through the stage's door by himself before the check looks at the
@@ -625,6 +682,17 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The good fairy was seen here in still pictures of a headless
+  browser and in a film of frames taken as the world was stepped by
+  hand (two falls at 162 m outside in a phone's window; a fall in the
+  second tower); not played, not on a phone, and her sounds (her
+  coming, the bubble, her voice) not heard. Simon had the film and
+  the pictures and had it merged. To look at: whether the dusk reads
+  as held on purpose and not as stuck, whether "Boost to go on!" and
+  the hand on the flame's button are seen at once, whether the boost
+  up through the branch feels right, whether her word is in the way,
+  and whether the towers are now too easy.
 
 - The music was rendered into buffers and measured (every mood's
   level and peak, no click, every tune note by note against what is

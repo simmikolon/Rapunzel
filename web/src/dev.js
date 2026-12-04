@@ -52,7 +52,8 @@
 //   ?stages=1        the tower in stages for this visit (0: the endless game), whatever the title's choice (stages.js)
 //   ?stage=3         start at the door into that stage (the first is 1; the stages are counted through all the towers)
 //   ?tower=3         the round begins at the foot of that tower (the first is 1; stages.js STAGES.towers)
-//   ?lives=5         how many lives a round of stages has (stages.js STAGES.lives; inf: he goes on for ever)
+//   ?lives=5         how many lives a round has, in the towers (stages.js STAGES.lives) and in the endless climb
+//                    (fairy.js FAIRY.lives; 1: a climb without the good fairy; inf: he goes on for ever)
 //   ?story=1         tell the opening story on this visit (0: not; none given: once per device; story.js)
 //   ?scene=finale    show a tower's finale by itself (finale.js): he reaches Rapunzel's balcony, the witch makes the tower
 //                    grow; &tower=2 for another tower's number, &top=300 for its top at another height (m)

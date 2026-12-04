@@ -2,7 +2,7 @@
 // it) and tools/checks/sounds.mjs (which renders each one into a buffer and measures it). An entry is
 // [what the button says, the audio.js call, its arguments, whether it is new]. `NEW` is the day the newest came.
 // A sound that is added to audio.js goes in here too: the check fails for one that is in no group.
-export const NEW = '2026-12-03';
+export const NEW = '2026-12-04';
 const N = true;
 export const SOUNDS = [
   ['The prince', [
@@ -24,6 +24,7 @@ export const SOUNDS = [
     ['treasure, 3', 'treasure', [3]], ['treasure, 5', 'treasure', [5]], ['treasure, 10', 'treasure', [10]],
     ['the star', 'power', ['star']], ['the cloak', 'power', ['cloak']], ['the golden spring', 'power', ['spring']], ['the magnet', 'power', ['magnet']], ['the feather', 'power', ['feather']],
     ['a power-up runs out', 'powerWarn'], ['... and is over', 'powerEnd'], ['the bubble takes him', 'bubble'], ['... and pops', 'bubblePop'],
+    ['the good fairy comes', 'fairy', [], N], ['Lady Sparkalot: "Don\'t give up!"', 'voice', ['mum', "Don't give up!"], N], ['Lady Sparkalot: "Careful now!"', 'voice', ['mum', 'Careful now!'], N],
   ]],
   ['The way up', [
     ['a gate', 'gate'], ["a stage's door", 'stageDoor', [], N], ['a golden door', 'goldDoor'], ['"To the door!"', 'hint', [], N], ["a new floor's name", 'floor', [], N],

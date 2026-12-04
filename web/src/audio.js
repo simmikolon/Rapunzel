@@ -596,6 +596,13 @@ class Synth {
     this.tone({ type: 'sine', freq: 392, to: 784, dur: 0.28, vol: 0.14, slide: 'exp' });
     this.tone({ type: 'sine', freq: 587, to: 1175, dur: 0.32, vol: 0.1, delay: 0.12, slide: 'exp' });
   }
+  // The good fairy comes for him (fairy.js): her wand's glitter running up, and a small bell that rings on. It is
+  // what a life lost sounds like in the endless tower.
+  fairy() {
+    [1047, 1319, 1568, 2093, 2637].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: 0.14, vol: 0.06, delay: i * 0.05 }));
+    this.tone({ type: 'sine', freq: 1568, dur: 0.5, vol: 0.07, delay: 0.3 });
+    this.tone({ type: 'sine', freq: 2093, dur: 0.6, vol: 0.05, delay: 0.38 });
+  }
   // And lets him go: a pop.
   bubblePop() {
     this.noise({ dur: 0.05, vol: 0.12, filter: 'highpass', freq: 2400 });

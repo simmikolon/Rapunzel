@@ -8,6 +8,7 @@ import { GRAVITY, JUMP_VY, W, PX_PER_METER } from '../src/config.js';
 import { RNG } from '../src/util.js';
 import { startAt } from '../src/dev.js';
 import { STAGES } from '../src/stages.js';
+import { FAIRY } from '../src/fairy.js';
 
 const STEP = 1 / 120;
 
@@ -27,7 +28,7 @@ class BotInput {
   // the way up at the rocket's top speed (longer the faster he falls), most
   // of a charge at the least. Caught in a web its taps are taps, as the prince's.
   tick(dt, p) {
-    if (!this.rocket || p.heldBy) return;
+    if (!this.rocket || p.heldBy || p.world.held) return;      // (nor in the good fairy's bubble: the boost she waits for is a tap)
     if (this.boostQueued > 0) { this.boostQueued = 0; this.holdT = Math.max(this.holdT, Math.min(1.4, Math.max(0.35, (1300 - p.vy) / 2100))); }
     this.boostHeld = this.holdT > 0;
     if (this.holdT > 0) this.holdT -= dt;
@@ -70,6 +71,7 @@ class Bot {
   constructor(world, input, skill, policy, rng) {
     this.world = world; this.input = input; this.s = SKILLS[skill]; this.policy = policy; this.rng = rng;
     this.timer = 0;
+    this.home = null;      // what the good fairy's bubble waited under, until it has landed again
   }
   step(dt) {
     this.timer -= dt;
@@ -77,6 +79,15 @@ class Bot {
     this.timer = this.s.reaction;
     if (this.rng.next() < this.s.hesitate) return;   // hesitation: keep doing what we did
     const w = this.world, p = w.player, cam = w.cam;
+    // The good fairy has him and time stands still: when her bubble waits, it boosts (as soon as it has seen so).
+    // Thrown up out of it, it comes down on what the bubble waited under (`home`), as somebody who does nothing
+    // would: left to itself it is off at once after something else, and as often as not past everything.
+    if (w.held) { this.input.axis = 0; this.input.boostQueued = w.fairyWaits ? 1 : 0; return; }
+    if (this.home) {
+      const h = this.home;
+      if (!h.landable || p.y < h.y - 500) this.home = null;      // (a landing ends it too: runOne)
+      else { const dx = h.x - p.x; this.input.axis = Math.abs(dx) < Math.max(14, h.w / 2 - 12) ? 0 : Math.sign(dx); return; }      // (it steers only when the thing has swayed out from under it)
+    }
     if (!p.alive) { this.input.axis = 0; return; }
     // In a spider's web: tap to tear free, as fast as this player taps.
     if (p.heldBy) { this.input.axis = 0; this.input.boostQueued++; return; }
@@ -268,6 +279,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.level.gates = gates;        // false: the tower without gates between outside and inside (the baseline)
   world.level.vaults = vaults;      // false: the tower without treasuries (the baseline before them)
   if (stages) world.route = { ...STAGES, lives: lives == null ? STAGES.lives : lives };   // the tower in stages (stages.js); `lives`: another number of them than the game's (Infinity: he goes on for ever)
+  else world.endlessLives = lives == null ? 1 : lives;      // the endless tower is measured by one life (how far a life gets: the baselines); `lives`: so many, with the good fairy who brings him back (the game has FAIRY.lives)
   world.reset(seed, place);
   if (startM) startAt(world, startM);
   world.start();
@@ -343,6 +355,14 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   let stageT0 = 0;
   world.onStage = (pl, st) => { stats.stageTimes[st.n] = t - stageT0; stageT0 = t; stats.stage = st.n + 1; };
   world.onRetry = (pl, st, cause) => { const k = st.n + 1; stats.retries++; stats.retriesByStage[k] = (stats.retriesByStage[k] || 0) + 1; stats.retryCauses[cause] = (stats.retryCauses[cause] || 0) + 1; };
+  // with lives: how often the good fairy brought him back, after what, at what height, over what her bubble
+  // waited; and how often a life she had brought was lost again within 3 s of the bubble's bursting
+  stats.fairy = 0; stats.fairyCauses = {}; stats.fairyAt = []; stats.fairyOn = {}; stats.fairyAgain = 0;
+  let letGoAt = -9;
+  world.onFairy = (pl, to, cause) => { bot.home = to; stats.fairy++; stats.fairyCauses[cause] = (stats.fairyCauses[cause] || 0) + 1; stats.fairyAt.push(world.climbM); stats.fairyOn[to.kind] = (stats.fairyOn[to.kind] || 0) + 1; };
+  { const end = world.onCarryEnd.bind(world); world.onCarryEnd = (pl) => { if (world.fairy.busy) letGoAt = t; end(pl); }; }
+  { const land = world.onPlayerLand.bind(world); world.onPlayerLand = (pl, q) => { bot.home = null; land(pl, q); }; }      // (down again after her bubble: it plays on)
+  { const die = world.onPlayerDie.bind(world); world.onPlayerDie = (pl, cause) => { if (t - letGoAt < 3) stats.fairyAgain++; die(pl, cause); }; }
   // towers: he lands on Rapunzel's balcony, and (no scene here) is at the next tower's foot at once
   stats.towers = 0;
   let topDue = false;
@@ -384,10 +404,11 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
 }
 
 // `tune` tries other numbers for the one who climbs, for these runs: { bodyW, h, ... } of his figure (player.js FIGURES)
-// and `rocket: { accel, maxVy, burn, ... }` of his rocket. The report names them.
+// and `rocket: { accel, maxVy, burn, ... }` of his rocket; and `fairy: { towers: false, ... }` other numbers for the
+// good fairy (fairy.js FAIRY: without her in the towers a life lost is the last door). The report names them.
 export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500, seedBase = 1, startM = 0, place = 'outside', gates = true, vaults = true, stages = false, lives = null, who = 'prince', tune = null } = {}) {
-  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } };
-  if (tune) { const { rocket, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); }
+  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY };
+  if (tune) { const { rocket, fairy, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); }
   const all = [];
   for (let i = 0; i < runs; i++) all.push(runOne({ seed: seedBase + i, skill, policy, cap, startM, place, gates, vaults, stages, lives, who }));
   // the place is named in the report only when it is not the outside, so the outside's reports read as they always did
@@ -395,8 +416,9 @@ export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500
   if (!gates) cfg.gates = false;
   if (!vaults && (place !== 'outside' || gates)) cfg.vaults = false;      // (the outside without gates has none to switch off)
   if (stages) cfg.stages = `${lives == null ? STAGES.lives : lives} lives`;
+  else if (lives != null && lives !== 1) cfg.lives = lives;      // (named only when it is not the one life the tower is measured by)
   if (who !== 'prince') cfg.who = who;      // (named only when it is not the prince, so his reports read as they always did)
-  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); }
+  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); }
   return summarize(all, cfg);
 }
 
@@ -450,9 +472,19 @@ function summarize(all, cfg) {
     flasks: total('flasks'), impDown: total('impDown'),
     gingerFright: total('gingerFright'), gingerCaught: total('gingerCaught'),
     snapSprings: total('snapSprings'),
+    fairy: total('fairy'), fairyAgain: total('fairyAgain'), fairyCauses: sumOf(all, 'fairyCauses'), fairyOn: sumOf(all, 'fairyOn'),
+    fairyGain: fairyGain(all),
     ...stageSummary(all),
     runsDetail: all.map((s) => ({ seed: s.seed, h: s.height, cause: s.cause, t: Math.round(s.time) })),
   };
+}
+
+const sumOf = (all, key) => { const out = {}; for (const s of all) for (const k of Object.keys(s[key] || {})) out[k] = (out[k] || 0) + s[key][k]; return out; };
+// The endless tower with lives: the median height at which the first life was lost (how far one life got, of the
+// runs that lost one), to set beside the height of the whole run.
+function fairyGain(all) {
+  const first = all.filter((s) => s.fairyAt && s.fairyAt.length).map((s) => s.fairyAt[0]).sort((a, b) => a - b);
+  return first.length ? first[Math.floor(first.length / 2)] : null;
 }
 
 // Stages: how many runs got into each, how often he went on from a door in each and why, and how long a stage took (the runs that finished it).
@@ -505,6 +537,7 @@ export function formatReport(r) {
   if (r.broomShoves || r.broomDowns) lines.push(`brooms: swept him aside ${r.broomShoves} times (${r.fellAfterBroom} runs ended in a fall within 3 s of it), knocked over ${r.broomDowns} times`);
   if (r.starDusts || r.hits.starsprite) lines.push(`star sprites: stung him ${r.hits.starsprite || 0} times, burst into stardust ${r.starDusts} times`);
   if (r.vaultDoors) lines.push(`treasuries: ${r.vaults} entered of ${r.vaultDoors} golden doors; suns ${r.vaultSuns} of ${r.vaultSunsOf}, chests ${r.chests}, visits that restored hearts ${r.vaultHearts}, carried back up by the bubble ${r.rescues} times; ${r.vaultTime} s inside on average (longest ${r.vaultMaxTime} s), runs that ended inside ${r.endedInVault}`);
+  if (r.cfg.lives || r.fairy) lines.push(`the good fairy: ${r.cfg.lives ? `${r.cfg.lives} lives; ` : ''}she brought him back ${r.fairy} times (${(r.fairy / n).toFixed(1)} a run) after ${JSON.stringify(r.fairyCauses)}, her bubble waited under ${JSON.stringify(r.fairyOn)}${r.cfg.stages ? '' : `; the first life was lost at a median of ${r.fairyGain} m`}; a life lost again within 3 s of her bubble ${r.fairyAgain} times`);
   if (r.cfg.stages) {
     lines.push(`towers climbed: median ${r.towerMedian}; runs that climbed each ${JSON.stringify(Object.fromEntries(Object.entries(r.towerReach).map(([k, v]) => [k, pct(v)])))}`);
     lines.push(`stages: median ${r.stageMedian}; runs that got into each ${JSON.stringify(Object.fromEntries(Object.entries(r.stageReach).map(([k, v]) => [k, pct(v)])))}; a run lasted ${r.timeMean} s on average`);

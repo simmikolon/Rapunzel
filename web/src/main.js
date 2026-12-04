@@ -122,6 +122,7 @@ class Game {
     this.route = { ...STAGES };
     if (this.dev.lives === 'inf') this.route.lives = Infinity;                                                       // ?lives=5 (or inf) for this visit
     else if (this.dev.lives && isFinite(+this.dev.lives)) this.route.lives = Math.max(1, Math.floor(+this.dev.lives));
+    if (this.dev.lives) this.world.endlessLives = this.world.lives = this.route.lives;                               // (the endless climb's too, and the one that is already set up: ?lives=1 is a climb without the good fairy)
     // The opening story, where the title's world is the outside of the tower: the first time on a device, and
     // after that when a start is due one (story.js STORY.again: in the app every start, in a browser none).
     // ?story=1 tells it on this visit, ?story=0 does not.
@@ -136,6 +137,7 @@ class Game {
     this.tellOrigin = this.dev.origin === '1' || (this.dev.origin !== '0' && plain && !this.seenOrigin);
     this.world.onStage = () => this.keepBest();
     this.world.onRetry = () => this.keepBest();
+    this.world.onFairy = () => this.keepBest();      // (the good fairy has brought him back)
     this.world.onTop = () => { this.topDue = true; };
     // the lessons are passed: they are not said again, not on a later visit and not after a fall in this round
     this.world.onLessons = () => { if (!this.learned) { this.learned = true; this.save(); } this.world.teach = this.teaching; };
