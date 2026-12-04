@@ -177,15 +177,15 @@ class Game {
 
   get muted() { return audio.muted; }
   // What the music plays now (music.js; asked in every frame): on the signs its quiet arrangement, in a round the
-  // one of where he is, and none while a round is counted in, in a scene (a story and a finale have their own
-  // sounds) and at a round's end until its tune is over. A pause holds it. ?music=0 for a visit: none;
-  // ?music=inside: a round is played in that mood wherever he is.
+  // one of where he is and what is about, and none while a round is counted in and in a scene (a story and a
+  // finale have their own sounds). At a round's end none until its tune is over, then the summary's plain piece.
+  // A pause holds it. ?music=0 for a visit: none; ?music=inside: a round is played in that mood wherever he is.
   get tune() {
     if (this.dev.music === '0') return null;
     switch (this.mode) {
       case 'title': case 'towers': case 'stats': return 'sign';
       case 'intro': return this.story ? null : 'sign';
-      case 'gameover': return this.modeT > MUSIC.after ? 'sign' : null;
+      case 'gameover': return this.modeT > MUSIC.after ? 'over' : null;
       case 'paused': return 'hold';
       case 'playing': { const mood = moodOf(this.world); return MOODS[mood] && MOODS[this.dev.music] ? this.dev.music : mood; }
       default: return null;

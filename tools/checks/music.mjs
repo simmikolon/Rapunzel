@@ -4,30 +4,37 @@
 //   node tools/checks/music.mjs            (needs the dev server, port 8000)
 //   node tools/checks/music.mjs table      prints every mood's numbers
 // What is checked:
-//   - the score: every bar of both pieces is as long as its piece's bar (the tune and the answers), every chord,
-//     every mood's piece, table and players are known;
+//   - the score: every bar of every piece is as long as its piece's bar (the tune, the answers, what runs under
+//     it), every chord, every mood's piece, table and players are known;
 //   - every mood renders, is there, stays under the effects (PEAK, and RMS between LOW and HIGH) and has no click
 //     in it (no sample far from its neighbours); the moods are about as loud as each other; `dark` is the quietest;
 //   - it is in tune: every note is on a white key (C major and its minor), in every mood but the witch's, whose
 //     notes are the harmonic minor's (no G, and a G sharp is heard); and the tune is as it is written, bar by bar,
-//     in time: the romp's by the recorder outside, the minor's by the low recorder and the music box inside, the
-//     ballad's on the signs (the romp's eighths are swung: MUSIC.swing);
+//     in time: the romp's by the recorder outside, the prowl's by the bassoon inside with a bass string an octave
+//     under every note of it, the ballad's on the signs, the dash's with what the music box runs under it, the
+//     recap's by the lute (the romp's and the prowl's eighths are swung: MUSIC.swing); the tower's tune is lower
+//     than the forest's;
 //   - one voice has the tune at a time: no two recorder notes sound together;
 //   - it goes round: after the last bar the first one after the intro comes again, the intro does not, and the
 //     players take turns;
 //   - a mood asked for while another plays is taken at the next bar line and not before, and the tune goes on;
 //   - the witch's is taken on the next beat, with its sting (a run down in the tune's place), is kept for its
-//     bars although she is gone, and is left with a run up; a storm's is taken at the bar line with its sting;
+//     bars although she is gone, and is left with a run up, inside the tower too (up D minor there, and the
+//     prowl goes on in the bar it was left in); a storm's is taken at the bar line with its sting;
+//   - a power-up's is taken on the next beat, begins at its top, and is left on the next beat for the bar the
+//     round's piece was left in; the next power-up's begins at its top again;
+//   - a round's end has the recap, a lute alone, and the signs' ballad follows it on the next beat with its tune;
 //   - the treasury's is the other piece: taken at the bar line, in its own time, and the round's goes on where it
 //     was when he is out again;
 //   - a pause holds it (silent soon, then on from where it was), a stop begins it anew at the top with its lead;
 //   - frames that take long (a quarter of a second) do not move a note; after the page was away for five seconds it
 //     goes on without making up for them;
 //   - silent when nobody asks, with MUSIC off (music.on) and with SOUND off (audio.muted);
-//   - which mood a round asks for (moodOf): the witch about, a storm, the inside, the treasury, the dark, the sky;
+//   - which mood a round asks for (moodOf): a power-up, the witch about, a storm, the inside, the treasury, the
+//     dark, the sky;
 //   - in the game: the signs have the signs' mood, the countdown none, a round its place's, a pause holds, a fall
-//     with no life left ends it; a storm and the witch's scissors have theirs; ?music=0 has none, ?music=inside
-//     that mood in a round; MUSIC on the settings' sign switches it and is kept.
+//     with no life left ends it and the recap follows; a storm, the witch's scissors and a star have theirs;
+//     ?music=0 has none, ?music=inside that mood in a round; MUSIC on the settings' sign switches it and is kept.
 import { launch, GAME, begin } from './lib.mjs';
 
 const PEAK = 0.12, LOW = 0.006, HIGH = 0.024;      // (the bounce alone peaks at 0.2, a storm's rain is 0.008 RMS)
@@ -75,11 +82,11 @@ const r = await page.evaluate(async () => {
     for (let s = 1; s <= P.steps; s++) if (!(P.off[s] > P.off[s - 1])) out.score.bad.push(`${name}: its eighths are out of order`);
     for (const [i, B] of P.bars.entries()) {
       if (!B.a || !isFinite(B.a.bass) || !B.a.st.every(isFinite)) out.score.bad.push(`${name} bar ${i}: its chord`);
-      for (const line of [B.tune, B.reply]) if (line && line.len !== P.steps) out.score.bad.push(`${name} bar ${i}: a line of ${line.len} eighths`);
+      for (const line of [B.tune, B.reply, B.fig]) if (line && line.len !== P.steps) out.score.bad.push(`${name} bar ${i}: a line of ${line.len} eighths`);
       if (B.tune && B.reply) B.tune.forEach((x, s) => { if (x) for (let k = s; k < s + x.n; k++) if (B.reply[k]) out.score.bad.push(`${name} bar ${i}: an answer while the tune plays`); });
     }
   }
-  const KNOWN = { ballad: 'ursfblt', romp: 'ondxrsflbatkc' };
+  const KNOWN = { ballad: 'ursfblt', romp: 'ondxrsflbatkc', prowl: 'gpebnsatkc', dash: 'fiyecj', recap: 'qm' };
   for (const [name, M] of Object.entries(MOODS)) {
     const P = PIECES[M.piece];
     if (!P) { out.score.bad.push(`${name}: its piece`); continue; }
@@ -99,6 +106,8 @@ const r = await page.evaluate(async () => {
       leading: pitched.filter((n) => gSharp.has(key(n.hz))).length,
       low: Math.min(...pitched.map((n) => n.hz)), high: Math.max(...pitched.map((n) => n.hz)),
       first: Math.min(...notes.map((n) => n.t)),
+      // (the middle pitch of whoever has the tune)
+      tune: ((list) => (list.length ? list.sort((a, b) => a - b)[list.length >> 1] : 0))(notes.filter((n) => n.voice === 'flute' || n.voice === 'reed').map((n) => n.hz)),
       voices: [...new Set(notes.map((n) => n.voice))].sort().join(' '),
       // (how far the notes are off the grid of eighths, at most: the lute is a little, on purpose)
       offGrid: Math.max(...notes.filter((n) => n.voice !== 'lute' && n.voice !== 'bass').map((n) => offGrid(P, leadOf(name), n.t)), 0),
@@ -120,7 +129,16 @@ const r = await page.evaluate(async () => {
         const len = (P.off[s + x.n] - P.off[s]) * P.bar * (P.steps === 6 ? 1 : 0.88);
         const at = (voice) => notes.find((n) => n.voice === voice && Math.abs(n.t - t) < 0.01);
         if (who.f || who.l) { checked++; const n = at('flute'); if (!n || n.step !== x.s + M.shift - (who.l ? 7 : 0) || Math.abs(n.dur - len) > 0.001) wrong.push(`${name} bar ${i}, eighth ${s}: the recorder`); }
-        if (who.b) { checked++; const n = at('box'); if (!n || n.step !== x.s + M.shift + (who.f ? 7 : 0)) wrong.push(`${name} bar ${i}, eighth ${s}: the music box`); }
+        if (who.g) { checked++; const n = at('reed'); if (!n || n.step !== x.s + M.shift) wrong.push(`${name} bar ${i}, eighth ${s}: the bassoon`); }
+        if (who.p) { checked++; const n = at('bass'); if (!n || n.step !== x.s + M.shift - 7) wrong.push(`${name} bar ${i}, eighth ${s}: the string under the bassoon`); }
+        if (who.m) { checked++; const n = notes.find((q) => q.voice === 'lute' && Math.abs(q.t - t) < 0.01 && q.step === x.s + M.shift); if (!n) wrong.push(`${name} bar ${i}, eighth ${s}: the lute's tune`); }
+        if (who.b) { checked++; const n = at('box'); if (!n || n.step !== x.s + M.shift + (who.f ? 7 : P.high)) wrong.push(`${name} bar ${i}, eighth ${s}: the music box`); }
+      });
+      if (B.fig && who.i) B.fig.forEach((x, s) => {
+        const t = dueOf(P, lead, i, s);
+        if (!x || t > seconds - 1) return;
+        checked++;
+        if (!notes.some((q) => q.voice === 'box' && Math.abs(q.t - t) < 0.01 && q.step === x.s + M.shift)) wrong.push(`${name} bar ${i}, eighth ${s}: what the music box runs`);
       });
       // (and the answers, where somebody answers)
       if (B.reply && who.a) B.reply.forEach((x, s) => {
@@ -147,9 +165,10 @@ const r = await page.evaluate(async () => {
       turn: inBar(last).some((n) => n.voice === 'box') && !inBar(last).some((n) => n.voice === 'flute') && inBar(first).some((n) => n.voice === 'flute') && !inBar(first).some((n) => n.voice === 'box'),
       // (the swing: the second eighth of a beat comes late)
       swing: (flute[1].t - flute[0].t) / beat };
-    const I = await written('inside', 62), S = await written('sign', 62);
-    out.tune.checked += I.checked + S.checked;
-    out.tune.wrong.push(...I.wrong, ...S.wrong);
+    const I = await written('inside', 62), S = await written('sign', 62), D = await written('power', 8), O = await written('over', 18);
+    out.tune.checked += I.checked + S.checked + D.checked + O.checked;
+    out.tune.wrong.push(...I.wrong, ...S.wrong, ...D.wrong, ...O.wrong);
+    out.tune.parts = [W.checked, I.checked, S.checked, D.checked, O.checked];
     const sf = S.notes.filter((n) => n.voice === 'flute');
     for (let i = 1; i < sf.length; i++) if (sf[i].t < sf[i - 1].t + sf[i - 1].dur - 0.001) out.tune.overlap++;
   }
@@ -160,10 +179,11 @@ const r = await page.evaluate(async () => {
     const { notes } = await listen((t) => (t < askAt ? 'outside' : 'inside'), 16);
     const line = LEAD + 6 * R.bar, bass = notes.filter((n) => n.voice === 'bass');
     const before = bass.filter((n) => n.t < line - 0.02), after = bass.filter((n) => n.t >= line - 0.02);
-    // (bar 5 is F in the major, its third beat's string C3, step 21; bar 6 is C: in the minor A2, step 19)
+    // (bar 5 of the romp is F, its third beat's string C3, step 21; the prowl begins with its tune, a D, and the
+    // string under it is D3, step 22)
     const times = notes.map((n) => n.t).sort((a, b) => a - b);
     out.change = { last: before[before.length - 1].step, first: after[0].step, at: after[0].t - line, gap: Math.max(...times.slice(1).map((t, i) => t - times[i])),
-      run: notes.filter((n) => n.voice === 'box' && n.t >= line - 0.02 && n.t < line + R.bar).length };
+      reed: notes.filter((n) => n.voice === 'reed' && n.t >= line - 0.02).slice(0, 3).map((n) => n.step).join(','), early: notes.filter((n) => n.voice === 'reed' && n.t < line - 0.02).length };
   }
 
   // the witch: taken on the next beat with her sting, kept for her bars, left with a run up
@@ -205,6 +225,51 @@ const r = await page.evaluate(async () => {
       tune: after.filter((n) => n.voice === 'flute').slice(0, 3).map((n) => n.step).join(','), wants: R.bars[6].tune.filter(Boolean).slice(0, 3).map((x) => x.s).join(','),
       backAt: after.length ? after[0].t - back : -1,
     };
+  }
+
+  // the witch inside the tower: her mood is of another piece. Her sting on the next beat, the run up D minor
+  // when her bars are over, and the prowl goes on in the bar it was left in
+  {
+    const Pw = PIECES.prowl, M = MOODS.witch, askAt = LEAD + 5 * Pw.bar + 0.1, gone = askAt + 0.6;
+    const { notes } = await listen((t) => (t < askAt || t >= gone ? 'inside' : 'witch'), 24);
+    const taken = LEAD + 5.5 * Pw.bar, left = taken + M.stay * R.bar;
+    const box = notes.filter((n) => n.voice === 'box'), names = (list) => list.map((n) => n.step).join(',');
+    const sting = box.filter((n) => n.t >= taken - 0.01 && n.t < taken + 0.7 * R.bar), up = box.filter((n) => n.t >= left - 0.01 && n.t < left + 0.6 * Pw.bar);
+    const reed = notes.filter((n) => n.voice === 'reed');
+    out.witchIn = { sting: names(sting), stingAt: sting.length ? sting[0].t - taken : -1, up: names(up), upAt: up.length ? up[0].t - left : -1,
+      reedDuring: reed.filter((n) => n.t >= taken - 0.01 && n.t < left - 0.01).length,
+      // (bar 5 of the prowl was left in its middle and begins again: the run is in its tune's place, then bar 6)
+      after: names(reed.filter((n) => n.t >= left - 0.01).slice(0, 4)), afterAt: (reed.find((n) => n.t >= left - 0.01) || { t: -1 }).t - left, wants: Pw.bars[6].tune.filter(Boolean).slice(0, 4).map((x) => x.s).join(',') };
+  }
+
+  // a power-up: its mood on the next beat, from its top; left on the next beat for the bar the romp was left in;
+  // and from its top again the next time
+  {
+    const D = PIECES.dash, askAt = LEAD + 5 * R.bar + 0.1, taken = LEAD + 5.5 * R.bar, endAt = taken + 2 * D.bar + 0.1, back = taken + 2.5 * D.bar;
+    const again = back + 2 * R.bar + 0.1, taken2 = back + 2.5 * R.bar;
+    const { notes } = await listen((t) => ((t >= askAt && t < endAt) || t >= again ? 'power' : 'outside'), 30);
+    const names = (list) => list.map((n) => n.step).join(','), fig = (i) => D.bars[i].fig.filter(Boolean).map((x) => x.s);
+    const during = notes.filter((n) => n.t >= taken - 0.02 && n.t < back - 0.02), box = during.filter((n) => n.voice === 'box');
+    const flute = notes.filter((n) => n.voice === 'flute' && n.t >= back - 0.02 && n.t < again);
+    out.power = {
+      firstAt: during.length ? Math.min(...during.map((n) => n.t)) - taken : -1, box: names(box.slice(0, 8)), wants: fig(0).join(','),
+      offGrid: Math.max(...box.map((n) => offGrid(D, taken, n.t)), 0), swung: notes.filter((n) => n.voice === 'block' && n.t >= taken - 0.02 && n.t < back - 0.02).length,
+      bass: names(during.filter((n) => n.voice === 'bass').slice(0, 4)),
+      backAt: flute.length ? flute[0].t - back : -1, tune: names(flute.slice(0, 3)), tuneWants: R.bars[5].tune.filter(Boolean).slice(0, 3).map((x) => x.s).join(','),
+      second: names(notes.filter((n) => n.voice === 'box' && n.t >= taken2 - 0.02).slice(0, 4)), secondWants: fig(0).slice(0, 4).join(','),
+      quick: !!MOODS.power.quick, brief: !!MOODS.power.brief, early: MUSIC.early,
+    };
+  }
+
+  // a round's end: the recap, a lute alone; the signs' ballad follows on the next beat, with its tune
+  {
+    // (asked a tenth of a second into a bar, when the notes of its first quarter are down: taken on its second)
+    const C = PIECES.recap, askAt = LEAD + 3 * C.bar + 0.1, taken = LEAD + 3.25 * C.bar;
+    const { notes } = await listen((t) => (t < askAt ? 'over' : 'sign'), 16);
+    const before = notes.filter((n) => n.t < taken - 0.02), after = notes.filter((n) => n.t >= taken - 0.02);
+    out.over = { voices: [...new Set(before.map((n) => n.voice))].sort().join(' '), bar: C.bar, wet: MOODS.over.wet,
+      signAt: after.length ? Math.min(...after.map((n) => n.t)) - taken : -1, box: after.filter((n) => n.voice === 'box').slice(0, 3).map((n) => n.step).join(','),
+      wants: PIECES.ballad.bars[PIECES.ballad.loop].tune.filter(Boolean).slice(0, 3).map((x) => x.s).join(',') };
   }
 
   // a pause: held, silent, and on from where it was; a stop: anew
@@ -270,7 +335,7 @@ const r = await page.evaluate(async () => {
   // which mood a round asks for
   {
     const world = (o = {}) => ({ player: { alive: true }, canRetry: false, darkness: 0, vault: null, enemies: [{ kind: 'crow' }], place: { inside: false }, bg: { weather: { kind: 'clear' } }, cam: { y: 2000 }, ...o });
-    const witch = [{ kind: 'crow' }, { kind: 'witch' }], storm = { weather: { kind: 'storm' } };
+    const witch = [{ kind: 'crow' }, { kind: 'witch' }], storm = { weather: { kind: 'storm' } }, star = (t, alive = true) => ({ alive, power: 'star', powerT: t });
     out.asks = [
       ['a round among the trees', moodOf(world()), 'outside'],
       ['rain', moodOf(world({ bg: { weather: { kind: 'rain' } } })), 'outside'],
@@ -284,6 +349,11 @@ const r = await page.evaluate(async () => {
       ['the witch, inside', moodOf(world({ enemies: witch, place: { inside: true } })), 'witch'],
       ['the treasury, the witch outside it', moodOf(world({ enemies: witch, vault: {}, place: { inside: true } })), 'vault'],
       ['the dark', moodOf(world({ darkness: 0.8, enemies: witch })), 'dark'],
+      ['a power-up', moodOf(world({ player: star(6) })), 'power'],
+      ['a power-up, the witch about, inside, in the dark', moodOf(world({ player: star(6), enemies: witch, place: { inside: true }, darkness: 0.9 })), 'power'],
+      ['a power-up in the treasury', moodOf(world({ player: star(1), vault: {}, place: { inside: true } })), 'power'],
+      ["a power-up's last moment", moodOf(world({ player: star(MUSIC.early - 0.1) })), 'outside'],
+      ['fallen with a power-up, a life left', moodOf(world({ player: star(6, false), canRetry: true })), 'hold'],
       ['fallen, a life left', moodOf(world({ player: { alive: false }, canRetry: true })), 'hold'],
       ['fallen, none left', moodOf(world({ player: { alive: false } })), null],
     ].filter(([, got, want]) => got !== want).map(([what, got, want]) => `${what}: ${got}, not ${want}`);
@@ -298,7 +368,8 @@ const game = {};
   const p = await context.newPage();
   p.on('pageerror', (e) => errors.push(String(e)));
   const state = () => p.evaluate(async () => { const { music } = await import('/src/music.js'); const g = window.game; return { mode: g.mode, tune: g.tune, state: music.state, name: music.name, bar: music.bar, on: music.on, set: g.settings.v.music }; });
-  const up = async (query) => { await p.goto(`${GAME}/?story=0&origin=0&splash=0${query}`); await p.waitForFunction(() => window.game && window.game.gfx && window.game.mode === 'title', null, { timeout: 60000 }); };
+  // (the music is put where a waiting function can see it: one that is asked again and again cannot import)
+  const up = async (query) => { await p.goto(`${GAME}/?story=0&origin=0&splash=0${query}`); await p.waitForFunction(() => window.game && window.game.gfx && window.game.mode === 'title', null, { timeout: 60000 }); await p.evaluate(async () => { window.__music = (await import('/src/music.js')).music; }); };
   await up('');
   game.silent = await state();                  // (no tap yet: a browser allows no sound)
   await p.mouse.click(30, 30); await p.waitForTimeout(900);
@@ -320,6 +391,13 @@ const game = {};
   await p.evaluate(() => { const w = window.game.world; w.lives = 1; });
   await p.waitForTimeout(200);
   game.last = await state();
+  // a round's end: its own tune first, then the recap under the summary
+  await up('&at=30'); await p.mouse.click(30, 30); await begin(p);
+  await p.evaluate(() => window.game.world.player.die('fell'));
+  await p.waitForFunction(() => window.game.mode === 'gameover', null, { timeout: 30000 }).catch(() => {});
+  game.ended = await state();
+  await p.waitForFunction(() => window.game.tune === 'over' && window.__music.name === 'over', null, { timeout: 30000 }).catch(() => {});
+  game.over = await state();
   // the settings' sign: MUSIC off, kept
   await up('');
   await p.mouse.click(30, 30); await p.waitForTimeout(500);
@@ -346,8 +424,13 @@ const game = {};
   await up('&at=300&spawn=scissors'); await p.mouse.click(30, 30); await begin(p);
   await p.waitForFunction(() => window.game.world.enemies.some((e) => e.kind === 'scissors' || e.kind === 'witch'), null, { timeout: 30000 }).catch(() => {});
   game.witch = await state();
-  await p.waitForFunction(async () => (await import('/src/music.js')).music.name === 'witch', null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => window.__music.name === 'witch', null, { timeout: 8000 }).catch(() => {});
   game.witchPlays = await state();
+  await up('&at=100&spawn=star'); await p.mouse.click(30, 30); await begin(p);
+  await p.waitForFunction(() => !!window.game.world.player.power, null, { timeout: 30000 }).catch(() => {});
+  game.power = await state();
+  await p.waitForFunction(() => window.__music.name === 'power', null, { timeout: 8000 }).catch(() => {});
+  game.powerPlays = await state();
   await context.close();
 }
 await browser.close();
@@ -377,18 +460,22 @@ ok(M.dark.rms < Math.min(...loud), `the dark is not the quietest: ${f(M.dark.rms
 ok(!M.dark.voices.includes('flute') && !M.dark.voices.includes('box'), `in the dark somebody has the tune: ${M.dark.voices}`);
 ok(M.outside.voices === 'bass block boing box clap flute lute tamb', `outside plays ${M.outside.voices}`);
 ok(M.witch.voices === 'bass block box flute lute', `the witch's mood plays ${M.witch.voices}`);
+ok(M.inside.voices === 'bass block boing box clap flute lute reed tamb', `inside plays ${M.inside.voices}`);
+ok(M.power.voices === 'bass box clap flute lute tamb', `a power-up's mood plays ${M.power.voices}`);
+ok(M.over.voices === 'bass lute', `a round's end is played by ${M.over.voices}`);
 ok(M.sign.voices === 'bass box flute lute' && M.vault.voices === 'bass box lute', `the ballad is played by ${M.sign.voices} on the signs and by ${M.vault.voices} in the treasury`);
-ok(M.inside.low < M.outside.low, `inside is not lower than outside: ${Math.round(M.inside.low)} and ${Math.round(M.outside.low)} Hz`);
+ok(M.inside.tune > 0 && M.inside.tune < M.outside.tune * 0.6, `the tower's tune is not lower than the forest's: ${Math.round(M.inside.tune)} and ${Math.round(M.outside.tune)} Hz in the middle`);
+ok(M.power.notes > M.storm.notes && M.over.notes < M.sign.notes, `how busy: a power-up ${M.power.notes} notes a minute (a storm ${M.storm.notes}), a round's end ${M.over.notes} (the signs ${M.sign.notes})`);
 ok(M.storm.notes > M.outside.notes, `a storm does not drive: ${M.storm.notes} notes a minute, outside ${M.outside.notes}`);
-const B = r.pieces.ballad, R = r.pieces.romp;
-ok(B.steps === 6 && R.steps === 8 && R.bars === 38 && B.bars === 38, `the pieces: ${JSON.stringify(r.pieces)}`);
+const B = r.pieces.ballad, R = r.pieces.romp, PR = r.pieces.prowl, DA = r.pieces.dash, RC = r.pieces.recap;
+ok(B.steps === 6 && R.steps === 8 && R.bars === 38 && B.bars === 38 && PR.bars === 38 && DA.bars === 4 && DA.loop === 0 && RC.bars === 8 && RC.bar > R.bar * 1.1, `the pieces: ${JSON.stringify(r.pieces)}`);
 const T = r.tune;
-ok(T.checked > 400 && !T.wrong.length, `the tune is not played as written: ${T.checked} notes looked at, wrong at ${T.wrong.slice(0, 6).join('; ')}`);
+ok(T.parts.every((n) => n > 10) && !T.wrong.length, `the tunes are not played as written: ${T.parts.join(', ')} notes looked at (outside, inside, the signs, a power-up, a round's end), wrong at ${T.wrong.slice(0, 6).join('; ')}`);
 ok(T.overlap === 0, `${T.overlap} recorder notes sound into the next`);
 ok(T.again && T.turn, `it does not go round as it should: the same bars again ${T.again}, the players take turns ${T.turn}`);
 ok(T.swing > 0.52 && T.swing < 0.67, `the romp's first eighth is ${f(T.swing, 2)} of a beat: not swung`);
 const C = r.change;
-ok(C.last === 21 && C.first === 19 && Math.abs(C.at) < 0.02, `a mood asked for in a bar: the bass was at step ${C.last} before the bar line and at ${C.first} after it (${f(C.at, 3)} s off it)`);
+ok(C.last === 21 && C.first === 22 && Math.abs(C.at) < 0.02 && C.early === 0 && C.reed === '29,31,33', `a mood asked for in a bar: the bass was at step ${C.last} before the bar line and at ${C.first} after it (${f(C.at, 3)} s off it), the bassoon began with ${C.reed}, ${C.early} of its notes before the line`);
 ok(C.gap < R.bar / 4 + 0.02, `the tune stops for ${f(C.gap, 2)} s where the mood changes`);
 const Wi = r.witch;
 // (her sting: G sharp, F, D, B, A, by the music box: steps 39, 38, 36, 34, 33, the first of them 830.6 Hz)
@@ -400,6 +487,13 @@ ok(Wi.up.startsWith('35,36,37,39,42') && Math.abs(Wi.upAt) < 0.01, `the witch go
 ok(Wi.bass === '0,3,4,6', `the witch's bass is on the eighths ${Wi.bass}`);
 const St = r.storm;
 ok(St.sting.startsWith('40,39,37,36,35,33') && Math.abs(St.at) < 0.01 && St.early === 0 && St.bass === 4, `a storm: its sting ${St.sting}, ${f(St.at, 3)} s off the bar line, ${St.early} of its notes before it, ${St.bass} bass notes to a bar`);
+const WI = r.witchIn;
+ok(WI.sting.startsWith('39,38,36,34,33') && Math.abs(WI.stingAt) < 0.01 && WI.reedDuring === 0 && WI.up.startsWith('36,37,38,40,43') && Math.abs(WI.upAt) < 0.01 && WI.after === WI.wants && Math.abs(WI.afterAt - 1.5714) < 0.02, `the witch inside the tower: ${JSON.stringify(WI)}`);
+const PO = r.power;
+ok(PO.quick && PO.brief && PO.early > 0.3 && Math.abs(PO.firstAt) < 0.02 && PO.box === PO.wants && PO.offGrid < 0.002 && PO.swung === 0 && PO.bass === '21,28,21,28', `a power-up's music: ${JSON.stringify(PO)}`);
+ok(Math.abs(PO.backAt) < 0.02 && PO.tune === PO.tuneWants && PO.second === PO.secondWants, `after a power-up, and the next one: ${JSON.stringify(PO)}`);
+const OV = r.over;
+ok(OV.voices === 'bass lute' && OV.wet < 0.1 && Math.abs(OV.signAt) < 0.02 && OV.box === OV.wants, `a round's end and the signs after it: ${JSON.stringify(OV)}`);
 const V = r.vault;
 ok(Math.abs(V.first) < 0.02 && V.voices === 'bass box lute' && V.offGrid < 0.002 && V.tune === V.wants && Math.abs(V.backAt) < 0.02, `the treasury in a round: ${JSON.stringify(V)}`);
 const P = r.pause;
@@ -420,6 +514,7 @@ ok(G.round.state === 'on' && G.round.name === 'outside', `a round: ${JSON.string
 ok(G.paused.state === 'held' && G.again.state === 'on' && G.again.bar >= G.round.bar, `a pause: ${JSON.stringify(G.paused)}, then ${JSON.stringify(G.again)}`);
 ok(G.fallen.tune === 'hold' && G.fallen.state === 'held', `a fall with lives left: ${JSON.stringify(G.fallen)}`);
 ok(G.last.tune === null && G.last.state === 'off', `a fall with none: ${JSON.stringify(G.last)}`);
+ok(G.ended.mode === 'gameover' && G.ended.tune === null && G.over.mode === 'gameover' && G.over.tune === 'over' && G.over.name === 'over' && G.over.state === 'on', `a round's end: ${JSON.stringify(G.ended)}, then ${JSON.stringify(G.over)}`);
 ok(G.row && G.switched.set === false && G.switched.on === false && G.switched.state === 'off', `MUSIC on the settings' sign: ${JSON.stringify(G.switched)}`);
 ok(G.kept.set === false && G.kept.state === 'off', `MUSIC off is not kept: ${JSON.stringify(G.kept)}`);
 ok(G.none.tune === null && G.none.state === 'off', `?music=0: ${JSON.stringify(G.none)}`);
@@ -427,7 +522,8 @@ ok(G.forced.name === 'inside' && G.forced.mode === 'playing', `?music=inside: ${
 ok(G.inside.name === 'inside', `a round inside: ${JSON.stringify(G.inside)}`);
 ok(G.storm.tune === 'storm' && G.storm.name === 'storm', `a round in a storm: ${JSON.stringify(G.storm)}`);
 ok(G.witch.tune === 'witch' && G.witchPlays.name === 'witch', `the witch's scissors in a round: ${JSON.stringify(G.witch)}, then ${JSON.stringify(G.witchPlays)}`);
+ok(G.power.tune === 'power' && G.powerPlays.name === 'power', `a star in a round: ${JSON.stringify(G.power)}, then ${JSON.stringify(G.powerPlays)}`);
 
-console.log(`the ballad ${B.bars} bars and the romp ${R.bars}, ${f(r.bar, 2)} s each, round again after ${Math.round(R.seconds)} s; ${Object.keys(M).length} moods, ${f(Math.min(...loud))} to ${f(Math.max(...loud))} RMS (the dark ${f(M.dark.rms)}), peaks up to ${f(Math.max(...Object.values(M).map((m) => m.peak)), 3)}; ${T.checked} notes of the tunes as written`);
+console.log(`five pieces (the ballad, the romp and the prowl ${R.bars} bars of ${f(r.bar, 2)} s, round again after ${Math.round(R.seconds)} s; the dash ${DA.bars}, the recap ${RC.bars} of ${f(RC.bar, 2)} s); ${Object.keys(M).length} moods, ${f(Math.min(...loud))} to ${f(Math.max(...loud))} RMS (the dark ${f(M.dark.rms)}), peaks up to ${f(Math.max(...Object.values(M).map((m) => m.peak)), 3)}; ${T.checked} notes of the tunes as written`);
 if (fails.length) { console.log('FAILED:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log('music: all good');
