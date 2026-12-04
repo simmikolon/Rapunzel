@@ -7038,3 +7038,10 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     belfry are all the prowl; frame times with 19 notes a second were
     not read on a phone (each note is two or three audio nodes for a
     fraction of a second, put down on the audio's own thread).
+- 2026-12-04: `element/music` merged into `master` at Simon's word.
+  Of the tower's piece, the power-up's and the round's end, having
+  had the renderings: all seems to fit. Whether he heard any of it in
+  the game on the phone he did not say; nothing was heard here. So
+  the levels and the pace are a first setting, each one number
+  (`MUSIC.level`, `MUSIC.vol`, a mood's `level`, `MUSIC.pace`), and
+  MUSIC on the settings' sign switches all of it off.

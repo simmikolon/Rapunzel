@@ -6,9 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-03, `master` at "Merge element/tutorial" (the first
-tower's lessons: its lower 43 m laid by hand, where the game waits,
-and pictures that say what to do; before it "Merge element/splash", a
+As of 2026-12-04, `master` at "Merge element/music" (the music: five
+pieces played note by note, by where he is and what happens; before
+it "Merge element/tutorial", the first tower's lessons: its lower
+43 m laid by hand, where the game waits, and pictures that say what
+to do, "Merge element/splash", a
 splash until the game is up: the wordmark, the prince bouncing, whose
 game it is, "Merge element/how-it-began", the story behind the game as
 a scene, told at a device's first start and by the title's STORY
@@ -48,12 +50,43 @@ chooses a tower he has reached, or switches to the endless climb (open
 from the start) and sets where it starts, its weather
 and its doors. STATS shows what he has done in all his rounds, STORY
 tells how the game began (a device's first start tells it too). A
-splash is up while the game starts. Live at
+splash is up while the game starts. Music plays under all of it, a
+piece for each place and for what happens. Live at
 <https://www.bouncealot.de> (landing page at `/`, the game at `/play/`).
 The iOS shell around the same `web/` folder runs on Simon's iPhone Air
 from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The music** (decision log, 2026-12-03 and three entries of
+  2026-12-04; `element/music`, `music.js`): Simon asked for music with
+  a free hand (in the background, light, fitting); then found the
+  style super and the song good, to be kept, but wanted something
+  funnier, quicker, a little poppy for the game, and music that
+  changes with the scene; then another music inside the tower (a
+  little dark but cheerful, with deep notes), one for as long as a
+  power-up runs, and a sober one under the summary. No file: five
+  scores written down and played note by note on the game's
+  synthesizer, all on the white keys as the jingles are, a bar as
+  long as a bounce on the spot. The ballad (the first song, a
+  troubadour's tune in 6/8: the signs and the treasury), the romp (a
+  round outside: 153 beats a minute, swung, a tune that gallops,
+  claps, wood blocks, the pogo's spring), the prowl (inside the
+  tower: D minor with a bright sixth, a bassoon low, a bass string an
+  octave under it), the dash (a power-up: four bars that go round,
+  from the next beat to the beat it ends) and the recap (a round's
+  end: a lute alone, slower, dry). What is played where is a mood
+  (`MOODS`, `moodOf`), taken at a bar line while the tune goes on:
+  above the trees lighter; a storm the romp in the minor, driving;
+  the witch the minor with its leading note, on the next beat with a
+  sting, for three bars at least; the dark the prowl without its
+  tune. A pause and a life lost hold it; none in a countdown, a scene
+  or a fall. MUSIC on the settings' sign switches it (on unless
+  chosen), `?music=0` or `?music=<mood>` for a visit,
+  `web/dev/sounds.html` has a button for each mood,
+  `tools/checks/music.mjs` renders and measures them (0.011 to
+  0.016 RMS, under the effects). Purely for the ear: the simulator's
+  reports are the same.
 
 - **The first tower's lessons** (decision log, 2026-12-03, two
   entries; `element/tutorial`, `lessons.js`, `hud.js` drawHint, the
@@ -391,7 +424,8 @@ from the checkout; nothing is on TestFlight yet.
   the forest hide is not drawn. `tools/checks/snow.mjs` measures it.
 - **Settings** (`settings.js`): a sign on the title for how a touch steers
   (hold a side, slide a finger, tilt with a sensitivity of three), the two
-  effects (glow, scan lines; both off), sound, CHRISTMAS (off unless
+  effects (glow, scan lines; both off), sound, music (on unless
+  chosen), CHRISTMAS (off unless
   chosen), and in the app sound in silent mode and haptics. Tilt is the dip of the screen's right edge.
 - **The opening story** (`story.js`): told before the title, once per
   device in a browser, at every launch in the app.
@@ -404,6 +438,17 @@ from the checkout; nothing is on TestFlight yet.
   own wall or room, weather and length; the towers are rows of them.
 
 ## Open
+
+- **The music, what is left:** not one note was heard here. Simon
+  heard renderings of each step (the second: really good; the third:
+  all seems to fit) and had it merged; what he heard in the game on
+  the phone he did not say. So the levels and the pace are a first
+  setting, one number each (`MUSIC.level`, `MUSIC.vol`, a mood's
+  `level`, `MUSIC.pace`). One music for all five power-ups; the rooms
+  above the belfry are all the prowl; the opening story, a finale and
+  how it began have none (they have their sounds); a storm's does not
+  follow a gust; no sleigh bells when Christmas is put up. More in
+  the catalogue (music, more of it).
 
 - **The lessons, what is left:** dodging has no lesson. It wants a
   danger in a bounce's way, and there the game cannot wait: either a
@@ -445,7 +490,7 @@ from the checkout; nothing is on TestFlight yet.
   pendulum and the wall's cuckoo clocks (the cuckoo's tick is a
   warning), torches, banners and the gargoyles' water (they would
   never stop). Not built: acorn plinks, weather heard through the
-  windows inside, and the music.
+  windows inside.
 - **The hobby horse, what is left:** in the Instagram portrait the
   horse peeks into the lower right and is cut by the ring; Lord
   Springalot's hand on his pony's dark mane is hard to see.
@@ -580,6 +625,19 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The music was rendered into buffers and measured (every mood's
+  level and peak, no click, every tune note by note against what is
+  written, when a mood is taken and left), and the game was loaded
+  with it in a headless browser; none of it was heard here. Simon had
+  20 renderings and four pictures. To listen for on the phone:
+  whether the prowl's low notes come through its speaker (they lie
+  where it still gives the overtones: a guess), whether the tower is
+  dark enough and still merry, whether a power-up's music comes and
+  goes at the right moment and is not too busy (19 notes a second;
+  frame times with it were not read), whether the recap is sober and
+  not sad, whether the music is under the effects as measured, and
+  whether 153 beats a minute wear on a long round.
 
 - The first tower's lessons were seen here in still pictures of a
   headless browser only (the world stepped by hand, in a phone's
