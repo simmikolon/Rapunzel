@@ -207,11 +207,21 @@ const phone = await device(true);
   await go(page, '() => __pl.vy < 0 && __pl.y < ' + (lay.floors[3] + 500), null, 3);
   await shot(page, '7_passed');
 
-  // a fall above them: back to the lawn, where the lessons stand again and say nothing
-  await page.evaluate(() => { const w = window.__w, pl = window.__pl; pl.die('fell'); window.__go(() => !w.passage && pl.alive && w.started === false, null, 6); });
+  // a fall above them: the good fairy brings him back where he is (fairy.js), and the lessons stay passed; what
+  // her bubble waits for is said to him too, taught or not
+  await page.evaluate(() => { const w = window.__w, pl = window.__pl; pl.die('fell'); window.__go(() => w.fairyWaits, null, 8); });
+  s = await state(page);
+  const held = await page.evaluate(() => ({ held: window.__w.held, seen: window.__seen().map((q) => q.n) }));
+  check('after a fall above them the good fairy has him, a life less, the lessons still passed; her bubble waits for a boost, and the picture says so',
+    held.held && s.lives === 2 && s.done === true && s.hint === 'go' && held.seen.includes('arrow') && (held.seen.includes('space') || held.seen.includes('hand')), { s, held });
+  await page.evaluate(() => { const w = window.__w; window.game.input.boostQueued = 1; window.__go(() => !w.held, null, 1); window.__go(() => false, null, 0.5); });
+  s = await state(page);
+  check('a boost, and he climbs on from there', s.alive && s.lives === 2 && s.done === true && s.hint === null && s.cap == null, s);
+  // without her (FAIRY.towers off): back to the lawn, where the lessons stand again and say nothing
+  await page.evaluate(async () => { const { FAIRY } = await import('/src/fairy.js'); FAIRY.towers = false; const w = window.__w, pl = window.__pl; pl.die('fell'); window.__go(() => !w.passage && pl.alive && w.started === false, null, 6); FAIRY.towers = true; });
   await page.evaluate(() => { const w = window.__w; w.countdown(); window.__go(() => w.started, null, 6); window.__go(() => false, null, 1.5); });
   s = await state(page);
-  check('after a fall he begins on the lawn with a life less, the lessons stand again and say nothing', s.lives === 2 && s.sec === 0 && s.done === false && s.hint === null && s.cap === -100, s);
+  check('without her, after a fall he begins on the lawn with a life less, the lessons stand again and say nothing', s.lives === 1 && s.sec === 0 && s.done === false && s.hint === null && s.cap === -100, s);
   await page.close();
 }
 // --- the next visit on that device: silent, the layout as it was

@@ -9,7 +9,8 @@
 # and without treasuries, 120 runs each (a good bold run, a bold kid).
 # All of them by one life (how far a life gets): the game's endless climb
 # has three, with the good fairy, which the simulator takes on request
-# (tools/analyze.mjs, its thirteenth argument).
+# (tools/analyze.mjs, its thirteenth argument). The towers, where she
+# comes too, have no report here.
 # When a change is meant to move the numbers, measure it, write the new
 # numbers into docs/DESIGN.md and replace the baseline with the new report.
 U=${1:-http://localhost:8000/dev/sim.html}

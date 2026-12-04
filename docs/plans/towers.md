@@ -74,9 +74,12 @@ How it is made:
   cornice, door, slab, rail; Rapunzel waiting in her door) is drawn by
   the background from the moment the level has built the stage's end.
 - A tower begins with all hearts and all three lives; within a tower a
-  life lost goes on from the last door (in its first stage, from the
-  lawn), as in the tower in stages before. With the last life gone the
-  round is over, and the next one begins at the foot of the tower he
+  life lost went on from the last door (in its first stage, from the
+  lawn), as in the tower in stages before. Since 2026-12-04 the good
+  fairy brings him back where he is, time standing still until he
+  boosts (`src/fairy.js`; `docs/DESIGN.md`, decision log), and the
+  door is what is left when nothing in the picture can hold him. With
+  the last life gone the round is over, and the next one begins at the foot of the tower he
   was in. The height is the height in the tower he climbs, from the
   lawn; how hard it is goes by all he has climbed, the towers before
   too (`World.towerBase`, `climbM`).

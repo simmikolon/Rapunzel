@@ -137,7 +137,7 @@ class Game {
     this.tellOrigin = this.dev.origin === '1' || (this.dev.origin !== '0' && plain && !this.seenOrigin);
     this.world.onStage = () => this.keepBest();
     this.world.onRetry = () => this.keepBest();
-    this.world.onFairy = () => this.keepBest();      // (the endless climb: the good fairy has brought him back)
+    this.world.onFairy = () => this.keepBest();      // (the good fairy has brought him back)
     this.world.onTop = () => { this.topDue = true; };
     // the lessons are passed: they are not said again, not on a later visit and not after a fall in this round
     this.world.onLessons = () => { if (!this.learned) { this.learned = true; this.save(); } this.world.teach = this.teaching; };

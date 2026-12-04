@@ -1,4 +1,4 @@
-import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, CARRY_ABOVE } from './config.js';
+import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y } from './config.js';
 import { Camera } from './camera.js';
 import { Particles } from './particles.js';
 import { Player } from './player.js';
@@ -58,7 +58,7 @@ const CEILING = { hitFromBelow() {} };
 // A prince who dropped out of the treasury's picture is carried back up to
 // the lowest thing he can stand on that is at least this far above its bottom edge.
 const RESCUE_MIN = 100;
-// What the good fairy's bubble sets him down on by choice (fairySpot): something that stays where it is and holds.
+// What the good fairy's bubble waits under by choice (fairySpot): something that stays where it is and holds.
 const HOLDS = { branchL: 1, branchR: 1, ribbon: 1, balcony: 1, gallery: 1, chandelier: 1, cloud: 1, skyLantern: 1 };
 
 const LORD_LEFT = { flip: true }, LORD_ON_MANTEL = 112;      // (the mantel's top over the fireplace's landing, art/chimney.js)
@@ -98,6 +98,7 @@ export class World {
     this.teach = false;           // the first tower's lessons say what to do, in pictures (lessons.js; whoever runs the round sets it)
     this.endlessLives = FAIRY.lives;      // the lives of an endless climb (fairy.js: the good fairy brings him back); set before reset() like the route (the simulator measures the tower by one)
     this.fairy = new Fairy();     // Lady Sparkalot, while she is about (fairyRescue)
+    this.clock = 0;               // a clock that never stands still (what moves while the fairy holds time: her, her bubble)
     this.reset();
   }
 
@@ -145,10 +146,11 @@ export class World {
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
     this.topReached = false;      // he has landed on Rapunzel's balcony, the tower's top (reachTop): the finale is due
     this.bg.top = null;           // (no tower has a top until a tower's last stage has built its end)
-    this.retries = 0;             // how often he has gone on from a door this round (in the endless tower: how often the fairy has brought him back)
+    this.retries = 0;             // how often he has lost a life this round and gone on (the good fairy has brought him back, or he went on from a door)
     this.fairy.reset();
+    this.held = false;            // time stands still: the good fairy has him (updateHeld)
     this.fairySaid = false;       // this round has said who she is
-    this.lives = this.route ? this.route.lives : this.endlessLives;   // how often he may still fall or lose his last heart, this time included: in stages he goes on from a door, in the endless tower the good fairy brings him back
+    this.lives = this.route ? this.route.lives : this.endlessLives;   // how often he may still fall or lose his last heart, this time included: the good fairy brings him back (retry)
     this.topY = 0;                // the highest he was in this stage before he last went back to its door (the score counts it)
     this.scoreBase = 0;           // in stages: what he had climbed of this tower before the stage he is in (px), and the height that stage began at
     this.scoreFrom = 0;
@@ -307,6 +309,8 @@ export class World {
 
   // ------------------------------------------------------------------ update
   update(dt) {
+    this.clock += dt;
+    if (this.held) { this.updateHeld(dt); return; }      // the good fairy has him: time stands still
     this.time += dt;
     this.countT += dt;
     if (this.started && !this.topReached && !this.over) this.tally.t += dt;
@@ -323,8 +327,6 @@ export class World {
     for (const p of this.platforms) p.update(dt, this.time, braidX, this.cam);
 
     const pl = this.player;
-    // (what the fairy's bubble was going to is gone, a ribbon on a braid just cut: it goes to the next thing that holds)
-    if (pl.carried && this.fairy.busy && !pl.carried.platform.landable) { const to = this.fairySpot(); if (to) pl.carried.platform = to; }
     pl.update(dt, this.started ? this.input : IDLE_INPUT);
     if (this.showoff) { this.showoff.t += dt; pl.flip = clamp(this.showoff.t / this.showoff.dur, 0, 1) * TAU; }
     if (pl.alive && !pl.frozen && !pl.carried) this.collide();
@@ -354,11 +356,28 @@ export class World {
     if (pl.alive && !pl.carried && pl.headY < this.cam.y - 10) { if (!this.vault && !this.atStageEnd && !this.inLessons) pl.die('fell'); else this.rescue(); }
     if (!pl.alive) {
       this.overT += dt;
-      // (with a life left he goes on: in stages from the last door, in the endless tower the good fairy has him,
-      // and sooner than a door: retry())
-      const caught = this.route || !this.canRetry ? 1.3 : FAIRY.catch;
+      // (with a life left he goes on: the good fairy has him, and sooner than the round's end or a door: retry())
+      const caught = this.canRetry && this.fairyComes ? FAIRY.catch : 1.3;
       if (((pl.deathCause === 'caught' && this.overT > caught) || pl.headY < this.cam.y - 200 || this.overT > 3) && !this.retry()) this.over = true;
     }
+  }
+
+  // Time stands still (the good fairy has him, fairyRescue): no clock of
+  // the round runs, nothing of the tower moves, is made, met or taken away,
+  // and the picture stays where it is. What goes on is him in her bubble,
+  // her, what sparkles, and what is said. It ends with a boost, once the
+  // bubble is where it waits (fairyLetGo); a press before that is not kept.
+  updateHeld(dt) {
+    const pl = this.player, wx = this.bg.weather;
+    for (const t of this.toasts) t.life -= dt;
+    this.toasts = this.toasts.filter((t) => t.life > 0);
+    if (wx.flash > 0) wx.flash = Math.max(0, wx.flash - dt / 0.45);      // (a lightning's flash is not kept up)
+    pl.update(dt, IDLE_INPUT);
+    this.fairy.update(dt, this);
+    this.particles.update(dt);
+    const press = this.input.consumeBoost();
+    if (!pl.carried) this.held = false;                  // (cannot be: nothing else lets him go)
+    else if (press && this.fairyWaits) this.fairyLetGo();
   }
 
   // A world nobody plays in (the opening story's ride down the tower,
@@ -498,7 +517,7 @@ export class World {
   // below, what he could stand on stays as its like on this side (`twin`),
   // so a prince who drops back off the landing still has something under him.
   setPlace(name) {
-    this.fairy.reset();      // (the good fairy, if she was still about, stays where he came from)
+    this.fairy.reset(); this.held = false;      // (the good fairy, if she was still about, stays where he came from)
     this.placeName = name;
     this.place = placeOf(name);
     this.level.place = this.place;
@@ -624,18 +643,20 @@ export class World {
     this.onStage(pl, this.level.stage);
   }
   get atStageEnd() { const st = this.route && this.level.stage; return !!st && !!st.end && this.player.maxY >= st.end.floorY; }
-  // He fell or lost his last heart: that costs a life. With one left, in
-  // stages, he goes on from the last door he came through (the first time,
-  // from the lawn): the picture closes, and backToDoor() puts everything in
-  // its place. In the endless tower, which has no door to go on from, the
-  // good fairy brings him back where he is (fairyRescue). False: it was his
-  // last, the round is over.
+  // He fell or lost his last heart: that costs a life. With one left the
+  // good fairy brings him back where he is (fairyRescue), in the endless
+  // tower and in the towers alike. Without her in the towers (FAIRY.towers
+  // off, or nothing in the picture to hold him) he goes on from the last
+  // door he came through (the first time, from the lawn): the picture
+  // closes, and backToDoor() puts everything in its place. False: it was
+  // his last, the round is over.
   get canRetry() { return !this.vault && this.lives > 1; }
+  get fairyComes() { return !this.route || FAIRY.towers; }
   retry() {
     if (this.passage && this.passage.retry) return true;
     if (!this.canRetry) return false;
-    const to = this.route ? null : this.fairySpot();
-    if (!this.route && !to) return false;      // (nothing to set him down on: there always is)
+    const to = this.fairyComes ? this.fairySpot() : null;
+    if (!this.route && !to) return false;      // (nothing to hold him over: there always is)
     this.lives--;
     this.retries++;
     this.tally.lives++;
@@ -645,18 +666,23 @@ export class World {
     return true;
   }
   // --- The good fairy (fairy.js) ----------------------------------------------
-  // Lady Sparkalot comes for him: her bubble (the treasury's) has him where
-  // he is, under the picture after a fall or in the air after a last heart,
-  // and he is himself again in it, with all his hearts. It carries him to
-  // `to` and lets him go over it, as in the treasury; she flies in and leads
-  // it with her wand. Nothing of the tower is touched: the picture stays
-  // where it is and everything goes on around him. Nothing can touch him on
-  // the way, nor for a moment after the bubble has burst (onCarryEnd).
+  // Lady Sparkalot comes for him, and time stands still (`held`, updateHeld):
+  // her bubble (the treasury's) has him where he is, under the picture after
+  // a fall or in the air after a last heart, and he is himself again in it,
+  // with all his hearts and the boost full. It carries him to a place under
+  // `to` and waits there with him; she flies in, leads it with her wand,
+  // says her word, and how many lives he has left is said (onCarryThere).
+  // Then it is his turn: a boost, which costs him none, bursts the bubble
+  // and throws him up through `to`, and the tower goes on (fairyLetGo);
+  // nothing can touch him for a moment more. He comes down on `to`, should
+  // he do nothing else: a boost takes the picture up with him, so what was
+  // under him would be out of it.
   fairyRescue(to) {
     const pl = this.player, cause = pl.deathCause;
     pl.revive();
     pl.invuln = 9;
-    pl.carry(to);
+    pl.carry(to, true, -FAIRY.under);
+    this.held = true;
     this.over = false; this.overT = 0;
     this.fairy.come(this, to, this.lives);
     this.audio.fairy(); this.audio.bubble();
@@ -664,22 +690,38 @@ export class World {
     this.onFairy(pl, to, cause);
     return true;
   }
-  // Where her bubble lets him go: the lowest thing in the picture that will
+  // The bubble is where it waits.
+  onCarryThere(pl) {
+    if (!this.held) return;
+    this.fairy.arrive();
+    this.audio.voice('mum', this.fairy.line);
+    this.toast(this.lives === 1 ? 'Last life!' : `${this.lives} lives left`, this.lives === 1 ? '#ff9ab0' : '#fff2a8', 2.2);
+    if (this.lives === 1) this.audio.lastLife();
+  }
+  // It waits for his boost (the picture that says so: `hint`).
+  get fairyWaits() { const c = this.held && this.player.carried; return !!c && c.there && c.thereT >= FAIRY.ready; }
+  fairyLetGo() {
+    const pl = this.player;
+    this.held = false;
+    pl.kick();
+    this.onCarryEnd(pl);
+  }
+  // What her bubble waits under: the lowest thing in the picture that will
   // hold him, at least FAIRY.min above its bottom edge (in a row of two, the
   // nearer): by choice one that stays where it is and that nobody stands on
-  // (no dry branch, no wisp of cloud or drifting one, no spring, no gate),
-  // if there is one with room for him over it in the picture; else the
-  // lowest thing there is to land on.
+  // (no dry branch, no wisp of cloud or drifting one, no spring, no gate);
+  // else the lowest thing in the picture there is to land on. Null: there
+  // is nothing (the rows are closer than that: it does not happen).
   fairySpot() {
-    const pl = this.player, bottom = Math.max(this.cam.y, this.cam.target), floor = bottom + FAIRY.min;      // (the picture's bottom edge where it is going to be: it may still be on its way up)
+    const pl = this.player, bottom = Math.max(this.cam.y, this.cam.target), floor = bottom + FAIRY.min, top = bottom + H - 20;      // (the picture's bottom edge where it is going to be: it may still be on its way up)
     const lower = (p, q) => !q || p.y < q.y - 40 || (Math.abs(p.y - q.y) <= 40 && Math.abs(p.x - pl.x) < Math.abs(q.x - pl.x));
     let good = null, any = null;
     for (const p of this.platforms) {
-      if (!p.landable || p.def.ground || p.y < floor) continue;
+      if (!p.landable || p.def.ground || p.y < floor || p.y > top) continue;
       if (!p.def.gate && lower(p, any)) any = p;
       if (HOLDS[p.kind] && !p.dry && !p.vx && !p.drift && p.cloud !== 'storm' && !this.standsOn(p) && lower(p, good)) good = p;
     }
-    return good && good.y <= bottom + H - PLAYER_H - CARRY_ABOVE - 60 ? good : any || good;
+    return good || any;
   }
   // Whether somebody stands on a thing to land on, or right over it.
   standsOn(p) {
@@ -755,6 +797,7 @@ export class World {
   // crow is over him (the boost again, through it). Only where somebody is taught (`teach`).
   get hint() {
     const L = this.lessons, pl = this.player;
+    if (this.held) return pl.carried && pl.carried.there ? 'go' : null;      // (the good fairy waits for his boost: said to everybody)
     if (!this.teach || !L || L.done || !this.started || this.over || !pl.alive || pl.carried) return null;
     const under = (y, mark) => y < L.marks[mark] - LESSONS.slack;
     if (L.i === 0) return under(L.last, 'right') ? 'right' : under(L.last, 'left') ? 'left' : null;
@@ -825,16 +868,13 @@ export class World {
     this.audio.bubble();
     this.onRescue(pl, to);
   }
-  // The bubble has let him go. The fairy's: nothing can touch him for a moment more, she says her word, and how
-  // many lives he has left is said as at a stage's door.
+  // The bubble has let him go (the treasury's by itself, over what he lands on; the fairy's at his boost: nothing
+  // can touch him for a moment more, and she looks after him).
   onCarryEnd(pl) {
     this.audio.bubblePop(); this.particles.sparkles(pl.x, pl.y + PLAYER_H * 0.5, 12, VAULT_LOOK.goldLight);
     if (!this.fairy.busy) return;
     pl.invuln = FAIRY.grace;
     this.fairy.letGo();
-    this.audio.voice('mum', this.fairy.line);
-    this.toast(this.lives === 1 ? 'Last life!' : `${this.lives} lives left`, this.lives === 1 ? '#ff9ab0' : '#fff2a8', 2.2);
-    if (this.lives === 1) this.audio.lastLife();
   }
   onVaultEnter(pl, room) {}                 // the simulator counts here
   onVaultLeave(pl, got) {}
@@ -1369,8 +1409,8 @@ export class World {
   onPlayerDie(pl, cause) {
     const fell = cause === 'fell';
     if (fell) this.audio.fall();
-    // (a last heart has just been heard: onPlayerHurt; in the endless tower a life lost is the fairy's coming: fairyRescue)
-    if (!this.canRetry) this.audio.gameOver(fell ? 0.5 : 0); else if (this.route) this.audio.lifeLost(fell ? 0.45 : 0);
+    // (a last heart has just been heard: onPlayerHurt; a life lost is the fairy's coming, fairyRescue, or without her a door's three notes)
+    if (!this.canRetry) this.audio.gameOver(fell ? 0.5 : 0); else if (!this.fairyComes) this.audio.lifeLost(fell ? 0.45 : 0);
     this.cam.shake(14, 0.5);
   }
 
@@ -1546,10 +1586,10 @@ export class World {
   // bites comes out of the black.
   get darkness() { return this.vault ? this.vault.dark || 0 : this.place.inside ? this.level.darkAt(this.cam.y + H * 0.45) : this.bg.woodAt(this.cam.y + H * 0.45); }      // (a room has its own: the chimney is dark, the treasury is not)
   drawDarkness(g) {
-    const dk = this.darkness;
-    if (dk <= 0.01) return;
+    const dk = this.darkness, hush = this.fairy.dim * FAIRY.hush;
+    if (dk <= 0.01) { if (hush > 0.01) this.drawHush(g, hush); return; }
     const cam = this.cam, pl = this.player, wood = !this.vault && !this.place.inside;
-    g.dark(dk * (wood ? WOOD.depth : DARK_DEPTH), wood ? WOOD.color : DARK_COLOR);
+    g.dark(Math.max(dk * (wood ? WOOD.depth : DARK_DEPTH), hush), wood ? WOOD.color : DARK_COLOR);
     const mid = pl.who === 'prince' ? 120 : pl.h * 0.5, k = (this.vault && this.vault.lamp) || 1;      // (a room may make his light smaller)
     if (wood) {
       // the dark wood: his lantern's light (a breath of flicker in it), the wood's own lights, the mushrooms on the branches
@@ -1584,6 +1624,15 @@ export class World {
       else if (e.kind === 'web') { if (!e.torn) g.lamp(cam.sx(e.x), cam.sy(e.y), 130, '#f6f3ff', 0.4); g.lamp(cam.sx(e.spX), cam.sy(e.spY), 60, '#ffb0b0', 0.5); }   // dew on the threads, the spider's eyes
       else if (wood) g.lamp(cam.sx(e.x), cam.sy(e.y + (e.h || 0) * 0.5), WOOD.creature[0], '#fff0d0', WOOD.creature[1]);                    // out in the wood: whoever lives there is seen
     }
+  }
+
+  // The good fairy holds time (updateHeld): the tower that stands still is set back a little, into the dusk, and
+  // the two of them are in her light. (Where the lights are out anyway she and her bubble are lamps: above.)
+  drawHush(g, hush) {
+    const cam = this.cam, pl = this.player, x = cam.sx(pl.x), y = cam.sy(pl.y + pl.h * 0.5);
+    g.dark(hush, FAIRY.dusk);
+    g.lamp(x, y, 520, FAIRY.light, 0.45); g.lamp(x, y, 300, '#ffffff', 0.9);
+    this.fairy.lamp(g, cam);
   }
 
   // In the dark wood glowing mushrooms stand on the branches (art/darkwood.js): one to three on each, where the
@@ -1633,12 +1682,12 @@ export class World {
     this.drawHandLantern(g);
     if (this.player.carried) {
       // the bubble that carries him (the treasury's rescue): the power-ups' soap bubble at his size, in gold
-      const V = this.art.vault, bx = cam.sx(this.player.x), by = cam.sy(this.player.y + this.player.h * 0.5), wob = Math.sin(this.time * 5) * 0.03, sc = this.player.h / PLAYER_H;
+      const V = this.art.vault, bx = cam.sx(this.player.x), by = cam.sy(this.player.y + this.player.h * 0.5), wob = Math.sin(this.clock * 5) * 0.03, sc = this.player.h / PLAYER_H;
       g.halo(bx, by, 200 * sc, VAULT_LOOK.goldLight, 0.3, { glow: 0.4 });
       g.blit(V.bubbleFill, bx, by, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.16, tint: VAULT_LOOK.goldLight });
       g.blit(V.bubble, bx, by, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.95, glow: 0.2 });
     }
-    this.fairy.draw(g, cam, this.art, this.time);      // Lady Sparkalot, who leads it in the endless tower
+    this.fairy.draw(g, cam, this.art, this.clock);      // Lady Sparkalot, whose bubble it is when a life was lost
     this.particles.draw(g, cam);
     this.bg.drawFront(g, cam, this.time);
     this.bg.drawFrontAtmosphere(g, cam, this.time, this);

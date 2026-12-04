@@ -353,12 +353,13 @@ const r = await page.evaluate(async () => {
       ['a power-up, the witch about, inside, in the dark', moodOf(world({ player: star(6), enemies: witch, place: { inside: true }, darkness: 0.9 })), 'power'],
       ['a power-up in the treasury', moodOf(world({ player: star(1), vault: {}, place: { inside: true } })), 'power'],
       ["a power-up's last moment", moodOf(world({ player: star(MUSIC.early - 0.1) })), 'outside'],
-      ['fallen in a tower with a power-up, a life left', moodOf(world({ player: star(6, false), canRetry: true, route: {} })), 'hold'],
-      ['fallen in a tower, a life left', moodOf(world({ player: { alive: false }, canRetry: true, route: {} })), 'hold'],
-      ['fallen in a tower, none left', moodOf(world({ player: { alive: false }, route: {} })), null],
-      ['fallen in the endless tower, a life left (the good fairy has him in a moment): it plays on', moodOf(world({ player: { alive: false }, canRetry: true, route: null })), 'outside'],
-      ['fallen in the endless tower inside, a life left', moodOf(world({ player: { alive: false }, canRetry: true, route: null, place: { inside: true } })), 'inside'],
-      ['fallen in the endless tower, none left', moodOf(world({ player: { alive: false }, route: null })), null],
+      ['fallen in a tower without the good fairy, with a power-up, a life left: a door, it is held', moodOf(world({ player: star(6, false), canRetry: true, route: {}, fairyComes: false })), 'hold'],
+      ['fallen in a tower without her, a life left', moodOf(world({ player: { alive: false }, canRetry: true, route: {}, fairyComes: false })), 'hold'],
+      ['fallen in a tower, a life left (the good fairy has him in a moment): it plays on', moodOf(world({ player: { alive: false }, canRetry: true, route: {}, fairyComes: true })), 'outside'],
+      ['fallen in a tower, none left', moodOf(world({ player: { alive: false }, route: {}, fairyComes: true })), null],
+      ['fallen in the endless tower, a life left: it plays on', moodOf(world({ player: { alive: false }, canRetry: true, route: null, fairyComes: true })), 'outside'],
+      ['fallen in the endless tower inside, a life left', moodOf(world({ player: { alive: false }, canRetry: true, route: null, fairyComes: true, place: { inside: true } })), 'inside'],
+      ['fallen in the endless tower, none left', moodOf(world({ player: { alive: false }, route: null, fairyComes: true })), null],
     ].filter(([, got, want]) => got !== want).map(([what, got, want]) => `${what}: ${got}, not ${want}`);
   }
   return out;
@@ -387,11 +388,20 @@ const game = {};
   game.paused = await state();
   await p.keyboard.press('Escape'); await p.waitForTimeout(600);
   game.again = await state();
-  // a fall with a life left holds it; with none it is over
+  // a fall with a life left: the good fairy has him in a moment and it plays on, while he falls and while she
+  // holds time (without her, in a tower, a door: it is held); with none it is over
   await p.evaluate(() => { const w = window.game.world; w.lives = 3; w.player.die('fell'); });
   await p.waitForTimeout(200);
   game.fallen = await state();
-  await p.evaluate(() => { const w = window.game.world; w.lives = 1; });
+  await p.waitForFunction(() => window.game.world.held, null, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  game.heldUp = { ...(await state()), held: await p.evaluate(() => window.game.world.held) };
+  await p.evaluate(async () => { const { FAIRY } = await import('/src/fairy.js'); const w = window.game.world; FAIRY.towers = false; w.held = false; w.fairy.reset(); w.player.carried = null; w.lives = 3; w.player.die('fell'); });
+  await p.waitForTimeout(200);
+  game.door = await state();
+  // (he is back at the door, and falls again with no life left: no waiting on the clock between the two)
+  await p.waitForFunction(() => { const w = window.game.world; return !w.passage && w.player.alive; }, null, { timeout: 20000 }).catch(() => {});
+  await p.evaluate(async () => { const { FAIRY } = await import('/src/fairy.js'); FAIRY.towers = true; const w = window.game.world; w.lives = 1; w.player.die('fell'); });
   await p.waitForTimeout(200);
   game.last = await state();
   // a round's end: its own tune first, then the recap under the summary
@@ -516,7 +526,8 @@ ok(G.towers.state === 'on' && G.towers.name === 'sign' && G.towers.mode === 'tow
 ok(G.count.tune === null && G.count.state === 'off', `the countdown: ${JSON.stringify(G.count)}`);
 ok(G.round.state === 'on' && G.round.name === 'outside', `a round: ${JSON.stringify(G.round)}`);
 ok(G.paused.state === 'held' && G.again.state === 'on' && G.again.bar >= G.round.bar, `a pause: ${JSON.stringify(G.paused)}, then ${JSON.stringify(G.again)}`);
-ok(G.fallen.tune === 'hold' && G.fallen.state === 'held', `a fall with lives left: ${JSON.stringify(G.fallen)}`);
+ok(G.fallen.tune === G.again.tune && G.fallen.state === 'on' && G.heldUp.held && G.heldUp.tune === G.again.tune && G.heldUp.state === 'on', `a fall with lives left, and the good fairy's bubble: ${JSON.stringify(G.fallen)}, ${JSON.stringify(G.heldUp)}`);
+ok(G.door.tune === 'hold' && G.door.state === 'held', `a fall with lives left and no fairy (a door): ${JSON.stringify(G.door)}`);
 ok(G.last.tune === null && G.last.state === 'off', `a fall with none: ${JSON.stringify(G.last)}`);
 ok(G.ended.mode === 'gameover' && G.ended.tune === null && G.over.mode === 'gameover' && G.over.tune === 'over' && G.over.name === 'over' && G.over.state === 'on', `a round's end: ${JSON.stringify(G.ended)}, then ${JSON.stringify(G.over)}`);
 ok(G.row && G.switched.set === false && G.switched.on === false && G.switched.state === 'off', `MUSIC on the settings' sign: ${JSON.stringify(G.switched)}`);

@@ -125,7 +125,7 @@ export class Player {
     if (this.boostCooldown > 0) this.boostCooldown -= dt;
     if (this.boostDenied > 0) this.boostDenied -= dt;
     // In the treasury the power-up he brought waits (there is nothing to use it on); the magnet he finds there runs.
-    if (this.power && !(this.world.vault && this.power !== 'magnet')) this.updatePower(dt);
+    if (this.power && !(this.world.vault && this.power !== 'magnet') && !this.world.held) this.updatePower(dt);      // (nor while the good fairy has him: time stands still)
     this.prevY = this.y;
     if (this.heldBy) { this.updateHeld(dt, input); return; }
     if (this.carried) { this.updateCarried(dt); return; }
@@ -237,9 +237,11 @@ export class Player {
   // Taken where he fell out of the picture: nothing steers, nothing falls.
   // The bubble rises with him, quickly at first and gently at the end, to a
   // little above `platform`, drifting over its middle, and lets him go
-  // there: he drops onto it and bounces on.
-  carry(platform) {
-    this.carried = { platform, t: 0 };
+  // there: he drops onto it and bounces on. (The good fairy's, `wait`, goes
+  // to `above` its top, which is under it, and waits there: world.js
+  // fairyRescue.)
+  carry(platform, wait = false, above = CARRY_ABOVE) {
+    this.carried = { platform, t: 0, wait, above, there: false, thereT: 0 };
     this.vx = 0; this.vy = 0;
     this.landedOn = null;
     this.salto = null; this.sway = false; this.flip = 0;
@@ -248,7 +250,7 @@ export class Player {
   updateCarried(dt) {
     const c = this.carried, p = c.platform;
     c.t += dt;
-    const tx = p.x, ty = p.y + CARRY_ABOVE;
+    const tx = p.x, ty = p.y + c.above;
     this.vx = 0; this.vy = 0;
     this.x += clamp(tx - this.x, -CARRY_VX * dt, CARRY_VX * dt);
     if (ty >= this.y) this.y = Math.min(ty, this.y + clamp((ty - this.y) * 3.2, CARRY_VY[0], CARRY_VY[1]) * dt);
@@ -257,11 +259,27 @@ export class Player {
     this.sx = approach(this.sx, 1, 14, dt);
     this.sy = approach(this.sy, 1, 14, dt);
     this.updatePowerFx(dt);
-    if ((Math.abs(ty - this.y) < 2 && Math.abs(tx - this.x) < 10) || c.t > 4 || !p.landable) {
+    const at = Math.abs(ty - this.y) < 2 && Math.abs(tx - this.x) < 10;
+    // (the good fairy's waits there with him, for as long as it takes: the world lets him go, kick)
+    if (c.wait) { if (at || c.t > 4) { if (!c.there) { c.there = true; this.world.onCarryThere(this); } c.thereT += dt; } return; }
+    if (at || c.t > 4 || !p.landable) {
       this.carried = null; this.flip = 0;
       this.setState('falling');
       this.world.onCarryEnd(this);
     }
+  }
+  // Out of the fairy's bubble with a boost that is hers to give: up as a
+  // boost throws him, its shield about him, and none of his charges spent
+  // (Lord Springalot too: a kick, and his rocket is his to light after it).
+  kick() {
+    this.carried = null; this.flip = 0;
+    this.vx = 0; this.vy = BOOST_VY * this.fig.jump;
+    this.landedOn = null;
+    this.shield = BOOST_SHIELD_TIME;
+    this.boostCooldown = BOOST_COOLDOWN;
+    this.setState(this.fig.rocket ? 'jumping' : 'boosting');
+    this.sx = 0.72; this.sy = 1.36;
+    this.world.onPlayerBoost(this);
   }
 
   // --- The spider's web ------------------------------------------------------------

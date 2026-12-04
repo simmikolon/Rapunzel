@@ -70,14 +70,15 @@ const state = (page) => page.evaluate(() => {
   await page.screenshot({ path: `${OUT}/stages_next.png` });
   // (the next stage is another piece of the tower: he is at its theme's height, and what he has climbed is kept)
   report('the door leads to the next stage', next.stage === 5 && next.place === 'outside' && next.key === 'deep' && /moss/.test(next.wall) && next.cap == null && next.alive && next.h >= atEnd.h && /the deep forest/.test(next.toast) && !page.errors.length, JSON.stringify({ next, errors: page.errors }));
-  // a fall: he goes on from that door, with all his hearts and the height he had
-  await page.evaluate(() => { const w = window.game.world; w.player.maxY = w.player.y + 2000; w.player.hearts = 1; w.player.die('fell'); });
+  // a fall without the good fairy (fairy.js FAIRY.towers off; with her he is brought back where he is,
+  // fairy.mjs): he goes on from that door, with all his hearts and the height he had
+  await page.evaluate(async () => { const { FAIRY } = await import('/src/fairy.js'); FAIRY.towers = false; const w = window.game.world; w.player.maxY = w.player.y + 2000; w.player.hearts = 1; w.player.die('fell'); });
   const fell = await state(page);
   await page.waitForFunction(() => window.game.world.retries === 1 && window.game.world.player.alive && !window.game.world.passage, null, { timeout: 10000 });
   await page.waitForTimeout(200);
   const again = await state(page);
   await page.screenshot({ path: `${OUT}/stages_again.png` });
-  report('after a fall he goes on from the door, a life less', again.alive && again.hearts === 3 && again.lives === fell.lives - 1 && again.stage === 5 && again.place === 'outside' && again.h === fell.h && again.mode === 'playing' && !again.over && !page.errors.length, JSON.stringify({ fell, again, errors: page.errors }));
+  report('without the good fairy, after a fall he goes on from the door, a life less', again.alive && again.hearts === 3 && again.lives === fell.lives - 1 && again.stage === 5 && again.place === 'outside' && again.h === fell.h && again.mode === 'playing' && !again.over && !page.errors.length, JSON.stringify({ fell, again, errors: page.errors }));
   await page.close();
 }
 {

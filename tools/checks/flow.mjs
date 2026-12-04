@@ -25,7 +25,7 @@ const open = async (url) => {
   await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 15000 });
   await page.waitForTimeout(2500);
   const play = await page.evaluate(() => ({ place: window.game.world.place.name, h: window.game.world.heightM }));
-  await page.evaluate(() => { const w = window.game.world; w.player.hearts = 1; w.player.invuln = 0; w.player.hit({ x: 0, kind: 'bat' }); });
+  await page.evaluate(() => { const w = window.game.world; w.lives = 1; w.player.hearts = 1; w.player.invuln = 0; w.player.hit({ x: 0, kind: 'bat' }); });      // (his last life: with one left the good fairy would bring him back)
   const over = await page.waitForFunction(() => window.game.mode === 'gameover', null, { timeout: 30000 }).then(() => true, () => false);
   await page.waitForTimeout(1200);
   await page.keyboard.press('Space');
