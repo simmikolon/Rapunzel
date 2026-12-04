@@ -77,6 +77,7 @@ export class Stats {
     before('onChest', () => this.add('chests'));
     before('onTop', () => { this.add('tops'); this.keep(world); });
     before('onRetry', () => this.keep(world));
+    before('onFairy', () => this.keep(world));
   }
   // A round is live (main.js beginPlaying; the next tower of the same round is no new one).
   begin(world) {

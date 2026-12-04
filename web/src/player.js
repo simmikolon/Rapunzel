@@ -251,12 +251,13 @@ export class Player {
     const tx = p.x, ty = p.y + CARRY_ABOVE;
     this.vx = 0; this.vy = 0;
     this.x += clamp(tx - this.x, -CARRY_VX * dt, CARRY_VX * dt);
-    this.y = Math.min(ty, this.y + clamp((ty - this.y) * 3.2, CARRY_VY[0], CARRY_VY[1]) * dt);
+    if (ty >= this.y) this.y = Math.min(ty, this.y + clamp((ty - this.y) * 3.2, CARRY_VY[0], CARRY_VY[1]) * dt);
+    else this.y = Math.max(ty, this.y - clamp((this.y - ty) * 3.2, CARRY_VY[0], CARRY_VY[1]) * dt);      // (taken in the air over it, by the fairy's: it sinks to it)
     this.flip = Math.sin(this.idleT * 3.2) * 0.07;
     this.sx = approach(this.sx, 1, 14, dt);
     this.sy = approach(this.sy, 1, 14, dt);
     this.updatePowerFx(dt);
-    if ((ty - this.y < 2 && Math.abs(tx - this.x) < 10) || c.t > 4 || !p.landable) {
+    if ((Math.abs(ty - this.y) < 2 && Math.abs(tx - this.x) < 10) || c.t > 4 || !p.landable) {
       this.carried = null; this.flip = 0;
       this.setState('falling');
       this.world.onCarryEnd(this);
@@ -503,6 +504,15 @@ export class Player {
     this.world.onPlayerDie(this, cause);
   }
 
+  // A life more (the good fairy, World.fairyRescue): he is himself again where he is, with all his hearts and the
+  // boost full, and whatever carries him on has him from here.
+  revive() {
+    this.state = 'falling'; this.stateT = 0;
+    this.hearts = MAX_HEARTS; this.boost = BOOST_CHARGES; this.boostCooldown = 0;
+    this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.shoved = 0;
+    this.sx = 1; this.sy = 1;
+  }
+
   // A heart restores all hearts: with a cap of three, one at a time was
   // too little to keep up with the attrition higher up.
   heal() { this.hearts = MAX_HEARTS; }
@@ -536,7 +546,7 @@ export class Player {
     // anchored as he is, so it is drawn with his options and mirrored where he is.
     const cap = F.art === 'prince' && this.world.christmas ? art.xmas.caps[pose] : null, capFlip = left;
     const t = this.idleT;
-    const blink = this.invuln > 0 && this.state !== 'dead' && Math.floor(this.invuln * 14) % 2 === 0;
+    const blink = this.invuln > 0 && this.state !== 'dead' && !this.carried && Math.floor(this.invuln * 14) % 2 === 0;      // (not in the fairy's bubble: nothing can touch him there, and it shows)
     const alpha = blink ? 0.35 : 1;
     const bob = this.state === 'standing' ? Math.sin(this.idleT * 3) * 0.03 : 0;
     const opts = { sx: this.sx, sy: this.sy + bob, alpha, rot: this.state === 'dead' ? this.spin : this.flip, flip: left && !A.left };

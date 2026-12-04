@@ -255,12 +255,13 @@ for (const M of Object.values(MOODS)) for (const P of M.plays) for (const part o
 
 // The mood of a round, by where he is and what is about (main.js asks in every frame of one). When he has fallen
 // there is none: a life lost and a round's end have their own tunes. With a life left it is held, and goes on
-// where it was when he is back at the stage's door; a round that is over begins it anew. A power-up's is over
+// where it was when he is back at the stage's door; a round that is over begins it anew. (In the endless tower
+// a life lost stops nothing: the good fairy has him in a moment, and the music plays on.) A power-up's is over
 // all the others, and is given up a moment before the power-up is (MUSIC.early).
 const witchy = (e) => e.kind === 'witch' || e.kind === 'scissors';
 export function moodOf(world) {
   const pl = world.player;
-  if (!pl.alive) return world.canRetry ? 'hold' : null;
+  if (!pl.alive && !(world.canRetry && !world.route)) return world.canRetry ? 'hold' : null;
   if (pl.power && pl.powerT > MUSIC.early) return 'power';
   if (world.darkness > 0.5) return 'dark';
   if (world.vault) return 'vault';

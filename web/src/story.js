@@ -3,7 +3,9 @@ import { TILE_H, TOWER_W } from './art/tiles.js';
 import { World } from './world.js';
 import { stageWall } from './towerwall.js';
 import { audio } from './audio.js';
-import { clamp, easeOutBack } from './util.js';
+import { clamp } from './util.js';
+export { speech } from './speech.js';      // (the scenes take it from here; it is the round's too: fairy.js)
+import { speech } from './speech.js';
 
 // The opening story, told in the game's own world before the title: the top
 // of the tower at night, Rapunzel at her window, the witch circling it on
@@ -55,7 +57,6 @@ export const STORY = {
 // The ride's world makes no sound, and neither does the round's own on the lawn while the picture is far above
 // it (his hops, the lawn's birds): it is heard again where it is seen, on the last stretch.
 const QUIET = new Proxy({}, { get: () => () => {} });
-const INK = '#3b2a1e', PAPER = '#fffdf6';
 
 // A curve through points [x, y] that never overshoots (monotone cubic): the braid's fall through its keyframes.
 function monotone(points) {
@@ -89,18 +90,6 @@ export function rosesToTheTop(bg, topTile) {
   while (k0 > 0 && !(plain(k0) && plain(k0 - 1))) k0--;
   const roses = stageWall({ growth: 'briar' }, k0, 3, 0);
   bg.wall = { skinAt: (k) => (k >= k0 ? null : plan.skinAt(k)), growthAt: (k) => (k >= k0 ? roses.growthAt(k) : plan.growthAt(k)), hungAt: (i) => plan.hungAt(i), edgeAt: (i) => plan.edgeAt(i), markAt: (i) => plan.markAt(i), courseAt: (i) => plan.courseAt(i) };
-}
-
-// A speech bubble with its middle at (x, y) and its tail toward (tx, ty); `k` pops it up, `out` fades it.
-export function speech(g, text, x, y, tx, ty, k, out) {
-  const a = Math.min(1, k * 1.5) * out, pop = easeOutBack(k), w = 26 * text.length + 44, h = 64;
-  const l = Math.round(x - (w / 2) * pop), top = Math.round(y - (h / 2) * pop), ww = Math.round(w * pop), hh = Math.round(h * pop);
-  // the tail: three steps toward whoever speaks
-  for (let i = 1; i <= 3; i++) { const f = i / 4, s = 16 - i * 4; g.rect(Math.round(x + (tx - x) * f * 0.9 - s / 2 - 4), Math.round(y + (ty - y) * f - s / 2 - 4), s + 8, s + 8, INK, a); }
-  for (let i = 1; i <= 3; i++) { const f = i / 4, s = 16 - i * 4; g.rect(Math.round(x + (tx - x) * f * 0.9 - s / 2), Math.round(y + (ty - y) * f - s / 2), s, s, PAPER, a); }
-  g.rect(l + 8, top - 4, ww - 16, hh + 8, INK, a); g.rect(l - 4, top + 8, ww + 8, hh - 16, INK, a); g.rect(l, top, ww, hh, INK, a);
-  g.rect(l + 8, top, ww - 16, hh, PAPER, a); g.rect(l, top + 8, ww, hh - 16, PAPER, a); g.rect(l + 4, top + 4, ww - 8, hh - 8, PAPER, a);
-  if (k > 0.6) g.text(text, x, y + 2, 22, INK, 'center', false, { alpha: a });
 }
 
 export class Story {

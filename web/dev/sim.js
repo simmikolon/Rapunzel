@@ -268,6 +268,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.level.gates = gates;        // false: the tower without gates between outside and inside (the baseline)
   world.level.vaults = vaults;      // false: the tower without treasuries (the baseline before them)
   if (stages) world.route = { ...STAGES, lives: lives == null ? STAGES.lives : lives };   // the tower in stages (stages.js); `lives`: another number of them than the game's (Infinity: he goes on for ever)
+  else world.endlessLives = lives == null ? 1 : lives;      // the endless tower is measured by one life (how far a life gets: the baselines); `lives`: so many, with the good fairy who brings him back (the game has FAIRY.lives)
   world.reset(seed, place);
   if (startM) startAt(world, startM);
   world.start();
@@ -343,6 +344,13 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   let stageT0 = 0;
   world.onStage = (pl, st) => { stats.stageTimes[st.n] = t - stageT0; stageT0 = t; stats.stage = st.n + 1; };
   world.onRetry = (pl, st, cause) => { const k = st.n + 1; stats.retries++; stats.retriesByStage[k] = (stats.retriesByStage[k] || 0) + 1; stats.retryCauses[cause] = (stats.retryCauses[cause] || 0) + 1; };
+  // the endless tower with lives: how often the good fairy brought him back, after what, at what height, on what
+  // she set him down; and how often a life she had brought was lost again within 3 s of the bubble's bursting
+  stats.fairy = 0; stats.fairyCauses = {}; stats.fairyAt = []; stats.fairyOn = {}; stats.fairyAgain = 0;
+  let letGoAt = -9;
+  world.onFairy = (pl, to, cause) => { stats.fairy++; stats.fairyCauses[cause] = (stats.fairyCauses[cause] || 0) + 1; stats.fairyAt.push(world.climbM); stats.fairyOn[to.kind] = (stats.fairyOn[to.kind] || 0) + 1; };
+  { const end = world.onCarryEnd.bind(world); world.onCarryEnd = (pl) => { if (world.fairy.busy) letGoAt = t; end(pl); }; }
+  { const die = world.onPlayerDie.bind(world); world.onPlayerDie = (pl, cause) => { if (t - letGoAt < 3) stats.fairyAgain++; die(pl, cause); }; }
   // towers: he lands on Rapunzel's balcony, and (no scene here) is at the next tower's foot at once
   stats.towers = 0;
   let topDue = false;
@@ -395,6 +403,7 @@ export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500
   if (!gates) cfg.gates = false;
   if (!vaults && (place !== 'outside' || gates)) cfg.vaults = false;      // (the outside without gates has none to switch off)
   if (stages) cfg.stages = `${lives == null ? STAGES.lives : lives} lives`;
+  else if (lives != null && lives !== 1) cfg.lives = lives;      // (named only when it is not the one life the tower is measured by)
   if (who !== 'prince') cfg.who = who;      // (named only when it is not the prince, so his reports read as they always did)
   if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); }
   return summarize(all, cfg);
@@ -450,9 +459,19 @@ function summarize(all, cfg) {
     flasks: total('flasks'), impDown: total('impDown'),
     gingerFright: total('gingerFright'), gingerCaught: total('gingerCaught'),
     snapSprings: total('snapSprings'),
+    fairy: total('fairy'), fairyAgain: total('fairyAgain'), fairyCauses: sumOf(all, 'fairyCauses'), fairyOn: sumOf(all, 'fairyOn'),
+    fairyGain: fairyGain(all),
     ...stageSummary(all),
     runsDetail: all.map((s) => ({ seed: s.seed, h: s.height, cause: s.cause, t: Math.round(s.time) })),
   };
+}
+
+const sumOf = (all, key) => { const out = {}; for (const s of all) for (const k of Object.keys(s[key] || {})) out[k] = (out[k] || 0) + s[key][k]; return out; };
+// The endless tower with lives: the median height at which the first life was lost (how far one life got, of the
+// runs that lost one), to set beside the height of the whole run.
+function fairyGain(all) {
+  const first = all.filter((s) => s.fairyAt && s.fairyAt.length).map((s) => s.fairyAt[0]).sort((a, b) => a - b);
+  return first.length ? first[Math.floor(first.length / 2)] : null;
 }
 
 // Stages: how many runs got into each, how often he went on from a door in each and why, and how long a stage took (the runs that finished it).
@@ -505,6 +524,7 @@ export function formatReport(r) {
   if (r.broomShoves || r.broomDowns) lines.push(`brooms: swept him aside ${r.broomShoves} times (${r.fellAfterBroom} runs ended in a fall within 3 s of it), knocked over ${r.broomDowns} times`);
   if (r.starDusts || r.hits.starsprite) lines.push(`star sprites: stung him ${r.hits.starsprite || 0} times, burst into stardust ${r.starDusts} times`);
   if (r.vaultDoors) lines.push(`treasuries: ${r.vaults} entered of ${r.vaultDoors} golden doors; suns ${r.vaultSuns} of ${r.vaultSunsOf}, chests ${r.chests}, visits that restored hearts ${r.vaultHearts}, carried back up by the bubble ${r.rescues} times; ${r.vaultTime} s inside on average (longest ${r.vaultMaxTime} s), runs that ended inside ${r.endedInVault}`);
+  if (r.cfg.lives) lines.push(`the good fairy: ${r.cfg.lives} lives; she brought him back ${r.fairy} times (${(r.fairy / n).toFixed(1)} a run) after ${JSON.stringify(r.fairyCauses)}, set him down on ${JSON.stringify(r.fairyOn)}; the first life was lost at a median of ${r.fairyGain} m; a life lost again within 3 s of her bubble ${r.fairyAgain} times`);
   if (r.cfg.stages) {
     lines.push(`towers climbed: median ${r.towerMedian}; runs that climbed each ${JSON.stringify(Object.fromEntries(Object.entries(r.towerReach).map(([k, v]) => [k, pct(v)])))}`);
     lines.push(`stages: median ${r.stageMedian}; runs that got into each ${JSON.stringify(Object.fromEntries(Object.entries(r.stageReach).map(([k, v]) => [k, pct(v)])))}; a run lasted ${r.timeMean} s on average`);

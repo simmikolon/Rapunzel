@@ -1,0 +1,115 @@
+import { W } from './config.js';
+import { PAL as C } from './palette.js';
+import { clamp, approach } from './util.js';
+import { speech } from './speech.js';
+
+// Lady Sparkalot, the good fairy (origin.js tells who she is: mum, who
+// wanted to play too; art/origin.js draws her). In the endless
+// tower a climb has `lives` lives, and she is why: when he has dropped out
+// of the picture or lost his last heart and has a life left, she flies in,
+// a golden bubble has him (the treasury's), she leads it up with her wand
+// to something he can stand on, says a word and is gone again (world.js
+// fairyRescue says which life, where to, and what he has when he is let
+// go). She is for the eye and the ear: nothing here touches the round, and
+// nothing is rolled on its streams.
+//
+// `min`: he is set down at least this far above the picture's bottom edge
+// (px), on something that will hold (world.js fairySpot). `catch`: a last
+// heart lost, he tumbles this long before the bubble has him (s). `grace`:
+// nothing can touch him for this long once it has let him go.
+// How she flies: `beside` and `over` are where she keeps by the bubble (px
+// from his middle to hers, sideways and up; `shoulder` higher where the
+// picture's edge leaves her no room beside it), `low` how far above the
+// picture's bottom edge she stays while the bubble is still under it,
+// `rate` how quickly she gets where she wants to be (1/s). After the bubble
+// has burst she stays for `stay` seconds, her line up for `says` of them,
+// and leaves at `away` px/s². `lines`: what she says, the first time, the
+// times after it, and (the last entry) when the life she brings is his last.
+export const FAIRY = {
+  lives: 3, min: 160, catch: 0.75, grace: 2,
+  beside: 176, over: 26, shoulder: 170, low: 210, rate: 5.5, stay: 1.5, says: 1.35, away: 2600,
+  lines: ["Don't give up!", 'Up you go!', 'Careful now!'],
+  light: '#fff3c4', dust: ['#ffe9a0', '#f3a9d0', '#d9c8f7'],
+};
+// Her wand's star from under her feet (px, facing right): held out before her, and raised.
+const WAND = { out: [52, 116], cast: [44, 156] };
+const H_MID = 84;      // her middle over her feet
+
+export class Fairy {
+  constructor() { this.reset(); }
+  reset() { this.on = false; this.phase = 'off'; this.t = 0; this.x = 0; this.y = 0; this.side = 1; this.line = null; this.lineT = 0; this.dustT = 0; this.vy = 0; }
+
+  // She comes for him: from the picture's edge on the side the bubble will go to, so that she leads it.
+  come(world, to, lives) {
+    const pl = world.player, cam = world.cam, far = W / 2 - 70;
+    let side = pl.x <= to.x ? 1 : -1;
+    if (to.x + side * FAIRY.beside > far || to.x + side * FAIRY.beside < -far) side = -side;
+    this.side = side;
+    if (!this.on) { this.x = side * (W / 2 + 130); this.y = cam.y + FAIRY.low + 260; }      // (still here from the last time: she turns round where she is)
+    this.on = true; this.phase = 'lead'; this.t = 0; this.vy = 0;
+    this.line = FAIRY.lines[lives <= 1 ? FAIRY.lines.length - 1 : Math.min(FAIRY.lines.length - 2, world.retries - 1)];
+    this.lineT = 0;
+  }
+  // The bubble has let him go: she stays where she is and says her word.
+  letGo() { if (this.phase === 'lead') { this.phase = 'stay'; this.t = 0; this.lineT = 0; } }
+  get busy() { return this.phase === 'lead'; }
+
+  update(dt, world) {
+    if (!this.on) return;
+    const pl = world.player, cam = world.cam, P = world.particles;
+    this.t += dt;
+    if (this.phase === 'lead') {
+      // by the bubble, a little ahead of it and above; never under the picture
+      if (!pl.carried) this.letGo();
+      // (where the picture's edge leaves her no room beside it, she keeps over its shoulder)
+      const wx = clamp(pl.x + this.side * FAIRY.beside, -W / 2 + 70, W / 2 - 70), tight = Math.abs(wx - pl.x) < FAIRY.beside * 0.75;
+      const wy = Math.max(pl.y + pl.h * 0.5 + FAIRY.over - H_MID + (tight ? FAIRY.shoulder : 0), cam.y + FAIRY.low);
+      this.x = approach(this.x, wx, FAIRY.rate, dt); this.y = approach(this.y, wy, FAIRY.rate, dt);
+      // what falls from her wand, and a thread of it toward the bubble
+      this.dustT -= dt;
+      if (this.dustT <= 0) {
+        this.dustT = 0.045;
+        const [sx, sy] = this.wand('cast'), k = Math.random(), bx = pl.x, by = pl.y + pl.h * 0.5;
+        P.glint(sx + (Math.random() - 0.5) * 20, sy + (Math.random() - 0.5) * 20, FAIRY.dust[(Math.random() * 3) | 0]);
+        if (by > cam.y - 40) P.glint(sx + (bx - sx) * k, sy + (by - sy) * k, FAIRY.dust[0]);
+      }
+    } else if (this.phase === 'stay') {
+      // (he bounces on and the picture goes up with him: she keeps in it while she speaks)
+      this.lineT += dt;
+      if (this.y < cam.y + FAIRY.low) this.y = approach(this.y, cam.y + FAIRY.low, FAIRY.rate * 1.6, dt);
+      if (this.t >= FAIRY.stay) { this.phase = 'go'; this.t = 0; this.vy = -180; }
+    } else if (this.phase === 'go') {
+      // a dip, and up and away to her side, dust behind her
+      this.vy += FAIRY.away * dt;
+      this.y += this.vy * dt; this.x += this.side * (120 + this.vy * 0.28) * dt;
+      this.dustT -= dt;
+      if (this.dustT <= 0) { this.dustT = 0.03; P.glint(this.x - this.side * 20, this.y + 40, FAIRY.dust[(Math.random() * 3) | 0]); }
+      if (this.y > cam.top + 120 || Math.abs(this.x) > W / 2 + 160 || this.t > 2.5) this.reset();
+    }
+  }
+
+  get casting() { return this.phase === 'lead'; }
+  get facing() { return this.phase === 'go' ? this.side : -this.side; }      // toward the bubble; away as she leaves
+  get bob() { return Math.sin(this.t * 5.2 + 1) * 7; }
+  // Where her wand's star is, in the world.
+  wand(arm) { const [dx, dy] = WAND[arm]; return [this.x + this.facing * dx, this.y + this.bob + dy]; }
+
+  draw(g, cam, art, time) {
+    if (!this.on) return;
+    const beat = Math.floor(time * 9) % 2 ? 'A' : 'B', arm = this.casting ? 'cast' : 'fly', F = art.origin.fairy;
+    const x = cam.sx(this.x), y = cam.sy(this.y + this.bob), [wx, wy] = this.wand(this.casting ? 'cast' : 'out');
+    g.halo(x, y - H_MID, 120, FAIRY.light, 0.16, HALO);
+    g.blit(F[arm + beat], x, y, this.facing < 0 ? LEFT : RIGHT);
+    g.halo(cam.sx(wx), cam.sy(wy), this.casting ? 46 + 8 * Math.sin(time * 14) : 26, C.gold, this.casting ? 0.6 : 0.35, STAR);
+  }
+  // Where the lights are out she is seen, and so is what she does.
+  lamp(g, cam) { if (this.on) g.lamp(cam.sx(this.x), cam.sy(this.y + H_MID), 230, FAIRY.light, 0.9); }
+  // Her word, in a bubble by her head (drawn with the HUD, over the picture's light and dark).
+  drawSpeech(g, cam) {
+    if (this.phase !== 'stay' || !this.line || this.lineT >= FAIRY.says) return;
+    const w = 26 * this.line.length + 44, hx = cam.sx(this.x), hy = cam.sy(this.y + this.bob + 150);
+    speech(g, this.line, clamp(hx + this.facing * 40, w / 2 + 12, W - w / 2 - 12), hy - 78, hx + this.facing * 16, hy - 6, clamp(this.lineT / 0.2, 0, 1), clamp((FAIRY.says - this.lineT) / 0.2, 0, 1));
+  }
+}
+
+const RIGHT = { glow: 0.3 }, LEFT = { glow: 0.3, flip: true }, HALO = { glow: 0.4 }, STAR = { glow: 1 };

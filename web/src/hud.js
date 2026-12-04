@@ -222,11 +222,10 @@ export class HUD {
     if (world.suns) { g.blit(art.creatures.sun[0], 44, top + 152, { glow: 0.5 }); g.text(`${world.suns}`, 76, top + 154, 18, '#ffe9a0'); }
     // in stages: which tower he is climbing
     const stage = world.stageInfo;
-    if (stage) {
-      g.text(`tower ${stage.tower}`, 28, top + 196, 16, '#cfe8e3');
-      // and his lives: a little prince for each he still has, this one included
-      if (isFinite(world.lives)) for (let i = 0, A = art[world.who === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5; i < world.lives; i++) g.blit(A.life, 44 + i * 44, top + 258, { sx: k, sy: k });      // (his head, whoever climbs)
-    }
+    if (stage) g.text(`tower ${stage.tower}`, 28, top + 196, 16, '#cfe8e3');
+    // and his lives: a little prince for each he still has, this one included (in the endless tower, where no
+    // tower is named, a line higher; none where a climb has but one)
+    if (isFinite(world.lives) && (stage || world.endlessLives > 1)) for (let i = 0, A = art[world.who === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5, y = top + (stage ? 258 : 222); i < world.lives; i++) g.blit(A.life, 44 + i * 44, y, { sx: k, sy: k });      // (his head, whoever climbs)
     // Hearts
     for (let i = 0; i < MAX_HEARTS; i++) {
       const full = i < pl.hearts;
@@ -250,6 +249,7 @@ export class HUD {
     // Buttons
     iconButton(g, ZONES.pause, art.hud.pause);
     iconButton(g, ZONES.sound, speakerIcon(this.game));
+    world.fairy.drawSpeech(g, world.cam);      // what the good fairy says (fairy.js)
     // Toasts
     let ty = H * 0.3;
     for (const t of world.toasts) {

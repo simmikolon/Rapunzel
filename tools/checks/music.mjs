@@ -353,9 +353,12 @@ const r = await page.evaluate(async () => {
       ['a power-up, the witch about, inside, in the dark', moodOf(world({ player: star(6), enemies: witch, place: { inside: true }, darkness: 0.9 })), 'power'],
       ['a power-up in the treasury', moodOf(world({ player: star(1), vault: {}, place: { inside: true } })), 'power'],
       ["a power-up's last moment", moodOf(world({ player: star(MUSIC.early - 0.1) })), 'outside'],
-      ['fallen with a power-up, a life left', moodOf(world({ player: star(6, false), canRetry: true })), 'hold'],
-      ['fallen, a life left', moodOf(world({ player: { alive: false }, canRetry: true })), 'hold'],
-      ['fallen, none left', moodOf(world({ player: { alive: false } })), null],
+      ['fallen in a tower with a power-up, a life left', moodOf(world({ player: star(6, false), canRetry: true, route: {} })), 'hold'],
+      ['fallen in a tower, a life left', moodOf(world({ player: { alive: false }, canRetry: true, route: {} })), 'hold'],
+      ['fallen in a tower, none left', moodOf(world({ player: { alive: false }, route: {} })), null],
+      ['fallen in the endless tower, a life left (the good fairy has him in a moment): it plays on', moodOf(world({ player: { alive: false }, canRetry: true, route: null })), 'outside'],
+      ['fallen in the endless tower inside, a life left', moodOf(world({ player: { alive: false }, canRetry: true, route: null, place: { inside: true } })), 'inside'],
+      ['fallen in the endless tower, none left', moodOf(world({ player: { alive: false }, route: null })), null],
     ].filter(([, got, want]) => got !== want).map(([what, got, want]) => `${what}: ${got}, not ${want}`);
   }
   return out;
