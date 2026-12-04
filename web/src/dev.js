@@ -57,7 +57,7 @@
 //   ?scene=finale    show a tower's finale by itself (finale.js): he reaches Rapunzel's balcony, the witch makes the tower
 //                    grow; &tower=2 for another tower's number, &top=300 for its top at another height (m)
 //   ?trick=frog      the witch's trick in every finale of this visit, by itself or in a round: bubble|shove|frog|bolt|poof
-//   ?music=inside    the music of a round is that mood wherever he is: sign|outside|sky|inside|vault|storm|dark (music.js MOODS);
+//   ?music=inside    the music of a round is that mood wherever he is: sign|outside|sky|inside|vault|storm|witch|dark (music.js MOODS);
 //                    ?music=0: none on this visit
 //   ?scene=origin    show how it began (origin.js): the story behind the game, on a lawn with no tower on it yet
 //   ?origin=1        tell how it began at the start of this visit, as a first start on a device does (0: not)

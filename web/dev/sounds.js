@@ -97,8 +97,8 @@ export const BEDS = [
 ];
 // The music's moods (src/music.js MOODS): [what the button says, the mood].
 export const MUSIC_MOODS = [
-  ['the signs: title, towers, stats', 'sign'], ['a round outside', 'outside'], ['above the trees', 'sky'], ['inside the tower', 'inside'],
-  ['the treasury', 'vault'], ['a storm', 'storm'], ['the lights are out', 'dark'],
+  ['the signs: title, towers, stats', 'sign'], ['the treasury', 'vault'], ['a round outside', 'outside'], ['above the trees', 'sky'],
+  ['inside the tower', 'inside'], ['a storm', 'storm'], ['the witch is about', 'witch'], ['the lights are out', 'dark'],
 ];
 // One step of a bed: what `ask` says there is at second t is asked of `audio` (its weather, or `method`).
 export const askBed = (audio, ask, t, method = 'weather') => { const v = ask(t); if (v) audio[method](...v); };

@@ -1993,29 +1993,42 @@ false bow on the braid that is a moth and flies up.
   cuckoo's tick is a warning), torches, banners and gargoyles' water
   (they would never stop), acorn plinks, weather through the windows.
 - ✅ The music (`web/src/music.js`; `element/music`; decision log,
-  2026-12-03): no file, as no sound is one. A score is written down
-  in `music.js` and played note by note on the game's synthesizer:
-  one tune, a troubadour's, in 6/8 and in C major (the key the
-  jingles are in), a bar as long as a bounce on the spot (1.57 s). A
-  lute (a bass string on the beat and two strings after it, um-pa-pa,
-  or rolling up and down the chord), a recorder with the tune, a
-  music box, a tambourine. What is played where is a mood, taken at
-  the next bar line while the tune goes on:
-  - the signs (title, the towers' screen, stats, a round's end): the
-    music box over the lute rolling;
-  - a round outside: all of them, taking turns from part to part;
-    above the trees lighter, with more echo;
-  - inside the tower: the same tune in the minor (its notes two steps
-    down the scale: A minor, so the jingles still fit), in a hall;
-  - the treasury: the music box; a storm or a blizzard: the minor,
-    the recorder an octave lower; where the lights are out: the tune
-    is gone and a string or two go on.
+  2026-12-03 and 2026-12-04): no file, as no sound is one. A score is
+  written down in `music.js` and played note by note on the game's
+  synthesizer. Two pieces, both in C major (the key the jingles are
+  in), a bar of each as long as a bounce on the spot (1.57 s):
+  - the ballad, a troubadour's tune in 6/8: the signs' music (title,
+    the towers' screen, stats, a round's end; a music box over the
+    lute rolling) and the treasury's;
+  - the romp, a round's: four beats to the bar (153 a minute), the
+    eighths swung, a tune that gallops (da-da-dum, his hobby horse)
+    over four chords that go round, a middle part off the beat; the
+    lute's bass on one and three and two strings struck on two and
+    four, a recorder, a music box that answers where the tune rests,
+    two wood blocks (clip-clop), hands that clap on two and four, a
+    tambourine, and at a phrase's end the pogo's spring.
+  What is played where is a mood, taken at the next bar line while
+  the tune goes on:
+  - a round outside: the romp, all of them, taking turns from part
+    to part; above the trees lighter, the lute rolling, more echo;
+  - inside the tower: the romp in the minor (its notes two steps
+    down the scale: A minor, so the jingles still fit), on tiptoe
+    (single short strings), the recorder low, in a hall;
+  - a storm or a blizzard: the minor, driving (the bass on every
+    beat, the strings after each), entered with a run down;
+  - the witch is about (or her scissors): the minor with its leading
+    note (G sharp), a habanera in the bass, the low recorder
+    wavering wide, the music box over it; taken on the next beat
+    with a sting (a diminished chord down), kept for three bars at
+    least, left with a run up;
+  - where the lights are out: the tune is gone and a string or two
+    go on.
   None while a round is counted in, in a scene (the opening story, a
   finale, how it began: those have their own sounds) and when he has
   fallen. A pause holds it, and so does a life lost: it goes on
   where it was. MUSIC on the settings' sign switches it (on unless
   chosen); SOUND off silences it with everything else. `?music=0`
-  for a visit without, `?music=inside` for a round in that mood;
+  for a visit without, `?music=witch` for a round in that mood;
   `web/dev/sounds.html` has a button for each mood,
   `tools/checks/music.mjs` renders and measures them. Purely for the
   ear: nothing in the simulator.
@@ -2024,7 +2037,9 @@ false bow on the braid that is a moth and flies up.
   Christmas is put up; each room above the belfry a colour of its
   own (the potion room's bubbling, the observatory's glass); the hops
   on the title's lawn and the tune's beat brought together (0.78 s
-  and 0.79 s as they are: a coincidence).
+  and 0.79 s as they are: a coincidence); more scenes with a mood of
+  their own (a ghost inside, the last metres under Rapunzel's
+  balcony, the golden hour, a power-up while it runs).
 
 **Themes, worlds, hair**
 - 💡 towers in snow, rain, summer, jungle, night, space; a parallel
@@ -6832,3 +6847,84 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     on or off. Whether the tune is one he wants to hear for an hour
     only he can say: the notes are one table (`TUNE`), the tempo one
     number, the players' levels one each.
+- 2026-12-04: The music, a second piece and scenes
+  (`element/music`, `web/src/music.js`). Simon, having heard the
+  first try: the direction is right and the style is super; the song
+  is good and to be kept, but not yet the one for the game, which
+  wants something funnier, quicker, more cheerful, a little poppy,
+  and still in the background. And could the music change with the
+  scene, when a storm comes or the witch?
+  - Two pieces now (`PIECES`). The first is kept as it is and is the
+    signs' music (title, the towers' screen, stats, a round's end)
+    and the treasury's: the ballad. A round has a new one, the romp.
+    Both are in C major and have a bar of a bounce on the spot; the
+    players and their waves are the same, which is the style he
+    liked.
+  - The romp. Four beats to the bar where the ballad has two, so
+    153 a minute at the same bar; its eighths swung a little
+    (`MUSIC.swing` 0.58: at that pace more would limp). The theme
+    gallops, two short and a long (da-da-dum: he rides a hobby
+    horse), the same figure a step lower from bar to bar over the
+    four chords pop songs go round on (C, G, A minor, F), a stutter
+    up into its last note. The middle part is off the beat (three,
+    three and two). Where the tune rests somebody answers: the music
+    box when the recorder has the tune, the recorder when the box
+    has it; and at a phrase's end the pogo's spring, a string that
+    bends up an octave. 36 bars, 57 s, then again with the players
+    in other places.
+  - What makes it lighter on its feet than the ballad: the lute's
+    bass on one and three and two strings struck short on two and
+    four (oom-pah), hands that clap on two and four, two wood blocks
+    on one and three (clip-clop), the recorder's notes tongued short
+    (0.88 of their length).
+  - Scenes. A mood was the place; now it is also what happens
+    (`moodOf`: the dark, the treasury, the witch, a storm, inside,
+    above the trees, outside, in that order).
+    A storm or a blizzard (from the moment the weather turns, which
+    is when the toast says so): the minor, driving, the bass on every
+    beat and the strings after each, the recorder an octave down.
+    The witch (or her scissors, from her warning until she is gone):
+    the minor with its leading note, which no other mood has (every
+    G a semitone up, `SHARP`: E minor becomes E major and the tune
+    gets the step of a tone and a half that sounds of witches), a
+    habanera in the bass (long, short, long, long: the villain's
+    dance), the low recorder wavering 30 cents from the note's
+    start, the music box an octave over it.
+  - How a scene's mood comes and goes. The witch's is taken on the
+    next beat and not at the bar line (`quick`): 0.4 to 0.8 s after
+    she is warned of, the notes being put down 0.35 s ahead; she
+    warns for 1.3 s, so the music has turned when she crosses. It is
+    entered with a sting in the tune's place (`sting`: a diminished
+    chord down, G sharp, F, D, B, onto A, by the music box with a
+    string under it), kept for three bars at least although she may
+    be gone (`stay`: a witch is about for four or five seconds, and
+    a mood that flickers is worse than one that lingers), and left
+    with a run up the scale. A storm's is taken at the bar line with
+    a run down of its own.
+  - The treasury is the other piece: at the bar line the romp is
+    left where it is and the ballad goes on where it was left
+    (`where`), each with its own echo (half a bar, a beat).
+  - A piece could have its own pace (`MUSIC.pace`, bars to a bounce:
+    0.9 is a tenth slower), should 153 beats a minute prove too
+    much; both are 1.
+  - How loud: as before, 0.012 to 0.016 RMS behind the master and
+    peaks under 0.08, though a round has twice the notes (12 a
+    second outside, 14 in a storm; 6 on the signs).
+  - How it was checked: `tools/checks/music.mjs` anew (both pieces'
+    scores; every mood rendered and measured; the three tunes
+    against what is written, 635 notes; the swing; the witch's beat,
+    sting, bars and run up; a storm's bar line and sting; the
+    treasury and back; `moodOf` on fourteen worlds; a storm and the
+    scissors in the game). The other checks are as they were
+    (`identity.sh`'s five reports the same; flow, stages, story,
+    settings, sounds, finale, origin, splash, endless, stats,
+    lessons). Not one note was heard here. Simon has
+    eight renderings (a round outside, the same with the game's
+    effects over it, the witch arriving with her own sounds, a storm
+    arriving with rain, wind and thunder, inside, above the trees,
+    the treasury and back, the title with the first song) and a
+    picture of the theme, of the witch's arrival and of who plays
+    when.
+  - Not done: other scenes (a ghost, the last metres under her
+    balcony, the golden hour); the storm's music does not follow a
+    gust; the rooms above the belfry are all "inside".
