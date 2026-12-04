@@ -7310,9 +7310,22 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     end; the dry branch and never a gate; the dark; Lord Springalot;
     the towers with her, without her and with nothing in the picture;
     the treasury; the simulator). `lessons.mjs`, `stages.mjs` and
-    `music.mjs` know her in the towers. Seen in still pictures of a
-    headless browser and in a film of frames taken as the world was
-    stepped by hand: not played, not on a phone, nothing heard.
+    `music.mjs` know her in the towers; `flow.mjs`'s round ends on
+    its last life. `starsprite.mjs` climbs with one life: its prince,
+    parked beside the hoop, can be under the picture, which nobody
+    noticed while that only ended a round nobody looked at; now she
+    came for him in some runs and held time, and the sprite's burst
+    never ended. The other hand-stepped checks were traced for a life
+    lost unnoticed and have none. Found on the way and left, the same
+    on `master`: `wisp.mjs` fails its count (0.89 wisps per 100 m at
+    the windows against 0.83 in the deep forest, where it wants
+    fewer), and `magpie.mjs` fails by chance in about one run of three
+    (one sun too many by her nest; here once after the pogo too, with
+    no life lost in its traced runs). Seen in still
+    pictures of a headless browser and in a film of frames taken as
+    the world was stepped by hand (two falls at 162 m outside, 24 s, a
+    phone's window; five pictures of a fall in the second tower): not
+    played, not on a phone, nothing heard.
   - Not done: nothing counts her rescues in the stats (a life lost is
     counted as before); the towers' screen does not say that the
     endless climb has lives; her looks are the scene's first drawing.
