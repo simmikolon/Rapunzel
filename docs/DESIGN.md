@@ -476,11 +476,20 @@ is a pool to draw from, not a promise.
   of dust; what he is over is taken first, and on the way up nothing
   catches him. `tools/checks/bat.mjs`, `tools/checks/chain.mjs`,
   `tools/checks/edge.mjs`.
-  🔜 open: the witch, the guard, the bat, chains and the edge were
-  not played; the towers' stages; the numbers (each one in `FLOW`):
-  the tower is a good deal easier by the bots than its line was
-  meant to be (the decision log, the last entry of 2026-12-05), and
-  whether it wants to be steeper is for playing to say. 💡 the crow
+  The guards say a word, Simon's idea after playing all of it
+  (`FLOW.say`; `enemies.js` sayOf, drawSay; `speech.js`): as a guard
+  levels his halberd, and as a window guard levels his pike, a speech
+  bubble comes up over him in the "!"'s place, "Halt!", "Stop!",
+  "Hey!", "Aha!" or "Oho!", another word each time, popping up in
+  0.16 s and gone 0.22 s after the thrust. A sign more that something
+  comes, and it looks good. For the eye only: no time is changed by
+  it. `tools/checks/guard.mjs`, `tools/checks/cast.mjs`.
+  🔜 open: the towers' stages; the numbers (each one in `FLOW`): the
+  tower is a good deal easier by the bots than its line was meant to
+  be (the decision log, the entries of 2026-12-05), and Simon, who
+  climbed above 2400 m for the first time with it, found the flow
+  there and the climbing fun: whether it wants to be steeper high up
+  is his to say. 💡 the crow
   (the most hits outside now, about one in four); creatures of the
   sky's own (above the trees six kinds are left to cast, and a crow
   is every third creature met); the imp's flask (looked at and left:
@@ -1158,16 +1167,23 @@ false bow on the braid that is a moth and flies up.
 - ✅ the inside of the tower as a second place (plan in
   `docs/plans/tower-interior.md`), chosen on the title sign as the place
   a round starts in, and reached through gates from the other.
-  ✅ Gates (from 120 m up to the trees' end at 400 m, every 100 to
-  160 m): a row is a door in the tower's wall over a stone landing on
-  one side and a healthy branch (a ledge) on the other, so going
+  ✅ Gates (from 120 m all the way up, every 100 to 160 m; they ended
+  at the trees' end, 400 m, until 2026-12-05, and whoever was inside
+  there stayed inside): a row is a door in the tower's wall over a
+  stone landing on one side and a healthy branch (a ledge) on the
+  other, above the trees a cloud that stays where it is, so going
   through is a choice. The fanlight over the door shows where it
   leads (a torch-lit room, or daylight and treetops). Landing on the
   landing opens the door, the picture closes in on the prince and
   opens again on the other side: the same landing at the same height,
   the other place's rows above, and below him every platform as its
   like on that side (branch and ledge, ribbon and chandelier, bow and
-  bell). Nothing can touch him on the way; a gate leads through once.
+  bell; above the trees, where no trunk stands to carry a branch, a
+  ledge and a gallery are clouds out there, and a cloud is a ledge in
+  the tower or, in the middle, a chandelier; a balcony is a gallery).
+  Coming out above the trees it is "Out into the sky!". Nothing can
+  touch him on the way; a gate leads through once.
+  `tools/checks/gates.mjs`.
   The round's best height counts for the place it started in. The room (`src/interior.js`,
   `src/art/interior.js`, `src/pillars.js`): stone pillars where the
   trunks stand, a violet-grey back wall on the tower layer with a tall
@@ -2452,7 +2468,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Spider's web | 120 × 136 px quarter under a ledge (normal or long, healthy, no bat on it), from 65 m; the spider's tier chance × pacing × 1.0 in the hall, × 1.6 above; 3 tugs free him, the spider bites after 2.2 s; freed he is tossed 320 px up, onto the ledge |
 | Ghost | from 120 m, the crow's tier chance × pacing; 45 % of the crow's speed (60–190 px/s), turns 48 px before the pillars; there 2–3.2 s, out 0.5 s, gone 1.4–2.4 s, in 0.8 s; 56 × 64 px box; drifts toward his height at up to 46 px/s from tier 2 |
 | Stairs (inside) | layout weight 0.3 a side (a branch is 1.0), never within two rows of a gallery; 4 treads of 64 px, 48 px rise, from 28 px beside the middle to the pillar; the next row 314–444 px above the lowest tread |
-| Gates | the first between 120 and 170 m, then every 100–160 m of climb, none from 400 m up; the landing 180 px at ± 134 on the tower layer, a normal branch opposite; the door opens in 0.28 s, the picture closes and opens in 0.3 s each; 0.8 s without hits after it; the first row on the other side 270 px above the landing |
+| Gates | the first between 120 and 170 m (`GATE_FROM`), then every 100–160 m of climb (`GATE_EVERY`), all the way up (none from 400 m up until 2026-12-05); the landing 180 px at ± 134 on the tower layer, a normal branch opposite, above the trees (where `cloudAmount` is 0.5 or more) a thick cloud that neither drifts nor is a lantern; the door opens in 0.28 s, the picture closes and opens in 0.3 s each; 0.8 s without hits after it; the first row on the other side 270 px above the landing |
 | The dark (inside) | the first stretch between 150 and 210 m, then every 140–220 m of climb, 32–42 m long, fading in and out over 5.2 m; the picture multiplied down by 86 % toward `#07061a`; the prince's light 340 px (and a faint 560 px); in its rows no dry or short ledges, creatures × 0.7, lanterns × 2.2; chandeliers unlit until landed on |
 | The treasury | golden doors inside the tower only: the first between 40 and 70 m, then every 200–300 m above the last one's way out; never in the dark or at a swarm's floors, 15 m from a gate; a room is its floor, three of six sections (940 to 1250 px each) and its top: the door out 3950 to 4270 px above the floor, the ceiling 720 px over that (a bounce off the highest platform stays under it); some 80 suns, 20 cut stones (3 suns each), 8 goblets (5), the crown (10), three or four chests (8), one heart: about 220 suns' worth; the tower's camera, starting with the floor 100 px above the picture's bottom edge and stopping when 60 px of the ceiling show; the bubble takes a prince whose head is 10 px under the bottom edge (where the tower ends the round), carries him at 240–760 px/s to 130 px above the lowest platform that is at least 100 px above the edge and lets him go there |
 | The witch's cat | the squirrel's tier chance × pacing × 0 in the hall, 0.5 in the guard rooms, 1.0 in the library, 0.6 in the belfry (1.4 in the greenhouse, 1.3 in the kitchen, 1.4 in the parlour, 1.2 in the potion room, 0.5 in the observatory); on a healthy normal or long ledge without a bat or a web; sees him within 210 px on or up to 3 m over its ledge; wiggle 0.55 s (0.4 s at the top), pounce 0.3 s over at most 150 px, 1.7 s (1.2 s) before the next; 60 × 56 px box |
@@ -2461,7 +2477,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
-| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`); a hit gives a hop of 900 px/s at the least, leaves him all he had of the way up and throws him aside at 220 px/s (`hurt`: `hop`, `keep` 1, `side`; `keep` 0 and `side` 380 are the throw as it was); whoever bites can be come down on (`pogo` true; false is the five as they were: the witch, her scissors, a window guard's pike, a flowerpot, a flask); the witch keeps 640 px above his feet until she dives (`witch.keep`; she follows his climb at 8 a second crossing and 20 taking aim, `follow`, `followAim`), hovers 0.55 s at the far edge before the dive (`windup`), leads him sideways by 0.25 s of his way and not upward (`lead`), dives at 620 px/s at 180 m rising to 860 px/s at 800 m (`dive`, `diveTop`) and is never with him in under 0.8 s (`least`); `witch` null is her as she was (the dive at once, 860 px/s everywhere, no keeping above); a guard on a balcony or a gallery sees him from 420 px under his floor (`guard.below`; 100 as it was), thrusts 0.7 s after the "!" at the soonest (`windup`; 0.35 s, whether he was there or not), stands down after 1.2 s out of sight (`lose`), steps 24 px back and forward (`step`: the thrust reaches 64 px past his body, 90 as it was), and needs 2.5 s once his halberd has been come down on (`parried`); `guard` null is him as he was (his body costs a heart); a bat, woken, drops clear of its roost for 0.3 s, 90 px down and 70 px aside, before its pass (`bat`: `drop`, `fall`, `back`; null is the bat as it was, biting from the moment it lets go); a pogo on a creature gives back 0.5 of a charge (`chain.boost`), a chain's second link and every further one 0.5 more (`more`) and a sun for every link after the first, 3 at the most (`suns`), and the pogo throws him up at 1500, 1650 and 1800 px/s off the first, second and every further link (`vy`); a creature is a link once; `chain` null is a pogo as it was (1500 px/s, no boost back); he lands on the end of what he comes down past by no more than 16 px (`edge.reach`; 0 or `edge` null: only where his body is over it) |
+| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`); a hit gives a hop of 900 px/s at the least, leaves him all he had of the way up and throws him aside at 220 px/s (`hurt`: `hop`, `keep` 1, `side`; `keep` 0 and `side` 380 are the throw as it was); whoever bites can be come down on (`pogo` true; false is the five as they were: the witch, her scissors, a window guard's pike, a flowerpot, a flask); the witch keeps 640 px above his feet until she dives (`witch.keep`; she follows his climb at 8 a second crossing and 20 taking aim, `follow`, `followAim`), hovers 0.55 s at the far edge before the dive (`windup`), leads him sideways by 0.25 s of his way and not upward (`lead`), dives at 620 px/s at 180 m rising to 860 px/s at 800 m (`dive`, `diveTop`) and is never with him in under 0.8 s (`least`); `witch` null is her as she was (the dive at once, 860 px/s everywhere, no keeping above); a guard on a balcony or a gallery sees him from 420 px under his floor (`guard.below`; 100 as it was), thrusts 0.7 s after the "!" at the soonest (`windup`; 0.35 s, whether he was there or not), stands down after 1.2 s out of sight (`lose`), steps 24 px back and forward (`step`: the thrust reaches 64 px past his body, 90 as it was), and needs 2.5 s once his halberd has been come down on (`parried`); `guard` null is him as he was (his body costs a heart); a bat, woken, drops clear of its roost for 0.3 s, 90 px down and 70 px aside, before its pass (`bat`: `drop`, `fall`, `back`; null is the bat as it was, biting from the moment it lets go); a pogo on a creature gives back 0.5 of a charge (`chain.boost`), a chain's second link and every further one 0.5 more (`more`) and a sun for every link after the first, 3 at the most (`suns`), and the pogo throws him up at 1500, 1650 and 1800 px/s off the first, second and every further link (`vy`); a creature is a link once; `chain` null is a pogo as it was (1500 px/s, no boost back); he lands on the end of what he comes down past by no more than 16 px (`edge.reach`; 0 or `edge` null: only where his body is over it); a guard and a window guard say a word in a speech bubble as they level their weapon (`say.guard`, `say.grabber` the words, another one each time; it pops up in 0.16 s, `pop`, and fades in 0.22 s after the thrust, `fade`; `say` null: the "!" as it was) |
 | The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); she comes in the towers too (`towers`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); time stands still from then until his boost; the bubble waits with his feet 260 px under the top of the lowest thing that holds (`under`: a boost from rest rises 536 px, so he clears it by 276 px), itself at least 590 px above the picture's bottom edge (`min`) and inside the picture; a boost counts 0.35 s after the bubble is there (`ready`) and is free; nothing touches him in the bubble nor for 2 s after it (`grace`); the tower behind is dimmed by 0.36 (`hush`, 0 is not at all); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), looks after him for 0.8 s (`stay`) and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
@@ -8007,3 +8023,103 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     little in words. The bat's drop has no drawing of its own (its two
     flying frames, going down and aside): whether it reads as "it
     lets go" is for the eye.
+
+- **2026-12-05: The guards say a word, and the doors go all the way up**
+  (`gameplay/endless-flow`; `flow.js` FLOW.say; `enemies.js` sayOf,
+  drawSay; `level.js` GATE_FROM, GATE_EVERY, gateLayout; `world.js`
+  twin, switchPlace; `places.js` arriveHigh).
+  - Simon played the branch with all its rules and climbed above
+    2400 m for the first time: the flow is there for certain, and it
+    is fun because one gets higher and higher. Two things he noticed.
+    An idea: the guards who thrust their lance could say something in
+    a speech bubble a moment before ("Achtung"), and only then make
+    their move: one more sign that something is about to happen, and
+    it looks good. And: from about 1000 or 1500 m he was in the tower
+    and there was no door out any more.
+  - The guards' word. A guard on a balcony or a gallery and a window
+    guard had a "!" over them while they levelled their weapon. In
+    its place a speech bubble now comes up (`speech.js`, as the fairy
+    and the scenes have), at the side he faces, kept inside the
+    picture: "Halt!", "Stop!", "Hey!" or "Aha!" for the guard, "Hey!",
+    "Aha!", "Halt!" or "Oho!" for the one at the window, another word
+    each time he does it, the first by where he stands. Short words,
+    in English as the game's other words are, and ones a German
+    reader knows too. It pops up in 0.16 s and fades in 0.22 s once
+    he has thrust or stood down. It is for the eye only: the bubble
+    is drawn in the moment the "!" was, nothing waits for it (the
+    wind-ups are the 0.7 s and 0.75 s they were: Simon's "a moment
+    before, and only then the move" is what the levelled weapon
+    already does), no stream is rolled for it, and the simulator's
+    five reports are the same line for line. `FLOW.say` null is the
+    "!" as it was; the towers' stages keep it.
+  - Considered and not done: a word for the witch as she takes aim (a
+    cackle is hers, and she hovers at the picture's far edge where a
+    bubble would be cut; her "!" stays), for the imp and the cuckoo
+    (their "!" stays: a bubble at every warning would make it
+    wallpaper, and the guards are the two who speak). A longer wait
+    because of the bubble: the levelled halberd was measured as
+    enough.
+  - The doors. Gates were rolled between 120 m and the trees' end at
+    400 m (`GATE_TO`), from the time when the inside had nothing of
+    its own above the belfry and the sky outside was the game's high
+    part: above 400 m one stayed where one was. With the rooms above
+    the belfry (from 550 m) the inside goes on for ever, and whoever
+    was inside at 400 m never came out again: the sky, its storms,
+    its storks and lanterns were lost to the rest of his round, and
+    the round's music and looks stayed one. Now a gate comes every
+    100 to 160 m all the way up, as it did below.
+  - What a gate's row is above the trees. Opposite the landing stood
+    a branch, and above 460 m no trunk stands to carry one. There it
+    is a cloud (`gateLayout`: where `cloudAmount` is 0.5 or more), a
+    thick one that neither drifts nor is a sky lantern, so that the
+    way past the door is as sure as the branch was. Going through,
+    what is under him becomes its like on the other side (`twin`):
+    out into the sky a ledge and a gallery become clouds (a long
+    ledge a wide cloud), into the tower a cloud at a side becomes a
+    ledge on that side (a wide one a long ledge), a cloud in the
+    middle a chandelier, a balcony a gallery; a sky lantern, a stork
+    and a storm cloud have no like and are gone. Coming out above the
+    trees the word is "Out into the sky!" and not "Out into the
+    forest!".
+  - Left as it is: the fanlight over a door inside shows daylight and
+    treetops at every height (the towers' stages have it so too); a
+    picture of the sky of that height would be right. A gate is not
+    built in a dark stretch, a flock's or a braid cut's (as before):
+    it comes with the first row after.
+  - Measured. The five baselines run without gates and are the same
+    line for line (so the bubbles and the gates change nothing where
+    no gate is). As played (three lives, doors open, 40 runs, cap
+    3000 m) the bots now change places above 400 m too (a good bold
+    bot through 2.1 gates a run from the lawn where it was 0.9, 2.7
+    from the hall where it was 1.1), and so come out into the sky
+    again and again where they had mostly ended up inside and
+    stayed. The sky is the harder place (crows, the witch, the
+    wall's gargoyles), and it shows: a good bold run from the lawn
+    reaches the cap in 13 of 40 runs (25; mean 2670 m to 2468 m, hits
+    to 100 m 0.64 to 0.79), from the hall in 18 (27; mean 2662 m to
+    2586 m, 0.66 to 0.76); crows 108 hits to 206, the witch 72 to
+    108, gargoyles 57 to 106, bats 82 to 16. By band the hits now
+    rise from 0.3 at the lawn to about 0.9 between 500 and 1500 m and
+    about 1.0 above 2000 m: nearer the line that was meant (1.1 at
+    1200 m) than the tower was with its doors shut at 400 m, and by a
+    change of places, which is variety, where a steeper budget would
+    have been more of the same. A cautious kid outside is where he
+    was (a median of 377 m, hits 1.19), a bold kid inside too (504 m,
+    0.89): they seldom get to where the new doors are. So the budget
+    is left alone once more; that it does not grow above 1130 m
+    (`most`) is the next thing to look at if a long round is found
+    too even.
+  - How it was checked: `tools/checks/gates.mjs` (new: the plan built
+    ahead to 2000 m on six seeds outside and inside, a gate every 104
+    to 172 m all the way up, what stands opposite; through one at
+    1000 m both ways and at 200 m, what is under him before and
+    after, the word; no gate in a tower's stage), `guard.mjs` and
+    `cast.mjs` (the word, another one the next time, gone after the
+    thrust, none with `say` off). Seen in still pictures of a
+    headless browser: "Stop!" over a balcony's guard at 562 m and
+    over a gallery's inside, "Aha!" over a window guard at 263 m; a
+    door at 1000 m outside with its cloud, the potion room behind it,
+    and from the inside at 1000 m the sky with clouds where the
+    ledges were. Not played, not seen moving, not on a phone. The
+    window guard inside (a pillar's hatch) was not seen with his
+    bubble in a picture: the same code draws it.

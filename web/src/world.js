@@ -2,7 +2,7 @@ import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWO
 import { Camera } from './camera.js';
 import { Particles } from './particles.js';
 import { Player } from './player.js';
-import { Platform, fallDist } from './platforms.js';
+import { Platform, fallDist, GALLERY_X } from './platforms.js';
 import { cloudAmount } from './altitude.js';
 import { Updraft } from './updraft.js';
 import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
@@ -544,18 +544,25 @@ export class World {
   // What a platform below a gate is on the other side (the place he is in
   // now): a branch is a ledge and a ledge a branch, a ribbon a chandelier
   // and a bow a bell (and back, where the braid still hangs), a gallery a
-  // branch, a board a board. What has no like there is gone.
+  // branch, a board a board. Above the trees, where no trunk stands to
+  // carry a branch, a ledge and a gallery are clouds out there, and coming
+  // in a cloud is a ledge (one in the middle a chandelier) and a balcony a
+  // gallery. What has no like there is gone.
   twin(p) {
     const inside = this.place.inside, style = inside ? STONE_STYLE : treeStyleIndexAt(p.y);
+    const sky = !inside && cloudAmount(p.y) >= 0.5;
     const onBraid = (kind) => { const ly = Platform.worldToLayer(p.y, PARALLAX_TOWER, this.cam.y); return ly > this.braidCut.ly ? new Platform(kind, p.y, { ly }) : null; };
+    const cloud = (wide) => new Platform('cloud', p.y, { x: clamp(p.x, -190, 190), cloud: 'thick', size: wide ? 'wide' : 'normal', phase: p.id % 6, variant: p.id % 2 });
     switch (p.kind) {
-      case 'branchL': case 'branchR': p.style = style; return p;
+      case 'branchL': case 'branchR': if (sky) return cloud(p.len === 'long'); p.style = style; return p;
       case 'swing': return p;
       case 'ribbon': return inside ? new Platform('chandelier', p.y) : null;
       case 'bow': return inside ? new Platform('bell', p.y) : null;
       case 'chandelier': return inside ? null : onBraid('ribbon');
       case 'bell': case 'tome': return inside ? null : onBraid('bow');
-      case 'gallery': return inside ? null : new Platform(p.side === 'L' ? 'branchL' : 'branchR', p.y, { style });
+      case 'gallery': return inside ? null : sky ? cloud(false) : new Platform(p.side === 'L' ? 'branchL' : 'branchR', p.y, { style });
+      case 'cloud': return !inside ? null : Math.abs(p.x) < 90 ? new Platform('chandelier', p.y) : new Platform(p.x < 0 ? 'branchL' : 'branchR', p.y, { style, len: p.size === 'wide' ? 'long' : 'normal', variant: p.variant });
+      case 'balcony': return inside ? new Platform('gallery', p.y, { side: p.side, x: p.side === 'L' ? -GALLERY_X : GALLERY_X, variant: p.id % 2 }) : null;
       default: return null;
     }
   }
@@ -587,7 +594,7 @@ export class World {
     this.bg.weather.want(this.weatherKind(), true);      // through a gate: the weather out there is there when the picture opens
     this.nextWitchY = Math.max(this.nextWitchY, pl.maxY + 3000);
     this.floorName = this.level.zone(pl.maxY).name;      // the place is said, not the floor
-    this.toast(this.place.arrive, '#fff2a8', 2);
+    this.toast((!this.place.inside && cloudAmount(gate.y) >= 0.5 && this.place.arriveHigh) || this.place.arrive, '#fff2a8', 2);      // (above the trees it is the sky he comes out into)
     this.onGatePass(pl, gate);
   }
   onGatePass(pl, gate) {}                   // the simulator counts here

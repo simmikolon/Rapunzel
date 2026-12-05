@@ -184,6 +184,27 @@ const stage = async (page) => {
   });
   await shot(page, '3_parried');
 
+  // what he says (flow.js `say`): a word in a speech bubble as he levels the halberd, where the "!" was
+  const says = await page.evaluate(() => {
+    const o = {}, F = window.__FLOW, S = F.say, g = window.__g;
+    const read = () => ({ state: g.state, say: g.say, k: +g.sayK.toFixed(2), out: +g.sayOut.toFixed(2) });
+    window.__calm(); window.__step(S.fade + 0.1); o.calm = read();
+    window.__put(150, 300, 0, true); window.__step(2 / 120); o.begun = read();
+    window.__step(S.pop); o.up = read();
+    window.__step(0.3); o.held = read();
+    window.__calm(); o.going = read();                     // (he stands again: it fades)
+    window.__step(S.fade + 0.05); o.gone = read();
+    window.__put(150, 300, 0, true); window.__step(0.3); o.again = read();
+    F.say = null; window.__calm(); window.__put(150, 300, 0, true); window.__step(0.3); o.off = read(); F.say = S;
+    window.__calm(); window.__step(S.fade + 0.1); window.__put(150, 300, 0, true); window.__step(0.4);      // (for the picture)
+    return { ...o, words: S.guard, pop: S.pop, fade: S.fade };
+  });
+  check('he says a word in a speech bubble as he levels the halberd (flow.js `say`): none while he stands, one of his words as he sees the prince, popped up within `pop` and held while he holds the halberd',
+    says.calm.out === 0 && says.begun.state === 'windup' && says.words.includes(says.begun.say) && says.begun.k > 0 && says.begun.k < 1 && says.up.k === 1 && says.up.out === 1 && says.held.say === says.begun.say && says.held.out === 1, says);
+  check('it fades within `fade` once he stands down, the next time he says another word, and with `say` off there is none (the "!" as it was)',
+    says.going.out < 1 && says.going.out > 0 && says.gone.out === 0 && says.again.state === 'windup' && says.words.includes(says.again.say) && says.again.say !== says.begun.say && says.off.state === 'windup' && says.off.say === null, { going: says.going, gone: says.gone, again: says.again, off: says.off });
+  await shot(page, '4_says');
+
   // the old rules
   const old = await page.evaluate(() => {
     const o = {}, F = window.__FLOW, rule = F.guard, read = window.__read, g = window.__g, pl = window.game.world.player;

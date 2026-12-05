@@ -40,6 +40,7 @@ import { W } from './config.js';
 //    into: he levels his halberd at whoever comes near and holds it there, and only the thrust hurts, which
 //    comes when the prince is before it and no sooner than `guard.windup` after the "!" (`guard`): from below
 //    and from the side. From above he wins here too, on the helmet as ever and on the halberd as on a pike.
+//    Both say a word in a speech bubble as they level their weapon (`say`).
 //  - The bat (measured inside, where it took 43 % of the hits: two in three of them in the fifth of a second
 //    after it let go, he at its roost at the top of his jump onto its ledge, and next to none in its pass). It
 //    drops clear of its roost first and bites only once it has been clear of him (`bat`).
@@ -81,6 +82,12 @@ export const FLOW = {
   // and forward into the thrust, px (the halberd reaches as far as it is drawn: 64 px past his body in the thrust,
   // 90 as it was); `parried`: seconds until he is ready again once the halberd has been come down on
   guard: { windup: 0.7, below: 420, lose: 1.2, step: 24, parried: 2.5 },
+  // what a guard says (Simon's idea: a speech bubble, a word like "Achtung", as he levels his weapon and before he
+  // thrusts): a bubble in the "!"'s place, over a balcony's or a gallery's guard and over a window's (enemies.js
+  // Guard, Grabber, sayOf; speech.js). The words are short, so that the bubble hides little of the way up; they take
+  // turns. `pop` and `fade`: seconds it takes to come up, and to go once he thrusts or stands down. For the eye
+  // only: nothing in the simulator. null: the "!" as it was
+  say: { guard: ['Halt!', 'Stop!', 'Hey!', 'Aha!'], grabber: ['Hey!', 'Aha!', 'Halt!', 'Oho!'], pop: 0.16, fade: 0.22 },
   // a bat (enemies.js Bat): woken, it lets go and drops clear of its roost before it swoops, `drop` seconds, `fall` px
   // down and `back` px to the side away from him, biting nobody (it bit in the moment it let go, and that was all it
   // did: he was at its roost then, at the top of his jump on the way onto its ledge); the pass begins where the drop

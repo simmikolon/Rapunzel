@@ -8,6 +8,30 @@ import { GARGOYLE_EYE } from './art/gargoyle.js';
 import { CUCKOO_LOOK } from './art/cuckoo.js';
 import { STARSPRITE_LOOK } from './art/starsprite.js';
 import { FLOW, crowTurn } from './flow.js';
+import { speech } from './speech.js';
+
+// What a guard says as he levels his weapon in the endless tower (flow.js `say`): a word in a speech bubble where
+// the "!" was. `sayOf` is called in his update with whether he is winding up: it takes the next word when he
+// begins, lets the bubble pop up while he does and fade once he thrusts or stands down. The words take turns by
+// where he stands (no roll: the level's streams and the simulator know nothing of it). `drawSay` draws it over
+// him, the tail toward his head, kept inside the picture.
+function sayOf(e, list, winding, dt) {
+  const s = FLOW.say;
+  if (!s) { e.say = null; return; }
+  if (winding) {
+    if (!e.saying) { e.saying = true; e.said = (e.said || 0) + 1; e.say = list[(Math.abs(Math.round(e.sayKey || 0)) + e.said) % list.length]; e.sayK = 0; }
+    e.sayK = Math.min(1, e.sayK + dt / s.pop); e.sayOut = 1;
+  } else {
+    e.saying = false;
+    if (e.sayOut > 0) e.sayOut = Math.max(0, e.sayOut - dt / s.fade);
+  }
+}
+function drawSay(g, e, hx, hy, dir) {
+  if (!e.say || !(e.sayOut > 0)) return false;
+  const w = 26 * e.say.length + 44;
+  speech(g, e.say, clamp(hx + dir * 44, w / 2 + 12, W - w / 2 - 12), hy - 56, hx + dir * 10, hy - 2, e.sayK, e.sayOut);
+  return true;
+}
 
 // Enemies that fit the fairy tale: crows patrol the air between the trees,
 // spiders dangle from branches on a thread, and the witch sweeps in on her
@@ -481,6 +505,7 @@ export class Guard extends Enemy {
     this.soft = false;             // the endless tower's guard (flow.js), set by his first update
     this.lost = 0;                 // (soft) for how long he has not seen the prince, the halberd levelled
     this.step = 0;                 // (soft) how far he has stepped back (-1) or forward into the thrust (1)
+    this.say = null; this.sayK = 0; this.sayOut = 0; this.sayKey = platform.y / 100;      // (soft) what he says in a bubble as he levels it (sayOf)
   }
   get left() { return this.platform.left + 44; }
   get right() { return this.platform.right - 44; }
@@ -556,7 +581,8 @@ export class Guard extends Enemy {
       this.hurtful = this.state === 'thrust';
       const to = this.state === 'windup' ? -1 : this.state === 'thrust' && this.stateT < 0.3 ? 1 : 0, rate = dt * (to > 0 ? 30 : 7);
       this.step += clamp(to - this.step, -rate, rate);
-    }
+      sayOf(this, FLOW.say ? FLOW.say.guard : null, this.state === 'windup', dt);
+    } else this.say = null;
   }
   stomped(world) {
     this.dead = true; this.hurtful = false; this.state = 'dazed';
@@ -575,6 +601,7 @@ export class Guard extends Enemy {
     const sy = cam.sy(this.y - this.h / 2);
     const sx = cam.sx(this.x) + (this.soft && !this.dead ? this.dir * this.step * FLOW.guard.step : 0);
     g.blit(s, sx, sy, this.dead ? { alpha: Math.max(0, 1 - this.sink / 0.9) } : undefined);
+    if (!this.dead && drawSay(g, this, sx, sy - this.h, this.dir)) return;      // (the endless tower's guard says it in a bubble)
     if (this.state === 'windup') g.text('!', sx, sy - this.h - 26, 22, '#ffe9a0', 'center', true);
     else if (this.puzzled && !this.dead && this.state !== 'thrust') g.text('?', cam.sx(this.x), sy - this.h - 26, 22, PUZZLED, 'center', true);
   }
@@ -676,6 +703,7 @@ export class Grabber extends Enemy {
     this.hurtful = false;
     this.w = 44; this.h = 44;
     this.sillY = this.y; this.armY = this.y;
+    this.say = null; this.sayK = 0; this.sayOut = 0; this.sayKey = win.ly / 100;      // what he says in a bubble as he levels the pike, in the endless tower (sayOf)
   }
   get stompable() { return false; }
   // His hands, where the pike leaves the window, and the pike's tip.
@@ -734,6 +762,7 @@ export class Grabber extends Enemy {
       if (this.stateT > 0.35) { this.state = 'hidden'; this.stateT = 0; this.ext = 0; this.cooldown = this.punishT || this.rng.range(2, 3.5); this.punishT = 0; }
     }
     if (this.state === 'grab' || this.state === 'retract') { const lv = this.state === 'grab' ? level : 0; this.ang = PIKE_UP + (this.aim - PIKE_UP) * (lv + (1 - lv) * this.ext); this.lean = this.ext; }
+    if (flow) sayOf(this, FLOW.say ? FLOW.say.grabber : null, this.state === 'peek', dt); else this.say = null;      // (what he says as he levels it: a bubble, flow.js `say`)
     // the shaft's middle, so a hit pushes the prince away from the window
     this.x = (this.gripX + this.tipX) / 2;
   }
@@ -778,6 +807,7 @@ export class Grabber extends Enemy {
       g.blit(fist, gx + ux * 4, gy + uy * 4, { rot });
       g.blit(fist, gx + ux * 30, gy + uy * 30, { rot });
     }
+    if (drawSay(g, this, sx, sill - 86, -this.dir)) return;      // (over his head and behind him, off the pike's way)
     if (this.state === 'peek') g.text('!', sx - this.dir * 30, sill - 92, 22, '#ffe9a0', 'center', true);
   }
 }

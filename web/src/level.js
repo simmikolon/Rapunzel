@@ -155,14 +155,19 @@ const floorLayout = (y, place) => (place.sky && cloudAmount(y) >= 0.5 ? 'cloudL+
 // she snips).
 // Gates between the outside and the inside (platforms.js `gate`,
 // World.enterGate): from GATE_FROM (above the forest floor and the hall,
-// which stay as gentle as they are) up to GATE_TO (the trees' end: above it
-// the outside is sky, which the inside has no rows for), every GATE_EVERY
+// which stay as gentle as they are) all the way up, every GATE_EVERY
 // of climb, a row is a gate's landing on one side and a healthy branch (a
-// ledge) on the other, so going through is a choice. Nothing crumbles or
+// ledge; above the trees, where no trunk stands, a cloud that stays where
+// it is) on the other, so going through is a choice. Nothing crumbles or
 // lives in that row. Never inside a flock's or a braid cut's stretch. The
 // plan rolls on a stream of its own; with `gates` off (the simulator's
 // baseline) nothing of it is rolled and the tower is the one it was.
-export const GATE_FROM = 12000, GATE_TO = 40000, GATE_EVERY = [10000, 16000];
+// (They ended at the trees' end, 400 m, when the inside had no floors
+// above that: whoever was inside there stayed inside for the rest of the
+// round. Simon, at 1500 m in the tower: no door out any more.)
+export const GATE_FROM = 12000, GATE_EVERY = [10000, 16000];
+// What stands opposite a gate's landing: a branch, or above the trees a cloud.
+const gateLayout = (y, place, left) => { const o = place.sky && cloudAmount(y) >= 0.5 ? 'cloud' : 'branch'; return left ? `gateL+${o}R` : `${o}L+gateR`; };
 
 // Golden doors to the treasury (vault.js; inside the tower only): the first
 // VAULT_FIRST up, so that the youngest find one too (it is in the hall),
@@ -970,7 +975,7 @@ export class Level {
     const endRow = due && !flockRow && !this.flockPlan && !this.cutPlan && !dark;
     const solid = !!flockRow || endRow;      // this row is a floor
     // A gate: its landing on one side, a healthy branch on the other.
-    const gateRow = !flockRow && !this.flockPlan && !this.cutPlan && !dark && y >= this.nextGateY && y < GATE_TO;
+    const gateRow = !flockRow && !this.flockPlan && !this.cutPlan && !dark && y >= this.nextGateY;
     // A golden door: the same row as a gate's, on its own plan.
     const hearth = y >= this.nextChimneyY;      // (a fireplace, the way into the chimney: a golden door's row, not on its plan)
     const vaultRow = !gateRow && !flockRow && !endRow && !doorRow && !this.flockPlan && !this.cutPlan && !dark && this.place.inside && (hearth || y >= this.nextVaultY);
@@ -980,7 +985,7 @@ export class Level {
     let layout = doorRow || this.nextLayout || this.pickLayout(T, y);
     if (this.inCut(y) && braidOnly(layout)) layout = this.pickLayout(T, y);   // chosen before the plan existed
     if (solid) layout = floorLayout(y, this.place);
-    if (gateRow) { layout = this.rngGates.chance(0.5) ? 'gateL+branchR' : 'branchL+gateR'; this.nextGateY = y + this.rngGates.range(GATE_EVERY[0], GATE_EVERY[1]); this.nextVaultY = Math.max(this.nextVaultY, y + 1500); }
+    if (gateRow) { layout = gateLayout(y, this.place, this.rngGates.chance(0.5)); this.nextGateY = y + this.rngGates.range(GATE_EVERY[0], GATE_EVERY[1]); this.nextVaultY = Math.max(this.nextVaultY, y + 1500); }
     if (vaultRow && hearth) {
       layout = 'vaultL+branchR'; this.hearthNext = true;
       this.nextChimneyY = Infinity;
@@ -1030,7 +1035,7 @@ export class Level {
       }
       const opts = {};
       let kind = slot;
-      if (slot.startsWith('cloud') && !solid && r.chance(0.6 * lanternAmount(y))) {
+      if (slot.startsWith('cloud') && !solid && !gateRow && r.chance(0.6 * lanternAmount(y))) {      // (the cloud opposite a gate is a cloud, and stays where it is)
         // from sunset on, a cloud slot often holds a sky lantern instead
         kind = 'skyLantern';
         const lane = slot[5];
@@ -1055,7 +1060,7 @@ export class Level {
         // both; a storm cloud is thick, not small and never alone in its row
         if (solid) { /* a floor: thick, where it is */ }
         else if (canBeDry && opts.size !== 'small' && r.chance(T.dry * P.dry)) opts.dry = true;
-        else if (opts.size !== 'wide' && r.chance(T.drift * (P.breather ? 0.6 : 1))) {
+        else if (!gateRow && opts.size !== 'wide' && r.chance(T.drift * (P.breather ? 0.6 : 1))) {
           // patrol around the lane centre; the swing keeps the cloud fully on screen
           opts.cloud = 'drift';
           opts.x = lane === 'L' ? -150 : lane === 'R' ? 150 : 0;

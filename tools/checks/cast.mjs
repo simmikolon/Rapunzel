@@ -210,6 +210,8 @@ const read = (pl, N, top, place) => {
     return { seen, mid, midDown: +midDown.toFixed(2), windup: FLOW.grabber.windup, level: FLOW.grabber.level };
   });
   check('the prince in his reach, he levels the pike at him: part of the way down by the end of the wind-up, and harmless yet', wind.seen.state === 'peek' && wind.mid.state === 'peek' && !wind.mid.hurtful && wind.midDown > 0.3 && wind.midDown < 0.8 && wind.mid.hearts === 3, wind);
+  const says = await page.evaluate(async () => { const { FLOW } = await import('/src/flow.js'); const e = window.__g; return { say: e.say, k: e.sayK, out: e.sayOut, words: FLOW.say.grabber }; });
+  check('and says a word in a speech bubble as he does (flow.js `say`), where the "!" was', says.words.includes(says.say) && says.k === 1 && says.out === 1, says);
   await shot(page, '3_guard_levels');
   const thrust = await page.evaluate(() => {
     const e = window.__g, before = e.stateT;
