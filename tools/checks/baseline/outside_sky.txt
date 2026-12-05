@@ -1,16 +1,16 @@
 config: {"runs":40,"skill":"good","policy":"bold","cap":1100,"startM":450,"gates":false}
-height: median 881 m, mean 881 m, max 1100 m (from 450 m, mean climb 431 m)
-reached: 100 m 100%, 200 m 100%, 300 m 100%, 500 m 100%, 800 m 53%
-deaths: {"caught":13,"cap":15,"fell":12}  falls: 48% of deaths, by band {"500":1,"600":3,"700":3,"800":2,"1000":3}
-hits per 100 m: 0.97  by enemy: {"crow":36,"witch":33,"gargoyle":26,"grabber":21,"guard":31,"flask":5,"apprentice":1,"pot":12,"lightning":1,"scissors":1}
-hits per 100 m by band: {"400":0.45,"500":1.04,"600":1.36,"700":0.82,"800":0.78,"900":0.58,"1000":1.54}
-hits by band and enemy: {"400":{"guard":5,"grabber":2,"lightning":1,"pot":1},"500":{"crow":7,"witch":12,"gargoyle":6,"grabber":6,"guard":5,"pot":4,"flask":1},"600":{"crow":10,"gargoyle":6,"guard":14,"pot":4,"grabber":4,"witch":7},"700":{"witch":7,"crow":5,"flask":1,"gargoyle":5,"grabber":1,"pot":1},"800":{"grabber":3,"gargoyle":2,"witch":1,"crow":5,"guard":4,"scissors":1},"900":{"gargoyle":4,"crow":2,"flask":1,"pot":1,"witch":3},"1000":{"gargoyle":3,"guard":3,"grabber":5,"flask":2,"apprentice":1,"crow":7,"witch":3,"pot":1}}
-hearts 76, lanterns 357, boosts 772, stomps 125, boost-punches 525, witch events 186
-scissors events 95, braid cuts 91, falls within 15 m above a cut 0
-power-ups: {"spring":36,"feather":46,"star":36,"magnet":38,"cloak":13} of 221 passed, active 45% of the time; deaths by running power-up {"none":16,"feather":2,"spring":3,"magnet":3,"star":1}
-suns 5602, climb speed 4.67 m/s
-flocks 58: burst through 53 times, turned back 4 times, falls at a flock 0
-magpies 208: took 466 suns; caught 50 times (220 suns back), 0 nests, gone with 299
-gargoyles: woke 115 times, hit 26 times, broken 39
-the witch's apprentice: came 97 times, hit 1 times, sent tumbling 17
-imps: threw 23 flasks, 5 of them hit; knocked off their seats 14
+height: median 1100 m, mean 1024 m, max 1100 m (from 450 m, mean climb 574 m)
+reached: 100 m 100%, 200 m 100%, 300 m 100%, 500 m 100%, 800 m 90%
+deaths: {"caught":6,"cap":27,"fell":7}  falls: 54% of deaths, by band {"500":1,"700":2,"900":4}
+hits per 100 m: 0.8  by enemy: {"crow":51,"guard":28,"flask":7,"grabber":25,"gargoyle":20,"witch":29,"pot":14,"apprentice":3,"lightning":6,"scissors":1}
+hits per 100 m by band: {"400":0.3,"500":1.07,"600":0.72,"700":0.8,"800":0.93,"900":0.73,"1000":0.83}
+hits by band and enemy: {"400":{"guard":2,"grabber":2,"lightning":1,"pot":1},"500":{"crow":9,"gargoyle":4,"witch":9,"grabber":6,"guard":7,"pot":2,"flask":2,"lightning":3},"600":{"guard":7,"crow":6,"witch":7,"pot":1,"flask":2,"apprentice":1,"gargoyle":4},"700":{"guard":4,"flask":1,"gargoyle":5,"crow":5,"witch":3,"lightning":1,"pot":4,"grabber":6},"800":{"grabber":5,"crow":10,"witch":7,"gargoyle":3,"pot":3,"apprentice":1,"lightning":1,"guard":2,"scissors":1},"900":{"crow":13,"apprentice":1,"grabber":2,"gargoyle":3,"witch":1,"guard":1,"pot":2},"1000":{"guard":5,"crow":8,"flask":2,"grabber":4,"gargoyle":1,"pot":1,"witch":2}}
+hearts 102, lanterns 448, boosts 1009, stomps 174, boost-punches 619, witch events 245
+scissors events 105, braid cuts 99, falls within 15 m above a cut 0
+power-ups: {"spring":46,"feather":59,"magnet":44,"star":43,"cloak":17} of 283 passed, active 42% of the time; deaths by running power-up {"none":11,"spring":1,"feather":1}
+suns 7267, climb speed 4.57 m/s
+flocks 67: burst through 55 times, turned back 10 times, falls at a flock 0
+magpies 273: took 633 suns; caught 63 times (288 suns back), 0 nests, gone with 405
+gargoyles: woke 173 times, hit 20 times, broken 45
+the witch's apprentice: came 121 times, hit 3 times, sent tumbling 24
+imps: threw 29 flasks, 7 of them hit; knocked off their seats 7

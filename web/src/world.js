@@ -445,6 +445,7 @@ export class World {
       if (e.kind === 'snapper') { this.meetSnapper(e); continue; }
       if (e.kind === 'cuckoo') { this.meetCuckoo(e); continue; }
       if (e.kind === 'broom') { this.meetBroom(e); continue; }
+      if (e.kind === 'guard' && e.soft) { this.meetGuard(e); continue; }
       if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same: the magpie, a dazed apprentice, a small wisp, the imp)      // (`prey`: what does not hurt just now and is knocked away all the same)
       const above = pl.vy < 0 && pl.y > e.y - 10;
       if (e.stompable && above) { e.stomped(this); pl.stomp(e); }
@@ -458,6 +459,20 @@ export class World {
       k.alive = false;
       this.collect(k);
     }
+  }
+
+  // The endless tower's guard (flow.js `guard`, enemies.js Guard): his body hurts nobody. A pogo on his helmet beats
+  // him as ever and the boost knocks him out; his halberd, levelled or thrust, can be come down on like a window
+  // guard's pike (a clank, and he has to gather himself); from below or from the side its thrust costs a heart.
+  meetGuard(e) {
+    const pl = this.player, r = pl.rect;
+    const body = overlaps(r, e.body), blade = e.levelled && e.halberd(r);
+    if (!body && !blade) return;
+    if (pl.shielded) { this.boostPunch(e); return; }
+    if (body && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); return; }
+    if (!blade) return;
+    if (this.pogo && pl.vy < 0 && pl.prevY > e.shaftY - 10) { e.parried(this); pl.stomp(e, e.shaftY + 26); return; }
+    if (e.hurtful && !pl.hidden) pl.hit(e);
   }
 
   // The flock of starlings is a gate, not a bite: the boost shield (or the

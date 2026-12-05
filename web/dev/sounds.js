@@ -34,7 +34,7 @@ export const SOUNDS = [
     ['a crow calls', 'caw', [], N], ['a crow, sent spinning', 'crowOut', [], N], ['a spider drops', 'spiderDrop', [], N], ['a spider, pogoed', 'spiderOut', [], N],
     ['a squirrel dashes', 'chirp'], ['a squirrel, knocked off', 'squirrelOut', [], N], ['a bat wakes', 'squeak'], ['a bat swoops', 'batFlap', [], N], ['a bat, knocked out', 'batOut', [], N],
     ['a guard winds up', 'grunt'], ['... and thrusts', 'thrust', [], N], ['a pogo on a helmet', 'clank'], ['a flowerpot wobbles', 'rattle'], ['... and shatters', 'shatter'],
-    ['a window guard rises', 'creak'], ['... and grabs', 'grab'], ['the witch', 'witchWarn'], ['she sweeps by', 'witchSwoosh'], ['she is thrown off course', 'witchOuch', [], N],
+    ['a window guard rises', 'creak'], ['... and grabs', 'grab'], ['the witch', 'witchWarn'], ['she sweeps by', 'witchSwoosh'], ['she takes aim', 'witchAim', [], N], ['she is thrown off course', 'witchOuch', [], N],
     ['the scissors', 'snip'], ['the braid falls', 'braidFall'], ['a storm cloud charges', 'thunderWarn'], ['... and strikes', 'thunderCrack'],
     ['a flock is coming', 'flockWarn'], ['its wings', 'flockWings'], ['turned back by it', 'flockTurn'], ['a stork comes in', 'wings'],
     ['bats are coming', 'swarmWarn'], ['into a web', 'webCatch'], ['a tug at it', 'webTug', [2]], ['it tears', 'webTear'], ['its spider sets out', 'skitter'],

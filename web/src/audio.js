@@ -683,6 +683,12 @@ class Synth {
       this.tone({ type: 'square', freq: 1240 - i * 120, to: 760 - i * 80, dur: 0.09, vol: 0.04, delay: i * 0.13 });
     }
   }
+  // she hovers and takes aim before her dive (the endless tower, flow.js): a shrill "hee!" that rises, and a snap
+  witchAim() {
+    this.tone({ type: 'sawtooth', freq: 430, to: 900, dur: 0.24, vol: 0.08 });
+    this.tone({ type: 'square', freq: 860, to: 1800, dur: 0.2, vol: 0.03, delay: 0.02 });
+    this.tone({ type: 'sawtooth', freq: 900, to: 680, dur: 0.1, vol: 0.07, delay: 0.26 });
+  }
   // --- a tower's finale (finale.js) ---
   // her spell: a quick glitter upward
   spell() { [880, 1320, 1760, 2640].forEach((f, i) => this.tone({ type: 'triangle', freq: f, to: f * 1.5, dur: 0.12, vol: 0.07, delay: i * 0.045 })); }

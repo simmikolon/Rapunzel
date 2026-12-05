@@ -429,9 +429,31 @@ is a pool to draw from, not a promise.
   him in the air, with a hop of 900 px/s whatever he had; the hop is
   still what he gets if he had less or was coming down) and is thrown
   aside at 220 px/s (380). `tools/checks/pogo.mjs`.
+  The witch and the guard, who took the most hearts after that
+  (`FLOW.witch`, `FLOW.guard`; `enemies.js` Witch aim and plunge,
+  Guard; `world.js` meetGuard). The witch crosses above him and stays
+  there: she keeps 640 px over his feet while she crosses (she flew
+  into a prince who climbed to her height, more than half her hits).
+  At the far edge she does not dive at once: she turns, hovers,
+  rears back with her broom's nose on him and a "!" over her hat for
+  0.55 s, keeping above him still, and then dives through where he
+  is, led only sideways; the dive is slower low down (620 px/s at
+  180 m, 860 px/s as it was from 800 m) and never with him in under
+  0.8 s. A guard on a balcony or a gallery is no wall to run into:
+  his body hurts nobody (it was his body that took the hearts, 0.2 s
+  after his "!": the halberd never hit). He sees the prince from
+  420 px under his floor (100), steps back and levels the halberd at
+  him with a "!", holds it levelled and turns with him for as long
+  as he is about, and thrusts when the prince is before it at its
+  height, no sooner than 0.7 s after the "!": that costs a heart,
+  from below (up through the floor before him) and from the side.
+  From above he wins here too: on the helmet as ever, and the
+  halberd, levelled or thrust, is come down on like a pike (a clank,
+  he needs 2.5 s to gather himself). `tools/checks/witch.mjs`,
+  `tools/checks/guard.mjs`.
   🔜 open: none of it was played; the towers' stages; the numbers
-  (each one in `FLOW`). 💡 the witch (she and the crow take a fifth
-  of the hits outside each); creatures of the sky's own (above the trees six kinds
+  (each one in `FLOW`). 💡 the crow (a quarter
+  of the hits outside now); creatures of the sky's own (above the trees six kinds
   are left to cast, and a crow is every third creature met); a name
   for a stretch ("the squirrels' wood") said as he comes into it; a
   first pogo as a lesson, or a word the first time one of the five is
@@ -2407,7 +2429,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
-| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`); a hit gives a hop of 900 px/s at the least, leaves him all he had of the way up and throws him aside at 220 px/s (`hurt`: `hop`, `keep` 1, `side`; `keep` 0 and `side` 380 are the throw as it was); whoever bites can be come down on (`pogo` true; false is the five as they were: the witch, her scissors, a window guard's pike, a flowerpot, a flask) |
+| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`); a hit gives a hop of 900 px/s at the least, leaves him all he had of the way up and throws him aside at 220 px/s (`hurt`: `hop`, `keep` 1, `side`; `keep` 0 and `side` 380 are the throw as it was); whoever bites can be come down on (`pogo` true; false is the five as they were: the witch, her scissors, a window guard's pike, a flowerpot, a flask); the witch keeps 640 px above his feet until she dives (`witch.keep`; she follows his climb at 8 a second crossing and 20 taking aim, `follow`, `followAim`), hovers 0.55 s at the far edge before the dive (`windup`), leads him sideways by 0.25 s of his way and not upward (`lead`), dives at 620 px/s at 180 m rising to 860 px/s at 800 m (`dive`, `diveTop`) and is never with him in under 0.8 s (`least`); `witch` null is her as she was (the dive at once, 860 px/s everywhere, no keeping above); a guard on a balcony or a gallery sees him from 420 px under his floor (`guard.below`; 100 as it was), thrusts 0.7 s after the "!" at the soonest (`windup`; 0.35 s, whether he was there or not), stands down after 1.2 s out of sight (`lose`), steps 24 px back and forward (`step`: the thrust reaches 64 px past his body, 90 as it was), and needs 2.5 s once his halberd has been come down on (`parried`); `guard` null is him as he was (his body costs a heart) |
 | The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); she comes in the towers too (`towers`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); time stands still from then until his boost; the bubble waits with his feet 260 px under the top of the lowest thing that holds (`under`: a boost from rest rises 536 px, so he clears it by 276 px), itself at least 590 px above the picture's bottom edge (`min`) and inside the picture; a boost counts 0.35 s after the bubble is there (`ready`) and is free; nothing touches him in the bubble nor for 2 s after it (`grace`); the tower behind is dimmed by 0.36 (`hush`, 0 is not at all); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), looks after him for 0.8 s (`stay`) and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
@@ -7716,3 +7738,116 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     welcome or takes the pot's joke is for playing. The witch and
     the crow take a fifth of the hits outside each now (163 and 161
     of 769).
+- 2026-12-05: The witch and the guard (`gameplay/endless-flow`;
+  `flow.js` FLOW.witch, FLOW.guard; `enemies.js` Witch aim and plunge,
+  Guard; `world.js` meetGuard; `audio.js` witchAim; `web/dev/sim.js`).
+  Simon, having played the flow: it plays clearly better and one gets
+  higher scores; what else would make for more flow? Put to him in an
+  order (the witch, the balcony's and the gallery's guard, the bat
+  inside, chains rewarded, falls; the imp's flask and the crows above
+  the trees besides): yes, build it, and do not forget the others
+  after it. These are the first two.
+  - How it was, by a probe around the simulator that writes down what
+    an enemy was doing when it hit (80 good bold runs outside and 80
+    inside to 1200 m, lives to spare, doors shut, two sets of seeds).
+    The witch took 163 of 769 hits outside and the last heart more
+    often than anybody (23 of 118 lives). More than half of her hits
+    (46 of 81 on the first seeds) came while she crossed: she flew
+    level at the height she came in at and a prince on his way up
+    met her there; the rest came in a dive begun the moment she
+    reached the far edge, at 860 px/s whatever the height, and four
+    in five of those came more from the side than from above (she
+    aimed above where he was by a fifth of a second of his climb,
+    and he had climbed towards her meanwhile). The guard took 133
+    outside and 202 inside, a median of 0.2 s after his "!": it was
+    his body, walked into from below or beside, and never the
+    halberd; his thrust came 0.35 s after the "!" whether the prince
+    was there or not, hit nobody and only made what could be
+    stomped wider. He saw the prince from 100 px under his floor,
+    which is a tenth of a second of his climb.
+  - The witch, in three tries. First: keep above him while she
+    crosses (`keep` 640 px over his feet, followed at 8 a second),
+    hover at the far edge for 0.55 s with a "!" before the dive, a
+    slower dive low down. Her hits went up, 81 to 110: the hits of
+    the crossing had made him untouchable for 1.6 s, and that had
+    covered the dive. Second: the dive never with him in under 0.8 s
+    (`least`), and the bots taught what a player sees (get out from
+    under her while she hovers, away from the dive's line): 64 to
+    77. The probe's raw lines then showed the dive still nearly
+    level: she hung where she was while she took aim and he climbed
+    up to her. Third, as it is: she keeps above him while she takes
+    aim too (`followAim` 20) and leads him only sideways: 54 and 43
+    on the two sets, and one dive in seven comes from the side.
+  - The guard, in two. First: his body hurts nobody, only the thrust
+    does, and he thrusts when the prince is before the halberd. That
+    made a landing before a guard with his halberd levelled cost a
+    heart: against "from above he wins", and other than a window
+    guard's pike. As it is: he levels the halberd at the prince as
+    soon as he sees him (from 420 px under his floor now, since from
+    above he can be beaten and only from below and beside is he a
+    danger), holds it and turns with him, and stands down 1.2 s
+    after losing sight of him; the thrust comes when the prince is
+    before it at its height, or about to come down on it, and no
+    sooner than 0.7 s after the "!". From below and from the side it
+    costs a heart; come down on, levelled or thrust, it is a pogo (a
+    clank, stars at its tip, 2.5 s until he is ready again), and his
+    helmet beats him as ever. He steps back as he levels it and
+    forward into the thrust (24 px), so the wind-up is a movement
+    and not only a mark. The thrust reaches 64 px past his body
+    where 90 were counted before (the picture's halberd is 80 from
+    his middle).
+  - Measured after, the same 160 runs. Outside 769 hits to 674: the
+    witch 163 to 97 (every one in the dive, a median of 0.64 to
+    0.70 s into it), the guard 133 to 54 (every one in the thrust, a
+    median of 0.72 to 0.87 s after the "!"), the crow 161 to 163;
+    lives lost 118 to 86, the last heart the witch's 23 to 8 times
+    and the guard's 11 to 3. Inside 737 to 615: the guard 202 to 77,
+    the bat 265 to 262 (43 % of the hits there now); lives lost 76
+    to 65. A cautious kid outside to 600 m: 1087 to 943, the witch
+    282 to 113, the guard 86 to 59; lives lost 584 to 537 (caught
+    142 to 83, falls 442 to 454), the last heart the witch's 48 to 8
+    times. As played (three lives, doors open, 40 runs, cap 3000 m):
+    a good bold run from the lawn ended at a median of 2183 m and
+    now reaches the cap in 22 of 40 runs (mean 2597 m; hits to 100 m
+    0.85 to 0.73), from the hall 2119 m to 2666 m (16 at the cap;
+    0.85 to 0.69); a cautious kid 252 m to 281 m (1.45 to 1.27), a
+    bold kid inside 299 m to 321 m (1.06 to 0.86). The five
+    baselines are set anew (one life: outside a good bold run 773 m
+    to 957 m, hits 0.75 to 0.70; a cautious kid 71 m and 71 m, 1.06
+    to 1.07; the sky 881 m to 1100 m, its cap, in 27 of 40 runs,
+    0.97 to 0.80; inside 951 m to 1054 m, 0.74 to 0.64; a bold kid
+    105 m and 105 m, 0.59 to 0.42). By the old rules
+    (`TUNE='{"flow":{"on":false}}'`) all five are `master`'s line
+    for line. So the tower is easier again, by the bots: its line of
+    hits ends at about 0.9 to 100 m where 1.1 was meant; `per100`
+    and `most` make it steeper, which is for playing to say.
+  - The bots (`web/dev/sim.js`): under a witch who takes aim they
+    get out from under her; of a dive they work out where its line
+    comes nearest and steer away from there, and boost only into
+    one that is nearly on them; a levelled halberd is a thing coming
+    to them, as a thrust one was. They do not come down on a halberd
+    on purpose.
+  - How it was checked: `tools/checks/witch.mjs` (she keeps above
+    him as he climbs; the aim at the far edge, its length, the "hee"
+    once; the dive downward, its speed by the height, the 0.8 s;
+    through his middle, led sideways only; a pogo and the boost
+    while she hovers; the cloak; the old rule with `witch` null, with
+    `FLOW.on` false and in a tower's stage) and
+    `tools/checks/guard.mjs` (through him standing and walking; seen
+    from below, the "!", the step back; he turns and holds, stands
+    down; no thrust before its time, none beyond its reach; a heart
+    from below and from the side; the halberd come down on; the
+    helmet; the boost; the cloak; `pogo` false; the old rules; the
+    gallery's guard; a tower's stage). Seen in still pictures of a
+    headless browser (the same moment by both rules: up through the
+    floor where he stands, 300 px under his balcony, the witch
+    crossing as he climbs, the witch at the far edge; by the new rule
+    the thrust from below and the halberd come down on): not played,
+    not seen moving, not on a phone; her new sound (three rising
+    tones as she takes aim) not heard.
+  - Not done: the witch with her scissors is as she was (she goes
+    for the braid, not for him). The towers' stages keep the old
+    witch and guard. Whether a prince coming up through a balcony's
+    floor reads the levelled halberd above him in time is for
+    playing: it is the one place where the new guard takes a heart
+    the old one did not (the old one's thrust never hit).

@@ -480,7 +480,7 @@ from the checkout; nothing is on TestFlight yet.
 ## Open
 
 - **The endless tower's flow, on its branch, not merged**
-  (`gameplay/endless-flow`; decision log, two entries of 2026-12-05;
+  (`gameplay/endless-flow`; decision log, three entries of 2026-12-05;
   `flow.js`, `level.js` castOf, chanceOf, flowAdmit;
   `tools/checks/cast.mjs`, `tools/checks/pogo.mjs`):
   Simon found the endless mode a jumble, its difficulty no line and
@@ -534,20 +534,34 @@ from the checkout; nothing is on TestFlight yet.
   player who does will do better than they), and nothing tells a
   player of it. Simon has played the branch since: it plays clearly
   better and one gets higher scores (what he looked at he did not
-  say), and he asked what else would make for more flow. Put to him,
-  not built (the probe's numbers, a good bold run): the witch, who
-  takes a fifth of the hits outside and the last heart most often (a
-  pause before her dive that is seen, a slower dive low down); the
-  balcony's and the gallery's guard (17 % of the hits outside, 24 %
-  inside, and they come 0.2 s after his wind-up begins: it is his
-  body walked into, not the halberd); the bat inside (37 % of the
-  hits there); falls, which are three in four of a cautious kid's
-  lives lost (an edge that forgives a little); and chains rewarded,
-  now that everything can be come down on (a stomp gives no boost
-  back today, a landing does; the combo only raises the bounce's
-  pitch). Besides: creatures of the sky's own (above the trees more
-  than every third creature is a crow), a stretch's name said as he
-  comes into it, a first pogo as a lesson; and the towers.
+  say), and he asked what else would make for more flow. Put to him
+  in an order, and his answer: yes, build it, and do not forget the
+  others after it. Built since, the first two (decision log, a third
+  entry of 2026-12-05; `FLOW.witch`, `FLOW.guard`;
+  `tools/checks/witch.mjs`, `tools/checks/guard.mjs`). The witch
+  keeps above him while she crosses (more than half her hits were a
+  prince who climbed into her), hovers at the far edge for 0.55 s
+  with a "!" and her broom's nose on him, and only then dives,
+  slower low down and never with him in under 0.8 s. A guard on a
+  balcony or a gallery is no wall to run into: his body hurts nobody
+  (it was his body that took the hearts, the halberd never hit); he
+  sees the prince from further below, levels the halberd at him with
+  a "!" and holds it, and its thrust costs a heart from below and
+  from the side, 0.7 s after the "!" at the soonest; come down on,
+  the halberd is a pogo, and his helmet beats him as ever. The
+  probe, a good bold run to 1200 m: the witch's hits 163 to 97, the
+  guard's 133 to 54 outside and 202 to 77 inside, lives lost 118 to
+  86 and 76 to 65. As played a good bold run from the lawn reaches
+  the simulator's cap of 3000 m in 22 of 40 runs (a median of 2183 m
+  before), from the hall 2666 m (2119 m); a cautious kid 281 m
+  (252 m). Baselines set anew (one life: a good bold run outside
+  957 m). Still to build, in this order: chains rewarded (a stomp
+  gives no boost back, a landing does), the bat inside (43 % of the
+  hits there: it lets go 0.1 s before it hits), falls (three in four
+  of a cautious kid's lives lost: an edge that forgives a little),
+  the imp's flask, the crows above the trees. Besides: a stretch's
+  name said as he comes into it, a first pogo as a lesson; and the
+  towers.
 - **The good fairy, what is left:** Simon had it merged from a film
   and pictures: how it plays is to be found out. The towers are much
   easier with her (above), and their tuning was put off: his to look

@@ -484,9 +484,9 @@ export class Player {
     return true;
   }
 
-  stomp(enemy) {
+  stomp(enemy, top = enemy.top) {      // (`top`: where he comes off it, if that is not its top: a guard's halberd)
     this.vy = this.jumpVy(STOMP_VY);
-    this.y = Math.max(this.y, enemy.top - 4);
+    this.y = Math.max(this.y, top - 4);
     this.setState('jumping');
     this.sx = 0.8; this.sy = 1.25;
     this.combo++;

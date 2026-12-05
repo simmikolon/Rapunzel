@@ -32,6 +32,14 @@ import { W } from './config.js';
 //    snapping plant's open mouth.
 //  - A hit costs a heart and not the jump as well (`hurt`): he keeps what he had of the way up, and is thrown
 //    aside less.
+//  - The witch and the guard, who took the most hearts after that (2026-12-05; measured, a good bold run): she
+//    hit more often crossing the picture than diving (she flew at one height and he climbed into her), and a
+//    guard's halberd never hit at all: every one of his hits was his body, a fifth of a second after his "!".
+//    So while she crosses she keeps above his reach, at the far edge she hovers with her broom's nose at him
+//    before she dives, and low in the tower the dive is slower (`witch`). And a guard's body is no wall to run
+//    into: he levels his halberd at whoever comes near and holds it there, and only the thrust hurts, which
+//    comes when the prince is before it and no sooner than `guard.windup` after the "!" (`guard`): from below
+//    and from the side. From above he wins here too, on the helmet as ever and on the halberd as on a pike.
 // `?flow=0` is a visit to the tower as it was; the simulator takes `TUNE='{"flow":{"on":false}}'`.
 export const FLOW = {
   on: true,
@@ -52,6 +60,20 @@ export const FLOW = {
   witchCalm: 1,               // she sets out only while no more creatures than this are in the picture
   crow: { edge: 78, most: 270 },        // where it turns, px inside the picture's edge; px/s at the most
   grabber: { windup: 0.75, level: 0.55 },      // seconds his pike is levelled before the thrust, and how far down it comes meanwhile (0 to 1)
+  // the witch on her broom (enemies.js Witch): until she dives she keeps `keep` px above his feet (she follows
+  // his climb at `follow` a second while she crosses, `followAim` while she takes aim), so that the dive comes
+  // down at him and can be stepped out of, not level with him and along his way; at the far edge she hovers for
+  // `windup` seconds before it; she dives at where he will be in `lead` seconds sideways (0.25 as it was) and at
+  // the height he is at (she led him upward by 0.2 s: with that she flew level at a prince on his way up); the
+  // dive's speed, px/s, at `witchFrom` and at `diveTop` px and above (860 as it was everywhere), and never so
+  // fast that she is with him in under `least` seconds
+  witch: { keep: 640, follow: 8, followAim: 20, windup: 0.55, lead: 0.25, dive: [620, 860], diveTop: 80000, least: 0.8 },
+  // a guard on a balcony or a gallery (enemies.js Guard): he sees the prince from `below` px under his floor on
+  // (100 as it was), levels his halberd and holds it levelled; `windup` seconds at the least from the "!" to a
+  // thrust; out of his sight for `lose` seconds he stands down; `step`: how far he steps back as he levels it,
+  // and forward into the thrust, px (the halberd reaches as far as it is drawn: 64 px past his body in the thrust,
+  // 90 as it was); `parried`: seconds until he is ready again once the halberd has been come down on
+  guard: { windup: 0.7, below: 420, lose: 1.2, step: 24, parried: 2.5 },
   // a hit's throw (player.js hit): the hop it gives at the least (px/s), how much of the way up he had he keeps
   // (0: none, the hit stops him in the air, as it did; 1: all of it), and how fast it throws him aside (px/s; 380
   // as it was)

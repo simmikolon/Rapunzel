@@ -265,7 +265,7 @@ export class Witch extends Enemy {
   }
   get stompable() { return false; }
   // In the endless tower (flow.js `pogo`) a pogo on her from above does what the boost does.
-  get pogo() { return this.phase === 'cross' || this.phase === 'dive'; }
+  get pogo() { return this.phase === 'cross' || this.phase === 'aim' || this.phase === 'dive'; }
   pogoed(world) { this.deflect(world); world.particles.stars(this.x, this.y + this.h / 2); }
   // Boosted into: she is thrown off her broom's course and leaves.
   deflect(world) {
@@ -277,9 +277,23 @@ export class Witch extends Enemy {
     this.spin = 0;
     world.audio.witchSwoosh();
   }
+  // The dive: straight at where he will be in a moment, at `sp` px/s. (flow.js `witch`: at the height he is at,
+  // and not there sooner than after `least` seconds.)
+  plunge(world, sp, f = null) {
+    const p = world.player;
+    this.phase = 'dive'; this.phaseT = 0;
+    const tx = p.x + p.vx * (f ? f.lead : 0.25), ty = p.y + 110 + (f ? 0 : p.vy * 0.2);
+    const dx = tx - this.x, dy = ty - this.y;
+    const len = Math.hypot(dx, dy) || 1;
+    if (f) sp = Math.min(sp, len / f.least);
+    this.vx = (dx / len) * sp; this.vy = (dy / len) * sp;
+    if (Math.sign(this.vx) !== this.dir && this.vx !== 0) this.dir = Math.sign(this.vx);
+    world.audio.witchSwoosh();
+  }
   update(dt, world) {
     this.t += dt; this.phaseT += dt;
     const p = world.player;
+    const flow = world.flow ? FLOW.witch : null;
     this.frame = Math.floor(this.t * 7) % 2;
     if (this.phase === 'leave') {
       this.x += this.vx * dt; this.y += this.vy * dt;
@@ -295,23 +309,28 @@ export class Witch extends Enemy {
     } else if (this.phase === 'cross') {
       this.x += this.vx * dt;
       this.y += Math.sin(this.t * 5) * 30 * dt;
+      // In the endless tower (flow.js `witch`) she keeps above his reach while she crosses: she flew at the height
+      // she came in at, and he climbed into her.
+      if (flow) { const want = p.y + flow.keep; if (want > this.y) this.y += (want - this.y) * Math.min(1, flow.follow * dt); }
       if (world.particles.items.length < 400 && Math.random() < 0.5) world.particles.witchTrail(this.x - this.dir * 40, this.y - 10);
       if (((this.dir > 0 && this.x > W / 2 - 110) || (this.dir < 0 && this.x < -W / 2 + 110)) && !p.seen) {
         // nobody there to dive at: she flies on, puzzled, and is gone
         this.phase = 'leave'; this.phaseT = 0; this.lost = true; this.hurtful = false;
         this.vx = this.dir * 430; this.vy = 140; this.spin = 0;
       } else if ((this.dir > 0 && this.x > W / 2 - 110) || (this.dir < 0 && this.x < -W / 2 + 110)) {
-        // turn around and dive at the player
-        this.phase = 'dive'; this.phaseT = 0;
+        // turn around and dive at the player (in the endless tower she hovers first, and is seen to take aim)
         this.dir = -this.dir;
-        const tx = p.x + p.vx * 0.25, ty = p.y + 110 + p.vy * 0.2;
-        const dx = tx - this.x, dy = ty - this.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const sp = 860;
-        this.vx = (dx / len) * sp; this.vy = (dy / len) * sp;
-        if (Math.sign(this.vx) !== this.dir && this.vx !== 0) this.dir = Math.sign(this.vx);
-        world.audio.witchSwoosh();
+        if (flow) { this.phase = 'aim'; this.phaseT = 0; this.vx = 0; this.vy = 0; world.audio.witchAim(); }
+        else this.plunge(world, 860);
       }
+    } else if (this.phase === 'aim') {
+      // She hovers at the edge, above his reach still, and her broom's nose follows him (draw); then the dive.
+      const want = p.y + flow.keep;
+      if (want > this.y) this.y += (want - this.y) * Math.min(1, flow.followAim * dt);
+      this.y += Math.sin(this.t * 9) * 16 * dt;
+      this.aimX = p.x - this.x; this.aimY = p.y + 110 - this.y;
+      if (!p.seen) { this.phase = 'leave'; this.phaseT = 0; this.lost = true; this.hurtful = false; this.vx = this.dir * 430; this.vy = 140; this.spin = 0; }
+      else if (this.phaseT > flow.windup) this.plunge(world, flow.dive[0] + (flow.dive[1] - flow.dive[0]) * clamp((p.maxY - FLOW.witchFrom) / (flow.diveTop - FLOW.witchFrom), 0, 1), flow);
     } else if (this.phase === 'dive') {
       this.x += this.vx * dt; this.y += this.vy * dt;
       if (Math.random() < 0.7) world.particles.witchTrail(this.x - this.dir * 40, this.y);
@@ -341,6 +360,15 @@ export class Witch extends Enemy {
     if (this.phase === 'leave') {
       g.blit(set[this.frame], cam.sx(this.x), cam.sy(this.y), { rot: this.spin * this.dir });
       if (this.lost) g.text('?', cam.sx(this.x), cam.sy(this.y) - 80, 26, PUZZLED, 'center', true);
+      return;
+    }
+    if (this.phase === 'aim') {
+      // she rears back, the broom's nose coming round to him, and trembles: a "!" as the others have
+      const k = Math.min(1, this.phaseT / (FLOW.witch.windup * 0.6)), e = k * (2 - k);
+      const to = Math.atan2(-(this.aimY || 0), Math.abs(this.aimX || 1)) * 0.5 * e;
+      const sx = cam.sx(this.x) - this.dir * 18 * e + Math.sin(this.t * 46) * 2 * e, sy = cam.sy(this.y);
+      g.blit(set[this.frame], sx, sy, { rot: this.dir > 0 ? to : -to });
+      g.text('!', sx, sy - 84, 22, '#ffe9a0', 'center', true);
       return;
     }
     const rot = this.phase === 'dive' ? Math.atan2(-this.vy, this.vx) * (this.dir > 0 ? 1 : -1) * 0.5 : 0;
@@ -423,6 +451,19 @@ export class Lightning extends Enemy {
 // branch, and lunges with his halberd when the prince comes near (a wind-up
 // with a "!", then a thrust that reaches past the railing). A pogo on the
 // helmet dazes him and he sinks back through the door.
+//
+// In the endless tower (flow.js `guard`; world.js meetGuard) he is no wall to run
+// into: his body hurts nobody, only the halberd does, in the thrust. He sees
+// the prince coming from further below, steps back and levels the halberd at
+// him ("!"), and holds it levelled for as long as the prince is about, turning
+// with him. The thrust comes when the prince is before it at its height, and
+// no sooner than `windup` after the "!": it costs a heart from below (up
+// through the floor in front of him) and from the side. From above he wins,
+// here too: on the helmet the guard is beaten as ever, and the halberd,
+// levelled or thrust, can be come down on like a window guard's pike (a
+// clank, and he has to gather himself). The boost knocks him out whatever he
+// is doing.
+const HALBERD = 80;            // its tip before his middle as the thrust is drawn, px
 export class Guard extends Enemy {
   constructor(platform, rng = new RNG()) {
     super(platform.x + rng.range(-16, 16), platform.y);
@@ -437,13 +478,31 @@ export class Guard extends Enemy {
     this.cooldown = 0;
     this.frame = 0;
     this.sink = 0;
+    this.soft = false;             // the endless tower's guard (flow.js), set by his first update
+    this.lost = 0;                 // (soft) for how long he has not seen the prince, the halberd levelled
+    this.step = 0;                 // (soft) how far he has stepped back (-1) or forward into the thrust (1)
   }
   get left() { return this.platform.left + 44; }
   get right() { return this.platform.right - 44; }
   get rect() {
-    const r = { x: this.x - this.w / 2, y: this.y - this.h / 2, w: this.w, h: this.h };
-    if (this.state === 'thrust') { r.w += 90; if (this.dir < 0) r.x -= 90; }   // the halberd's reach
+    const r = this.body;
+    const o = this.soft ? (this.levelled ? this.out : 0) : this.state === 'thrust' ? 90 : 0;   // the halberd's reach
+    if (o) { r.w += o; if (this.dir < 0) r.x -= o; }
     return r;
+  }
+  // The endless tower's guard: himself, ...
+  get body() { return { x: this.x - this.w / 2, y: this.y - this.h / 2, w: this.w, h: this.h }; }
+  // ... and his halberd while it is levelled or thrust: how far its tip is past his body just now (as he is
+  // drawn: stepped back, or forward into the thrust), the height he holds it at, ...
+  get levelled() { return this.state === 'windup' || this.state === 'thrust'; }
+  get out() { return Math.max(0, HALBERD - this.w / 2 + this.step * FLOW.guard.step); }
+  get shaftY() { return this.platform.y + 84; }
+  // ... and whether it meets a rectangle: before him, from his middle to the tip (`full`: to where the thrust
+  // will reach), at the blade's height.
+  halberd(r, full = false) {
+    const o = this.w / 2 + (full ? HALBERD - this.w / 2 + FLOW.guard.step : this.out);
+    const x0 = this.dir > 0 ? this.x - 6 : this.x - o, x1 = this.dir > 0 ? this.x + o : this.x + 6;
+    return r.x + r.w > x0 && r.x < x1 && r.y + r.h > this.platform.y + 50 && r.y < this.platform.y + 120;
   }
   update(dt, world) {
     this.t += dt; this.stateT += dt;
@@ -458,15 +517,27 @@ export class Guard extends Enemy {
     if (this.cooldown > 0) this.cooldown -= dt;
     const p = world.player;
     const dx = p.x - this.x;
-    const within = Math.abs(dx) < 230 && p.y >= pf.y - 100 && p.y < pf.y + 420;
+    const f = world.flow ? FLOW.guard : null;      // the endless tower's guard (above)
+    this.soft = !!f;
+    const within = Math.abs(dx) < 230 && p.y >= pf.y - (f ? f.below : 100) && p.y < pf.y + 420;
     const near = p.seen && within;
     this.puzzled = p.hidden && within;
     if (this.state === 'windup') {
-      if (this.stateT > 0.35) { this.state = 'thrust'; this.stateT = 0; world.audio.thrust(); }
+      if (f) {
+        // The halberd levelled at him: he turns with the prince; out of sight for a while, he stands down. He
+        // thrusts when the prince is before it at its height, or is about to come down on it (then it is out
+        // when he arrives: the prince's win, world.js meetGuard).
+        if (near) { this.lost = 0; if (Math.abs(dx) > 24) this.dir = dx > 0 ? 1 : -1; } else this.lost += dt;
+        if (this.lost > f.lose) { this.state = 'stand'; this.stateT = 0; this.standFor = this.rng.range(0.8, 1.6); }
+        else if (this.stateT > f.windup && near) {
+          const r = p.rect;
+          if (this.halberd(r, true) || (p.vy < 0 && (r.y += p.vy * 0.12, this.halberd(r, true)))) { this.state = 'thrust'; this.stateT = 0; world.audio.thrust(); }
+        }
+      } else if (this.stateT > 0.35) { this.state = 'thrust'; this.stateT = 0; world.audio.thrust(); }
     } else if (this.state === 'thrust') {
       if (this.stateT > 0.45) { this.state = 'stand'; this.stateT = 0; this.cooldown = 1.2; this.standFor = this.rng.range(0.8, 1.6); }
     } else if (near && this.cooldown <= 0) {
-      this.state = 'windup'; this.stateT = 0;
+      this.state = 'windup'; this.stateT = 0; this.lost = 0;
       this.dir = dx > 0 ? 1 : -1;
       world.audio.grunt();
     } else if (this.state === 'stand') {
@@ -479,19 +550,32 @@ export class Guard extends Enemy {
     if (this.x < this.left) { this.x = this.left; this.dir = 1; }
     else if (this.x > this.right) { this.x = this.right; this.dir = -1; }
     this.y = pf.y + this.h / 2;
-    this.frame = this.state === 'walk' ? 1 + (Math.floor(this.t * 6) % 2) : this.state === 'thrust' ? 3 : 0;
+    this.frame = this.state === 'walk' ? 1 + (Math.floor(this.t * 6) % 2) : this.state === 'thrust' || (f && this.state === 'windup') ? 3 : 0;
+    if (f) {
+      // only the thrust hurts (the simulator's bots read `hurtful`); and he steps back as he levels the halberd, forward into the thrust
+      this.hurtful = this.state === 'thrust';
+      const to = this.state === 'windup' ? -1 : this.state === 'thrust' && this.stateT < 0.3 ? 1 : 0, rate = dt * (to > 0 ? 30 : 7);
+      this.step += clamp(to - this.step, -rate, rate);
+    }
   }
   stomped(world) {
     this.dead = true; this.hurtful = false; this.state = 'dazed';
     world.audio.clank();
     world.particles.stars(this.x, this.y + this.h / 2);
   }
+  // (soft) The halberd come down on: a clank, it is knocked out of his aim and he has to gather himself.
+  parried(world) {
+    world.audio.clank();
+    world.particles.stars(this.x + this.dir * (this.w / 2 + this.out), this.shaftY);
+    this.state = 'stand'; this.stateT = 0; this.standFor = this.rng.range(0.8, 1.6); this.cooldown = FLOW.guard.parried;
+  }
   draw(g, cam, art) {
     const set = this.dir > 0 ? art.creatures.guardR : art.creatures.guardL;
     const s = this.dead ? set[4] : set[this.frame];
     const sy = cam.sy(this.y - this.h / 2);
-    g.blit(s, cam.sx(this.x), sy, this.dead ? { alpha: Math.max(0, 1 - this.sink / 0.9) } : undefined);
-    if (this.state === 'windup') g.text('!', cam.sx(this.x), sy - this.h - 26, 22, '#ffe9a0', 'center', true);
+    const sx = cam.sx(this.x) + (this.soft && !this.dead ? this.dir * this.step * FLOW.guard.step : 0);
+    g.blit(s, sx, sy, this.dead ? { alpha: Math.max(0, 1 - this.sink / 0.9) } : undefined);
+    if (this.state === 'windup') g.text('!', sx, sy - this.h - 26, 22, '#ffe9a0', 'center', true);
     else if (this.puzzled && !this.dead && this.state !== 'thrust') g.text('?', cam.sx(this.x), sy - this.h - 26, 22, PUZZLED, 'center', true);
   }
 }

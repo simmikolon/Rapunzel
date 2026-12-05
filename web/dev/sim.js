@@ -5,7 +5,7 @@ import { World } from '../src/world.js';
 import { FIGURES } from '../src/player.js';
 import { IMP } from '../src/enemies.js';
 import { GRAVITY, JUMP_VY, W, PX_PER_METER } from '../src/config.js';
-import { RNG } from '../src/util.js';
+import { RNG, clamp } from '../src/util.js';
 import { startAt } from '../src/dev.js';
 import { STAGES } from '../src/stages.js';
 import { FAIRY } from '../src/fairy.js';
@@ -191,6 +191,17 @@ class Bot {
         }
         continue;
       }
+      if (e.kind === 'witch' && w.flow && (e.phase === 'aim' || e.phase === 'dive')) {
+        // The endless tower's witch (flow.js) is seen to take aim, hovering at the edge, and dives in a straight
+        // line. A player gets out from under her while she hovers; and of her dive he sees where it goes: if it
+        // comes close to where he will be, he steers away from that spot (a bold one with a charge boosts into her).
+        const up = e.y - (p.y + 110);
+        if (e.phase === 'aim') { if (up > 0 && up < 900 && Math.abs(dx) < 300 && !threat) threat = { e, dx, dy: up, noPunch: true }; continue; }
+        const vx = e.vx - p.vx, vy = e.vy - p.vy, v2 = vx * vx + vy * vy || 1;
+        const tc = clamp(-(dx * vx + up * vy) / v2, 0, 0.9), cx = dx + vx * tc, cy = up + vy * tc;
+        if (Math.hypot(cx, cy) < 150 && (!threat || Math.abs(up) < Math.abs(threat.dy))) threat = { e, dx: Math.abs(cx) > 8 ? cx : e.vx || 1, dy: up, noPunch: Math.abs(dx) > 150 };
+        continue;
+      }
       if (e.kind === 'pot') {
         // a falling pot above us within its column: step aside
         const body = p.y + 110, dy = e.y - body;
@@ -213,11 +224,12 @@ class Bot {
       // a ghost fading in will be there in a moment: a player sees that and
       // keeps clear (and does not waste a boost on what is not there yet)
       if (e.kind === 'broom' && (!target || e.platform !== target)) continue;      // a broom takes no heart: nothing to keep clear of, unless it is on the ledge he lands on
-      const coming = (e.kind === 'ghost' && e.state === 'in') || (e.kind === 'wisp' && e.state === 'notice') || (e.kind === 'snapper' && e.state === 'stir') || (e.kind === 'cuckoo' && e.state === 'tick');      // (a wisp that has seen him will be after him in a moment, a plant that stirs will be open, a clock that ticks has its bird out)
+      const levelled = e.kind === 'guard' && e.soft && e.state === 'windup';      // (the endless tower's guard, flow.js: his halberd levelled, he thrusts at whoever comes before it; the boost knocks him out as he stands)
+      const coming = levelled || (e.kind === 'ghost' && e.state === 'in') || (e.kind === 'wisp' && e.state === 'notice') || (e.kind === 'snapper' && e.state === 'stir') || (e.kind === 'cuckoo' && e.state === 'tick');      // (a wisp that has seen him will be after him in a moment, a plant that stirs will be open, a clock that ticks has its bird out)
       if ((!e.hurtful && !coming) || e.phase === 'warn') continue;
       const dy = e.y - (p.y + 110);
       const ahead = p.vy > 0 ? (dy > -80 && dy < 360) : (dy < 80 && dy > -360);
-      if (Math.abs(dx) < this.s.dodgeRange && ahead) { if (!threat || Math.abs(dy) < Math.abs(threat.dy)) threat = { e, dx, dy, noPunch: coming }; }
+      if (Math.abs(dx) < this.s.dodgeRange && ahead) { if (!threat || Math.abs(dy) < Math.abs(threat.dy)) threat = { e, dx, dy, noPunch: coming && !levelled }; }
     }
     if (threat) {
       const e = threat.e;

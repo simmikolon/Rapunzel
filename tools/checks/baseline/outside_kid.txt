@@ -1,14 +1,16 @@
 config: {"runs":40,"skill":"kid","policy":"cautious","cap":1500,"startM":0,"gates":false}
-height: median 71 m, mean 92 m, max 215 m
-reached: 100 m 35%, 200 m 5%, 300 m 0%, 500 m 0%, 800 m 0%
-deaths: {"fell":37,"caught":3}  falls: 93% of deaths, by band {"0":25,"100":11,"200":1}
-hits per 100 m: 1.06  by enemy: {"crow":23,"squirrel":6,"apprentice":8,"witch":2}
-hits per 100 m by band: {"0":1.05,"100":0.87,"200":7.14}
-hits by band and enemy: {"0":{"crow":23,"apprentice":7},"100":{"squirrel":6,"witch":1},"200":{"witch":1,"apprentice":1}}
-hearts 13, lanterns 91, boosts 118, stomps 16, boost-punches 10, witch events 4
-scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"magnet":12,"star":3,"spring":13,"feather":16,"cloak":1} of 60 passed, active 34% of the time; deaths by running power-up {"none":29,"magnet":5,"spring":5,"star":1}
-suns 1260, climb speed 3.34 m/s
+height: median 71 m, mean 98 m, max 397 m
+reached: 100 m 35%, 200 m 8%, 300 m 3%, 500 m 0%, 800 m 0%
+deaths: {"fell":38,"caught":2}  falls: 95% of deaths, by band {"0":25,"100":11,"200":1,"300":1}
+hits per 100 m: 1.07  by enemy: {"crow":24,"apprentice":9,"grabber":2,"squirrel":6,"hedgehog":1}
+hits per 100 m by band: {"0":1.05,"100":0.75,"200":2.7,"300":1.03}
+hits by band and enemy: {"0":{"crow":23,"apprentice":7},"100":{"squirrel":6},"200":{"apprentice":2,"grabber":1,"hedgehog":1,"crow":1},"300":{"grabber":1}}
+hearts 16, lanterns 97, boosts 137, stomps 17, boost-punches 12, witch events 6
+scissors events 1, braid cuts 1, falls within 15 m above a cut 0
+power-ups: {"magnet":13,"star":4,"spring":13,"cloak":2,"feather":16} of 64 passed, active 34% of the time; deaths by running power-up {"none":28,"magnet":6,"cloak":1,"star":1,"spring":4}
+suns 1352, climb speed 3.27 m/s
 flocks 3: burst through 2 times, turned back 6 times, falls at a flock 0
-magpies 49: took 129 suns; caught 7 times (36 suns back), 24 nests, gone with 6
-the witch's apprentice: came 22 times, hit 8 times, sent tumbling 1
+magpies 52: took 139 suns; caught 7 times (36 suns back), 26 nests, gone with 6
+hedgehogs: pricked 1 times, thrown on their backs 1 times, bounced on 1 times
+gargoyles: woke 1 times, hit 0 times, broken 0
+the witch's apprentice: came 24 times, hit 9 times, sent tumbling 2
