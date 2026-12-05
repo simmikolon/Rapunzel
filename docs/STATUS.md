@@ -532,11 +532,22 @@ from the checkout; nothing is on TestFlight yet.
   which playing has to judge (`FLOW.per100` makes the line steeper);
   every number is in `FLOW`. The bots do not know the pogo rule (a
   player who does will do better than they), and nothing tells a
-  player of it. Thought of and not built: the witch (she and the
-  crow take a fifth of the hits outside each now), creatures of the
-  sky's own (above the trees more than every third creature is a
-  crow), a stretch's name said as he comes into it, a first pogo as
-  a lesson; and the towers.
+  player of it. Simon has played the branch since: it plays clearly
+  better and one gets higher scores (what he looked at he did not
+  say), and he asked what else would make for more flow. Put to him,
+  not built (the probe's numbers, a good bold run): the witch, who
+  takes a fifth of the hits outside and the last heart most often (a
+  pause before her dive that is seen, a slower dive low down); the
+  balcony's and the gallery's guard (17 % of the hits outside, 24 %
+  inside, and they come 0.2 s after his wind-up begins: it is his
+  body walked into, not the halberd); the bat inside (37 % of the
+  hits there); falls, which are three in four of a cautious kid's
+  lives lost (an edge that forgives a little); and chains rewarded,
+  now that everything can be come down on (a stomp gives no boost
+  back today, a landing does; the combo only raises the bounce's
+  pitch). Besides: creatures of the sky's own (above the trees more
+  than every third creature is a crow), a stretch's name said as he
+  comes into it, a first pogo as a lesson; and the towers.
 - **The good fairy, what is left:** Simon had it merged from a film
   and pictures: how it plays is to be found out. The towers are much
   easier with her (above), and their tuning was put off: his to look
@@ -748,9 +759,10 @@ from the checkout; nothing is on TestFlight yet.
   with the bots and seen in still pictures of a headless browser
   (the same frame of one tower by both rules: a window at 266 m
   empty and with the guard at it, his pike levelled, the thrust; a
-  crow's path over five seconds; the check's pictures); not played,
-  not seen moving, not on a phone. To look at, best with `?flow=0`
-  beside it: whether the first 300 m are now too quiet, whether a
+  crow's path over five seconds; the check's pictures); not played
+  here, not seen moving. Simon has played it and found it clearly
+  better; which of the following he looked at he did not say. To
+  look at, best with `?flow=0` beside it: whether the first 300 m are now too quiet, whether a
   stretch reads as somebody's (the squirrels', the hedgehogs'),
   whether the crow to and fro is seen in time and is not in the way
   for good at a narrow place, whether the guard at his window reads
