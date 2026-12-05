@@ -90,6 +90,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     const w = window.game.world, pl = w.player; const e = window.__spawn(); window.__away();
     const was = window.__state();
     pl.frozen = false; pl.invuln = 0;
+    pl.chain = 0;      // (this meeting by itself: after the pogo above with no landing in between it would be a chain's second link, a sun more; chain.mjs)
     let n = 0; while (!e.dead && n++ < 30) { e.a = Math.PI / 2; e.place(); pl.shield = 1; pl.x = e.x; pl.y = e.y - 60; pl.prevY = pl.y - 4; pl.vy = 600; pl.setState('jumping'); w.update(1 / 120); }
     pl.shield = 0; window.__away();
     return { was, now: window.__step(0.7) };

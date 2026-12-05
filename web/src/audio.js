@@ -464,6 +464,14 @@ class Synth {
     this.tone({ type: 'square', freq: 260, to: 90, dur: 0.14, vol: 0.14 });
     this.noise({ dur: 0.12, vol: 0.15, filter: 'bandpass', freq: 500, q: 2 });
   }
+  // a chain's link, the second and on (flow.js `chain`): two bright notes, a step higher with every link
+  chain(n = 2) {
+    platform.haptic('bounce', 1);
+    const k = SUN_RUN[Math.min(Math.max(n, 2) - 2, SUN_RUN.length - 1)];
+    this.tone({ type: 'triangle', freq: 660 * k, dur: 0.09, vol: 0.16 });
+    this.tone({ type: 'triangle', freq: 990 * k, dur: 0.16, vol: 0.16, delay: 0.07 });
+    this.tone({ type: 'sine', freq: 1320 * k, dur: 0.2, vol: 0.08, delay: 0.14 });
+  }
   hurt() {
     platform.haptic('hurt');
     this.tone({ type: 'sawtooth', freq: 400, to: 90, dur: 0.35, vol: 0.18 });
@@ -682,6 +690,12 @@ class Synth {
       this.tone({ type: 'sawtooth', freq: 620 - i * 60, to: 380 - i * 40, dur: 0.11, vol: 0.09, delay: i * 0.13 });
       this.tone({ type: 'square', freq: 1240 - i * 120, to: 760 - i * 80, dur: 0.09, vol: 0.04, delay: i * 0.13 });
     }
+  }
+  // she hovers and takes aim before her dive (the endless tower, flow.js): a shrill "hee!" that rises, and a snap
+  witchAim() {
+    this.tone({ type: 'sawtooth', freq: 430, to: 900, dur: 0.24, vol: 0.08 });
+    this.tone({ type: 'square', freq: 860, to: 1800, dur: 0.2, vol: 0.03, delay: 0.02 });
+    this.tone({ type: 'sawtooth', freq: 900, to: 680, dur: 0.1, vol: 0.07, delay: 0.26 });
   }
   // --- a tower's finale (finale.js) ---
   // her spell: a quick glitter upward

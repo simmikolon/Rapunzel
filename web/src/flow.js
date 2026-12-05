@@ -1,0 +1,122 @@
+import { W } from './config.js';
+
+// The endless tower's flow: who is met when, how many of them, and that each is seen before it can hurt.
+// (docs/DESIGN.md, the decision log, 2026-12-05.) Simon, having played the tower with all its creatures: it is a
+// jumble with only a thin thread through it, how hard it is does not go up in a line and is at times far too
+// much, and what takes a heart is too often not seen coming (a crow that flies in, a guard whose pike comes out
+// of a window), while the player is busy with the bounce. Measured (the bots, the tower as it was): seven kinds
+// of creature come in at 120 m at once and the hits go up there in a step, then stay level for good; a row
+// rolled each kind by itself, so that one row in six with anybody in it had three to seven; a quarter of all
+// hits were crows, two in three of them within a second of the crow's coming into the picture (it left by one
+// edge, came back in by the other and made for his height); a window guard was not to be seen until half a
+// second before his thrust.
+//
+// So the endless tower has rules of its own (the towers keep theirs until these have been played):
+//  - A cast. The tower is a row of stretches (a pacing cycle of level.js: 75 m that build up, 15 m of rest),
+//    and a stretch has a cast: one lead and one or two others. The cast's rolls are likelier; whoever is not in it
+//    is met only where the cast leaves room. A kind comes into the tower as its stretch's lead (`debut`), one
+//    or two new ones to a stretch and none before its stretch; once all are known the casts take turns, so
+//    that what changes is who is there, stretch by stretch, and not that all are there at once.
+//  - A budget. So many creatures to 100 m of climb, a line that rises with the height (`base`, `per100`,
+//    `most`: the densest the tower was, reached at 1130 m), a little under it at a stretch's start and over it
+//    at its end (the pacing's wave), none in the rest. What a row rolls are candidates; the budget says how
+//    many of them stand, so that there is no heap and no gap, and the witch's dive waits until the picture is
+//    calm.
+//  - Seen first. A crow no longer leaves the picture to come back by the other edge, nor makes for his
+//    height: it flies to and fro between the trunks at its own height, never faster than `crow.most`. A
+//    window guard stands at his window with his pike upright for as long as the window is in the picture,
+//    and levels it for `grabber.windup` before he thrusts.
+//  - From above he wins (Simon's rule, 2026-12-05). Whoever bites can be come down on: the five who had no
+//    head to land on (the witch, with her scissors or without, a window guard's pike, a flowerpot, a flask in
+//    the air) are beaten by a pogo as the others are (`pogo`). The hedgehog is not, by his own rule, nor the
+//    snapping plant's open mouth.
+//  - A hit costs a heart and not the jump as well (`hurt`): he keeps what he had of the way up, and is thrown
+//    aside less.
+//  - The witch and the guard, who took the most hearts after that (2026-12-05; measured, a good bold run): she
+//    hit more often crossing the picture than diving (she flew at one height and he climbed into her), and a
+//    guard's halberd never hit at all: every one of his hits was his body, a fifth of a second after his "!".
+//    So while she crosses she keeps above his reach, at the far edge she hovers with her broom's nose at him
+//    before she dives, and low in the tower the dive is slower (`witch`). And a guard's body is no wall to run
+//    into: he levels his halberd at whoever comes near and holds it there, and only the thrust hurts, which
+//    comes when the prince is before it and no sooner than `guard.windup` after the "!" (`guard`): from below
+//    and from the side. From above he wins here too, on the helmet as ever and on the halberd as on a pike.
+//    Both say a word in a speech bubble as they level their weapon (`say`).
+//  - The bat (measured inside, where it took 43 % of the hits: two in three of them in the fifth of a second
+//    after it let go, he at its roost at the top of his jump onto its ledge, and next to none in its pass). It
+//    drops clear of its roost first and bites only once it has been clear of him (`bat`).
+//  - Chains (`chain`): now that whoever bites can be come down on, going from head to head is worth it: a pogo
+//    gives boost back as a landing does, and a second and third creature with no landing in between give more.
+//  - An edge that forgives (`edge`): a third of a beginner's falls passed the end of something to land on by a
+//    hand's breadth (16 px, four art pixels) on the way down. Those land.
+// `?flow=0` is a visit to the tower as it was; the simulator takes `TUNE='{"flow":{"on":false}}'`.
+export const FLOW = {
+  on: true,
+  // the budget: creatures to 100 m of climb. At the foot (the lawn outside, the hall inside: each as gentle as it
+  // was), more with every 100 m, and the most there are.
+  base: { outside: 3, inside: 1.5 }, per100: 1.15, most: 16,
+  // what can be saved up (a creature costs 1): at the lawn, at `holdTop` px and above. Under 2 no row has two.
+  hold: [1.25, 2.2], holdTop: 60000,
+  // a stretch's cast: so many beside the lead (in the first stretches, and from stretch `supportFrom` on); how much
+  // likelier the lead's rolls are, and the others', and what their chance in a row is at the least
+  support: [1, 2], supportFrom: 3, lead: 2.6, with: 1.6, leadAtLeast: 0.5, withAtLeast: 0.15,
+  // who comes into the tower in which stretch (the first named is that stretch's lead)
+  debut: {
+    outside: [['crow', 'spider'], ['squirrel', 'bat'], ['hedgehog', 'wisp'], ['grabber', 'imp'], ['gargoyle'], ['guard', 'pot']],
+    inside: [['bat', 'web'], ['guard', 'grabber'], ['ghost', 'cat']],
+  },
+  witchFrom: 18000,           // the witch's first dive is due from here (px): the second stretch has the squirrel and the bat to itself
+  witchCalm: 1,               // she sets out only while no more creatures than this are in the picture
+  crow: { edge: 78, most: 270 },        // where it turns, px inside the picture's edge; px/s at the most
+  grabber: { windup: 0.75, level: 0.55 },      // seconds his pike is levelled before the thrust, and how far down it comes meanwhile (0 to 1)
+  // the witch on her broom (enemies.js Witch): until she dives she keeps `keep` px above his feet (she follows
+  // his climb at `follow` a second while she crosses, `followAim` while she takes aim), so that the dive comes
+  // down at him and can be stepped out of, not level with him and along his way; at the far edge she hovers for
+  // `windup` seconds before it; she dives at where he will be in `lead` seconds sideways (0.25 as it was) and at
+  // the height he is at (she led him upward by 0.2 s: with that she flew level at a prince on his way up); the
+  // dive's speed, px/s, at `witchFrom` and at `diveTop` px and above (860 as it was everywhere), and never so
+  // fast that she is with him in under `least` seconds
+  witch: { keep: 640, follow: 8, followAim: 20, windup: 0.55, lead: 0.25, dive: [620, 860], diveTop: 80000, least: 0.8 },
+  // a guard on a balcony or a gallery (enemies.js Guard): he sees the prince from `below` px under his floor on
+  // (100 as it was), levels his halberd and holds it levelled; `windup` seconds at the least from the "!" to a
+  // thrust; out of his sight for `lose` seconds he stands down; `step`: how far he steps back as he levels it,
+  // and forward into the thrust, px (the halberd reaches as far as it is drawn: 64 px past his body in the thrust,
+  // 90 as it was); `parried`: seconds until he is ready again once the halberd has been come down on
+  guard: { windup: 0.7, below: 420, lose: 1.2, step: 24, parried: 2.5 },
+  // what a guard says (Simon's idea: a speech bubble, a word like "Achtung", as he levels his weapon and before he
+  // thrusts): a bubble in the "!"'s place, over a balcony's or a gallery's guard and over a window's (enemies.js
+  // Guard, Grabber, sayOf; speech.js). The words are short, so that the bubble hides little of the way up; they take
+  // turns. `pop` and `fade`: seconds it takes to come up, and to go once he thrusts or stands down. For the eye
+  // only: nothing in the simulator. null: the "!" as it was
+  say: { guard: ['Halt!', 'Stop!', 'Hey!', 'Aha!'], grabber: ['Hey!', 'Aha!', 'Halt!', 'Oho!'], pop: 0.16, fade: 0.22 },
+  // a bat (enemies.js Bat): woken, it lets go and drops clear of its roost before it swoops, `drop` seconds, `fall` px
+  // down and `back` px to the side away from him, biting nobody (it bit in the moment it let go, and that was all it
+  // did: he was at its roost then, at the top of his jump on the way onto its ledge); the pass begins where the drop
+  // ends and bites only once it has been clear of him
+  bat: { drop: 0.3, fall: 90, back: 70 },
+  // a chain (world.js chained; player.js stomp, land): whoever is come down on or boosted through, one after
+  // another with no landing in between. Coming down on a creature gives back `boost` of a charge, as a landing
+  // does (it gave none: a head was worth less than a branch). From the chain's second link on: `more` of a charge
+  // besides (a pogo's and a boost's alike), a sun for every link after the first, `suns` at the most, a rising
+  // note, and the pogo throws him higher: `vy` px/s off the first, the second, the third and every further one
+  // (1500 as it was off any; a landing's jump is 1650). A creature is a link once (a flock's backs and a broom that
+  // gets up again are no well of boost and suns). null: no chains, a pogo as it was
+  chain: { boost: 0.5, more: 0.5, suns: 3, vy: [1500, 1650, 1800] },
+  // an edge that forgives (world.js collide): coming down past the end of something to land on by no more than
+  // `reach` px, he lands on its end all the same (set onto it, with a puff of dust). 0: he lands only where his
+  // body is over it, as it was
+  edge: { reach: 16 },
+  // a hit's throw (player.js hit): the hop it gives at the least (px/s), how much of the way up he had he keeps
+  // (0: none, the hit stops him in the air, as it did; 1: all of it), and how fast it throws him aside (px/s; 380
+  // as it was)
+  hurt: { hop: 900, keep: 1, side: 220 },
+  // whoever bites can be come down on (world.js `pogo`): the witch, her scissors, a window guard's pike, a
+  // flowerpot, a flask. Not the hedgehog (the boost turns him over) nor the snapping plant's open mouth (it shuts
+  // on its beat).
+  pogo: true,
+};
+
+// ?flow=0 (read here and not with the other helpers in dev.js: the world's first rows are built before those are read)
+if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) FLOW.on = false;
+
+// Where a crow turns (px from the middle).
+export const crowTurn = () => W / 2 - FLOW.crow.edge;

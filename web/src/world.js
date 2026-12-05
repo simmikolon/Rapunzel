@@ -1,8 +1,8 @@
-import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y } from './config.js';
+import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES } from './config.js';
 import { Camera } from './camera.js';
 import { Particles } from './particles.js';
 import { Player } from './player.js';
-import { Platform, fallDist } from './platforms.js';
+import { Platform, fallDist, GALLERY_X } from './platforms.js';
 import { cloudAmount } from './altitude.js';
 import { Updraft } from './updraft.js';
 import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
@@ -32,6 +32,7 @@ import { ROOM } from './rooms.js';
 import { Sun, Treasure } from './pickups.js';
 import { LESSONS } from './lessons.js';
 import { Fairy, FAIRY } from './fairy.js';
+import { FLOW } from './flow.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
@@ -141,6 +142,7 @@ export class World {
     this.level.rngImp = new RNG(seed == null ? undefined : hash(seed + 20));
     this.level.rngGinger = new RNG(seed == null ? undefined : hash(seed + 21));
     this.level.rngSnap = new RNG(seed == null ? undefined : hash(seed + 22));
+    this.level.rngFlow = new RNG(seed == null ? undefined : hash(seed + 26));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -184,7 +186,7 @@ export class World {
     this.bg.weather.want(this.weatherKind(), true);
     this.suns = 0;
     this.stomps = 0;
-    this.nextWitchY = 12000;
+    this.nextWitchY = this.flow ? FLOW.witchFrom : 12000;      // (the endless tower: a stretch later, flow.js)
     this.nextStorkY = 47000;      // storks cross the sky every 1200 to 2000 px of climb
     this.nextMilestone = 100;
     this.hintShown = false;
@@ -215,6 +217,18 @@ export class World {
     this.level.generateUpTo(H + 900);
   }
 
+  // Is this round the endless tower by flow.js's rules (who is met when, how many, seen before it hurts)?
+  get flow() { return FLOW.on && !this.route; }
+  // Whoever bites can be come down on (flow.js `pogo`; the endless tower for now): what had no head to land on
+  // (the witch on her broom, with her scissors or without, a window guard's pike, a flowerpot, a flask in the air)
+  // says by `pogo` when a pogo from above beats it, and by `pogoed` what happens to it then.
+  get pogo() { return this.flow && FLOW.pogo; }
+  // How many creatures that can take a heart are in the picture.
+  creaturesInView() {
+    let n = 0;
+    for (const e of this.enemies) if (e.alive && !e.dead && e.kind !== 'magpie' && e.kind !== 'gingerbread' && e.y > this.cam.y && e.y < this.cam.top) n++;
+    return n;
+  }
   // How high he has climbed (px, m). In the endless game that is the height he reached; in the towers, where a stage
   // is built at its theme's height, it is how high he is in the tower he climbs: what its stages before this one are
   // long plus how far up this one he has been. `climbM` is all he has climbed in the round, the towers before too.
@@ -407,6 +421,22 @@ export class World {
         if (!p.landable) continue;
         if (pl.prevY >= p.y && pl.y <= p.y && xOverlap(p)) { if (!best || p.y > best.y) best = p; }
       }
+      // In the endless tower an edge forgives (flow.js `edge`): past the end of something by a hand's breadth, with
+      // nothing under him that he is over, he lands on its end all the same.
+      const reach = this.flow && FLOW.edge ? FLOW.edge.reach : 0;
+      if (!best && reach > 0) {
+        let gap = reach;
+        for (const p of this.platforms) {
+          if (!p.landable || !(pl.prevY >= p.y && pl.y <= p.y)) continue;
+          const d = Math.max(p.left - right, left - p.right);
+          if (d < gap || (d === gap && best && p.y > best.y)) { gap = d; best = p; }
+        }
+        if (best) {
+          pl.x = pl.x < best.x ? best.left - pl.bodyW / 2 + 2 : best.right + pl.bodyW / 2 - 2;
+          this.particles.landingDust(pl.x, best.y, 0.6);
+          this.onEdge(pl, best, gap);
+        }
+      }
       if (best) pl.land(best);
     } else if (pl.vy > 0) {
       for (const p of this.platforms) {
@@ -431,8 +461,11 @@ export class World {
       if (e.kind === 'snapper') { this.meetSnapper(e); continue; }
       if (e.kind === 'cuckoo') { this.meetCuckoo(e); continue; }
       if (e.kind === 'broom') { this.meetBroom(e); continue; }
+      if (e.kind === 'guard' && e.soft) { this.meetGuard(e); continue; }
       if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same: the magpie, a dazed apprentice, a small wisp, the imp)      // (`prey`: what does not hurt just now and is knocked away all the same)
-      if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
+      const above = pl.vy < 0 && pl.y > e.y - 10;
+      if (e.stompable && above) { e.stomped(this); pl.stomp(e); }
+      else if (e.pogo && this.pogo && pl.vy < 0 && pl.prevY > e.y - 10) { e.pogoed(this); pl.stomp(e); }      // (the endless tower's rule, below: the witch, a pike, a pot; over it when the step began: a pike is thin)
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
     }
 
@@ -442,6 +475,20 @@ export class World {
       k.alive = false;
       this.collect(k);
     }
+  }
+
+  // The endless tower's guard (flow.js `guard`, enemies.js Guard): his body hurts nobody. A pogo on his helmet beats
+  // him as ever and the boost knocks him out; his halberd, levelled or thrust, can be come down on like a window
+  // guard's pike (a clank, and he has to gather himself); from below or from the side its thrust costs a heart.
+  meetGuard(e) {
+    const pl = this.player, r = pl.rect;
+    const body = overlaps(r, e.body), blade = e.levelled && e.halberd(r);
+    if (!body && !blade) return;
+    if (pl.shielded) { this.boostPunch(e); return; }
+    if (body && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); return; }
+    if (!blade) return;
+    if (this.pogo && pl.vy < 0 && pl.prevY > e.shaftY - 10) { e.parried(this); pl.stomp(e, e.shaftY + 26); return; }
+    if (e.hurtful && !pl.hidden) pl.hit(e);
   }
 
   // The flock of starlings is a gate, not a bite: the boost shield (or the
@@ -497,18 +544,25 @@ export class World {
   // What a platform below a gate is on the other side (the place he is in
   // now): a branch is a ledge and a ledge a branch, a ribbon a chandelier
   // and a bow a bell (and back, where the braid still hangs), a gallery a
-  // branch, a board a board. What has no like there is gone.
+  // branch, a board a board. Above the trees, where no trunk stands to
+  // carry a branch, a ledge and a gallery are clouds out there, and coming
+  // in a cloud is a ledge (one in the middle a chandelier) and a balcony a
+  // gallery. What has no like there is gone.
   twin(p) {
     const inside = this.place.inside, style = inside ? STONE_STYLE : treeStyleIndexAt(p.y);
+    const sky = !inside && cloudAmount(p.y) >= 0.5;
     const onBraid = (kind) => { const ly = Platform.worldToLayer(p.y, PARALLAX_TOWER, this.cam.y); return ly > this.braidCut.ly ? new Platform(kind, p.y, { ly }) : null; };
+    const cloud = (wide) => new Platform('cloud', p.y, { x: clamp(p.x, -190, 190), cloud: 'thick', size: wide ? 'wide' : 'normal', phase: p.id % 6, variant: p.id % 2 });
     switch (p.kind) {
-      case 'branchL': case 'branchR': p.style = style; return p;
+      case 'branchL': case 'branchR': if (sky) return cloud(p.len === 'long'); p.style = style; return p;
       case 'swing': return p;
       case 'ribbon': return inside ? new Platform('chandelier', p.y) : null;
       case 'bow': return inside ? new Platform('bell', p.y) : null;
       case 'chandelier': return inside ? null : onBraid('ribbon');
       case 'bell': case 'tome': return inside ? null : onBraid('bow');
-      case 'gallery': return inside ? null : new Platform(p.side === 'L' ? 'branchL' : 'branchR', p.y, { style });
+      case 'gallery': return inside ? null : sky ? cloud(false) : new Platform(p.side === 'L' ? 'branchL' : 'branchR', p.y, { style });
+      case 'cloud': return !inside ? null : Math.abs(p.x) < 90 ? new Platform('chandelier', p.y) : new Platform(p.x < 0 ? 'branchL' : 'branchR', p.y, { style, len: p.size === 'wide' ? 'long' : 'normal', variant: p.variant });
+      case 'balcony': return inside ? new Platform('gallery', p.y, { side: p.side, x: p.side === 'L' ? -GALLERY_X : GALLERY_X, variant: p.id % 2 }) : null;
       default: return null;
     }
   }
@@ -540,7 +594,7 @@ export class World {
     this.bg.weather.want(this.weatherKind(), true);      // through a gate: the weather out there is there when the picture opens
     this.nextWitchY = Math.max(this.nextWitchY, pl.maxY + 3000);
     this.floorName = this.level.zone(pl.maxY).name;      // the place is said, not the floor
-    this.toast(this.place.arrive, '#fff2a8', 2);
+    this.toast((!this.place.inside && cloudAmount(gate.y) >= 0.5 && this.place.arriveHigh) || this.place.arrive, '#fff2a8', 2);      // (above the trees it is the sky he comes out into)
     this.onGatePass(pl, gate);
   }
   onGatePass(pl, gate) {}                   // the simulator counts here
@@ -978,6 +1032,7 @@ export class World {
     const pl = this.player;
     if (pl.hidden) return;
     if (pl.shielded) { e.burst(this); return; }
+    if (this.pogo && pl.vy < 0 && pl.prevY > e.y - 10) { e.burst(this); pl.stomp(e); return; }      // come down on: it bursts under the pogo
     if (pl.hit(e)) e.burst(this);
   }
   onImpWind(e) { this.audio.fizz(); if (!this.impSaid) { this.impSaid = true; this.toast('An imp! Mind his flasks!', '#c9f0b0', 2.2); } }
@@ -1077,10 +1132,36 @@ export class World {
   boostPunch(e) {
     if (e.kind === 'witch' || e.kind === 'scissors') { if (e.phase === 'warn' || e.deflected) return; e.deflect(this); }
     else e.stomped(this);
+    this.chained(this.player, e, true);
     this.suns += PUNCH_SUNS;
     if (this.teach && this.lessons && e === this.lessons.crow) this.toast('Boost through enemies!', '#fff2a8', 2.4);      // (the lesson's crow: what he has just done, in words)
     this.onBoostPunch(this.player, e);
   }
+
+  // A chain, in the endless tower (flow.js `chain`): whoever is come down on (player.js stomp) or boosted through
+  // (boostPunch), one after another with no landing in between (player.js land ends it, and a hit). Coming down on
+  // a creature gives boost back as a landing does; from the second link on there is more of it, a sun or two, a
+  // rising note and the chain's count, and the pogo throws him higher (stomp asks which link it is: returned).
+  // A creature is a link once: what can be come down on again and again (a flock's backs, a broom that gets up, a
+  // guard's halberd and then his helmet) is a pogo as it was every time after the first, 0 returned.
+  chained(pl, e, punched) {
+    const c = this.flow ? FLOW.chain : null;
+    if (!c || e.linked) return 0;
+    e.linked = true;
+    const n = ++pl.chain;
+    pl.boost = clamp(pl.boost + (punched ? 0 : c.boost) + (n > 1 ? c.more : 0), 0, BOOST_CHARGES);
+    if (n > 1) {
+      const suns = Math.min(n - 1, c.suns);
+      this.suns += suns;
+      this.audio.chain(n);
+      this.particles.sparkles(pl.x, pl.y + 60, 6 + 2 * suns, '#ffe9a0');
+      this.toast(`Chain x${n}  +${suns}`, '#ffe9a0', 1.1);
+    }
+    this.onChain(pl, n);
+    return n;
+  }
+  onChain(pl, n) {}
+  onEdge(pl, p, gap) {}      // (an edge has forgiven: collide)
 
   collect(k) {
     const pl = this.player;
@@ -1198,7 +1279,7 @@ export class World {
         this.toast(bats ? 'Bats! Boost through!' : 'A flock! Boost through!', '#ffd98a', 2.2);
       }
     }
-    if (this.place.witch && pl.maxY > this.nextWitchY && !witchAbout && !flockNear && pl.seen && !this.level.pacingAt(pl.maxY).breather) {   // she does not set out for a prince she cannot see
+    if (this.place.witch && pl.maxY > this.nextWitchY && !witchAbout && !flockNear && pl.seen && !this.level.pacingAt(pl.maxY).breather && (!this.flow || this.creaturesInView() <= FLOW.witchCalm)) {   // she does not set out for a prince she cannot see (nor, in the endless tower, into a picture that is busy: flow.js)
       const side = this.rngEvents.sign();
       const dives = this.level.difficulty.index >= 3.5 ? 2 : 1;
       this.enemies.push(new Witch(pl, side, dives));

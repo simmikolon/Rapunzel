@@ -72,6 +72,8 @@
 //   ?px=hard         the screen scales the picture up with hard pixels, not smoothly (what keeps a resolution below 1 sharp)
 //   ?weather=snow    the weather outside for this visit: rain, storm, snow, blizzard, golden or clear (weather.js)
 //   ?storm=8         the endless tower's first storm draws up after so many seconds of the round (weather.js STORM_CLOCK)
+//   ?flow=0          the endless tower as it was before its casts and its budget (flow.js, which reads it itself: the world's
+//                    first rows are built before these are read); such a visit counts nothing in the stats
 //   ?season=christmas  as at Christmas: the lawn and the title snowed in, and Christmas put up (art/xmas.js);
 //                    winter: the snow without the decorations; summer: neither, whatever the settings say
 //   ?tutorial=1      the first tower's lessons say what to do, in pictures, as on a device that has not passed them
@@ -91,7 +93,7 @@ import { POWERS } from './powerups.js';
 
 export function devParams() {
   const q = new URLSearchParams(location.search);
-  return { at: +q.get('at') || 0, spawn: q.get('spawn') || '', dev: q.get('dev') === '1', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
+  return { at: +q.get('at') || 0, spawn: q.get('spawn') || '', dev: q.get('dev') === '1', flow: q.get('flow') === '0' ? 'off' : '', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
     stages: q.get('stages') || '', room: q.get('room') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', trick: q.get('trick') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', origin: q.get('origin') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '', tutorial: q.get('tutorial') || '', music: q.get('music') || '' };
 }
 
@@ -120,6 +122,7 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
   world.cam.y = y - 520; world.cam.target = world.cam.y; world.cam.maxY = world.cam.y;
   world.level.nextY = y - 200; world.level.lastSafeY = y - 200;
   world.level.modelCam = world.cam.y;
+  world.level.flowY = y - 200; world.level.bank = 0;      // (the endless tower's budget, flow.js: counted from the start)
   world.nextWitchY = Math.max(world.nextWitchY, y + 3000);
   world.nextStorkY = Math.max(world.nextStorkY, y + 400);
   world.level.nextPowerY = y + world.level.rngPower.range(600, 2500);   // one within the first 25 m of the start

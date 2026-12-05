@@ -1,15 +1,18 @@
 config: {"runs":120,"skill":"kid","policy":"bold","cap":1500,"startM":0,"place":"inside","gates":false,"vaults":false}
-height: median 100 m, mean 118 m, max 460 m
-reached: 100 m 50%, 200 m 16%, 300 m 4%, 500 m 0%, 800 m 0%
-deaths: {"fell":101,"caught":19}  falls: 84% of deaths, by band {"0":60,"100":33,"200":5,"300":2,"400":1}
-hits per 100 m: 0.92  by enemy: {"bat":35,"guard":47,"ghost":15,"wisp":15,"grabber":7,"cat":11}
-hits per 100 m by band: {"0":0.16,"100":1.94,"200":3.2,"300":3.29,"400":3.33}
-hits by band and enemy: {"0":{"bat":10,"guard":5},"100":{"guard":23,"bat":17,"ghost":9,"wisp":9,"grabber":3,"cat":11},"200":{"guard":18,"bat":5,"grabber":2,"wisp":6,"ghost":2},"300":{"ghost":2,"bat":3,"guard":1,"grabber":2},"400":{"ghost":2}}
-hearts 29, lanterns 375, boosts 563, stomps 66, boost-punches 100, witch events 0
+height: median 151 m, mean 189 m, max 663 m
+reached: 100 m 65%, 200 m 37%, 300 m 22%, 500 m 6%, 800 m 0%
+deaths: {"fell":114,"caught":6}  falls: 95% of deaths, by band {"0":42,"100":32,"200":18,"300":12,"400":5,"500":4,"600":1}
+hits per 100 m: 0.48  by enemy: {"guard":29,"wisp":37,"bat":16,"ghost":18,"snapper":1,"grabber":7,"cat":1}
+hits per 100 m by band: {"0":0.1,"100":0.71,"200":0.59,"300":0.92,"400":1.79,"500":0.51,"600":1.43}
+hits by band and enemy: {"0":{"bat":10},"100":{"guard":21,"wisp":16,"grabber":4,"ghost":2},"200":{"guard":3,"wisp":12,"ghost":5,"bat":1},"300":{"grabber":1,"guard":3,"ghost":7,"bat":2,"wisp":3},"400":{"wisp":6,"ghost":4,"guard":2,"bat":2,"grabber":2},"500":{"snapper":1,"bat":1},"600":{"cat":1}}
+hearts 48, lanterns 590, boosts 798, stomps 94, boost-punches 137, witch events 0
 scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"magnet":47,"spring":38,"feather":42,"star":9,"cloak":4} of 214 passed, active 31% of the time; deaths by running power-up {"magnet":16,"none":90,"spring":10,"feather":3,"star":1}
-suns 5593, climb speed 3.41 m/s
-flocks 18: burst through 12 times, turned back 22 times, falls at a flock 0
-wisps: woke 47 times, burnt him 15 times, put out 13
-dark stretches entered: 26
-webs: caught 42 times (torn free 39, bitten 0), boosted through 7
+power-ups: {"magnet":66,"spring":53,"feather":54,"cloak":13,"star":27} of 307 passed, active 31% of the time; deaths by running power-up {"magnet":18,"none":87,"spring":8,"star":5,"cloak":2}
+suns 8043, climb speed 3.38 m/s
+flocks 47: burst through 36 times, turned back 22 times, falls at a flock 0
+chains: two in a row 4 times, three 1 times, the longest 3
+landings an edge forgave: 402
+wisps: woke 140 times, burnt him 37 times, put out 35
+snappers: bit him 1 times, bounced on 3 times
+dark stretches entered: 63
+webs: caught 14 times (torn free 14, bitten 0), boosted through 5

@@ -7,7 +7,7 @@ const N = true;
 export const SOUNDS = [
   ['The prince', [
     ['bounce', 'bounce', [0]], ['bounce, a combo of 8', 'bounce', [8]], ['on a dry branch', 'weakBounce'], ['bow spring', 'spring'],
-    ['boost', 'boost'], ['boost, none left', 'boostEmpty'], ['head bumped', 'bonk'], ['pogo on an enemy', 'stomp'], ['hit', 'hurt'],
+    ['boost', 'boost'], ['boost, none left', 'boostEmpty'], ['head bumped', 'bonk'], ['pogo on an enemy', 'stomp'], ['a chain: the second in a row', 'chain', [2], N], ['... the fourth', 'chain', [4], N], ['hit', 'hurt'],
     ['hit: the horse whinnies', 'whinny', [1], N], ['hit: the pony', 'whinny', [1.3], N], ['down to the last heart', 'lowHeart', [], N],
     ['GO: the jingle', 'start'], ['GO: the horse neighs', 'neigh', [1], N], ['GO: the pony', 'neigh', [1.3], N],
     ['3', 'count', [3]], ['2', 'count', [2]], ['1', 'count', [1]], ['a hop on the lawn', 'hop'], ['the show-off flip', 'flourish', [], N],
@@ -34,7 +34,7 @@ export const SOUNDS = [
     ['a crow calls', 'caw', [], N], ['a crow, sent spinning', 'crowOut', [], N], ['a spider drops', 'spiderDrop', [], N], ['a spider, pogoed', 'spiderOut', [], N],
     ['a squirrel dashes', 'chirp'], ['a squirrel, knocked off', 'squirrelOut', [], N], ['a bat wakes', 'squeak'], ['a bat swoops', 'batFlap', [], N], ['a bat, knocked out', 'batOut', [], N],
     ['a guard winds up', 'grunt'], ['... and thrusts', 'thrust', [], N], ['a pogo on a helmet', 'clank'], ['a flowerpot wobbles', 'rattle'], ['... and shatters', 'shatter'],
-    ['a window guard rises', 'creak'], ['... and grabs', 'grab'], ['the witch', 'witchWarn'], ['she sweeps by', 'witchSwoosh'], ['she is thrown off course', 'witchOuch', [], N],
+    ['a window guard rises', 'creak'], ['... and grabs', 'grab'], ['the witch', 'witchWarn'], ['she sweeps by', 'witchSwoosh'], ['she takes aim', 'witchAim', [], N], ['she is thrown off course', 'witchOuch', [], N],
     ['the scissors', 'snip'], ['the braid falls', 'braidFall'], ['a storm cloud charges', 'thunderWarn'], ['... and strikes', 'thunderCrack'],
     ['a flock is coming', 'flockWarn'], ['its wings', 'flockWings'], ['turned back by it', 'flockTurn'], ['a stork comes in', 'wings'],
     ['bats are coming', 'swarmWarn'], ['into a web', 'webCatch'], ['a tug at it', 'webTug', [2]], ['it tears', 'webTear'], ['its spider sets out', 'skitter'],

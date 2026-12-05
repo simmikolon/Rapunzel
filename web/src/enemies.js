@@ -7,6 +7,31 @@ import { GARGOYLE } from './art/hung.js';
 import { GARGOYLE_EYE } from './art/gargoyle.js';
 import { CUCKOO_LOOK } from './art/cuckoo.js';
 import { STARSPRITE_LOOK } from './art/starsprite.js';
+import { FLOW, crowTurn } from './flow.js';
+import { speech } from './speech.js';
+
+// What a guard says as he levels his weapon in the endless tower (flow.js `say`): a word in a speech bubble where
+// the "!" was. `sayOf` is called in his update with whether he is winding up: it takes the next word when he
+// begins, lets the bubble pop up while he does and fade once he thrusts or stands down. The words take turns by
+// where he stands (no roll: the level's streams and the simulator know nothing of it). `drawSay` draws it over
+// him, the tail toward his head, kept inside the picture.
+function sayOf(e, list, winding, dt) {
+  const s = FLOW.say;
+  if (!s) { e.say = null; return; }
+  if (winding) {
+    if (!e.saying) { e.saying = true; e.said = (e.said || 0) + 1; e.say = list[(Math.abs(Math.round(e.sayKey || 0)) + e.said) % list.length]; e.sayK = 0; }
+    e.sayK = Math.min(1, e.sayK + dt / s.pop); e.sayOut = 1;
+  } else {
+    e.saying = false;
+    if (e.sayOut > 0) e.sayOut = Math.max(0, e.sayOut - dt / s.fade);
+  }
+}
+function drawSay(g, e, hx, hy, dir) {
+  if (!e.say || !(e.sayOut > 0)) return false;
+  const w = 26 * e.say.length + 44;
+  speech(g, e.say, clamp(hx + dir * 44, w / 2 + 12, W - w / 2 - 12), hy - 56, hx + dir * 10, hy - 2, e.sayK, e.sayOut);
+  return true;
+}
 
 // Enemies that fit the fairy tale: crows patrol the air between the trees,
 // spiders dangle from branches on a thread, and the witch sweeps in on her
@@ -59,6 +84,7 @@ export class Crow extends Enemy {
     }
     const p = world.player;
     if (this.hover) return this.keepOver(dt, world);
+    if (world.flow) return this.patrol(dt, world);
     let dx = p.x - this.x; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
     const near = this.track > 0 && p.seen && Math.abs(dx) < 360 && Math.abs(p.y + 100 - this.y) < 700;
     this.alert = near ? Math.min(1, this.alert + dt * 3) : Math.max(0, this.alert - dt);
@@ -75,6 +101,17 @@ export class Crow extends Enemy {
     this.y = this.baseY + Math.sin(this.t * 4 + this.phase) * 16;
     this.flap = Math.floor(this.t * (9 + this.alert * 6)) % 2;
     if (!this.called && world.started && Math.abs(this.x) < W / 2 - 40 && this.y > world.cam.y + 80 && this.y < world.cam.top - 80) { this.called = true; world.audio.caw(); }
+  }
+  // In the endless tower (flow.js): to and fro between the trunks at its own height. It never leaves the picture
+  // to come back by the other edge and never makes for him, so it is seen for as long as its height is in the
+  // picture, and where it will be can be told.
+  patrol(dt, world) {
+    const turn = crowTurn();
+    this.x += this.dir * Math.min(this.speed, FLOW.crow.most) * dt;
+    if (this.x > turn) { this.x = turn; this.dir = -1; } else if (this.x < -turn) { this.x = -turn; this.dir = 1; }
+    this.y = this.baseY + Math.sin(this.t * 4 + this.phase) * 16;
+    this.flap = Math.floor(this.t * 9) % 2;
+    if (!this.called && world.started && this.y > world.cam.y + 80 && this.y < world.cam.top - 80) { this.called = true; world.audio.caw(); }
   }
   // The first tower's lesson in the boost through an enemy (lessons.js; `hover`: { speed, from }): it stays at
   // its height, out of a bounce's reach, and once he is on the floor under it (at `from` or above) it keeps over
@@ -251,6 +288,9 @@ export class Witch extends Enemy {
     this.divesLeft = dives;
   }
   get stompable() { return false; }
+  // In the endless tower (flow.js `pogo`) a pogo on her from above does what the boost does.
+  get pogo() { return this.phase === 'cross' || this.phase === 'aim' || this.phase === 'dive'; }
+  pogoed(world) { this.deflect(world); world.particles.stars(this.x, this.y + this.h / 2); }
   // Boosted into: she is thrown off her broom's course and leaves.
   deflect(world) {
     const p = world.player;
@@ -261,9 +301,23 @@ export class Witch extends Enemy {
     this.spin = 0;
     world.audio.witchSwoosh();
   }
+  // The dive: straight at where he will be in a moment, at `sp` px/s. (flow.js `witch`: at the height he is at,
+  // and not there sooner than after `least` seconds.)
+  plunge(world, sp, f = null) {
+    const p = world.player;
+    this.phase = 'dive'; this.phaseT = 0;
+    const tx = p.x + p.vx * (f ? f.lead : 0.25), ty = p.y + 110 + (f ? 0 : p.vy * 0.2);
+    const dx = tx - this.x, dy = ty - this.y;
+    const len = Math.hypot(dx, dy) || 1;
+    if (f) sp = Math.min(sp, len / f.least);
+    this.vx = (dx / len) * sp; this.vy = (dy / len) * sp;
+    if (Math.sign(this.vx) !== this.dir && this.vx !== 0) this.dir = Math.sign(this.vx);
+    world.audio.witchSwoosh();
+  }
   update(dt, world) {
     this.t += dt; this.phaseT += dt;
     const p = world.player;
+    const flow = world.flow ? FLOW.witch : null;
     this.frame = Math.floor(this.t * 7) % 2;
     if (this.phase === 'leave') {
       this.x += this.vx * dt; this.y += this.vy * dt;
@@ -279,23 +333,28 @@ export class Witch extends Enemy {
     } else if (this.phase === 'cross') {
       this.x += this.vx * dt;
       this.y += Math.sin(this.t * 5) * 30 * dt;
+      // In the endless tower (flow.js `witch`) she keeps above his reach while she crosses: she flew at the height
+      // she came in at, and he climbed into her.
+      if (flow) { const want = p.y + flow.keep; if (want > this.y) this.y += (want - this.y) * Math.min(1, flow.follow * dt); }
       if (world.particles.items.length < 400 && Math.random() < 0.5) world.particles.witchTrail(this.x - this.dir * 40, this.y - 10);
       if (((this.dir > 0 && this.x > W / 2 - 110) || (this.dir < 0 && this.x < -W / 2 + 110)) && !p.seen) {
         // nobody there to dive at: she flies on, puzzled, and is gone
         this.phase = 'leave'; this.phaseT = 0; this.lost = true; this.hurtful = false;
         this.vx = this.dir * 430; this.vy = 140; this.spin = 0;
       } else if ((this.dir > 0 && this.x > W / 2 - 110) || (this.dir < 0 && this.x < -W / 2 + 110)) {
-        // turn around and dive at the player
-        this.phase = 'dive'; this.phaseT = 0;
+        // turn around and dive at the player (in the endless tower she hovers first, and is seen to take aim)
         this.dir = -this.dir;
-        const tx = p.x + p.vx * 0.25, ty = p.y + 110 + p.vy * 0.2;
-        const dx = tx - this.x, dy = ty - this.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const sp = 860;
-        this.vx = (dx / len) * sp; this.vy = (dy / len) * sp;
-        if (Math.sign(this.vx) !== this.dir && this.vx !== 0) this.dir = Math.sign(this.vx);
-        world.audio.witchSwoosh();
+        if (flow) { this.phase = 'aim'; this.phaseT = 0; this.vx = 0; this.vy = 0; world.audio.witchAim(); }
+        else this.plunge(world, 860);
       }
+    } else if (this.phase === 'aim') {
+      // She hovers at the edge, above his reach still, and her broom's nose follows him (draw); then the dive.
+      const want = p.y + flow.keep;
+      if (want > this.y) this.y += (want - this.y) * Math.min(1, flow.followAim * dt);
+      this.y += Math.sin(this.t * 9) * 16 * dt;
+      this.aimX = p.x - this.x; this.aimY = p.y + 110 - this.y;
+      if (!p.seen) { this.phase = 'leave'; this.phaseT = 0; this.lost = true; this.hurtful = false; this.vx = this.dir * 430; this.vy = 140; this.spin = 0; }
+      else if (this.phaseT > flow.windup) this.plunge(world, flow.dive[0] + (flow.dive[1] - flow.dive[0]) * clamp((p.maxY - FLOW.witchFrom) / (flow.diveTop - FLOW.witchFrom), 0, 1), flow);
     } else if (this.phase === 'dive') {
       this.x += this.vx * dt; this.y += this.vy * dt;
       if (Math.random() < 0.7) world.particles.witchTrail(this.x - this.dir * 40, this.y);
@@ -325,6 +384,15 @@ export class Witch extends Enemy {
     if (this.phase === 'leave') {
       g.blit(set[this.frame], cam.sx(this.x), cam.sy(this.y), { rot: this.spin * this.dir });
       if (this.lost) g.text('?', cam.sx(this.x), cam.sy(this.y) - 80, 26, PUZZLED, 'center', true);
+      return;
+    }
+    if (this.phase === 'aim') {
+      // she rears back, the broom's nose coming round to him, and trembles: a "!" as the others have
+      const k = Math.min(1, this.phaseT / (FLOW.witch.windup * 0.6)), e = k * (2 - k);
+      const to = Math.atan2(-(this.aimY || 0), Math.abs(this.aimX || 1)) * 0.5 * e;
+      const sx = cam.sx(this.x) - this.dir * 18 * e + Math.sin(this.t * 46) * 2 * e, sy = cam.sy(this.y);
+      g.blit(set[this.frame], sx, sy, { rot: this.dir > 0 ? to : -to });
+      g.text('!', sx, sy - 84, 22, '#ffe9a0', 'center', true);
       return;
     }
     const rot = this.phase === 'dive' ? Math.atan2(-this.vy, this.vx) * (this.dir > 0 ? 1 : -1) * 0.5 : 0;
@@ -407,6 +475,19 @@ export class Lightning extends Enemy {
 // branch, and lunges with his halberd when the prince comes near (a wind-up
 // with a "!", then a thrust that reaches past the railing). A pogo on the
 // helmet dazes him and he sinks back through the door.
+//
+// In the endless tower (flow.js `guard`; world.js meetGuard) he is no wall to run
+// into: his body hurts nobody, only the halberd does, in the thrust. He sees
+// the prince coming from further below, steps back and levels the halberd at
+// him ("!"), and holds it levelled for as long as the prince is about, turning
+// with him. The thrust comes when the prince is before it at its height, and
+// no sooner than `windup` after the "!": it costs a heart from below (up
+// through the floor in front of him) and from the side. From above he wins,
+// here too: on the helmet the guard is beaten as ever, and the halberd,
+// levelled or thrust, can be come down on like a window guard's pike (a
+// clank, and he has to gather himself). The boost knocks him out whatever he
+// is doing.
+const HALBERD = 80;            // its tip before his middle as the thrust is drawn, px
 export class Guard extends Enemy {
   constructor(platform, rng = new RNG()) {
     super(platform.x + rng.range(-16, 16), platform.y);
@@ -421,13 +502,32 @@ export class Guard extends Enemy {
     this.cooldown = 0;
     this.frame = 0;
     this.sink = 0;
+    this.soft = false;             // the endless tower's guard (flow.js), set by his first update
+    this.lost = 0;                 // (soft) for how long he has not seen the prince, the halberd levelled
+    this.step = 0;                 // (soft) how far he has stepped back (-1) or forward into the thrust (1)
+    this.say = null; this.sayK = 0; this.sayOut = 0; this.sayKey = platform.y / 100;      // (soft) what he says in a bubble as he levels it (sayOf)
   }
   get left() { return this.platform.left + 44; }
   get right() { return this.platform.right - 44; }
   get rect() {
-    const r = { x: this.x - this.w / 2, y: this.y - this.h / 2, w: this.w, h: this.h };
-    if (this.state === 'thrust') { r.w += 90; if (this.dir < 0) r.x -= 90; }   // the halberd's reach
+    const r = this.body;
+    const o = this.soft ? (this.levelled ? this.out : 0) : this.state === 'thrust' ? 90 : 0;   // the halberd's reach
+    if (o) { r.w += o; if (this.dir < 0) r.x -= o; }
     return r;
+  }
+  // The endless tower's guard: himself, ...
+  get body() { return { x: this.x - this.w / 2, y: this.y - this.h / 2, w: this.w, h: this.h }; }
+  // ... and his halberd while it is levelled or thrust: how far its tip is past his body just now (as he is
+  // drawn: stepped back, or forward into the thrust), the height he holds it at, ...
+  get levelled() { return this.state === 'windup' || this.state === 'thrust'; }
+  get out() { return Math.max(0, HALBERD - this.w / 2 + this.step * FLOW.guard.step); }
+  get shaftY() { return this.platform.y + 84; }
+  // ... and whether it meets a rectangle: before him, from his middle to the tip (`full`: to where the thrust
+  // will reach), at the blade's height.
+  halberd(r, full = false) {
+    const o = this.w / 2 + (full ? HALBERD - this.w / 2 + FLOW.guard.step : this.out);
+    const x0 = this.dir > 0 ? this.x - 6 : this.x - o, x1 = this.dir > 0 ? this.x + o : this.x + 6;
+    return r.x + r.w > x0 && r.x < x1 && r.y + r.h > this.platform.y + 50 && r.y < this.platform.y + 120;
   }
   update(dt, world) {
     this.t += dt; this.stateT += dt;
@@ -442,15 +542,27 @@ export class Guard extends Enemy {
     if (this.cooldown > 0) this.cooldown -= dt;
     const p = world.player;
     const dx = p.x - this.x;
-    const within = Math.abs(dx) < 230 && p.y >= pf.y - 100 && p.y < pf.y + 420;
+    const f = world.flow ? FLOW.guard : null;      // the endless tower's guard (above)
+    this.soft = !!f;
+    const within = Math.abs(dx) < 230 && p.y >= pf.y - (f ? f.below : 100) && p.y < pf.y + 420;
     const near = p.seen && within;
     this.puzzled = p.hidden && within;
     if (this.state === 'windup') {
-      if (this.stateT > 0.35) { this.state = 'thrust'; this.stateT = 0; world.audio.thrust(); }
+      if (f) {
+        // The halberd levelled at him: he turns with the prince; out of sight for a while, he stands down. He
+        // thrusts when the prince is before it at its height, or is about to come down on it (then it is out
+        // when he arrives: the prince's win, world.js meetGuard).
+        if (near) { this.lost = 0; if (Math.abs(dx) > 24) this.dir = dx > 0 ? 1 : -1; } else this.lost += dt;
+        if (this.lost > f.lose) { this.state = 'stand'; this.stateT = 0; this.standFor = this.rng.range(0.8, 1.6); }
+        else if (this.stateT > f.windup && near) {
+          const r = p.rect;
+          if (this.halberd(r, true) || (p.vy < 0 && (r.y += p.vy * 0.12, this.halberd(r, true)))) { this.state = 'thrust'; this.stateT = 0; world.audio.thrust(); }
+        }
+      } else if (this.stateT > 0.35) { this.state = 'thrust'; this.stateT = 0; world.audio.thrust(); }
     } else if (this.state === 'thrust') {
       if (this.stateT > 0.45) { this.state = 'stand'; this.stateT = 0; this.cooldown = 1.2; this.standFor = this.rng.range(0.8, 1.6); }
     } else if (near && this.cooldown <= 0) {
-      this.state = 'windup'; this.stateT = 0;
+      this.state = 'windup'; this.stateT = 0; this.lost = 0;
       this.dir = dx > 0 ? 1 : -1;
       world.audio.grunt();
     } else if (this.state === 'stand') {
@@ -463,19 +575,34 @@ export class Guard extends Enemy {
     if (this.x < this.left) { this.x = this.left; this.dir = 1; }
     else if (this.x > this.right) { this.x = this.right; this.dir = -1; }
     this.y = pf.y + this.h / 2;
-    this.frame = this.state === 'walk' ? 1 + (Math.floor(this.t * 6) % 2) : this.state === 'thrust' ? 3 : 0;
+    this.frame = this.state === 'walk' ? 1 + (Math.floor(this.t * 6) % 2) : this.state === 'thrust' || (f && this.state === 'windup') ? 3 : 0;
+    if (f) {
+      // only the thrust hurts (the simulator's bots read `hurtful`); and he steps back as he levels the halberd, forward into the thrust
+      this.hurtful = this.state === 'thrust';
+      const to = this.state === 'windup' ? -1 : this.state === 'thrust' && this.stateT < 0.3 ? 1 : 0, rate = dt * (to > 0 ? 30 : 7);
+      this.step += clamp(to - this.step, -rate, rate);
+      sayOf(this, FLOW.say ? FLOW.say.guard : null, this.state === 'windup', dt);
+    } else this.say = null;
   }
   stomped(world) {
     this.dead = true; this.hurtful = false; this.state = 'dazed';
     world.audio.clank();
     world.particles.stars(this.x, this.y + this.h / 2);
   }
+  // (soft) The halberd come down on: a clank, it is knocked out of his aim and he has to gather himself.
+  parried(world) {
+    world.audio.clank();
+    world.particles.stars(this.x + this.dir * (this.w / 2 + this.out), this.shaftY);
+    this.state = 'stand'; this.stateT = 0; this.standFor = this.rng.range(0.8, 1.6); this.cooldown = FLOW.guard.parried;
+  }
   draw(g, cam, art) {
     const set = this.dir > 0 ? art.creatures.guardR : art.creatures.guardL;
     const s = this.dead ? set[4] : set[this.frame];
     const sy = cam.sy(this.y - this.h / 2);
-    g.blit(s, cam.sx(this.x), sy, this.dead ? { alpha: Math.max(0, 1 - this.sink / 0.9) } : undefined);
-    if (this.state === 'windup') g.text('!', cam.sx(this.x), sy - this.h - 26, 22, '#ffe9a0', 'center', true);
+    const sx = cam.sx(this.x) + (this.soft && !this.dead ? this.dir * this.step * FLOW.guard.step : 0);
+    g.blit(s, sx, sy, this.dead ? { alpha: Math.max(0, 1 - this.sink / 0.9) } : undefined);
+    if (!this.dead && drawSay(g, this, sx, sy - this.h, this.dir)) return;      // (the endless tower's guard says it in a bubble)
+    if (this.state === 'windup') g.text('!', sx, sy - this.h - 26, 22, '#ffe9a0', 'center', true);
     else if (this.puzzled && !this.dead && this.state !== 'thrust') g.text('?', cam.sx(this.x), sy - this.h - 26, 22, PUZZLED, 'center', true);
   }
 }
@@ -529,6 +656,8 @@ export class Flowerpot extends Enemy {
   }
   onHit(world) { this.shatter(world); }
   stomped(world) { this.shatter(world); }     // the shield smashes it
+  get pogo() { return true; }                 // (flow.js `pogo`) and so does a pogo, on the railing or in the air
+  pogoed(world) { this.shatter(world); }
   draw(g, cam, art) {
     const s = art.creatures.pots[this.flower];
     g.blit(s, cam.sx(this.x), cam.sy(this.y - this.h / 2), this.rot ? { rot: this.rot } : undefined);
@@ -574,6 +703,7 @@ export class Grabber extends Enemy {
     this.hurtful = false;
     this.w = 44; this.h = 44;
     this.sillY = this.y; this.armY = this.y;
+    this.say = null; this.sayK = 0; this.sayOut = 0; this.sayKey = win.ly / 100;      // what he says in a bubble as he levels the pike, in the endless tower (sayOf)
   }
   get stompable() { return false; }
   // His hands, where the pike leaves the window, and the pike's tip.
@@ -605,14 +735,21 @@ export class Grabber extends Enemy {
     if (this.cooldown > 0) this.cooldown -= dt;
     const inward = (p.x - this.win.x) * this.dir;
     const near = p.seen && inward > -30 && inward < this.reach + 40 && Math.abs(p.y + 110 - this.armY) < 120;
+    // In the endless tower (flow.js) he is not hidden: he stands at his window, his pike upright, for as long
+    // as it is in the picture, and before a thrust he levels the pike at the prince for `windup` (part of the
+    // way down, and harmless yet), so that the thrust is seen coming and where it will go.
+    const flow = world.flow, level = flow ? FLOW.grabber.level : 0;
+    const aimNow = () => clamp(Math.atan2(p.y + 110 - this.gripY, Math.max(40, inward)), -PIKE_AIM, PIKE_AIM);
     if (this.state === 'hidden') {
-      this.head = Math.max(0, this.head - dt * 3); this.ang = PIKE_UP; this.lean = 0;
+      this.head = flow ? Math.min(1, this.head + dt * 3) : Math.max(0, this.head - dt * 3); this.ang = PIKE_UP; this.lean = 0;
       if (near && this.cooldown <= 0) { this.state = 'peek'; this.stateT = 0; world.audio.creak(); }
     } else if (this.state === 'peek') {
-      this.head = Math.min(1, this.stateT / 0.35);
-      if (this.stateT > 0.5) {
+      const windup = flow ? FLOW.grabber.windup : 0.5;
+      this.head = flow ? Math.min(1, this.head + dt * 3) : Math.min(1, this.stateT / 0.35);
+      if (flow) this.ang = PIKE_UP + (aimNow() - PIKE_UP) * level * Math.min(1, this.stateT / (windup * 0.7));
+      if (this.stateT > windup) {
         // aim the thrust at the prince's body, within reason
-        this.aim = clamp(Math.atan2(p.y + 110 - this.gripY, Math.max(40, inward)), -PIKE_AIM, PIKE_AIM);
+        this.aim = aimNow();
         this.state = 'grab'; this.stateT = 0; world.audio.grab();
       }
     } else if (this.state === 'grab') {
@@ -624,7 +761,8 @@ export class Grabber extends Enemy {
       this.ext = Math.max(0, 1 - this.stateT / 0.35);
       if (this.stateT > 0.35) { this.state = 'hidden'; this.stateT = 0; this.ext = 0; this.cooldown = this.punishT || this.rng.range(2, 3.5); this.punishT = 0; }
     }
-    if (this.state === 'grab' || this.state === 'retract') { this.ang = PIKE_UP + (this.aim - PIKE_UP) * this.ext; this.lean = this.ext; }
+    if (this.state === 'grab' || this.state === 'retract') { const lv = this.state === 'grab' ? level : 0; this.ang = PIKE_UP + (this.aim - PIKE_UP) * (lv + (1 - lv) * this.ext); this.lean = this.ext; }
+    if (flow) sayOf(this, FLOW.say ? FLOW.say.grabber : null, this.state === 'peek', dt); else this.say = null;      // (what he says as he levels it: a bubble, flow.js `say`)
     // the shaft's middle, so a hit pushes the prince away from the window
     this.x = (this.gripX + this.tipX) / 2;
   }
@@ -634,6 +772,15 @@ export class Grabber extends Enemy {
     this.state = 'retract'; this.stateT = 0.1; this.punishT = 5;
     world.audio.clank();
     world.particles.stars(this.tipX, this.tipY);
+  }
+  // (flow.js `pogo`) A pogo on the pike while it is levelled or thrust does the same; levelled, it was not out yet
+  // and goes straight back up.
+  get pogo() { return this.state === 'peek' || this.state === 'grab'; }
+  pogoed(world) {
+    if (this.state === 'grab') { this.stomped(world); return; }
+    world.audio.clank();
+    world.particles.stars(this.tipX, this.tipY);
+    this.state = 'hidden'; this.stateT = 0; this.ext = 0; this.hurtful = false; this.cooldown = 5;
   }
   draw(g, cam, art) {
     const sx = cam.sx(this.win.x), sill = cam.sy(this.sillY) - 16;   // the opening's bottom edge
@@ -660,6 +807,7 @@ export class Grabber extends Enemy {
       g.blit(fist, gx + ux * 4, gy + uy * 4, { rot });
       g.blit(fist, gx + ux * 30, gy + uy * 30, { rot });
     }
+    if (drawSay(g, this, sx, sill - 86, -this.dir)) return;      // (over his head and behind him, off the pike's way)
     if (this.state === 'peek') g.text('!', sx - this.dir * 30, sill - 92, 22, '#ffe9a0', 'center', true);
   }
 }
@@ -690,6 +838,9 @@ export class Scissors extends Enemy {
     this.cut = false; this.aborted = false; this.deflected = false;
   }
   get stompable() { return false; }
+  // In the endless tower (flow.js `pogo`) a pogo on her from above does what the boost does.
+  get pogo() { return this.phase === 'approach' || this.phase === 'snip'; }
+  pogoed(world) { this.deflect(world); world.particles.stars(this.x, this.y + this.h / 2); }
   // Boosted into: thrown off her broom's course. Before the snip that saves the braid.
   deflect(world) {
     this.phase = 'leave'; this.phaseT = 0;
@@ -764,21 +915,31 @@ export class Scissors extends Enemy {
 // rest before it can be woken again. Harmless while it hangs; in flight it
 // bites on contact, and a pogo from above or the boost shield knocks it
 // out. `keen` (0..1, by altitude) widens its hearing and quickens the pass.
+//
+// In the endless tower (flow.js `bat`) it does not bite in the moment it lets
+// go (it did: he was at its roost then, at the top of his jump on the way onto
+// its ledge). It drops clear first, down and to the side away from him, and
+// swoops from there, so the pass is seen coming; and it bites only once it
+// has been clear of him. Dropping or swooping it can be come down on, and the
+// boost knocks it out.
 export class Bat extends Enemy {
   constructor(platform, offset, keen = 0, rng = new RNG()) {
     super(platform.x + offset, platform.y - 28 - 26);
     this.kind = 'bat';
     this.platform = platform; this.offset = offset; this.keen = keen; this.rng = rng;
     this.w = 56; this.h = 36;
-    this.state = 'hang';           // hang | wake | swoop | back | away
+    this.state = 'hang';           // hang | wake | drop | swoop | back | away
     this.stateT = 0;
+    this.soft = false;             // the endless tower's bat (flow.js), set by its update
+    this.side = 1;                 // (soft) the side it drops to
     this.rest = rng.range(0, 1.2);  // not to be woken while this runs
     this.hurtful = false;
     this.from = null; this.ctrl = null; this.to = null;   // the pass: start, control point, end
     this.dur = 1;
     this.vx = 0; this.vy = 0; this.spin = 0;
   }
-  get stompable() { return this.state === 'swoop' || this.state === 'back'; }
+  get stompable() { return this.state === 'swoop' || this.state === 'back' || this.state === 'drop'; }
+  get prey() { return this.soft && !this.hurtful && this.stompable; }      // (in the air and not yet biting: the boost knocks it out all the same)
   get roostX() { return this.platform.x + this.offset; }
   get roostY() { return this.platform.y - 28 - 26; }       // its middle, hanging from the branch's underside
   get hearing() { return 215 + 60 * this.keen; }
@@ -791,6 +952,8 @@ export class Bat extends Enemy {
       return;
     }
     const p = world.player, pf = this.platform;
+    const f = world.flow ? FLOW.bat : null;      // the endless tower's bat (above)
+    this.soft = !!f;
     if (this.state === 'away') {
       this.x += this.vx * dt; this.y += this.vy * dt + Math.sin(this.t * 14) * 60 * dt;
       if (Math.abs(this.x) > W / 2 + 120 || this.y > world.cam.top + 200) this.alive = false;
@@ -810,7 +973,17 @@ export class Bat extends Enemy {
       }
     } else if (this.state === 'wake') {
       this.x = this.roostX; this.y = this.roostY;
-      if (this.stateT > 0.45) { this.dive(p); world.audio.batFlap(); }
+      if (this.stateT > 0.45) {
+        world.audio.batFlap();
+        if (f) { this.state = 'drop'; this.stateT = 0; this.side = p.x >= this.x ? -1 : 1; if (Math.abs(this.roostX + this.side * f.back) > 330) this.side = -this.side; }
+        else this.dive(p);
+      }
+    } else if (this.state === 'drop') {
+      // it lets go and drops clear of its roost, biting nobody; the pass begins where the drop ends
+      const u = Math.min(1, this.stateT / f.drop);
+      this.x = this.roostX + this.side * f.back * u; this.y = this.roostY - f.fall * u * u;
+      this.dirX = this.side;
+      if (u >= 1) { this.dive(p, [this.x, this.y]); this.hurtful = false; }
     } else if (this.state === 'swoop') {
       const u = Math.min(1, this.stateT / this.dur), v = 1 - u;
       const x = v * v * this.from[0] + 2 * u * v * this.ctrl[0] + u * u * this.to[0];
@@ -818,8 +991,10 @@ export class Bat extends Enemy {
       this.x = x;
       this.y = v * v * this.from[1] + 2 * u * v * this.ctrl[1] + u * u * this.to[1];
       if (u >= 1) { this.state = 'back'; this.stateT = 0; }
+      if (f && !this.hurtful) this.hurtful = this.clearOf(p);
     } else {
       // back to the roost in a shallow arc
+      if (f && !this.hurtful) this.hurtful = this.clearOf(p);
       const u = Math.min(1, this.stateT / 0.9), e = u * u * (3 - 2 * u);
       this.x = this.to[0] + (this.roostX - this.to[0]) * e;
       this.y = this.to[1] + (this.roostY - this.to[1]) * e + Math.sin(Math.PI * e) * 40;
@@ -828,17 +1003,22 @@ export class Bat extends Enemy {
   }
   // Let go and swoop: a curve from the roost through where the prince is
   // (a little ahead of him), ending as far on the other side.
-  dive(p) {
+  dive(p, from = null) {      // (`from`: where the pass begins, if not at the roost: the endless tower's bat has dropped first)
     const x0 = this.roostX, y0 = this.roostY;
     const tx = clamp(p.x + p.vx * 0.2, -300, 300);
     const ty = clamp(p.y + 110 + p.vy * 0.12, y0 - 420, y0 + 160);
     let side = tx >= x0 ? 1 : -1;
     let x2 = x0 + side * Math.max(170, 2 * Math.abs(tx - x0));
     if (Math.abs(x2) > 320) { x2 = clamp(x2, -320, 320); if (Math.abs(x2 - x0) < 120) { side = -side; x2 = clamp(x0 + side * 240, -320, 320); } }
-    this.from = [x0, y0]; this.to = [x2, y0 - 6];
-    this.ctrl = [2 * tx - (x0 + x2) / 2, 2 * ty - (y0 + this.to[1]) / 2];   // so the curve's middle is the target
+    this.from = from || [x0, y0]; this.to = [x2, y0 - 6];
+    this.ctrl = [2 * tx - (this.from[0] + x2) / 2, 2 * ty - (this.from[1] + this.to[1]) / 2];   // so the curve's middle is the target
     this.dur = 1.2 - 0.25 * this.keen;
     this.state = 'swoop'; this.stateT = 0; this.hurtful = true;
+  }
+  // (soft) Apart from him, with a little room: only then does its pass bite.
+  clearOf(p) {
+    const r = p.rect, m = 14;
+    return this.x + this.w / 2 + m < r.x || this.x - this.w / 2 - m > r.x + r.w || this.y + this.h / 2 + m < r.y || this.y - this.h / 2 - m > r.y + r.h;
   }
   stomped(world) {
     this.dead = true; this.hurtful = false;

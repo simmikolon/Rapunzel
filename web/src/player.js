@@ -8,6 +8,7 @@ import {
 } from './config.js';
 import { approach, clamp, moveToward, sign, easeInOutCubic, TAU } from './util.js';
 import { rainbow, POWER_FX } from './powerups.js';
+import { FLOW } from './flow.js';
 
 // Who is played. The prince and Lord Springalot climb the same tower with
 // the same jump; what differs is the master ability: the prince's boost is
@@ -62,6 +63,7 @@ export class Player {
     this.boostCooldown = 0;
     this.boostDenied = 0;          // a tap with no boost to give: the HUD shakes what is empty for this long
     this.combo = 0;
+    this.chain = 0;                // creatures come down on or boosted through since the last landing (flow.js `chain`; World.chained)
     this.sx = 1; this.sy = 1;      // squash / stretch
     this.spin = 0;
     this.landedOn = null;
@@ -429,6 +431,7 @@ export class Player {
     this.setState('bouncing');
     this.sx = 1.3; this.sy = 0.7;
     this.combo = platform.kind === 'ground' ? 0 : this.combo + 1;
+    this.chain = 0;
     this.boost = clamp(this.boost + BOOST_REFILL_PER_LANDING, 0, BOOST_CHARGES);
     this.world.onPlayerLand(this, platform);
   }
@@ -483,9 +486,10 @@ export class Player {
     return true;
   }
 
-  stomp(enemy) {
-    this.vy = this.jumpVy(STOMP_VY);
-    this.y = Math.max(this.y, enemy.top - 4);
+  stomp(enemy, top = enemy.top) {      // (`top`: where he comes off it, if that is not its top: a guard's halberd)
+    const link = this.world.chained(this, enemy, false);      // (the endless tower's chains, flow.js: which link this is, 0 where there are none)
+    this.vy = this.jumpVy(link ? FLOW.chain.vy[Math.min(link, FLOW.chain.vy.length) - 1] : STOMP_VY);
+    this.y = Math.max(this.y, top - 4);
     this.setState('jumping');
     this.sx = 0.8; this.sy = 1.25;
     this.combo++;
@@ -497,9 +501,12 @@ export class Player {
     this.hearts -= 1;
     this.heldBy = null; this.wriggle = 0;      // knocked out of a web, if he hung in one
     this.invuln = INVULNERABLE_TIME;
-    this.vy = HURT_VY;
-    this.vx = (this.x < source.x ? -1 : 1) * 380;
-    this.combo = 0;
+    // In the endless tower (flow.js) a hit costs a heart and not the jump as well: what he had of the way up he
+    // keeps, and he is thrown aside less. Elsewhere it stops him in the air and gives him a small hop, as it did.
+    const soft = this.world.flow ? FLOW.hurt : null;
+    this.vy = soft ? Math.max(soft.hop, this.vy * soft.keep) : HURT_VY;
+    this.vx = (this.x < source.x ? -1 : 1) * (soft ? soft.side : 380);
+    this.combo = 0; this.chain = 0;
     if (this.salto) { this.salto = null; this.flip = 0; }
     this.setState('hurt');
     this.sx = 1.25; this.sy = 0.8;
@@ -527,7 +534,7 @@ export class Player {
   revive() {
     this.state = 'falling'; this.stateT = 0;
     this.hearts = MAX_HEARTS; this.boost = BOOST_CHARGES; this.boostCooldown = 0;
-    this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.shoved = 0;
+    this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.chain = 0; this.shoved = 0;
     this.sx = 1; this.sy = 1;
   }
 
