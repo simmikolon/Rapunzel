@@ -218,6 +218,11 @@ sheet), `web/dev/sim.html` + `tools/analyze.mjs` (simulator).
 Mostly existing art plus small additions, in the order we intend to
 build them. Each zone: elements, look, set piece.
 
+Who is met where in the endless tower is no longer the zones' rolls
+alone: a stretch of 90 m has a cast and a budget (section 7, the first
+of the enemies; `web/src/flow.js`). The zones below still say who is
+at home where, and the towers' stages go by them as they did.
+
 1. **Forest floor, 0 to 120 m** (✅ as is): crows, spiders, ribbons and
    branches, fireflies, kept light.
 2. **Deep forest, 120 to 250 m** (in progress): ✅ squirrels on branches
@@ -369,6 +374,50 @@ is a pool to draw from, not a promise.
   prince a third of a second later (`element/springalot`).
 
 **Enemies**
+- ✅ Who is met when in the endless tower: a cast, a budget, seen
+  first (`web/src/flow.js` FLOW; `level.js` castOf, chanceOf,
+  flowAdmit; `enemies.js` Crow.patrol, Grabber; `gameplay/endless-flow`;
+  `?flow=0` is the tower as it was). Simon found the endless mode a
+  jumble, its difficulty no line and at times far too much, and what
+  takes a heart too often not seen coming. So the endless tower (not
+  the towers' stages, which keep their rules until this has been
+  played) is cast and counted. The tower is a row of stretches (a
+  pacing cycle: 75 m that build up, 15 m of rest), and a stretch has a
+  cast: a lead and one other in the first three, two others from then
+  on. A kind comes into the tower as its stretch's lead, one or two
+  new ones to a stretch and none before it: outside the crow and the
+  spider (from the lawn), the squirrel and the bat (90 m), the
+  hedgehog and the wisp (180 m), the window guard and the imp (270 m),
+  the gargoyle (360 m), the balcony's guard and the flowerpot (450 m);
+  inside the bat and the web, the gallery's guard and the hatch's
+  pike (90 m), the ghost and the cat (180 m). Once all are known the
+  casts take turns, no lead twice running. The cast's rolls are
+  likelier; who is known and not in the cast stands only where the
+  cast has left room. How many stand is a budget: 3 creatures to the
+  first 100 m and 1.15 more with every 100 m, 11 at the most, a little
+  under that line at a stretch's start and over it at its end, none in
+  its rest; a row's rolls are candidates and the budget says who of
+  them stands, so there is no heap (no ten metres with more than
+  four, where there were up to seven). A room's own creature and a
+  wisp where the lights are out stand by their own rules and the
+  budget pays for them; the apprentice and a storm cloud's lightning
+  likewise. The witch's first dive is due from 180 m (120 m before)
+  and she sets out only while at most one creature is in the picture.
+  Seen first: a crow flies to and fro between the trunks at its own
+  height, never out of the picture to come back by the other edge,
+  never making for his height, at 270 px/s at the most; a window
+  guard stands at his window with his pike upright for as long as the
+  window is in the picture, and levels it at the prince for 0.75 s
+  before he thrusts (0.5 s, out of an empty window, before). Measured
+  with the bots, see the decision log (2026-12-05).
+  `tools/checks/cast.mjs`.
+  🔜 open: none of it was played; the towers' stages; the numbers
+  (each one in `FLOW`). 💡 a mark on what is in his way (a ring, as
+  the lessons have); a softer throw after a hit; the witch, who is
+  now the one who takes most hearts; creatures of the sky's own (above
+  the trees six kinds are left to cast, and a crow is every third
+  creature met); a name for a stretch
+  ("the squirrels' wood") said as he comes into it.
 - ✅ crow, ✅ spider, ✅ witch (dodge; deflected by a boost).
 - ✅ squirrel: sits on a healthy branch nibbling an acorn, patrols it,
   dashes at the prince when he comes within reach (chirp and "!"). Landing
@@ -2339,6 +2388,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
+| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn (`base`), 1.15 more with every 100 m (`per100`), 11 at the most (`most`); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`) |
 | The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); she comes in the towers too (`towers`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); time stands still from then until his boost; the bubble waits with his feet 260 px under the top of the lowest thing that holds (`under`: a boost from rest rises 536 px, so he clears it by 276 px), itself at least 590 px above the picture's bottom edge (`min`) and inside the picture; a boost counts 0.35 s after the bubble is there (`ready`) and is free; nothing touches him in the bubble nor for 2 s after it (`grace`); the tower behind is dimmed by 0.36 (`hush`, 0 is not at all); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), looks after him for 0.8 s (`stay`) and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |

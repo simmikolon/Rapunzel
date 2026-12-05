@@ -32,6 +32,7 @@ import { ROOM } from './rooms.js';
 import { Sun, Treasure } from './pickups.js';
 import { LESSONS } from './lessons.js';
 import { Fairy, FAIRY } from './fairy.js';
+import { FLOW } from './flow.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
@@ -141,6 +142,7 @@ export class World {
     this.level.rngImp = new RNG(seed == null ? undefined : hash(seed + 20));
     this.level.rngGinger = new RNG(seed == null ? undefined : hash(seed + 21));
     this.level.rngSnap = new RNG(seed == null ? undefined : hash(seed + 22));
+    this.level.rngFlow = new RNG(seed == null ? undefined : hash(seed + 26));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -184,7 +186,7 @@ export class World {
     this.bg.weather.want(this.weatherKind(), true);
     this.suns = 0;
     this.stomps = 0;
-    this.nextWitchY = 12000;
+    this.nextWitchY = this.flow ? FLOW.witchFrom : 12000;      // (the endless tower: a stretch later, flow.js)
     this.nextStorkY = 47000;      // storks cross the sky every 1200 to 2000 px of climb
     this.nextMilestone = 100;
     this.hintShown = false;
@@ -215,6 +217,14 @@ export class World {
     this.level.generateUpTo(H + 900);
   }
 
+  // Is this round the endless tower by flow.js's rules (who is met when, how many, seen before it hurts)?
+  get flow() { return FLOW.on && !this.route; }
+  // How many creatures that can take a heart are in the picture.
+  creaturesInView() {
+    let n = 0;
+    for (const e of this.enemies) if (e.alive && !e.dead && e.kind !== 'magpie' && e.kind !== 'gingerbread' && e.y > this.cam.y && e.y < this.cam.top) n++;
+    return n;
+  }
   // How high he has climbed (px, m). In the endless game that is the height he reached; in the towers, where a stage
   // is built at its theme's height, it is how high he is in the tower he climbs: what its stages before this one are
   // long plus how far up this one he has been. `climbM` is all he has climbed in the round, the towers before too.
@@ -1198,7 +1208,7 @@ export class World {
         this.toast(bats ? 'Bats! Boost through!' : 'A flock! Boost through!', '#ffd98a', 2.2);
       }
     }
-    if (this.place.witch && pl.maxY > this.nextWitchY && !witchAbout && !flockNear && pl.seen && !this.level.pacingAt(pl.maxY).breather) {   // she does not set out for a prince she cannot see
+    if (this.place.witch && pl.maxY > this.nextWitchY && !witchAbout && !flockNear && pl.seen && !this.level.pacingAt(pl.maxY).breather && (!this.flow || this.creaturesInView() <= FLOW.witchCalm)) {   // she does not set out for a prince she cannot see (nor, in the endless tower, into a picture that is busy: flow.js)
       const side = this.rngEvents.sign();
       const dives = this.level.difficulty.index >= 3.5 ? 2 : 1;
       this.enemies.push(new Witch(pl, side, dives));

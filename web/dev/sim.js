@@ -9,6 +9,7 @@ import { RNG } from '../src/util.js';
 import { startAt } from '../src/dev.js';
 import { STAGES } from '../src/stages.js';
 import { FAIRY } from '../src/fairy.js';
+import { FLOW } from '../src/flow.js';
 
 const STEP = 1 / 120;
 
@@ -407,8 +408,8 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
 // and `rocket: { accel, maxVy, burn, ... }` of his rocket; and `fairy: { towers: false, ... }` other numbers for the
 // good fairy (fairy.js FAIRY: without her in the towers a life lost is the last door). The report names them.
 export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500, seedBase = 1, startM = 0, place = 'outside', gates = true, vaults = true, stages = false, lives = null, who = 'prince', tune = null } = {}) {
-  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY };
-  if (tune) { const { rocket, fairy, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); }
+  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY }, wasFlow = { ...FLOW };
+  if (tune) { const { rocket, fairy, flow, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); }
   const all = [];
   for (let i = 0; i < runs; i++) all.push(runOne({ seed: seedBase + i, skill, policy, cap, startM, place, gates, vaults, stages, lives, who }));
   // the place is named in the report only when it is not the outside, so the outside's reports read as they always did
@@ -418,7 +419,7 @@ export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500
   if (stages) cfg.stages = `${lives == null ? STAGES.lives : lives} lives`;
   else if (lives != null && lives !== 1) cfg.lives = lives;      // (named only when it is not the one life the tower is measured by)
   if (who !== 'prince') cfg.who = who;      // (named only when it is not the prince, so his reports read as they always did)
-  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); }
+  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); Object.assign(FLOW, wasFlow); }
   return summarize(all, cfg);
 }
 

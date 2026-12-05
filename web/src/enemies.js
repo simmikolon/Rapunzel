@@ -7,6 +7,7 @@ import { GARGOYLE } from './art/hung.js';
 import { GARGOYLE_EYE } from './art/gargoyle.js';
 import { CUCKOO_LOOK } from './art/cuckoo.js';
 import { STARSPRITE_LOOK } from './art/starsprite.js';
+import { FLOW, crowTurn } from './flow.js';
 
 // Enemies that fit the fairy tale: crows patrol the air between the trees,
 // spiders dangle from branches on a thread, and the witch sweeps in on her
@@ -59,6 +60,7 @@ export class Crow extends Enemy {
     }
     const p = world.player;
     if (this.hover) return this.keepOver(dt, world);
+    if (world.flow) return this.patrol(dt, world);
     let dx = p.x - this.x; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
     const near = this.track > 0 && p.seen && Math.abs(dx) < 360 && Math.abs(p.y + 100 - this.y) < 700;
     this.alert = near ? Math.min(1, this.alert + dt * 3) : Math.max(0, this.alert - dt);
@@ -75,6 +77,17 @@ export class Crow extends Enemy {
     this.y = this.baseY + Math.sin(this.t * 4 + this.phase) * 16;
     this.flap = Math.floor(this.t * (9 + this.alert * 6)) % 2;
     if (!this.called && world.started && Math.abs(this.x) < W / 2 - 40 && this.y > world.cam.y + 80 && this.y < world.cam.top - 80) { this.called = true; world.audio.caw(); }
+  }
+  // In the endless tower (flow.js): to and fro between the trunks at its own height. It never leaves the picture
+  // to come back by the other edge and never makes for him, so it is seen for as long as its height is in the
+  // picture, and where it will be can be told.
+  patrol(dt, world) {
+    const turn = crowTurn();
+    this.x += this.dir * Math.min(this.speed, FLOW.crow.most) * dt;
+    if (this.x > turn) { this.x = turn; this.dir = -1; } else if (this.x < -turn) { this.x = -turn; this.dir = 1; }
+    this.y = this.baseY + Math.sin(this.t * 4 + this.phase) * 16;
+    this.flap = Math.floor(this.t * 9) % 2;
+    if (!this.called && world.started && this.y > world.cam.y + 80 && this.y < world.cam.top - 80) { this.called = true; world.audio.caw(); }
   }
   // The first tower's lesson in the boost through an enemy (lessons.js; `hover`: { speed, from }): it stays at
   // its height, out of a bounce's reach, and once he is on the floor under it (at `from` or above) it keeps over
@@ -605,14 +618,21 @@ export class Grabber extends Enemy {
     if (this.cooldown > 0) this.cooldown -= dt;
     const inward = (p.x - this.win.x) * this.dir;
     const near = p.seen && inward > -30 && inward < this.reach + 40 && Math.abs(p.y + 110 - this.armY) < 120;
+    // In the endless tower (flow.js) he is not hidden: he stands at his window, his pike upright, for as long
+    // as it is in the picture, and before a thrust he levels the pike at the prince for `windup` (part of the
+    // way down, and harmless yet), so that the thrust is seen coming and where it will go.
+    const flow = world.flow, level = flow ? FLOW.grabber.level : 0;
+    const aimNow = () => clamp(Math.atan2(p.y + 110 - this.gripY, Math.max(40, inward)), -PIKE_AIM, PIKE_AIM);
     if (this.state === 'hidden') {
-      this.head = Math.max(0, this.head - dt * 3); this.ang = PIKE_UP; this.lean = 0;
+      this.head = flow ? Math.min(1, this.head + dt * 3) : Math.max(0, this.head - dt * 3); this.ang = PIKE_UP; this.lean = 0;
       if (near && this.cooldown <= 0) { this.state = 'peek'; this.stateT = 0; world.audio.creak(); }
     } else if (this.state === 'peek') {
-      this.head = Math.min(1, this.stateT / 0.35);
-      if (this.stateT > 0.5) {
+      const windup = flow ? FLOW.grabber.windup : 0.5;
+      this.head = flow ? Math.min(1, this.head + dt * 3) : Math.min(1, this.stateT / 0.35);
+      if (flow) this.ang = PIKE_UP + (aimNow() - PIKE_UP) * level * Math.min(1, this.stateT / (windup * 0.7));
+      if (this.stateT > windup) {
         // aim the thrust at the prince's body, within reason
-        this.aim = clamp(Math.atan2(p.y + 110 - this.gripY, Math.max(40, inward)), -PIKE_AIM, PIKE_AIM);
+        this.aim = aimNow();
         this.state = 'grab'; this.stateT = 0; world.audio.grab();
       }
     } else if (this.state === 'grab') {
@@ -624,7 +644,7 @@ export class Grabber extends Enemy {
       this.ext = Math.max(0, 1 - this.stateT / 0.35);
       if (this.stateT > 0.35) { this.state = 'hidden'; this.stateT = 0; this.ext = 0; this.cooldown = this.punishT || this.rng.range(2, 3.5); this.punishT = 0; }
     }
-    if (this.state === 'grab' || this.state === 'retract') { this.ang = PIKE_UP + (this.aim - PIKE_UP) * this.ext; this.lean = this.ext; }
+    if (this.state === 'grab' || this.state === 'retract') { const lv = this.state === 'grab' ? level : 0; this.ang = PIKE_UP + (this.aim - PIKE_UP) * (lv + (1 - lv) * this.ext); this.lean = this.ext; }
     // the shaft's middle, so a hit pushes the prince away from the window
     this.x = (this.gripX + this.tipX) / 2;
   }

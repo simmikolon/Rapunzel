@@ -12,6 +12,7 @@ import { VAULT } from './vault.js';
 import { stageAt, stagePacing } from './stages.js';
 import { layLessons, LESSONS, BOUNCE_REACH } from './lessons.js';
 import { TILE_H } from './art/tiles.js';
+import { FLOW } from './flow.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
 // one or two platforms picked from fixed slots: a branch on the left tree,
@@ -100,6 +101,10 @@ const ROOM_ZONE = Object.fromEntries(ZONES_INSIDE.filter((z) => z.room).map((z) 
 // more suns) so the pressure never becomes a flat plateau.
 const PACE_CYCLE = 9000;        // 90 m
 const PACE_BREATHER = 1500;     // the last 15 m of each cycle
+// (what `enemy` is on average over a whole cycle, its rest counted: the endless tower's budget goes by it, flow.js)
+const PACE_MEAN = (PACE_CYCLE - PACE_BREATHER) / PACE_CYCLE * 0.975;
+// What costs the endless tower's budget nothing: who takes no heart.
+const FLOW_FREE = new Set(['magpie', 'gingerbread']);
 export function pacingAt(y) {
   const phase = ((y % PACE_CYCLE) + PACE_CYCLE) % PACE_CYCLE;
   if (phase >= PACE_CYCLE - PACE_BREATHER) return { breather: true, enemy: 0, dry: 0, short: 0, long: 1.6, gap: 0.85, sun: 1.6, lantern: 1.5 };
@@ -321,6 +326,7 @@ export class Level {
     this.rngImp = rng;           // the imps
     this.rngGinger = rng;        // the gingerbread men
     this.rngSnap = rng;          // the snapping plants
+    this.rngFlow = rng;          // the endless tower's casts and who of a row's candidates stands (flow.js)
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -346,6 +352,122 @@ export class Level {
   zone(y) { const room = this.room; return (room && ROOM_ZONE[room]) || zoneAt(y, this.zones); }
   // An element's zone multiplier at height y in this place (1 when the zone does not name it).
   zoneMul(y, element) { const m = this.zone(y).mul[element]; return m == null ? 1 : m; }
+
+  // --- the endless tower's flow (flow.js) --------------------------------------
+  // Is this tower built by flow.js? The endless one is; the towers keep their rules.
+  get flow() { return FLOW.on && !this.route && !this.place.vault; }
+  // How much a kind of creature is at home at height y, by the tiers and the zones (0: not at all). What is
+  // of the trees ends with them, a balcony's guard and pot begin where the balconies do.
+  livesAt(kind, y) {
+    const T = this.tierOf(y), z = (k) => this.zoneMul(y, k), trees = this.place.inside ? 1 : 1 - cloudAmount(y);
+    const railed = this.place.inside ? T.balcony * z('gallery') : cloudAmount(y) >= 1 ? T.balcony * z('balcony') : 0;
+    switch (kind) {
+      case 'crow': return T.crow * z('crow');
+      case 'ghost': return T.crow * z('ghost');
+      case 'wisp': return T.crow * WISP_SHARE * z('wisp');
+      case 'spider': return T.spider * z('spider') * trees;
+      case 'web': return T.spider * z('web');
+      case 'squirrel': return T.squirrel * z('squirrel') * trees;
+      case 'cat': return T.squirrel * z('cat');
+      case 'hedgehog': return T.squirrel * HOG_SHARE * z('hedgehog') * trees;
+      case 'imp': return T.squirrel * IMP_SHARE * z('imp');
+      case 'bat': return T.bat * z('bat') * trees;
+      case 'grabber': return T.grabber * z('grabber');
+      case 'gargoyle': return GARG_SHARE * z('gargoyle');
+      case 'guard': return railed > 0 ? T.guard * z('guard') : 0;
+      case 'pot': return railed > 0 ? T.pot * z('pot') : 0;
+    }
+    return 0;
+  }
+  // The height that says who is at home in the stretch a height is in: seven tenths up its climb.
+  stretchHome(y) { return Math.max(0, Math.floor(y / PACE_CYCLE)) * PACE_CYCLE + 0.7 * (PACE_CYCLE - PACE_BREATHER); }
+  // The cast of the stretch a height is in: { lead, cast } (the lead is the cast's first; one beside it in the
+  // first stretches, two from FLOW.supportFrom on). Whoever comes into the tower in this stretch (FLOW.debut)
+  // is its lead, and those who come with it are in its cast; the places left go to those known from the
+  // stretches below who are at home here, and not to the same ones as in the stretch before while there are
+  // others. Made once per stretch and place, on a stream of its own.
+  castOf(y) {
+    const k = Math.max(0, Math.floor(y / PACE_CYCLE)), key = this.place.name + ':' + k;
+    let c = this.casts.get(key);
+    if (c) return c;
+    const table = FLOW.debut[this.place.name] || [], r = this.rngFlow;
+    const at = this.stretchHome(y), size = 1 + (k < FLOW.supportFrom ? FLOW.support[0] : FLOW.support[1]);
+    const known = table.slice(0, k).flat().filter((kind) => this.livesAt(kind, at) > 0);
+    const before = this.casts.get(this.place.name + ':' + (k - 1));
+    const cast = (table[k] || []).slice(0, size);
+    if (!cast.length && known.length) {
+      const others = known.filter((kind) => !before || kind !== before.lead);
+      cast.push(r.pick(others.length ? others : known));
+    }
+    while (cast.length < size) {
+      const left = known.filter((kind) => !cast.includes(kind)), other = left.filter((kind) => !before || !before.cast.includes(kind));
+      if (!left.length) break;
+      cast.push(r.pick(other.length ? other : left));
+    }
+    c = { lead: cast[0] || null, cast };
+    this.casts.set(key, c);
+    return c;
+  }
+  // What a kind is in the stretch at height y: 2 its lead, 1 of its cast, 0 known and not in it, -1 not yet in
+  // the tower. Null: not a kind the casts are about (a room's own, a wisp in the dark inside, a thing that happens).
+  rankOf(y, kind) {
+    const table = FLOW.debut[this.place.name];
+    const d = table ? table.findIndex((row) => row.includes(kind)) : -1;
+    if (d < 0) return null;
+    if (d > Math.floor(y / PACE_CYCLE)) return -1;
+    const c = this.castOf(y);
+    return c.lead === kind ? 2 : c.cast.includes(kind) ? 1 : 0;
+  }
+  // A creature's chance in the row at height y: `base` (its tier chance and the pacing) times the zone's
+  // multiplier, and in the endless tower the stretch's cast on top of that: the lead likelier and never rarer
+  // than `leadAtLeast` (where it is at home at all), the others of the cast likelier too, nobody before its
+  // stretch. More candidates do not make more creatures (the budget says how many stand), they make the cast
+  // the ones who do.
+  chanceOf(y, kind, base) {
+    if (!this.flow) return base * this.zoneMul(y, kind);
+    const rank = this.rankOf(y, kind);
+    if (rank == null || rank === 0) return base * this.zoneMul(y, kind);
+    if (rank < 0) return 0;
+    // (a cast is at home in all of its stretch, where it is at home in most of it: the zones' borders are not the stretches')
+    const p = base * Math.max(this.zoneMul(y, kind), this.zoneMul(this.stretchHome(y), kind));
+    if (!(p > 0)) return 0;
+    return rank === 2 ? Math.max(p * FLOW.lead, FLOW.leadAtLeast) : Math.max(p * FLOW.with, FLOW.withAtLeast);
+  }
+  // The budget. What the row at y rolled (the creatures from index `n0` of the world's on) are candidates, and
+  // the budget says who stands: it has grown by the line's rate over the climb since the last row, with the
+  // pacing's wave, and a creature costs 1. The cast stands whenever there is 1 (in a random order, the lead
+  // more often first, the kind that stood last less often); anybody else only where the budget is full, which
+  // it is when the cast has not shown for a while, and never the kind that stood last. Who is no kind of the
+  // casts stands by its own rule and costs (a room's resident and a wisp in the dark inside are their place's
+  // own; the apprentice is planned), and so does a storm cloud's lightning (`storms` of them). Who costs no
+  // heart costs nothing.
+  flowAdmit(y, n0, P, storms) {
+    const F = FLOW, es = this.world.enemies, r = this.rngFlow;
+    const rate = Math.min(F.most, F.base + F.per100 * y / 10000);
+    const hold = lerp(F.hold[0], F.hold[1], clamp(y / F.holdTop, 0, 1));
+    this.bank = Math.min(hold, this.bank + rate * Math.max(0, y - this.flowY) / 10000 * P.enemy / PACE_MEAN);
+    this.flowY = y;
+    const full = this.bank >= hold - 0.02;
+    this.bank -= storms;
+    const cands = [];
+    for (let i = n0; i < es.length; i++) {
+      const e = es[i];
+      if (FLOW_FREE.has(e.kind)) continue;
+      const rank = this.rankOf(y, e.kind);
+      // (a place's own, by its own rule: a room's resident, a wisp where the lights are out; and the apprentice, who is planned)
+      if (rank == null) { this.bank -= 1; continue; }
+      const w = (rank === 2 ? 3 : rank === 0 ? 0.6 : 2) * (e.kind === this.flowLast ? 0.4 : 1);
+      cands.push({ e, cast: rank !== 0, at: -Math.log(1 - r.next()) / w });
+    }
+    this.bank = Math.max(this.bank, -1);
+    cands.sort((a, b) => a.at - b.at);
+    const gone = new Set();
+    for (const c of cands) {
+      if (this.bank >= 1 && (c.cast || (full && c.e.kind !== this.flowLast))) { this.bank -= 1; this.flowLast = c.e.kind; }
+      else gone.add(c.e);
+    }
+    if (gone.size) for (let i = es.length - 1; i >= n0; i--) if (gone.has(es[i])) es.splice(i, 1);
+  }
 
   reset() {
     this.zones = this.place.inside ? ZONES_INSIDE : ZONES;
@@ -380,6 +502,10 @@ export class Level {
     this.lastGingerRow = -9;     // row index of the last gingerbread man
     this.lastSnapRow = -9;       // row index of the last snapping plant
     this.lastPower = null;       // the kind of the last power-up (never twice in a row)
+    this.casts = new Map();      // the endless tower's stretches so far and their casts (castOf)
+    this.bank = 0;               // its budget: what is saved up for creatures (flowAdmit; one costs 1)
+    this.flowY = 0;              // the height the budget was last counted up to
+    this.flowLast = null;        // the kind that stood last (not the same again if another is there)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
     this.stage = this.route ? { ...stageAt(this.route, 0), base: 0, y0: 0 } : null;
     this.endNext = null;
@@ -455,6 +581,7 @@ export class Level {
     this.zones = this.place.inside ? ZONES_INSIDE : ZONES;
     this.nextY = y + gap; this.lastSafeY = y; this.pendingGapCap = null;
     this.netY = y + NET;
+    this.flowY = y; this.bank = Math.min(this.bank, 0.5);      // (the endless tower's budget: counted on from here, and nobody right behind a door)
     this.lastLayout = null; this.nextLayout = null;
     this.lastStubRow = -9; this.lastBalconyRow = this.rowIndex; this.updraftLane = null;
     this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
@@ -593,6 +720,24 @@ export class Level {
     return imp;
   }
 
+  // A room's own creature in the row at y (rooms.js: each lives in one room and nowhere else), each by its
+  // own rule on a stream of its own, after those who were on the ledges before it. Says how many of them
+  // stand that the endless tower's budget pays for (the gingerbread man costs no heart and so nothing).
+  residents(y, platforms, solid, P) {
+    if (!this.place.inside) return 0;
+    let n = 0;
+    // The kitchen's gingerbread man, after those who were on the ledges before him.
+    if (this.zone(y).room === 'kitchen' && !solid && this.rngGinger.chance(GINGER_SHARE) && this.rowIndex - this.lastGingerRow >= GINGER_ROWS && this.spawnGingerbread(platforms)) this.lastGingerRow = this.rowIndex;
+    // The greenhouse's snapping plant, after those who were on the ledges before it.
+    if (this.zone(y).room === 'greenhouse' && !solid && this.rngSnap.chance(SNAP_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastSnapRow >= SNAP_ROWS && this.spawnSnapper(platforms)) { this.lastSnapRow = this.rowIndex; n++; }
+    // The parlour's cuckoo clock, after those who were on the ledges before it.
+    if (this.zone(y).room === 'parlour' && !solid && this.rngCuckoo.chance(CUCKOO_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastCuckooRow >= CUCKOO_ROWS && this.spawnCuckoo(platforms)) { this.lastCuckooRow = this.rowIndex; n++; }
+    // The potion room's broom, after those who were on the ledges before it.
+    if (this.zone(y).room === 'potions' && !solid && this.rngBroom.chance(BROOM_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastBroomRow >= BROOM_ROWS && this.spawnBroom(platforms)) { this.lastBroomRow = this.rowIndex; n++; }
+    // The observatory's star sprite, round the hoop of planets.
+    if (this.zone(y).room === 'observatory' && !solid && this.rngStar.chance(STAR_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastStarRow >= STAR_ROWS && this.spawnStarSprite(platforms)) { this.lastStarRow = this.rowIndex; n++; }
+    return n;
+  }
   // A gingerbread man on a healthy ledge of this row that is long enough to land beside him (the long one first),
   // away from its free end, so that he has some way to run. One thing per ledge.
   spawnGingerbread(platforms) {
@@ -1046,7 +1191,8 @@ export class Level {
     const bounceVy = kinds.includes('bow') || kinds.includes('bell') ? SPRING_VY : platforms.every((p) => p.dry) ? WEAK_JUMP_VY : JUMP_VY;
     this.prevRowY = y; this.prevRowApex = bounceVy * bounceVy / (2 * GRAVITY);
 
-    if (y > 2200 && r.chance(T.crow * P.enemy * this.zoneMul(y, 'crow'))) {
+    const n0 = this.world.enemies.length;      // (from here on: this row's creatures, the endless tower's candidates)
+    if (y > 2200 && r.chance(this.chanceOf(y, 'crow', T.crow * P.enemy))) {
       const dir = r.sign();
       const cy = y + gap * r.range(0.4, 0.7);
       const cx = r.range(-W / 2, W / 2);
@@ -1061,16 +1207,16 @@ export class Level {
       this.nextApprenticeY = y + ra.range(APPRENTICE_EVERY[0], APPRENTICE_EVERY[1]) / am;
     }
     // A will-o'-the-wisp between this row and the next: in the deep forest's mist, and inside where the lights are out.
-    if (!solid && this.rngWisp.chance(this.place.inside ? (dark ? WISP_DARK : 0) : T.crow * WISP_SHARE * P.enemy * this.zoneMul(y, 'wisp'))) {
+    if (!solid && this.rngWisp.chance(this.place.inside ? (dark ? WISP_DARK : 0) : this.chanceOf(y, 'wisp', T.crow * WISP_SHARE * P.enemy))) {
       const rw = this.rngWisp;
       this.world.enemies.push(new Wisp(rw.range(-200, 200), y + gap * rw.range(0.4, 0.65), clamp((T.index - 2) / 2.5, 0, 1), this.child(rw)));
     }
     // The ghost is the inside's crow: the same tier chance, half the pace.
-    if (this.place.inside && y > 2200 && this.rngFauna.chance(T.crow * P.enemy * this.zoneMul(y, 'ghost'))) {
+    if (this.place.inside && y > 2200 && this.rngFauna.chance(this.chanceOf(y, 'ghost', T.crow * P.enemy))) {
       const rf = this.rngFauna;
       this.world.enemies.push(new Ghost(rf.range(-220, 220), y + gap * rf.range(0.4, 0.7), rf.sign(), rf.range(T.crowSpeed[0], T.crowSpeed[1]) * 0.45, clamp((T.index - 2) / 2.5, 0, 1), this.child(rf)));
     }
-    if (y > 6500 && r.chance(T.spider * P.enemy * this.zoneMul(y, 'spider'))) {
+    if (y > 6500 && r.chance(this.chanceOf(y, 'spider', T.spider * P.enemy))) {
       const branch = platforms.find((p) => p.kind === 'branchL' || p.kind === 'branchR');
       if (branch) {
         const sx = branch.x + r.range(-50, 50);
@@ -1079,37 +1225,35 @@ export class Level {
       }
     }
 
-    if (r.chance(T.squirrel * P.enemy * this.zoneMul(y, 'squirrel'))) this.spawnSquirrel(platforms);
+    if (r.chance(this.chanceOf(y, 'squirrel', T.squirrel * P.enemy))) this.spawnSquirrel(platforms);
     // Bats roll on their own stream, so the rows are the same with and without them.
-    if (this.rngFauna.chance(T.bat * P.enemy * this.zoneMul(y, 'bat'))) this.spawnBat(platforms);
+    if (this.rngFauna.chance(this.chanceOf(y, 'bat', T.bat * P.enemy))) this.spawnBat(platforms);
     // Webs (inside only, from 65 m as the spiders outside): the spider's tier chance.
-    if (this.place.inside && y > 6500 && this.rngFauna.chance(T.spider * P.enemy * this.zoneMul(y, 'web'))) this.spawnWeb(platforms);
+    if (this.place.inside && y > 6500 && this.rngFauna.chance(this.chanceOf(y, 'web', T.spider * P.enemy))) this.spawnWeb(platforms);
     // The witch's cat (inside only): the squirrel's tier chance, on the ledges as the squirrel is on the branches.
-    if (this.place.inside && this.rngFauna.chance(T.squirrel * P.enemy * this.zoneMul(y, 'cat'))) this.spawnCat(platforms);
+    if (this.place.inside && this.rngFauna.chance(this.chanceOf(y, 'cat', T.squirrel * P.enemy))) this.spawnCat(platforms);
     // The hedgehog (outside only), after those who were on the branches before him.
-    if (!this.place.inside && this.rngHog.chance(T.squirrel * HOG_SHARE * P.enemy * this.zoneMul(y, 'hedgehog'))) this.spawnHedgehog(platforms);
-    if (this.rngTower.chance(T.grabber * P.enemy * this.zoneMul(y, 'grabber'))) this.spawnGrabber(y, arrivalCam);
+    if (!this.place.inside && this.rngHog.chance(this.chanceOf(y, 'hedgehog', T.squirrel * HOG_SHARE * P.enemy))) this.spawnHedgehog(platforms);
+    if (this.rngTower.chance(this.chanceOf(y, 'grabber', T.grabber * P.enemy))) this.spawnGrabber(y, arrivalCam);
     // The living gargoyle (outside only), where the wall has a place for him.
-    if (!this.place.inside && this.rngGarg.chance(GARG_SHARE * P.enemy * this.zoneMul(y, 'gargoyle') * (1 + GARG_NIGHT * nightAlpha(y)))) this.spawnGargoyle(y, arrivalCam);
-    // The kitchen's gingerbread man, after those who were on the ledges before him.
-    if (this.place.inside && this.zone(y).room === 'kitchen' && !solid && this.rngGinger.chance(GINGER_SHARE) && this.rowIndex - this.lastGingerRow >= GINGER_ROWS && this.spawnGingerbread(platforms)) this.lastGingerRow = this.rowIndex;
-    // The greenhouse's snapping plant, after those who were on the ledges before it.
-    if (this.place.inside && this.zone(y).room === 'greenhouse' && !solid && this.rngSnap.chance(SNAP_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastSnapRow >= SNAP_ROWS && this.spawnSnapper(platforms)) this.lastSnapRow = this.rowIndex;
-    // The parlour's cuckoo clock, after those who were on the ledges before it.
-    if (this.place.inside && this.zone(y).room === 'parlour' && !solid && this.rngCuckoo.chance(CUCKOO_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastCuckooRow >= CUCKOO_ROWS && this.spawnCuckoo(platforms)) this.lastCuckooRow = this.rowIndex;
-    // The potion room's broom, after those who were on the ledges before it.
-    if (this.place.inside && this.zone(y).room === 'potions' && !solid && this.rngBroom.chance(BROOM_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastBroomRow >= BROOM_ROWS && this.spawnBroom(platforms)) this.lastBroomRow = this.rowIndex;
-    // The observatory's star sprite, round the hoop of planets.
-    if (this.place.inside && this.zone(y).room === 'observatory' && !solid && this.rngStar.chance(STAR_SHARE * Math.min(1, P.enemy)) && this.rowIndex - this.lastStarRow >= STAR_ROWS && this.spawnStarSprite(platforms)) this.lastStarRow = this.rowIndex;
+    if (!this.place.inside && this.rngGarg.chance(this.chanceOf(y, 'gargoyle', GARG_SHARE * P.enemy) * (1 + GARG_NIGHT * nightAlpha(y)))) this.spawnGargoyle(y, arrivalCam);
+    // A room's own (residents, below). In the endless tower they come after the budget has said who stands,
+    // so that nobody who does not stand has taken their ledge, and the budget pays for them afterwards.
+    if (!this.flow) this.residents(y, platforms, solid, P);
     // One thing per balcony (inside: per gallery), never on a dilapidated one: a guard, or a flowerpot.
     for (const p of platforms) {
       if ((p.kind !== 'balcony' && p.kind !== 'gallery') || p.dry) continue;
-      if (r.chance(T.guard * P.enemy * this.zoneMul(y, 'guard'))) this.world.enemies.push(new Guard(p, this.child()));
-      else if (r.chance(T.pot * P.enemy * this.zoneMul(y, 'pot'))) this.world.enemies.push(new Flowerpot(p, this.child()));
+      if (r.chance(this.chanceOf(y, 'guard', T.guard * P.enemy))) this.world.enemies.push(new Guard(p, this.child()));
+      else if (r.chance(this.chanceOf(y, 'pot', T.pot * P.enemy))) this.world.enemies.push(new Flowerpot(p, this.child()));
     }
 
     // The imp (outside only), after those who had their seats before him.
-    if (!this.place.inside && this.rngImp.chance(T.squirrel * IMP_SHARE * P.enemy * this.zoneMul(y, 'imp'))) this.spawnImp(platforms);
+    if (!this.place.inside && this.rngImp.chance(this.chanceOf(y, 'imp', T.squirrel * IMP_SHARE * P.enemy))) this.spawnImp(platforms);
+    // The endless tower's budget says who of them stands (flow.js).
+    if (this.flow) {
+      this.flowAdmit(y, n0, P, platforms.filter((p) => p.cloud === 'storm').length);
+      this.bank = Math.max(-1, this.bank - this.residents(y, platforms, solid, P));
+    }
 
     // --- pickups -----------------------------------------------------------
     // A stub is worth aiming for: most carry a small arc of suns.

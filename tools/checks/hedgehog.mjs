@@ -101,8 +101,10 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
 }
 
 // --- the rule ---
+// (its own rule, by which the towers' stages go: the endless tower's casts, flow.js, say on top of it in which
+// stretch it is met, and cast.mjs goes through those; `flow=0` is the tower without them)
 {
-  const page = await open('place=outside');
+  const page = await open('place=outside&flow=0');
   const plan = await page.evaluate(() => {
     const w = window.game.world, bands = { 0: 0, 120: 0, 250: 0, 400: 0 }, bad = [];
     w.level.gates = false;
