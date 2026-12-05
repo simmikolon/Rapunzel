@@ -286,7 +286,9 @@ which only copies the two folders together). The design document
   life lost, as they were; `TUNE='{"flow":{"on":false}}'` is the endless
   tower without its casts and its budget, as it was). Target for
   a good bold run: 0.8 to 1.5 hits per 100 m in every zone, median height
-  not collapsing, falls not above half the deaths.
+  not collapsing, falls not above half the deaths. (The endless tower
+  begins under that on purpose: its hits rise in a line from 0.3 at the
+  lawn to about 1.1 at 1200 m, `web/src/flow.js`.)
 - Checks before a push: `tools/checks/` (its README says what each does).
   `tools/checks/identity.sh` runs the simulator on fixed seeds against the
   reports in `tools/checks/baseline/`: a change that is only for the eye

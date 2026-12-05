@@ -479,6 +479,49 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The endless tower's flow, on its branch, not merged**
+  (`gameplay/endless-flow`; decision log, 2026-12-05; `flow.js`,
+  `level.js` castOf, chanceOf, flowAdmit; `tools/checks/cast.mjs`):
+  Simon found the endless mode a jumble, its difficulty no line and
+  at times far too much, and what takes a heart too often not seen
+  coming (a bird flies in, a guard's lance comes out of the side),
+  while one is busy with the flow, which matters most. To be put
+  right in the endless mode first and carried over to the towers
+  later; a free hand for how. Measured with a probe around the
+  simulator: seven kinds came into the tower at 120 m at once (hits
+  0.28 a run in the first 100 m, 0.95 in the second, then level for
+  good), a row rolled each kind by itself (up to seven creatures in
+  ten metres), a crow had been in the picture for 0.8 s when it hit
+  (it left by one edge and came back by the other, and made for his
+  height), a window guard was hidden until half a second before his
+  thrust. The branch gives the endless tower three rules, the
+  towers' stages keeping theirs. A cast: a stretch of 90 m has a
+  lead and one or two others, and a kind comes into the tower as its
+  stretch's lead (crow and spider, then squirrel and bat, hedgehog
+  and wisp, window guard and imp, gargoyle, balcony guard and
+  flowerpot; inside bat and web, guard and pike, ghost and cat). A
+  budget: 3 creatures to the first 100 m (1.5 inside), 1.15 more
+  with every 100 m, 16 at the most; a row's rolls are candidates and
+  the budget says who stands (no ten metres with more than four); a
+  room's own stands by its own rule; the witch dives from 180 m and
+  only into a calm picture. Seen first: a crow flies to and fro
+  inside the picture at its own height, a window guard stands at his
+  window with his pike upright and levels it for 0.75 s before the
+  thrust. `?flow=0` is the tower as it was, to compare. The bots,
+  as the game is played (three lives, doors open): a good bold run
+  from the lawn ends at a median of 1859 m (1327 m before), from the
+  hall at 2090 m (1313 m), hits to 100 m 0.88 (1.22), rising from
+  0.3 at the lawn to 1.1 at 1200 m where it had been 1.1 to 1.4 from
+  100 m on; a cautious kid 279 m (210 m). The five baselines are set
+  anew on the branch (one life: a good bold run outside 783 m, 376 m
+  before). What is left: none of it was played (below), and it is
+  easier than it was by the bots, which playing has to judge
+  (`FLOW.per100` makes the line steeper); every number is in `FLOW`.
+  Thought of and not built: a ring about what is in his way, a
+  softer throw after a hit, the witch (who takes most hearts now),
+  creatures of the sky's own (above the trees more than every third
+  creature is a crow), a stretch's name said as he comes into it;
+  and the towers.
 - **The good fairy, what is left:** Simon had it merged from a film
   and pictures: how it plays is to be found out. The towers are much
   easier with her (above), and their tuning was put off: his to look
@@ -495,7 +538,10 @@ from the checkout; nothing is on TestFlight yet.
   too:** `wisp.mjs` at its count (0.89 wisps per 100 m at the windows
   against 0.83 in the deep forest, where it wants fewer) and
   `magpie.mjs` by chance in about one run of three (one sun too many
-  by her nest). Neither was looked into.
+  by her nest). Neither was looked into. Found since, on `master`
+  as it is: `lessons.mjs` fails at the ring about the crow in its
+  picture (three runs of three), and `wisp.mjs` finds no wisp in its
+  dark stretch in about one visit in six.
 - **The music, what is left:** not one note was heard here. Simon
   heard renderings of each step (the second: really good; the third:
   all seems to fit) and had it merged; what he heard in the game on
@@ -682,6 +728,19 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The endless tower's flow (`gameplay/endless-flow`) was measured
+  with the bots and seen in still pictures of a headless browser
+  (the same frame of one tower by both rules: a window at 266 m
+  empty and with the guard at it, his pike levelled, the thrust; a
+  crow's path over five seconds; the check's pictures); not played,
+  not seen moving, not on a phone. To look at, best with `?flow=0`
+  beside it: whether the first 300 m are now too quiet, whether a
+  stretch reads as somebody's (the squirrels', the hedgehogs'),
+  whether the crow to and fro is seen in time and is not in the way
+  for good at a narrow place, whether the guard at his window reads
+  as "he will thrust" and 0.75 s are enough, whether a room is too
+  full of its own (plants, brooms), and how long a round is now.
 
 - The good fairy was seen here in still pictures of a headless
   browser and in a film of frames taken as the world was stepped by

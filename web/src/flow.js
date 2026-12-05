@@ -18,9 +18,10 @@ import { W } from './config.js';
 //    or two new ones to a stretch and none before its stretch; once all are known the casts take turns, so
 //    that what changes is who is there, stretch by stretch, and not that all are there at once.
 //  - A budget. So many creatures to 100 m of climb, a line that rises with the height (`base`, `per100`,
-//    `most`), a little under it at a stretch's start and over it at its end (the pacing's wave), none in the
-//    rest. What a row rolls are candidates; the budget says how many of them stand, so that there is no heap
-//    and no gap, and the witch's dive waits until the picture is calm.
+//    `most`: the densest the tower was, reached at 1130 m), a little under it at a stretch's start and over it
+//    at its end (the pacing's wave), none in the rest. What a row rolls are candidates; the budget says how
+//    many of them stand, so that there is no heap and no gap, and the witch's dive waits until the picture is
+//    calm.
 //  - Seen first. A crow no longer leaves the picture to come back by the other edge, nor makes for his
 //    height: it flies to and fro between the trunks at its own height, never faster than `crow.most`. A
 //    window guard stands at his window with his pike upright for as long as the window is in the picture,
@@ -28,8 +29,9 @@ import { W } from './config.js';
 // `?flow=0` is a visit to the tower as it was; the simulator takes `TUNE='{"flow":{"on":false}}'`.
 export const FLOW = {
   on: true,
-  // the budget: creatures to 100 m of climb. At the lawn, more with every 100 m, and the most there are.
-  base: 3, per100: 1.15, most: 11,
+  // the budget: creatures to 100 m of climb. At the foot (the lawn outside, the hall inside: each as gentle as it
+  // was), more with every 100 m, and the most there are.
+  base: { outside: 3, inside: 1.5 }, per100: 1.15, most: 16,
   // what can be saved up (a creature costs 1): at the lawn, at `holdTop` px and above. Under 2 no row has two.
   hold: [1.25, 2.2], holdTop: 60000,
   // a stretch's cast: so many beside the lead (in the first stretches, and from stretch `supportFrom` on); how much

@@ -94,15 +94,15 @@ const read = (pl, N, top, place) => {
 };
 {
   const page = await open('place=outside');
-  const N = 12, top = 100000;
+  const N = 12, top = 130000;
   const now = read(await plan(page, 'outside', N, top, true), N, top, 'outside'), old = read(await plan(page, 'outside', N, top, false), N, top, 'outside');
   check('outside, a stretch has a cast: its lead is who comes into the tower there, two in the cast of the first three stretches and three from then on, all of them known by then, and once all are known no lead twice running',
     now.leads.every(Boolean) && now.sizes === '2 then 3' && now.unknown === 0 && now.sameLead === 0, { leads: now.leads, sizes: now.sizes, unknown: now.unknown, sameLead: now.sameLead });
   check('nobody stands before its stretch', now.early.length === 0, now.early.slice(0, 8));
   check('who stands is mostly the cast, the lead more than a third of them, and few stretches are without their lead', now.castShare >= 0.7 && now.leadOf >= 0.34 && now.noLead <= 0.2, { castShare: now.castShare, leadOf: now.leadOf, stretchesWithoutLead: now.noLead });
   const p = now.per100m, mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
-  check('how many stand rises with the height: about three to the first 100 m, about ten to the tenth, each third of the way more than the one before',
-    p[0] >= 2 && p[0] <= 4.5 && p[9] >= 8 && p[9] <= 12.5 && mean(p.slice(0, 3)) < mean(p.slice(3, 6)) - 1 && mean(p.slice(3, 6)) < mean(p.slice(6, 10)) - 1, { per100m: p });
+  check('how many stand rises with the height: about three to the first 100 m, nine and more to the tenth, never more than the budget\'s sixteen, each stretch of the way more than the one before',
+    p[0] >= 2 && p[0] <= 4.5 && p[9] >= 9 && p[9] <= 16 && Math.max(...p) <= 18 && mean(p.slice(0, 3)) < mean(p.slice(3, 6)) - 1 && mean(p.slice(3, 6)) < mean(p.slice(6, 10)) - 1 && mean(p.slice(6, 10)) < mean(p.slice(10, 13)) - 1, { per100m: p });
   check('no heap: no ten metres with more than four, three in few of them, nobody in a stretch\'s rest', now.tenMetres.most <= 4 && now.tenMetres.threeAndMore <= 0.08 && now.inRest.length === 0, { ...now.tenMetres, inRest: now.inRest.slice(0, 6) });
   check('between 120 m and 180 m four kinds are met at the most (the first two stretches\' own)', now.kindsFrom120.length <= 4, now.kindsFrom120);
   check('the old rules on the same seeds (FLOW.on false): seven kinds and more from 120 m, heaps of five and more, and a step at 100 m',
@@ -116,7 +116,7 @@ const read = (pl, N, top, place) => {
   check('inside the same: the cast of every stretch, nobody before its stretch, the cast are who stand', now.leads.every(Boolean) && now.sizes === '2 then 3' && now.unknown === 0 && now.sameLead === 0 && now.early.length === 0 && now.castShare >= 0.7 && now.noLead <= 0.2,
     { leads: now.leads, sizes: now.sizes, early: now.early.slice(0, 6), castShare: now.castShare, stretchesWithoutLead: now.noLead });
   const p = now.per100m, mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
-  check('and the budget: rising with the height, no ten metres with more than four, nobody in a stretch\'s rest (but a wisp where the lights are out)', p[0] >= 2 && p[0] <= 4.5 && mean(p.slice(0, 3)) < mean(p.slice(3, 6)) - 1 && mean(p.slice(3, 6)) < mean(p.slice(6, 13)) - 1 && now.tenMetres.most <= 4 && now.inRest.length === 0,
+  check('and the budget: a gentler start in the hall (about one and a half to the first 100 m), rising with the height, no ten metres with more than four, nobody in a stretch\'s rest (but a wisp where the lights are out)', p[0] >= 0.8 && p[0] <= 2.8 && Math.max(...p) <= 18 && mean(p.slice(0, 3)) < mean(p.slice(3, 6)) - 1 && mean(p.slice(3, 6)) < mean(p.slice(6, 10)) - 1 && mean(p.slice(6, 10)) < mean(p.slice(10, 13)) - 1 && now.tenMetres.most <= 4 && now.inRest.length === 0,
     { per100m: p, ...now.tenMetres, inRest: now.inRest.slice(0, 6) });
   // a room's own stands by its own rule: some to every 100 m of its room, and nowhere else
   const own = { snapper: 'greenhouse', cuckoo: 'parlour', broom: 'potions', starsprite: 'observatory' }, per = {}, astray = [];

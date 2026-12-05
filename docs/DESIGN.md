@@ -394,9 +394,10 @@ is a pool to draw from, not a promise.
   casts take turns, no lead twice running. The cast's rolls are
   likelier; who is known and not in the cast stands only where the
   cast has left room. How many stand is a budget: 3 creatures to the
-  first 100 m and 1.15 more with every 100 m, 11 at the most, a little
-  under that line at a stretch's start and over it at its end, none in
-  its rest; a row's rolls are candidates and the budget says who of
+  first 100 m (1.5 inside, where the hall is the gentle part) and 1.15
+  more with every 100 m, 16 at the most (the densest the tower was,
+  reached at 1130 m), a little under that line at a stretch's start
+  and over it at its end, none in its rest; a row's rolls are candidates and the budget says who of
   them stands, so there is no heap (no ten metres with more than
   four, where there were up to seven). A room's own creature and a
   wisp where the lights are out stand by their own rules and the
@@ -2388,7 +2389,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
-| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn (`base`), 1.15 more with every 100 m (`per100`), 11 at the most (`most`); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`) |
+| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`) |
 | The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); she comes in the towers too (`towers`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); time stands still from then until his boost; the bubble waits with his feet 260 px under the top of the lowest thing that holds (`under`: a boost from rest rises 536 px, so he clears it by 276 px), itself at least 590 px above the picture's bottom edge (`min`) and inside the picture; a boost counts 0.35 s after the bubble is there (`ready`) and is free; nothing touches him in the bubble nor for 2 s after it (`grace`); the tower behind is dimmed by 0.36 (`hush`, 0 is not at all); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), looks after him for 0.8 s (`stay`) and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
@@ -7379,3 +7380,221 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Not done: nothing counts her rescues in the stats (a life lost is
     counted as before); the towers' screen does not say that the
     endless climb has lives; her looks are the scene's first drawing.
+- 2026-12-05: The endless tower's flow: a cast, a budget, seen first
+  (`gameplay/endless-flow`; `web/src/flow.js` FLOW; `level.js` castOf,
+  chanceOf, flowAdmit, residents; `enemies.js` Crow.patrol, Grabber;
+  `world.js` flow, creaturesInView). Simon, having played the endless
+  mode with all that is in it now: it is a jumble, there is a thin
+  thread through it but it builds up oddly; how hard it is does not go
+  up in a line and is at times far too much; and one is in the flow
+  of the game and then a bird flies in and the prince is dead, or a
+  guard comes out of the side and holds out his lance, with no warning.
+  One is busy with the flow and does not take the enemies in, so they
+  come out of nothing, and that must not be: the flow matters most to
+  us, and as it is the game can be frustrating. His plan: put it right
+  in the endless mode now and carry it over to the towers later. A
+  free hand for how: analyse it, bring ideas.
+  - Measured first, with a probe around the simulator (a script in the
+    scratch directory, nothing in the repository: it writes down every
+    creature that is in the picture and every hit, with how long the
+    creature had been seen; 40 good bold runs outside and 40 inside,
+    doors shut, to 1200 m with lives to spare so that every height is
+    reached by every run; 40 cautious kids to 600 m):
+    - No line. Outside a run met 3.4 creatures in its first 100 m and
+      10.6 in its second, then 10 to 16 at every height; it was hit
+      0.28 times in the first 100 m, 0.95 times in the second, and
+      1.1 to 1.5 times in every 100 m from there to 1200 m. Three
+      kinds were met below 100 m, ten in the next 100 m, thirteen from
+      300 m: seven come into the tower at 120 m at once (the deep
+      forest's zone and a tier begin there). That is the step, and
+      after it nothing changes any more: above 400 m four creatures in
+      ten are crows at every height. Inside the same shape (0.17,
+      0.78, 1.43, then 1.2 to 1.7).
+    - Heaps. A row rolled every kind by itself, so of the ten-metre
+      stretches with anybody in them one in six had three to seven,
+      and up to eight creatures were in the picture at once.
+    - Not seen coming. A quarter of all hits were crows (26 %), and a
+      crow had been in the picture for a median of 0.82 s when it hit,
+      two in three for under a second: it left the picture by one
+      edge and came back in by the other, made for the prince's height
+      when he was near, and flew a third faster then. A window guard
+      was not to be seen until half a second before his thrust: every
+      one of his hits came within a second of his showing. (The witch,
+      19 %, announces herself for seconds.) Three falls in ten came
+      within 2.5 s of a hit.
+    - Lives lost on the way to 1200 m: 2.5 a run outside, 2.8 inside;
+      a cautious kid 9.4 on the way to 600 m.
+  - Decided: the endless tower has rules of its own, three of them,
+    in a module of its own (`flow.js`); the towers' stages keep theirs
+    until these have been played (his order of things). `FLOW.on`
+    false is the endless tower as it was, on the same random streams
+    in the same order, so the old numbers can be had at any time
+    (`?flow=0` for a visit, which counts nothing in the stats;
+    `TUNE='{"flow":{"on":false}}'` in the simulator).
+    - A cast. The tower was already a row of stretches (the pacing's
+      cycle of 90 m: 75 m that build up, 15 m of rest); now a stretch
+      has a cast, a lead and one other in the first three stretches,
+      two others from then on. A kind comes into the tower as its
+      stretch's lead, one or two new ones to a stretch and nobody
+      before its stretch (`FLOW.debut`: outside crow and spider,
+      squirrel and bat, hedgehog and wisp, window guard and imp,
+      gargoyle, balcony guard and flowerpot; inside bat and web, guard
+      and pike, ghost and cat: the order the zones had them in, drawn
+      apart). Once all are known the cast is drawn from those who are
+      at home at that height, no lead twice running and not the cast
+      of the stretch before while there are others. The lead's roll in
+      a row is 2.6 times as likely and never under a half, the others'
+      1.6 times; who is known and not in the cast stands only where
+      the cast has left room (below). So what changes on the way up is
+      who is there, a stretch at a time, and a new creature is met as
+      a lead: often, and nearly by itself, which is how its ways are
+      learnt. That is the thread.
+    - A budget. How many creatures stand is no longer the sum of the
+      rolls: it is a line, 3 to the first 100 m (1.5 inside) and 1.15
+      more with every 100 m to 16 at the most (the densest the tower
+      was, reached at 1130 m), with the pacing's wave on it and none
+      in a rest. A
+      row's rolls are candidates; what has been saved up since the
+      last creature says how many of them stand (one costs 1, and at
+      most 1.25 can be saved up at the lawn, 2.2 from 600 m: under 2
+      no row has two). The cast stands whenever there is 1; anybody
+      else only when the store is full, which it is when the cast has
+      not shown for a while, and never the kind that stood last. What
+      cannot be taken back stands and is paid for: the apprentice (who
+      is planned), a storm cloud's lightning, a wisp where the lights
+      are out inside, a room's own creature. Who costs no heart (the
+      magpie, the gingerbread man) costs nothing.
+    - Seen first. A crow in the endless tower flies to and fro between
+      the trunks, turning 78 px inside the picture's edge, at its own
+      height whatever the prince does, and at 270 px/s at the most
+      (the highest tier's crows had 300 to 420 px/s, and a third more
+      once they had seen him). A window
+      guard stands at his window, his head up and his pike upright
+      beside him, for as long as the window is in the picture; with
+      the prince in reach he levels the pike at him for 0.75 s, a
+      little over half the way down and harmless yet, and thrusts
+      from there. So the thrust is seen coming, and where it will go.
+      A mark at the picture's edge for what is about to come in was
+      thought of and left: the crow's trouble was that it could not
+      be seen where it mattered, and a mark is one more thing to read.
+    - The witch's first dive is due from 180 m (120 m), so that the
+      second stretch has the squirrel and the bat to itself, and she
+      sets out only while at most one creature is in the picture.
+    - A room's own creature. The first version let the budget choose
+      among them as among the rest, and the checks found the cuckoo,
+      the broom and the plant at half their number: candidates who
+      then did not stand had taken their ledges. So a room's own is
+      rolled after the budget has said who stands, by its own rule as
+      before, and the budget pays afterwards. With fewer of the
+      others on the ledges there are more of them than there were
+      (to 100 m of its room: the plant 1.4 to 3.9, the broom 1.8 to
+      3.8, the cuckoo 1.2 to 1.7, the star sprite 2.0 as before): a
+      room is its resident's now. Left so; each has its share in
+      `level.js` if it is too much.
+    - The line's top and its foot, set by the first measurement. The
+      first version stopped at 11 to 100 m (what the tower had from
+      300 m on, outside). The bots then found a tower that was level
+      from 600 m and far easier than it had been: as it is played
+      (three lives, doors open) a good bold run ended at a median of
+      2116 m, where it had been 1327 m, a third of the runs at the
+      simulator's cap of 3000 m, with 0.85 hits to 100 m at every
+      height above 500 m (1.3 before). So a good part of what made
+      the old tower hard was the heaps and what was not seen; and a
+      line that stops at 600 m is no line. It goes on to 16 now. And
+      the hall: 3 to the first 100 m were twice what the hall had
+      (1.2), with the bat as its lead, and a bold kid was hit there
+      0.61 times where it had been 0.16; the inside starts at 1.5.
+    - Looked at and left as he is: the balcony's (and the gallery's)
+      guard. His hits come a median of 0.2 s after his wind-up
+      begins, which is not his thrust (that comes after 0.35 s): the
+      bot ran into him, and he had been in the picture for 1.4 to
+      1.8 s. Not a matter of warning.
+  - Measured after, the same probe and runs (the old rules before
+    the arrow):
+    - Outside, hits a run in each 100 m to 1200 m: 0.28, 0.95, 1.18,
+      1.43, 1.27, 1.15, 1.35, 1.50, 1.07, 1.35, 0.88, 1.25 to 0.30,
+      0.57, 0.42, 0.68, 0.70, 1.05, 1.02, 1.05, 1.07, 1.10, 1.13,
+      0.93. Creatures met in each 100 m: 3.4, 10.6, 11.7, 16.1, 12.3,
+      10.0, then 10 to 12, to 3.0, 4.6, 6.0, 8.8, 8.0, 9.5, 9.7,
+      10.9, 10.1, 11.8, 11.2, 13.0 (under the budget's line from
+      800 m: above the trees there are not candidates enough for
+      it). Ten metres with three and more: one stretch in six to one
+      in fourteen, none with more than four (seven before). Lives
+      lost 2.5 to 1.8 a run.
+    - The crow: 144 hits to 76, in the picture a median of 0.82 s to
+      1.72 s before a hit, under a second 65 % to 22 %. The window
+      guard: in the picture 2.7 s before a hit, his wind-up begun
+      0.8 s before; he hits as often as he did (52 and 54). The witch
+      takes the most hearts now (104 and 105 hits, 19 % to 26 %).
+    - Inside: 0.17, 0.78, 1.43, 1.25, 1.55, 1.38, 1.15, 1.32, 1.23,
+      1.70, 1.27, 1.70 to 0.20, 0.55, 0.35, 0.65, 0.70, 0.82, 0.70,
+      1.10, 0.85, 1.05, 1.05, 1.23; creatures met 1.2, 8.8, 14.7,
+      19.9 and 10 to 20 above, to 1.1, 3.9, 3.4, 5.5, 6.1, 7.7, 8.4,
+      8.4, 9.4, 10.4, 8.8, 11.3. Lives lost 2.8 to 1.2 a run. The
+      pike from a pillar's hatch had been seen for 0.63 s before it
+      hit, and is seen for 2.4 s now. The bat is two hits in five in
+      there (36 % before).
+    - A cautious kid outside to 600 m: hits 1.20, 3.05, 3.60, 4.78,
+      3.88, 3.73 to 1.15, 1.82, 2.05, 2.52, 3.10, 3.33; lives lost
+      9.4 to 8.1 a run, four in five of them falls. A line now, and
+      still far over what a good run has: a kid's trouble is the
+      falling, not who is met.
+    - The game as it is played (three lives, the good fairy, doors
+      and treasuries open, 40 runs, cap 3000 m): a good bold run
+      from the lawn ends at a median of 1327 m to 1859 m (hits to
+      100 m 1.22 to 0.88; 1 and 5 runs at the cap), from the hall
+      1313 m to 2090 m (1.22 to 0.92; 0 and 7 at the cap); a
+      cautious kid from the lawn 210 m to 279 m (2.44 to 1.50), a
+      bold kid from the hall 294 m to 322 m (1.77 to 0.91). Hits by
+      height, a good bold run from the lawn: 0.27 in the first
+      100 m, then 1.1 to 1.4 at every height, to 0.30, 0.43 (to
+      300 m), 0.73 (to 600 m), 0.98 (to 900 m), 1.03 (to 1200 m),
+      1.10 (to 1600 m) and about 1.0 above. So it is easier than it
+      was, most of all below 600 m, and a good run is two to three
+      fifths longer; whether that is too much is for playing to say,
+      and `per100` is the number that makes the line steeper.
+  - The five baselines (one life, doors shut) are set anew on
+    purpose: outside a good bold run median 376 m to 783 m (mean
+    470 m to 745 m, hits 1.00 to 0.79 to 100 m, falls 45 % to 38 %
+    of the deaths), a cautious kid 104 m to 92 m (mean 103 m to
+    111 m, hits 1.75 to 1.22, falls 70 % to 97 %: he is hardly ever
+    caught any more, he falls), the sky from 450 m 712 m to 965 m
+    (hits 1.33 to 1.12); inside a good bold run 402 m to 884 m (hits
+    1.17 to 0.76), a bold kid 100 m to 97 m (hits 0.92 to 0.61,
+    falls 84 % to 97 %).
+    Under `TUNE='{"flow":{"on":false}}'` identity.sh says "same" for
+    all five against the reports kept before this: the old rules are
+    untouched, and with them the towers' stages.
+  - How it was checked: `tools/checks/cast.mjs` (the casts and who
+    comes in when on twelve seeds outside and inside, nobody before
+    its stretch, the cast's share of who stands, the budget's line,
+    no heaps, the rests, a room's own; the same seeds by the old
+    rules; a crow stepped by hand, by both rules; the window guard
+    waiting, levelling, thrusting, by both rules; the witch's first
+    dive and her wait; a tower; `?flow=0`). The creatures' own checks
+    passed but for three whose last section counts where a creature
+    stands in the endless tower (`hedgehog.mjs`, `imp.mjs`,
+    `wisp.mjs`): those count its own rule, so they open the tower
+    with `flow=0` now. Found on the way and left, the same on
+    `master`: `lessons.mjs` fails at the ring about the crow (three
+    runs of three, one of them on `master` itself), `wisp.mjs` fails
+    its count as before, and its dark stretch has no wisp in about
+    one visit in six by either rule.
+    Seen in still pictures of a headless browser (the same frame of
+    one tower by both rules: a window at 266 m with nobody in it and
+    with the guard at it, his pike levelled, the thrust; a crow's
+    path over five seconds at 424 m): not played, not seen moving,
+    not on a phone.
+  - Not done, and thought of: a mark on what is in his way (a ring
+    about the nearest creature in his path, as the lessons ring the
+    crow): the attention itself, which no rule of placing gives. A
+    softer throw after a hit: a fall in four still comes within 2.5 s
+    of one outside. The witch, who takes most hearts now. The sky:
+    above the trees only six kinds are left to cast and more than
+    every third creature met is a crow; it wants creatures of its
+    own (the roster to come). Above 1130 m the tower is level, as it
+    always was from 700 m (the tiers end there): an endless line
+    would want something other than more creatures to rise by. A
+    stretch's name said as he comes into it. The towers' stages: a
+    theme could name its cast as it names its wall. The simulator's
+    bots know nothing of a levelled pike.

@@ -443,7 +443,7 @@ export class Level {
   // heart costs nothing.
   flowAdmit(y, n0, P, storms) {
     const F = FLOW, es = this.world.enemies, r = this.rngFlow;
-    const rate = Math.min(F.most, F.base + F.per100 * y / 10000);
+    const rate = Math.min(F.most, (F.base[this.place.name] || 0) + F.per100 * y / 10000);
     const hold = lerp(F.hold[0], F.hold[1], clamp(y / F.holdTop, 0, 1));
     this.bank = Math.min(hold, this.bank + rate * Math.max(0, y - this.flowY) / 10000 * P.enemy / PACE_MEAN);
     this.flowY = y;
