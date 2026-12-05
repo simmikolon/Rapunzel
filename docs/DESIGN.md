@@ -8460,5 +8460,20 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     left, 122 m on average, 30 % of the climb in them; hits in them
     1.25, outside 1.51. So a room is about as hard as the outside at
     its height, a little easier for a kid, and nobody gets further
-    by staying inside any more. The five baselines are measured
-    without gates and do not know the rooms.
+    by staying inside any more. And the bots as they are, the game
+    as played (40 runs, three lives, doors open, to 3000 m; the same
+    command on the waves' branch and on this one): a good bold run
+    median 2862 m and 3000 m (the cap, reached by 17 runs and by
+    23), mean 2671 m and 2776 m, hits 0.74 and 0.81; 1.4 rooms a
+    run, all 55 left by their door, 6 % of the climb in them, hits
+    in them 0.53 and outside 0.83; treasuries 43 and 12. A cautious
+    kid: median 383 m and 360 m, mean 435 m and 416 m, hits 1.37
+    and 1.61; 0.7 rooms a run, 19 % of the climb in them, hits in
+    them 1.42 and outside 1.65; treasuries 13 and 7. The kid is hit
+    more because less of his climb is inside: he used to go in at
+    the first door that suited him and stay, and the low inside was
+    the gentlest place there is; now he is out again after a room
+    (crows 56 to 70, the witch 12 to 20). So a good player gets as
+    far, a careful beginner a little less far (6 % in the median),
+    and has fewer treasuries to heal in. The five baselines are
+    measured without gates and do not know the rooms.

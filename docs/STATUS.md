@@ -582,6 +582,10 @@ from the checkout; nothing is on TestFlight yet.
   end: a good bold run median 2944 m (3000 m), hits to 100 m 0.76
   (0.71), a third of the climb in rooms, hits in them 0.73 and
   outside 0.77; a cautious kid 365 m (398 m), hits 1.43 (1.35). The
+  bots as they are (40 runs, to 3000 m, against the waves' branch):
+  a good bold run reaches the cap in 23 runs (17), hits 0.81 (0.74);
+  a cautious kid 360 m (383 m), hits 1.61 (1.37): he used to stay
+  in the gentle low inside and is out again after a room now. The
   five baselines (no gates) are the same. Open, for play to say: the
   length, whether the way out reads at once, whether a third of the
   rooms with a treasury is too few (a golden door came every 20 to
