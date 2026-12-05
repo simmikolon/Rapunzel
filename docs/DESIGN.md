@@ -537,15 +537,23 @@ is a pool to draw from, not a promise.
   kitchen, greenhouse: below 400 m), the dark rooms from 500 m on.
   A room is its zone and its looks at whatever height its door is
   (the kitchen at 150 m, the hall at 2000 m), with its own creature;
-  how many stand is the flow's matter and goes by the height as
-  everywhere, so a room is as hard as the tower around it. No door
-  leads out on the way. The room ends as a stage does: the first
-  rest's floor that lies 80 m or more above the way in (so a room is
-  80 to 170 m, by where in a stretch its door was), the rest's gift
-  on it, the door out 270 px over it at one side, nothing above; the
-  picture stays with that floor until he has gone through, "To the
-  door!" is said, and who drops out of the picture there is carried
-  back up. Through the door he is outside again at that height (the
+  how many stand goes by the height, on the outside's line, so a
+  room is as hard as the tower around it. And a room is a stretch of
+  its own (`visit.arc`, after Simon found some rooms nearly empty):
+  the wave counts from its door and not by the height. Its length is
+  rolled, 80 to 170 m; up to 120 m it is one arc, longer two with a
+  rest's floor and its gift between. An arc in a room has nobody of
+  the cast in its first 5 m, then its lead for certain and alone for
+  10 m, begins at 0.6 of its peak (a stretch outside at 0.2: a room
+  is entered by choice and is inhabited from its door), peaks at
+  four fifths and falls off to its last floor. Its cast is of those
+  who live in the room, whoever has come into the tower by the
+  height. No door leads out on the way. The room ends as a stage
+  does: where its last arc ends a floor across the width, the
+  rest's gift on it, the door out 270 px over it at one side,
+  nothing above; the picture stays with that floor until he has
+  gone through, "To the door!" is said, and who drops out of the
+  picture there is carried back up. Through the door he is outside again at that height (the
   height counts through), and the next door comes 100 to 160 m
   above. The dark rooms are the guard rooms with the lights out from
   3 m inside, for 90 m at the most, and on again before the end. A
@@ -2558,7 +2566,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
-| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`); a hit gives a hop of 900 px/s at the least, leaves him all he had of the way up and throws him aside at 220 px/s (`hurt`: `hop`, `keep` 1, `side`; `keep` 0 and `side` 380 are the throw as it was); whoever bites can be come down on (`pogo` true; false is the five as they were: the witch, her scissors, a window guard's pike, a flowerpot, a flask); the witch keeps 640 px above his feet until she dives (`witch.keep`; she follows his climb at 8 a second crossing and 20 taking aim, `follow`, `followAim`), hovers 0.55 s at the far edge before the dive (`windup`), leads him sideways by 0.25 s of his way and not upward (`lead`), dives at 620 px/s at 180 m rising to 860 px/s at 800 m (`dive`, `diveTop`) and is never with him in under 0.8 s (`least`); `witch` null is her as she was (the dive at once, 860 px/s everywhere, no keeping above); a guard on a balcony or a gallery sees him from 420 px under his floor (`guard.below`; 100 as it was), thrusts 0.7 s after the "!" at the soonest (`windup`; 0.35 s, whether he was there or not), stands down after 1.2 s out of sight (`lose`), steps 24 px back and forward (`step`: the thrust reaches 64 px past his body, 90 as it was), and needs 2.5 s once his halberd has been come down on (`parried`); `guard` null is him as he was (his body costs a heart); a bat, woken, drops clear of its roost for 0.3 s, 90 px down and 70 px aside, before its pass (`bat`: `drop`, `fall`, `back`; null is the bat as it was, biting from the moment it lets go); a pogo on a creature gives back 0.5 of a charge (`chain.boost`), a chain's second link and every further one 0.5 more (`more`) and a sun for every link after the first, 3 at the most (`suns`), and the pogo throws him up at 1500, 1650 and 1800 px/s off the first, second and every further link (`vy`); a creature is a link once; `chain` null is a pogo as it was (1500 px/s, no boost back); he lands on the end of what he comes down past by no more than 16 px (`edge.reach`; 0 or `edge` null: only where his body is over it); a guard and a window guard say a word in a speech bubble as they level their weapon (`say.guard`, `say.grabber` the words, another one each time; it pops up in 0.16 s, `pop`, and fades in 0.22 s after the thrust, `fade`; `say` null: the "!" as it was); a stretch is an arc (`wave`): a quiet beginning of 15 m (`intro`) at 0.2 of the peak's budget (`calm`) where only the lead stands, the peak 60 m in (`peakAt`), 0.3 of it where the rest begins (`tail`), in all as many as the line says (`level` 1; the peak is 2.3 times the line then) and 0.85 of that in the tower's first stretch (`first`); a balcony or a gallery 4 times as likely until a lead who stands on one has stood (`seat`), and nobody but the lead until one has, up to 30 m in (`meetBy`); above the line's end the peak 0.6 higher with every 1000 m, 1.5 at the most (`more`, `moreTop`); crumbling and short branches 0.8 to 1.2 of the tier's chance up to the peak (`dry`); the rest's first row a floor across the width (`floor`) with its gift 120 to 200 px beside the middle (`gift`), a heart if he is missing one, else a lantern; no hearts by chance beside it (`hearts` false); `wave` null is a stretch as it was (a rise from 0.92 to 1.48 of the line, no floor, hearts by chance); no more than 5 creatures in ten metres (`heap`); a door from outside leads into a room (`visit`; null: the inside without end and doors both ways, as it was): one of ten from a shuffled bag (`themes`), below 400 m one of the gentle four (`gentle`, `gentleTo`), the dark rooms from 500 m (`darkFrom`) with the lights out from 3 m inside for 90 m at the most (`darkMost`) and on again 12 m before the end (`lit`); the room ends with the first rest's floor 80 m or more above the way in (`min`: 80 to 170 m), the door out 270 px over it (`doorGap`), the picture kept with the floor 110 px above its lower edge (`shown`); nothing long is begun in its last 25 m (`late`); a golden door in 0.35 of the rooms (`vault`), from 15 m inside to where the treasury (41 m as planned) lets him out 6 m under the end; outside again the next door 100 to 160 m above (`GATE_EVERY`) |
+| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`); a hit gives a hop of 900 px/s at the least, leaves him all he had of the way up and throws him aside at 220 px/s (`hurt`: `hop`, `keep` 1, `side`; `keep` 0 and `side` 380 are the throw as it was); whoever bites can be come down on (`pogo` true; false is the five as they were: the witch, her scissors, a window guard's pike, a flowerpot, a flask); the witch keeps 640 px above his feet until she dives (`witch.keep`; she follows his climb at 8 a second crossing and 20 taking aim, `follow`, `followAim`), hovers 0.55 s at the far edge before the dive (`windup`), leads him sideways by 0.25 s of his way and not upward (`lead`), dives at 620 px/s at 180 m rising to 860 px/s at 800 m (`dive`, `diveTop`) and is never with him in under 0.8 s (`least`); `witch` null is her as she was (the dive at once, 860 px/s everywhere, no keeping above); a guard on a balcony or a gallery sees him from 420 px under his floor (`guard.below`; 100 as it was), thrusts 0.7 s after the "!" at the soonest (`windup`; 0.35 s, whether he was there or not), stands down after 1.2 s out of sight (`lose`), steps 24 px back and forward (`step`: the thrust reaches 64 px past his body, 90 as it was), and needs 2.5 s once his halberd has been come down on (`parried`); `guard` null is him as he was (his body costs a heart); a bat, woken, drops clear of its roost for 0.3 s, 90 px down and 70 px aside, before its pass (`bat`: `drop`, `fall`, `back`; null is the bat as it was, biting from the moment it lets go); a pogo on a creature gives back 0.5 of a charge (`chain.boost`), a chain's second link and every further one 0.5 more (`more`) and a sun for every link after the first, 3 at the most (`suns`), and the pogo throws him up at 1500, 1650 and 1800 px/s off the first, second and every further link (`vy`); a creature is a link once; `chain` null is a pogo as it was (1500 px/s, no boost back); he lands on the end of what he comes down past by no more than 16 px (`edge.reach`; 0 or `edge` null: only where his body is over it); a guard and a window guard say a word in a speech bubble as they level their weapon (`say.guard`, `say.grabber` the words, another one each time; it pops up in 0.16 s, `pop`, and fades in 0.22 s after the thrust, `fade`; `say` null: the "!" as it was); a stretch is an arc (`wave`): a quiet beginning of 15 m (`intro`) at 0.2 of the peak's budget (`calm`) where only the lead stands, the peak 60 m in (`peakAt`), 0.3 of it where the rest begins (`tail`), in all as many as the line says (`level` 1; the peak is 2.3 times the line then) and 0.85 of that in the tower's first stretch (`first`); a balcony or a gallery 4 times as likely until a lead who stands on one has stood (`seat`), and nobody but the lead until one has, up to 30 m in (`meetBy`); above the line's end the peak 0.6 higher with every 1000 m, 1.5 at the most (`more`, `moreTop`); crumbling and short branches 0.8 to 1.2 of the tier's chance up to the peak (`dry`); the rest's first row a floor across the width (`floor`) with its gift 120 to 200 px beside the middle (`gift`), a heart if he is missing one, else a lantern; no hearts by chance beside it (`hearts` false); `wave` null is a stretch as it was (a rise from 0.92 to 1.48 of the line, no floor, hearts by chance); no more than 5 creatures in ten metres (`heap`); a door from outside leads into a room (`visit`; null: the inside without end and doors both ways, as it was): one of ten from a shuffled bag (`themes`), below 400 m one of the gentle four (`gentle`, `gentleTo`), the dark rooms from 500 m (`darkFrom`) with the lights out from 3 m inside for 90 m at the most (`darkMost`) and on again 12 m before the end (`lit`); a room is a stretch of its own (`arc`: `len` 80 to 170 m rolled, one arc up to `two` 120 m and two beyond with a rest between, nobody of the cast in its first `hush` 5 m, the lead alone for `intro` 10 m, its beginning at `calm` 0.6 of its peak; null: on the height's stretches, ending with the first rest's floor `min` 80 m or more above the way in, as the rooms were at first) and its line begins at the outside's 3 (`base`; null: the inside's 1.5); it ends with a floor where its last arc does, the door out 270 px over it (`doorGap`), the picture kept with the floor 110 px above its lower edge (`shown`); nothing long is begun in its last 25 m (`late`); a golden door in 0.35 of the rooms (`vault`), from 15 m inside to where the treasury (41 m as planned) lets him out 6 m under the end; outside again the next door 100 to 160 m above (`GATE_EVERY`) |
 | The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); she comes in the towers too (`towers`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); time stands still from then until his boost; the bubble waits with his feet 260 px under the top of the lowest thing that holds (`under`: a boost from rest rises 536 px, so he clears it by 276 px), itself at least 590 px above the picture's bottom edge (`min`) and inside the picture; a boost counts 0.35 s after the bubble is there (`ready`) and is free; nothing touches him in the bubble nor for 2 s after it (`grace`); the tower behind is dimmed by 0.36 (`hush`, 0 is not at all); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), looks after him for 0.8 s (`stay`) and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
@@ -8498,3 +8506,105 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     last floor and out again. Not played, not seen moving, not on a
     phone. A room's door out sounds as a stage's door does; nothing
     of it was heard.
+- **2026-12-05: A room is a stretch of its own** (`gameplay/endless-rooms`;
+  `flow.js` FLOW.visit.arc, base; `level.js` stretchAt, arcOf,
+  flowBase, sixthAt, wavePacing, castOf, rankOf, flowAdmit,
+  enterVisit, leaveVisit; `web/dev/sim.js`;
+  `tools/checks/visits.mjs`, `gates.mjs`). Simon, having played the
+  rooms: really good; but in the rooms in the tower there are
+  sometimes almost no enemies. Is that normal? It was not meant.
+  Measured first: the plan walked on twelve seeds to 3000 m through
+  every door (132 rooms), who stands where in each. In all a room
+  had as many who bite as its height's line says (4.7 to 100 m
+  with its door below 300 m, 10.8 from 600 to 1000 m, 19.7 above
+  2000 m), but not where a room wants them:
+  - The first room of every round (its door at 120 to 170 m) was
+    the emptiest: 3 to 7 who bite in 90 to 130 m, and of one kind.
+    A hall with a guard, a bat and a guard and 68 m with nobody; a
+    library with four ghosts, the first of them 39 to 50 m in; a
+    kitchen with gingerbread men, who cost no heart, and four
+    others. Its casts were the height's: by the table of who comes
+    into the tower when, the stretch from 180 m is led by the ghost
+    with the cat, who do not live in the hall, and until a stretch's
+    lead has stood nobody else does for 30 m.
+  - A room began wherever in the height's stretch its door stood.
+    A third of the doors stand past a stretch's peak, and behind
+    them came the tail, the rest and the next quiet beginning: 30
+    to 45 m with nearly nobody, of a room of 90 to 105 m. In 29 of
+    the 132 rooms 40 m or more had nobody who bites (68 m at the
+    most), at every height.
+  - The line in a room began at the inside's 1.5, half the
+    outside's 3 (the hall as a round's gentle start, which a room
+    is not): a third fewer than outside at 150 m.
+  Decided, on the rooms' branch, each a number that can be turned
+  back:
+  - A room is a stretch of its own (`visit.arc`; null: on the
+    height's stretches, as it was). The wave counts from its door.
+    Its length is rolled, 80 to 170 m to where its last floor is
+    due (it was the grid's: the first rest 80 m or more above the
+    door); up to 120 m one arc, beyond two with a rest and its
+    floor between. An arc in a room: nobody of the cast in its
+    first 5 m (`hush`: nobody right behind a door), then its lead
+    for certain, alone for 10 m (`intro`); it begins at 0.6 of its
+    peak (`calm`; a stretch outside at 0.2: outside the beginning
+    follows a rest, a room is entered by choice and wants to be
+    inhabited from its door), the peak at four fifths of the climb
+    as a stretch's, the tail, and the room's last floor in the
+    rest's place. The wave's mean over the room is the line's. No
+    waiting for a lead past the beginning (an arc of 50 m is too
+    short for 30 m of that).
+  - Its cast is of those who live in it: all of the inside's are
+    known in a room at whatever height (he has climbed outside to
+    get there), and one cast is made to an arc.
+  - Its line begins where the outside's does (`visit.base` 3).
+  - Out of a room the tower's stretches go on by the height,
+    wherever in one the door comes out (he came out into a rest
+    and a quiet beginning before: 30 m of calm after every room);
+    nobody for certain right behind the door, and if it is a rest
+    he comes out into, no second floor with a gift.
+  - Left as it is: a room's own creature stands by its own rule and
+    the budget pays, so a greenhouse low down is mostly its plants
+    (5 of them to 100 m and two or three others); the hall has a
+    third fewer than the other rooms above 1000 m (only bats,
+    guards and webs live there). A higher beginning of the line
+    was tried (4 and 5: 6.5 and 7.3 who bite to 100 m in the first
+    rooms against 6.0) and left: low down it is places to stand
+    that are short, not budget.
+  Measured after, the same walk (138 rooms): who bite to 100 m by
+  the door's height, 6.0 below 300 m (4.7), 7.7 to 600 m (7.3), 9.7
+  to 1000 m (10.8), 13.4 to 2000 m (15.9), 17.2 above (19.7): more
+  low down, fewer high up, where a room had held a whole stretch's
+  budget in less than a stretch. Along a room: 6.1 to 100 m in its
+  first 15 m, 12.8 from 15 to 30 m, 15.1 to 50 m, 13.5 to 80 m
+  (12.4, 15.4, 14.1 and 9.3 before: on average a room's beginning
+  was as full, it was the spread from room to room that was wrong).
+  The first who bites stands a median of 5 m in below 300 m and 11
+  to 12 m above, 36 m at the most (50 m); 40 m or more with nobody
+  in 6 rooms of 138 (29 of 132), all of them about the rest between
+  two arcs. A round's first hall now: a bat, a bat, a web, a bat, a
+  web, at 5, 31, 51, 67 and 87 m.
+  The bots (three lives, doors open, to 3000 m, 40 runs; before in
+  brackets). Told to take every door, a good bold run: median
+  3000 m (2944 m, on 20 runs), hits to 100 m 0.72 (0.76), in rooms
+  0.72 and outside 0.71 (0.73 and 0.77); a cautious kid: 373 m
+  (365 m, on 30 runs), hits 1.38 (1.43), in rooms 0.96 and outside
+  1.55 (1.25 and 1.51). As they are: a good bold run median 2863 m
+  (3000 m; the cap reached by 18 runs, by 23 before), mean 2609 m
+  (2776 m), hits 0.78 (0.81), in rooms 0.57 and outside 0.79 (0.53
+  and 0.83); a cautious kid 376 m (360 m), hits 1.55 (1.61), in
+  rooms 0.93 and outside 1.69 (1.42 and 1.65). So by hits a room is
+  for a good player what it was, as hard as the outside around it:
+  the bots never minded an empty half, it is the eye that does. For
+  a kid the rooms low down are gentler than they were: their casts
+  were the guard and the pike from a hatch by the height's table,
+  and are whoever lives there now. The five baselines know no rooms
+  and are the same.
+  `visits.mjs` has 34 points (new: a room's arcs and the rest
+  between two, its cast at home, nobody in its first 5 m and
+  somebody in its first 25 m, hardly a climb of 45 m with nobody,
+  its first third half as full as its fullest or more, a round's
+  first room not empty, and `arc` null as it was); `gates.mjs`
+  lets him pick up a lantern just inside its door. Seen here as a
+  chart of where the creatures stand in each room, before and
+  after (the first and the fourth room of twelve rounds); nothing
+  of it was played or seen moving.

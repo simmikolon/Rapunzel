@@ -559,38 +559,55 @@ from the checkout; nothing is on TestFlight yet.
 
 - **Rooms behind the doors, built and not merged**
   (`gameplay/endless-rooms`, on top of `gameplay/endless-waves`;
-  decision log, 2026-12-05; `FLOW.visit` in `flow.js`, `level.js`
-  VISITS, enterVisit; `tools/checks/visits.mjs`): Simon's wish after
-  playing the waves, with a free hand for the rest ("put a branch on
-  top, all of it is merged later": both branches wait for his word).
-  The endless climb always starts on the lawn; START is gone from
-  the towers' screen (the weather and the doors are left). A door
-  leads into a room, one of ten from a shuffled bag (the hall, the
-  guard rooms, the library, the belfry, the dark rooms, the witch's
-  five; none again before all have been; low down only the gentle
-  four, the dark rooms from 500 m), its name said on the way in.
-  Going in stays a choice; no door leads out on the way: the room
-  ends as a stage does, with the first rest's floor 80 m or more
-  above the way in (80 to 170 m, 137 m on average), the door over
-  it, the picture kept until he is through, a fall there a ride back
-  up. Out of it he is outside at that height, and the next door is
-  100 to 160 m above. A room is its zone, its looks and its own
-  creature at any height; how many stand goes by the height as
-  everywhere. A golden door in about one room of three. By bots told
-  to take every door (`TUNE='{"doors":"all"}'`; as they are they
-  hardly go in), three lives, to 3000 m, against the inside without
-  end: a good bold run median 2944 m (3000 m), hits to 100 m 0.76
-  (0.71), a third of the climb in rooms, hits in them 0.73 and
-  outside 0.77; a cautious kid 365 m (398 m), hits 1.43 (1.35). The
-  bots as they are (40 runs, to 3000 m, against the waves' branch):
-  a good bold run reaches the cap in 23 runs (17), hits 0.81 (0.74);
-  a cautious kid 360 m (383 m), hits 1.61 (1.37): he used to stay
-  in the gentle low inside and is out again after a room now. The
-  five baselines (no gates) are the same. Open, for play to say: the
-  length, whether the way out reads at once, whether a third of the
-  rooms with a treasury is too few (a golden door came every 20 to
-  80 m inside before), whether the gentle four low down are too
-  much the same. A best from a start inside is kept and no longer
+  decision log, 2026-12-05, two entries; `FLOW.visit` in `flow.js`,
+  `level.js` VISITS, enterVisit, stretchAt;
+  `tools/checks/visits.mjs`): Simon's wish after playing the waves,
+  with a free hand for the rest ("put a branch on top, all of it is
+  merged later": both branches wait for his word). The endless climb
+  always starts on the lawn; START is gone from the towers' screen
+  (the weather and the doors are left). A door leads into a room,
+  one of ten from a shuffled bag (the hall, the guard rooms, the
+  library, the belfry, the dark rooms, the witch's five; none again
+  before all have been; low down only the gentle four, the dark
+  rooms from 500 m), its name said on the way in. Going in stays a
+  choice; no door leads out on the way: the room ends as a stage
+  does, with a floor across the width, the door over it, the
+  picture kept until he is through, a fall there a ride back up.
+  Out of it he is outside at that height, and the next door is 100
+  to 160 m above. A room is its zone, its looks and its own
+  creature at any height. A golden door in about one room of three.
+  Simon played it: really good, but some rooms had almost nobody in
+  them; was that meant? It was not, and it was measured (who stands
+  where in 132 rooms): a round's first room had a cast by the
+  height's table who did not live in it (a hall with three
+  creatures and 68 m of nobody), and a room began wherever in the
+  height's stretch its door stood, a third of them with a tail, a
+  rest and a quiet beginning; 40 m or more with nobody in 29 rooms
+  of 132. So a room is a stretch of its own now (`visit.arc`): its
+  length rolled, 80 to 170 m (130 m on average), one arc up to
+  120 m and two beyond with a rest's floor between, counted from
+  its door; its lead for certain from 5 m in, a beginning at 0.6 of
+  its peak, a cast of those who live in it, and the budget's line
+  the outside's (`visit.base`). After: 40 m with nobody in 6 rooms
+  of 138, a first room with 5 to 13 who bite, spread from its door
+  to its end. By bots told to take every door
+  (`TUNE='{"doors":"all"}'`; as they are they hardly go in), three
+  lives, to 3000 m, 40 runs: a good bold run median 3000 m, hits to
+  100 m 0.72, a third of the climb in rooms, hits in them 0.72 and
+  outside 0.71; a cautious kid 373 m, hits 1.38, in rooms 0.96 and
+  outside 1.55. The bots as they are: a good bold run median
+  2863 m (2862 m on the waves' branch), hits 0.78 (0.74); a
+  cautious kid 376 m (383 m), hits 1.55 (1.37): he used to stay in
+  the gentle low inside and is out again after a room now. The
+  five baselines (no gates) are the same. Open, for play to say:
+  whether the rooms are inhabited enough now (the first one above
+  all: 6 who bite to 100 m is what the line gives at 150 m, outside
+  too), the length, whether the way out reads at once, whether a
+  third of the rooms with a treasury is too few (a golden door came
+  every 20 to 80 m inside before), whether the gentle four low down
+  are too much the same. Known and left: a greenhouse low down is
+  mostly its plants, the hall has a third fewer than the other
+  rooms high up. A best from a start inside is kept and no longer
   shown. `?visit=kitchen` puts a room behind every door;
   `?place=inside` is still the inside without end, for trying.
 - **Waves in place of a line, built and not merged**
@@ -872,7 +889,14 @@ from the checkout; nothing is on TestFlight yet.
   missed that one cannot leave on the way, whether 80 to 170 m is
   long enough to be a place and short enough to want the next door,
   whether the witch's rooms low down are a treat or too early, and
-  the dark rooms from 500 m.
+  the dark rooms from 500 m. Simon played them (really good; some
+  rooms nearly empty). What was done about that, a room as a
+  stretch of its own, was measured in the plan and with the bots
+  and seen as a chart of where the creatures stand in each room;
+  not played, not seen moving. To look at: whether a room now feels
+  inhabited from its door, the first room of a round above all;
+  whether the lead 5 m behind the door comes too soon; whether a
+  long room's rest in its middle reads as a rest or as empty again.
 
 - The waves (`gameplay/endless-waves`, not merged) were measured in
   the plan (the tower built ahead) and with the bots, and a rest's

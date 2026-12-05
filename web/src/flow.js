@@ -98,16 +98,31 @@ export const FLOW = {
   // comes in by a door from outside is in a room: one of `themes` (level.js VISITS says what each is), drawn from
   // a shuffled bag, so that none comes again before all have been (below `gentleTo` px only the `gentle` ones;
   // the dark rooms from `darkFrom` on, their lights out for `darkMost` px at the most and on again `lit` px
-  // before the room's end). No door leads out on the way: the room ends with the first rest's floor that lies
-  // `min` px or more above the way in (80 to 170 m), the door `doorGap` over it, and the picture stays with that
+  // before the room's end). No door leads out on the way: the room ends with a floor across the width where its
+  // last arc does (`arc`, below), the door `doorGap` over it, and the picture stays with that
   // floor `shown` px above its lower edge until he has gone through (as at a stage's end, stages.js; who drops
   // out of the picture there is carried back up). From `late` px before it nothing long is begun. A golden door
   // to the treasury stands in `vault` of the rooms, where the treasury still lets him out below the room's end.
   // Outside again, the next door comes as the doors do (level.js GATE_EVERY above the one he came out of).
+  // A room is a stretch of its own (`arc`; level.js stretchAt, wavePacing): the wave is counted from its door
+  // and not by the height, so that a room has a beginning, a peak and an end whatever height its door stands
+  // at. Its length is rolled (`len`, px from the door to its last floor); up to `two` it is one arc, the quiet
+  // beginning `intro` px with only its lead (nobody in the first `hush` px, then the lead for certain) and
+  // at `calm` of the peak's budget (a stretch outside begins at 0.2 after its rest: a room is entered by
+  // choice and is inhabited from its door), the
+  // peak at the same share of the climb as a stretch's, the last floor in the rest's place; longer, it is two
+  // such arcs with a rest and its floor between. Its cast is of those who live in it, whoever has come into
+  // the tower by the height (he has climbed outside, and a room is a place of its own). `arc` null: a room on
+  // the height's stretches, as it was at first (it ended with the first rest's floor `min` px or more above
+  // the way in, and began wherever in a stretch its door stood: a third of the rooms with a tail, a rest and
+  // a quiet beginning, 30 to 45 m with nearly nobody, and the first room of every round with a cast of the
+  // height's who did not live in it). `base`: where the budget's line begins in a room, the outside's, since
+  // he comes in from there and a room is no gentler start (null: the inside's, 1.5, as it was at first).
   // Null: the tower as it was, doors both ways and the inside without end. A round begun inside by a helper
   // (`?place=inside`) is that too, until he has gone out by a door.
   visit: {
     min: 8000, doorGap: 270, shown: 110, late: 2500, vault: 0.35,
+    arc: { len: [8000, 17000], two: 12000, intro: 1000, calm: 0.6, hush: 500 }, base: 3,
     themes: ['hall', 'guards', 'library', 'belfry', 'dark', 'greenhouse', 'kitchen', 'parlour', 'potions', 'observatory'],
     gentle: ['hall', 'library', 'kitchen', 'greenhouse'], gentleTo: 40000,
     darkFrom: 50000, darkMost: 9000, lit: 1200,

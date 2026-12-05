@@ -4,16 +4,20 @@
 // room and its name is said; which room, a shuffled bag says (ten of them, none again before all have been,
 // never the same twice running; below 400 m only the gentle four, the dark rooms from 500 m on); a room is its
 // zone and its painter's floor at whatever height it stands, and its own creature lives in it and nowhere else;
-// no door leads out on the way; it ends with a rest's floor across the width, 80 m or more above the way in and
-// 180 m at the most, lengths that differ; the door out stands 270 px over that floor, nothing above it, the
-// picture stays with the floor; through it he is outside again at that height, the picture free, the next door
-// 100 to 160 m above. The dark rooms have their lights out from just inside for 90 m at the most and on again
+// no door leads out on the way; it is a stretch of its own, whatever height its door stands at (its length
+// rolled, 80 to 170 m; one arc up to 120 m, two beyond with a rest's floor and its gift between; its cast of
+// those who live in it; nobody of the cast in its first 5 m, somebody in its first 25 m, hardly a climb of 45 m
+// with nobody, as many in its first third as half its fullest, and a round's first room not empty); it ends
+// with a floor across the width where its last arc does; the door out stands 270 px over that floor, nothing
+// above it, the picture stays with the floor; through it he is outside again at that height, the picture free,
+// the next door 100 to 160 m above. The dark rooms have their lights out from just inside for 90 m at the most and on again
 // before the end; a golden door stands in about one room of three, never in the dark ones, and low enough for
 // the treasury to let him out below the room's end. Then the world stepped by hand: in by a door, "To the
 // door!" at the room's end, the picture that does not climb past the floor, a fall there that is a ride back up
 // and one lower down that costs a life; out by the door; a treasury in a room, entered when the room's end
 // already stands (it is built again above where he comes out). And who has other rules: `visit` null (the
-// tower as it was: "Into the tower!", doors out on the way), ?flow=0, a round begun inside by a helper, a
+// tower as it was: "Into the tower!", doors out on the way), `visit.arc` null (a room on the height's
+// stretches, as the rooms were at first), ?flow=0, a round begun inside by a helper, a
 // tower's stage. (The towers' screen's endless board, which has no start to choose any more, is endless.mjs.)
 // Pictures.
 import { launch, GAME, OUT } from './lib.mjs';
@@ -85,6 +89,12 @@ const walk = (page, N, top, { vaults = false } = {}) => page.evaluate(({ N, top,
       r.zones = [...new Set([gate.y + 400, mid, v.due - 300, E.floorY].map((y) => L.zone(y).name))];
       r.floorKey = L.floorKey; r.room = L.room;
       r.enemies = [...new Set(w.enemies.filter((e) => e.y > gate.y).map((e) => e.kind))];
+      // the room as a stretch of its own: its arcs, the rest's floors on the way and their gifts, who stands where, and the casts
+      r.arc = v.arc ? { n: v.arc.n, cycle: v.arc.cycle, climb: v.arc.climb } : null;
+      r.rests = inRoom.filter((q) => q.rest && q.y < E.floorY - 100).map((q) => Math.round(q.y - gate.y)).sort((a, b) => a - b).filter((y, i, a) => i === 0 || y - a[i - 1] > 40);      // (a floor's two ledges are a few px apart)
+      r.midGifts = L.gifts.filter((g) => g.y > gate.y && g.y < E.floorY - 100).length;
+      r.who = w.enemies.filter((e) => e.y > gate.y - 50).map((e) => [e.kind, Math.round(e.y - gate.y)]);
+      r.casts = [...L.casts.entries()].filter(([k]) => k.startsWith('inside:')).map(([k, c]) => ({ key: k, cast: c.cast.slice(), home: c.cast.every((kind) => L.livesAt(kind, gate.y + 1000) > 0) }));
       r.nextY = L.nextY; r.cap = w.cam.cap; r.lit = !L.inDark(E.floorY) && !L.inDark(E.door.y);
       cam(E.floorY - 110); pl.x = E.door.x; pl.y = E.door.y; pl.prevY = pl.y; pl.maxY = E.door.y;
       said.length = 0;
@@ -148,9 +158,35 @@ const N = 6, TOP = 600000;
   const sorted = len.slice().sort((a, b) => a - b), spreadOf = (t) => { const l = t.rooms.map((r) => r.doorY - r.from); return Math.max(...l) - Math.min(...l); };
   check('a room is 80 m at the least from the way in to its last floor and 180 m at the most to its door, and the lengths differ: 50 m or more between a tower\'s shortest and longest',
     Math.min(...toFloor) >= 8000 && Math.max(...len) <= 18000 && towers.every((t) => spreadOf(t) >= 5000), { least: m(Math.min(...len)), most: m(Math.max(...len)), mean: m(mean), quartiles: [0.25, 0.5, 0.75].map((q) => m(sorted[Math.floor(q * sorted.length)])), spread: towers.map((t) => m(spreadOf(t))) });
+  // a stretch of its own
+  const rolled = whole.map((r) => r.due - r.from), one = whole.filter((r) => r.arc && r.arc.n === 1), two = whole.filter((r) => r.arc && r.arc.n === 2);
+  const badArc = whole.filter((r) => !r.arc || r.due - r.from < 8000 || r.due - r.from > 17000 || r.arc.n !== (r.due - r.from >= 12000 ? 2 : 1) || Math.abs(r.arc.n * r.arc.cycle - 1500 - (r.due - r.from)) > 1 || r.rests.length !== r.arc.n - 1 || r.midGifts !== r.arc.n - 1
+    || (r.arc.n === 2 && (r.rests[0] < r.arc.climb - 20 || r.rests[0] > r.arc.climb + 700)));      // (a ledge's own height is a few px off its row's)
+  check('a room is a stretch of its own, whatever height its door stands at: its length rolled (80 to 170 m to where the last floor is due), one arc up to 120 m, two beyond with a rest\'s floor and its gift between, where the first arc\'s climb ends',
+    badArc.length === 0 && one.length >= N && two.length >= N && Math.min(...rolled) < 9000 && Math.max(...rolled) > 16000, { rooms: whole.length, oneArc: one.length, twoArcs: two.length, least: m(Math.min(...rolled)), most: m(Math.max(...rolled)),
+      phasesOfTheDoors: [0, 1, 2, 3, 4, 5].map((i) => whole.filter((r) => Math.floor((r.from % 9000) / 1500) === i).length), bad: badArc.slice(0, 4).map((r) => ({ key: r.key, from: m(r.from), len: r.due - r.from, arc: r.arc, rests: r.rests, gifts: r.midGifts })) });
+  // who is in it: the cast is of those who live there, they stand from its beginning on, and no long climb is empty
+  const FREE = new Set(['gingerbread', 'broom']);
+  const bite = (r) => r.who.filter((e) => !FREE.has(e[0])).map((e) => e[1]).filter((y) => y >= 0).sort((a, b) => a - b);
+  const astrayCast = whole.filter((r) => !r.casts.length || r.casts.some((c) => !c.home || !/^inside:v\d+:[01]$/.test(c.key)) || r.casts.length > r.arc.n);
+  const hallOdd = whole.filter((r) => r.key === 'hall' && r.who.some((e) => ['ghost', 'cat', 'grabber'].includes(e[0])));
+  check('its cast is of those who live in it, one cast to an arc (in the hall never a ghost, the cat or a pike from a hatch: they led the room by the height\'s table)',
+    astrayCast.length === 0 && hallOdd.length === 0 && whole.filter((r) => r.key === 'hall').length >= N, { halls: whole.filter((r) => r.key === 'hall').length, astray: astrayCast.slice(0, 3).map((r) => ({ key: r.key, from: m(r.from), casts: r.casts })), hallOdd: hallOdd.length,
+      firstRooms: towers.map((t) => `${t.rooms[0].key}: ${t.rooms[0].casts.map((c) => c.cast.join('+')).join(' / ')}`) });
+  const early = whole.filter((r) => r.who.some((e) => e[1] < 480 && e[1] >= 0 && !Object.keys(OWN).includes(e[0]))), firstAt = whole.map((r) => (r.who.map((e) => e[1]).filter((y) => y >= 0).sort((a, b) => a - b)[0] ?? 1e9));
+  const soon = firstAt.filter((y) => y <= 2500).length / whole.length;
+  const longest = whole.map((r) => { const pts = [0, ...bite(r), r.floorY - r.from]; let g = 0; for (let i = 1; i < pts.length; i++) g = Math.max(g, pts[i] - pts[i - 1]); return g; });
+  const empty = longest.filter((g) => g >= 4500).length / whole.length;
+  check('nobody of the cast stands in its first 5 m, somebody does in its first 25 m (in nine rooms of ten), and a climb of 45 m with nobody who bites is in fewer than one room of ten',
+    early.length === 0 && soon >= 0.9 && empty < 0.1, { cast5m: early.length, within25m: +soon.toFixed(2), firstAtMedian: m(firstAt.slice().sort((a, b) => a - b)[firstAt.length >> 1]), emptyFor45m: +empty.toFixed(3), longestMedian: m(longest.slice().sort((a, b) => a - b)[longest.length >> 1]), longest: m(Math.max(...longest)) });
+  const thirds = [0, 0, 0], span = [0, 0, 0];
+  for (const r of whole) { const L = r.floorY - r.from; for (let i = 0; i < 3; i++) { span[i] += L / 3; thirds[i] += bite(r).filter((y) => y >= i * L / 3 && y < (i + 1) * L / 3).length; } }
+  const per = thirds.map((n, i) => n / span[i] * 10000), firsts = towers.map((t) => t.rooms[0]).map((r) => bite(r).length / (r.floorY - r.from) * 10000);
+  check('a room is inhabited from its door to its end: its first third has half as many as its fullest or more; and a round\'s first room (the door at 120 to 170 m) has 3 or more who bite to 100 m, 4.5 or more on average',
+    per[0] >= 0.5 * Math.max(...per) && Math.min(...firsts) >= 3 && firsts.reduce((a, b) => a + b, 0) / firsts.length >= 4.5, { per100mByThirds: per.map((v) => +v.toFixed(1)), firstRoomsPer100m: firsts.map((v) => +v.toFixed(1)) });
   // the end
-  const badFloor = whole.filter((r) => r.floor.join() !== 'branchL:long:rest,branchR:long:rest' || !r.gift || r.floorY < r.due || r.floorY > r.due + 700 || (r.floorY % 9000) < 7500);
-  check('it ends with the first rest\'s floor 80 m or more above the way in: two long ledges across the width, sound, the rest\'s gift noted for it',
+  const badFloor = whole.filter((r) => r.floor.join() !== 'branchL:long:rest,branchR:long:rest' || !r.gift || r.floorY < r.due || r.floorY > r.due + 700);
+  check('it ends where its last arc does: the first row from there on a floor of two long ledges across the width, sound, the rest\'s gift noted for it',
     badFloor.length === 0, { rooms: whole.length, bad: badFloor.slice(0, 4).map((r) => ({ key: r.key, from: m(r.from), floor: r.floor, gift: r.gift, due: r.due, floorY: r.floorY })) });
   const badDoor = whole.filter((r) => r.doorY - r.floorY !== 270 || !r.leave || r.doorRow.join() !== 'gate' || r.above !== 0 || r.nextY !== Infinity || r.cap !== r.floorY - 110 || !r.lit);
   check('the door out 270 px over that floor at one side or the other, alone in its row, nothing built above it, the picture kept with the floor 110 px above its lower edge',
@@ -432,6 +468,13 @@ const N = 6, TOP = 600000;
   });
   check('`visit` null is the tower as it was: "Into the tower!", the inside by its height and without end, doors out on the way',
     old.place === 'inside' && old.visit === null && old.said.join() === 'Into the tower!' && old.next >= 100 && old.next <= 160 && old.gates >= 3 && old.leave === 0 && old.cap == null && old.zones.join() === 'the guard rooms,the library,the belfry,the kitchen', old);
+  // `visit.arc` null (and `base` null): a room on the height's stretches, as the rooms were at first
+  await page.evaluate(async () => { const { FLOW } = await import('/src/flow.js'); window.__arc = [FLOW.visit.arc, FLOW.visit.base]; FLOW.visit.arc = null; FLOW.visit.base = null; });
+  const grid = (await walk(page, 2, 150000)).flatMap((t) => t.rooms);
+  await page.evaluate(async () => { const { FLOW } = await import('/src/flow.js'); [FLOW.visit.arc, FLOW.visit.base] = window.__arc; });
+  check('`visit.arc` null is a room on the height\'s stretches, as the rooms were at first: no arcs of its own, its end the first rest\'s floor of the height 80 m or more above the way in, its casts the height\'s',
+    grid.length >= 8 && grid.every((r) => !r.none && !r.noEnd && r.arc === null && r.floorY % 9000 >= 7500 && r.due % 9000 === 7500 && r.due - r.from >= 8000 && r.due - r.from < 17000 && r.casts.every((c) => /^inside:\d+$/.test(c.key))),
+    { rooms: grid.length, lengths: grid.slice(0, 8).map((r) => m(r.due - r.from)), casts: grid[0] && grid[0].casts.map((c) => c.key + '=' + c.cast.join('+')) });
   await page.close();
 }
 {
