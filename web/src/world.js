@@ -1,4 +1,4 @@
-import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y } from './config.js';
+import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES } from './config.js';
 import { Camera } from './camera.js';
 import { Particles } from './particles.js';
 import { Player } from './player.js';
@@ -420,6 +420,22 @@ export class World {
       for (const p of this.platforms) {
         if (!p.landable) continue;
         if (pl.prevY >= p.y && pl.y <= p.y && xOverlap(p)) { if (!best || p.y > best.y) best = p; }
+      }
+      // In the endless tower an edge forgives (flow.js `edge`): past the end of something by a hand's breadth, with
+      // nothing under him that he is over, he lands on its end all the same.
+      const reach = this.flow && FLOW.edge ? FLOW.edge.reach : 0;
+      if (!best && reach > 0) {
+        let gap = reach;
+        for (const p of this.platforms) {
+          if (!p.landable || !(pl.prevY >= p.y && pl.y <= p.y)) continue;
+          const d = Math.max(p.left - right, left - p.right);
+          if (d < gap || (d === gap && best && p.y > best.y)) { gap = d; best = p; }
+        }
+        if (best) {
+          pl.x = pl.x < best.x ? best.left - pl.bodyW / 2 + 2 : best.right + pl.bodyW / 2 - 2;
+          this.particles.landingDust(pl.x, best.y, 0.6);
+          this.onEdge(pl, best, gap);
+        }
       }
       if (best) pl.land(best);
     } else if (pl.vy > 0) {
@@ -1109,10 +1125,36 @@ export class World {
   boostPunch(e) {
     if (e.kind === 'witch' || e.kind === 'scissors') { if (e.phase === 'warn' || e.deflected) return; e.deflect(this); }
     else e.stomped(this);
+    this.chained(this.player, e, true);
     this.suns += PUNCH_SUNS;
     if (this.teach && this.lessons && e === this.lessons.crow) this.toast('Boost through enemies!', '#fff2a8', 2.4);      // (the lesson's crow: what he has just done, in words)
     this.onBoostPunch(this.player, e);
   }
+
+  // A chain, in the endless tower (flow.js `chain`): whoever is come down on (player.js stomp) or boosted through
+  // (boostPunch), one after another with no landing in between (player.js land ends it, and a hit). Coming down on
+  // a creature gives boost back as a landing does; from the second link on there is more of it, a sun or two, a
+  // rising note and the chain's count, and the pogo throws him higher (stomp asks which link it is: returned).
+  // A creature is a link once: what can be come down on again and again (a flock's backs, a broom that gets up, a
+  // guard's halberd and then his helmet) is a pogo as it was every time after the first, 0 returned.
+  chained(pl, e, punched) {
+    const c = this.flow ? FLOW.chain : null;
+    if (!c || e.linked) return 0;
+    e.linked = true;
+    const n = ++pl.chain;
+    pl.boost = clamp(pl.boost + (punched ? 0 : c.boost) + (n > 1 ? c.more : 0), 0, BOOST_CHARGES);
+    if (n > 1) {
+      const suns = Math.min(n - 1, c.suns);
+      this.suns += suns;
+      this.audio.chain(n);
+      this.particles.sparkles(pl.x, pl.y + 60, 6 + 2 * suns, '#ffe9a0');
+      this.toast(`Chain x${n}  +${suns}`, '#ffe9a0', 1.1);
+    }
+    this.onChain(pl, n);
+    return n;
+  }
+  onChain(pl, n) {}
+  onEdge(pl, p, gap) {}      // (an edge has forgiven: collide)
 
   collect(k) {
     const pl = this.player;

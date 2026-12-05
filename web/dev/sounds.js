@@ -7,7 +7,7 @@ const N = true;
 export const SOUNDS = [
   ['The prince', [
     ['bounce', 'bounce', [0]], ['bounce, a combo of 8', 'bounce', [8]], ['on a dry branch', 'weakBounce'], ['bow spring', 'spring'],
-    ['boost', 'boost'], ['boost, none left', 'boostEmpty'], ['head bumped', 'bonk'], ['pogo on an enemy', 'stomp'], ['hit', 'hurt'],
+    ['boost', 'boost'], ['boost, none left', 'boostEmpty'], ['head bumped', 'bonk'], ['pogo on an enemy', 'stomp'], ['a chain: the second in a row', 'chain', [2], N], ['... the fourth', 'chain', [4], N], ['hit', 'hurt'],
     ['hit: the horse whinnies', 'whinny', [1], N], ['hit: the pony', 'whinny', [1.3], N], ['down to the last heart', 'lowHeart', [], N],
     ['GO: the jingle', 'start'], ['GO: the horse neighs', 'neigh', [1], N], ['GO: the pony', 'neigh', [1.3], N],
     ['3', 'count', [3]], ['2', 'count', [2]], ['1', 'count', [1]], ['a hop on the lawn', 'hop'], ['the show-off flip', 'flourish', [], N],

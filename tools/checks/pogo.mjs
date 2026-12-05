@@ -42,6 +42,7 @@ const tools = (page) => page.evaluate(async () => {
     w.enemies = [e]; w.pickups.length = 0;
     pl.frozen = false; pl.carried = null; pl.heldBy = null; pl.landedOn = null;
     pl.invuln = 0; pl.shield = 0; pl.power = null; pl.hearts = 3;
+    pl.chain = 0;      // each meeting by itself: two in a row with no landing in between are a chain (chain.mjs)
     pl.x = at ? at.x : e.x; pl.vx = 0;
     const y = at ? at.y : e.y;
     if (from === 'above') { pl.y = y - 2; pl.vy = vy || -700; pl.setState('falling'); }

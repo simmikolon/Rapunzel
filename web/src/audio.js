@@ -464,6 +464,14 @@ class Synth {
     this.tone({ type: 'square', freq: 260, to: 90, dur: 0.14, vol: 0.14 });
     this.noise({ dur: 0.12, vol: 0.15, filter: 'bandpass', freq: 500, q: 2 });
   }
+  // a chain's link, the second and on (flow.js `chain`): two bright notes, a step higher with every link
+  chain(n = 2) {
+    platform.haptic('bounce', 1);
+    const k = SUN_RUN[Math.min(Math.max(n, 2) - 2, SUN_RUN.length - 1)];
+    this.tone({ type: 'triangle', freq: 660 * k, dur: 0.09, vol: 0.16 });
+    this.tone({ type: 'triangle', freq: 990 * k, dur: 0.16, vol: 0.16, delay: 0.07 });
+    this.tone({ type: 'sine', freq: 1320 * k, dur: 0.2, vol: 0.08, delay: 0.14 });
+  }
   hurt() {
     platform.haptic('hurt');
     this.tone({ type: 'sawtooth', freq: 400, to: 90, dur: 0.35, vol: 0.18 });

@@ -40,6 +40,13 @@ import { W } from './config.js';
 //    into: he levels his halberd at whoever comes near and holds it there, and only the thrust hurts, which
 //    comes when the prince is before it and no sooner than `guard.windup` after the "!" (`guard`): from below
 //    and from the side. From above he wins here too, on the helmet as ever and on the halberd as on a pike.
+//  - The bat (measured inside, where it took 43 % of the hits: two in three of them in the fifth of a second
+//    after it let go, he at its roost at the top of his jump onto its ledge, and next to none in its pass). It
+//    drops clear of its roost first and bites only once it has been clear of him (`bat`).
+//  - Chains (`chain`): now that whoever bites can be come down on, going from head to head is worth it: a pogo
+//    gives boost back as a landing does, and a second and third creature with no landing in between give more.
+//  - An edge that forgives (`edge`): a third of a beginner's falls passed the end of something to land on by a
+//    hand's breadth (16 px, four art pixels) on the way down. Those land.
 // `?flow=0` is a visit to the tower as it was; the simulator takes `TUNE='{"flow":{"on":false}}'`.
 export const FLOW = {
   on: true,
@@ -74,6 +81,23 @@ export const FLOW = {
   // and forward into the thrust, px (the halberd reaches as far as it is drawn: 64 px past his body in the thrust,
   // 90 as it was); `parried`: seconds until he is ready again once the halberd has been come down on
   guard: { windup: 0.7, below: 420, lose: 1.2, step: 24, parried: 2.5 },
+  // a bat (enemies.js Bat): woken, it lets go and drops clear of its roost before it swoops, `drop` seconds, `fall` px
+  // down and `back` px to the side away from him, biting nobody (it bit in the moment it let go, and that was all it
+  // did: he was at its roost then, at the top of his jump on the way onto its ledge); the pass begins where the drop
+  // ends and bites only once it has been clear of him
+  bat: { drop: 0.3, fall: 90, back: 70 },
+  // a chain (world.js chained; player.js stomp, land): whoever is come down on or boosted through, one after
+  // another with no landing in between. Coming down on a creature gives back `boost` of a charge, as a landing
+  // does (it gave none: a head was worth less than a branch). From the chain's second link on: `more` of a charge
+  // besides (a pogo's and a boost's alike), a sun for every link after the first, `suns` at the most, a rising
+  // note, and the pogo throws him higher: `vy` px/s off the first, the second, the third and every further one
+  // (1500 as it was off any; a landing's jump is 1650). A creature is a link once (a flock's backs and a broom that
+  // gets up again are no well of boost and suns). null: no chains, a pogo as it was
+  chain: { boost: 0.5, more: 0.5, suns: 3, vy: [1500, 1650, 1800] },
+  // an edge that forgives (world.js collide): coming down past the end of something to land on by no more than
+  // `reach` px, he lands on its end all the same (set onto it, with a puff of dust). 0: he lands only where his
+  // body is over it, as it was
+  edge: { reach: 16 },
   // a hit's throw (player.js hit): the hop it gives at the least (px/s), how much of the way up he had he keeps
   // (0: none, the hit stops him in the air, as it did; 1: all of it), and how fast it throws him aside (px/s; 380
   // as it was)

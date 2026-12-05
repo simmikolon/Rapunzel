@@ -885,21 +885,31 @@ export class Scissors extends Enemy {
 // rest before it can be woken again. Harmless while it hangs; in flight it
 // bites on contact, and a pogo from above or the boost shield knocks it
 // out. `keen` (0..1, by altitude) widens its hearing and quickens the pass.
+//
+// In the endless tower (flow.js `bat`) it does not bite in the moment it lets
+// go (it did: he was at its roost then, at the top of his jump on the way onto
+// its ledge). It drops clear first, down and to the side away from him, and
+// swoops from there, so the pass is seen coming; and it bites only once it
+// has been clear of him. Dropping or swooping it can be come down on, and the
+// boost knocks it out.
 export class Bat extends Enemy {
   constructor(platform, offset, keen = 0, rng = new RNG()) {
     super(platform.x + offset, platform.y - 28 - 26);
     this.kind = 'bat';
     this.platform = platform; this.offset = offset; this.keen = keen; this.rng = rng;
     this.w = 56; this.h = 36;
-    this.state = 'hang';           // hang | wake | swoop | back | away
+    this.state = 'hang';           // hang | wake | drop | swoop | back | away
     this.stateT = 0;
+    this.soft = false;             // the endless tower's bat (flow.js), set by its update
+    this.side = 1;                 // (soft) the side it drops to
     this.rest = rng.range(0, 1.2);  // not to be woken while this runs
     this.hurtful = false;
     this.from = null; this.ctrl = null; this.to = null;   // the pass: start, control point, end
     this.dur = 1;
     this.vx = 0; this.vy = 0; this.spin = 0;
   }
-  get stompable() { return this.state === 'swoop' || this.state === 'back'; }
+  get stompable() { return this.state === 'swoop' || this.state === 'back' || this.state === 'drop'; }
+  get prey() { return this.soft && !this.hurtful && this.stompable; }      // (in the air and not yet biting: the boost knocks it out all the same)
   get roostX() { return this.platform.x + this.offset; }
   get roostY() { return this.platform.y - 28 - 26; }       // its middle, hanging from the branch's underside
   get hearing() { return 215 + 60 * this.keen; }
@@ -912,6 +922,8 @@ export class Bat extends Enemy {
       return;
     }
     const p = world.player, pf = this.platform;
+    const f = world.flow ? FLOW.bat : null;      // the endless tower's bat (above)
+    this.soft = !!f;
     if (this.state === 'away') {
       this.x += this.vx * dt; this.y += this.vy * dt + Math.sin(this.t * 14) * 60 * dt;
       if (Math.abs(this.x) > W / 2 + 120 || this.y > world.cam.top + 200) this.alive = false;
@@ -931,7 +943,17 @@ export class Bat extends Enemy {
       }
     } else if (this.state === 'wake') {
       this.x = this.roostX; this.y = this.roostY;
-      if (this.stateT > 0.45) { this.dive(p); world.audio.batFlap(); }
+      if (this.stateT > 0.45) {
+        world.audio.batFlap();
+        if (f) { this.state = 'drop'; this.stateT = 0; this.side = p.x >= this.x ? -1 : 1; if (Math.abs(this.roostX + this.side * f.back) > 330) this.side = -this.side; }
+        else this.dive(p);
+      }
+    } else if (this.state === 'drop') {
+      // it lets go and drops clear of its roost, biting nobody; the pass begins where the drop ends
+      const u = Math.min(1, this.stateT / f.drop);
+      this.x = this.roostX + this.side * f.back * u; this.y = this.roostY - f.fall * u * u;
+      this.dirX = this.side;
+      if (u >= 1) { this.dive(p, [this.x, this.y]); this.hurtful = false; }
     } else if (this.state === 'swoop') {
       const u = Math.min(1, this.stateT / this.dur), v = 1 - u;
       const x = v * v * this.from[0] + 2 * u * v * this.ctrl[0] + u * u * this.to[0];
@@ -939,8 +961,10 @@ export class Bat extends Enemy {
       this.x = x;
       this.y = v * v * this.from[1] + 2 * u * v * this.ctrl[1] + u * u * this.to[1];
       if (u >= 1) { this.state = 'back'; this.stateT = 0; }
+      if (f && !this.hurtful) this.hurtful = this.clearOf(p);
     } else {
       // back to the roost in a shallow arc
+      if (f && !this.hurtful) this.hurtful = this.clearOf(p);
       const u = Math.min(1, this.stateT / 0.9), e = u * u * (3 - 2 * u);
       this.x = this.to[0] + (this.roostX - this.to[0]) * e;
       this.y = this.to[1] + (this.roostY - this.to[1]) * e + Math.sin(Math.PI * e) * 40;
@@ -949,17 +973,22 @@ export class Bat extends Enemy {
   }
   // Let go and swoop: a curve from the roost through where the prince is
   // (a little ahead of him), ending as far on the other side.
-  dive(p) {
+  dive(p, from = null) {      // (`from`: where the pass begins, if not at the roost: the endless tower's bat has dropped first)
     const x0 = this.roostX, y0 = this.roostY;
     const tx = clamp(p.x + p.vx * 0.2, -300, 300);
     const ty = clamp(p.y + 110 + p.vy * 0.12, y0 - 420, y0 + 160);
     let side = tx >= x0 ? 1 : -1;
     let x2 = x0 + side * Math.max(170, 2 * Math.abs(tx - x0));
     if (Math.abs(x2) > 320) { x2 = clamp(x2, -320, 320); if (Math.abs(x2 - x0) < 120) { side = -side; x2 = clamp(x0 + side * 240, -320, 320); } }
-    this.from = [x0, y0]; this.to = [x2, y0 - 6];
-    this.ctrl = [2 * tx - (x0 + x2) / 2, 2 * ty - (y0 + this.to[1]) / 2];   // so the curve's middle is the target
+    this.from = from || [x0, y0]; this.to = [x2, y0 - 6];
+    this.ctrl = [2 * tx - (this.from[0] + x2) / 2, 2 * ty - (this.from[1] + this.to[1]) / 2];   // so the curve's middle is the target
     this.dur = 1.2 - 0.25 * this.keen;
     this.state = 'swoop'; this.stateT = 0; this.hurtful = true;
+  }
+  // (soft) Apart from him, with a little room: only then does its pass bite.
+  clearOf(p) {
+    const r = p.rect, m = 14;
+    return this.x + this.w / 2 + m < r.x || this.x - this.w / 2 - m > r.x + r.w || this.y + this.h / 2 + m < r.y || this.y - this.h / 2 - m > r.y + r.h;
   }
   stomped(world) {
     this.dead = true; this.hurtful = false;
