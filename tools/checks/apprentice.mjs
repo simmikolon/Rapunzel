@@ -115,8 +115,8 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     return { out, inside };
   });
   const gaps = plan.out.flatMap((o) => o.ys.slice(1).map((y, i) => y - o.ys[i]));
-  check('the endless tower outside: the first between 60 and 90 m (after a breather at the latest), then one every 80 to 130 m and fewer higher up; none inside; from either side; trunks only where there are trees',
-    plan.out.every((o) => o.first >= 60 && o.first <= 90 && o.ys[0] >= o.first && o.ys[0] < o.first + 30 && o.ys.length >= 3 && o.ys.length <= 7 && o.trunks) && Math.min(...gaps) >= 80 && Math.max(...gaps) < 300 && plan.inside === 0 && plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)),
+  check('the endless tower outside: the first due between 60 and 90 m (she comes after a rest and the next stretch\'s quiet beginning at the latest: flow.js `wave`), then one every 80 to 130 m and fewer higher up; none inside; from either side; trunks only where there are trees',
+    plan.out.every((o) => o.first >= 60 && o.first <= 90 && o.ys[0] >= o.first && o.ys[0] < o.first + 36 && o.ys.length >= 3 && o.ys.length <= 7 && o.trunks) && Math.min(...gaps) >= 80 && Math.max(...gaps) < 300 && plan.inside === 0 && plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)),
     { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)], inside: plan.inside });
   await page.close();
 }

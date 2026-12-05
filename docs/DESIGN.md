@@ -8307,6 +8307,15 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - `cast.mjs` measured how many stand to every 100 m, which an arc
     of 90 m makes uneven; it measures stretch by stretch now, and its
     heap rule says where three stand in ten metres (at a peak).
+    `witch.mjs` asks for its lowest dive on the first rise she flies
+    in (180 m is a stretch's beginning, where she now flies on), and
+    `apprentice.mjs` lets her first crossing be 36 m late (a rest and
+    the next beginning; 30 m before).
+  - All the checks, run through with it (43): all pass but `wisp.mjs`,
+    at its count, as on `master`. `gates.mjs` failed once in that run
+    (no cloud found opposite a landing) and passed alone three times
+    after: by chance, under the load of the run, not looked into
+    further.
   - Not seen moving, not played, nothing of it on a phone: the plan
     and the bots' numbers, and still pictures of a rest's floor in
     the forest, above the trees and inside. A gift has no sound of

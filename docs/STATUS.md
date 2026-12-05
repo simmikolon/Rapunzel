@@ -630,7 +630,11 @@ from the checkout; nothing is on TestFlight yet.
   by her nest). Neither was looked into. Found since, on `master`
   as it is: `lessons.mjs` fails at the ring about the crow in its
   picture (three runs of three), and `wisp.mjs` finds no wisp in its
-  dark stretch in about one visit in six.
+  dark stretch in about one visit in six. In the run of all the
+  checks on `gameplay/endless-waves` (43) `lessons.mjs` and
+  `magpie.mjs` passed, `wisp.mjs` failed at its count, and
+  `gates.mjs` failed once (no cloud found opposite a landing at
+  1000 m) and passed alone three times after.
 - **The music, what is left:** not one note was heard here. Simon
   heard renderings of each step (the second: really good; the third:
   all seems to fit) and had it merged; what he heard in the game on
