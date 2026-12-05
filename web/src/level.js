@@ -95,6 +95,18 @@ export function zoneAt(y, zones = ZONES) {
 }
 // The inside's rooms by their keys (stages.js: a theme may name its room).
 const ROOM_ZONE = Object.fromEntries(ZONES_INSIDE.filter((z) => z.room).map((z) => [z.room, z]));
+// The rooms behind the endless tower's doors (flow.js `visit`), by their keys: one of the tower's floors or
+// one of the witch's rooms, at whatever height its door is. `zone`: who lives in it and what one stands on;
+// `floor`: what the painter goes by (interior.js); `room`: the witch's room it is (rooms.js); `dark`: its
+// lights are out.
+export const VISITS = {
+  hall: { name: 'the hall', zone: ZONES_INSIDE[0], floor: 'hall' },
+  guards: { name: 'the guard rooms', zone: ZONES_INSIDE[1], floor: 'guards' },
+  dark: { name: 'the dark rooms', zone: ZONES_INSIDE[1], floor: 'guards', dark: true },
+  library: { name: 'the library', zone: ZONES_INSIDE[2], floor: 'library' },
+  belfry: { name: 'the belfry', zone: ZONES_INSIDE[3], floor: 'belfry' },
+  ...Object.fromEntries(ZONES_INSIDE.filter((z) => z.room).map((z) => [z.room, { name: z.name, zone: z, floor: z.room, room: z.room }])),
+};
 
 // Pacing waves: every PACE_CYCLE px the climb builds up to a peak and then
 // gets a breather (no enemies, no crumbling branches, closer platforms,
@@ -350,6 +362,9 @@ export class Level {
     this.rngGinger = rng;        // the gingerbread men
     this.rngSnap = rng;          // the snapping plants
     this.rngFlow = rng;          // the endless tower's casts and who of a row's candidates stands (flow.js)
+    this.rngVisit = rng;         // which room is behind a door of the endless tower, where its door out is, whether it has a treasury (flow.js `visit`)
+    this.visit = null;           // the room he is in behind a door of the endless tower (enterVisit), or null
+    this.forceVisit = null;      // dev: every door leads into this room (a key of VISITS)
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -370,9 +385,16 @@ export class Level {
   // The room every height of the inside is just now, or null: the tower's
   // floors by height. A stage's theme may name its room (stages.js `room`),
   // so that a room can be climbed with another height's light in its windows.
-  get room() { return this.place.inside && !this.place.vault ? this.forceRoom || (this.stage && this.stage.room) || null : null; }
+  get room() { return this.place.inside && !this.place.vault ? this.forceRoom || (this.stage && this.stage.room) || (this.visit && this.visit.room) || null : null; }
+  // What the inside is at every height just now, for the painter (interior.js): that room's key, or behind a
+  // door of the endless tower the floor that room is ('hall', 'guards', 'library', 'belfry'); null: by height.
+  get floorKey() { return this.room || (this.place.inside && !this.place.vault && this.visit ? this.visit.floor : null); }
   // The zone at height y in this place: who lives there, what one stands on.
-  zone(y) { const room = this.room; return (room && ROOM_ZONE[room]) || zoneAt(y, this.zones); }
+  zone(y) {
+    const room = this.room;
+    if (room && ROOM_ZONE[room]) return ROOM_ZONE[room];
+    return this.visit && this.place.inside && !this.place.vault ? this.visit.zone : zoneAt(y, this.zones);
+  }
   // An element's zone multiplier at height y in this place (1 when the zone does not name it).
   zoneMul(y, element) { const m = this.zone(y).mul[element]; return m == null ? 1 : m; }
 
@@ -543,6 +565,10 @@ export class Level {
     this.restFloor = -1;         // the stretch whose rest has its floor (flow.js `wave`), and that floor's height
     this.restFloorY = -Infinity;
     this.gifts = [];             // the rests' floors that have not come into the picture: { x, y } (world.js giveRest says what lies on them)
+    this.visit = null;           // (flow.js `visit`: no room yet, the bag of rooms full, none was the last)
+    this.visitBag = [];
+    this.visitLast = null;
+    this.visitN = 0;
     this.flowY = 0;              // the height the budget was last counted up to
     this.flowLast = null;        // the kind that stood last (not the same again if another is there)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
@@ -632,6 +658,7 @@ export class Level {
     this.nextPowerY = Math.max(this.nextPowerY, y + 600);
     this.nextMagpieY = this.place.magpies ? Math.max(this.nextMagpieY === Infinity ? 0 : this.nextMagpieY, y + this.rngMagpie.range(1500, 3500)) : Infinity;      // (he came out at a gate: she has her turn again)
     this.nextApprenticeY = this.place.witch ? Math.max(this.nextApprenticeY === Infinity ? 0 : this.nextApprenticeY, y + this.rngApprentice.range(2500, 5000)) : Infinity;      // (he came out at a gate: she has her turn again)
+    if (this.visit) return;      // (a room behind a door has its own dark and its own treasury, or none: enterVisit)
     if (this.place.inside && this.nextDarkY === Infinity) this.nextDarkY = y + this.rngDark.range(3000, 9000);   // he came in at a gate: the dark has its turn too
     // and the treasury: a door some way up for one who came in at a gate, none right behind one
     if (this.vaults && this.place.inside) this.nextVaultY = this.nextVaultY === Infinity ? y + this.rngVault.range(2000, 8000) : Math.max(this.nextVaultY, y + 2000);
@@ -643,6 +670,7 @@ export class Level {
   // steps out of the gold into the dark), and no gate stands right at the door.
   leaveVault(y, gap, entryY) {
     this.restartFrom(y, gap);
+    if (this.visit) { this.nextVaultY = Infinity; return; }      // (a room behind a door: one treasury, and its end is built again above)
     if (this.darks.some((d) => d.from > entryY)) {
       this.darks = this.darks.filter((d) => d.from <= entryY);
       this.nextDarkY = y + this.rngDark.range(3000, 9000);
@@ -650,6 +678,62 @@ export class Level {
     this.nextDarkY = Math.max(this.nextDarkY, y + 1500);
     this.nextGateY = Math.max(this.nextGateY, y + 2500);
   }
+
+  // --- rooms behind the endless tower's doors (flow.js `visit`) -----------------
+  // He came in by a door at height y: the room behind it. Which one, the bag says (pickVisit). Its door out
+  // will stand over the first rest's floor that lies `min` or more above this door (`due`: that rest's first
+  // height; makeRow builds the floor and the door, `end`). No door leads out before that, the dark is the
+  // room's or nobody's, and a golden door stands in some rooms, where the treasury lets him out below the end.
+  // The casts of the inside so far were another room's.
+  enterVisit(y, gap) {
+    const F = FLOW.visit, r = this.rngVisit, key = this.pickVisit(y), T = VISITS[key];
+    let due = Math.floor(y / PACE_CYCLE) * PACE_CYCLE + PACE_CYCLE - PACE_BREATHER;
+    while (due < y + F.min) due += PACE_CYCLE;
+    this.visit = { key, name: T.name, zone: T.zone, floor: T.floor, room: T.room || null, dark: !!T.dark, n: ++this.visitN, from: y, due, floorY: 0, end: null };
+    for (const k of [...this.casts.keys()]) if (k.startsWith(this.place.name + ':')) this.casts.delete(k);
+    this.restartFrom(y, gap);
+    this.endNext = null;
+    this.nextGateY = Infinity;
+    this.darks = T.dark ? [{ from: y + 300, to: Math.min(due - F.lit, y + 300 + F.darkMost), said: false }] : [];
+    this.nextDarkY = Infinity;
+    const room = due - 600 - VAULT.rise - (y + 1500);      // how far up the room a golden door may stand
+    this.nextVaultY = this.vaults && !T.dark && room > 0 && r.chance(F.vault) ? y + 1500 + r.range(0, room) : Infinity;
+    return this.visit;
+  }
+  // He went out by the room's door at height y: the outside again, its rows from here on, and the next door as
+  // far above this one as the doors are apart.
+  leaveVisit(y, gap) {
+    const v = this.visit;
+    this.visit = null; this.endNext = null;
+    this.darks = [];
+    this.restartFrom(y, gap);
+    this.nextGateY = this.gates ? y + this.rngGates.range(GATE_EVERY[0], GATE_EVERY[1]) : Infinity;
+    return v;
+  }
+  // Which room is behind the door at height y: the next of the bag that may be here (low down only the gentle
+  // ones, the dark rooms only high up); the bag is all of them, shuffled, and filled again when it is empty, so
+  // that none comes again before all have been, and never the same twice running.
+  pickVisit(y) {
+    const F = FLOW.visit, r = this.rngVisit;
+    if (this.forceVisit && VISITS[this.forceVisit]) return this.forceVisit;
+    const may = (k) => !!VISITS[k] && (y >= F.gentleTo || F.gentle.includes(k)) && (!VISITS[k].dark || y >= F.darkFrom);
+    if (!this.visitBag.length) {
+      const bag = F.themes.filter((k) => VISITS[k]);
+      for (let i = bag.length - 1; i > 0; i--) { const j = r.int(0, i), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+      this.visitBag = bag;
+    }
+    let i = this.visitBag.findIndex((k) => may(k) && k !== this.visitLast);
+    let key;
+    if (i >= 0) key = this.visitBag.splice(i, 1)[0];
+    else {      // (none of the bag's may be here: one that may, and not the last one if there is another)
+      const all = F.themes.filter(may), others = all.filter((k) => k !== this.visitLast);
+      key = r.pick(others.length ? others : all.length ? all : F.themes);
+    }
+    this.visitLast = key;
+    return key;
+  }
+  // He left the room's rows for the treasury (the world cleared them): what stood of its end is gone with them.
+  clearVisitEnd() { if (this.visit) { this.visit.end = null; this.endNext = null; } }
 
   // Is row height y in a dark stretch? And how dark is it at a height (0 to 1)?
   inDark(y) { return this.darks.some((d) => y >= d.from && y <= d.to); }
@@ -999,9 +1083,12 @@ export class Level {
     // A stage (stages.js): this row is the door over its last floor (`doorRow`), or its end is due (`due`: the floor is
     // the first row from its last height on that nothing else has a claim to), or it is so close to its end that
     // nothing long is begun any more (`late`: no braid cut, no dark, no flock).
-    const st = this.stage, doorRow = this.endNext;
+    // A room behind a door of the endless tower (flow.js `visit`) ends as a stage does: `vis` is the room he is in.
+    const st = this.stage;
+    const vis = !st && this.visit && FLOW.visit && this.flow && this.place.inside ? this.visit : null;
+    const doorRow = st || vis ? this.endNext : null;
     this.endNext = null;
-    const due = !!st && !st.end && !doorRow && y >= st.to, late = !!st && y >= st.to - 1500;
+    const due = !!st && !st.end && !doorRow && y >= st.to, late = (!!st && y >= st.to - 1500) || (!!vis && y >= vis.due - FLOW.visit.late);
     // Plan a braid cut: never in a stretch that starts or ends in a breather.
     if (!late && !this.cutPlan && !this.flockPlan && !this.flockNext && y >= this.nextCutY && this.zoneMul(y, 'scissors') > 0 && !this.pacingAt(y).breather && !this.pacingAt(y + CUT_AHEAD + CUT_MARGIN).breather) {
       this.cutPlan = { from: y, yc: y + CUT_AHEAD, until: y + CUT_AHEAD + CUT_MARGIN, fired: false };
@@ -1025,13 +1112,17 @@ export class Level {
     const gateRow = !flockRow && !this.flockPlan && !this.cutPlan && !dark && y >= this.nextGateY;
     // A golden door: the same row as a gate's, on its own plan.
     const hearth = y >= this.nextChimneyY;      // (a fireplace, the way into the chimney: a golden door's row, not on its plan)
+    if (vis && y >= this.nextVaultY && y + VAULT.rise + 600 >= vis.due) this.nextVaultY = Infinity;      // (a room behind a door: no golden door so late that the treasury would let him out above the room's end)
     const vaultRow = !gateRow && !flockRow && !endRow && !doorRow && !this.flockPlan && !this.cutPlan && !dark && this.place.inside && (hearth || y >= this.nextVaultY);
     // The rest's floor (the endless tower's wave, flow.js `wave`): a stretch's rest begins with a floor across the
     // width, the first of its rows that nothing else has a claim to. What lies on it is said when it comes into
     // the picture (world.js giveRest): a heart if he is missing one, else a lantern.
     const V = this.flow ? FLOW.wave : null, stretch = Math.floor(y / PACE_CYCLE);
     const restRow = !!V && V.floor && !!P0.breather && this.restFloor !== stretch && !flockRow && !this.flockPlan && !this.cutPlan && !gateRow && !vaultRow;
-    const solid = !!flockRow || endRow || restRow;      // this row is a floor
+    // A room's last floor: the rest's floor that is due (without the waves, or should that rest have gone by
+    // without one, the first row from there on that nothing else has a claim to). The door stands over it.
+    const outRow = !!vis && !vis.end && !doorRow && y >= vis.due && !flockRow && !this.flockPlan && !this.cutPlan && !gateRow && !vaultRow && (restRow || !(V && V.floor) || y >= vis.due + PACE_BREATHER);
+    const solid = !!flockRow || endRow || restRow || outRow;      // this row is a floor
     const P = solid || doorRow || gateRow || vaultRow ? { ...P0, dry: 0, short: 0, enemy: 0 }      // a flock's floors, a gate's row, a stage's end: nothing crumbles, nothing small, nobody on them
       : dark ? { ...P0, dry: 0, short: 0, enemy: P0.enemy * 0.7, lantern: P0.lantern * 2.2 }   // in the dark: nothing crumbles, nothing small, fewer creatures, more lanterns
       : this.inCut(y) ? { ...P0, dry: 0 } : P0;                      // no crumbling branch where the ribbons will go
@@ -1165,7 +1256,7 @@ export class Level {
       }
       const py = y + (kinds.length > 1 ? r.int(-16, 16) : 0);
       // (a stage's door is met with the camera resting on the floor under it, not where the climb would have taken it)
-      if (kind === 'ribbon' || kind === 'bow' || kind === 'balcony' || kind === 'gate' || kind === 'bower') opts.ly = Platform.worldToLayer(py, Platform.layerFactor(kind), doorRow ? st.floorY - this.route.floorShown : arrivalCam);
+      if (kind === 'ribbon' || kind === 'bow' || kind === 'balcony' || kind === 'gate' || kind === 'bower') opts.ly = Platform.worldToLayer(py, Platform.layerFactor(kind), doorRow ? (st ? st.floorY - this.route.floorShown : vis.floorY - FLOW.visit.shown) : arrivalCam);
       const p = new Platform(kind, py, opts);
       platforms.push(p);
       if (p.cloud === 'storm') this.world.enemies.push(new Lightning(p, this.child()));
@@ -1179,10 +1270,11 @@ export class Level {
     if (doorRow) {
       // The stage ends here: its door (at a tower's top, Rapunzel's balcony), and no row above it. (The world keeps
       // the camera on the floor below until he has gone through.)
-      platforms[0].exit = !st.top;
-      st.end = { floorY: st.floorY, door: platforms[0], top: !!st.top };
+      // (a room behind a door of the endless tower ends so too: its door leads out, `leave`)
+      if (st) { platforms[0].exit = !st.top; st.end = { floorY: st.floorY, door: platforms[0], top: !!st.top }; }
+      else { platforms[0].leave = true; vis.end = { floorY: vis.floorY, door: platforms[0] }; }
       this.lastSafeY = y; this.nextY = Infinity; this.rowIndex++;
-      this.world.onStageEnd(st);
+      if (st) this.world.onStageEnd(st); else this.world.onVisitEnd(vis);
       return;
     }
     // A gallery's door covers the pillar where it stands: a pike guard who
@@ -1250,6 +1342,12 @@ export class Level {
         gap += Math.round((ly + B) / TILE_H) * TILE_H - B - ly;
         this.endNext = 'bower';
       } else this.endNext = this.rngGates.chance(0.5) ? 'gateL' : 'gateR';
+    } else if (outRow) {
+      // a room's last floor: its door out over it, as a stage's
+      gap = FLOW.visit.doorGap;
+      this.nextLayout = null;
+      vis.floorY = y;
+      this.endNext = this.rngVisit.chance(0.5) ? 'gateL' : 'gateR';
     }
     const bounceVy = kinds.includes('bow') || kinds.includes('bell') ? SPRING_VY : platforms.every((p) => p.dry) ? WEAK_JUMP_VY : JUMP_VY;
     this.prevRowY = y; this.prevRowApex = bounceVy * bounceVy / (2 * GRAVITY);

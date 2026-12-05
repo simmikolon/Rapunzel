@@ -143,6 +143,7 @@ export class World {
     this.level.rngGinger = new RNG(seed == null ? undefined : hash(seed + 21));
     this.level.rngSnap = new RNG(seed == null ? undefined : hash(seed + 22));
     this.level.rngFlow = new RNG(seed == null ? undefined : hash(seed + 26));
+    this.level.rngVisit = new RNG(seed == null ? undefined : hash(seed + 27));
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -368,7 +369,7 @@ export class World {
 
     // Out of the bottom of the picture: a life lost, except in the treasury, on a stage's last floor and in the
     // first tower's lessons (rescue). (Not in a bubble: it comes up from down there.)
-    if (pl.alive && !pl.carried && pl.headY < this.cam.y - 10) { if (!this.vault && !this.atStageEnd && !this.inLessons) pl.die('fell'); else this.rescue(); }
+    if (pl.alive && !pl.carried && pl.headY < this.cam.y - 10) { if (!this.vault && !this.atStageEnd && !this.atVisitEnd && !this.inLessons) pl.die('fell'); else this.rescue(); }
     if (!pl.alive) {
       this.overT += dt;
       // (with a life left he goes on: the good fairy has him, and sooner than the round's end or a door: retry())
@@ -527,7 +528,7 @@ export class World {
     gate.used = true;
     this.passage = { gate, t: 0, switched: false };
     this.player.frozen = true;
-    if (gate.gold && !gate.chimney) this.audio.goldDoor(); else if (gate.exit) this.audio.stageDoor(); else this.audio.gate();
+    if (gate.gold && !gate.chimney) this.audio.goldDoor(); else if (gate.exit || gate.leave) this.audio.stageDoor(); else this.audio.gate();
   }
   updatePassage(dt) {
     const ps = this.passage, pl = this.player;
@@ -583,21 +584,34 @@ export class World {
     if (gate.gold === 'out') return this.leaveVault(gate);
     if (gate.exit) return this.nextStage(gate);
     const pl = this.player;
+    // The endless tower's rooms (flow.js `visit`): a door from outside leads into one, and its own door (`leave`)
+    // out again; the picture, which had stayed with the room's last floor, goes on with him.
+    const into = this.flow && !!FLOW.visit && !this.place.inside && !this.place.vault, out = !!gate.leave;
     this.setPlace(this.place.other);
+    if (out) this.cam.cap = null;
     const top = gate.y + 60;
     this.platforms = this.platforms.map((p) => (p === gate || p.kind === 'ground' ? p : p.y > top || !p.landable ? null : this.twin(p))).filter(Boolean);
     this.enemies.length = 0;
     this.fields.length = 0;
     this.pickups = this.pickups.filter((k) => k.y <= top);
     this.particles.clear();
-    this.level.restartFrom(gate.y, BEAT * 0.9);
+    const room = into ? this.level.enterVisit(gate.y, BEAT * 0.9) : null, left = out ? this.level.leaveVisit(gate.y, BEAT * 0.9) : null;
+    if (!into && !out) this.level.restartFrom(gate.y, BEAT * 0.9);
     this.level.generateUpTo(this.cam.top + 900);
     this.bg.weather.want(this.weatherKind(), true);      // through a gate: the weather out there is there when the picture opens
     this.nextWitchY = Math.max(this.nextWitchY, pl.maxY + 3000);
     this.floorName = this.level.zone(pl.maxY).name;      // the place is said, not the floor
-    this.toast((!this.place.inside && cloudAmount(gate.y) >= 0.5 && this.place.arriveHigh) || this.place.arrive, '#fff2a8', 2);      // (above the trees it is the sky he comes out into)
+    if (room) this.toast(room.name[0].toUpperCase() + room.name.slice(1), '#fff2a8', 2.4);      // (a room behind a door: which one it is)
+    else this.toast((!this.place.inside && cloudAmount(gate.y) >= 0.5 && this.place.arriveHigh) || this.place.arrive, '#fff2a8', 2);      // (above the trees it is the sky he comes out into)
+    if (room) this.onVisit(pl, room); else if (left) this.onVisitLeft(pl, left, gate.y - left.from);
     this.onGatePass(pl, gate);
   }
+  // The level has built a room's end (flow.js `visit`): the picture stops with its last floor, as at a stage's.
+  onVisitEnd(vis) { this.cam.cap = vis.end.floorY - FLOW.visit.shown; }
+  // He is on a room's last floor or over it: who drops out of the picture there is carried back up (rescue).
+  get atVisitEnd() { const v = this.level.visit; return !!v && !!v.end && this.place.inside && !this.vault && this.player.maxY >= v.end.floorY; }
+  onVisit(pl, room) {}                      // he is in a room behind a door (the simulator counts here)
+  onVisitLeft(pl, room, len) {}             // and out of it again, `len` px higher
   onGatePass(pl, gate) {}                   // the simulator counts here
   onStage(pl, stage) {}
   onRetry(pl, stage, cause) {}
@@ -874,6 +888,7 @@ export class World {
   enterVault(gate) {
     const pl = this.player, from = this.placeName, chimney = !!gate.chimney;      // (a fireplace: the room behind it is the chimney, and the lord is played in it)
     if (this.route) { this.level.stage.vaulted = true; this.level.clearStageEnd(); this.cam.cap = null; this.clearTop(); }      // one treasury to a stage; what stood of the stage above goes with the tower
+    else if (this.level.visit) { this.level.clearVisitEnd(); this.cam.cap = null; }      // (and of a room behind a door of the endless tower)
     this.setPlace(chimney ? CHIMNEY.name : TREASURY.name);
     this.platforms = this.platforms.filter((p) => p.kind === 'ground');
     this.enemies.length = 0; this.fields.length = 0; this.pickups.length = 0;
@@ -1351,6 +1366,9 @@ export class World {
     // A stage's end comes into view: where it goes on is said.
     const st = this.route && this.level.stage;
     if (st && st.end && !st.end.said && pl.maxY > st.end.floorY - 700) { st.end.said = true; this.toast(st.top ? 'To Rapunzel!' : 'To the door!', '#fff2a8', 2); this.audio.hint(); }
+    // (and so does the end of a room behind a door of the endless tower: flow.js `visit`)
+    const vis = this.place.inside ? this.level.visit : null;
+    if (vis && vis.end && !vis.end.said && pl.maxY > vis.end.floorY - 700) { vis.end.said = true; this.toast('To the door!', '#fff2a8', 2); this.audio.hint(); }
     // Inside the tower a new floor says its name (in stages the stage has said it).
     if (this.place.inside && !this.route) {
       const floor = this.level.zone(pl.maxY).name;
@@ -1576,7 +1594,7 @@ export class World {
     }
     const cam = this.cam;
     // a stage's door shines until he has gone through: it is the way on
-    if (p.exit && !p.used) g.halo(cam.sx(p.x), cam.sy(p.y) - 96, 190, '#ffe9a0', 0.34 + 0.12 * Math.sin(this.time * 4), { glow: 0.8 });
+    if ((p.exit || p.leave) && !p.used) g.halo(cam.sx(p.x), cam.sy(p.y) - 96, 190, '#ffe9a0', 0.34 + 0.12 * Math.sin(this.time * 4), { glow: 0.8 });
     const dip = p.kind === 'balcony' || p.kind === 'step' || p.kind === 'gate' || p.kind === 'chest' ? 0 : p.kind === 'gallery' ? p.squash * 4 : p.squash * 10;   // stone does not give, a wooden landing hardly
     if (p.kind === 'stork') { opts.sy = 1 - p.squash * 0.15; opts.rot = (p.vx > 0 ? 1 : -1) * p.squash * 0.08; }
     else if (p.kind === 'skyLantern') {

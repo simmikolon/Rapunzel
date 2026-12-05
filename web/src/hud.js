@@ -94,8 +94,9 @@ export function screenInner() {
 // the towers, or the tower without end; it takes what height is left: the taller the screen, the taller it is),
 // a board (what there is to say of the tower chosen, or the endless climb's choices), and CLIMB. Worked out for
 // the screen as it is now: the sign's place, every row's, the picture's measures and the zones. The endless
-// climb's choices are rows of boards right of their labels: where it starts, the weather it is climbed in
-// (ENDLESS_WEATHER; auto: as it comes), and whether the tower's doors are open.
+// climb's choices are rows of boards right of their labels: the weather it is climbed in (ENDLESS_WEATHER;
+// auto: as it comes), and whether the tower's doors are open. (Where it starts was one too, until 2026-12-05:
+// it always starts on the lawn now, and a door leads into a room and out again, flow.js `visit`.)
 const TOWERS_ROWS = { head: 84, tabs: 68, about: 432, play: 120 };
 export const ENDLESS_WEATHER = ['auto', 'clear', 'rain', 'storm', 'snow', 'blizzard', 'golden'];
 export function towersLayout() {
@@ -111,9 +112,8 @@ export function towersLayout() {
     tabs: [{ id: 'tab.stages', x: 76, y: ty, w: 302, h: 56 }, { id: 'tab.endless', x: 390, y: ty, w: 302, h: 56 }],
     tower: (i) => ({ id: 'tower' + (i + 1), x: chart.x + i * col, y: chart.y, w: col, h: chart.h }),
     endless: {
-      place: ['outside', 'inside'].map((key, i) => ({ id: 'en.place.' + key, key, x: bx + i * 214, y: ay + 64, w: 202, h: 56 })),
-      weather: ENDLESS_WEATHER.map((key, i) => ({ id: 'en.weather.' + key, key, x: bx + i * 60, y: ay + 136, w: 56, h: 56 })),
-      gates: [true, false].map((key, i) => ({ id: 'en.gates.' + (key ? 'open' : 'shut'), key, x: bx + i * 214, y: ay + 232, w: 202, h: 56 })),
+      weather: ENDLESS_WEATHER.map((key, i) => ({ id: 'en.weather.' + key, key, x: bx + i * 60, y: ay + 84, w: 56, h: 56 })),
+      gates: [true, false].map((key, i) => ({ id: 'en.gates.' + (key ? 'open' : 'shut'), key, x: bx + i * 214, y: ay + 200, w: 202, h: 56 })),
     },
   };
 }
@@ -207,7 +207,7 @@ export class HUD {
       const L = towersLayout();
       zones.push(L.back, L.play, ...L.tabs);
       if (this.game.staged) for (let i = 0; i < L.chart.n; i++) zones.push(L.tower(i));
-      else zones.push(...L.endless.place, ...L.endless.weather, ...L.endless.gates);
+      else zones.push(...L.endless.weather, ...L.endless.gates);
     }
     if (mode === 'gameover') zones.push(ZONES.sound, shiftZone(ZONES.again), shiftZone(ZONES.menu));
     input.buttonZones = zones;

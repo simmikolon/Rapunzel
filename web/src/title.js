@@ -13,7 +13,7 @@ import { SWAG, XMAS_LIGHTS } from './art/xmas.js';
 // The title screen: a small wooden sign over the idle world where the prince
 // hops on the lawn. On the sign: the name, PLAY with a line over it that
 // says how far he is (the tower he is at, the seven as a row of marks, the
-// stars he has; or the endless climb, where it starts and his best), and
+// stars he has; or the endless climb and his best), and
 // under it the stats, the settings and sound. PLAY leads to the
 // towers' screen (below), and that to the round. `t` is a running clock (the
 // world's time, so the wave does not jump between modes). o.dy moves the
@@ -82,11 +82,13 @@ export function drawTitle(g, game, t, o = {}) {
     g.blit(art.sign.star, x0 + n * 30 + 22, line, stars ? { alpha, glow: 0.3 * alpha } : { ...STAR_OFF, alpha: 0.5 * alpha });
     paint(g, `${stars}`, x0 + n * 30 + 46, line + 1, 16, 'left', { alpha });
   } else {
-    // (the endless climb: its sign, where it starts, his best from there)
-    paint(g, 'ENDLESS', W / 2 - 96, line, 17, 'right', { alpha });
-    g.blit(art.sign.eight, W / 2 - 70, line, { alpha });
-    paint(g, game.round.place.toUpperCase(), W / 2 - 44, line, 17, 'left', { alpha });
-    if (game.best > 0) paint(g, `best ${game.best} m`, W / 2 + 84, line + 1, 15, 'left', { alpha });
+    // (the endless climb: its sign and his best. It starts on the lawn, so where is said only on a helper's
+    // visit that begins inside, ?place=inside)
+    const inside = game.round.place === 'inside', dx = inside ? 0 : game.best > 0 ? 60 : 134;
+    paint(g, 'ENDLESS', W / 2 - 96 + dx, line, 17, 'right', { alpha });
+    g.blit(art.sign.eight, W / 2 - 70 + dx, line, { alpha });
+    if (inside) paint(g, 'INSIDE', W / 2 - 44, line, 17, 'left', { alpha });
+    if (game.best > 0) paint(g, `best ${game.best} m`, W / 2 + (inside ? 84 : 16), line + 1, 15, 'left', { alpha });
   }
   ribbonButton(g, art, zone(ZONES.play), 'PLAY', { alpha, t });
   // under PLAY: how it began (origin.js; its mark is Emma's drawing), the stats' screen (stats.js), the settings'
@@ -238,43 +240,39 @@ function drawChart(g, game, t, K, y0) {
 }
 
 // The endless climb on the towers' screen: a picture of the tower without end, and under it a board with what
-// there is to choose: where it starts (the lawn outside, or inside the tower), the weather it is climbed in (as
-// it comes, or one kind all the way; a storm and a blizzard are hard, and say so), and whether the tower's
-// doors are open (in and out on the way, or one place all the way). And his best height from that start.
+// there is to choose: the weather it is climbed in (as it comes, or one kind all the way; a storm and a
+// blizzard are hard, and say so), and whether the tower's doors are open (a room behind each, flow.js `visit`,
+// or the outside all the way). And his best height. It always starts on the lawn.
 const WEATHER_SAYS = { auto: 'as it comes', clear: 'clear all the way', rain: 'rain all the way', storm: 'a storm all the way: hard', snow: 'snow all the way', blizzard: 'a blizzard all the way: hard', golden: 'the golden hour all the way' };      // (a line under seven small boards: short)
 function drawEndless(g, game, t, L, Y, zone) {
   const S = game.art.sign, E = game.endless, Z = L.endless, y0 = Y(L.at.about.y);
-  const indoors = E.place === 'inside' && !E.gates;      // (no weather is seen: it is inside all the way)
-  drawEndlessPicture(g, game, t, L.chart, Y(L.chart.y), indoors);
+  drawEndlessPicture(g, game, t, L.chart, Y(L.chart.y));
   drawPlankTag(g, 76, y0 + 12, W - 152, 376, { nails: false, rim: C.goldDark });
   paint(g, 'no top to reach: as high as he gets', W / 2, y0 + 40, 15, 'center', { color: C.ribbonDark });
   const label = (text, z) => paint(g, text, 104, Y(z.y) + z.h / 2 + 1, 15, 'left');
   const says = (text, z) => paint(g, text, 460, Y(z.y) + z.h + 18, 14, 'center', { color: C.ribbonDark });
-  label('START', Z.place[0]);
-  for (const z of Z.place) tagButton(g, zone(z), z.key.toUpperCase(), { size: 13, on: z.key === E.place, nails: false, icon: (gg, x, y, a) => gg.blit(z.key === 'outside' ? S.tree : S.door, x - 4, y, { alpha: a }) });
   label('WEATHER', Z.weather[0]);
   for (const z of Z.weather) {
     // (a board too small for the rim a chosen one has inside it: the one chosen stands in a gold frame)
-    const q = zone(z), a = indoors ? 0.45 : 1;
+    const q = zone(z), a = 1;
     if (z.key === E.weather) { g.rect(q.x - 4, q.y - 4, q.w + 8, q.h + 8, C.goldDark, a); g.rect(q.x - 4, q.y - 4, q.w + 8, q.h + 4, C.gold, a); }
     drawPlankTag(g, q.x, q.y, q.w, q.h, { alpha: a, nails: false });
     g.blit(S.weather[z.key], q.x + q.w / 2, q.y + q.h / 2, { alpha: a });
   }
-  says(indoors ? 'no weather inside the tower' : WEATHER_SAYS[E.weather], Z.weather[0]);
+  says(WEATHER_SAYS[E.weather], Z.weather[0]);
   label('DOORS', Z.gates[0]);
-  for (const z of Z.gates) tagButton(g, zone(z), z.key ? 'OPEN' : 'SHUT', { size: 13, on: z.key === E.gates, nails: false });
-  says(E.gates ? 'in and out on the way' : `${E.place} all the way`, Z.gates[0]);
+  for (const z of Z.gates) tagButton(g, zone(z), z.key ? 'OPEN' : 'SHUT', { size: 13, on: z.key === E.gates, nails: false, icon: (gg, x, y, a) => gg.blit(z.key ? S.door : S.tree, x - 4, y, { alpha: a }) });
+  says(E.gates ? 'a room behind each door' : 'outside all the way', Z.gates[0]);
   leaderRow(g, 'YOUR BEST', game.best > 0 ? `${game.best} m` : '-', y0 + 352, 104);
 }
 
 // The tower without end, a picture let into the towers' screen where the towers' chart is: from the lawn up
 // through the forest's dusk, the open sky, the sunset and the night, and out of the picture's top, for it has no
-// roof. Started outside it is its wall with the braid down it; started inside, it is cut open: the shaft, its
-// chain, the ledges and their candles. With its doors open there are doors in the wall. The weather chosen lies
+// roof: its wall with the braid down it, and with its doors open, doors in the wall. The weather chosen lies
 // over the sky and falls through it. A gold mark is at his best height. `K` as the chart's, `y0` its top.
 const PICTURE_TOP = 1000;      // (m) how high the picture reaches, unless he has been higher
-function drawEndlessPicture(g, game, t, K, y0, indoors) {
-  const S = game.art.sign, E = game.endless, inside = E.place === 'inside';
+function drawEndlessPicture(g, game, t, K, y0) {
+  const S = game.art.sign, E = game.endless;
   const x0 = K.x, w = K.w, ground = y0 + K.h - 24, sky = ground - y0, cx = x0 + w / 2, half = 68;
   const r = (x, y, ww, hh, c, a = 1) => g.rect(x, y, ww, hh, c, a);
   const snap = (v) => Math.round(v / 4) * 4;
@@ -290,7 +288,7 @@ function drawEndlessPicture(g, game, t, K, y0, indoors) {
   { const mx = x0 + w - 44, my = y0 + 28; r(mx, my, 12, 4, C.gold, 0.9); r(mx - 4, my + 4, 8, 8, C.gold, 0.9); r(mx, my + 12, 12, 4, C.gold, 0.9); }
   for (const [dx, m, cw] of [[60, 520, 44], [w - 132, 610, 56], [116, 760, 36]]) { const y = at(m); r(x0 + dx, y, cw, 8, '#ffffff', 0.85); r(x0 + dx + 8, y - 8, cw - 20, 8, '#ffffff', 0.85); }
   // the weather chosen: its sky over the picture's, and what falls through it
-  const kind = indoors || E.weather === 'auto' ? 'clear' : E.weather, wx = WEATHER[kind];
+  const kind = E.weather === 'auto' ? 'clear' : E.weather, wx = WEATHER[kind];
   if (wx.sky) { const a = snap(sky / 2); r(x0, y0, w, a, wx.sky[0], wx.skyMix * 0.8); r(x0, y0 + a, w, sky - a, wx.sky[1], wx.skyMix * 0.8); }
   if (wx.sun) { const sx = x0 + 84, sy = ground - 76; r(sx - 16, sy - 8, 32, 16, C.sun1); r(sx - 8, sy - 16, 16, 32, C.sun1); r(sx - 12, sy - 12, 24, 24, C.sun2); r(sx - 8, sy - 8, 16, 16, C.sun1); }
   if (wx.rain) for (let i = 0; i < 46; i++) { const y = (i * 89 + t * 420 * wx.rain) % (sky - 16), x = ((i * 157 - y * (wx.gusts ? 0.5 : 0.2)) % w + w) % w; r(x0 + snap(Math.min(x, w - 4)), y0 + snap(y), 4, 12, '#cfe3ee', 0.55); }
@@ -300,25 +298,12 @@ function drawEndlessPicture(g, game, t, K, y0, indoors) {
   for (let bx = 0; bx < w; bx += 8) { if (Math.abs(x0 + bx + 4 - cx) < half + 12) continue; const th = 20 + ((bx * 7) % 36) + (bx < 120 || bx > w - 128 ? 28 : 0); r(x0 + bx, ground - th, 8, th, TREES[(bx / 8) % 2], 0.92); }
   r(x0, ground, w, 8, C.grass); r(x0, ground, w, 4, C.grassLight); r(x0, ground + 8, w, 16, C.barkShadow);
   // the tower, out of the picture's top
-  if (inside) {
-    // cut open: the two walls, the dark shaft between them, its chain, ledges from either side, a candle on some
-    r(cx - half, y0, half * 2, sky, C.wallDeep); r(cx - half, y0, 16, sky, C.oldMid); r(cx - half, y0, 4, sky, C.oldLight); r(cx + half - 16, y0, 16, sky, C.oldDark);
-    for (let y = ground - 12; y > y0; y -= 12) r(cx - 2, y, 4, 8, C.pole, 0.8);
-    for (let k = 0, y = ground - 40; y > y0 + 8; y -= 44, k++) {
-      const left = k % 2 === 0, lx = left ? cx - half + 16 : cx + half - 16 - 36;
-      r(lx, y, 36, 8, C.stone); r(lx, y, 36, 4, C.stoneLight);
-      if (k % 3 === 1) { r(left ? lx + 8 : lx + 24, y - 8, 4, 8, C.lanternGlow, 0.7 + 0.3 * Math.sin(t * 5 + k)); }
-    }
-    r(cx - 12, ground - 28, 24, 28, C.lanternGlow); r(cx - 8, ground - 32, 16, 4, C.lanternGlow);      // the door he goes in by
-    if (E.gates) for (let y = at(170); y > y0 + 24; y -= snap(sky * 0.21)) { r(cx + half - 16, y - 24, 16, 24, mix(skyAt((ground - y) / sky * top * 100).top, '#ffffff', 0.25)); }      // doors: the sky through the wall
-  } else {
-    r(cx - half, y0, half * 2, sky, C.brickMid); r(cx - half, y0, 8, sky, C.brickLight); r(cx + half - 8, y0, 8, sky, C.brickDark);
-    for (let y = ground - 16; y > y0; y -= 16) r(cx - half, y, half * 2, 4, C.mortar, 0.3);
-    for (let k = 0, y = ground - 72; y > y0 + 8; y -= 68, k++) r(cx + (k % 2 ? 28 : -44), y, 16, 20, C.uiDark);
-    for (let y = y0; y < ground; y += 8) r(cx - 6 + Math.round(Math.sin((y - y0) / 26 + t * 1.4) * 1) * 4, y, 12, 8, (y / 8) % 2 ? C.braid : C.braidShade);      // the braid, swaying a little
-    for (let y = ground - 96; y > y0 + 16; y -= 132) g.blit(S.chartBow, cx, y, { glow: 0.3 });
-    if (E.gates) for (let k = 0, y = at(170); y > y0 + 24; y -= snap(sky * 0.21), k++) { const dx = k % 2 ? -52 : 36; r(cx + dx, y - 24, 16, 24, C.uiDark); r(cx + dx + 4, y - 20, 8, 20, C.lanternGlow, 0.85); }      // doors: light out of the wall
-  }
+  r(cx - half, y0, half * 2, sky, C.brickMid); r(cx - half, y0, 8, sky, C.brickLight); r(cx + half - 8, y0, 8, sky, C.brickDark);
+  for (let y = ground - 16; y > y0; y -= 16) r(cx - half, y, half * 2, 4, C.mortar, 0.3);
+  for (let k = 0, y = ground - 72; y > y0 + 8; y -= 68, k++) r(cx + (k % 2 ? 28 : -44), y, 16, 20, C.uiDark);
+  for (let y = y0; y < ground; y += 8) r(cx - 6 + Math.round(Math.sin((y - y0) / 26 + t * 1.4) * 1) * 4, y, 12, 8, (y / 8) % 2 ? C.braid : C.braidShade);      // the braid, swaying a little
+  for (let y = ground - 96; y > y0 + 16; y -= 132) g.blit(S.chartBow, cx, y, { glow: 0.3 });
+  if (E.gates) for (let k = 0, y = at(170); y > y0 + 24; y -= snap(sky * 0.21), k++) { const dx = k % 2 ? -52 : 36; r(cx + dx, y - 24, 16, 24, C.uiDark); r(cx + dx + 4, y - 20, 8, 20, C.lanternGlow, 0.85); }      // doors: light out of the wall
   // up there it is lost in the night
   for (let i = 0; i < 5; i++) r(cx - half, y0 + i * 12, half * 2, 12, C.nightDeep, 0.6 - i * 0.12);
   // how high: a mark every 200 m at the picture's edge, and his best in gold at the tower

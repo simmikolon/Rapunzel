@@ -94,7 +94,7 @@ import { POWERS } from './powerups.js';
 export function devParams() {
   const q = new URLSearchParams(location.search);
   return { at: +q.get('at') || 0, spawn: q.get('spawn') || '', dev: q.get('dev') === '1', flow: q.get('flow') === '0' ? 'off' : '', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
-    stages: q.get('stages') || '', room: q.get('room') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', trick: q.get('trick') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', origin: q.get('origin') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '', tutorial: q.get('tutorial') || '', music: q.get('music') || '' };
+    stages: q.get('stages') || '', room: q.get('room') || '', visit: q.get('visit') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', trick: q.get('trick') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', origin: q.get('origin') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '', tutorial: q.get('tutorial') || '', music: q.get('music') || '' };
 }
 
 // Teleport a fresh round to an altitude (in metres) before it starts.

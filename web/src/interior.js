@@ -45,7 +45,7 @@ const FLOORS = [
   // above the belfry: the witch's own rooms, each a row of rooms.js
   ...ROOMS.map((r) => ({ from: r.from, tint: r.tint, ambient: r.ambient, dim: r.dim, small: r.small, galleried: r.key, room: r })),
 ];
-const ROOM_FLOOR = {};             // a room's row in FLOORS, by its key
+const ROOM_FLOOR = { hall: 0, guards: 1, library: 2, belfry: 3 };      // a floor's row in FLOORS, by its key: the tower's four (level.js VISITS), and each room's
 FLOORS.forEach((f, i) => { if (f.room) ROOM_FLOOR[f.room.key] = i; });
 // (`decor` and `fill` are a floor's open wall, the hall's way; a floor with
 // `galleried` is laid out by storey instead and keeps them only so that
@@ -67,8 +67,9 @@ const floorAmount = (i, y) => { const f = floorsAt(y); return (f.a === i ? 1 - f
 // toward the wall as the room's own things are, the fir least; none where the lights are out.
 const XMAS = { star: 348, rail: 56, sill: 20, hallFir: -182, hallGifts: 16, firPool: [210, 0.15], starPool: [170, 0.1] };
 let festive = false;
-// A room that is named for every height just now (level.js `room`: a
-// stage's theme may name its room): its row in FLOORS, or -1 for the floors
+// A floor that is named for every height just now (level.js `floorKey`: a
+// stage's theme may name its room, and behind a door of the endless tower
+// is one room all the way): its row in FLOORS, or -1 for the floors
 // by height. The painter sets it for the frame (drawBack).
 let named = -1;
 // Which floors meet at height y (the prince's plane): { a, b, t }.
@@ -530,7 +531,7 @@ export class Interior {
   drawBack(g, cam, time, world) {
     // how dark it is at a height (the level's dark stretches)
     this.darkAt = world && world.level && world.place && world.place.inside && !world.place.vault ? (y) => world.level.darkAt(y) : NO_DARK;
-    const room = world && world.level ? world.level.room : null;      // a room named for every height (a stage's theme)
+    const room = world && world.level ? world.level.floorKey : null;      // a floor named for every height (a stage's theme, a room behind a door)
     named = room && ROOM_FLOOR[room] != null ? ROOM_FLOOR[room] : -1;
     const bg = this.bg;
     festive = !!bg.festive;      // Christmas is put up in here too

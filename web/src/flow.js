@@ -55,6 +55,12 @@ import { W } from './config.js';
 //    stretch is an arc: a quiet beginning in which its lead is met alone, a rise to a peak at two thirds, a
 //    falling off, and the rest, which begins with a floor across the width and on it a heart, if he is missing
 //    one, or a lantern. Above the line's end the peaks go on rising and the rests stay as they are.
+//  - Rooms behind the doors (`visit`; Simon, 2026-12-05, having played the waves: the endless climb always
+//    begins outside in the forest, a door leads in as ever, but the inside is no second endless tower: behind
+//    each door is another room, of a length that is never the same and never short, and at its end the way on
+//    is the door out, as at a stage's end). Outside is the journey, a door is a detour with a beginning and an
+//    end, and what is behind it is a surprise. The room's last floor is a rest's floor, so that a room ends as
+//    a stretch does: breath, the gift, the door.
 // `?flow=0` is a visit to the tower as it was; the simulator takes `TUNE='{"flow":{"on":false}}'`.
 export const FLOW = {
   on: true,
@@ -88,6 +94,24 @@ export const FLOW = {
   // up has two in a row, and not three such rows running (below the line's end no ten metres have more than
   // four anyway; 0: no guard).
   hold: [1.25, 2.2], holdTop: 60000, heap: 5,
+  // rooms behind the doors (level.js enterVisit, pickVisit, makeRow; world.js switchPlace, onVisitEnd). Whoever
+  // comes in by a door from outside is in a room: one of `themes` (level.js VISITS says what each is), drawn from
+  // a shuffled bag, so that none comes again before all have been (below `gentleTo` px only the `gentle` ones;
+  // the dark rooms from `darkFrom` on, their lights out for `darkMost` px at the most and on again `lit` px
+  // before the room's end). No door leads out on the way: the room ends with the first rest's floor that lies
+  // `min` px or more above the way in (80 to 170 m), the door `doorGap` over it, and the picture stays with that
+  // floor `shown` px above its lower edge until he has gone through (as at a stage's end, stages.js; who drops
+  // out of the picture there is carried back up). From `late` px before it nothing long is begun. A golden door
+  // to the treasury stands in `vault` of the rooms, where the treasury still lets him out below the room's end.
+  // Outside again, the next door comes as the doors do (level.js GATE_EVERY above the one he came out of).
+  // Null: the tower as it was, doors both ways and the inside without end. A round begun inside by a helper
+  // (`?place=inside`) is that too, until he has gone out by a door.
+  visit: {
+    min: 8000, doorGap: 270, shown: 110, late: 2500, vault: 0.35,
+    themes: ['hall', 'guards', 'library', 'belfry', 'dark', 'greenhouse', 'kitchen', 'parlour', 'potions', 'observatory'],
+    gentle: ['hall', 'library', 'kitchen', 'greenhouse'], gentleTo: 40000,
+    darkFrom: 50000, darkMost: 9000, lit: 1200,
+  },
   // a stretch's cast: so many beside the lead (in the first stretches, and from stretch `supportFrom` on); how much
   // likelier the lead's rolls are, and the others', and what their chance in a row is at the least
   support: [1, 2], supportFrom: 3, lead: 2.6, with: 1.6, leadAtLeast: 0.5, withAtLeast: 0.15,

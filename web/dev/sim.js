@@ -68,6 +68,10 @@ class BotInput {
 // The potion room's broom on the ledge it lands on: as a squirrel there (a bold one comes down on its head, a
 // cautious one lands on the far end); anywhere else it keeps clear of nothing, for the broom takes no heart.
 // What it costs shows in the falls.
+// A bot that takes every door of the endless tower it comes by (runSims `tune.doors`: 'all'), to measure the
+// rooms behind them (flow.js `visit`); left to itself a bot goes through one only where its landing is the
+// better thing to land on.
+let KEEN = false;
 class Bot {
   constructor(world, input, skill, policy, rng) {
     this.world = world; this.input = input; this.s = SKILLS[skill]; this.policy = policy; this.rng = rng;
@@ -109,7 +113,7 @@ class Bot {
     }
     // In a row with two platforms a player aims for the bigger one (a stub
     // next to a ribbon is the optional target, not the route).
-    const golden = (q) => q.kind === 'gate' && q.gold === 'in' && !q.used;
+    const golden = (q) => q.kind === 'gate' && !q.used && (q.gold === 'in' || (KEEN && !q.gold && !q.exit && !q.leave));      // (and, for a bot that is keen on doors, every door of the endless tower)
     const widest = (ref) => { let best = ref; for (const q of plats) if (Math.abs(q.y - ref.y) <= 40 && (golden(q) || (!golden(best) && q.w > best.w))) best = q; return best; };
     if (above) above = widest(above);
     if (below) below = widest(below);
@@ -306,10 +310,10 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   if (startM) startAt(world, startM);
   world.start();
   const bot = new Bot(world, input, skill, policy, new RNG(seed * 7919 + 13));
-  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, chains: 0, chains3: 0, chainMost: 0, edges: 0, hitsByPhase: [0, 0, 0, 0, 0, 0], hitsIntro: {}, hitsRest: {}, restHearts: 0, restLanterns: 0, restTaken: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0, flasks: 0, impDown: 0, gingerFright: 0, gingerCaught: 0, snapSprings: 0, cuckooSprings: 0, broomShoves: 0, broomDowns: 0, fellAfterBroom: 0, lastBroom: -9, starDusts: 0 };
+  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, chains: 0, chains3: 0, chainMost: 0, edges: 0, hitsByPhase: [0, 0, 0, 0, 0, 0], hitsIntro: {}, hitsRest: {}, restHearts: 0, restLanterns: 0, restTaken: 0, rooms: 0, roomsLeft: 0, roomLen: 0, roomMin: Infinity, roomMax: 0, roomM: 0, roomHits: 0, roomKinds: {}, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0, flasks: 0, impDown: 0, gingerFright: 0, gingerCaught: 0, snapSprings: 0, cuckooSprings: 0, broomShoves: 0, broomDowns: 0, fellAfterBroom: 0, lastBroom: -9, starDusts: 0 };
   const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
-  world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; { const ph = Math.min(5, Math.floor((((pl.y % 9000) + 9000) % 9000) / 1500)); stats.hitsByPhase[ph]++; if (ph === 0 || ph === 5) { const o = ph ? stats.hitsRest : stats.hitsIntro; o[k] = (o[k] || 0) + 1; } } origHurt(pl, src); };
+  world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; { const ph = Math.min(5, Math.floor((((pl.y % 9000) + 9000) % 9000) / 1500)); stats.hitsByPhase[ph]++; if (ph === 0 || ph === 5) { const o = ph ? stats.hitsRest : stats.hitsIntro; o[k] = (o[k] || 0) + 1; } } if (world.level.visit) stats.roomHits++; origHurt(pl, src); };
   const origCollect = world.collect.bind(world);
   world.collect = (k) => { if (k.kind === 'heart') stats.hearts++; if (k.kind === 'lantern') stats.lanterns++; if (k.rest) stats.restTaken++; origCollect(k); };
   world.onRest = (k) => { if (k.kind === 'heart') stats.restHearts++; else stats.restLanterns++; };
@@ -329,6 +333,9 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onWebTear = (pl, e, punched) => { if (punched) stats.webPunch++; else stats.webFree++; origWebTear(pl, e, punched); };
   world.onWebBite = (pl, e) => { stats.webBite++; origWebBite(pl, e); };
   world.onGatePass = () => { stats.gates++; };
+  // the endless tower's rooms (flow.js `visit`): how many he went into, which, and how long each was
+  world.onVisit = (pl, room) => { stats.rooms++; stats.roomKinds[room.key] = (stats.roomKinds[room.key] || 0) + 1; };
+  world.onVisitLeft = (pl, room, len) => { stats.roomsLeft++; stats.roomLen += len; stats.roomM += len; stats.roomMin = Math.min(stats.roomMin, len); stats.roomMax = Math.max(stats.roomMax, len); };
   world.onDark = () => { stats.darks++; };
   world.onVaultEnter = (pl, room) => { stats.vaults++; stats.vaultSunsOf += room.suns; };
   world.onVaultLeave = (pl, got) => { stats.vaultSuns += got.suns; stats.vaultHearts += Math.max(0, got.hearts); stats.vaultTime += got.time; stats.vaultMaxTime = Math.max(stats.vaultMaxTime, got.time); };
@@ -412,6 +419,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
     scissorsSeen = sc;
   }
   stats.height = world.climbM;
+  if (world.level.visit) stats.roomM += Math.max(0, world.player.maxY - world.level.visit.from);      // (the room the run ended in)
   stats.climb = Math.max(0, world.climbM - startM);
   stats.time = t;
   stats.cause = world.over ? world.player.deathCause : (world.climbM >= cap ? 'cap' : 'timeout');
@@ -433,7 +441,8 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
 // good fairy (fairy.js FAIRY: without her in the towers a life lost is the last door). The report names them.
 export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500, seedBase = 1, startM = 0, place = 'outside', gates = true, vaults = true, stages = false, lives = null, who = 'prince', tune = null } = {}) {
   const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY }, wasFlow = { ...FLOW };
-  if (tune) { const { rocket, fairy, flow, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); }
+  KEEN = !!tune && tune.doors === 'all';
+  if (tune) { const { rocket, fairy, flow, doors, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); }
   const all = [];
   for (let i = 0; i < runs; i++) all.push(runOne({ seed: seedBase + i, skill, policy, cap, startM, place, gates, vaults, stages, lives, who }));
   // the place is named in the report only when it is not the outside, so the outside's reports read as they always did
@@ -443,6 +452,7 @@ export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500
   if (stages) cfg.stages = `${lives == null ? STAGES.lives : lives} lives`;
   else if (lives != null && lives !== 1) cfg.lives = lives;      // (named only when it is not the one life the tower is measured by)
   if (who !== 'prince') cfg.who = who;      // (named only when it is not the prince, so his reports read as they always did)
+  KEEN = false;
   if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); Object.assign(FLOW, wasFlow); }
   return summarize(all, cfg);
 }
@@ -493,6 +503,9 @@ function summarize(all, cfg) {
     hitsByPhase: [0, 1, 2, 3, 4, 5].map((i) => all.reduce((a, q) => a + q.hitsByPhase[i], 0)), wave: !!(FLOW.on && FLOW.wave && !cfg.stages),
     hitsIntro: all.reduce((o, q) => { for (const k of Object.keys(q.hitsIntro)) o[k] = (o[k] || 0) + q.hitsIntro[k]; return o; }, {}), hitsRest: all.reduce((o, q) => { for (const k of Object.keys(q.hitsRest)) o[k] = (o[k] || 0) + q.hitsRest[k]; return o; }, {}),
     restHearts: total('restHearts'), restLanterns: total('restLanterns'), restTaken: total('restTaken'),
+    rooms: total('rooms'), roomsLeft: total('roomsLeft'), roomLen: total('roomsLeft') ? Math.round(total('roomLen') / total('roomsLeft') / 100) : 0,
+    roomMin: Math.round(Math.min(...all.map((q) => q.roomMin)) / 100), roomMax: Math.round(Math.max(0, ...all.map((q) => q.roomMax)) / 100),
+    roomM: Math.round(total('roomM') / 100), roomHits: total('roomHits'), roomKinds: all.reduce((o, q) => { for (const k of Object.keys(q.roomKinds)) o[k] = (o[k] || 0) + q.roomKinds[k]; return o; }, {}),
     chains: total('chains'), chains3: total('chains3'), chainMost: Math.max(0, ...all.map((q) => q.chainMost || 0)),
     magpies: total('magpies'), magpieTook: total('magpieTook'), magpieCaught: total('magpieCaught'), magpieBack: total('magpieBack'), magpieNests: total('magpieNests'), magpieLost: total('magpieLost'),
     hogFlips: total('hogFlips'), hogSprings: total('hogSprings'),
@@ -566,6 +579,10 @@ export function formatReport(r) {
   if (r.gingerFright) lines.push(`gingerbread men: took fright ${r.gingerFright} times, caught ${r.gingerCaught}`);
   if (r.snapSprings || r.hits.snapper) lines.push(`snappers: bit him ${r.hits.snapper || 0} times, bounced on ${r.snapSprings} times`);
   if (r.gates) lines.push(`gates: gone through ${r.gates} times`);
+  if (r.rooms) {
+    const allHits = Object.values(r.hits).reduce((a, b) => a + b, 0), allM = r.climbMean * n, outM = Math.max(1, allM - r.roomM);
+    lines.push(`rooms behind the doors: ${r.rooms} entered (${(r.rooms / n).toFixed(1)} a run), ${r.roomsLeft} left by their door; ${r.roomLen} m long on average (${r.roomMin} to ${r.roomMax} m); ${Math.round(100 * r.roomM / Math.max(1, allM))} % of the climb in them; hits per 100 m in them ${(r.roomHits / Math.max(1, r.roomM) * 100).toFixed(2)}, outside ${((allHits - r.roomHits) / outM * 100).toFixed(2)}; which ${JSON.stringify(r.roomKinds)}`);
+  }
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
   if (r.cuckooSprings || r.hits.cuckoo) lines.push(`cuckoos: pecked him ${r.hits.cuckoo || 0} times, a springboard ${r.cuckooSprings} times`);
   if (r.broomShoves || r.broomDowns) lines.push(`brooms: swept him aside ${r.broomShoves} times (${r.fellAfterBroom} runs ended in a fall within 3 s of it), knocked over ${r.broomDowns} times`);

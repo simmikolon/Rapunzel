@@ -1,0 +1,494 @@
+// The rooms behind the endless tower's doors (web/src/flow.js `visit`; level.js VISITS, enterVisit, leaveVisit,
+// pickVisit; world.js switchPlace, onVisitEnd, atVisitEnd), in the browser.
+// The plan, walked on fixed seeds from the lawn to 6000 m through every door: a door from outside leads into a
+// room and its name is said; which room, a shuffled bag says (ten of them, none again before all have been,
+// never the same twice running; below 400 m only the gentle four, the dark rooms from 500 m on); a room is its
+// zone and its painter's floor at whatever height it stands, and its own creature lives in it and nowhere else;
+// no door leads out on the way; it ends with a rest's floor across the width, 80 m or more above the way in and
+// 180 m at the most, lengths that differ; the door out stands 270 px over that floor, nothing above it, the
+// picture stays with the floor; through it he is outside again at that height, the picture free, the next door
+// 100 to 160 m above. The dark rooms have their lights out from just inside for 90 m at the most and on again
+// before the end; a golden door stands in about one room of three, never in the dark ones, and low enough for
+// the treasury to let him out below the room's end. Then the world stepped by hand: in by a door, "To the
+// door!" at the room's end, the picture that does not climb past the floor, a fall there that is a ride back up
+// and one lower down that costs a life; out by the door; a treasury in a room, entered when the room's end
+// already stands (it is built again above where he comes out). And who has other rules: `visit` null (the
+// tower as it was: "Into the tower!", doors out on the way), ?flow=0, a round begun inside by a helper, a
+// tower's stage. (The towers' screen's endless board, which has no start to choose any more, is endless.mjs.)
+// Pictures.
+import { launch, GAME, OUT } from './lib.mjs';
+const browser = await launch();
+const errors = [];
+let failed = 0;
+const check = (name, ok, info) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${JSON.stringify(info)}`); };
+const open = async (query, wait = 'title') => {
+  const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&${query}`);
+  await page.waitForFunction((mode) => window.game && window.game.mode === mode, wait, { timeout: 30000 });
+  await page.waitForTimeout(400);
+  return page;
+};
+// A round begun, the game's own clock stopped: the world is stepped by hand from here on.
+const start = async (page) => {
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 15000 });
+  await page.evaluate(() => { window.game.update = () => {}; });
+};
+const shot = async (page, name) => { await page.waitForTimeout(200); await page.screenshot({ path: `${OUT}/visits_${name}.png` }); };
+const m = (px) => Math.round(px / 100);
+// what is said of doors and rooms (a round that runs also says the 100 m marks and names whom he meets first)
+const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|Last life/.test(t));
+
+// --- the plan ---
+// The endless tower from the lawn to `top` px on `N` seeds, through every door (no flocks and no braid cuts:
+// built ahead of a prince who is not there, their plans would never be done): outside up to the next door,
+// through it, the room up to its end, through its door, and on.
+const walk = (page, N, top, { vaults = false } = {}) => page.evaluate(({ N, top, vaults }) => {
+  const w = window.game.world, L = w.level, pl = w.player, out = [];
+  const cam = (y) => { w.cam.y = y; w.cam.target = y; w.cam.maxY = y; };
+  const said = []; const toast = w.toast.bind(w); w.toast = (t, c, l) => { said.push(t); toast(t, c, l); };
+  for (let seed = 1; seed <= N; seed++) {
+    w.reset(seed, 'outside');
+    L.vaults = vaults;
+    L.nextFlockY = L.nextCutY = Infinity;
+    const rooms = [], outside = [];
+    let head = 2000, last = 0;
+    for (;;) {
+      let gate = null;
+      while (!gate && head < top) {
+        head += 1000; cam(head - 1500); L.generateUpTo(head);
+        gate = w.platforms.find((q) => q.kind === 'gate' && !q.gold && !q.used && q.y > last + 50);
+      }
+      if (!gate) break;
+      for (const e of w.enemies) if (e.y > last && e.y < gate.y) outside.push(e.kind);
+      cam(gate.y - 600); pl.x = gate.x; pl.y = gate.y; pl.prevY = gate.y; pl.maxY = Math.max(pl.maxY, gate.y);
+      said.length = 0;
+      w.switchPlace(gate);
+      const v = L.visit;
+      if (!v) { rooms.push({ none: true, place: w.placeName, said: said.slice() }); break; }
+      const r = { seed, key: v.key, n: v.n, name: v.name, from: gate.y, due: v.due, place: w.placeName, said: said.slice(), sinceLast: last ? gate.y - last : null,
+        darks: L.darks.map((d) => [d.from - gate.y, d.to - gate.y, v.due - d.to]), vaultAt: L.nextVaultY === Infinity ? null : L.nextVaultY - gate.y, gatePlan: L.nextGateY };
+      let h = gate.y + 1000;
+      while (!v.end && h < v.due + 9000) { h += 500; cam(h - 1500); L.generateUpTo(h); }
+      if (!v.end) { r.noEnd = true; rooms.push(r); break; }
+      const E = v.end, mid = (gate.y + v.due) / 2;
+      const inRoom = w.platforms.filter((q) => q.y > gate.y + 60);
+      r.floorY = E.floorY; r.doorY = E.door.y; r.side = E.door.side; r.leave = !!E.door.leave;
+      r.floor = inRoom.filter((q) => Math.abs(q.y - E.floorY) < 30 && q.kind !== 'ribbon' && q.kind !== 'bow').map((q) => `${q.kind}:${q.len || ''}${q.rest ? ':rest' : ''}${q.dry ? ':dry' : ''}`).sort();
+      r.gift = L.gifts.some((g) => g.y === E.floorY);
+      r.doorRow = inRoom.filter((q) => Math.abs(q.y - E.door.y) < 30).map((q) => q.kind);
+      r.above = inRoom.filter((q) => q.y > E.door.y + 40).length;
+      r.doorsOnTheWay = inRoom.filter((q) => q.kind === 'gate' && !q.gold && q !== E.door).length;
+      r.golden = inRoom.filter((q) => q.kind === 'gate' && q.gold).map((q) => q.y - gate.y);
+      r.zones = [...new Set([gate.y + 400, mid, v.due - 300, E.floorY].map((y) => L.zone(y).name))];
+      r.floorKey = L.floorKey; r.room = L.room;
+      r.enemies = [...new Set(w.enemies.filter((e) => e.y > gate.y).map((e) => e.kind))];
+      r.nextY = L.nextY; r.cap = w.cam.cap; r.lit = !L.inDark(E.floorY) && !L.inDark(E.door.y);
+      cam(E.floorY - 110); pl.x = E.door.x; pl.y = E.door.y; pl.prevY = pl.y; pl.maxY = E.door.y;
+      said.length = 0;
+      w.switchPlace(E.door);
+      r.after = { place: w.placeName, visit: !!L.visit, cap: w.cam.cap, said: said.slice(), next: L.nextGateY - E.door.y, zone: L.zone(E.door.y).name, darks: L.darks.length };
+      rooms.push(r);
+      last = E.door.y; head = last + 1000;
+      w.platforms = w.platforms.filter((q) => q.kind === 'ground' || q.y > last - 1500);
+      w.enemies.length = 0; w.pickups = w.pickups.filter((k) => k.y > last - 1500);
+      if (last > top) break;
+    }
+    out.push({ seed, rooms, outside: [...new Set(outside)] });
+  }
+  w.toast = toast; L.vaults = true; w.reset(1, 'outside');
+  return out;
+}, { N, top, vaults });
+
+const THEMES = ['hall', 'guards', 'library', 'belfry', 'dark', 'greenhouse', 'kitchen', 'parlour', 'potions', 'observatory'];
+const GENTLE = ['hall', 'library', 'kitchen', 'greenhouse'];
+const ZONE = { hall: 'the hall', guards: 'the guard rooms', dark: 'the guard rooms', library: 'the library', belfry: 'the belfry', greenhouse: 'the greenhouse', kitchen: 'the kitchen', parlour: 'the parlour', potions: 'the potion room', observatory: 'the observatory' };
+const NAME = { ...ZONE, dark: 'the dark rooms' };
+const FLOOR = { hall: 'hall', guards: 'guards', dark: 'guards', library: 'library', belfry: 'belfry', greenhouse: 'greenhouse', kitchen: 'kitchen', parlour: 'parlour', potions: 'potions', observatory: 'observatory' };
+const OWN = { snapper: 'greenhouse', gingerbread: 'kitchen', cuckoo: 'parlour', broom: 'potions', starsprite: 'observatory' };
+const N = 6, TOP = 600000;
+{
+  const page = await open('at=20&weather=clear');
+  await start(page);
+  const towers = await walk(page, N, TOP);
+  const rooms = towers.flatMap((t) => t.rooms);
+  const whole = rooms.filter((r) => !r.none && !r.noEnd);
+  check('from the lawn to 6000 m every door from outside leads into a room, and every room has its end: a score of rooms to a tower',
+    rooms.length === whole.length && towers.every((t) => t.rooms.length >= 16) && whole.every((r) => r.place === 'inside'), { rooms: towers.map((t) => t.rooms.length), broken: rooms.filter((r) => r.none || r.noEnd).slice(0, 3) });
+  check('the room\'s name is said on the way in, and nothing else', whole.every((r) => r.said.length === 1 && r.said[0] === NAME[r.key][0].toUpperCase() + NAME[r.key].slice(1)), [...new Set(whole.map((r) => r.said.join('|')))]);
+  // the bag
+  const bags = [], twice = [], lowBad = [], darkBad = [];
+  for (const t of towers) {
+    const keys = t.rooms.map((r) => r.key);
+    for (let i = 0; i + 10 <= keys.length; i += 10) bags.push([...new Set(keys.slice(i, i + 10))].length);
+    for (let i = 1; i < keys.length; i++) if (keys[i] === keys[i - 1]) twice.push({ seed: t.seed, i, key: keys[i] });
+    for (const r of t.rooms) { if (r.from < 40000 && !GENTLE.includes(r.key)) lowBad.push({ seed: t.seed, m: m(r.from), key: r.key }); if (r.key === 'dark' && r.from < 50000) darkBad.push({ seed: t.seed, m: m(r.from) }); }
+  }
+  check('the bag: every ten rooms of a tower are the ten, each once (none again before all have been), and never the same twice running',
+    bags.length >= N && bags.every((n) => n === 10) && twice.length === 0 && whole.every((r) => THEMES.includes(r.key)), { tens: bags, twice, first: towers.map((t) => t.rooms.slice(0, 4).map((r) => r.key).join(' ')) });
+  check('below 400 m only the gentle four (hall, library, kitchen, greenhouse), and the dark rooms only from 500 m on',
+    lowBad.length === 0 && darkBad.length === 0 && whole.some((r) => r.from < 40000) && whole.some((r) => r.key === 'dark'), { low: whole.filter((r) => r.from < 40000).map((r) => `${m(r.from)} m ${r.key}`).slice(0, 8), lowBad, darkBad, dark: whole.filter((r) => r.key === 'dark').map((r) => m(r.from)) });
+  const counts = Object.fromEntries(THEMES.map((k) => [k, whole.filter((r) => r.key === k).length]));
+  check('and each of the ten comes about as often as the others', Math.min(...Object.values(counts)) >= N && Math.max(...Object.values(counts)) <= Math.min(...Object.values(counts)) + N, counts);
+  // a room is its zone and its floor at any height
+  const wrong = whole.filter((r) => r.zones.length !== 1 || r.zones[0] !== ZONE[r.key] || r.floorKey !== FLOOR[r.key] || r.name !== NAME[r.key]);
+  const high = whole.filter((r) => r.key === 'hall' && r.from > 100000).length, low = whole.filter((r) => OWN_ROOMS().includes(r.key) && r.from < 55000).length;
+  function OWN_ROOMS() { return Object.values(OWN); }
+  check('a room is its zone and its painter\'s floor wherever it stands: the hall above 1000 m, the witch\'s rooms below 550 m',
+    wrong.length === 0 && high >= 1 && low >= 3, { wrong: wrong.slice(0, 4).map((r) => ({ key: r.key, zones: r.zones, floor: r.floorKey })), hallAbove1000: high, witchRoomsBelow550: low });
+  const astray = [], met = {};
+  for (const r of whole) for (const k of r.enemies) if (OWN[k]) { if (OWN[k] !== r.key) astray.push({ kind: k, in: r.key }); else met[k] = (met[k] || 0) + 1; }
+  const outOwn = towers.flatMap((t) => t.outside.filter((k) => OWN[k]));
+  check('each of the witch\'s rooms has its own creature, in that room and nowhere else (nor outside)', astray.length === 0 && outOwn.length === 0 && Object.keys(OWN).every((k) => met[k] >= 1), { met, astray: astray.slice(0, 4), outside: outOwn });
+  // lengths
+  const len = whole.map((r) => r.doorY - r.from), toFloor = whole.map((r) => r.floorY - r.from);
+  const mean = len.reduce((a, b) => a + b, 0) / len.length;
+  const sorted = len.slice().sort((a, b) => a - b), spreadOf = (t) => { const l = t.rooms.map((r) => r.doorY - r.from); return Math.max(...l) - Math.min(...l); };
+  check('a room is 80 m at the least from the way in to its last floor and 180 m at the most to its door, and the lengths differ: 50 m or more between a tower\'s shortest and longest',
+    Math.min(...toFloor) >= 8000 && Math.max(...len) <= 18000 && towers.every((t) => spreadOf(t) >= 5000), { least: m(Math.min(...len)), most: m(Math.max(...len)), mean: m(mean), quartiles: [0.25, 0.5, 0.75].map((q) => m(sorted[Math.floor(q * sorted.length)])), spread: towers.map((t) => m(spreadOf(t))) });
+  // the end
+  const badFloor = whole.filter((r) => r.floor.join() !== 'branchL:long:rest,branchR:long:rest' || !r.gift || r.floorY < r.due || r.floorY > r.due + 700 || (r.floorY % 9000) < 7500);
+  check('it ends with the first rest\'s floor 80 m or more above the way in: two long ledges across the width, sound, the rest\'s gift noted for it',
+    badFloor.length === 0, { rooms: whole.length, bad: badFloor.slice(0, 4).map((r) => ({ key: r.key, from: m(r.from), floor: r.floor, gift: r.gift, due: r.due, floorY: r.floorY })) });
+  const badDoor = whole.filter((r) => r.doorY - r.floorY !== 270 || !r.leave || r.doorRow.join() !== 'gate' || r.above !== 0 || r.nextY !== Infinity || r.cap !== r.floorY - 110 || !r.lit);
+  check('the door out 270 px over that floor at one side or the other, alone in its row, nothing built above it, the picture kept with the floor 110 px above its lower edge',
+    badDoor.length === 0 && whole.some((r) => r.side === 'L') && whole.some((r) => r.side === 'R'), { left: whole.filter((r) => r.side === 'L').length, right: whole.filter((r) => r.side === 'R').length, bad: badDoor.slice(0, 4).map((r) => ({ key: r.key, gap: r.doorY - r.floorY, leave: r.leave, row: r.doorRow, above: r.above, nextY: r.nextY, cap: r.cap, floorY: r.floorY })) });
+  check('no door leads out on the way, and none is planned', whole.every((r) => r.doorsOnTheWay === 0 && r.gatePlan === Infinity), { most: Math.max(...whole.map((r) => r.doorsOnTheWay)) });
+  // outside again
+  const badOut = whole.filter((r) => r.after.place !== 'outside' || r.after.visit || r.after.cap != null || r.after.next < 10000 || r.after.next > 16000 || r.after.darks !== 0);
+  const saidOut = [...new Set(whole.map((r) => (r.doorY < 40000 ? 'low ' : r.doorY > 50000 ? 'high ' : 'between ') + r.after.said.join('|')))].sort();
+  const gaps = whole.filter((r) => r.sinceLast != null).map((r) => r.sinceLast);
+  check('through it he is outside again at that height, no room, the picture free, the next door planned 100 to 160 m above (and met there: none sooner than 100 m, none later than 200 m)',
+    badOut.length === 0 && Math.min(...gaps) >= 10000 && Math.max(...gaps) <= 20000, { bad: badOut.slice(0, 4).map((r) => r.after), least: m(Math.min(...gaps)), most: m(Math.max(...gaps)) });
+  check('and it is the forest he comes out into below the trees, the sky above them', saidOut.filter((s) => !s.startsWith('between')).join(';') === 'high Out into the sky!;low Out into the forest!', saidOut);
+  // the dark rooms
+  const darkRooms = whole.filter((r) => r.key === 'dark'), others = whole.filter((r) => r.key !== 'dark');
+  check('the dark rooms: the lights out from 3 m inside, for 90 m at the most, and on again 12 m or more before the room\'s end; no other room is dark',
+    darkRooms.length >= N && darkRooms.every((r) => r.darks.length === 1 && r.darks[0][0] === 300 && r.darks[0][1] - r.darks[0][0] <= 9000 && r.darks[0][1] - r.darks[0][0] >= 5000 && r.darks[0][2] >= 1200) && others.every((r) => r.darks.length === 0),
+    { rooms: darkRooms.length, dark: darkRooms.slice(0, 6).map((r) => `${m(r.darks[0][1] - r.darks[0][0])} m, lit ${m(r.darks[0][2])} m before the end`), others: others.filter((r) => r.darks.length).length });
+  // the treasury
+  const withVaults = (await walk(page, N, TOP, { vaults: true })).flatMap((t) => t.rooms);
+  const lit = withVaults.filter((r) => r.key !== 'dark'), planned = lit.filter((r) => r.vaultAt != null), built = lit.filter((r) => r.golden.length);
+  const share = planned.length / lit.length;
+  check('a golden door is planned in about one room of three (0.35), from 15 m inside, never in the dark rooms, one to a room, and so low that the treasury (41 m high as the level plans it) lets him out 6 m or more below the room\'s end',
+    share > 0.22 && share < 0.48 && withVaults.filter((r) => r.key === 'dark').every((r) => r.vaultAt == null && r.golden.length === 0) && withVaults.every((r) => r.golden.length <= 1 && !r.noEnd && !r.none)
+      && planned.every((r) => r.vaultAt >= 1500) && built.length >= planned.length * 0.6 && built.every((r) => r.from + r.golden[0] + 4100 + 600 < r.due + 1),
+    { rooms: lit.length, planned: planned.length, share: +share.toFixed(2), built: built.length, highest: built.length ? m(Math.max(...built.map((r) => r.due - (r.from + r.golden[0])))) + ' to ' + m(Math.min(...built.map((r) => r.due - (r.from + r.golden[0])))) + ' m under the end' : null });
+  await page.close();
+}
+
+// --- a room, the world stepped by hand ---
+// The library behind a door at 150 m: in by the door, up to the room's end, a fall there and one lower down,
+// out by the door.
+{
+  const page = await open('at=150&weather=clear&visit=library');
+  await start(page);
+  const a = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player;
+    w.reset(7, 'outside');
+    w.started = true;
+    L.vaults = false; L.nextPowerY = 1e9; w.nextWitchY = Infinity; L.nextCutY = L.nextFlockY = Infinity;
+    L.nextGateY = 15000;
+    for (let y = 2000; y <= 18000; y += 1000) L.generateUpTo(y);
+    const gate = w.platforms.find((q) => q.kind === 'gate' && q.y >= 15000);
+    const said = []; const toast = w.toast.bind(w); w.toast = (t, c, l) => { said.push(t); toast(t, c, l); };
+    window.__s = { gate, said };
+    window.__pin = (y) => { w.cam.y = y; w.cam.target = y; w.cam.maxY = y; };
+    window.__pin(gate.y - 330);
+    pl.x = gate.x * 0.4; pl.y = gate.y - 120; pl.prevY = pl.y; pl.maxY = pl.y; pl.vx = 0; pl.vy = 0; pl.frozen = true;
+    for (let i = 0; i < 30; i++) { window.__pin(gate.y - 330); w.update(1 / 120); }
+    return { gateM: Math.round(gate.y / 100), forced: L.forceVisit, lives: w.lives };
+  });
+  await shot(page, '1_door_outside');
+  const b = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player, gate = window.__s.gate;
+    pl.frozen = false; pl.x = gate.x; pl.y = gate.y; pl.prevY = gate.y; pl.landedOn = gate; pl.vy = 0;
+    w.enterGate(gate);
+    let n = 0; while (w.passage && n++ < 600) w.update(1 / 120);
+    for (let i = 0; i < 60; i++) w.update(1 / 120);
+    const v = L.visit;
+    return { place: w.placeName, key: v && v.key, said: window.__s.said.slice(), floor: w.floorName, zone: L.zone(pl.y).name, hearts: pl.hearts, gateStays: w.platforms.includes(gate), len: v && Math.round((v.due - v.from) / 100) };
+  });
+  await shot(page, '2_inside');
+  check('?visit=library: the door at 150 m leads into the library ("The library"), on the same landing, no heart lost', a.forced === 'library' && b.place === 'inside' && b.key === 'library' && told(b.said).join() === 'The library' && b.zone === 'the library' && b.hearts === 3 && b.gateStays, { ...a, ...b });
+  const c = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player, v = L.visit, said = window.__s.said;
+    said.length = 0;
+    // up to the room's end: the level builds it, the prince is put under its last floor and then on it
+    pl.frozen = true;
+    for (let y = pl.y; y <= v.due + 5000 && !v.end; y += 500) { window.__pin(y - 700); pl.y = y - 600; pl.prevY = pl.y; pl.maxY = Math.max(pl.maxY, pl.y); L.generateUpTo(y + 2000); }
+    const E = v.end;
+    if (!E) return { end: null };
+    window.__s.end = E;
+    const cap = w.cam.cap;
+    w.enemies.length = 0;
+    // 8 m under the floor nothing is said yet; 6 m under it, it is
+    window.__pin(E.floorY - 1300); pl.x = -60; pl.y = E.floorY - 800; pl.prevY = pl.y; pl.maxY = pl.y; pl.vx = 0; pl.vy = 0;
+    w.update(1 / 120);
+    const saidEarly = said.slice();
+    pl.y = E.floorY - 600; pl.prevY = pl.y; pl.maxY = pl.y;
+    w.update(1 / 120); w.update(1 / 120);
+    const saidNear = said.slice();
+    // on the floor, bouncing for five seconds: the picture does not climb past it
+    w.enemies.length = 0;
+    pl.frozen = false; pl.x = E.door.side === 'L' ? 220 : -220; pl.y = E.floorY + 4; pl.prevY = pl.y + 4; pl.maxY = pl.y; pl.vy = -50; pl.vx = 0;
+    let top = -Infinity, highest = -Infinity;
+    for (let i = 0; i < 600; i++) { w.update(1 / 120); w.enemies.length = 0; top = Math.max(top, w.cam.y); highest = Math.max(highest, pl.y); }
+    return { floorM: Math.round(E.floorY / 100), cap, camTop: Math.round(top), princeUp: Math.round(highest - E.floorY), saidEarly, saidNear, saidAll: said.slice(), gifts: w.pickups.filter((k) => k.rest).map((k) => k.kind), atEnd: w.atVisitEnd, alive: pl.alive, len: Math.round((E.door.y - v.from) / 100) };
+  });
+  await shot(page, '3_end');
+  check('at the room\'s end "To the door!" is said once, from 7 m under its last floor on', c.end !== null && told(c.saidEarly).length === 0 && told(c.saidNear).join() === 'To the door!' && c.saidAll.filter((t) => t === 'To the door!').length === 1, { early: told(c.saidEarly), near: told(c.saidNear), all: told(c.saidAll) });
+  check('bouncing on that floor for five seconds, the picture stays with it (110 px above its lower edge) though he jumps well over the door, and the rest\'s gift lies on it',
+    c.atEnd && c.camTop <= c.cap + 1 && c.camTop >= c.cap - 1 && c.princeUp > 270 && c.gifts.length === 1, c);
+  // a fall at the room's end: a ride back up, no life lost; a fall lower down costs one
+  const d = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player, E = window.__s.end, lives0 = w.lives;
+    let rescued = 0; const onRescue = w.onRescue.bind(w); w.onRescue = (p, to) => { rescued++; onRescue(p, to); };
+    pl.x = E.door.side === 'L' ? 330 : -330; pl.y = w.cam.y - 200; pl.prevY = pl.y + 5; pl.vy = -600; pl.vx = 0; pl.setState('falling');
+    let n = 0; while (!rescued && pl.alive && n++ < 240) w.update(1 / 120);
+    const carried = !!pl.carried;
+    n = 0; while (pl.carried && n++ < 1200) w.update(1 / 120);
+    for (let i = 0; i < 240; i++) { w.update(1 / 120); w.enemies.length = 0; }
+    return { rescued, carried, lives: w.lives, lives0, alive: pl.alive, y: Math.round(pl.y - E.floorY), held: !!w.held, hearts: pl.hearts };
+  });
+  check('who drops out of the picture there is carried back up in a bubble: no life lost, no heart', d.rescued === 1 && d.carried && d.lives === d.lives0 && d.alive && d.hearts === 3 && d.y >= -40, d);
+  await shot(page, '4_end_after_fall');
+  const e = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player, E = window.__s.end, gate = E.door, said = window.__s.said;
+    said.length = 0;
+    w.enemies.length = 0;
+    pl.frozen = false; pl.carried = null; pl.x = gate.x; pl.y = gate.y + 60; pl.prevY = pl.y + 4; pl.vx = 0; pl.vy = -300; pl.setState('falling');
+    let n = 0; while (!w.passage && n++ < 300) { w.update(1 / 120); w.enemies.length = 0; }
+    const entered = !!w.passage;
+    n = 0; while (w.passage && n++ < 600) w.update(1 / 120);
+    for (let i = 0; i < 40; i++) { w.update(1 / 120); w.enemies.length = 0; }
+    const under = w.platforms.filter((q) => q !== gate && q.y < gate.y - 30 && q.y > gate.y - 400).map((q) => q.kind);
+    return { entered, place: w.placeName, visit: !!L.visit, cap: w.cam.cap, said: said.slice(), y: Math.round(pl.y - gate.y), gateStays: w.platforms.includes(gate), used: !!gate.used, under, next: Math.round((L.nextGateY - gate.y) / 100), above: w.platforms.filter((q) => q.y > gate.y + 100).length, hearts: pl.hearts, zone: L.zone(pl.y).name };
+  });
+  await shot(page, '5_outside_again');
+  check('landing on the door\'s step takes him through: outside again at that height ("Out into the forest!"), the picture free, the room\'s floor under him as two branches, the forest\'s rows above, the next door 100 to 160 m on',
+    e.entered && e.place === 'outside' && !e.visit && e.cap == null && e.said.includes('Out into the forest!') && e.gateStays && e.under.join() === 'branchL,branchR' && e.above >= 3 && e.next >= 100 && e.next <= 160 && e.hearts === 3, e);
+  await page.close();
+}
+// a fall lower down in a room costs a life, as everywhere (the good fairy brings him back)
+{
+  const page = await open('at=150&weather=clear&visit=kitchen');
+  await start(page);
+  const f = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player;
+    w.reset(3, 'outside');
+    w.started = true;
+    L.vaults = false; L.nextPowerY = 1e9; w.nextWitchY = Infinity; L.nextCutY = L.nextFlockY = Infinity; L.nextGateY = 15000;
+    for (let y = 2000; y <= 18000; y += 1000) L.generateUpTo(y);
+    const gate = w.platforms.find((q) => q.kind === 'gate' && q.y >= 15000);
+    w.cam.y = gate.y - 330; w.cam.target = w.cam.y; w.cam.maxY = w.cam.y;
+    pl.x = gate.x; pl.y = gate.y; pl.prevY = gate.y; pl.maxY = gate.y; pl.landedOn = gate; pl.vy = 0;
+    w.enterGate(gate);
+    let n = 0; while (w.passage && n++ < 600) w.update(1 / 120);
+    for (let i = 0; i < 30; i++) { w.update(1 / 120); w.enemies.length = 0; }
+    const lives0 = w.lives, key = L.visit && L.visit.key, zone = L.zone(pl.y).name, room = L.room;
+    pl.x = 0; pl.y = w.cam.y - 200; pl.prevY = pl.y + 5; pl.vy = -600; pl.vx = 0; pl.setState('falling');
+    n = 0; while (w.lives === lives0 && n++ < 600) w.update(1 / 120);
+    return { key, zone, room, atEnd: w.atVisitEnd, lives0, lives: w.lives, held: !!w.held, visit: !!L.visit };
+  });
+  check('a fall lower down in a room costs a life as everywhere (the good fairy has him, the room goes on); the kitchen at 150 m is the kitchen', f.key === 'kitchen' && f.zone === 'the kitchen' && f.room === 'kitchen' && !f.atEnd && f.lives === f.lives0 - 1 && f.visit, f);
+  await shot(page, '6_kitchen_at_150');
+  await page.close();
+}
+
+// --- a treasury in a room ---
+// A golden door forced into the room's rows near its end, so that the end already stands when he goes in: what
+// stood of the end goes with the room's rows, the picture is free in the treasury, and out of it the room goes
+// on from there, with no second golden door and its end built again above (the rest's floor with its gift).
+{
+  const page = await open('at=150&weather=clear&visit=greenhouse');
+  await start(page);
+  const t = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player;
+    w.reset(5, 'outside');
+    w.started = true;
+    L.nextPowerY = 1e9; w.nextWitchY = Infinity; L.nextCutY = L.nextFlockY = Infinity; L.nextGateY = 15000;
+    L.vaults = false;
+    for (let y = 2000; y <= 18000; y += 1000) L.generateUpTo(y);
+    const gate = w.platforms.find((q) => q.kind === 'gate' && q.y >= 15000);
+    const pin = (y) => { w.cam.y = y; w.cam.target = y; w.cam.maxY = y; };
+    pin(gate.y - 330);
+    pl.x = gate.x; pl.y = gate.y; pl.prevY = gate.y; pl.maxY = gate.y; pl.landedOn = gate; pl.vy = 0;
+    L.vaults = true;
+    w.switchPlace(gate);
+    const v = L.visit, due = v.due;
+    // the golden door as high as it may stand: the treasury lets him out 6 m under the room's end
+    L.nextVaultY = due - 600 - 4100 - 1200;
+    pl.frozen = true;
+    let gold = null;
+    for (let y = gate.y + 500; y <= due + 5000 && !v.end; y += 500) { pin(y - 700); L.generateUpTo(y + 2000); }
+    gold = w.platforms.find((q) => q.kind === 'gate' && q.gold === 'in');
+    if (!gold || !v.end) return { gold: !!gold, end: !!v.end, due, next: L.nextVaultY };
+    const end0 = { floorY: v.end.floorY, cap: w.cam.cap };
+    pin(gold.y - 500);
+    pl.frozen = false; pl.x = gold.x; pl.y = gold.y; pl.prevY = gold.y; pl.maxY = gold.y; pl.landedOn = gold; pl.vy = 0;
+    w.switchPlace(gold);
+    const inVault = { vault: !!w.vault, place: w.placeName, visit: !!L.visit, end: !!L.visit.end, cap: w.cam.cap };
+    const out = w.platforms.find((q) => q.kind === 'gate' && q.gold === 'out');
+    if (!out) return { inVault, out: false };
+    pl.x = out.x; pl.y = out.y; pl.prevY = out.y; pl.maxY = Math.max(pl.maxY, out.y); pl.landedOn = out;
+    pin(out.y - 500);
+    w.switchPlace(out);
+    const back = { place: w.placeName, visit: L.visit && L.visit.key, zone: L.zone(pl.y).name, noVaultNext: L.nextVaultY === Infinity, underEnd: Math.round((due - out.y) / 100) };
+    for (let y = out.y + 500; y <= due + 5000 && !v.end; y += 500) { pin(y - 700); L.generateUpTo(y + 2000); }
+    const E = v.end;
+    const floor = E ? w.platforms.filter((q) => Math.abs(q.y - E.floorY) < 30 && q.kind !== 'ribbon').map((q) => `${q.kind}:${q.len}${q.rest ? ':rest' : ''}`).sort() : null;
+    return { gold: true, goldUnderEnd: Math.round((due - gold.y) / 100), end0, inVault, back, end: E && { floorY: E.floorY, door: E.door.y - E.floorY, leave: !!E.door.leave, cap: w.cam.cap, floor, gift: L.gifts.some((g) => g.y === E.floorY), golden: w.platforms.filter((q) => q.kind === 'gate' && q.gold === 'in' && q.y > out.y).length }, due };
+  });
+  check('a golden door in a room, as high as it may stand (some 55 m under its end): through it he is in the treasury, what stood of the room\'s end is gone and the picture is free',
+    t.gold && t.end0 && t.end0.cap === t.end0.floorY - 110 && t.inVault.vault && t.inVault.visit && !t.inVault.end && t.inVault.cap == null, { goldUnderEnd: t.goldUnderEnd, end0: t.end0, inVault: t.inVault, t: t.end ? undefined : t });
+  check('out of the treasury he is in the same room again, under its end; no second golden door, and the end is built again: the rest\'s floor with its gift, the door over it, the picture kept',
+    !!t.back && t.back.place === 'inside' && t.back.visit === 'greenhouse' && t.back.zone === 'the greenhouse' && t.back.noVaultNext && t.back.underEnd >= 6
+      && !!t.end && t.end.floorY >= t.due && t.end.floorY < t.due + 700 && t.end.door === 270 && t.end.leave && t.end.cap === t.end.floorY - 110 && t.end.floor.join() === 'branchL:long:rest,branchR:long:rest' && t.end.gift && t.end.golden === 0, { back: t.back, end: t.end });
+  await page.close();
+}
+
+// --- the dark rooms, and a room above the trees ---
+{
+  const page = await open('at=600&weather=clear&visit=dark');
+  await start(page);
+  const k = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player;
+    w.reset(2, 'outside');
+    w.started = true;
+    L.vaults = false; L.nextPowerY = 1e9; w.nextWitchY = Infinity; L.nextCutY = L.nextFlockY = Infinity; L.nextGateY = 60000;
+    w.cam.y = 59000; w.cam.target = 59000; w.cam.maxY = 59000;
+    for (let y = 56000; y <= 63000; y += 1000) L.generateUpTo(y);
+    const gate = w.platforms.find((q) => q.kind === 'gate' && q.y >= 60000);
+    const row = w.platforms.filter((q) => q !== gate && Math.abs(q.y - gate.y) < 40 && q.kind !== 'ribbon' && q.kind !== 'bow').map((q) => q.kind);
+    const pin = (y) => { w.cam.y = y; w.cam.target = y; w.cam.maxY = y; };
+    pin(gate.y - 330);
+    pl.x = gate.x; pl.y = gate.y; pl.prevY = gate.y; pl.maxY = gate.y; pl.landedOn = gate; pl.vy = 0;
+    const said = []; const toast = w.toast.bind(w); w.toast = (t, c, l) => { said.push(t); toast(t, c, l); };
+    w.enterGate(gate);
+    let n = 0; while (w.passage && n++ < 600) w.update(1 / 120);
+    const v = L.visit, d = L.darks[0], from = v.from;
+    // 20 m up the room, in its dark
+    pl.frozen = true;
+    const at = gate.y + 2000;
+    for (let y = gate.y + 500; y <= at + 1500; y += 500) L.generateUpTo(y + 1500);
+    pl.x = 0; pl.y = at; pl.prevY = at; pl.maxY = at;
+    for (let i = 0; i < 240; i++) { pin(at - 500); w.update(1 / 120); w.enemies.length = 0; }
+    window.__s = { gate, v, pin, said };
+    return { row, key: v && v.key, said: said.slice(), dark: d && [Math.round((d.from - from) / 100), Math.round((d.to - from) / 100)], inDark: L.inDark(at), gloom: +w.darkness.toFixed(2), zone: L.zone(at).name, room: L.room, floor: L.floorKey };
+  });
+  await shot(page, '7_dark_rooms');
+  check('?visit=dark at 600 m: a cloud opposite the door\'s landing; behind it the dark rooms ("The dark rooms"), the guard rooms with the lights out from 3 m inside ("The lights are out!"), and it is dark there',
+    k.row.join() === 'cloud' && k.key === 'dark' && told(k.said)[0] === 'The dark rooms' && told(k.said)[1] === 'The lights are out!' && k.dark && k.dark[0] === 3 && k.inDark && k.gloom > 0.5 && k.zone === 'the guard rooms' && k.floor === 'guards', k);
+  const o = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player, { v, pin, said } = window.__s;
+    for (let y = pl.y; y <= v.due + 5000 && !v.end; y += 500) { pin(y - 700); L.generateUpTo(y + 2000); }
+    const E = v.end;
+    if (!E) return { end: null };
+    w.enemies.length = 0;
+    pl.x = -60; pl.y = E.floorY; pl.prevY = pl.y; pl.maxY = pl.y;
+    for (let i = 0; i < 360; i++) { pin(w.cam.cap); w.update(1 / 120); w.enemies.length = 0; }
+    const gloom = +w.darkness.toFixed(2), lit = !L.inDark(E.floorY) && !L.inDark(E.door.y);
+    said.length = 0;
+    pl.frozen = false; pl.x = E.door.x; pl.y = E.door.y; pl.prevY = pl.y; pl.landedOn = E.door; pl.vy = 0;
+    w.enterGate(E.door);
+    let n = 0; while (w.passage && n++ < 600) w.update(1 / 120);
+    for (let i = 0; i < 40; i++) { w.update(1 / 120); w.enemies.length = 0; }
+    const under = w.platforms.filter((q) => q !== E.door && q.y < E.door.y - 30 && q.y > E.door.y - 400).map((q) => q.kind);
+    return { gloom, lit, len: Math.round((E.door.y - v.from) / 100), place: w.placeName, said: said.slice(), under, above: [...new Set(w.platforms.filter((q) => q.y > E.door.y + 100).map((q) => q.kind))].join(), darks: L.darks.length };
+  });
+  await shot(page, '8_out_into_the_sky');
+  check('the room\'s end is lit; out by its door above the trees it is "Out into the sky!", the room\'s floor under him as clouds and the sky\'s rows above',
+    o.end !== null && o.lit && o.gloom < 0.2 && o.place === 'outside' && o.said.includes('Out into the sky!') && o.under.length >= 2 && o.under.every((q) => q === 'cloud') && !/branch|gallery|chandelier/.test(o.above) && o.darks === 0, o);
+  await page.close();
+}
+
+// --- who has other rules ---
+{
+  const page = await open('at=150&weather=clear');
+  await start(page);
+  const old = await page.evaluate(async () => {
+    const { FLOW } = await import('/src/flow.js');
+    const w = window.game.world, L = w.level, pl = w.player, was = FLOW.visit;
+    FLOW.visit = null;
+    w.reset(7, 'outside');
+    w.started = true;
+    L.vaults = false; L.nextCutY = L.nextFlockY = Infinity; L.nextGateY = 15000;
+    for (let y = 2000; y <= 18000; y += 1000) L.generateUpTo(y);
+    const gate = w.platforms.find((q) => q.kind === 'gate' && q.y >= 15000);
+    w.cam.y = gate.y - 330; w.cam.target = w.cam.y; w.cam.maxY = w.cam.y;
+    pl.x = gate.x; pl.y = gate.y; pl.prevY = gate.y; pl.maxY = gate.y;
+    const said = []; const toast = w.toast.bind(w); w.toast = (t, c, l) => { said.push(t); toast(t, c, l); };
+    w.switchPlace(gate);
+    const next = L.nextGateY - gate.y;
+    let leave = 0, gates = 0;
+    for (let y = gate.y + 1000; y <= gate.y + 60000; y += 1000) { w.cam.y = y - 1500; L.generateUpTo(y); }
+    for (const q of w.platforms) if (q.kind === 'gate' && !q.gold && q !== gate) { gates++; if (q.leave) leave++; }
+    const out = { place: w.placeName, visit: L.visit, said, next: Math.round(next / 100), gates, leave, cap: w.cam.cap, zones: [16000, 30000, 45000, 70000].map((y) => L.zone(y).name) };
+    w.toast = toast; FLOW.visit = was; w.reset(1, 'outside');
+    return out;
+  });
+  check('`visit` null is the tower as it was: "Into the tower!", the inside by its height and without end, doors out on the way',
+    old.place === 'inside' && old.visit === null && old.said.join() === 'Into the tower!' && old.next >= 100 && old.next <= 160 && old.gates >= 3 && old.leave === 0 && old.cap == null && old.zones.join() === 'the guard rooms,the library,the belfry,the kitchen', old);
+  await page.close();
+}
+{
+  const page = await open('at=150&weather=clear&flow=0');
+  await start(page);
+  const off = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player;
+    w.reset(7, 'outside');
+    w.started = true;
+    L.vaults = false; L.nextCutY = L.nextFlockY = Infinity; L.nextGateY = 15000;
+    for (let y = 2000; y <= 18000; y += 1000) L.generateUpTo(y);
+    const gate = w.platforms.find((q) => q.kind === 'gate' && q.y >= 15000);
+    w.cam.y = gate.y - 330; pl.x = gate.x; pl.y = gate.y; pl.prevY = gate.y; pl.maxY = gate.y;
+    const said = []; const toast = w.toast.bind(w); w.toast = (t, c, l) => { said.push(t); toast(t, c, l); };
+    w.switchPlace(gate);
+    return { flow: w.flow, place: w.placeName, visit: L.visit, said, next: Math.round((L.nextGateY - gate.y) / 100) };
+  });
+  check('?flow=0 too: through a door he is in the tower, in no room, the next door planned', !off.flow && off.place === 'inside' && off.visit === null && off.said.join() === 'Into the tower!' && off.next >= 100 && off.next <= 160, off);
+  await page.close();
+}
+{
+  // a round begun inside by a helper: the inside as it was (by its height, doors on the way) until he goes out
+  // by one; from then on a door leads into a room
+  const page = await open('place=inside&at=150');
+  await start(page);
+  const helper = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player;
+    w.reset(4, 'inside');
+    w.started = true;
+    L.vaults = false; L.nextCutY = L.nextFlockY = Infinity; L.nextGateY = 15000;
+    const pin = (y) => { w.cam.y = y; w.cam.target = y; w.cam.maxY = y; };
+    for (let y = 2000; y <= 18000; y += 1000) { pin(y - 1500); L.generateUpTo(y); }
+    const gate = w.platforms.find((q) => q.kind === 'gate' && !q.gold && q.y >= 15000);
+    const before = { place: w.placeName, visit: L.visit, zones: [5000, 16000, 30000].map((y) => L.zone(y).name), leave: !!gate.leave };
+    pin(gate.y - 330); pl.x = gate.x; pl.y = gate.y; pl.prevY = gate.y; pl.maxY = gate.y;
+    w.switchPlace(gate);
+    const outside = { place: w.placeName, visit: L.visit };
+    let head = gate.y, next = null;
+    while (!next && head < gate.y + 30000) { head += 1000; pin(head - 1500); L.generateUpTo(head); next = w.platforms.find((q) => q.kind === 'gate' && !q.gold && !q.used && q.y > gate.y + 50); }
+    if (!next) return { before, outside, next: null };
+    pin(next.y - 330); pl.x = next.x; pl.y = next.y; pl.prevY = next.y; pl.maxY = next.y;
+    w.switchPlace(next);
+    return { before, outside, next: Math.round((next.y - gate.y) / 100), then: { place: w.placeName, room: L.visit && L.visit.key } };
+  });
+  check('a round begun inside by a helper is the inside as it was (by its height, a door out on the way) until he has gone out by one; the next door outside leads into a room',
+    helper.before.place === 'inside' && helper.before.visit === null && helper.before.zones.join() === 'the hall,the guard rooms,the library' && !helper.before.leave && helper.outside.place === 'outside' && helper.outside.visit === null && !!helper.then && helper.then.place === 'inside' && !!helper.then.room, helper);
+  await page.close();
+}
+{
+  const page = await open('tower=3');
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(300);
+  const tower = await page.evaluate(() => { const w = window.game.world, L = w.level; return { route: !!w.route, flow: w.flow, visit: L.visit, atEnd: w.atVisitEnd }; });
+  check('a tower\'s stage knows no room behind a door', tower.route && !tower.flow && tower.visit === null && !tower.atEnd, tower);
+  await page.close();
+}
+
+await browser.close();
+console.log(errors.length ? `PAGE ERRORS: ${[...new Set(errors)].join(' | ')}` : 'no page errors');
+console.log(failed || errors.length ? `${failed} check(s) FAILED` : 'ALL OK');

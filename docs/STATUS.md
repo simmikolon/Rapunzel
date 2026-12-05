@@ -557,6 +557,38 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **Rooms behind the doors, built and not merged**
+  (`gameplay/endless-rooms`, on top of `gameplay/endless-waves`;
+  decision log, 2026-12-05; `FLOW.visit` in `flow.js`, `level.js`
+  VISITS, enterVisit; `tools/checks/visits.mjs`): Simon's wish after
+  playing the waves, with a free hand for the rest ("put a branch on
+  top, all of it is merged later": both branches wait for his word).
+  The endless climb always starts on the lawn; START is gone from
+  the towers' screen (the weather and the doors are left). A door
+  leads into a room, one of ten from a shuffled bag (the hall, the
+  guard rooms, the library, the belfry, the dark rooms, the witch's
+  five; none again before all have been; low down only the gentle
+  four, the dark rooms from 500 m), its name said on the way in.
+  Going in stays a choice; no door leads out on the way: the room
+  ends as a stage does, with the first rest's floor 80 m or more
+  above the way in (80 to 170 m, 137 m on average), the door over
+  it, the picture kept until he is through, a fall there a ride back
+  up. Out of it he is outside at that height, and the next door is
+  100 to 160 m above. A room is its zone, its looks and its own
+  creature at any height; how many stand goes by the height as
+  everywhere. A golden door in about one room of three. By bots told
+  to take every door (`TUNE='{"doors":"all"}'`; as they are they
+  hardly go in), three lives, to 3000 m, against the inside without
+  end: a good bold run median 2944 m (3000 m), hits to 100 m 0.76
+  (0.71), a third of the climb in rooms, hits in them 0.73 and
+  outside 0.77; a cautious kid 365 m (398 m), hits 1.43 (1.35). The
+  five baselines (no gates) are the same. Open, for play to say: the
+  length, whether the way out reads at once, whether a third of the
+  rooms with a treasury is too few (a golden door came every 20 to
+  80 m inside before), whether the gentle four low down are too
+  much the same. A best from a start inside is kept and no longer
+  shown. `?visit=kitchen` puts a room behind every door;
+  `?place=inside` is still the inside without end, for trying.
 - **Waves in place of a line, built and not merged**
   (`gameplay/endless-waves`; decision log, 2026-12-05; `FLOW.wave`,
   `FLOW.heap` in `flow.js`; `tools/checks/waves.mjs`): the first of
@@ -735,7 +767,9 @@ from the checkout; nothing is on TestFlight yet.
   what reaching her gives, the last tower's end. The landing page still
   shows the old title. The settings could be a screen of their own like
   the towers'.
-- **The endless climb, what is left:** a storm and a blizzard all the
+- **The endless climb, what is left:** where it starts is no choice
+  any more on `gameplay/endless-rooms` (above); a storm and a
+  blizzard all the
   way are marked hard and are not measured (the simulator does not know
   the wind, below), and no round in them was played. More conditions
   (the dark wood, a room all the way, a harder or a gentler tower) would
@@ -821,6 +855,18 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The rooms behind the doors (`gameplay/endless-rooms`, not merged)
+  were walked in the plan, measured with bots and seen here in still
+  pictures of a headless browser (the door outside, the room just
+  inside, its last floor with the door, outside again; the towers'
+  screen's board); nothing of them was played or seen moving. To
+  look at on the phone: whether a room's end is understood at once
+  (the floor, the door over it, "To the door!"), whether it is
+  missed that one cannot leave on the way, whether 80 to 170 m is
+  long enough to be a place and short enough to want the next door,
+  whether the witch's rooms low down are a treat or too early, and
+  the dark rooms from 500 m.
 
 - The waves (`gameplay/endless-waves`, not merged) were measured in
   the plan (the tower built ahead) and with the bots, and a rest's
