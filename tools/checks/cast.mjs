@@ -2,9 +2,10 @@
 // The plan, built ahead on fixed seeds, outside and inside: every stretch (90 m) has a cast, its lead is who
 // comes into the tower there, two in the cast of the first three stretches and three from then on; nobody
 // stands before its stretch; who stands is mostly the cast, and the lead in nearly every stretch of its own;
-// how many stand follows the budget's line, rising with the height, with no heap (no ten metres with more than
-// four) and nobody in a stretch's rest; a room's own creature stands in its room as often as its own rule
-// says. With the old rules (FLOW.on false) the same seeds have seven kinds and more from 120 m and heaps of
+// how many stand follows the budget's line, rising with the height from stretch to stretch (within a stretch
+// they stand in an arc: waves.mjs), with no heap (no ten metres with more than four, but where a room's own
+// is the fifth) and nobody in a stretch's rest; a room's own creature stands in its room as often as its own
+// rule says. With the old rules (FLOW.on false) the same seeds have seven kinds and more from 120 m and heaps of
 // five and more: so the switch is seen to work. Then, the world stepped by hand: a crow flies to and fro
 // between the trunks, never out of the picture, never faster than `crow.most`, at its own height whatever
 // the prince does (with the old rules it leaves by one edge, comes back by the other and makes for his
@@ -80,15 +81,20 @@ const read = (pl, N, top, place) => {
     r.noLead = +(casts.filter((c) => !rows.some((e) => e.seed === c.seed && Math.floor(e.y / cycle) === c.k && e.kind === c.lead)).length / casts.length).toFixed(2);
     r.leadOf = +(known.filter((e) => castAt(e.seed, Math.floor(e.y / cycle)).lead === e.kind).length / known.length).toFixed(2);
   }
-  // how many: to every 100 m, and in ten metres
+  // how many: to every 100 m, in every whole stretch (creatures to 100 m of it: a stretch is an arc, flow.js
+  // `wave`, so that 100 m of tower hold now a peak and now two), and in ten metres
   r.per100m = []; for (let b = 0; b * 10000 < top; b++) r.per100m.push(+(rows.filter((e) => Math.floor(e.y / 10000) === b).length / N).toFixed(1));
+  r.perStretch = []; for (let k = 0; (k + 1) * cycle <= top; k++) r.perStretch.push(+(rows.filter((e) => Math.floor(e.y / cycle) === k).length / N / (cycle / 10000)).toFixed(1));
   const win = {}; for (const e of rows) { const key = e.seed + ':' + Math.floor(e.y / 1000); win[key] = (win[key] || 0) + 1; }
-  const counts = Object.values(win);
-  r.tenMetres = { most: Math.max(...counts), threeAndMore: +(counts.filter((c) => c >= 3).length / counts.length).toFixed(3), fiveAndMore: counts.filter((c) => c >= 5).length };
+  const counts = Object.values(win), three = Object.keys(win).filter((key) => win[key] >= 3);
+  const atPeak = three.filter((key) => { const ph = (+key.split(':')[1] * 1000) % cycle; return ph >= 3000 && ph < cycle - rest; });
+  r.tenMetres = { most: Math.max(...counts), threeAndMore: +(counts.filter((c) => c >= 3).length / counts.length).toFixed(3), ofThemAtAPeak: three.length ? +(atPeak.length / three.length).toFixed(2) : 1, fiveAndMore: counts.filter((c) => c >= 5).length };
   // (a wisp where the lights are out inside is the dark's own: it is there in a rest too, as it was)
   r.inRest = rows.filter((e) => e.y % cycle >= cycle - rest && !(place === 'inside' && e.kind === 'wisp')).map((e) => `${e.kind}@${Math.round(e.y / 100)}`);
-  // how many kinds are met between 120 m and 180 m (the old rules bring seven in at 120 m)
+  // how many kinds are met between 120 m and 180 m (the old rules bring seven in at 120 m), and how many of them
+  // are the casts' (the witch's apprentice comes by her own rule, wherever the tower is)
   r.kindsFrom120 = [...new Set(rows.filter((e) => e.y >= 12000 && e.y < 18000).map((e) => e.kind))].sort();
+  r.castKindsFrom120 = r.kindsFrom120.filter((kind) => debutOf(kind) >= 0);
   r.K = K;
   return r;
 };
@@ -100,11 +106,11 @@ const read = (pl, N, top, place) => {
     now.leads.every(Boolean) && now.sizes === '2 then 3' && now.unknown === 0 && now.sameLead === 0, { leads: now.leads, sizes: now.sizes, unknown: now.unknown, sameLead: now.sameLead });
   check('nobody stands before its stretch', now.early.length === 0, now.early.slice(0, 8));
   check('who stands is mostly the cast, the lead more than a third of them, and few stretches are without their lead', now.castShare >= 0.7 && now.leadOf >= 0.34 && now.noLead <= 0.2, { castShare: now.castShare, leadOf: now.leadOf, stretchesWithoutLead: now.noLead });
-  const p = now.per100m, mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
-  check('how many stand rises with the height: about three to the first 100 m, nine and more to the tenth, never more than the budget\'s sixteen, each stretch of the way more than the one before',
-    p[0] >= 2 && p[0] <= 4.5 && p[9] >= 9 && p[9] <= 16 && Math.max(...p) <= 18 && mean(p.slice(0, 3)) < mean(p.slice(3, 6)) - 1 && mean(p.slice(3, 6)) < mean(p.slice(6, 10)) - 1 && mean(p.slice(6, 10)) < mean(p.slice(10, 13)) - 1, { per100m: p });
-  check('no heap: no ten metres with more than four, three in few of them, nobody in a stretch\'s rest', now.tenMetres.most <= 4 && now.tenMetres.threeAndMore <= 0.08 && now.inRest.length === 0, { ...now.tenMetres, inRest: now.inRest.slice(0, 6) });
-  check('between 120 m and 180 m four kinds are met at the most (the first two stretches\' own)', now.kindsFrom120.length <= 4, now.kindsFrom120);
+  const p = now.perStretch, mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+  check('how many stand rises with the height, stretch by stretch: two to four to 100 m in the first, about nine in the last five (from 810 m), never more than the budget\'s sixteen and a little, each third of the way more than the one before',
+    p.length === 14 && p[0] >= 2 && p[0] <= 4.5 && mean(p.slice(9, 14)) >= 8.5 && Math.max(...p) <= 18 && mean(p.slice(0, 4)) < mean(p.slice(4, 9)) - 1 && mean(p.slice(4, 9)) < mean(p.slice(9, 14)) - 1, { toEvery100mOfAStretch: p });
+  check('no heap: no ten metres with more than four, three in few of them and those at a stretch\'s peak, nobody in a stretch\'s rest', now.tenMetres.most <= 4 && now.tenMetres.threeAndMore <= 0.12 && now.tenMetres.ofThemAtAPeak >= 0.9 && now.inRest.length === 0, { ...now.tenMetres, inRest: now.inRest.slice(0, 6) });
+  check('between 120 m and 180 m four kinds of the casts\' are met at the most (the first two stretches\' own; the witch\'s apprentice comes by her own rule)', now.castKindsFrom120.length <= 4 && now.kindsFrom120.length <= 5, now.kindsFrom120);
   check('the old rules on the same seeds (FLOW.on false): seven kinds and more from 120 m, heaps of five and more, and a step at 100 m',
     old.kindsFrom120.length >= 7 && old.tenMetres.fiveAndMore >= 3 && old.per100m[1] > old.per100m[0] * 2, { kinds: old.kindsFrom120, ...old.tenMetres, per100m: old.per100m });
   await page.close();
@@ -115,9 +121,10 @@ const read = (pl, N, top, place) => {
   const pl = await plan(page, 'inside', N, top, true), now = read(pl, N, top, 'inside');
   check('inside the same: the cast of every stretch, nobody before its stretch, the cast are who stand', now.leads.every(Boolean) && now.sizes === '2 then 3' && now.unknown === 0 && now.sameLead === 0 && now.early.length === 0 && now.castShare >= 0.7 && now.noLead <= 0.2,
     { leads: now.leads, sizes: now.sizes, early: now.early.slice(0, 6), castShare: now.castShare, stretchesWithoutLead: now.noLead });
-  const p = now.per100m, mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
-  check('and the budget: a gentler start in the hall (about one and a half to the first 100 m), rising with the height, no ten metres with more than four, nobody in a stretch\'s rest (but a wisp where the lights are out)', p[0] >= 0.8 && p[0] <= 2.8 && Math.max(...p) <= 18 && mean(p.slice(0, 3)) < mean(p.slice(3, 6)) - 1 && mean(p.slice(3, 6)) < mean(p.slice(6, 10)) - 1 && mean(p.slice(6, 10)) < mean(p.slice(10, 13)) - 1 && now.tenMetres.most <= 4 && now.inRest.length === 0,
-    { per100m: p, ...now.tenMetres, inRest: now.inRest.slice(0, 6) });
+  const p = now.perStretch, mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+  check('and the budget: a gentler start in the hall (about one to 100 m in the first stretch), rising with the height from third to third, no ten metres with more than four but where a room\'s own stands beside them (five then), nobody in a stretch\'s rest (but a wisp where the lights are out)',
+    p.length === 14 && p[0] >= 0.5 && p[0] <= 2.8 && Math.max(...p) <= 18 && mean(p.slice(0, 4)) < mean(p.slice(4, 9)) - 1 && mean(p.slice(4, 9)) < mean(p.slice(9, 14)) - 1 && now.tenMetres.most <= 5 && now.tenMetres.fiveAndMore <= 4 && now.inRest.length === 0,
+    { toEvery100mOfAStretch: p, ...now.tenMetres, inRest: now.inRest.slice(0, 6) });
   // a room's own stands by its own rule: some to every 100 m of its room, and nowhere else
   const own = { snapper: 'greenhouse', cuckoo: 'parlour', broom: 'potions', starsprite: 'observatory' }, per = {}, astray = [];
   for (const kind in own) {

@@ -48,14 +48,46 @@ import { W } from './config.js';
 //    gives boost back as a landing does, and a second and third creature with no landing in between give more.
 //  - An edge that forgives (`edge`): a third of a beginner's falls passed the end of something to land on by a
 //    hand's breadth (16 px, four art pixels) on the way down. Those land.
+//  - Waves in place of a line (`wave`; Simon's choice, 2026-12-05, having climbed above 2400 m: flow comes of
+//    tension and of drawing breath). Measured, the tower as it was: from a stretch's first metre its creatures
+//    stood at four fifths of what they were at its end (12 to 16 to 100 m high up), so a stretch was a plateau
+//    with a gap behind it, and from 1130 m, where the line ends, every stretch was the last one again. Now a
+//    stretch is an arc: a quiet beginning in which its lead is met alone, a rise to a peak at two thirds, a
+//    falling off, and the rest, which begins with a floor across the width and on it a heart, if he is missing
+//    one, or a lantern. Above the line's end the peaks go on rising and the rests stay as they are.
 // `?flow=0` is a visit to the tower as it was; the simulator takes `TUNE='{"flow":{"on":false}}'`.
 export const FLOW = {
   on: true,
   // the budget: creatures to 100 m of climb. At the foot (the lawn outside, the hall inside: each as gentle as it
   // was), more with every 100 m, and the most there are.
   base: { outside: 3, inside: 1.5 }, per100: 1.15, most: 16,
+  // a stretch as an arc (level.js wavePacing, flowAdmit, makeRow; world.js giveRest). Its first `intro` px are the
+  // quiet beginning: the budget is `calm` of the peak's, only the stretch's lead stands, one in a row at the most,
+  // and the first of them for certain (the witch and her apprentice keep away; where the lead is one who stands
+  // on a balcony or a gallery, a row is `seat` times as likely to have one until he has stood; and if no lead
+  // has found a place by the beginning's end, nobody else stands until one has, up to `meetBy` px into the
+  // stretch: whoever leads is met first, in four stretches of five). From there it rises to the peak,
+  // `peakAt` px into the stretch (two thirds), and falls off to `tail` of the peak's where the rest begins. `level`:
+  // what a stretch has in all against the line (1: as many creatures as the line says, in an arc; the peak is then
+  // 2.3 times the line). `first`: the same for the tower's first stretch (it begins on the lawn or in the hall,
+  // where nothing stands, so that all it has would stand at its peak: 0.85 is as many as it had, 2.5 to 100 m
+  // outside; and it is not given its first for certain: a round begins as it did). Above the height where the
+  // line ends (`most`) the peak is higher by `more` with every 1000 m, up to 1 + `moreTop` times what it is
+  // there (half as high again at 2000 m, three quarters at 2400 m); the beginning, the tail and the rest stay.
+  // `dry`: how likely a crumbling or a short branch is in the beginning and at the peak (against the tier's
+  // chance; 0.8 to 1.2 up a stretch as it was; a higher peak has no more of them: up there it is creatures that
+  // are more, not falls). `floor`: the rest's first row is a floor across the width, and on it lies a heart if he
+  // is missing one when it comes into the picture, else a lantern that stays (`gift`: px from the middle); with
+  // it hearts come by chance nowhere else, only the one that is certain when he is down to his last (`hearts`
+  // true: by chance as well, as it was). The witch does not set out in a stretch's beginning, past its peak or
+  // in its rest, and if he is in a rest or a beginning before she has dived she flies on (enemies.js Witch).
+  // null: a stretch as it was (a rise from 0.92 to 1.48 of the line over its 75 m, a rest with no floor)
+  wave: { intro: 1500, calm: 0.2, peakAt: 6000, tail: 0.3, level: 1, first: 0.85, seat: 4, meetBy: 3000, more: 0.6, moreTop: 1.5, dry: [0.8, 1.2], floor: true, gift: [120, 200], hearts: false },
   // what can be saved up (a creature costs 1): at the lawn, at `holdTop` px and above. Under 2 no row has two.
-  hold: [1.25, 2.2], holdTop: 60000,
+  // `heap`: with so many standing in the last ten metres nobody more does (a room's own neither): a peak high
+  // up has two in a row, and not three such rows running (below the line's end no ten metres have more than
+  // four anyway; 0: no guard).
+  hold: [1.25, 2.2], holdTop: 60000, heap: 5,
   // a stretch's cast: so many beside the lead (in the first stretches, and from stretch `supportFrom` on); how much
   // likelier the lead's rolls are, and the others', and what their chance in a row is at the least
   support: [1, 2], supportFrom: 3, lead: 2.6, with: 1.6, leadAtLeast: 0.5, withAtLeast: 0.15,

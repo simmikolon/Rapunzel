@@ -1,4 +1,4 @@
-import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES } from './config.js';
+import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES, MAX_HEARTS } from './config.js';
 import { Camera } from './camera.js';
 import { Particles } from './particles.js';
 import { Player } from './player.js';
@@ -29,7 +29,7 @@ import { CHIMNEY_LOOK } from './art/chimney.js';
 import { VAULT_LOOK } from './art/vault.js';
 import { STONE_STYLE, INSIDE } from './art/interior.js';
 import { ROOM } from './rooms.js';
-import { Sun, Treasure } from './pickups.js';
+import { Sun, Treasure, Heart, Lantern } from './pickups.js';
 import { LESSONS } from './lessons.js';
 import { Fairy, FAIRY } from './fairy.js';
 import { FLOW } from './flow.js';
@@ -356,6 +356,7 @@ export class World {
     this.cam.follow(pl, dt);
 
     this.level.generateUpTo(this.cam.top + 900);
+    this.giveRest();
     this.cull();
     if (this.started) { this.events(); this.ambience(dt); }
     // cut braid pieces fall out of the view and are forgotten
@@ -1163,6 +1164,28 @@ export class World {
   onChain(pl, n) {}
   onEdge(pl, p, gap) {}      // (an edge has forgiven: collide)
 
+  // A stretch's rest or its quiet beginning at this height (the endless tower's wave: the witch keeps out of both).
+  quietAt(y) { const P = this.level.pacingAt(y); return !!(P.breather || P.intro); }
+  // Whether the witch may set out for a prince at this height: not into a rest, and in the endless tower's wave
+  // neither into a stretch's beginning nor past its peak (her dive would come down in the rest).
+  witchMay(y) { const P = this.level.pacingAt(y); return !P.breather && !P.intro && !P.late; }
+  // The rest's floor (the endless tower's wave, flow.js `wave`; level.js makeRow): what lies on it is said when it
+  // comes into the picture, so that it is what he needs then: a heart if he is missing one, else a lantern that
+  // stays where it is.
+  giveRest() {
+    const G = this.level.gifts;
+    while (G.length && G[0].y + 96 < this.cam.top) {
+      const g = G.shift(), r = this.level.rngHearts;
+      const k = this.player.hearts < MAX_HEARTS ? new Heart(g.x, g.y + 96, r) : new Lantern(g.x, g.y + 100, r);
+      if (k.kind === 'lantern') k.vy = 0;
+      else this.level.rowsSinceHeart = 0;
+      k.rest = true;
+      this.pickups.push(k);
+      this.onRest(k, g);
+    }
+  }
+  onRest(k, g) {}      // (a rest's floor has its gift)
+
   collect(k) {
     const pl = this.player;
     if (k.kind === 'sun') {
@@ -1279,7 +1302,7 @@ export class World {
         this.toast(bats ? 'Bats! Boost through!' : 'A flock! Boost through!', '#ffd98a', 2.2);
       }
     }
-    if (this.place.witch && pl.maxY > this.nextWitchY && !witchAbout && !flockNear && pl.seen && !this.level.pacingAt(pl.maxY).breather && (!this.flow || this.creaturesInView() <= FLOW.witchCalm)) {   // she does not set out for a prince she cannot see (nor, in the endless tower, into a picture that is busy: flow.js)
+    if (this.place.witch && pl.maxY > this.nextWitchY && !witchAbout && !flockNear && pl.seen && this.witchMay(pl.maxY) && (!this.flow || this.creaturesInView() <= FLOW.witchCalm)) {   // she does not set out for a prince she cannot see (nor, in the endless tower, into a picture that is busy, into a stretch's quiet beginning or past its peak, when her dive would come down in its rest: flow.js)
       const side = this.rngEvents.sign();
       const dives = this.level.difficulty.index >= 3.5 ? 2 : 1;
       this.enemies.push(new Witch(pl, side, dives));

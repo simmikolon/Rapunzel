@@ -4,7 +4,7 @@ import { buildAllArt } from '../src/art/index.js';
 import { World } from '../src/world.js';
 import { FIGURES } from '../src/player.js';
 import { IMP } from '../src/enemies.js';
-import { GRAVITY, JUMP_VY, W, PX_PER_METER } from '../src/config.js';
+import { GRAVITY, JUMP_VY, W, PX_PER_METER, MAX_HEARTS, BOOST_CHARGES } from '../src/config.js';
 import { RNG, clamp } from '../src/util.js';
 import { startAt } from '../src/dev.js';
 import { STAGES } from '../src/stages.js';
@@ -116,6 +116,14 @@ class Bot {
     const apexLeft = p.vy > 0 ? (p.vy * p.vy) / (2 * GRAVITY) : 0;
     let target = p.vy > 0 ? (above && above.y - p.y < apexLeft + 60 ? above : (below || above)) : (below || above);
     if (target && target.kind === 'swing' && target.y > p.y) target = { x: p.x < 0 ? -195 : 195, y: target.y, kind: 'side' };
+    // The rest's floor (the endless tower's wave, flow.js `wave`): what lies on it is what a player goes for, a
+    // heart he is missing or a lantern when a charge is gone. While the floor is the next thing under him or over
+    // him, the bot comes down on it where its gift is, and goes on once it has it.
+    const floor = (below && below.rest && below) || (above && above.rest && above.y - p.y < apexLeft + 60 && above) || null;
+    if (floor) {
+      const gift = w.pickups.find((k) => k.alive && k.rest && Math.abs(k.y - floor.y - 98) < 40);
+      if (gift && (gift.kind === 'heart' ? p.hearts < MAX_HEARTS : p.boost < BOOST_CHARGES - 0.5)) target = { x: gift.x, y: floor.y, kind: 'gift', w: 60 };
+    }
     let axis = 0;
     if (target) {
       // a drifting cloud: aim where it will be when we come down on it
@@ -298,12 +306,13 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   if (startM) startAt(world, startM);
   world.start();
   const bot = new Bot(world, input, skill, policy, new RNG(seed * 7919 + 13));
-  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, chains: 0, chains3: 0, chainMost: 0, edges: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0, flasks: 0, impDown: 0, gingerFright: 0, gingerCaught: 0, snapSprings: 0, cuckooSprings: 0, broomShoves: 0, broomDowns: 0, fellAfterBroom: 0, lastBroom: -9, starDusts: 0 };
+  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, chains: 0, chains3: 0, chainMost: 0, edges: 0, hitsByPhase: [0, 0, 0, 0, 0, 0], hitsIntro: {}, hitsRest: {}, restHearts: 0, restLanterns: 0, restTaken: 0, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0, flasks: 0, impDown: 0, gingerFright: 0, gingerCaught: 0, snapSprings: 0, cuckooSprings: 0, broomShoves: 0, broomDowns: 0, fellAfterBroom: 0, lastBroom: -9, starDusts: 0 };
   const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
-  world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; origHurt(pl, src); };
+  world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; { const ph = Math.min(5, Math.floor((((pl.y % 9000) + 9000) % 9000) / 1500)); stats.hitsByPhase[ph]++; if (ph === 0 || ph === 5) { const o = ph ? stats.hitsRest : stats.hitsIntro; o[k] = (o[k] || 0) + 1; } } origHurt(pl, src); };
   const origCollect = world.collect.bind(world);
-  world.collect = (k) => { if (k.kind === 'heart') stats.hearts++; if (k.kind === 'lantern') stats.lanterns++; origCollect(k); };
+  world.collect = (k) => { if (k.kind === 'heart') stats.hearts++; if (k.kind === 'lantern') stats.lanterns++; if (k.rest) stats.restTaken++; origCollect(k); };
+  world.onRest = (k) => { if (k.kind === 'heart') stats.restHearts++; else stats.restLanterns++; };
   const origBoost = world.onPlayerBoost.bind(world);
   world.onPlayerBoost = (pl) => { stats.boosts++; origBoost(pl); };
   const origStomp = world.onPlayerStomp.bind(world);
@@ -481,6 +490,9 @@ function summarize(all, cfg) {
     vaultTime: total('vaults') ? +(total('vaultTime') / total('vaults')).toFixed(1) : 0, vaultMaxTime: +Math.max(0, ...all.map((s) => s.vaultMaxTime)).toFixed(1), endedInVault: total('endedInVault'),
     webCatch: total('webCatch'), webFree: total('webFree'), webBite: total('webBite'), webPunch: total('webPunch'),
     edges: total('edges'),
+    hitsByPhase: [0, 1, 2, 3, 4, 5].map((i) => all.reduce((a, q) => a + q.hitsByPhase[i], 0)), wave: !!(FLOW.on && FLOW.wave && !cfg.stages),
+    hitsIntro: all.reduce((o, q) => { for (const k of Object.keys(q.hitsIntro)) o[k] = (o[k] || 0) + q.hitsIntro[k]; return o; }, {}), hitsRest: all.reduce((o, q) => { for (const k of Object.keys(q.hitsRest)) o[k] = (o[k] || 0) + q.hitsRest[k]; return o; }, {}),
+    restHearts: total('restHearts'), restLanterns: total('restLanterns'), restTaken: total('restTaken'),
     chains: total('chains'), chains3: total('chains3'), chainMost: Math.max(0, ...all.map((q) => q.chainMost || 0)),
     magpies: total('magpies'), magpieTook: total('magpieTook'), magpieCaught: total('magpieCaught'), magpieBack: total('magpieBack'), magpieNests: total('magpieNests'), magpieLost: total('magpieLost'),
     hogFlips: total('hogFlips'), hogSprings: total('hogSprings'),
@@ -543,6 +555,8 @@ export function formatReport(r) {
   lines.push(`flocks ${r.flocks}: burst through ${r.flockPass} times, turned back ${r.flockTurn} times, falls at a flock ${r.fellAtFlock}`);
   if (r.chains) lines.push(`chains: two in a row ${r.chains} times, three ${r.chains3} times, the longest ${r.chainMost}`);
   if (r.edges) lines.push(`landings an edge forgave: ${r.edges}`);
+  if (r.wave) lines.push(`hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): ${r.hitsByPhase.join(', ')}; in the beginning by ${JSON.stringify(r.hitsIntro)}, in the rest by ${JSON.stringify(r.hitsRest)}`);
+  if (r.restHearts + r.restLanterns) lines.push(`rests: ${r.restHearts + r.restLanterns} floors, a heart on ${r.restHearts}, a lantern on ${r.restLanterns}; taken ${r.restTaken}`);
   if (r.magpies) lines.push(`magpies ${r.magpies}: took ${r.magpieTook} suns; caught ${r.magpieCaught} times (${r.magpieBack} suns back), ${r.magpieNests} nests, gone with ${r.magpieLost}`);
   if (r.hogFlips || r.hits.hedgehog) lines.push(`hedgehogs: pricked ${r.hits.hedgehog || 0} times, thrown on their backs ${r.hogFlips} times, bounced on ${r.hogSprings} times`);
   if (r.gargWakes) lines.push(`gargoyles: woke ${r.gargWakes} times, hit ${r.hits.gargoyle || 0} times, broken ${r.gargBroken}`);

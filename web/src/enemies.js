@@ -318,6 +318,9 @@ export class Witch extends Enemy {
     this.t += dt; this.phaseT += dt;
     const p = world.player;
     const flow = world.flow ? FLOW.witch : null;
+    // A stretch's rest and its quiet beginning are not hers (flow.js `wave`): if he is that far before she has
+    // dived, she flies on as when she has lost him, and she does not come back for a second pass.
+    const off = !!flow && !!FLOW.wave && this.phase !== 'leave' && this.phase !== 'dive' && world.quietAt(p.maxY);
     this.frame = Math.floor(this.t * 7) % 2;
     if (this.phase === 'leave') {
       this.x += this.vx * dt; this.y += this.vy * dt;
@@ -337,7 +340,7 @@ export class Witch extends Enemy {
       // she came in at, and he climbed into her.
       if (flow) { const want = p.y + flow.keep; if (want > this.y) this.y += (want - this.y) * Math.min(1, flow.follow * dt); }
       if (world.particles.items.length < 400 && Math.random() < 0.5) world.particles.witchTrail(this.x - this.dir * 40, this.y - 10);
-      if (((this.dir > 0 && this.x > W / 2 - 110) || (this.dir < 0 && this.x < -W / 2 + 110)) && !p.seen) {
+      if (((this.dir > 0 && this.x > W / 2 - 110) || (this.dir < 0 && this.x < -W / 2 + 110)) && (!p.seen || off)) {
         // nobody there to dive at: she flies on, puzzled, and is gone
         this.phase = 'leave'; this.phaseT = 0; this.lost = true; this.hurtful = false;
         this.vx = this.dir * 430; this.vy = 140; this.spin = 0;
@@ -353,14 +356,14 @@ export class Witch extends Enemy {
       if (want > this.y) this.y += (want - this.y) * Math.min(1, flow.followAim * dt);
       this.y += Math.sin(this.t * 9) * 16 * dt;
       this.aimX = p.x - this.x; this.aimY = p.y + 110 - this.y;
-      if (!p.seen) { this.phase = 'leave'; this.phaseT = 0; this.lost = true; this.hurtful = false; this.vx = this.dir * 430; this.vy = 140; this.spin = 0; }
+      if (!p.seen || off) { this.phase = 'leave'; this.phaseT = 0; this.lost = true; this.hurtful = false; this.vx = this.dir * 430; this.vy = 140; this.spin = 0; }
       else if (this.phaseT > flow.windup) this.plunge(world, flow.dive[0] + (flow.dive[1] - flow.dive[0]) * clamp((p.maxY - FLOW.witchFrom) / (flow.diveTop - FLOW.witchFrom), 0, 1), flow);
     } else if (this.phase === 'dive') {
       this.x += this.vx * dt; this.y += this.vy * dt;
       if (Math.random() < 0.7) world.particles.witchTrail(this.x - this.dir * 40, this.y);
       if (this.x > W / 2 + 200 || this.x < -W / 2 - 200 || this.y < world.cam.y - 200 || this.y > world.cam.top + 400) {
         this.divesLeft--;
-        if (this.divesLeft > 0 && p.alive) {
+        if (this.divesLeft > 0 && p.alive && !(flow && FLOW.wave && world.quietAt(p.maxY))) {
           // Come back for another pass from the side she left on.
           this.side = this.x > 0 ? 1 : -1;
           this.dir = -this.side;

@@ -112,6 +112,22 @@ export function pacingAt(y) {
   return { breather: false, enemy: 0.75 + 0.45 * t, dry: 0.8 + 0.4 * t, short: 0.8 + 0.4 * t, long: 1, gap: 1, sun: 1, lantern: 1 };
 }
 
+// The endless tower's stretch as an arc (flow.js `wave`): the same cycle and the same rest, and before it a
+// quiet beginning, a rise to a peak at two thirds of the stretch and a falling off. `grow`: how much higher the
+// peak is than where the budget's line ends (1 there and below; Level.waveGrow). `enemy` is in the pacing's
+// units (the budget divides by PACE_MEAN): over a whole stretch it is PACE_MEAN x `level` on average, as the
+// old rise's was, so that below the line's end a stretch has as many creatures as before, in another order.
+const waveMean = (V) => { const end = PACE_CYCLE - PACE_BREATHER; return (V.intro * V.calm + (V.peakAt - V.intro) * (V.calm + 1) / 2 + (end - V.peakAt) * (1 + V.tail) / 2) / PACE_CYCLE; };
+export function wavePacing(y, grow = 1) {
+  const V = FLOW.wave, end = PACE_CYCLE - PACE_BREATHER;
+  const phase = ((y % PACE_CYCLE) + PACE_CYCLE) % PACE_CYCLE;
+  if (phase >= end) return { breather: true, enemy: 0, dry: 0, short: 0, long: 1.6, gap: 0.85, sun: 1.6, lantern: 1.5 };
+  // the budget against the peak's below the line's end: `calm` in the beginning, `grow` at the peak, `tail` at the rest's door
+  const s = phase < V.intro ? V.calm : phase < V.peakAt ? lerp(V.calm, grow, (phase - V.intro) / (V.peakAt - V.intro)) : lerp(grow, V.tail, (phase - V.peakAt) / (end - V.peakAt));
+  const hard = lerp(V.dry[0], V.dry[1], Math.min(1, (s - V.calm) / (1 - V.calm)));      // what crumbles and what is short goes with it (and no further than the peak below the line's end: higher up it is creatures that are more, not falls)
+  return { breather: false, intro: phase < V.intro, late: phase >= V.peakAt, enemy: PACE_MEAN * V.level * (y < PACE_CYCLE ? V.first : 1) * s / waveMean(V), dry: hard, short: hard, long: 1, gap: 1, sun: 1, lantern: 1 };
+}
+
 // Power-ups (src/powerups.js): one item every POWER_EVERY px of climb, the
 // first within POWER_FIRST. Which one is a weighted pick: the weight here x
 // the zone's multiplier x pacing (the star and the cloak follow the enemies'
@@ -140,6 +156,8 @@ const POWER_CALM = 3000;        // below this height no star and no cloak
 // birds ask for is always there (a lantern precedes a barrier that needs a
 // boost).
 export const FLOCK_FROM = 16000, FLOCK_EVERY = [30000, 45000], FLOCK_GAP = 500, FLOCK_BAND = 345, FLOCK_LEAD = 1600;
+// Who stands on a balcony or a gallery (and above the trees sits on one): a stretch they lead begins with one.
+const SEATED = new Set(['guard', 'pot', 'imp']);
 const floorLayout = (y, place) => (place.sky && cloudAmount(y) >= 0.5 ? 'cloudL+cloudC+cloudR' : 'branchL+branchR');
 
 // The braid cut. From CUT_FROM on, every CUT_EVERY of climb the generator
@@ -449,26 +467,36 @@ export class Level {
   flowAdmit(y, n0, P, storms) {
     const F = FLOW, es = this.world.enemies, r = this.rngFlow;
     const rate = Math.min(F.most, (F.base[this.place.name] || 0) + F.per100 * y / 10000);
-    const hold = lerp(F.hold[0], F.hold[1], clamp(y / F.holdTop, 0, 1));
+    // (a stretch's quiet beginning, flow.js `wave`: one in a row at the most, and the stretch's first is certain)
+    // (and until one of them has stood, up to `meetBy` px into the stretch, nobody else does: its lead is met first)
+    const stretch = Math.floor(y / PACE_CYCLE);
+    if (F.wave && stretch !== this.flowStretch) { this.flowStretch = stretch; this.flowMet = false; if (stretch > 0) this.bank = Math.max(this.bank, 1); }
+    const quiet = !!F.wave && (!!P.intro || (!this.flowMet && !P.breather && y - stretch * PACE_CYCLE < F.wave.meetBy));
+    const hold = quiet ? F.hold[0] : lerp(F.hold[0], F.hold[1], clamp(y / F.holdTop, 0, 1));
     this.bank = Math.min(hold, this.bank + rate * Math.max(0, y - this.flowY) / 10000 * P.enemy / PACE_MEAN);
     this.flowY = y;
     const full = this.bank >= hold - 0.02;
     this.bank -= storms;
+    // (no heap, flow.js `heap`: who stood in the last ten metres is counted, and at `heap` nobody more does)
+    const near = this.flowNear;
+    while (near.length && near[0] <= y - 1000) near.shift();
+    for (let i = 0; i < storms; i++) near.push(y);
     const cands = [];
     for (let i = n0; i < es.length; i++) {
       const e = es[i];
       if (FLOW_FREE.has(e.kind)) continue;
       const rank = this.rankOf(y, e.kind);
       // (a place's own, by its own rule: a room's resident, a wisp where the lights are out; and the apprentice, who is planned)
-      if (rank == null) { this.bank -= 1; continue; }
+      if (rank == null) { this.bank -= 1; near.push(y); continue; }
       const w = (rank === 2 ? 3 : rank === 0 ? 0.6 : 2) * (e.kind === this.flowLast ? 0.4 : 1);
-      cands.push({ e, cast: rank !== 0, at: -Math.log(1 - r.next()) / w });
+      cands.push({ e, cast: rank !== 0, lead: rank === 2, at: -Math.log(1 - r.next()) / w });
     }
     this.bank = Math.max(this.bank, -1);
     cands.sort((a, b) => a.at - b.at);
     const gone = new Set();
     for (const c of cands) {
-      if (this.bank >= 1 && (c.cast || (full && c.e.kind !== this.flowLast))) { this.bank -= 1; this.flowLast = c.e.kind; }
+      // (in a stretch's quiet beginning only its lead stands: he is met alone)
+      if (this.bank >= 1 && (!F.heap || near.length < F.heap) && (quiet ? c.lead : c.cast || (full && c.e.kind !== this.flowLast))) { this.bank -= 1; this.flowLast = c.e.kind; near.push(y); if (c.lead) this.flowMet = true; }
       else gone.add(c.e);
     }
     if (gone.size) for (let i = es.length - 1; i >= n0; i--) if (gone.has(es[i])) es.splice(i, 1);
@@ -509,6 +537,12 @@ export class Level {
     this.lastPower = null;       // the kind of the last power-up (never twice in a row)
     this.casts = new Map();      // the endless tower's stretches so far and their casts (castOf)
     this.bank = 0;               // its budget: what is saved up for creatures (flowAdmit; one costs 1)
+    this.flowStretch = -1;       // the stretch the budget was last counted in (a new one: its lead's first is certain)
+    this.flowMet = false;        // whether that stretch's lead has stood yet (until then nobody else does)
+    this.flowNear = [];          // the heights of who stood in the last ten metres (no heap: flow.js `heap`)
+    this.restFloor = -1;         // the stretch whose rest has its floor (flow.js `wave`), and that floor's height
+    this.restFloorY = -Infinity;
+    this.gifts = [];             // the rests' floors that have not come into the picture: { x, y } (world.js giveRest says what lies on them)
     this.flowY = 0;              // the height the budget was last counted up to
     this.flowLast = null;        // the kind that stood last (not the same again if another is there)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
@@ -587,6 +621,9 @@ export class Level {
     this.nextY = y + gap; this.lastSafeY = y; this.pendingGapCap = null;
     this.netY = y + NET;
     this.flowY = y; this.bank = Math.min(this.bank, 0.5);      // (the endless tower's budget: counted on from here, and nobody right behind a door)
+    this.gifts = this.gifts.filter((g) => g.y <= y);            // (the rows above are others now: a rest's floor that stood there is gone)
+    this.flowNear = this.flowNear.filter((v) => v <= y);
+    if (this.restFloorY > y) this.restFloor = -1;
     this.lastLayout = null; this.nextLayout = null;
     this.lastStubRow = -9; this.lastBalconyRow = this.rowIndex; this.updraftLane = null;
     this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
@@ -826,7 +863,13 @@ export class Level {
   }
 
   get difficulty() { return this.tierOf(this.world.player.maxY); }
-  pacingAt(y) { return this.stage ? stagePacing(this.route, this.stage, y) : pacingAt(y); }
+  pacingAt(y) { return this.stage ? stagePacing(this.route, this.stage, y) : this.flow && FLOW.wave ? wavePacing(y, this.waveGrow(y)) : pacingAt(y); }
+  // How much higher a stretch's peak is than where the budget's line ends (flow.js `wave`: `more` with every
+  // 1000 m above that height, 1 + `moreTop` at the most; the same all through a stretch).
+  waveGrow(y) {
+    const F = FLOW, V = F.wave, top = (F.most - (F.base[this.place.name] || 0)) / F.per100 * 10000;
+    return 1 + clamp(V.more * (Math.floor(y / PACE_CYCLE) * PACE_CYCLE - top) / 100000, 0, V.moreTop);
+  }
 
   generateUpTo(yTop) {
     if (this.place.vault) return;      // the treasury is furnished at once (vault.js), it has no rows
@@ -843,14 +886,19 @@ export class Level {
     // table only, at most one balcony row in two.
     const ca = this.place.sky ? cloudAmount(y) : 0;     // no sky rows inside
     const sky = ca > 0 && r.chance(ca);
-    const b = ca >= 1 ? T.balcony * this.zoneMul(y, 'balcony') * (rowIndex - this.lastBalconyRow < 2 ? 0 : 1) : 0;
+    const b0 = ca >= 1 ? T.balcony * this.zoneMul(y, 'balcony') * (rowIndex - this.lastBalconyRow < 2 ? 0 : 1) : 0;
     // Inside the tower the same slots hold the room's things: a stone ledge
     // on a pillar, a chandelier on the chain where a ribbon would be, the
     // bell for the bow, and from 35 m on a gallery at a pillar's door (never
     // two rows running). (No plank swing, outside or in: taken out on
     // 2026-12-01, it was in the way.)
-    const gl = this.place.inside ? T.balcony * this.zoneMul(y, 'gallery') * (rowIndex - this.lastBalconyRow < 2 ? 0 : 1) : 0;
+    const gl0 = this.place.inside ? T.balcony * this.zoneMul(y, 'gallery') * (rowIndex - this.lastBalconyRow < 2 ? 0 : 1) : 0;
     const st = this.place.inside ? 0.3 * this.zoneMul(y, 'stairs') * (rowIndex - this.lastBalconyRow < 3 ? 0 : 1) : 0;
+    // At the beginning of a stretch whose lead stands on a balcony or a gallery (flow.js `wave`, `seat`), a row is
+    // likelier to have one until he has stood: he is there to be met first only where he has somewhere to stand.
+    const stretch = Math.floor(y / PACE_CYCLE);
+    const seat = this.flow && FLOW.wave && SEATED.has(this.castOf(y).lead) && y - stretch * PACE_CYCLE < FLOW.wave.meetBy && !(this.flowStretch === stretch && this.flowMet) ? FLOW.wave.seat : 1;
+    const b = b0 * seat, gl = gl0 * seat;
     let items = this.place.inside ? [
       ['branchL', 1.0], ['branchR', 1.0], ['chandelier', 1.1],
       ['branchL+chandelier', T.double * 0.7], ['branchR+chandelier', T.double * 0.7], ['branchL+branchR', T.double * 0.6],
@@ -973,12 +1021,17 @@ export class Level {
     else if (!late && !doorRow && !this.flockPlan && !this.cutPlan && y >= this.nextFlockY && this.zoneMul(y, 'flock') > 0 && !P0.breather && !this.pacingAt(y + FLOCK_GAP).breather && !dark && !this.inDark(y + FLOCK_GAP)) flockRow = 'below';
     // A stage's last floor: across the whole width, like a flock's.
     const endRow = due && !flockRow && !this.flockPlan && !this.cutPlan && !dark;
-    const solid = !!flockRow || endRow;      // this row is a floor
     // A gate: its landing on one side, a healthy branch on the other.
     const gateRow = !flockRow && !this.flockPlan && !this.cutPlan && !dark && y >= this.nextGateY;
     // A golden door: the same row as a gate's, on its own plan.
     const hearth = y >= this.nextChimneyY;      // (a fireplace, the way into the chimney: a golden door's row, not on its plan)
     const vaultRow = !gateRow && !flockRow && !endRow && !doorRow && !this.flockPlan && !this.cutPlan && !dark && this.place.inside && (hearth || y >= this.nextVaultY);
+    // The rest's floor (the endless tower's wave, flow.js `wave`): a stretch's rest begins with a floor across the
+    // width, the first of its rows that nothing else has a claim to. What lies on it is said when it comes into
+    // the picture (world.js giveRest): a heart if he is missing one, else a lantern.
+    const V = this.flow ? FLOW.wave : null, stretch = Math.floor(y / PACE_CYCLE);
+    const restRow = !!V && V.floor && !!P0.breather && this.restFloor !== stretch && !flockRow && !this.flockPlan && !this.cutPlan && !gateRow && !vaultRow;
+    const solid = !!flockRow || endRow || restRow;      // this row is a floor
     const P = solid || doorRow || gateRow || vaultRow ? { ...P0, dry: 0, short: 0, enemy: 0 }      // a flock's floors, a gate's row, a stage's end: nothing crumbles, nothing small, nobody on them
       : dark ? { ...P0, dry: 0, short: 0, enemy: P0.enemy * 0.7, lantern: P0.lantern * 2.2 }   // in the dark: nothing crumbles, nothing small, fewer creatures, more lanterns
       : this.inCut(y) ? { ...P0, dry: 0 } : P0;                      // no crumbling branch where the ribbons will go
@@ -1140,6 +1193,11 @@ export class Level {
       for (const e of this.world.enemies) if (e.kind === 'cuckoo' && !this.clockFits(e.platform)) e.alive = false;      // (and a cuckoo clock no pillar to hang on)
     }
     if (safe) this.lastSafeY = y;
+    if (restRow) {
+      this.restFloor = stretch; this.restFloorY = y;
+      for (const p of platforms) p.rest = true;
+      this.gifts.push({ x: this.rngHearts.sign() * this.rngHearts.range(V.gift[0], V.gift[1]), y });
+    }
 
     // --- enemies -----------------------------------------------------------
     let gapMin = T.gap[0] * BEAT * P.gap, gapMax = T.gap[1] * BEAT * P.gap;
@@ -1205,7 +1263,7 @@ export class Level {
       this.world.enemies.push(new Crow(cx, cy, dir, r.range(T.crowSpeed[0], T.crowSpeed[1]), track, this.child()));
     }
     // The witch's apprentice crosses between this row and the next, if she is due (APPRENTICE_EVERY).
-    const am = this.place.witch && y >= this.nextApprenticeY && !P.breather && !solid && !this.flockPlan ? this.zoneMul(y, 'apprentice') : 0;
+    const am = this.place.witch && y >= this.nextApprenticeY && !P.breather && !P.intro && !solid && !this.flockPlan ? this.zoneMul(y, 'apprentice') : 0;      // (nor in a stretch's quiet beginning, flow.js `wave`)
     if (am > 0) {
       const ra = this.rngApprentice;
       this.world.enemies.push(new Apprentice(y + gap * ra.range(0.45, 0.65), ra.sign(), cloudAmount(y) < 0.5, this.child(ra)));
@@ -1257,7 +1315,9 @@ export class Level {
     // The endless tower's budget says who of them stands (flow.js).
     if (this.flow) {
       this.flowAdmit(y, n0, P, platforms.filter((p) => p.cloud === 'storm').length);
-      this.bank = Math.max(-1, this.bank - this.residents(y, platforms, solid, P));
+      const own = !FLOW.heap || this.flowNear.length < FLOW.heap ? this.residents(y, platforms, solid, P) : 0;      // (a room's own too: not onto a heap)
+      for (let i = 0; i < own; i++) this.flowNear.push(y);
+      this.bank = Math.max(-1, this.bank - own);
     }
 
     // --- pickups -----------------------------------------------------------
@@ -1296,7 +1356,8 @@ export class Level {
     const hearts = this.world.player.hearts;
     const rh = this.rngHearts;
     const pity = hearts <= 1 && this.rowsSinceHeart > 8;
-    if (pity || (this.rowsSinceHeart > 12 && hearts < 3 && rh.chance(0.25))) {
+    const byChance = !V || !V.floor || V.hearts;      // (the endless tower's wave: a heart lies on the rest's floor, and none comes by chance)
+    if (pity || (byChance && this.rowsSinceHeart > 12 && hearts < 3 && rh.chance(0.25))) {
       this.world.pickups.push(new Heart(rh.range(-200, 200), y + gap * 0.5, rh));
       this.rowsSinceHeart = 0;
     }

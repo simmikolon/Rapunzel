@@ -1,18 +1,20 @@
 config: {"runs":40,"skill":"good","policy":"bold","cap":1100,"startM":450,"gates":false}
-height: median 1100 m, mean 1039 m, max 1100 m (from 450 m, mean climb 589 m)
-reached: 100 m 100%, 200 m 100%, 300 m 100%, 500 m 100%, 800 m 93%
-deaths: {"cap":26,"caught":11,"fell":3}  falls: 21% of deaths, by band {"800":1,"900":1,"1000":1}
-hits per 100 m: 0.86  by enemy: {"crow":52,"guard":25,"apprentice":7,"witch":29,"flask":4,"grabber":30,"gargoyle":37,"pot":14,"lightning":5}
-hits per 100 m by band: {"400":0.25,"500":1.09,"600":0.79,"700":0.89,"800":1.1,"900":0.56,"1000":1.06}
-hits by band and enemy: {"400":{"guard":2,"grabber":1,"lightning":1,"pot":1},"500":{"crow":8,"grabber":9,"pot":2,"witch":9,"gargoyle":5,"guard":5,"flask":2,"lightning":3},"600":{"grabber":4,"guard":6,"apprentice":2,"crow":3,"witch":8,"gargoyle":7,"lightning":1},"700":{"guard":4,"apprentice":2,"flask":2,"gargoyle":6,"crow":11,"pot":3,"grabber":5,"witch":1},"800":{"witch":5,"grabber":6,"guard":5,"crow":14,"gargoyle":6,"pot":3,"apprentice":1},"900":{"gargoyle":4,"witch":3,"grabber":1,"crow":5,"pot":3,"guard":2,"apprentice":1},"1000":{"pot":2,"gargoyle":9,"guard":1,"crow":11,"witch":3,"apprentice":1,"grabber":4}}
-hearts 110, lanterns 493, boosts 1001, stomps 177, boost-punches 667, witch events 248
-scissors events 111, braid cuts 102, falls within 15 m above a cut 0
-power-ups: {"spring":47,"feather":58,"magnet":50,"star":44,"cloak":18} of 290 passed, active 42% of the time; deaths by running power-up {"none":11,"magnet":1,"spring":2}
-suns 7939, climb speed 4.55 m/s
-flocks 66: burst through 57 times, turned back 9 times, falls at a flock 0
-chains: two in a row 120 times, three 25 times, the longest 6
+height: median 1100 m, mean 1009 m, max 1100 m (from 450 m, mean climb 559 m)
+reached: 100 m 100%, 200 m 100%, 300 m 100%, 500 m 100%, 800 m 83%
+deaths: {"cap":27,"caught":6,"fell":7}  falls: 54% of deaths, by band {"500":1,"600":1,"800":1,"900":1,"1000":3}
+hits per 100 m: 0.78  by enemy: {"crow":52,"flask":8,"gargoyle":20,"apprentice":6,"guard":28,"witch":21,"pot":12,"grabber":24,"lightning":3}
+hits per 100 m by band: {"400":0.4,"500":0.74,"600":0.71,"700":0.9,"800":0.85,"900":1.03,"1000":0.69}
+hits by band and enemy: {"400":{"guard":5,"crow":2,"gargoyle":1},"500":{"crow":10,"flask":2,"gargoyle":3,"guard":6,"pot":1,"witch":2,"grabber":4,"lightning":1},"600":{"crow":6,"guard":4,"grabber":9,"witch":3,"gargoyle":1,"pot":1,"flask":2,"lightning":1},"700":{"apprentice":3,"guard":3,"witch":5,"crow":10,"gargoyle":5,"pot":1,"flask":3,"grabber":1},"800":{"crow":7,"guard":7,"grabber":3,"witch":3,"gargoyle":2,"apprentice":2,"pot":2,"lightning":1},"900":{"flask":1,"witch":5,"crow":8,"gargoyle":8,"pot":5,"grabber":4,"apprentice":1},"1000":{"pot":2,"grabber":3,"guard":3,"witch":3,"crow":9}}
+hearts 107, lanterns 481, boosts 850, stomps 151, boost-punches 560, witch events 219
+scissors events 123, braid cuts 113, falls within 15 m above a cut 0
+power-ups: {"magnet":51,"spring":51,"feather":54,"star":37,"cloak":12} of 274 passed, active 41% of the time; deaths by running power-up {"none":7,"feather":1,"spring":3,"magnet":1,"star":1}
+suns 7343, climb speed 4.43 m/s
+flocks 64: burst through 56 times, turned back 2 times, falls at a flock 0
+chains: two in a row 82 times, three 20 times, the longest 6
 landings an edge forgave: 95
-magpies 278: took 617 suns; caught 68 times (286 suns back), 0 nests, gone with 372
-gargoyles: woke 176 times, hit 37 times, broken 39
-the witch's apprentice: came 123 times, hit 7 times, sent tumbling 25
-imps: threw 33 flasks, 4 of them hit; knocked off their seats 15
+hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 22, 18, 27, 51, 54, 2; in the beginning by {"flask":4,"gargoyle":3,"guard":3,"crow":9,"pot":1,"grabber":2}, in the rest by {"grabber":1,"gargoyle":1}
+rests: 244 floors, a heart on 102, a lantern on 142; taken 155
+magpies 265: took 584 suns; caught 54 times (208 suns back), 0 nests, gone with 401
+gargoyles: woke 122 times, hit 20 times, broken 33
+the witch's apprentice: came 116 times, hit 6 times, sent tumbling 24
+imps: threw 38 flasks, 8 of them hit; knocked off their seats 11

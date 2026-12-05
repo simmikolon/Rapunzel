@@ -557,6 +557,38 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **Waves in place of a line, built and not merged**
+  (`gameplay/endless-waves`; decision log, 2026-12-05; `FLOW.wave`,
+  `FLOW.heap` in `flow.js`; `tools/checks/waves.mjs`): the first of
+  the ideas below, Simon's choice with the merge ("plan it and build
+  it"). A stretch of the endless tower is an arc now: 15 m of quiet
+  beginning in which only its lead stands and is met first (in four
+  stretches of five), a rise to a peak at two thirds, twice as dense
+  as the stretch on average, a falling off, and the rest, which
+  begins with a floor across the width (two long branches, three
+  clouds above the trees, two long ledges inside) and on it a heart
+  if he is missing one when it comes into the picture, else a
+  lantern that stays. With it no heart comes by chance in the
+  endless tower (the certain one at his last heart does). The witch
+  sets out on a rise only and flies on if he reaches a rest or a
+  beginning before she has dived. Above 1130 m, where the budget's
+  line ends, the peaks go on rising (half as high again at 2000 m,
+  three quarters at 2400 m, two and a half times at the most; the
+  beginnings, the rests and what crumbles as they are), and no ten
+  metres ever have more than five creatures. By the bots, as played
+  (three lives, doors open): a good bold run from the lawn median
+  2926 m (2679 m before), hits to 100 m 0.81 (0.79), from 3000 m
+  1.17 (0.80); a good cautious one is hit 2.88 times to 100 m above
+  2000 m (2.48) and 3.51 above 2500 m (2.23); a cautious kid gets
+  383 m (377 m) with 1.37 hits (1.19). So everybody gets as far or a
+  little further, because a rest heals and fills the boost, and it
+  is harder further up for a careful climber from 2000 m, for a bold
+  one from 3000 m. The five baselines are set anew (one life: a good
+  bold run outside 1312 m, 1086 m before). Open, for play to say:
+  how fast the peaks rise (`wave.more`, 0.6 to 1000 m), whether a
+  heart at every rest is too kind (it heals all three), whether the
+  floor reads as a place to draw breath. Not seen moving and not
+  played (below).
 - **The endless tower's flow, what is left:** the towers' stages
   keep the old rules: carrying the flow's over was the plan from the
   start, and the towers' tuning wants a look with it (they will be
@@ -566,7 +598,7 @@ from the checkout; nothing is on TestFlight yet.
   since what was taken away were hits not seen coming; and the
   budget does not grow above 1130 m (`FLOW.most`), so a long round
   is even from there on. Simon's answer to that: waves in place of a
-  line (below, the next branch). Nothing tells a player of the pogo
+  line (above, on their branch). Nothing tells a player of the pogo
   rule or of chains but the chain's count. The bots know neither,
   so they measure a harder game than the one played. The fanlight
   over a door inside shows treetops at every height. Ideas put to
@@ -785,6 +817,18 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The waves (`gameplay/endless-waves`, not merged) were measured in
+  the plan (the tower built ahead) and with the bots, and a rest's
+  floor was seen here in still pictures of a headless browser, in the
+  forest with a heart, above the trees with a lantern, inside with a
+  heart; nothing of them was played or seen moving. To look at on
+  the phone: whether the quiet beginning is felt as one and the lead
+  noticed there, whether a peak is tension or too much (above 2000 m
+  most of all, where two stand in many rows), whether the floor
+  reads as "here I can stop" and its gift is seen, whether a lantern
+  that stays where a heart might have been disappoints, and whether
+  the witch flying on over a rest looks meant.
 
 - The endless tower's flow was measured with the bots and seen here
   in still pictures of a headless browser (the same moment by both
