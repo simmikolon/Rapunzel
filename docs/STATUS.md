@@ -6,10 +6,13 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-04, `master` at "Merge element/fairy-rescue" (the good
+As of 2026-12-05, `master` at "Merge gameplay/endless-flow" (the
+endless tower's flow: who is met when, how many, what is seen coming,
+what can be come down on, chains, doors all the way up; before it
+"Merge element/fairy-rescue", the good
 fairy: three lives in the endless climb too, and Lady Sparkalot
 brings him back in a bubble, time standing still until he boosts,
-in the towers as well; before it "Merge element/music", the music: five
+in the towers as well, "Merge element/music", the music: five
 pieces played note by note, by where he is and what happens,
 "Merge element/tutorial", the first tower's lessons: its lower
 43 m laid by hand, where the game waits, and pictures that say what
@@ -47,7 +50,10 @@ the witch gets him off it and makes the tower higher, seven towers in all,
 each with something new and three lives; the endless climb has three
 too. A fall or a last heart costs one, and the good fairy, Lady
 Sparkalot, brings him back in a bubble: time stands still until he
-boosts. The first tower's lower part
+boosts. The endless tower has rules of its own for flow (who is met
+when and how many, every danger seen first, whoever bites beaten from
+above, chains of pogos, doors between outside and inside all the way
+up); the towers' stages still have the old ones. The first tower's lower part
 is the tutorial: steering, the bow, the boost and the boost through an
 enemy, each the only way on, and the game waits until it is done. The
 title is a small sign with
@@ -63,6 +69,78 @@ The iOS shell around the same `web/` folder runs on Simon's iPhone Air
 from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The endless tower's flow** (`gameplay/endless-flow`; decision
+  log, six entries of 2026-12-05 and the merge's;
+  `flow.js` FLOW; a check for each rule: `cast.mjs`, `pogo.mjs`,
+  `witch.mjs`, `guard.mjs`, `bat.mjs`, `chain.mjs`, `edge.mjs`,
+  `gates.mjs`):
+  Simon found the endless mode a jumble, its difficulty no line and
+  at times far too much, and what takes a heart too often not seen
+  coming, while one is busy with the flow, which matters most. To be
+  put right in the endless mode first and carried over to the towers
+  later; a free hand for how. The endless tower has
+  rules of its own, the towers' stages keeping theirs; `?flow=0` is
+  the tower as it was, to compare, and each rule can be switched off
+  by itself (its entry in `FLOW` set to null). In four steps, each
+  measured with the simulator before and after.
+  First: a cast (a stretch of 90 m has a lead and one or two others,
+  and a kind comes into the tower as its stretch's lead), a budget
+  (3 creatures to the first 100 m, 1.15 more with every 100 m, 16 at
+  the most; a row's rolls are candidates and the budget says who
+  stands), and seen first (a crow flies to and fro inside the
+  picture, a window guard stands at his window and levels his pike
+  for 0.75 s before the thrust). Then, by Simon's word (every enemy
+  to be beaten by jumping on it but for the hedgehog; no ring about
+  what is in his way; a softer throw is fine): from above he wins
+  (`FLOW.pogo`: the witch, her scissors, a window guard's pike, a
+  flowerpot and an imp's flask can be come down on), and a hit costs
+  a heart and not the jump (`FLOW.hurt`). Simon played that: clearly
+  better, and higher scores; what else would make for more flow? Put
+  to him in an order; his answer: yes, build it, and do not forget
+  the others after it. So, third, all of that list. The witch keeps
+  above him while she crosses, hovers at the far edge for 0.55 s
+  with a "!" and only then dives, slower low down. A guard on a
+  balcony or a gallery is no wall to run into: his body hurts
+  nobody, he levels his halberd at the prince and holds it, and only
+  its thrust costs a heart, from below and from the side; come down
+  on, it is a pogo. A bat, woken, drops clear of its roost before
+  its pass and bites only once it has been clear of him (it bit in
+  the moment it let go, at the top of his jump onto its ledge: 43 %
+  of the hits inside). Chains: a pogo gives back half a charge of
+  the boost as a landing does, and a second and third creature with
+  no landing in between give more boost, suns, "Chain x3 +2" with a
+  rising note, and a higher throw. An edge that forgives: past the
+  end of something by no more than 16 px on the way down, he lands
+  on its end (a third of a cautious kid's falls were that near). The
+  imp's flask and the crows above the trees were looked at and left
+  (the flask is one hit in twenty; the crows are seen and simply
+  many, which wants creatures of the sky's own). Simon played all of
+  that and climbed above 2400 m for the first time: the flow is
+  there for certain, and it is fun because one gets higher and
+  higher. Two things from it, the fourth step. The guards say a
+  word, his idea: as a guard levels his halberd and a window guard
+  his pike, a speech bubble comes up in the "!"'s place ("Halt!",
+  "Stop!", "Hey!", "Aha!", "Oho!", another each time; `FLOW.say`),
+  for the eye only, no time changed. And the doors go all the way
+  up: the gates between outside and inside ended at the trees' end,
+  400 m, and whoever was inside there stayed inside (he was, from
+  1000 m or so, with no door out). Now one comes every 100 to 160 m
+  at every height (`level.js` GATE_FROM, GATE_EVERY), above the
+  trees with a cloud opposite its landing, and what is under him
+  becomes its like on the other side (out there a ledge is a cloud,
+  in the tower a cloud a ledge); coming out up there it is "Out
+  into the sky!". The bots, as the game is played (three lives,
+  doors open, the simulator's cap at 3000 m): a good bold run from
+  the lawn reaches the cap in 13 of 40 runs and from the hall in 18
+  (25 and 27 with the doors shut at 400 m: the bots now come out
+  into the sky again and again, the harder place; a median of
+  1327 m and 1313 m before the flow), hits to 100 m 0.79 (1.22); a
+  cautious kid 377 m (210 m), a bold kid inside 504 m.
+  One life and no gates (the five baselines, set anew): a good bold
+  run outside 1086 m (376 m before), inside 1389 m (402 m), a
+  cautious kid 141 m (104 m). Simon played every step, the last one
+  too (the play test was good), and had it merged.
 
 - **The good fairy and the lives** (decision log, two entries of
   2026-12-04; `element/fairy-rescue`, `fairy.js`, `world.js`
@@ -479,89 +557,28 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **The endless tower's flow, on its branch, not merged**
-  (`gameplay/endless-flow`; decision log, six entries of 2026-12-05;
-  `flow.js` FLOW; a check for each rule: `cast.mjs`, `pogo.mjs`,
-  `witch.mjs`, `guard.mjs`, `bat.mjs`, `chain.mjs`, `edge.mjs`,
-  `gates.mjs`):
-  Simon found the endless mode a jumble, its difficulty no line and
-  at times far too much, and what takes a heart too often not seen
-  coming, while one is busy with the flow, which matters most. To be
-  put right in the endless mode first and carried over to the towers
-  later; a free hand for how. The branch gives the endless tower
-  rules of its own, the towers' stages keeping theirs; `?flow=0` is
-  the tower as it was, to compare, and each rule can be switched off
-  by itself (its entry in `FLOW` set to null). In four steps, each
-  measured with the simulator before and after.
-  First: a cast (a stretch of 90 m has a lead and one or two others,
-  and a kind comes into the tower as its stretch's lead), a budget
-  (3 creatures to the first 100 m, 1.15 more with every 100 m, 16 at
-  the most; a row's rolls are candidates and the budget says who
-  stands), and seen first (a crow flies to and fro inside the
-  picture, a window guard stands at his window and levels his pike
-  for 0.75 s before the thrust). Then, by Simon's word (every enemy
-  to be beaten by jumping on it but for the hedgehog; no ring about
-  what is in his way; a softer throw is fine): from above he wins
-  (`FLOW.pogo`: the witch, her scissors, a window guard's pike, a
-  flowerpot and an imp's flask can be come down on), and a hit costs
-  a heart and not the jump (`FLOW.hurt`). Simon played that: clearly
-  better, and higher scores; what else would make for more flow? Put
-  to him in an order; his answer: yes, build it, and do not forget
-  the others after it. So, third, all of that list. The witch keeps
-  above him while she crosses, hovers at the far edge for 0.55 s
-  with a "!" and only then dives, slower low down. A guard on a
-  balcony or a gallery is no wall to run into: his body hurts
-  nobody, he levels his halberd at the prince and holds it, and only
-  its thrust costs a heart, from below and from the side; come down
-  on, it is a pogo. A bat, woken, drops clear of its roost before
-  its pass and bites only once it has been clear of him (it bit in
-  the moment it let go, at the top of his jump onto its ledge: 43 %
-  of the hits inside). Chains: a pogo gives back half a charge of
-  the boost as a landing does, and a second and third creature with
-  no landing in between give more boost, suns, "Chain x3 +2" with a
-  rising note, and a higher throw. An edge that forgives: past the
-  end of something by no more than 16 px on the way down, he lands
-  on its end (a third of a cautious kid's falls were that near). The
-  imp's flask and the crows above the trees were looked at and left
-  (the flask is one hit in twenty; the crows are seen and simply
-  many, which wants creatures of the sky's own). Simon played all of
-  that and climbed above 2400 m for the first time: the flow is
-  there for certain, and it is fun because one gets higher and
-  higher. Two things from it, the fourth step. The guards say a
-  word, his idea: as a guard levels his halberd and a window guard
-  his pike, a speech bubble comes up in the "!"'s place ("Halt!",
-  "Stop!", "Hey!", "Aha!", "Oho!", another each time; `FLOW.say`),
-  for the eye only, no time changed. And the doors go all the way
-  up: the gates between outside and inside ended at the trees' end,
-  400 m, and whoever was inside there stayed inside (he was, from
-  1000 m or so, with no door out). Now one comes every 100 to 160 m
-  at every height (`level.js` GATE_FROM, GATE_EVERY), above the
-  trees with a cloud opposite its landing, and what is under him
-  becomes its like on the other side (out there a ledge is a cloud,
-  in the tower a cloud a ledge); coming out up there it is "Out
-  into the sky!". The bots, as the game is played (three lives,
-  doors open, the simulator's cap at 3000 m): a good bold run from
-  the lawn reaches the cap in 13 of 40 runs and from the hall in 18
-  (25 and 27 with the doors shut at 400 m: the bots now come out
-  into the sky again and again, the harder place; a median of
-  1327 m and 1313 m on `master`), hits to 100 m 0.79 (1.22 on
-  `master`); a cautious kid 377 m (210 m), a bold kid inside 504 m.
-  One life and no gates (the five baselines, set anew on the
-  branch): a good bold run outside 1086 m (376 m on `master`),
-  inside 1389 m (402 m), a cautious kid 141 m (104 m). What is
-  left: the fourth step was not played (below). The tower is still
-  easier by the bots than its line was meant to be (hits rise from
-  0.3 at the lawn to about 0.9 from 500 m and 1.0 above 2000 m; 1.1
-  at 1200 m was meant) and is left so on purpose, since what was
-  taken away were hits not seen coming; the budget does not grow
-  above 1130 m (`FLOW.most`), so a long round is even from there
-  on: whether it wants to be steeper high up is Simon's to say
-  (`FLOW.per100`, `most`, `base`). The fanlight over a door inside
-  shows treetops at every height. Nothing tells a
-  player of the pogo rule or of chains but the chain's count. The
-  bots know neither. Noted: creatures of the sky's own, a stretch's
-  name said as he comes into it, a first pogo as a lesson, a longest
-  chain in the stats; and the towers.
+- **The endless tower's flow, what is left:** the towers' stages
+  keep the old rules: carrying the flow's over was the plan from the
+  start, and the towers' tuning wants a look with it (they will be
+  easier). The tower is still easier by the bots than its line was
+  meant to be (hits rise from 0.3 at the lawn to about 0.9 from
+  500 m and 1.0 above 2000 m; 1.1 at 1200 m was meant), on purpose,
+  since what was taken away were hits not seen coming; and the
+  budget does not grow above 1130 m (`FLOW.most`), so a long round
+  is even from there on. Simon's answer to that: waves in place of a
+  line (below, the next branch). Nothing tells a player of the pogo
+  rule or of chains but the chain's count. The bots know neither,
+  so they measure a harder game than the one played. The fanlight
+  over a door inside shows treetops at every height. Ideas put to
+  Simon on 2026-12-05, of which he chose the waves first: his best
+  height as a band on the wall with a fanfare in passing; wild geese
+  in a wedge as a chain's staircase in the sky (creatures of the
+  sky's own, where a crow is every third met); a chain's count by
+  the prince, a trail from the third link, a haptic tick a link and
+  a longest chain in the stats; a life won back (every 1000 m, or
+  for a chain of five); the pogo rule shown once (an arrow on the
+  witch's hat); bots that know the rules; a tower of the day. Noted
+  before: a stretch's name said as he comes into it.
 - **The good fairy, what is left:** Simon had it merged from a film
   and pictures: how it plays is to be found out. The towers are much
   easier with her (above), and their tuning was put off: his to look
@@ -769,31 +786,21 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
-- The endless tower's flow (`gameplay/endless-flow`) was measured
-  with the bots and seen in still pictures of a headless browser
-  (the same moment by both rules, and the checks' pictures); nothing
-  of it was played here or seen moving, and its sounds (the witch
-  taking aim, a halberd's clank, a chain's note) were not heard.
-  Simon has played its first three steps (the cast, the budget, seen
-  first; the pogo rule and the softer throw; the witch, the guard,
-  the bat, chains, the edge), climbed above 2400 m and found the
-  flow there; of the single rules he said nothing but that the
-  guards could say a word. The fourth step nobody has played: the
-  guards' speech bubbles were seen in three still pictures (a
-  balcony's guard, a gallery's, a window guard outside; the one in a
-  pillar's hatch inside in none), the doors above 400 m in pictures
-  of one door at 1000 m from either side. To look at: whether the
-  bubble is read in the moment it comes and is not in the way of
-  what is behind it, and whether the words are the right ones;
-  whether a door high up with its cloud is taken for a way out, how
-  coming out into the sky at 1500 m feels (and going in from a
-  storm), and whether a long round is the better for changing
-  places or misses the tower he had settled into. Still open from
-  before, where he did not say: whether the witch's hover reads as
-  "now she comes", whether a levelled halberd over a balcony's
-  floor is read from below in time, whether the bat's drop reads as
-  letting go, whether a chain is noticed and wanted, whether a
-  landing on a branch's very end looks right or like a mistake.
+- The endless tower's flow was measured with the bots and seen here
+  in still pictures of a headless browser (the same moment by both
+  rules, and the checks' pictures); nothing of it was played here or
+  seen moving, and its sounds (the witch taking aim, a halberd's
+  clank, a chain's note) were not heard. Simon played every step on
+  the phone, climbed above 2400 m for the first time and found the
+  flow there, and the last step (the guards' speech bubbles, the
+  doors above 400 m) good too; of the single rules he said nothing
+  more. Not seen in any picture: the window guard in a pillar's
+  hatch inside with his bubble. Where he did not say: whether the
+  witch's hover reads as "now she comes", whether a levelled halberd
+  over a balcony's floor is read from below in time, whether the
+  bat's drop reads as letting go, whether a chain is noticed and
+  wanted, whether a landing on a branch's very end looks right or
+  like a mistake.
 
 - The good fairy was seen here in still pictures of a headless
   browser and in a film of frames taken as the world was stepped by

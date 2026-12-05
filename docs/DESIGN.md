@@ -8123,3 +8123,19 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     ledges were. Not played, not seen moving, not on a phone. The
     window guard inside (a pillar's hatch) was not seen with his
     bubble in a picture: the same code draws it.
+
+- **2026-12-05: The endless tower's flow merged** (`gameplay/endless-flow`
+  into `master`). Simon played the last step (the guards' word, the
+  doors all the way up): the play test was good, merge. Asked for more
+  ideas he had seven put to him (`docs/STATUS.md`, the flow's "what is
+  left") and chose the first to be built next: waves in place of a
+  line, a stretch as an arc with a quiet beginning, a peak at two
+  thirds and a row to draw breath at its end, the peaks higher further
+  up and the rests staying (`gameplay/endless-waves`). At the merge:
+  `identity.sh` (the five baselines the same), `atlas.mjs` and 41
+  checks run; all pass but `wisp.mjs`, which fails at its count of
+  wisps at the windows as on `master` before. `gargoyle.mjs` and
+  `treasury_camera.mjs` each failed once while a second check ran
+  beside them (a gargoyle not in the picture; the treasury not entered
+  in time) and pass alone, three runs each of the latter.
+
