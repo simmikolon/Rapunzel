@@ -670,7 +670,9 @@ from the checkout; nothing is on TestFlight yet.
   checks on `gameplay/endless-waves` (43) `lessons.mjs` and
   `magpie.mjs` passed, `wisp.mjs` failed at its count, and
   `gates.mjs` failed once (no cloud found opposite a landing at
-  1000 m) and passed alone three times after.
+  1000 m) and passed alone three times after. In the run on
+  `gameplay/endless-rooms` (45, and `identity.sh`) all passed but
+  `wisp.mjs`, at its count again.
 - **The music, what is left:** not one note was heard here. Simon
   heard renderings of each step (the second: really good; the third:
   all seems to fit) and had it merged; what he heard in the game on

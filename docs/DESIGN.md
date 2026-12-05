@@ -8477,3 +8477,24 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     far, a careful beginner a little less far (6 % in the median),
     and has fewer treasuries to heal in. The five baselines are
     measured without gates and do not know the rooms.
+  - The checks. `visits.mjs` is new (26 points: the plan walked on
+    six seeds to 6000 m, then rooms stepped by hand). `endless.mjs`
+    follows the board (no START, a kept start inside not taken up),
+    `gates.mjs` the room's name where "Into the tower!" was. All of
+    them run through with it (45, and `identity.sh`: the five
+    baselines the same): all pass but `wisp.mjs`, at its count, as
+    on `master`, and `gates.mjs` at its own new expectation: behind
+    its door at 1000 m were the dark rooms that time, where "The
+    lights are out!" is said too. Put right, it passed three times
+    alone (the belfry, the hall, the dark rooms behind the door);
+    `identity.sh`, `visits.mjs`, `waves.mjs`, `endless.mjs`,
+    `flow.mjs` and `stages.mjs` were run once more after the last
+    changes (a guard on the door's row, the title's line) and pass.
+  - Seen in still pictures of a headless browser: the towers'
+    screen's board and the title's line before and after, each of
+    the ten rooms just behind a door at 215 m (the dark rooms at
+    539 m), the library behind a door at 153 m and the observatory
+    behind one at 621 m, each from the door outside to the room's
+    last floor and out again. Not played, not seen moving, not on a
+    phone. A room's door out sounds as a stage's door does; nothing
+    of it was heard.
