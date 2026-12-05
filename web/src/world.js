@@ -219,6 +219,10 @@ export class World {
 
   // Is this round the endless tower by flow.js's rules (who is met when, how many, seen before it hurts)?
   get flow() { return FLOW.on && !this.route; }
+  // Whoever bites can be come down on (flow.js `pogo`; the endless tower for now): what had no head to land on
+  // (the witch on her broom, with her scissors or without, a window guard's pike, a flowerpot, a flask in the air)
+  // says by `pogo` when a pogo from above beats it, and by `pogoed` what happens to it then.
+  get pogo() { return this.flow && FLOW.pogo; }
   // How many creatures that can take a heart are in the picture.
   creaturesInView() {
     let n = 0;
@@ -442,7 +446,9 @@ export class World {
       if (e.kind === 'cuckoo') { this.meetCuckoo(e); continue; }
       if (e.kind === 'broom') { this.meetBroom(e); continue; }
       if (pl.shielded && (e.hurtful || e.prey)) { this.boostPunch(e); continue; }      // (`prey`: what does not hurt just now and is knocked away all the same: the magpie, a dazed apprentice, a small wisp, the imp)      // (`prey`: what does not hurt just now and is knocked away all the same)
-      if (e.stompable && pl.vy < 0 && pl.y > e.y - 10) { e.stomped(this); pl.stomp(e); }
+      const above = pl.vy < 0 && pl.y > e.y - 10;
+      if (e.stompable && above) { e.stomped(this); pl.stomp(e); }
+      else if (e.pogo && this.pogo && pl.vy < 0 && pl.prevY > e.y - 10) { e.pogoed(this); pl.stomp(e); }      // (the endless tower's rule, below: the witch, a pike, a pot; over it when the step began: a pike is thin)
       else if (e.hurtful && !pl.hidden) { pl.hit(e); if (e.onHit) e.onHit(this); }   // under the cloak he passes through
     }
 
@@ -988,6 +994,7 @@ export class World {
     const pl = this.player;
     if (pl.hidden) return;
     if (pl.shielded) { e.burst(this); return; }
+    if (this.pogo && pl.vy < 0 && pl.prevY > e.y - 10) { e.burst(this); pl.stomp(e); return; }      // come down on: it bursts under the pogo
     if (pl.hit(e)) e.burst(this);
   }
   onImpWind(e) { this.audio.fizz(); if (!this.impSaid) { this.impSaid = true; this.toast('An imp! Mind his flasks!', '#c9f0b0', 2.2); } }

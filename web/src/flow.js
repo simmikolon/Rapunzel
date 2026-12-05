@@ -26,6 +26,12 @@ import { W } from './config.js';
 //    height: it flies to and fro between the trunks at its own height, never faster than `crow.most`. A
 //    window guard stands at his window with his pike upright for as long as the window is in the picture,
 //    and levels it for `grabber.windup` before he thrusts.
+//  - From above he wins (Simon's rule, 2026-12-05). Whoever bites can be come down on: the five who had no
+//    head to land on (the witch, with her scissors or without, a window guard's pike, a flowerpot, a flask in
+//    the air) are beaten by a pogo as the others are (`pogo`). The hedgehog is not, by his own rule, nor the
+//    snapping plant's open mouth.
+//  - A hit costs a heart and not the jump as well (`hurt`): he keeps what he had of the way up, and is thrown
+//    aside less.
 // `?flow=0` is a visit to the tower as it was; the simulator takes `TUNE='{"flow":{"on":false}}'`.
 export const FLOW = {
   on: true,
@@ -46,6 +52,14 @@ export const FLOW = {
   witchCalm: 1,               // she sets out only while no more creatures than this are in the picture
   crow: { edge: 78, most: 270 },        // where it turns, px inside the picture's edge; px/s at the most
   grabber: { windup: 0.75, level: 0.55 },      // seconds his pike is levelled before the thrust, and how far down it comes meanwhile (0 to 1)
+  // a hit's throw (player.js hit): the hop it gives at the least (px/s), how much of the way up he had he keeps
+  // (0: none, the hit stops him in the air, as it did; 1: all of it), and how fast it throws him aside (px/s; 380
+  // as it was)
+  hurt: { hop: 900, keep: 1, side: 220 },
+  // whoever bites can be come down on (world.js `pogo`): the witch, her scissors, a window guard's pike, a
+  // flowerpot, a flask. Not the hedgehog (the boost turns him over) nor the snapping plant's open mouth (it shuts
+  // on its beat).
+  pogo: true,
 };
 
 // ?flow=0 (read here and not with the other helpers in dev.js: the world's first rows are built before those are read)

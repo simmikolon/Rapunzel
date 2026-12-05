@@ -264,6 +264,9 @@ export class Witch extends Enemy {
     this.divesLeft = dives;
   }
   get stompable() { return false; }
+  // In the endless tower (flow.js `pogo`) a pogo on her from above does what the boost does.
+  get pogo() { return this.phase === 'cross' || this.phase === 'dive'; }
+  pogoed(world) { this.deflect(world); world.particles.stars(this.x, this.y + this.h / 2); }
   // Boosted into: she is thrown off her broom's course and leaves.
   deflect(world) {
     const p = world.player;
@@ -542,6 +545,8 @@ export class Flowerpot extends Enemy {
   }
   onHit(world) { this.shatter(world); }
   stomped(world) { this.shatter(world); }     // the shield smashes it
+  get pogo() { return true; }                 // (flow.js `pogo`) and so does a pogo, on the railing or in the air
+  pogoed(world) { this.shatter(world); }
   draw(g, cam, art) {
     const s = art.creatures.pots[this.flower];
     g.blit(s, cam.sx(this.x), cam.sy(this.y - this.h / 2), this.rot ? { rot: this.rot } : undefined);
@@ -655,6 +660,15 @@ export class Grabber extends Enemy {
     world.audio.clank();
     world.particles.stars(this.tipX, this.tipY);
   }
+  // (flow.js `pogo`) A pogo on the pike while it is levelled or thrust does the same; levelled, it was not out yet
+  // and goes straight back up.
+  get pogo() { return this.state === 'peek' || this.state === 'grab'; }
+  pogoed(world) {
+    if (this.state === 'grab') { this.stomped(world); return; }
+    world.audio.clank();
+    world.particles.stars(this.tipX, this.tipY);
+    this.state = 'hidden'; this.stateT = 0; this.ext = 0; this.hurtful = false; this.cooldown = 5;
+  }
   draw(g, cam, art) {
     const sx = cam.sx(this.win.x), sill = cam.sy(this.sillY) - 16;   // the opening's bottom edge
     const busts = this.dir > 0 ? art.creatures.guardHeadR : art.creatures.guardHeadL;
@@ -710,6 +724,9 @@ export class Scissors extends Enemy {
     this.cut = false; this.aborted = false; this.deflected = false;
   }
   get stompable() { return false; }
+  // In the endless tower (flow.js `pogo`) a pogo on her from above does what the boost does.
+  get pogo() { return this.phase === 'approach' || this.phase === 'snip'; }
+  pogoed(world) { this.deflect(world); world.particles.stars(this.x, this.y + this.h / 2); }
   // Boosted into: thrown off her broom's course. Before the snip that saves the braid.
   deflect(world) {
     this.phase = 'leave'; this.phaseT = 0;

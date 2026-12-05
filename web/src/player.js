@@ -8,6 +8,7 @@ import {
 } from './config.js';
 import { approach, clamp, moveToward, sign, easeInOutCubic, TAU } from './util.js';
 import { rainbow, POWER_FX } from './powerups.js';
+import { FLOW } from './flow.js';
 
 // Who is played. The prince and Lord Springalot climb the same tower with
 // the same jump; what differs is the master ability: the prince's boost is
@@ -497,8 +498,11 @@ export class Player {
     this.hearts -= 1;
     this.heldBy = null; this.wriggle = 0;      // knocked out of a web, if he hung in one
     this.invuln = INVULNERABLE_TIME;
-    this.vy = HURT_VY;
-    this.vx = (this.x < source.x ? -1 : 1) * 380;
+    // In the endless tower (flow.js) a hit costs a heart and not the jump as well: what he had of the way up he
+    // keeps, and he is thrown aside less. Elsewhere it stops him in the air and gives him a small hop, as it did.
+    const soft = this.world.flow ? FLOW.hurt : null;
+    this.vy = soft ? Math.max(soft.hop, this.vy * soft.keep) : HURT_VY;
+    this.vx = (this.x < source.x ? -1 : 1) * (soft ? soft.side : 380);
     this.combo = 0;
     if (this.salto) { this.salto = null; this.flip = 0; }
     this.setState('hurt');

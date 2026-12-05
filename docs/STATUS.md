@@ -480,8 +480,9 @@ from the checkout; nothing is on TestFlight yet.
 ## Open
 
 - **The endless tower's flow, on its branch, not merged**
-  (`gameplay/endless-flow`; decision log, 2026-12-05; `flow.js`,
-  `level.js` castOf, chanceOf, flowAdmit; `tools/checks/cast.mjs`):
+  (`gameplay/endless-flow`; decision log, two entries of 2026-12-05;
+  `flow.js`, `level.js` castOf, chanceOf, flowAdmit;
+  `tools/checks/cast.mjs`, `tools/checks/pogo.mjs`):
   Simon found the endless mode a jumble, its difficulty no line and
   at times far too much, and what takes a heart too often not seen
   coming (a bird flies in, a guard's lance comes out of the side),
@@ -507,21 +508,35 @@ from the checkout; nothing is on TestFlight yet.
   only into a calm picture. Seen first: a crow flies to and fro
   inside the picture at its own height, a window guard stands at his
   window with his pike upright and levels it for 0.75 s before the
-  thrust. `?flow=0` is the tower as it was, to compare. The bots,
-  as the game is played (three lives, doors open): a good bold run
-  from the lawn ends at a median of 1859 m (1327 m before), from the
-  hall at 2090 m (1313 m), hits to 100 m 0.88 (1.22), rising from
-  0.3 at the lawn to 1.1 at 1200 m where it had been 1.1 to 1.4 from
-  100 m on; a cautious kid 279 m (210 m). The five baselines are set
-  anew on the branch (one life: a good bold run outside 783 m, 376 m
-  before). What is left: none of it was played (below), and it is
-  easier than it was by the bots, which playing has to judge
-  (`FLOW.per100` makes the line steeper); every number is in `FLOW`.
-  Thought of and not built: a ring about what is in his way, a
-  softer throw after a hit, the witch (who takes most hearts now),
-  creatures of the sky's own (above the trees more than every third
-  creature is a crow), a stretch's name said as he comes into it;
-  and the towers.
+  thrust. Then, Simon having had the numbers and pictures (every
+  enemy to be beaten by jumping on it but for the hedgehog; no ring
+  about what is in his way, it looks odd; a softer throw is fine),
+  two rules more. From above he wins (`FLOW.pogo`): the five who had
+  no head to land on are beaten by a pogo as the others are, the
+  witch on her broom (thrown off her course), the witch with her
+  scissors (the braid saved), a window guard's pike levelled or
+  thrust (a clank, he keeps his head down), a flowerpot (shards), an
+  imp's flask (it bursts); the hedgehog and the snapping plant's
+  open mouth keep their own rule. A hit costs a heart and not the
+  jump (`FLOW.hurt`): he keeps what he had of the way up (it stopped
+  him in the air) and is thrown aside less. `?flow=0` is the tower
+  as it was, to compare. The bots, as the game is played (three
+  lives, doors open): a good bold run from the lawn ends at a median
+  of 2183 m (1327 m on `master`; 1859 m with the first three rules),
+  from the hall at 2119 m (1313 m), hits to 100 m 0.85 (1.22),
+  rising from 0.3 at the lawn to about 1.1 at 1200 m where it had
+  been 1.1 to 1.4 from 100 m on; a cautious kid 252 m (210 m). The
+  five baselines are set anew on the branch (one life: a good bold
+  run outside 773 m, 376 m on `master`). What is left: none of it
+  was played (below), and it is easier than it was by the bots,
+  which playing has to judge (`FLOW.per100` makes the line steeper);
+  every number is in `FLOW`. The bots do not know the pogo rule (a
+  player who does will do better than they), and nothing tells a
+  player of it. Thought of and not built: the witch (she and the
+  crow take a fifth of the hits outside each now), creatures of the
+  sky's own (above the trees more than every third creature is a
+  crow), a stretch's name said as he comes into it, a first pogo as
+  a lesson; and the towers.
 - **The good fairy, what is left:** Simon had it merged from a film
   and pictures: how it plays is to be found out. The towers are much
   easier with her (above), and their tuning was put off: his to look
@@ -741,6 +756,13 @@ from the checkout; nothing is on TestFlight yet.
   for good at a narrow place, whether the guard at his window reads
   as "he will thrust" and 0.75 s are enough, whether a room is too
   full of its own (plants, brooms), and how long a round is now.
+  The pogo rule and the softer throw likewise (the same frame by
+  both rules: the prince coming down on the diving witch and on a
+  thrust pike; the clank and her cry not heard): whether one thinks
+  of jumping on the witch at all, whether a pike can be hit in
+  play, whether smashing a pot on its railing is fun or takes its
+  joke, and whether a hit still feels like a hit now that it does
+  not stop him.
 
 - The good fairy was seen here in still pictures of a headless
   browser and in a film of frames taken as the world was stepped by
