@@ -6,69 +6,252 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-05, `master` at "Merge gameplay/endless-flow" (the
-endless tower's flow: who is met when, how many, what is seen coming,
-what can be come down on, chains, doors all the way up; before it
-"Merge element/fairy-rescue", the good
-fairy: three lives in the endless climb too, and Lady Sparkalot
-brings him back in a bubble, time standing still until he boosts,
-in the towers as well, "Merge element/music", the music: five
-pieces played note by note, by where he is and what happens,
-"Merge element/tutorial", the first tower's lessons: its lower
-43 m laid by hand, where the game waits, and pictures that say what
-to do, "Merge element/splash", a
-splash until the game is up: the wordmark, the prince bouncing, whose
-game it is, "Merge element/how-it-began", the story behind the game as
-a scene, told at a device's first start and by the title's STORY
-board, "Merge element/sound-effects", the
-sounds gone through: effects for what was silent, a wind in three
-voices, the opening story and the finale heard, "Merge
-element/ribbon-net", a ribbon on the braid every 8 m as a safety
-net, "Merge element/hobbyhorse-leftovers", the
-prince's rein, Lord Springalot's pony in front of him, the social
-pictures and the link preview anew, "Merge
-element/prince-hobbyhorse", the prince's hobby horse drawn big, in
-front of him on the pole, and the prince repainted, "Merge
-element/organic-birch-rooms", the
-birch's bark, the inside's ledges, the parlour's panelling and the
-rooms' bands worn too, "Merge element/organic-cladding", the
-slates, the timber, the wisteria and the friezes, "Merge
-element/organic-courses-stones", the string courses and the old
-big stones, "Merge element/organic-trees", the trees' bark, moss, branches and leaves worn
-and organic, "Merge element/organic-bricks-lawn", the tower's bricks,
-the lawn, the tower's foot and the pillars inside, and "Merge
-cleanup/swing-xmas-endless", the plank swing out, Christmas by the
-settings, the endless climb open from the start).
+As of 2026-12-07, `master` at "Merge element/tutorial-popups" (the
+endless climb as the game: a stretch as a wave with a rest, rooms behind
+the doors, Rapunzel's balcony on the way again and again, the endless
+climb as the default, a first climb's hints as cards that pop up; five
+branches, one on top of the other, in one merge; before it "Merge
+gameplay/endless-flow", the endless tower's flow: who is met when, how
+many, what is seen coming, what can be come down on, chains, doors all
+the way up, "Merge element/fairy-rescue", the good fairy: three lives in
+the endless climb too, and Lady Sparkalot brings him back in a bubble,
+time standing still until he boosts, in the towers as well, "Merge
+element/music", the music: five pieces played note by note, by where he
+is and what happens, "Merge element/tutorial", the first tower's
+lessons: its lower 43 m laid by hand, where the game waits, and pictures
+that say what to do, "Merge element/splash", a splash until the game is
+up: the wordmark, the prince bouncing, whose game it is, "Merge
+element/how-it-began", the story behind the game as a scene, told at a
+device's first start and by the title's STORY board, "Merge
+element/sound-effects", the sounds gone through: effects for what was
+silent, a wind in three voices, the opening story and the finale heard,
+"Merge element/ribbon-net", a ribbon on the braid every 8 m as a safety
+net, "Merge element/hobbyhorse-leftovers", the prince's rein, Lord
+Springalot's pony in front of him, the social pictures and the link
+preview anew, "Merge element/prince-hobbyhorse", the prince's hobby
+horse drawn big, in front of him on the pole, and the prince repainted,
+"Merge element/organic-birch-rooms", the birch's bark, the inside's
+ledges, the parlour's panelling and the rooms' bands worn too, "Merge
+element/organic-cladding", the slates, the timber, the wisteria and the
+friezes, "Merge element/organic-courses-stones", the string courses and
+the old big stones, "Merge element/organic-trees", the trees' bark,
+moss, branches and leaves worn and organic, "Merge
+element/organic-bricks-lawn", the tower's bricks, the lawn, the tower's
+foot and the pillars inside, and "Merge cleanup/swing-xmas-endless", the
+plank swing out, Christmas by the settings, the endless climb open from
+the start).
 
 ## The game
 
 Sir Bouncealot, a prince on a pogo stick, climbs Rapunzel's tower by her
-braid: he bounces by himself, the player steers and boosts. Three hearts,
-enemies to stomp or dodge, power-ups in soap bubbles, suns to collect. The
-goal is Rapunzel's balcony at the tower's top: each time he reaches her
-the witch gets him off it and makes the tower higher, seven towers in all,
-each with something new and three lives; the endless climb has three
-too. A fall or a last heart costs one, and the good fairy, Lady
-Sparkalot, brings him back in a bubble: time stands still until he
-boosts. The endless tower has rules of its own for flow (who is met
-when and how many, every danger seen first, whoever bites beaten from
-above, chains of pogos, doors between outside and inside all the way
-up); the towers' stages still have the old ones. The first tower's lower part
-is the tutorial: steering, the bow, the boost and the boost through an
-enemy, each the only way on, and the game waits until it is done. The
-title is a small sign with
-PLAY, which leads to the towers' screen: there he sees how far he is,
-chooses a tower he has reached, or switches to the endless climb (open
-from the start) and sets where it starts, its weather
-and its doors. STATS shows what he has done in all his rounds, STORY
-tells how the game began (a device's first start tells it too). A
-splash is up while the game starts. Music plays under all of it, a
-piece for each place and for what happens. Live at
-<https://www.bouncealot.de> (landing page at `/`, the game at `/play/`).
-The iOS shell around the same `web/` folder runs on Simon's iPhone Air
-from the checkout; nothing is on TestFlight yet.
+braid: he bounces by himself, the player steers and boosts. Three
+hearts, enemies to stomp or dodge, power-ups in soap bubbles, suns to
+collect. The game is the endless climb. It starts on the lawn; a stretch
+of it is a wave (a quiet beginning, a peak, a rest with a floor and a
+gift); a door in the wall leads into a room, one of ten, which ends with
+a door out; and Rapunzel's balcony comes on the way again and again,
+further apart each time: she fills his hearts and gives a life, the
+witch gets him off it and makes the tower higher, and he climbs on.
+Three lives: a fall or a last heart costs one, and the good fairy, Lady
+Sparkalot, brings him back in a bubble, time standing still until he
+boosts. The endless tower has rules of its own for flow (who is met when
+and how many, every danger seen first, whoever bites beaten from above,
+chains of pogos). A first climb is taught by cards that pop up in the
+round as it comes (steer, boost, boost through enemies, bounce on
+enemies), the picture climbing as always. Beside it the towers stay for
+the time being: seven, each a row of stages up to her balcony with a
+finale, each higher than the last, three lives in each; their stages
+still have the old rules, and the first tower's lower part is the first
+tutorial, laid by hand, where the game waits until a thing is done. The
+title is a small sign with PLAY, which leads to the towers' screen: a
+switch, ENDLESS or TOWERS (on the endless climb until the towers are
+chosen), the endless climb's weather and doors, his best and how often
+he reached her in one climb, or the chart of the seven towers. STATS
+shows what he has done in all his rounds, STORY tells how the game began
+(a device's first start tells it too). A splash is up while the game
+starts. Music plays under all of it, a piece for each place and for what
+happens. Live at <https://www.bouncealot.de> (landing page at `/`, the
+game at `/play/`). The iOS shell around the same `web/` folder runs on
+Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The endless climb as the game** (one merge of five branches, each
+  on top of the one before, all kept: `gameplay/endless-waves`,
+  `gameplay/endless-rooms`, `gameplay/endless-rapunzel`,
+  `gameplay/endless-default`, `element/tutorial-popups`; the five
+  entries that follow, newest first). Simon played the waves, the
+  rooms and Rapunzel on the way step by step on the phone and had each
+  next thing put on top ("all of it is merged later"); with the
+  pictures of the hints he said: merge into `master` first. At the
+  merge all the checks had been run on the top branch (47, and
+  `identity.sh`: the same five times): all pass but `wisp.mjs` at its
+  count, as before.
+
+- **A first climb's hints** (`element/tutorial-popups`; decision log,
+  2026-12-07, the fourth entry; `tips.js` TIPS, `hud.js` drawTip,
+  `main.js` tipping, taught; `tools/checks/tips.mjs`): Simon, asked
+  how a device that begins with the endless climb is to be taught:
+  what he does not like about the tutorial as it is, is that the
+  camera stands still; it looks odd and as if the game were so for
+  good. Much nicer with pop-ups, or however. So the tutorial of the
+  endless climb is cards that pop up in the round as it comes, nothing
+  laid by hand, the picture climbing as always: a board under the
+  HUD's top with the word and how this player does it, the lessons'
+  pictures beside it. STEER from GO on, the round going on. BOOST at
+  the top of a bounce, BOOST THROUGH ENEMIES with a creature nearly
+  straight above him, BOUNCE ON ENEMIES as he comes down on one: for
+  these three time stands still in the good fairy's dusk until he does
+  it (for the last a tap goes on), and his press is the deed. What he
+  does by himself is not asked for (the card says "That's it!" once).
+  Each is kept on the device when passed; with the last nothing is
+  said any more. Told on a plain start (nothing after the `?`) to a
+  device that has not been taught; `?tutorial=1` tells them all on a
+  visit (Simon's phone has learned: in the app `-gameQuery
+  "tutorial=1"`). A beginner's bot in the game itself, 40 climbs:
+  STEER and BOOST come in all (0.5 s, 10 s), the boost through a
+  creature is asked in 24 (21 s, 94 m) and goes through in 23, the
+  pogo is asked in 9 and follows in 9 (in 27 he had come down on one
+  by himself before); all four passed in 25 climbs at a median of 33
+  s. The simulator's reports are the same. The first tower's lessons
+  are as they were (open, below).
+
+- **The endless climb as the default** (`gameplay/endless-default`;
+  decision log, 2026-12-07, the third entry; `main.js` endlessOn,
+  keepTops; `title.js` drawEndless, drawEndlessPicture;
+  `tools/checks/endless.mjs`): Simon, after the popping up ("really
+  good, it can stay"): do the stats count reaching Rapunzel every
+  time; and the endless mode is the default now, the towers can stay
+  in for the time being. The stats did count it (every landing on her
+  balcony, a tower's top or one on the way, is one more in RAPUNZEL
+  REACHED), and the endless climb has a record of its own besides: how
+  often he reached her in one climb at the most, kept with the best
+  height. The towers' screen's switch reads ENDLESS, TOWERS and stands
+  on the endless climb on a device that has never set it, so a first
+  start is the endless climb's from the title on; a choice of the
+  towers is kept and the next start has them. A save from before
+  (which kept only that the switch stood on the endless climb) counts
+  as never set: it comes up with the endless climb, his towers as they
+  were a tap beside it. The endless climb's board says "up to
+  Rapunzel, again and again", has a row RAPUNZEL IN ONE CLIMB under
+  YOUR BEST, and its picture shows her balconies on the tower with a
+  star beside each, gold for those reached. The plain round the check
+  now plays found a mistake in the scene on the way: in a round
+  without a helper its count went up by two each time, so every other
+  line was left out and the picture never turned; it is one more each
+  time now (`finale.js`). The checks of the towers ask for them with
+  `?stages=1` since: a new check that wants a tower's round by PLAY
+  and CLIMB wants it too.
+
+- **Rapunzel on the way** (`gameplay/endless-rapunzel`; decision log,
+  2026-12-07, two entries; `FLOW.top` in `flow.js`, `finale.js`
+  `again`, AGAIN, AGAIN_LINES; `world.js` growTop, popIn, POP;
+  `tools/checks/rapunzel.mjs`): Simon asked whether reaching Rapunzel
+  can be built into the endless mode, and to the proposal: build it,
+  with variety (the witch says something else each time and gets
+  angrier), all hearts and a life, a free hand, and a break in the
+  flow is fine (a breather). The endless tower has her balcony on the
+  way, again and again and further apart each time (at about 260, 620,
+  1070, 1610, 2240, 2960, 3770 m), over a rest's floor outside, as a
+  tower's top: no wall above it, the picture kept. The HUD says how
+  high she is. Landing on it fills his hearts and the boost and gives
+  a life (up to five, then ten suns; a climb of one life gets suns),
+  and the shorter scene plays, about 10 s, in the round's own picture:
+  her greeting, a ribbon with the height and the gift, the witch and
+  one of her five tricks in turn, "Grow, tower, grow!", the tower's
+  top going up out of the picture; then he is on the floor again and
+  climbs on. The witch is angrier each time in a climb (five steps:
+  redder, marks of anger, steam, shaking) and every line is another
+  one each time; "tap to skip" from the second. The summary has a row
+  for it. Simon played it: really good. One thing: when he starts
+  again after the tower has grown, every branch and creature was there
+  all at once, a hard cut; his idea, let them pop in one after
+  another. So the tower's next rows are built as it begins to grow,
+  and what of them is in the picture pops up while it does, from the
+  floor upwards (a thing grows out of nothing in a quarter of a
+  second, a branch out of its tree, with a plop that climbs a scale
+  and a few sparks): all of it stands before he is back, so nothing
+  appears beside him while he plays. Simon: really good, it can stay.
+  By the bots as played (three lives, doors open, to 3000 m, 40 runs;
+  without her and with): a good bold run median 2863 m and 18 runs at
+  the cap, then all 40 at the cap (to 6000 m: 19 of 20 still climb at
+  about 4000 m, where the simulator's clock ends a run; 5 of 20
+  without); a good cautious one 1213 m, then 2129 m; a cautious kid
+  376 m, then 419 m (70 % reach her once, 25 % twice); a bold kid 447
+  m, then 587 m. So it is the life that makes the climb longer, for
+  the good most of all (measured too: her hearts and no life, a good
+  cautious run 1322 m; a life only up to three, 1766 m). The three
+  outside baselines were set anew (one life: she gives no life there;
+  a good bold run median 1498 m, mean 1151 m, 1312 m and 1167 m
+  before: another draw from 258 m on, the same over 240 runs).
+  `?at=240` starts under her first balcony, `&reached=3` as a climb in
+  which he has reached her three times, `?rapunzel=0` is the tower
+  without her.
+
+- **Rooms behind the doors** (`gameplay/endless-rooms`; decision log,
+  2026-12-05, two entries; `FLOW.visit` in `flow.js`, `level.js`
+  VISITS, enterVisit, stretchAt; `tools/checks/visits.mjs`): Simon's
+  wish after playing the waves, with a free hand for the rest. The
+  endless climb always starts on the lawn; START is gone from the
+  towers' screen (the weather and the doors are left). A door leads
+  into a room, one of ten from a shuffled bag (the hall, the guard
+  rooms, the library, the belfry, the dark rooms, the witch's five;
+  none again before all have been; low down only the gentle four, the
+  dark rooms from 500 m), its name said on the way in. Going in stays
+  a choice; no door leads out on the way: the room ends as a stage
+  does, with a floor across the width, the door over it, the picture
+  kept until he is through, a fall there a ride back up. Out of it he
+  is outside at that height, and the next door is 100 to 160 m above.
+  A room is its zone, its looks and its own creature at any height. A
+  golden door in about one room of three. Simon played it: really
+  good, but some rooms had almost nobody in them; was that meant? It
+  was not, and it was measured (who stands where in 132 rooms): a
+  round's first room had a cast by the height's table who did not live
+  in it, and a room began wherever in the height's stretch its door
+  stood; 40 m or more with nobody in 29 rooms of 132. So a room is a
+  stretch of its own now (`visit.arc`): its length rolled, 80 to 170 m
+  (130 m on average), one arc up to 120 m and two beyond with a rest's
+  floor between, counted from its door; its lead for certain from 5 m
+  in, a beginning at 0.6 of its peak, a cast of those who live in it,
+  and the budget's line the outside's (`visit.base`). After: 40 m with
+  nobody in 6 rooms of 138, a first room with 5 to 13 who bite, spread
+  from its door to its end. By bots told to take every door
+  (`TUNE='{"doors":"all"}'`; as they are they hardly go in), three
+  lives, to 3000 m, 40 runs: a good bold run median 3000 m, hits to
+  100 m 0.72, a third of the climb in rooms, hits in them 0.72 and
+  outside 0.71; a cautious kid 373 m, hits 1.38, in rooms 0.96 and
+  outside 1.55. The five baselines (no gates) were the same.
+  `?visit=kitchen` puts a room behind every door; `?place=inside` is
+  still the inside without end, for trying.
+
+- **Waves in place of a line** (`gameplay/endless-waves`; decision
+  log, 2026-12-05; `FLOW.wave`, `FLOW.heap` in `flow.js`;
+  `tools/checks/waves.mjs`): the first of the ideas put to Simon after
+  the flow, his choice ("plan it and build it"). A stretch of the
+  endless tower is an arc: 15 m of quiet beginning in which only its
+  lead stands and is met first (in four stretches of five), a rise to
+  a peak at two thirds, twice as dense as the stretch on average, a
+  falling off, and the rest, which begins with a floor across the
+  width (two long branches, three clouds above the trees, two long
+  ledges inside) and on it a heart if he is missing one when it comes
+  into the picture, else a lantern that stays. With it no heart comes
+  by chance in the endless tower (the certain one at his last heart
+  does). The witch sets out on a rise only and flies on if he reaches
+  a rest or a beginning before she has dived. Above 1130 m, where the
+  budget's line ends, the peaks go on rising (half as high again at
+  2000 m, three quarters at 2400 m, two and a half times at the most;
+  the beginnings, the rests and what crumbles as they are), and no ten
+  metres ever have more than five creatures. By the bots, as played
+  (three lives, doors open): a good bold run from the lawn median 2926
+  m (2679 m before), hits to 100 m 0.81 (0.79), from 3000 m 1.17
+  (0.80); a good cautious one is hit 2.88 times to 100 m above 2000 m
+  (2.48) and 3.51 above 2500 m (2.23); a cautious kid gets 383 m (377
+  m) with 1.37 hits (1.19). So everybody gets as far or a little
+  further, because a rest heals and fills the boost, and it is harder
+  further up for a careful climber from 2000 m, for a bold one from
+  3000 m. The five baselines were set anew (one life: a good bold run
+  outside 1312 m, 1086 m before). Simon played them and had the rooms
+  put on top.
 
 - **The endless tower's flow** (`gameplay/endless-flow`; decision
   log, six entries of 2026-12-05 and the merge's;
@@ -557,6 +740,58 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The first tower's lessons, Simon's to say:** they are as they
+  were, standing camera and all, which is what he does not like about
+  them. Proposed with the hints: replace them by the hints (the first
+  tower then a climb like any other; its stage and its numbers change,
+  to be measured anew). His answer was to merge first; the question
+  stands.
+
+- **A first climb's hints, what is left:** Simon had them merged from
+  still pictures and the bot's numbers: how they play is to be found
+  out (`?tutorial=1`). His to say: whether time standing still is
+  welcome three times (each hint has `hold`; false, and it is said in
+  passing), the words on the cards, and whether a device that has
+  learned by the old lessons should be told of the pogo once. Known
+  and left: no hint for dodging, for the flames as charges, for a
+  chain; the hints are the same for Lord Springalot but for "hold".
+
+- **The endless climb as the default, what is left:** Simon's to say:
+  whether a save from before should have kept the towers, and the
+  words of the row RAPUNZEL IN ONE CLIMB. Known and left: the landing
+  page and the towers' own screen are as they were; the stats' screen
+  has the total only.
+
+- **Rapunzel on the way, what is left:** for play to say: whether a
+  life each time is too much (`top.life`, `top.lives`), whether 10 s
+  of scene are a breather or a wait the sixth time, whether the first
+  one at 260 m is early or late, whether the witch's anger is seen at
+  the phone's size, and whether the popping up is quick enough and not
+  too busy (1.3 s for what is in the picture, `AGAIN.pop`; a thing in
+  0.26 s, `POP.time`). Known and left: the gift's row can lie over the
+  roof's flag; her balcony is 180 to 360 px over the floor, as the
+  wall's courses fall; a door's other side and the good fairy's return
+  still show their rows at once (the picture closes for the one, and
+  nothing is new at the other).
+
+- **The rooms behind the doors, what is left:** for play to say:
+  whether the rooms are inhabited enough now (the first one above all:
+  6 who bite to 100 m is what the line gives at 150 m, outside too),
+  the length, whether the way out reads at once, whether a third of
+  the rooms with a treasury is too few (a golden door came every 20 to
+  80 m inside before), whether the gentle four low down are too much
+  the same. Known and left: a greenhouse low down is mostly its
+  plants, the hall has a third fewer than the other rooms high up. A
+  best from a start inside is kept and no longer shown. The bots as
+  they are hardly take a door, and a cautious kid is hit more for it
+  (1.55 to 100 m, 1.37 before the rooms): he used to stay in the
+  gentle low inside and is out again after a room now.
+
+- **The waves, what is left:** for play to say: how fast the peaks
+  rise (`wave.more`, 0.6 to 1000 m), whether a heart at every rest is
+  too kind (it heals all three), whether the floor reads as a place to
+  draw breath.
+
 - **The endless tower's flow, what is left:** the towers' stages
   keep the old rules: carrying the flow's over was the plan from the
   start, and the towers' tuning wants a look with it (they will be
@@ -566,7 +801,7 @@ from the checkout; nothing is on TestFlight yet.
   since what was taken away were hits not seen coming; and the
   budget does not grow above 1130 m (`FLOW.most`), so a long round
   is even from there on. Simon's answer to that: waves in place of a
-  line (below, the next branch). Nothing tells a player of the pogo
+  line (on `master` since, above). Nothing tells a player of the pogo
   rule or of chains but the chain's count. The bots know neither,
   so they measure a harder game than the one played. The fanlight
   over a door inside shows treetops at every height. Ideas put to
@@ -598,7 +833,23 @@ from the checkout; nothing is on TestFlight yet.
   by her nest). Neither was looked into. Found since, on `master`
   as it is: `lessons.mjs` fails at the ring about the crow in its
   picture (three runs of three), and `wisp.mjs` finds no wisp in its
-  dark stretch in about one visit in six.
+  dark stretch in about one visit in six. In the run of all the
+  checks on `gameplay/endless-waves` (43) `lessons.mjs` and
+  `magpie.mjs` passed, `wisp.mjs` failed at its count, and
+  `gates.mjs` failed once (no cloud found opposite a landing at
+  1000 m) and passed alone three times after. In the run on
+  `gameplay/endless-rooms` (45, and `identity.sh`) all passed but
+  `wisp.mjs`, at its count again. So too on
+  `gameplay/endless-rapunzel` (46, and `identity.sh`), and again
+  after the popping up was built, when `magpie.mjs` failed by her
+  nest as well (two runs of three: a sun or two too many). On
+  `element/tutorial-popups` (47, and `identity.sh`) all passed but
+  `wisp.mjs`, at its count: that run is the merge's. The checks
+  that build the endless tower ahead of a prince who is not there
+  (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
+  `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
+  `?rapunzel=0` since: the plan ends at her first balcony. A new
+  check of that kind wants it too.
 - **The music, what is left:** not one note was heard here. Simon
   heard renderings of each step (the second: really good; the third:
   all seems to fit) and had it merged; what he heard in the game on
@@ -699,7 +950,9 @@ from the checkout; nothing is on TestFlight yet.
   what reaching her gives, the last tower's end. The landing page still
   shows the old title. The settings could be a screen of their own like
   the towers'.
-- **The endless climb, what is left:** a storm and a blizzard all the
+- **The endless climb, what is left:** where it starts is no choice
+  any more (the rooms behind the doors, above); a storm and a
+  blizzard all the
   way are marked hard and are not measured (the simulator does not know
   the wind, below), and no round in them was played. More conditions
   (the dark wood, a room all the way, a harder or a gentler tower) would
@@ -785,6 +1038,86 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- A first climb's hints (`element/tutorial-popups`) were
+  seen here in still pictures of a headless browser, the world
+  stepped by hand (each card with its pictures in a phone's window,
+  "That's it!", the dusk measured: the picture 14 % darker at 0.3,
+  set to 0.42 since), and measured with a beginner's bot; not
+  played, not seen moving, not on a phone, the card's plop and the
+  two bells not heard. Simon had the pictures and had them merged. To
+  look at (`?tutorial=1`): whether the card
+  is read while one looks at the prince, whether standing still at
+  the top of a bounce feels like a hint and not like a stutter,
+  whether the hand on the flame is seen at once, whether the boost
+  through the crow feels like his own deed, whether "tap to go on"
+  is one tap too many, and whether the STEER card over the first
+  seconds is in the way.
+
+- The endless climb as the default (`gameplay/endless-default`)
+  was seen here in still pictures of a headless browser (a
+  first start's title and screen as they were and as they are; the
+  endless climb's board with nothing climbed, with three of her
+  balconies reached and with five); not played, not on a phone. To
+  look at: whether her balconies and their stars read at the
+  phone's size, whether "RAPUNZEL IN ONE CLIMB" is understood, and
+  what a first start feels like without the lessons. Simon's own
+  phone will show no change at the switch if it stood on the
+  endless climb already.
+
+- Rapunzel on the way (`gameplay/endless-rapunzel`) was
+  measured in the plan and with the bots and seen here in still
+  pictures of a headless browser, the scene stepped by hand (the
+  floor with her balcony at 258 m, every moment of the scene, all
+  five tricks, the witch calm and angry side by side, over the
+  clouds at 620 m and 1068 m, Lord Springalot); nothing of it was
+  played, seen moving or heard (the scene has the finale's sounds).
+  To look at on the phone: whether her balcony reads as the goal
+  when it comes into the picture, whether the landing on it is easy,
+  whether the tower's top leaving the picture reads as "it has
+  grown", whether coming down on the floor again feels right after
+  each trick (the frog most of all), and whether the witch's anger
+  shows. Simon played it and found it really good. The popping up
+  of the next rows, built after that, was seen in still pictures
+  and in a film of frames (the same tower as it was and as it is,
+  side by side; over the clouds); not played here, the plop not heard.
+  Simon: really good, it can stay. Where he did not say: whether it
+  reads as the spell
+  bringing the next stretch, whether the plops are sweet or too
+  many under the tower's rumble, and whether a creature that pops
+  up is noticed as one.
+
+- The rooms behind the doors (`gameplay/endless-rooms`)
+  were walked in the plan, measured with bots and seen here in still
+  pictures of a headless browser (the door outside, the room just
+  inside, its last floor with the door, outside again; the towers'
+  screen's board); nothing of them was played or seen moving. To
+  look at on the phone: whether a room's end is understood at once
+  (the floor, the door over it, "To the door!"), whether it is
+  missed that one cannot leave on the way, whether 80 to 170 m is
+  long enough to be a place and short enough to want the next door,
+  whether the witch's rooms low down are a treat or too early, and
+  the dark rooms from 500 m. Simon played them (really good; some
+  rooms nearly empty). What was done about that, a room as a
+  stretch of its own, was measured in the plan and with the bots
+  and seen as a chart of where the creatures stand in each room;
+  not played, not seen moving. To look at: whether a room now feels
+  inhabited from its door, the first room of a round above all;
+  whether the lead 5 m behind the door comes too soon; whether a
+  long room's rest in its middle reads as a rest or as empty again.
+
+- The waves (`gameplay/endless-waves`) were measured in
+  the plan (the tower built ahead) and with the bots, and a rest's
+  floor was seen here in still pictures of a headless browser, in the
+  forest with a heart, above the trees with a lantern, inside with a
+  heart; nothing of them was played or seen moving here. Simon played
+  them and went on to the rooms; of the single things he did not
+  say: whether the quiet beginning is felt as one and the lead
+  noticed there, whether a peak is tension or too much (above 2000 m
+  most of all, where two stand in many rows), whether the floor
+  reads as "here I can stop" and its gift is seen, whether a lantern
+  that stays where a heart might have been disappoints, and whether
+  the witch flying on over a rest looks meant.
 
 - The endless tower's flow was measured with the bots and seen here
   in still pictures of a headless browser (the same moment by both

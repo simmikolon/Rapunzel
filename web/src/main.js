@@ -20,7 +20,9 @@ import { Origin } from './origin.js';
 import { Perf, RES } from './perf.js';
 import { CLIMBERS } from './player.js';
 import { ROOM } from './rooms.js';
+import { VISITS } from './level.js';
 import { splash } from './splash.js';
+import { TIPS } from './tips.js';
 
 // Sir Bouncealot - browser port of the SpriteKit prototype (which was called Rapunzel).
 // Logical resolution is fixed at 768 x 1364 (portrait phone); CSS scales the
@@ -59,7 +61,9 @@ class Game {
     this.storyAt = 0;       // when it was last told (ms; 0: a save from before this was kept)
     this.tellStory = false; // the next intro tells it
     this.seenOrigin = false; // how it began has been told on this device (origin.js): a first start tells it
-    this.learned = false;    // the first tower's lessons have been passed on this device (lessons.js): they say nothing any more
+    this.learned = false;    // all there is to be taught has been passed on this device (the first tower's lessons, lessons.js, or a first climb's hints, tips.js): nothing is said any more
+    this.taught = {};        // which of a first climb's hints have been passed on this device (tips.js: kind: 1)
+    this.shown = {};         // (and on a visit that asks for them, ?tutorial=1: this visit's own, kept nowhere)
     this.modeT = 0;
     // What startRound() plays: the mode ('stages': the tower in stages, in and out through its doors, stages.js;
     // 'endless': one place all the way up) and, for the endless game, where (places.js); a tower with its seed later.
@@ -71,16 +75,21 @@ class Game {
     // towers' screen among those (the highest, until he chooses another).
     this.towers = { open: 1, best: [], stars: [], time: [], suns: [] };
     this.pick = 1;
-    // The endless climb as the towers' screen sets it up (its switch; open from the start):
-    // where it starts, the weather it is climbed in ('auto': as it comes) and whether the tower's doors are open
-    // (the gates between outside and inside), which are kept; `endlessOn`: the switch stands on it (kept too).
+    // The endless climb as the towers' screen sets it up (its switch; open from the start): the weather it is
+    // climbed in ('auto': as it comes) and whether the tower's doors are open (a room behind each, flow.js
+    // `visit`), which are kept; `endlessOn`: the switch stands on it (kept too). It is what the game is unless
+    // the towers were chosen: the switch stands on it on a device that has never set it (since 2026-12-07; a
+    // save from before, which kept only that it stood on the endless climb, counts as never set). It always starts on the lawn
+    // (where it starts was a choice until 2026-12-05; a best height from a start inside is kept and not shown).
     // `direct`: this visit's round was chosen by a helper or a key (?place=, ?at=, ?spawn=, O, I), for trying
     // things out: PLAY begins it at once, and nothing of the screen's choices is in it.
-    this.endless = { place: 'outside', weather: 'auto', gates: true };
-    this.endlessOn = false;
+    this.endless = { weather: 'auto', gates: true };
+    this.endlessOn = true;
     this.direct = false;
     this.fromTowers = false; // PLAY was pressed on the towers' screen: its sign is the one pulled up over the countdown
-    this.allBests = { prince: { outside: 0, inside: 0, stages: 0 }, lord: { outside: 0, inside: 0, stages: 0 } };     // a best height per climb for each of them; `best` is the one of the climb and the climber chosen
+    // a best height per climb for each of them (`best` is the one of the climb and the climber chosen), and `tops`: how
+    // often he has reached Rapunzel in one endless climb at the most (flow.js `top`; keepTops)
+    this.allBests = { prince: { outside: 0, inside: 0, stages: 0, tops: 0 }, lord: { outside: 0, inside: 0, stages: 0, tops: 0 } };
     this.bestBeaten = false;  // this round has already beaten it (in stages it is kept at every door)
     this.isNewBest = false;
     this.noticeText = '';
@@ -110,15 +119,17 @@ class Game {
     this.world.gusts = true;                                                          // a storm's gusts lean on the prince (weather.js)
     this.loadSave();
     if (this.dev.tower) this.pick = this.dev.tower;                                   // ?tower=3 for this visit
-    if (this.dev.tutorial === '1') this.pick = 1;                                     // ?tutorial=1 for this visit: the first tower, its lessons spoken
+    if (this.dev.tutorial === '1' && this.dev.stages === '1') this.pick = 1;          // ?stages=1&tutorial=1 for this visit: the first tower, its lessons spoken
     if (PLACES[this.dev.place]) this.round.place = this.dev.place;                    // ?place= for this visit
     if (ROOM[this.dev.room]) { this.world.level.forceRoom = this.dev.room; this.round.place = 'inside'; }      // ?room= for this visit: inside, and every height is that room
+    if (VISITS[this.dev.visit]) this.world.level.forceVisit = this.dev.visit;         // ?visit=library for this visit: that room is behind every door of the endless tower (flow.js `visit`)
     if (CLIMBERS.includes(this.dev.who)) this.round.who = this.dev.who;               // ?who= for this visit
     // ?stages=1|0 picks the mode for this visit, ?stage=3 starts at that stage; the helpers that put something into
     // the endless tower (?place=, ?at=, ?spawn=) mean the endless game unless stages are asked for.
-    if (this.dev.stages === '1' || this.dev.stage || this.dev.tower || this.dev.tutorial === '1') this.round.mode = 'stages';
-    else if (this.dev.stages === '0' || this.dev.place || this.dev.at || this.dev.spawn || ROOM[this.dev.room]) { this.round.mode = 'endless'; this.direct = true; }
-    else if (this.endlessOn && this.endlessOpen) this.round = { ...this.round, mode: 'endless', place: this.endless.place };      // (as the towers' screen was left)
+    // (?tutorial=1 is the endless tower too, with a first climb's hints, tips.js)
+    if (this.dev.stages === '1' || this.dev.stage || this.dev.tower) this.round.mode = 'stages';
+    else if (this.dev.stages === '0' || this.dev.place || this.dev.at || this.dev.spawn || ROOM[this.dev.room] || VISITS[this.dev.visit] || this.dev.tutorial === '1') { this.round.mode = 'endless'; this.direct = true; }
+    else if (this.endlessOn && this.endlessOpen) this.round = { ...this.round, mode: 'endless', place: 'outside' };      // (as the towers' screen was left)
     this.route = { ...STAGES };
     if (this.dev.lives === 'inf') this.route.lives = Infinity;                                                       // ?lives=5 (or inf) for this visit
     else if (this.dev.lives && isFinite(+this.dev.lives)) this.route.lives = Math.max(1, Math.floor(+this.dev.lives));
@@ -138,9 +149,11 @@ class Game {
     this.world.onStage = () => this.keepBest();
     this.world.onRetry = () => this.keepBest();
     this.world.onFairy = () => this.keepBest();      // (the good fairy has brought him back)
-    this.world.onTop = () => { this.topDue = true; };
+    this.world.onTop = () => { this.topDue = true; this.keepTops(); };
     // the lessons are passed: they are not said again, not on a later visit and not after a fall in this round
     this.world.onLessons = () => { if (!this.learned) { this.learned = true; this.save(); } this.world.teach = this.teaching; };
+    // a hint of a first climb is passed: kept, and with the last of them the device has learned all there is
+    this.world.onTip = (kind, left) => { if (this.dev.tutorial === '1') return; if (!left) this.learned = true; this.save(); };
     this.stats.forVisit(this.dev);
     this.stats.load();
     this.stats.watch(this.world);
@@ -202,6 +215,11 @@ class Game {
   // Whether the first tower's lessons say what to do (lessons.js): until they have been passed once on this
   // device; ?tutorial=1 has them say it on this visit, ?tutorial=0 not.
   get teaching() { return this.dev.tutorial === '1' || (this.dev.tutorial !== '0' && !this.learned); }
+  // Whether a first climb's hints are given (tips.js): on a plain start (nothing after the `?`: no helper's
+  // visit, and no check, is stopped by one) until they have been passed on this device; ?tutorial=1 gives them
+  // all on this visit, whatever has been passed.
+  get tipping() { return this.dev.tutorial === '1' || (this.dev.plain && !this.learned); }
+  get hinted() { return this.dev.tutorial === '1' ? this.shown : this.taught; }      // the record they are kept in
   get endlessOpen() { return true; }      // the endless climb is open from the start (it waited for the second tower before 2026-12-01)
   get towerNow() { const st = this.world.route && this.world.level.stage; return st ? st.tower + 1 : this.pick; }
   get best() { return (this.staged ? this.towers.best[this.towerNow - 1] : this.bests[this.round.place]) || 0; }
@@ -241,6 +259,7 @@ class Game {
     this.world.forceWeather = this.dev.weather || (E && E.weather !== 'auto' ? E.weather : null);
     this.world.who = this.who;
     this.world.teach = this.teaching;
+    this.world.taught = this.tipping ? this.hinted : null;
     this.world.route = this.staged ? this.route : null;
     this.world.reset(seed, this.round.place);
     if (this.staged && this.pick > 1 && !this.dev.scene) startTower(this.world, this.pick);      // at the foot of the tower chosen
@@ -251,19 +270,18 @@ class Game {
     if (!this.direct && (name === 'endless') === !this.staged) return;
     this.direct = false;
     this.endlessOn = name === 'endless';
-    this.round = this.endlessOn ? { ...this.round, mode: 'endless', place: this.endless.place } : { ...this.round, mode: 'stages' };
+    this.round = this.endlessOn ? { ...this.round, mode: 'endless', place: 'outside' } : { ...this.round, mode: 'stages' };
     this.resetWorld();
     this.save();
     audio.click();
   }
-  // One of the endless climb's choices: { place }, { weather } or { gates }.
+  // One of the endless climb's choices: { weather } or { gates }.
   setEndless(change) {
-    const E = this.endless, was = E.place + E.weather + E.gates;
-    if (change.place && PLACES[change.place]) E.place = change.place;
+    const E = this.endless, was = E.weather + E.gates;
     if (ENDLESS_WEATHER.includes(change.weather)) E.weather = change.weather;
     if (change.gates != null) E.gates = !!change.gates;
-    if (E.place + E.weather + E.gates === was) return;
-    if (!this.staged && !this.direct) { this.round = { ...this.round, place: E.place }; this.resetWorld(); }
+    if (E.weather + E.gates === was) return;
+    if (!this.staged && !this.direct) this.resetWorld();
     this.save();
     audio.click();
   }
@@ -302,27 +320,28 @@ class Game {
   loadSave() {
     try {
       const s = JSON.parse(platform.storage.get(STORAGE_KEY) || platform.storage.get(LEGACY_STORAGE_KEY) || '{}');
-      this.allBests = { prince: { outside: s.best || 0, inside: s.bestInside || 0, stages: s.bestStages || 0 }, lord: { outside: +(s.lord && s.lord.best) || 0, inside: +(s.lord && s.lord.bestInside) || 0, stages: +(s.lord && s.lord.bestStages) || 0 } };
+      this.allBests = { prince: { outside: s.best || 0, inside: s.bestInside || 0, stages: s.bestStages || 0, tops: +s.tops || 0 }, lord: { outside: +(s.lord && s.lord.best) || 0, inside: +(s.lord && s.lord.bestInside) || 0, stages: +(s.lord && s.lord.bestStages) || 0, tops: +(s.lord && s.lord.tops) || 0 } };
       // (what a save from before the towers chose to climb, and who, is not read: the title offers the towers and
       // the prince; nor its best height in the twenty stages, which no tower's is)
       const tw = s.tw || {}, list = (a) => (Array.isArray(a) ? a.map((v) => +v || 0) : []);
       this.towers = { open: Math.max(1, Math.floor(+tw.n || 1)), best: list(tw.b), stars: list(tw.s), time: list(tw.t), suns: list(tw.u) };
       this.pick = this.towers.open;
       const en = s.en || {};
-      this.endless = { place: PLACES[en.p] ? en.p : 'outside', weather: ENDLESS_WEATHER.includes(en.w) ? en.w : 'auto', gates: en.g !== 0 };
-      this.endlessOn = !!en.on;
+      this.endless = { weather: ENDLESS_WEATHER.includes(en.w) ? en.w : 'auto', gates: en.g !== 0 };      // (a start inside that was kept, `p`, is not read any more)
+      this.endlessOn = en.on !== 0;      // (0: the towers were chosen; nothing kept: the endless climb)
       this.seenStory = !!s.story;
       this.storyAt = +s.storyAt || 0;
       this.seenOrigin = !!s.origin;
       this.learned = !!s.learned || this.towers.open > 1;      // (who has climbed the first tower needs no lesson)
+      for (const k of String(s.tips || '').split(',')) if (TIPS.kinds.includes(k)) this.taught[k] = 1;
       // (An effects preset from before the settings, `fx` or `fxPick`, is not read: the effects are off until
       // they are switched on there.)
       this.settings.load(s.set);
-    } catch (_) { this.allBests = { prince: { outside: 0, inside: 0, stages: 0 }, lord: { outside: 0, inside: 0, stages: 0 } }; }
+    } catch (_) { this.allBests = { prince: { outside: 0, inside: 0, stages: 0, tops: 0 }, lord: { outside: 0, inside: 0, stages: 0, tops: 0 } }; }
   }
   save() {
-    const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined } : undefined;
-    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: this.endlessOn ? 1 : undefined, p: this.endless.place, w: this.endless.weather, g: this.endless.gates ? 1 : 0 } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, learned: this.learned ? 1 : undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
+    const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined, tops: L.tops || undefined } : undefined;
+    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, tops: P.tops || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: this.endlessOn ? 1 : 0, w: this.endless.weather, g: this.endless.gates ? 1 : 0 } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, learned: this.learned ? 1 : undefined, tips: (!this.learned && Object.keys(this.taught).join(',')) || undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
   }
   recordBest() {
     this.isNewBest = this.world.heightM > this.best || this.bestBeaten;
@@ -332,6 +351,14 @@ class Game {
   keepBest() {
     if (this.world.heightM <= this.best) return;
     this.best = this.world.heightM; this.bestBeaten = true; this.save();
+  }
+  // He has landed on Rapunzel's balcony on the way up the endless tower (flow.js `top`): how often in one climb at
+  // the most is kept beside the best height, and the towers' screen shows it. (A visit with a helper that makes
+  // the round another one keeps none, as the stats count nothing then: ?at=600&reached=3.)
+  keepTops() {
+    const w = this.world;
+    if (w.route || !this.stats.on || w.tops <= (this.bests.tops || 0)) return;
+    this.bests.tops = w.tops; this.save();
   }
 
   // The F key: the four combinations of the two effects, one after the other.
@@ -389,9 +416,10 @@ class Game {
     this.mode = 'scene'; this.modeT = 0;
   }
   endFinale() {
-    const live = this.scene.live;
+    const live = this.scene.live, again = this.scene.again;
     this.scene = null;
     if (!live) { this.setMode('title'); return; }
+    if (again) { this.setMode('playing'); return; }      // (a top on the way, in the endless tower: he is on the floor under it and the round goes on)
     // the next tower: "3" now, "2" and "1" on his next landings, as a round begins
     this.plainCount = true;
     this.world.countdown();
@@ -432,6 +460,7 @@ class Game {
     this.plainCount = false; this.topDue = false;
     this.fromTowers = this.mode === 'towers';
     if (this.world.started || !!this.world.route !== this.staged || (!this.staged && this.world.placeName !== config.place) || this.world.who !== this.who) this.resetWorld(config.seed);
+    else this.world.hints(this.tipping ? this.hinted : null);      // (the title's own world is the round's: the hints are said in it too)
     if (this.staged && this.dev.stage) {
       // the dev start at a stage skips the countdown, like the teleport below
       startStage(this.world, this.dev.stage - 1);
@@ -442,6 +471,7 @@ class Game {
     if (this.dev.at) {
       // the dev teleport skips the countdown; it needs the fresh lawn state first
       startAt(this.world, this.dev.at, this.dev.spawn, true);
+      if (this.dev.reached) this.world.tops = this.dev.reached;      // (?at=240&reached=3: he has reached Rapunzel three times in this climb already, and the witch is as angry)
       this.world.start();
       this.beginPlaying();
       return;
@@ -605,7 +635,6 @@ class Game {
         const step = input.consumeStep();
         if (!tower && step && this.staged) tower = Math.min(this.pick + step, Math.max(this.pick, this.towers.open));
         if (tower) this.setPick(tower);
-        for (const place of ['outside', 'inside']) if (input.consumeButton('en.place.' + place)) this.setEndless({ place });
         for (const weather of ENDLESS_WEATHER) if (input.consumeButton('en.weather.' + weather)) this.setEndless({ weather });
         if (input.consumeButton('en.gates.open')) this.setEndless({ gates: true });
         if (input.consumeButton('en.gates.shut')) this.setEndless({ gates: false });
@@ -635,6 +664,8 @@ class Game {
         if (this.topDue) {
           // he has landed on Rapunzel's balcony: the tower is climbed, its finale takes the world over
           this.topDue = false;
+          // (in the endless tower it is a top on the way, flow.js `top`: the shorter scene, and the round goes on)
+          if (!this.world.route) { this.showFinale({ live: true, again: this.world.tops, gift: this.world.topGift, next: Math.round(this.world.level.topGuess(true) / 100), trick: this.dev.trick }); break; }
           const tower = this.world.level.stage.tower + 1, stars = this.climbed(tower);
           this.showFinale({ tower, live: true, trick: this.dev.trick, stars });
           break;

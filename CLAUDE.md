@@ -72,6 +72,12 @@ which only copies the two folders together). The design document
   prince, the weather's choice, stages and retries; `level.js` what is
   built where (tiers, pacing, `ZONES`); `flow.js` who is met when in the
   endless tower (a stretch's cast, the budget that says how many stand,
+  a stretch as an arc, quiet beginning, peak, a rest's floor with its
+  gift, `FLOW.wave`, the rooms behind its doors, `FLOW.visit`: a door
+  from outside leads into one of ten rooms, each a stretch of its own
+  that ends with a door out, Rapunzel's balcony on the way, `FLOW.top`:
+  a top again and again, further apart each time, where she fills his
+  hearts and gives a life and the witch makes the tower higher,
   the crow's patrol and the window guard's stance, the witch's aim
   and the guard's halberd, the word the guards say in a speech bubble,
   the bat's drop, what can be come
@@ -99,13 +105,21 @@ which only copies the two folders together). The design document
   `art/hung.js` lanterns, torches, banners, niches, the clock, doves, gargoyles,
   `art/outline.js` the gallery round the tower, the oriel and the stair turret.
 - `stages.js` the stages' themes and the towers they make; `lessons.js`
-  the first tower's lessons (the tutorial: its lower part laid by hand,
+  the first tower's lessons (its lower part laid by hand,
   where the game waits; the pictures that say what to do are `hud.js`
-  drawHint); `story.js` the
+  drawHint); `tips.js` a first climb's hints (the tutorial of the
+  endless climb: cards that pop up in the round as it comes, STEER,
+  BOOST, BOOST THROUGH ENEMIES, BOUNCE ON ENEMIES, time standing still
+  for the last three until it is done; `TIPS`; the card is `hud.js`
+  drawTip, what is passed is kept by `main.js` `taught`); `story.js` the
   opening story; `origin.js` how it began (the story behind the game, a
   scene; art in `art/origin.js`); `finale.js` a tower's finale (he reaches Rapunzel's
   balcony, the witch makes the tower grow; art in `art/finale.js`; the
-  plan is `docs/plans/towers.md`);
+  plan is `docs/plans/towers.md`; and the shorter scene at her balcony
+  on the way up the endless tower, `again`, `AGAIN`, the witch angrier
+  each time and other lines each time, `AGAIN_LINES`; the tower's next
+  rows pop up one after another while it grows, `world.js` growTop,
+  popIn, `POP`);
   `settings.js` the settings and their sign; `stats.js` what was done in
   all the rounds (counted on the world's hooks, kept under a key of its
   own) and the screen that shows it; `input.js` keys, touch
@@ -165,7 +179,9 @@ which only copies the two folders together). The design document
   string courses, `arches|dentils|checker|tiles`, what stands out at its
   edges, `gargoyles`, its landmarks, `rings|oriels|both|clocks|turrets|all`; any of them alone, or `plain`;
   `web/src/towerwall.js`), `?place=inside|outside` picks
-  where an endless round is climbed, begun from the title at once (inside,
+  where an endless round is climbed, begun from the title at once (a round
+  begun inside is the inside as it was, by its height and without end, until
+  he goes out by a door; inside,
   `?spawn=guard` stands on the next gallery, `?spawn=grabber` in the
   nearest hatch of a pillar, `?spawn=bat` hangs under the next ledge,
   `?spawn=web` spins a spider's web under it, `?spawn=cat` sits the witch's cat on it, `?spawn=ghost` sends a ghost, `?at=150&spawn=stairs` builds a flight
@@ -174,6 +190,17 @@ which only copies the two folders together). The design document
   `?place=inside&at=50&spawn=vault` puts a golden door to the treasury
   above the start (`vault1` to `vault6` pick the room's first section);
   `?place=inside&at=200&spawn=dark` puts the lights out above the start;
+  `?at=150&visit=kitchen` puts that room behind every door of the endless
+  tower (`hall|guards|library|belfry|dark|greenhouse|kitchen|parlour|potions|observatory`;
+  `level.js` VISITS, `flow.js` `visit`: the door at about 150 m leads into
+  it, and it ends with a door out 80 to 170 m higher);
+  `?at=240` starts the endless tower under Rapunzel's first balcony on
+  the way (at about 260 m; the next ones at about 620, 1070, 1610 m:
+  `?at=600`, `?at=1040`), `&reached=3` is a climb in which he has
+  reached her three times already (the witch as angry), `&trick=frog`
+  her trick (`flow.js` `top`, `finale.js` `again`); `?rapunzel=0` is
+  the endless tower without her balconies on the way (to compare, and
+  for a check that builds the tower ahead: the plan ends at a balcony);
   `?room=greenhouse|kitchen|parlour|potions|observatory` makes every height inside
   that room (`web/src/rooms.js`; in the endless tower they come from 550 m
   on, in stages a theme names its room);
@@ -196,11 +223,17 @@ which only copies the two folders together). The design document
   (place, the height it is taken from, length, wall, weather, dark, golden door) and
   which stages make which tower are written down in `web/src/stages.js`
   (`THEMES`, `STAGES.towers`).
-  The first tower's lessons (`web/src/lessons.js`; the tutorial): its
+  A first climb's hints (`web/src/tips.js`; the tutorial): cards that
+  pop up in the endless climb as it comes, the picture climbing as
+  always, for a device that has not been taught, on a plain start
+  (nothing after the `?`: no helper's visit and no check has them).
+  `?tutorial=1` tells them all on a visit, in the endless tower, and
+  keeps nothing; in the app `-gameQuery "tutorial=1"`.
+  The first tower's lessons (`web/src/lessons.js`): its
   lower 43 m are the same every time (steer right, steer left, the bow,
   the boost, the boost through a crow), and pictures say what to do until
-  they have been passed once on a device; `?tutorial=1` shows the
-  pictures on a visit (and begins at the first tower), `?tutorial=0`
+  they have been passed once on a device; `?stages=1&tutorial=1` shows
+  the pictures on a visit (and begins at the first tower), `?tutorial=0`
   never.
   `?stages=1|0` picks the mode or the endless game for a visit, `?tower=3`
   begins at that tower's foot, `?stage=4` at that stage's door (counted
@@ -218,11 +251,16 @@ which only copies the two folders together). The design document
   began (`web/src/origin.js`), its STATS board leads to the
   stats' screen (`web/src/stats.js`). A menu's sign is as high as its
   rows (`sign.js` signOf): add a row to its table, not a y by hand. In a
-  check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. The towers' screen has a switch, TOWERS or
-  ENDLESS: the endless climb (open from the start) with
-  its choices, where it starts, the weather all the way, the tower's doors
-  open or shut (`main.js` endless, setTab, setEndless; `title.js`
-  drawEndless). Nothing chooses a climber: Lord Springalot is for trying
+  check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. The towers' screen has a switch, ENDLESS or
+  TOWERS, and stands on the endless climb until the towers are chosen
+  (kept; `main.js` endlessOn: a plain start is the endless climb, a
+  check that wants the towers asks with `?stages=1`): the endless climb with
+  its choices, the weather all the way and the tower's doors open or shut
+  (it always starts on the lawn; behind an open door is a room;
+  `main.js` endless, setTab, setEndless; `title.js` drawEndless), its
+  picture with Rapunzel's balconies on the way and its board with his
+  best height and how often he has reached her in one climb
+  (`main.js` keepTops). Nothing chooses a climber: Lord Springalot is for trying
   things out, by `?who=` or the key C. `?place=`, `?at=`, `?spawn=` and the
   keys O, I (T: the towers again) mean the endless tower as it comes, begun
   from the title at once and with none of the screen's choices in it
@@ -290,19 +328,27 @@ which only copies the two folders together). The design document
   fairy; the towers are measured with her, and
   `TUNE='{"fairy":{"towers":false}}'` is the towers with the door for a
   life lost, as they were; `TUNE='{"flow":{"on":false}}'` is the endless
-  tower without its casts and its budget, as it was). Target for
+  tower without its casts and its budget, as it was; the bots go through
+  a door only when its landing is the better thing to land on, so
+  `TUNE='{"doors":"all"}'` has them take every door, which is how the
+  rooms behind the doors are measured (the report has a line for them),
+  and `TUNE='{"doors":"all","flow":{"visit":null}}'` is the same with the
+  inside without end, as it was). Target for
   a good bold run: 0.8 to 1.5 hits per 100 m in every zone, median height
   not collapsing, falls not above half the deaths. (The endless tower
   begins under that on purpose: its hits rise from 0.3 at the lawn to
   about 0.9 at 1200 m, 0.7 inside; 1.1 was meant, and `FLOW.per100`
-  makes the line steeper, `web/src/flow.js`.)
+  makes the line steeper, `web/src/flow.js`. Within a stretch of 90 m
+  they come in a wave, most at its peak and nearly none in its rest:
+  the report says where in a stretch they fell, and what the rests
+  gave; `TUNE='{"flow":{"wave":null}}'` is the stretch as it was.)
 - Checks before a push: `tools/checks/` (its README says what each does).
   `tools/checks/identity.sh` runs the simulator on fixed seeds against the
   reports in `tools/checks/baseline/`: a change that is only for the eye
   must leave them exactly as they are. `flow.mjs` plays through the
   browser flow and the landing page, `stages.mjs` through a stage's end,
   its door and a fall, `story.mjs` through the opening story, `finale.mjs` through a tower's finale, `origin.mjs` through how it began (the scene behind the game: the lawn without a tower, the drawing, the little tower, ten years, mum, who each becomes, the tower and the braid, whom it is for; a device's first start, the title's STORY board), `settings.mjs` through the
-  settings' sign and the ways to steer, `splash.mjs` through the splash (its picture, the wait of a plain start, a tap, a helper's visit, a start that fails), `lessons.mjs` through the first tower's lessons (the layout and what is in whose reach, the waiting, the pictures, the rescue, the crow that keeps over him and the boost through it, passed and kept, who sees none), `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices, `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `magpie.mjs` through the magpie (her theft, the pogo that gives it back doubled, her nest, her plan), `hedgehog.mjs` through the hedgehog (no pogo, the boost throws him over, his belly a trampoline, where he lives), `gargoyle.mjs` through the living gargoyle (asleep on the wall, his waking and his glide, how he is broken, where he sits), `apprentice.mjs` through the witch's apprentice (her crossing, the trunk, how she is sent tumbling, her plan), `wisp.mjs` through the will-o'-the-wisp (dozing, waking, following, tiring, how it is put out, its light in the dark, where it lives), `imp.mjs` through the imp (his seat, the wind-up and the flask's arc, what a flask is to the shield and the cloak, how he is knocked off, where he sits), `gingerbread.mjs` through the kitchen's gingerbread man (his fright, his run and his leap, the crumbs and the suns, the cloak, where he stands), `snapper.mjs` through the greenhouse's snapping plant (its beat, the spring and the burped sun, the bite, the boost, the cloak, where it stands), `cuckoo.mjs` through the parlour's cuckoo (its beat, the peck, the springboard, the ledge's free end, the cloak, the boost, where its clock hangs), `broom.mjs` through the potion room's broom (its walk, the sweep, the shove, the cloak, how it is knocked over and gets up again, where it walks), `starsprite.mjs` through the observatory's star sprite (its ring, near and far, the sting, the stardust, the cloak, the boost, where it rides), `fairy.mjs` through the good fairy (the endless climb's three lives, a fall and a last heart, the time that stands still, the bubble and where it waits, her word and what the picture asks, the boost that costs none, what cannot touch him, the round's end, the towers with her and without, the treasury as it was, the simulator's one life and three), `cast.mjs` through the endless tower's flow (a stretch's cast and who comes in when, the budget's line and no heaps, a room's own, the crow's patrol, the window guard seen and his wind-up, the witch's wait, the old rules for the towers and with `?flow=0`), `pogo.mjs` through what can be come down on in the endless tower and a hit's throw (the witch, her scissors, a window guard's pike, a flowerpot, a flask beaten from above; the hedgehog and the plant's open mouth not; he keeps his way up when hit; the towers and `?flow=0` as they were), `witch.mjs` through the endless tower's witch (she keeps above him, takes aim at the far edge and only then dives, slower low down; the old rule), `guard.mjs` through the endless tower's guard (his body hurts nobody, the halberd levelled and held, the thrust from below and from the side, the halberd come down on, the word he says in a speech bubble; the old rule), `bat.mjs` through the endless tower's bat (woken it drops clear of its roost, the pass bites only once clear of him, a pogo and the boost from the moment it lets go; the old rule), `chain.mjs` through the endless tower's chains (a pogo gives boost back, a second and third with no landing in between give more, suns, a higher throw, the count and its note; a landing and a hit end it; the boost through a creature is a link, and a creature is one once; the old rule), `edge.mjs` through the endless tower's forgiving edge (past an end by less than 16 px he lands on it, further out he falls, over it nothing changes, not on the way up; the old rule), `gates.mjs` through the endless tower's gates (one every 100 to 160 m all the way up, outside and inside; what stands opposite the landing, above the trees a cloud; through one at 1000 m both ways and what is under him then; none in a tower's stage), `sounds.mjs` through the sounds (each one rendered into a buffer: there, not too loud, ended; the wind's variety and level; rain, wind, the rocket and the air rushing past silent when nobody asks), `music.mjs` through the music (the five scores, every mood rendered and measured: there, under the effects, no click, in tune and in time; the bar line, the witch's beat, sting and stay, a storm's, the treasury's other piece, the tower's piece through a gate, a power-up's from its beat to its end, a round's end, a pause, slow frames, silence when it is off; which mood the game asks for when), `shots.mjs outside 20,180,420` takes
+  settings' sign and the ways to steer, `splash.mjs` through the splash (its picture, the wait of a plain start, a tap, a helper's visit, a start that fails), `tips.mjs` through a first climb's hints (who is told: a plain start on a device that has not been taught, `?tutorial=1`; not a visit with a helper, not the first tower; STEER with the round going on, BOOST, BOOST THROUGH ENEMIES and BOUNCE ON ENEMIES with time standing still, each with its card, its pictures and its deed; the picture climbing meanwhile; a press too early; what he does by himself; three times in vain; kept on the device, learned with the last; the good fairy's hold beside it), `lessons.mjs` through the first tower's lessons (the layout and what is in whose reach, the waiting, the pictures, the rescue, the crow that keeps over him and the boost through it, passed and kept, who sees none), `stats.mjs` through the counting, the keeping and the stats' screen, `endless.mjs` through the towers' screen's switch and the endless climb's choices (the weather, the doors; no start to choose), `rooms.mjs` through the rooms above the belfry, `snow.mjs` through how the snow's flakes move, `christmas.mjs` through when Christmas is and what is put up for it, `magpie.mjs` through the magpie (her theft, the pogo that gives it back doubled, her nest, her plan), `hedgehog.mjs` through the hedgehog (no pogo, the boost throws him over, his belly a trampoline, where he lives), `gargoyle.mjs` through the living gargoyle (asleep on the wall, his waking and his glide, how he is broken, where he sits), `apprentice.mjs` through the witch's apprentice (her crossing, the trunk, how she is sent tumbling, her plan), `wisp.mjs` through the will-o'-the-wisp (dozing, waking, following, tiring, how it is put out, its light in the dark, where it lives), `imp.mjs` through the imp (his seat, the wind-up and the flask's arc, what a flask is to the shield and the cloak, how he is knocked off, where he sits), `gingerbread.mjs` through the kitchen's gingerbread man (his fright, his run and his leap, the crumbs and the suns, the cloak, where he stands), `snapper.mjs` through the greenhouse's snapping plant (its beat, the spring and the burped sun, the bite, the boost, the cloak, where it stands), `cuckoo.mjs` through the parlour's cuckoo (its beat, the peck, the springboard, the ledge's free end, the cloak, the boost, where its clock hangs), `broom.mjs` through the potion room's broom (its walk, the sweep, the shove, the cloak, how it is knocked over and gets up again, where it walks), `starsprite.mjs` through the observatory's star sprite (its ring, near and far, the sting, the stardust, the cloak, the boost, where it rides), `fairy.mjs` through the good fairy (the endless climb's three lives, a fall and a last heart, the time that stands still, the bubble and where it waits, her word and what the picture asks, the boost that costs none, what cannot touch him, the round's end, the towers with her and without, the treasury as it was, the simulator's one life and three), `cast.mjs` through the endless tower's flow (a stretch's cast and who comes in when, the budget's line and no heaps, a room's own, the crow's patrol, the window guard seen and his wind-up, the witch's wait, the old rules for the towers and with `?flow=0`), `pogo.mjs` through what can be come down on in the endless tower and a hit's throw (the witch, her scissors, a window guard's pike, a flowerpot, a flask beaten from above; the hedgehog and the plant's open mouth not; he keeps his way up when hit; the towers and `?flow=0` as they were), `witch.mjs` through the endless tower's witch (she keeps above him, takes aim at the far edge and only then dives, slower low down; the old rule), `guard.mjs` through the endless tower's guard (his body hurts nobody, the halberd levelled and held, the thrust from below and from the side, the halberd come down on, the word he says in a speech bubble; the old rule), `bat.mjs` through the endless tower's bat (woken it drops clear of its roost, the pass bites only once clear of him, a pogo and the boost from the moment it lets go; the old rule), `chain.mjs` through the endless tower's chains (a pogo gives boost back, a second and third with no landing in between give more, suns, a higher throw, the count and its note; a landing and a hit end it; the boost through a creature is a link, and a creature is one once; the old rule), `edge.mjs` through the endless tower's forgiving edge (past an end by less than 16 px he lands on it, further out he falls, over it nothing changes, not on the way up; the old rule), `gates.mjs` through the endless tower's gates (one every 100 to 160 m all the way up, outside and inside; what stands opposite the landing, above the trees a cloud; through one at 1000 m both ways and what is under him then; none in a tower's stage), `visits.mjs` through the rooms behind the endless tower's doors (walked on fixed seeds to 6000 m: every door from outside leads into a room, its name said; the bag of ten, none again before all have been, the gentle four low down, the dark rooms from 500 m; a room its zone, its looks and its own creature at any height; no door out on the way; a room a stretch of its own, 80 to 170 m, one arc or two with a rest between, its cast of those who live in it, inhabited from its door; its end a floor across the width, the door over it, nothing above, the picture kept; outside again at that height and the next door 100 to 160 m on; the dark rooms' lights; a golden door in one room of three; then stepped by hand: "To the door!", a fall at the end that is a ride back up and one lower down that costs a life, a treasury in a room and the end built again, out into the sky; the old rule, `?flow=0`, a round begun inside, a tower's stage), `waves.mjs` through the endless tower's waves (a stretch as an arc in the plan: the quiet beginning with only its lead, the peak at two thirds, nobody in the rest; who opens a stretch; higher peaks above the line's end and no heap; the rest's floor across the width and its gift, a heart if one is missing, else a lantern that stays; no hearts by chance; the witch who keeps to the rise and flies on over a rest; the old rule, a tower's stage, `?flow=0`), `rapunzel.mjs` through Rapunzel in the endless tower (the plan built ahead on fixed seeds to 3200 m: her balcony six times on the way, further apart each time, over the first rest's floor from its height, nothing above, no door near, the picture kept; the same through every door: never inside, built again outside after a room; then stepped by hand: the HUD's line, "To Rapunzel!", a fall that is a ride back up, the landing with hearts and a life, the shorter scene and what is said and shown, the tower's top going up out of a picture that does not move, its next rows popping up from the floor upwards while it grows and all there before he is back, the round on again; six times in a climb: her five tricks in turn, the witch angrier and other lines each time, lives up to five and suns beyond; a tap skips, and nothing pops then; a climb of one life; the summary's row; who has none: `top` null, `?flow=0`, a tower's stage, the inside; the simulator), `sounds.mjs` through the sounds (each one rendered into a buffer: there, not too loud, ended; the wind's variety and level; rain, wind, the rocket and the air rushing past silent when nobody asks), `music.mjs` through the music (the five scores, every mood rendered and measured: there, under the effects, no click, in tune and in time; the bar line, the witch's beat, sting and stay, a storm's, the treasury's other piece, the tower's piece through a gate, a power-up's from its beat to its end, a round's end, a pause, slow frames, silence when it is off; which mood the game asks for when), `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes).
@@ -344,6 +390,8 @@ which only copies the two folders together). The design document
 - Drawing goes through the renderer facade `g` (`web/src/gfx/renderer.js`);
   gameplay code never touches PixiJS. Pass `glow` on draw calls for bloom.
   `g.dark(amount)` makes a frame dark and `g.lamp(x, y, r)` lights it.
+  `g.mark()` before a thing's draw calls and `g.scaleSince(x, y, s)`
+  after them set it smaller or bigger as a whole (a thing that pops up).
   A rectangle, a line and a letter are sprites from the one atlas (one
   draw call); a vector shape (`g.path`, `g.circle`) is built again every
   frame, so none in anything that is drawn in numbers.

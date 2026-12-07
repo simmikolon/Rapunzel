@@ -1,20 +1,22 @@
 config: {"runs":40,"skill":"kid","policy":"cautious","cap":1500,"startM":0,"gates":false}
-height: median 141 m, mean 159 m, max 505 m
-reached: 100 m 68%, 200 m 25%, 300 m 13%, 500 m 3%, 800 m 0%
-deaths: {"fell":37,"caught":3}  falls: 93% of deaths, by band {"0":13,"100":15,"200":5,"300":3,"400":1}
-hits per 100 m: 1.26  by enemy: {"crow":32,"witch":5,"squirrel":16,"wisp":1,"apprentice":14,"hedgehog":6,"spider":2,"bat":3,"flask":1}
-hits per 100 m by band: {"0":1.14,"100":1.29,"200":1.75,"300":0.67,"400":1.42,"500":20}
-hits by band and enemy: {"0":{"crow":29,"apprentice":9},"100":{"squirrel":15,"hedgehog":1,"apprentice":3,"spider":1,"crow":1,"bat":2},"200":{"witch":5,"wisp":1,"apprentice":2,"hedgehog":5,"flask":1},"300":{"squirrel":1,"spider":1},"400":{"bat":1,"crow":1},"500":{"crow":1}}
-hearts 35, lanterns 151, boosts 215, stomps 32, boost-punches 36, witch events 23
-scissors events 5, braid cuts 5, falls within 15 m above a cut 1
-power-ups: {"magnet":19,"spring":21,"star":6,"feather":18,"cloak":4} of 91 passed, active 34% of the time; deaths by running power-up {"none":28,"star":3,"magnet":7,"spring":2}
-suns 2104, climb speed 3.39 m/s
-flocks 10: burst through 8 times, turned back 1 times, falls at a flock 0
-chains: two in a row 4 times, three 0 times, the longest 2
-landings an edge forgave: 95
-magpies 81: took 203 suns; caught 14 times (64 suns back), 43 nests, gone with 12
-hedgehogs: pricked 6 times, thrown on their backs 3 times, bounced on 0 times
-gargoyles: woke 2 times, hit 0 times, broken 0
-the witch's apprentice: came 46 times, hit 14 times, sent tumbling 5
-wisps: woke 9 times, burnt him 1 times, put out 3
-imps: threw 1 flasks, 1 of them hit; knocked off their seats 0
+height: median 141 m, mean 155 m, max 429 m
+reached: 100 m 65%, 200 m 25%, 300 m 10%, 500 m 0%, 800 m 0%
+deaths: {"fell":32,"caught":8}  falls: 80% of deaths, by band {"0":14,"100":13,"200":3,"300":1,"400":1}
+hits per 100 m: 1.51  by enemy: {"crow":26,"squirrel":20,"spider":6,"apprentice":15,"witch":3,"hedgehog":14,"wisp":2,"bat":3,"grabber":2,"scissors":1,"gargoyle":2}
+hits per 100 m by band: {"0":1.09,"100":1.54,"200":2.58,"300":2.16,"400":10.26}
+hits by band and enemy: {"0":{"crow":24,"squirrel":9,"apprentice":3},"100":{"spider":1,"apprentice":8,"squirrel":10,"hedgehog":7,"crow":1,"bat":1},"200":{"witch":2,"hedgehog":7,"wisp":2,"bat":1,"apprentice":2,"spider":2,"grabber":2},"300":{"apprentice":2,"spider":3,"bat":1,"scissors":1,"gargoyle":1},"400":{"witch":1,"gargoyle":1,"crow":1,"squirrel":1}}
+hearts 32, lanterns 175, boosts 202, stomps 31, boost-punches 30, witch events 17
+scissors events 2, braid cuts 2, falls within 15 m above a cut 0
+power-ups: {"magnet":22,"spring":20,"feather":19,"cloak":2} of 90 passed, active 32% of the time; deaths by running power-up {"none":28,"magnet":8,"cloak":1,"spring":2,"feather":1}
+suns 2112, climb speed 3.4 m/s
+flocks 11: burst through 9 times, turned back 26 times, falls at a flock 0
+chains: two in a row 2 times, three 0 times, the longest 2
+landings an edge forgave: 87
+hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 17, 10, 16, 22, 27, 2; in the beginning by {"squirrel":8,"hedgehog":7,"grabber":1,"gargoyle":1}, in the rest by {"squirrel":1,"grabber":1}
+rests: 48 floors, a heart on 28, a lantern on 20; taken 33
+magpies 79: took 186 suns; caught 12 times (56 suns back), 33 nests, gone with 14
+hedgehogs: pricked 14 times, thrown on their backs 4 times, bounced on 2 times
+gargoyles: woke 4 times, hit 2 times, broken 0
+the witch's apprentice: came 44 times, hit 15 times, sent tumbling 3
+wisps: woke 8 times, burnt him 2 times, put out 2
+Rapunzel reached: 0.1 times a run; runs that reached her each time {"1":"15%"}, at a median of 259 m; she gave 0 lives (0.0 a run) and filled hearts 5 times

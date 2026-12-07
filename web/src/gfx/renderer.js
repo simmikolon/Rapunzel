@@ -328,6 +328,22 @@ export class Renderer {
     sp.tint = o.tint == null ? 0xffffff : this._col(o.tint).rgb;
   }
 
+  // A thing as a whole, smaller or bigger than it is drawn (one that pops into the picture, world.js popIn): what
+  // was drawn since mark() is scaled by `s` about (cx, cy), in the layer drawn into and in the glow. Sprites,
+  // rectangles and lines; not a text and not a vector shape, which stay as they are.
+  mark() { this._mL = this.cur; this._m0 = this.cur.ns; this._m1 = this.layers.glow.ns; }
+  scaleSince(cx, cy, s) {
+    this._scale(this._mL, this._m0, cx, cy, s);
+    if (this._mL !== this.layers.glow) this._scale(this.layers.glow, this._m1, cx, cy, s);
+  }
+  _scale(L, from, cx, cy, s) {
+    for (let i = from; i < L.ns; i++) {
+      const sp = L.sprites[i];
+      sp.position.set(Math.round(cx + (sp.position.x - cx) * s), Math.round(cy + (sp.position.y - cy) * s));
+      sp.scale.set(sp.scale.x * s, sp.scale.y * s);
+    }
+  }
+
   // Axis-aligned filled rectangle (top-left corner, logical pixels).
   rect(x, y, w, h, color, alpha = 1, o) {
     this._rect(this.cur, x, y, w, h, color, alpha, 1);

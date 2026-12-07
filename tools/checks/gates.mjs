@@ -6,6 +6,9 @@
 // where it is, inside a ledge. And through one at 1000 m, both ways, in the browser: the place is the other one,
 // what was under him is its like there (a ledge a cloud out in the sky, a cloud a ledge in the tower), and coming
 // out up there it is the sky that is named. A tower's stages have no gate but the door at their end. Pictures.
+// (Since 2026-12-05 a door from outside leads into a room, which has one door out, at its end: flow.js `visit`,
+// visits.mjs. Here that is the room's name said on the way in; the inside with doors all the way up is a round
+// begun inside by a helper, the tower as it was.)
 import { launch, GAME, OUT } from './lib.mjs';
 const browser = await launch();
 const errors = [];
@@ -15,7 +18,7 @@ const open = async (query) => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&${query}`);
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&rapunzel=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
   await page.waitForTimeout(400);
   return page;
@@ -129,8 +132,8 @@ const through = async (query, name) => {
 {
   const out = await through('at=1000&spawn=gate&weather=clear', 'sky_in');
   check('outside at 1000 m: a gate, a cloud opposite its landing', !out.before.none && out.before.place === 'outside' && out.before.m >= 1000 && out.before.opposite.join() === 'cloud', out.before);
-  check('through it he is inside ("Into the tower!"), on the same landing, no heart lost, the tower\'s rows above him',
-    out.after.entered && out.after.place === 'inside' && out.after.said.includes('Into the tower!') && out.after.gateStays && out.after.hearts === 3 && out.after.above >= 3 && !/cloud|skyLantern|balcony|stork/.test(out.after.aboveKinds), out.after);
+  check('through it he is inside (in a room behind the door, whose name is said, and in the dark rooms that the lights are out), on the same landing, no heart lost, the tower\'s rows above him',
+    out.after.entered && out.after.place === 'inside' && /^The [a-z ]+$/.test(out.after.said[0]) && out.after.said.slice(1).every((t) => t === 'The lights are out!' || t === 'Boost refilled!') && out.after.gateStays && out.after.hearts === 3 && out.after.above >= 3 && !/cloud|skyLantern|balcony|stork/.test(out.after.aboveKinds), out.after);
   check('and what was under him is its like in there: a cloud at a side a ledge on that side (a wide one a long ledge), a cloud in the middle a chandelier, a balcony a gallery, a sky lantern nothing',
     out.after.likes.join(';') === 'branchL:normal L;chandelier C;branchR:long R;gallery L;', out.after.likes);
 }

@@ -16,7 +16,7 @@ const open = async (query) => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&${query}`);
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&rapunzel=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
   await page.waitForTimeout(400);
   return page;
@@ -115,8 +115,8 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     return { out, inside };
   });
   const gaps = plan.out.flatMap((o) => o.ys.slice(1).map((y, i) => y - o.ys[i]));
-  check('the endless tower outside: the first between 60 and 90 m (after a breather at the latest), then one every 80 to 130 m and fewer higher up; none inside; from either side; trunks only where there are trees',
-    plan.out.every((o) => o.first >= 60 && o.first <= 90 && o.ys[0] >= o.first && o.ys[0] < o.first + 30 && o.ys.length >= 3 && o.ys.length <= 7 && o.trunks) && Math.min(...gaps) >= 80 && Math.max(...gaps) < 300 && plan.inside === 0 && plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)),
+  check('the endless tower outside: the first due between 60 and 90 m (she comes after a rest and the next stretch\'s quiet beginning at the latest: flow.js `wave`), then one every 80 to 130 m and fewer higher up; none inside; from either side; trunks only where there are trees',
+    plan.out.every((o) => o.first >= 60 && o.first <= 90 && o.ys[0] >= o.first && o.ys[0] < o.first + 36 && o.ys.length >= 3 && o.ys.length <= 7 && o.trunks) && Math.min(...gaps) >= 80 && Math.max(...gaps) < 300 && plan.inside === 0 && plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)),
     { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)], inside: plan.inside });
   await page.close();
 }

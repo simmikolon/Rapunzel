@@ -374,7 +374,7 @@ const game = {};
   const state = () => p.evaluate(async () => { const { music } = await import('/src/music.js'); const g = window.game; return { mode: g.mode, tune: g.tune, state: music.state, name: music.name, bar: music.bar, on: music.on, set: g.settings.v.music }; });
   // (the music is put where a waiting function can see it: one that is asked again and again cannot import)
   const up = async (query) => { await p.goto(`${GAME}/?story=0&origin=0&splash=0${query}`); await p.waitForFunction(() => window.game && window.game.gfx && window.game.mode === 'title', null, { timeout: 60000 }); await p.evaluate(async () => { window.__music = (await import('/src/music.js')).music; }); };
-  await up('');
+  await up('&stages=1');                        // (a round of the towers: a plain start is the endless climb since 2026-12-07, and the fall without the fairy below wants a stage's door)
   game.silent = await state();                  // (no tap yet: a browser allows no sound)
   await p.mouse.click(30, 30); await p.waitForTimeout(900);
   game.title = await state();

@@ -616,6 +616,15 @@ class Synth {
     this.noise({ dur: 0.05, vol: 0.12, filter: 'highpass', freq: 2400 });
     this.tone({ type: 'sine', freq: 1320, to: 1980, dur: 0.07, vol: 0.12 });
   }
+  // A thing pops up out of nothing (the tower's next rows when the witch has made it higher, world.js popIn): a
+  // small round plop, the `i`th of `n` in a run, which climbs the white keys' five notes from the G over middle
+  // C to the A two octaves up. Quiet: there are twenty in a second and a half.
+  plop(i = 0, n = 1) {
+    const step = n > 1 ? Math.round(i / (n - 1) * 11) : 0;
+    const f = 392 * Math.pow(2, ([0, 2, 4, 7, 9][step % 5] + 12 * Math.floor(step / 5)) / 12);
+    this.tone({ type: 'sine', freq: f * 0.62, to: f, dur: 0.09, vol: 0.055 });
+    this.noise({ dur: 0.025, vol: 0.02, filter: 'highpass', freq: 3200 });
+  }
   // A piece of the hoard taken: bright notes up, one more the more it is worth.
   treasure(value = 3) {
     platform.haptic('bounce', 1);

@@ -10,7 +10,8 @@ import { drawWord } from './art/logo.js';
 //
 // Counted: the rounds, the metres climbed (what each round got up, the towers of a round one after the other), the
 // time in a round, the bounces, the boosts, the doors gone through, the treasuries found and the chests opened in
-// them, the times he reached Rapunzel; the suns, hearts and lanterns collected and the power-ups by kind; the
+// them, the times he reached Rapunzel (a tower's top, and every landing on her balcony on the way up the endless
+// tower, flow.js `top`); the suns, hearts and lanterns collected and the power-ups by kind; the
 // enemies beaten by kind (stomped, or knocked away with the boost); the hearts lost by what took them, the lives
 // lost (every time he fell or lost his last heart) and how many of those were falls.
 //
@@ -29,7 +30,7 @@ const blank = () => { const v = {}; for (const k of COUNTS) v[k] = 0; for (const
 // its web, and inside the tower a flock is one of bats.
 const AS = { scissors: 'witch', grabber: 'guard', web: 'spider', flask: 'imp' };
 const kindOf = (e) => (!e || !e.kind ? 'other' : e.kind === 'flock' && e.bats ? 'bat' : AS[e.kind] || e.kind);
-const CHEATS = ['at', 'spawn', 'stage', 'tower', 'lives', 'len', 'room', 'scene', 'storm', 'flow'];
+const CHEATS = ['at', 'spawn', 'stage', 'tower', 'lives', 'len', 'room', 'scene', 'storm', 'flow', 'rapunzel', 'reached'];
 
 export class Stats {
   constructor(game) {

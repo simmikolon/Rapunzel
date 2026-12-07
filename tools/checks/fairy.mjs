@@ -353,7 +353,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
 {
   const page = await browser.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
+  await page.goto(`${GAME}/dev/sim.html?rapunzel=0`, { waitUntil: 'load' });      // (the tower without Rapunzel's balconies on the way: she gives lives too, rapunzel.mjs)
   await page.waitForFunction(() => window.__simReady, null, { timeout: 15000 });
   const sim = await page.evaluate(async () => {
     const { runOne } = await import('/dev/sim.js');

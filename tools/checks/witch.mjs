@@ -124,7 +124,10 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
       const t = (pl.y + 110 - e.y) / e.vy, hitX = e.x + e.vx * t;
       return { speed: Math.round(sp), dist: Math.round(d), secs: +(d / sp).toFixed(2), offX: Math.round(hitX - pl.x), v: [Math.round(e.vx), Math.round(e.vy)] };
     };
-    o.low = launch(-250, F.witchFrom);
+    // (the lowest she dives at: `witchFrom` is a stretch's quiet beginning, flow.js `wave`, where she flies on; her
+    // first dive is on the rise after it)
+    o.lowY = F.witchFrom + (F.wave ? F.wave.intro + 100 : 0);
+    o.low = launch(-250, o.lowY);
     o.mid = launch(-250, (F.witchFrom + R.diveTop) / 2);
     o.high = launch(-250, R.diveTop + 5000);
     o.near = launch(240, R.diveTop + 5000);      // right under her, where the tower is highest
@@ -145,10 +148,11 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     window.__until(() => g.phase !== 'cross');
     o.off = { phase: g.phase, speed: Math.round(Math.hypot(g.vx, g.vy)), flow: window.game.world.flow };
     F.on = true;
-    return { o, rule: R };
+    return { o, rule: R, witchFrom: F.witchFrom };
   });
-  const { o: d, rule: R } = dive;
-  check('the dive is slower low in the tower and as fast as it was high up: `dive` px/s at `witchFrom` and at `diveTop`', d.low.speed === R.dive[0] && d.high.speed === R.dive[1] && d.mid.speed === Math.round((R.dive[0] + R.dive[1]) / 2), { low: d.low, mid: d.mid, high: d.high });
+  const { o: d, rule: R, witchFrom } = dive;
+  const lowSpeed = Math.round(R.dive[0] + (R.dive[1] - R.dive[0]) * (d.lowY - witchFrom) / (R.diveTop - witchFrom));
+  check('the dive is slower low in the tower and as fast as it was high up: `dive` px/s from `witchFrom` (on the first rise above it a little more) to `diveTop`', d.low.speed === lowSpeed && lowSpeed - R.dive[0] <= 8 && d.high.speed === R.dive[1] && d.mid.speed === Math.round((R.dive[0] + R.dive[1]) / 2), { lowAtM: d.lowY / 100, low: d.low, mid: d.mid, high: d.high });
   check('never so fast that she is with him in under `least` seconds: right under her she comes slower', d.near.secs >= R.least - 0.01 && d.near.speed < R.dive[1] && d.low.secs >= R.least && d.high.secs >= R.least, { near: d.near, least: R.least });
   check('she dives at where he is: at a prince on the spot her line goes through his middle', Math.abs(d.low.offX) < 12 && Math.abs(d.high.offX) < 12 && d.low.v[1] < 0, { low: d.low.offX, high: d.high.offX });
   check('she leads him sideways by `lead` seconds and not upward: a prince on his way up is dived at the height he is at', Math.abs(d.moving.offX - 400 * R.lead) < 4 && d.moving.speed === R.dive[0], { ...d.moving, lead: R.lead });

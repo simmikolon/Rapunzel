@@ -48,14 +48,85 @@ import { W } from './config.js';
 //    gives boost back as a landing does, and a second and third creature with no landing in between give more.
 //  - An edge that forgives (`edge`): a third of a beginner's falls passed the end of something to land on by a
 //    hand's breadth (16 px, four art pixels) on the way down. Those land.
+//  - Waves in place of a line (`wave`; Simon's choice, 2026-12-05, having climbed above 2400 m: flow comes of
+//    tension and of drawing breath). Measured, the tower as it was: from a stretch's first metre its creatures
+//    stood at four fifths of what they were at its end (12 to 16 to 100 m high up), so a stretch was a plateau
+//    with a gap behind it, and from 1130 m, where the line ends, every stretch was the last one again. Now a
+//    stretch is an arc: a quiet beginning in which its lead is met alone, a rise to a peak at two thirds, a
+//    falling off, and the rest, which begins with a floor across the width and on it a heart, if he is missing
+//    one, or a lantern. Above the line's end the peaks go on rising and the rests stay as they are.
+//  - Rooms behind the doors (`visit`; Simon, 2026-12-05, having played the waves: the endless climb always
+//    begins outside in the forest, a door leads in as ever, but the inside is no second endless tower: behind
+//    each door is another room, of a length that is never the same and never short, and at its end the way on
+//    is the door out, as at a stage's end). Outside is the journey, a door is a detour with a beginning and an
+//    end, and what is behind it is a surprise. The room's last floor is a rest's floor, so that a room ends as
+//    a stretch does: breath, the gift, the door.
 // `?flow=0` is a visit to the tower as it was; the simulator takes `TUNE='{"flow":{"on":false}}'`.
 export const FLOW = {
   on: true,
   // the budget: creatures to 100 m of climb. At the foot (the lawn outside, the hall inside: each as gentle as it
   // was), more with every 100 m, and the most there are.
   base: { outside: 3, inside: 1.5 }, per100: 1.15, most: 16,
+  // a stretch as an arc (level.js wavePacing, flowAdmit, makeRow; world.js giveRest). Its first `intro` px are the
+  // quiet beginning: the budget is `calm` of the peak's, only the stretch's lead stands, one in a row at the most,
+  // and the first of them for certain (the witch and her apprentice keep away; where the lead is one who stands
+  // on a balcony or a gallery, a row is `seat` times as likely to have one until he has stood; and if no lead
+  // has found a place by the beginning's end, nobody else stands until one has, up to `meetBy` px into the
+  // stretch: whoever leads is met first, in four stretches of five). From there it rises to the peak,
+  // `peakAt` px into the stretch (two thirds), and falls off to `tail` of the peak's where the rest begins. `level`:
+  // what a stretch has in all against the line (1: as many creatures as the line says, in an arc; the peak is then
+  // 2.3 times the line). `first`: the same for the tower's first stretch (it begins on the lawn or in the hall,
+  // where nothing stands, so that all it has would stand at its peak: 0.85 is as many as it had, 2.5 to 100 m
+  // outside; and it is not given its first for certain: a round begins as it did). Above the height where the
+  // line ends (`most`) the peak is higher by `more` with every 1000 m, up to 1 + `moreTop` times what it is
+  // there (half as high again at 2000 m, three quarters at 2400 m); the beginning, the tail and the rest stay.
+  // `dry`: how likely a crumbling or a short branch is in the beginning and at the peak (against the tier's
+  // chance; 0.8 to 1.2 up a stretch as it was; a higher peak has no more of them: up there it is creatures that
+  // are more, not falls). `floor`: the rest's first row is a floor across the width, and on it lies a heart if he
+  // is missing one when it comes into the picture, else a lantern that stays (`gift`: px from the middle); with
+  // it hearts come by chance nowhere else, only the one that is certain when he is down to his last (`hearts`
+  // true: by chance as well, as it was). The witch does not set out in a stretch's beginning, past its peak or
+  // in its rest, and if he is in a rest or a beginning before she has dived she flies on (enemies.js Witch).
+  // null: a stretch as it was (a rise from 0.92 to 1.48 of the line over its 75 m, a rest with no floor)
+  wave: { intro: 1500, calm: 0.2, peakAt: 6000, tail: 0.3, level: 1, first: 0.85, seat: 4, meetBy: 3000, more: 0.6, moreTop: 1.5, dry: [0.8, 1.2], floor: true, gift: [120, 200], hearts: false },
   // what can be saved up (a creature costs 1): at the lawn, at `holdTop` px and above. Under 2 no row has two.
-  hold: [1.25, 2.2], holdTop: 60000,
+  // `heap`: with so many standing in the last ten metres nobody more does (a room's own neither): a peak high
+  // up has two in a row, and not three such rows running (below the line's end no ten metres have more than
+  // four anyway; 0: no guard).
+  hold: [1.25, 2.2], holdTop: 60000, heap: 5,
+  // rooms behind the doors (level.js enterVisit, pickVisit, makeRow; world.js switchPlace, onVisitEnd). Whoever
+  // comes in by a door from outside is in a room: one of `themes` (level.js VISITS says what each is), drawn from
+  // a shuffled bag, so that none comes again before all have been (below `gentleTo` px only the `gentle` ones;
+  // the dark rooms from `darkFrom` on, their lights out for `darkMost` px at the most and on again `lit` px
+  // before the room's end). No door leads out on the way: the room ends with a floor across the width where its
+  // last arc does (`arc`, below), the door `doorGap` over it, and the picture stays with that
+  // floor `shown` px above its lower edge until he has gone through (as at a stage's end, stages.js; who drops
+  // out of the picture there is carried back up). From `late` px before it nothing long is begun. A golden door
+  // to the treasury stands in `vault` of the rooms, where the treasury still lets him out below the room's end.
+  // Outside again, the next door comes as the doors do (level.js GATE_EVERY above the one he came out of).
+  // A room is a stretch of its own (`arc`; level.js stretchAt, wavePacing): the wave is counted from its door
+  // and not by the height, so that a room has a beginning, a peak and an end whatever height its door stands
+  // at. Its length is rolled (`len`, px from the door to its last floor); up to `two` it is one arc, the quiet
+  // beginning `intro` px with only its lead (nobody in the first `hush` px, then the lead for certain) and
+  // at `calm` of the peak's budget (a stretch outside begins at 0.2 after its rest: a room is entered by
+  // choice and is inhabited from its door), the
+  // peak at the same share of the climb as a stretch's, the last floor in the rest's place; longer, it is two
+  // such arcs with a rest and its floor between. Its cast is of those who live in it, whoever has come into
+  // the tower by the height (he has climbed outside, and a room is a place of its own). `arc` null: a room on
+  // the height's stretches, as it was at first (it ended with the first rest's floor `min` px or more above
+  // the way in, and began wherever in a stretch its door stood: a third of the rooms with a tail, a rest and
+  // a quiet beginning, 30 to 45 m with nearly nobody, and the first room of every round with a cast of the
+  // height's who did not live in it). `base`: where the budget's line begins in a room, the outside's, since
+  // he comes in from there and a room is no gentler start (null: the inside's, 1.5, as it was at first).
+  // Null: the tower as it was, doors both ways and the inside without end. A round begun inside by a helper
+  // (`?place=inside`) is that too, until he has gone out by a door.
+  visit: {
+    min: 8000, doorGap: 270, shown: 110, late: 2500, vault: 0.35,
+    arc: { len: [8000, 17000], two: 12000, intro: 1000, calm: 0.6, hush: 500 }, base: 3,
+    themes: ['hall', 'guards', 'library', 'belfry', 'dark', 'greenhouse', 'kitchen', 'parlour', 'potions', 'observatory'],
+    gentle: ['hall', 'library', 'kitchen', 'greenhouse'], gentleTo: 40000,
+    darkFrom: 50000, darkMost: 9000, lit: 1200,
+  },
   // a stretch's cast: so many beside the lead (in the first stretches, and from stretch `supportFrom` on); how much
   // likelier the lead's rolls are, and the others', and what their chance in a row is at the least
   support: [1, 2], supportFrom: 3, lead: 2.6, with: 1.6, leadAtLeast: 0.5, withAtLeast: 0.15,
@@ -113,10 +184,26 @@ export const FLOW = {
   // flowerpot, a flask. Not the hedgehog (the boost turns him over) nor the snapping plant's open mouth (it shuts
   // on its beat).
   pogo: true,
+  // Rapunzel in the endless tower (Simon: can reaching her be built into the endless mode?): the tower without
+  // end has a top after all, again and again, and each time the witch makes it higher. Her balcony stands over a
+  // rest's floor outside (level.js `top`, makeRow): the first rest from `first` px on, the next one `gap` px
+  // further and each time `more` px further still (due at 250, 600, 1040, 1570, 2190, 2900 m: the floors at about
+  // 258, 617, 1065, 1605, 2238 and 2957 m). The wall ends
+  // above it under the roof, so it is the only way on, and the picture stops with that floor as at a stage's end
+  // (`shown`, `doorGap`); `late`: this far under it nothing long is begun and no door stands. He lands on it: all
+  // his hearts and the boost full, `life` lives more (up to `lives`; who has those, or climbs with one life and
+  // so without the good fairy, gets `suns` suns), and the
+  // witch, angrier each time, gets him off it and makes the tower grow, up out of the picture (finale.js, `again`);
+  // he is set down on the floor under it and climbs on from the height he had (world.js reachTop, passTop).
+  // `shield`: seconds nothing touches him then. null: the tower has no top, as it was
+  top: { first: 25000, gap: 35000, more: 9000, shown: 110, doorGap: 270, late: 1500, life: 1, lives: 5, suns: 10, shield: 2 },
 };
 
 // ?flow=0 (read here and not with the other helpers in dev.js: the world's first rows are built before those are read)
 if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) FLOW.on = false;
+// ?rapunzel=0: the endless tower without her balconies on the way (`top`), to compare and for the checks that build
+// the tower ahead (read here for the same reason)
+if (typeof location !== 'undefined' && /[?&]rapunzel=0(&|$)/.test(location.search)) FLOW.top = null;
 
 // Where a crow turns (px from the middle).
 export const crowTurn = () => W / 2 - FLOW.crow.edge;
