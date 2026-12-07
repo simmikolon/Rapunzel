@@ -150,8 +150,11 @@ export function summaryPlan(world, isNewBest) {
   add('climbed', h, Math.min(1.3, 0.3 + h / 250));
   add('suns', suns, Math.min(0.9, suns * 0.09));
   add('stomps', stomps, Math.min(0.9, stomps * 0.11));
+  // (the endless tower: how often he reached Rapunzel on the way, flow.js `top`; a row more, and the sign a board higher)
+  const tops = world.route ? 0 : world.tops || 0;
+  if (tops > 0) add('rapunzel', tops, Math.min(0.6, tops * 0.2));
   const best = t;
-  return { rows, best, ready: best + (isNewBest ? 0.6 : 0.25) };
+  return { rows, best, extra: tops > 0 ? 1 : 0, ready: best + (isNewBest ? 0.6 : 0.25) };
 }
 const wordWidthGold = (L, str) => wordWidth(L.gold2, str);
 const rowValue = (row, t) => (row.dur > 0 ? row.n * clamp((t - row.from) / row.dur, 0, 1) : t >= row.from ? row.n : 0);
@@ -166,7 +169,7 @@ export class HUD {
   }
 
   beginSummary(world, isNewBest) {
-    this.summary = { plan: summaryPlan(world, isNewBest), isNewBest, played: { climbed: 0, suns: 0, stomps: 0, best: false }, tickT: -1 };
+    this.summary = { plan: summaryPlan(world, isNewBest), isNewBest, played: { climbed: 0, suns: 0, stomps: 0, rapunzel: 0, best: false }, tickT: -1 };
   }
   summaryDone(t) { return !this.summary || t >= this.summary.plan.ready; }
   // Finish the counting now; returns the time to jump to. Nothing is heard for the skipped part.
@@ -184,7 +187,7 @@ export class HUD {
       const v = Math.floor(rowValue(r, t));
       if (v <= s.played[r.key]) continue;
       if (r.key === 'climbed') { if (t - s.tickT >= 0.05) { audio.tick(); s.tickT = t; } s.played.climbed = v; }
-      else { s.played[r.key]++; if (r.key === 'suns') audio.pickup(false); else audio.stomp(false); }
+      else { s.played[r.key]++; if (r.key === 'suns') audio.pickup(false); else if (r.key === 'rapunzel') audio.heart(); else audio.stomp(false); }
     }
     if (!s.played.best && t >= s.plan.best) { s.played.best = true; if (s.isNewBest) audio.milestone(); }
   }
@@ -209,7 +212,7 @@ export class HUD {
       if (this.game.staged) for (let i = 0; i < L.chart.n; i++) zones.push(L.tower(i));
       else zones.push(...L.endless.weather, ...L.endless.gates);
     }
-    if (mode === 'gameover') zones.push(ZONES.sound, shiftZone(ZONES.again), shiftZone(ZONES.menu));
+    if (mode === 'gameover') { const X = this.summary && this.summary.plan.extra ? BOARD : 0; zones.push(ZONES.sound, shiftZone(ZONES.again, X), shiftZone(ZONES.menu, X)); }      // (a row more: the buttons a board lower)
     input.buttonZones = zones;
   }
 
@@ -224,9 +227,12 @@ export class HUD {
     // in stages: which tower he is climbing
     const stage = world.stageInfo;
     if (stage) g.text(`tower ${stage.tower}`, 28, top + 196, 16, '#cfe8e3');
+    // in the endless tower: where Rapunzel's balcony is, about (flow.js `top`)
+    const goal = stage ? 0 : world.topGoalM;
+    if (goal) g.text(`Rapunzel ${goal} m`, 28, top + 196, 16, '#ffd0dc');
     // and his lives: a little prince for each he still has, this one included (in the endless tower, where no
     // tower is named, a line higher; none where a climb has but one)
-    if (isFinite(world.lives) && (stage || world.endlessLives > 1)) for (let i = 0, A = art[world.who === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5, y = top + (stage ? 258 : 222); i < world.lives; i++) g.blit(A.life, 44 + i * 44, y, { sx: k, sy: k });      // (his head, whoever climbs)
+    if (isFinite(world.lives) && (stage || world.endlessLives > 1)) for (let i = 0, A = art[world.who === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5, y = top + (stage || goal ? 258 : 222); i < world.lives; i++) g.blit(A.life, 44 + i * 44, y, { sx: k, sy: k });      // (his head, whoever climbs)
     // Hearts
     for (let i = 0; i < MAX_HEARTS; i++) {
       const full = i < pl.hearts;
@@ -410,12 +416,13 @@ export class HUD {
   // The sign is lowered in from above with the verdict, then the summary
   // counts up row by row (see summaryPlan); the buttons wake up after it.
   drawGameOver(g, world, t, isNewBest) {
-    const S = SIGNS.over, art = this.game.art, L = art.logo;
+    const art = this.game.art, L = art.logo;
     const plan = (this.summary && this.summary.plan) || summaryPlan(world, isNewBest);
+    const X = plan.extra ? BOARD : 0, S = X ? { ...SIGNS.over, h: SIGNS.over.h + X } : SIGNS.over;      // (a row more, for Rapunzel reached in the endless tower: the sign a board higher)
     const a = clamp(t / 0.4, 0, 1);
     const dy = -signTravel(S) * (1 - easeOutBack(clamp(t / 0.7, 0, 1), 0.8));
     const Y = (y) => S.y + signShift() + y + dy;
-    const shift = (z) => shiftZone(z, dy);
+    const shift = (z) => shiftZone(z, dy + X);
     const ix = S.x + FRAME, iw = S.w - 2 * FRAME;
     const boardY = (i) => Y(FRAME + i * BOARD + 34);         // the centre line of board i
     g.layer('overlay');
@@ -424,8 +431,8 @@ export class HUD {
     const cause = world.player.deathCause === 'caught' ? 'The witch got Sir Bouncealot!' : 'Sir Bouncealot fell...';
     paint(g, cause, W / 2, boardY(0), 18, 'center', { color: INK_RED });
     // the rows: a symbol, the label, a dotted leader, the value counting up
-    const icons = { climbed: art.sign.tower, suns: art.creatures.sun[0], stomps: art.sign.star };
-    const labels = { climbed: 'CLIMBED', suns: 'SUNS', stomps: 'STOMPS' };
+    const icons = { climbed: art.sign.tower, suns: art.creatures.sun[0], stomps: art.sign.star, rapunzel: art.creatures.heart };
+    const labels = { climbed: 'CLIMBED', suns: 'SUNS', stomps: 'STOMPS', rapunzel: 'RAPUNZEL' };
     plan.rows.forEach((row, i) => {
       const k = clamp((t - row.from + 0.15) / 0.2, 0, 1);    // the row slides in just before its count
       if (k <= 0) return;
@@ -442,7 +449,7 @@ export class HUD {
     });
     // the best height, or NEW BEST! with sparkles
     if (t >= plan.best) {
-      const k = clamp((t - plan.best) / 0.3, 0, 1), cy = boardY(4);
+      const k = clamp((t - plan.best) / 0.3, 0, 1), cy = boardY(4 + (plan.extra || 0));
       if (isNewBest) {
         drawWord(g, L.pink2, 'NEW BEST!', W / 2, cy + L.pink2.body / 2 - 2, { glow: 0.5, scale: easeOutBack(k), dy: (i) => Math.max(0, Math.sin(world.time * 3 - i * 0.5)) * -6 });
         [[-230, -18], [230, -14], [-200, 22], [205, 20]].forEach(([dx, dyy], i) => g.blit(art.sign.sparkle, W / 2 + dx, cy + dyy, { alpha: k * (0.55 + 0.45 * Math.sin(world.time * 7 + i * 1.7)), glow: 0.6 }));

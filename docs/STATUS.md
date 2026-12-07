@@ -557,6 +557,46 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **Rapunzel on the way, built and not merged**
+  (`gameplay/endless-rapunzel`, on top of `gameplay/endless-rooms`;
+  decision log, 2026-12-07; `FLOW.top` in `flow.js`, `finale.js`
+  `again`, AGAIN, AGAIN_LINES; `tools/checks/rapunzel.mjs`): Simon
+  asked whether reaching Rapunzel can be built into the endless mode,
+  and to the proposal: build it, with variety (the witch says
+  something else each time and gets angrier), all hearts and a life,
+  a free hand, and a break in the flow is fine (a breather). The
+  endless tower has her balcony on the way, again and again and
+  further apart each time (at about 260, 620, 1070, 1610, 2240,
+  2960, 3770 m), over a rest's floor outside, as a tower's top: no
+  wall above it, the picture kept. The HUD says how high she is.
+  Landing on it fills his hearts and the boost and gives a life (up
+  to five, then ten suns; a climb of one life gets suns), and the
+  shorter scene plays, about 10 s, in the round's own picture: her
+  greeting, a ribbon with the height and the gift, the witch and one
+  of her five tricks in turn, "Grow, tower, grow!", the tower's top
+  going up out of the picture; then he is on the floor again and
+  climbs on. The witch is angrier each time in a climb (five steps:
+  redder, marks of anger, steam, shaking) and every line is another
+  one each time; "tap to skip" from the second. The summary has a
+  row for it. By the bots as played (three lives, doors open, to
+  3000 m, 40 runs; without her and with): a good bold run median
+  2863 m and 18 runs at the cap, then all 40 at the cap (to 6000 m:
+  19 of 20 still climb at about 4000 m, where the simulator's clock
+  ends a run; 5 of 20 without); a good cautious one 1213 m, then
+  2129 m; a cautious kid 376 m, then 419 m (70 % reach her once,
+  25 % twice); a bold kid 447 m, then 587 m. So it is the life that
+  makes the climb longer, for the good most of all (measured too:
+  her hearts and no life, a good cautious run 1322 m; a life only up
+  to three, 1766 m). The three outside baselines are set anew (one
+  life: she gives no life there; a good bold run median 1498 m, mean
+  1151 m, 1312 m and 1167 m before: another draw from 258 m on, the
+  same over 240 runs). Open, for play to say: whether a life each
+  time is too much (`top.life`, `top.lives`), whether 10 s of scene
+  are a breather or a wait the sixth time, whether the first one at
+  260 m is early or late, whether the witch's anger is seen at the
+  phone's size. Known and left: nothing on the towers' screen says
+  it; the gift's row can lie over the roof's flag; her balcony is
+  180 to 360 px over the floor, as the wall's courses fall.
 - **Rooms behind the doors, built and not merged**
   (`gameplay/endless-rooms`, on top of `gameplay/endless-waves`;
   decision log, 2026-12-05, two entries; `FLOW.visit` in `flow.js`,
@@ -878,6 +918,20 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- Rapunzel on the way (`gameplay/endless-rapunzel`, not merged) was
+  measured in the plan and with the bots and seen here in still
+  pictures of a headless browser, the scene stepped by hand (the
+  floor with her balcony at 258 m, every moment of the scene, all
+  five tricks, the witch calm and angry side by side, over the
+  clouds at 620 m and 1068 m, Lord Springalot); nothing of it was
+  played, seen moving or heard (the scene has the finale's sounds).
+  To look at on the phone: whether her balcony reads as the goal
+  when it comes into the picture, whether the landing on it is easy,
+  whether the tower's top leaving the picture reads as "it has
+  grown", whether coming down on the floor again feels right after
+  each trick (the frog most of all), and whether the witch's anger
+  shows.
 
 - The rooms behind the doors (`gameplay/endless-rooms`, not merged)
   were walked in the plan, measured with bots and seen here in still

@@ -391,9 +391,10 @@ class Game {
     this.mode = 'scene'; this.modeT = 0;
   }
   endFinale() {
-    const live = this.scene.live;
+    const live = this.scene.live, again = this.scene.again;
     this.scene = null;
     if (!live) { this.setMode('title'); return; }
+    if (again) { this.setMode('playing'); return; }      // (a top on the way, in the endless tower: he is on the floor under it and the round goes on)
     // the next tower: "3" now, "2" and "1" on his next landings, as a round begins
     this.plainCount = true;
     this.world.countdown();
@@ -444,6 +445,7 @@ class Game {
     if (this.dev.at) {
       // the dev teleport skips the countdown; it needs the fresh lawn state first
       startAt(this.world, this.dev.at, this.dev.spawn, true);
+      if (this.dev.reached) this.world.tops = this.dev.reached;      // (?at=240&reached=3: he has reached Rapunzel three times in this climb already, and the witch is as angry)
       this.world.start();
       this.beginPlaying();
       return;
@@ -636,6 +638,8 @@ class Game {
         if (this.topDue) {
           // he has landed on Rapunzel's balcony: the tower is climbed, its finale takes the world over
           this.topDue = false;
+          // (in the endless tower it is a top on the way, flow.js `top`: the shorter scene, and the round goes on)
+          if (!this.world.route) { this.showFinale({ live: true, again: this.world.tops, gift: this.world.topGift, next: Math.round(this.world.level.topGuess(true) / 100), trick: this.dev.trick }); break; }
           const tower = this.world.level.stage.tower + 1, stars = this.climbed(tower);
           this.showFinale({ tower, live: true, trick: this.dev.trick, stars });
           break;

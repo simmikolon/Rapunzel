@@ -29,6 +29,11 @@ import { PAL as C } from './palette.js';
 // its countdown follows. Shown by itself (?scene=finale), the top is a
 // world of its own that nobody plays in (`show`: the tower outside with a
 // roof on it, as in the story) and the lawn is the title's.
+// In the endless tower her balcony is a top on the way (flow.js `top`), and the scene a shorter one (`again`,
+// AGAIN): the same people and the same tricks, in the round's own world, which stays as it is. The picture does
+// not go up and does not close: the tower's top goes up out of it, and he comes back onto the floor under where
+// the balcony was, as her trick left him, and is the round's own again there (World.passTop). The witch is
+// angrier each time he reaches her in a climb, and what is said is another line each time (AGAIN_LINES).
 export const FINALE = {
   wall: 2826,            // shown by itself: the tower's wall up there (towerwall.js TowerPlan, by this seed: the story's)
   floorAt: 0.72,         // where the balcony's floor is in the picture, as a share of its height from the top
@@ -87,6 +92,47 @@ export const LINES = {
   call: ['Rescue me!', 'Not again!', 'Hurry!', 'Even higher?!'],               // Rapunzel, on her way up
   answer: ['On my way!', 'Here I come!', 'Up I go!', 'Wait for me!'],          // he, on the lawn
 };
+// A top on the way (the endless tower): what is other than in FINALE. The same order, quicker. `up`: how far the
+// tower's top goes up, in heights of the picture (it is out of sight long before it stands); `back`: by the
+// witch's trick, how long after the tower stands he is the round's own again (s); `lead`: how long before it
+// stands his way back begins (the frog's begins with its leap off the rail).
+export const AGAIN = {
+  out: [0.4, 0.9], hero: [1.2, 3.0], ribbon: [1.5, 3.3], lanterns: 0.9,
+  witch: 3.4, path: [[3.5, 640, 860], [4.05, -310, 650], [4.6, 150, 352]],
+  halt: [4.7, 6.0], zap: 6.2, spell: [6.2, 7.0], growSay: [7.6, 8.7],
+  grow: 8.1, growT: 2.2, hold: 0, up: 3,
+  back: { bubble: 0.1, shove: 0.5, frog: 0.15, bolt: 0.3, poof: 0.25 },
+  lead: { bubble: 1.1, shove: 0.9, frog: 0, bolt: 1.2, poof: 0.02 },
+  // how angry she is, by how often he has reached Rapunzel in this climb (the first time, the second, ... the
+  // fifth and every further one): how red she is and how strong the red light about her, how she shakes while she
+  // speaks (px), puffs of steam a second, and how many marks of anger stand over her hat (`mark`: one of them, in
+  // art pixels)
+  anger: { tint: [0, 0.12, 0.24, 0.36, 0.48], red: '#ff5a48', glow: [0, 0.14, 0.24, 0.34, 0.46], shake: [0, 0, 4, 4, 8], steam: [0, 4, 9, 16, 26], marks: [0, 1, 1, 2, 3],
+    mark: [[1, 0], [3, 0], [0, 1], [1, 1], [3, 1], [4, 1], [0, 3], [1, 3], [3, 3], [4, 3], [1, 4], [3, 4]], ink: '#ff3b30' },
+};
+// What is said there. The witch's rows are by her anger (the first row the first time he reaches Rapunzel in a
+// climb, the last the fifth time and after); of a row, and of the others' lines, it is the next one each time the
+// scene is shown on a device, so that it is not the same scene twice.
+export const AGAIN_LINES = {
+  hero: [['My hero!', 'You came!', 'You found me!'], ['You came back!', 'Up here again!', 'You made it!'], ['I knew you would!', 'You never give up!', 'Still climbing!', 'My brave prince!']],
+  halt: [
+    ['Not so fast!', "Oh no you don't!", 'Who let you up here?!'],
+    ['You again?!', 'Not you again!', 'Still climbing?!'],
+    ['How many times?!', 'I said NO!', 'Enough of this!'],
+    ['ARGH! YOU AGAIN!', 'WHY will you not fall?!', 'That does it!'],
+    ['NOT! AGAIN!!', 'GRRRAAAH!', 'My poor nerves!', 'I CAN NOT EVEN!'],
+  ],
+  grow: [
+    ['Grow, tower, grow!', 'Higher, tower!'],
+    ['Up, up, up!', 'Taller! Taller!'],
+    ['Higher! Much higher!', 'Grow, I said!'],
+    ['Twice as high!', 'Into the clouds!'],
+    ['TO THE MOON!', 'Up till he gives up!', 'HIGHER THAN HIGH!'],
+  ],
+  call: ['Rescue me!', 'Not again!', 'Hurry!', 'Even higher?!', 'See you up there!', "I'll wait for you!"],
+  answer: ['On my way!', 'Here I come!', 'Up I go!', 'Wait for me!', 'Higher it is!', "I'll be back!"],
+};
+const STEAM = ['#ffffff', '#ffd9d2', '#ffb0a4'];
 const QUIET = new Proxy({}, { get: () => () => {} });      // the top's world makes no sound
 const NOBODY = new Set();
 const FLIP = { flip: true };
@@ -106,21 +152,31 @@ export class Finale {
   // balcony in the game's world; `at`: shown by itself, how high the balcony is (m; the tower's own height by
   // default); `trick`: one of TRICKS, whatever the tower's would be; `stars`: what this climb was worth (1 to 3,
   // main.js climbed: they are shown under the ribbon); `hint`: "tap to skip" is offered (from the second one on).
-  constructor(game, { tower = 1, at = 0, hint = true, live = false, trick = '', stars = 0 } = {}) {
+  // `again`: in a round of the endless tower, the how-manieth time he reaches her in this climb (1 the first): a
+  // top on the way, the shorter scene (AGAIN); `gift`: what she gave him (World.giveTop), `next`: how high the
+  // witch makes the tower (m: where her balcony is due next).
+  constructor(game, { tower = 1, at = 0, hint = true, live = false, trick = '', stars = 0, again = 0, gift = null, next = 0 } = {}) {
     this.game = game;
     this.real = game.world;
     this.live = live && !!this.real.bg.top;
+    this.again = this.live && again > 0 ? again | 0 : 0;
+    this.gift = gift;
     this.tower = Math.max(1, tower | 0);
-    this.stars = clamp(stars | 0, 0, 3);
-    const route = this.real.route || STAGES, n = this.tower - 1, F = FINALE;
-    this.at = at > 0 ? at : towerHeight(route, n);
-    this.next = towerHeight(route, n + 1);                      // how high the witch makes it
-    this.growPx = Math.max(60, this.next - this.at) * 100;      // how far its top goes up, and the picture with it
+    this.stars = this.again ? 0 : clamp(stars | 0, 0, 3);
+    const route = this.real.route || STAGES, F = this.F = this.again ? { ...FINALE, ...AGAIN } : FINALE;
+    // (which of the scenes this is: a tower's by its tower; a top on the way by how many of them have been shown)
+    const shown = this.again ? (game.stats ? game.stats.v.tops : 0) + (game.agains = (game.agains || 0) + 1) - 1 : 0, n = this.again ? shown : this.tower - 1;
+    this.anger = this.again ? Math.min(this.again, AGAIN.anger.tint.length) - 1 : 0;
+    this.at = this.again ? Math.round((gift ? gift.y : this.real.player.maxY) / 100) : at > 0 ? at : towerHeight(route, n);
+    this.next = this.again ? Math.max(this.at + 1, next | 0) : towerHeight(route, n + 1);      // how high the witch makes it
+    this.growPx = this.again ? AGAIN.up * H / PARALLAX_TOWER : Math.max(60, this.next - this.at) * 100;      // how far its top goes up, and (a tower's) the picture with it
     // what this tower's scene is like
     this.trick = TRICKS[trick] ? trick : ORDER[n % ORDER.length];
     this.m = n % 2 ? -1 : 1;                                    // which way round the picture is: he on the left and she on the right, or the other way
-    this.line = (row) => LINES[row][n % LINES[row].length];
-    this.cut = F.grow + F.growT + F.hold;                       // when the picture closes
+    this.line = this.again
+      ? (row) => { const L = AGAIN_LINES[row], set = Array.isArray(L[0]) ? L[Math.min(row === 'hero' ? this.again - 1 : this.anger, L.length - 1)] : L; return set[n % set.length]; }
+      : (row) => LINES[row][n % LINES[row].length];
+    this.cut = F.grow + F.growT + F.hold;                       // when the picture closes (a top on the way: when the tower stands)
     this.t = 0;
     this.done = false;
     this.skipT = null;
@@ -159,6 +215,10 @@ export class Finale {
     this.lawnT = 0;
     this.popped = false;                                        // he is the round's own again
     this.fig2 = null;                                           // he on the lawn until then, as her trick left him
+    this.land = null;                                           // (a top on the way) where he comes down on the floor under the balcony (landing)
+    this.steamT = 0;
+    this.frogSat = false;
+    if (this.again) this.lanterns = this.lanterns.filter((l) => !l.big);      // (the big ones are to stand on up there: none that is only painted)
     this.build();
   }
 
@@ -174,6 +234,13 @@ export class Finale {
       this.show = real;
       this.topLy = T.ly; this.floorLy = T.sill;
       T.on = (g, x, fy) => this.drawOn(g, x, fy);
+      if (this.again) {
+        // a top on the way: the round's world stays as it is (the floor under the balcony is where he will be
+        // again), and the picture comes to rest where a stage's end has it
+        pl.y = -1e6; pl.prevY = -1e6;
+        this.camTo = real.cam.cap != null ? real.cam.cap : real.cam.y;
+        return;
+      }
       real.platforms = real.platforms.filter((p) => p.layer === 1);
       real.enemies.length = 0; real.fields.length = 0;
       pl.y = -1e6; pl.prevY = -1e6;
@@ -210,6 +277,7 @@ export class Finale {
 
   update(dt) {
     if (this.done) return;
+    if (this.again) return this.updateAgain(dt);
     const F = FINALE;
     if (this.skipT != null) {
       const before = this.skipT;
@@ -224,9 +292,50 @@ export class Finale {
     if (t >= this.total) { this.real.braidCut = { ly: -Infinity, pieces: [] }; this.done = true; }
   }
 
+  // A top on the way: the top's scene to its end, and then he is the round's own again (a tap: the picture closes,
+  // and opens on the scene's last moment).
+  updateAgain(dt) {
+    const F = this.F, end = this.cut + F.back[this.trick];
+    if (this.skipT != null) {
+      const before = this.skipT;
+      this.skipT += dt;
+      if (before < F.skipFade && this.skipT >= F.skipFade) this.t = Math.max(this.t, end - F.skipFade);
+      if (this.skipT >= 2 * F.skipFade) this.skipT = null;
+    }
+    this.t += dt;
+    this.updateTop(dt);
+    if (this.t >= end && !(this.skipT != null && this.skipT < F.skipFade)) this.rejoin();
+  }
+  // He is the round's own again, where the scene's figure is; the tower has grown and goes on (World.passTop).
+  rejoin() {
+    const real = this.real, P = this.prince, L = this.landing();
+    real.cam.ox = 0; real.cam.oy = 0; real.cam.rise = 0;
+    real.passTop({ x: this.m * P.x, y: Math.max(0, P.u - L.u) });
+    real.player.facing = this.m;
+    if (real.say) real.say(this.line('answer'), 1.5);
+    audio.voice(this.game.who, this.line('answer'));
+    this.done = true;
+  }
+  // (a top on the way) Where he comes down: on the floor under the balcony, the thing of it nearest to where her
+  // tricks take him. In the scene's own measures: x from the tower's middle (the scene's way round), u above the
+  // balcony's floor as it was (so below it: negative); `y`: that thing's height in the world, `top`: how far
+  // under the picture's upper edge it is.
+  landing() {
+    const real = this.real, tp = real.level.top, wx = this.m * -150;
+    let on = null, best = Infinity;
+    for (const p of real.platforms) {
+      if (!p.under || !p.landable || (tp && tp.end && Math.abs(p.y - tp.end.floorY) > 80)) continue;
+      const d = Math.abs(clamp(wx, p.left + 40, p.right - 40) - wx);
+      if (d < best) { best = d; on = p; }
+    }
+    const y = on ? on.y : tp && tp.end ? tp.end.floorY : real.cam.y + 110, x = on ? clamp(wx, on.left + 40, on.right - 40) : wx;
+    const sy = H - (y - this.cam0);      // (that floor in the picture)
+    return (this.land = { x: this.m * x, u: this.fy0 - sy, y, top: sy });
+  }
+
   // --- the top ----------------------------------------------------------------
   updateTop(dt) {
-    const F = FINALE, t = this.t, P = this.prince, R = this.rap, Wt = this.witch, show = this.show, cam = show.cam;
+    const F = this.F, t = this.t, P = this.prince, R = this.rap, Wt = this.witch, show = this.show, cam = show.cam;
     const tau = t - F.zap, arrive = F.grow + F.growT;
     // the witch: in round the roof, a halt before the wall, with the tower on its way up, and off when it stands
     Wt.seen = t >= F.path[0][0];
@@ -251,7 +360,12 @@ export class Finale {
       if (air < 0) { P.u = 0; P.pose = k < 0.05 ? 'bounceDown' : 'bounceUp'; P.sq = k < 0.05 ? 1 : 0.4; }
       else { P.u = F.hop * air - 0.5 * GRAVITY * air * air; P.sq = 0; P.pose = F.hop - GRAVITY * air > 350 ? 'jumpUp' : 'standing'; }
     } else if (tau < 0) { P.u = Math.max(0, P.u - 600 * dt); P.pose = 'standing'; P.sq = 0; }
-    else this[this.trick + 'Top'](tau, dt);
+    else if (this.again && (this.trick === 'frog' ? tau >= 1.4 : t >= arrive - F.lead[this.trick])) {
+      // (a top on the way: his way back onto the floor under the balcony)
+      P.rot = 0; P.tint = null; P.dizzy = false; P.sq = 0; P.bubble = 0; P.leap = false; P.form = 'prince'; P.behind = false;
+      this.landing();
+      this[this.trick + 'Back'](t - arrive, dt, tau);
+    } else this[this.trick + 'Top'](tau, dt);
     // Rapunzel: out of her door, cheering, frightened, calling down from the rail
     const o = clamp((t - F.out[0]) / (F.out[1] - F.out[0]), 0, 1);
     R.x = BALCONY.stand * easeOutCubic(o) - (t >= F.witch && t < F.grow ? Math.min(14, (t - F.witch) * 40) : 0);
@@ -276,11 +390,18 @@ export class Finale {
     if (t < F.grow) {
       if (this.camTo != null) cam.y = approach(cam.y, this.camTo, 5, dt);
       this.cam0 = cam.y; this.fy0 = H - (this.floorLy - toLayer(cam.y));
-    } else {
+    } else if (!this.again) {
       const want = this.cam0 + this.growPx * e;
       cam.y = Math.max(approach(cam.y, want, F.lag[0], dt), want - F.lag[1]);
     }
-    cam.rise = this.rise;
+    if (this.again) {
+      // a top on the way: the picture stays, and the tower's top goes up out of it, the wall coming up under it
+      const T = show.bg.top;
+      if (T) { T.ly = this.topLy + this.rise; T.sill = this.floorLy + this.rise; }
+      // she steams with anger (out of her ears, to either side: her speech bubble is over her hat)
+      const steam = AGAIN.anger.steam[this.anger];
+      if (steam && Wt.seen && t < arrive) { this.steamT -= dt; if (this.steamT <= 0) { this.steamT = 1 / steam; this.steamSide = -(this.steamSide || 1); this.spark(Wt.x + this.steamSide * this.rng.range(34, 54), Wt.u + 36 + this.rise, 24, 0.55, 150, STEAM, this.anger > 2 ? 16 : 12); } }
+    } else cam.rise = this.rise;
     // the sky's lanterns: they rise, and stay behind when the picture goes up
     if (this.camWas == null) this.camWas = cam.y;
     for (const l of this.lanterns) { if (t > F.lanterns) l.y -= l.vy * dt; l.y += cam.y - this.camWas; }
@@ -310,8 +431,8 @@ export class Finale {
     this.say('grow', F.grow, () => audio.towerGrow(F.growT));
     if (this.speed > 1200 && this.skipT == null) audio.rush((this.speed - 1200) / 5000);      // (as its streaks are drawn: drawTop)
     this.say('call', F.grow + 0.5, () => audio.voice('rapunzel', this.line('call')));
-    this.say('stands', arrive - 0.05, () => { audio.towerStop(); audio.witchWarn(); });
-    this.say('off', arrive + 0.3, () => audio.witchSwoosh());
+    this.say('stands', arrive - 0.05, () => { audio.towerStop(); if (!this.again) audio.witchWarn(); });
+    if (!this.again) this.say('off', arrive + 0.3, () => audio.witchSwoosh());
     // the picture shakes with the tower's speed, and once more as it stands
     const shake = k > 0 && k < 1 ? clamp(2 + this.speed / 1500, 2, 9) : t >= arrive && t < arrive + 0.3 ? 8 * (1 - (t - arrive) / 0.3) : this.jolt > 0 ? this.jolt : 0;
     if (this.jolt > 0) this.jolt -= dt * 24;
@@ -338,19 +459,19 @@ export class Finale {
     P.pose = 'falling';
     if (tau < 0.3) { this.flash = ['#ffffff', 0.7 * (1 - tau / 0.3)]; for (let n = 0; n < 3; n++) { const f = this.rng.range(0, 1); this.spark(lerp(Wt.x - 50, P.x, f), lerp(Wt.u - 10, P.u + mid, f), 90, 0.45); } }
     if (this.rng.range(0, 1) < dt * 14) this.spark(P.x + this.rng.range(-130, 130), P.u + mid + this.rng.range(-130, 130), 30, 0.6);
-    this.say('bubble', FINALE.zap, () => { audio.thunderCrack(); audio.bubble(); this.jolt = 6; });
+    this.say('bubble', this.F.zap, () => { audio.thunderCrack(); audio.bubble(); this.jolt = 6; });
   }
   // She dives at him on her broom and sweeps him off the balcony, head over heels; then she is back where she was.
   shoveTop(tau) {
     const P = this.prince, Wt = this.witch, hit = 0.4;
     if (tau < 1.4) { const q = along([[0, 150, 352], [hit, -30, 140], [0.8, -310, 290], [1.4, 150, 352]], tau); Wt.x = q.x; Wt.u = q.u; Wt.left = q.left; }
     this.gust = tau > 0.05 && tau < 0.95 ? Math.min(1, (0.95 - tau) * 4) : 0;
-    this.say('dive', FINALE.zap, () => audio.witchSwoosh());
+    this.say('dive', this.F.zap, () => audio.witchSwoosh());
     if (tau < hit) { P.pose = 'falling'; P.u = 0; return; }      // (he sees her coming)
     const k = tau - hit;
     P.behind = false; P.pose = 'falling';
     P.x = -BALCONY.stand - 620 * k; P.u = 50 + 640 * k - 0.5 * 1500 * k * k; P.rot = -k * 11;
-    this.say('shove', FINALE.zap + hit, () => { audio.bonk(); audio.whoosh(); this.jolt = 7; this.burst(-BALCONY.stand, 120, 16, 420, 0.5, GOLD); });
+    this.say('shove', this.F.zap + hit, () => { audio.bonk(); audio.whoosh(); this.jolt = 7; this.burst(-BALCONY.stand, 120, 16, 420, 0.5, GOLD); });
   }
   // She turns him into a frog. It hops up onto the rail, looks about, and off it goes.
   frogTop(tau, dt) {
@@ -365,15 +486,15 @@ export class Finale {
     if (tau < up) { const k = (tau - turn) / (up - turn); P.u = BALCONY.rail * k + 4 * 60 * k * (1 - k); P.leap = true; P.behind = true; }
     else if (tau < off) { P.u = BALCONY.rail; P.leap = false; P.behind = false; }
     else { const k = tau - off; P.x -= 250 * k; P.u = BALCONY.rail + 520 * k - 0.5 * 1700 * k * k; P.leap = true; P.behind = false; }
-    this.say('frog', FINALE.zap + turn, () => { audio.poof(); this.burst(-BALCONY.stand, mid, 18, 260, 0.6, PUFF, 26); this.burst(-BALCONY.stand, mid, 10, 200, 0.5, GREEN); });
-    this.say('croak', FINALE.zap + up + 0.1, () => audio.croak());
-    this.say('leap', FINALE.zap + off, () => audio.ribbit());
+    this.say('frog', this.F.zap + turn, () => { audio.poof(); this.burst(-BALCONY.stand, mid, 18, 260, 0.6, PUFF, 26); this.burst(-BALCONY.stand, mid, 10, 200, 0.5, GREEN); });
+    this.say('croak', this.F.zap + up + 0.1, () => audio.croak());
+    this.say('leap', this.F.zap + off, () => audio.ribbit());
   }
   // A storm cloud over him, her lightning: he stands there black with soot, smoking, and then goes up like a cork.
   boltTop(tau, dt) {
     const P = this.prince, strike = 0.45, go = 0.95;
     this.cloud = clamp(tau / 0.35, 0, 1) * (1 - clamp((tau - 1.1) / 0.4, 0, 1));
-    this.say('cloud', FINALE.zap, () => audio.thunderWarn());
+    this.say('cloud', this.F.zap, () => audio.thunderWarn());
     if (tau < strike) { P.pose = 'standing'; return; }
     P.tint = FINALE.soot; P.pose = 'falling';
     if (tau < strike + 0.25) {
@@ -385,9 +506,9 @@ export class Finale {
     if (tau < go) { P.u = 34 * Math.abs(Math.sin((tau - strike) / (go - strike) * Math.PI)); P.behind = true; }
     else { const k = tau - go; P.u = 0.5 * 5600 * k * k; P.behind = P.u < BALCONY.rail + 8; if (k > 0.5) this.twinkle = clamp(1 - (k - 0.5) / 0.5, 0, 1); }
     if (this.rng.range(0, 1) < dt * (tau < go ? 26 : 50)) this.spark(P.x + this.rng.range(-26, 26), P.u + this.fig.h * (tau < go ? 0.9 : 0.1), 40, 0.7, 120, SMOKE, 14);
-    this.say('bolt', FINALE.zap + strike, () => { audio.thunderCrack(); this.jolt = 9; });
-    this.say('cork', FINALE.zap + go, () => audio.whoosh());
-    this.say('gone', FINALE.zap + go + 0.5, () => audio.twinkle());
+    this.say('bolt', this.F.zap + strike, () => { audio.thunderCrack(); this.jolt = 9; });
+    this.say('cork', this.F.zap + go, () => audio.whoosh());
+    this.say('gone', this.F.zap + go + 0.5, () => audio.twinkle());
   }
   // Gone in a puff of smoke.
   poofTop(tau) {
@@ -395,7 +516,62 @@ export class Finale {
     if (tau < gone) { P.pose = 'falling'; for (let n = 0; n < 4; n++) { const a = this.rng.range(0, TAU), r = 160 * (1 - tau / gone); this.spark(P.x + Math.cos(a) * r, mid + Math.sin(a) * r, 20, 0.15); } return; }
     P.form = 'none';
     if (tau < gone + 0.2) this.flash = [FINALE.magic[0], 0.35 * (1 - (tau - gone) / 0.2)];
-    this.say('poof', FINALE.zap + gone, () => { audio.poof(); this.jolt = 4; this.burst(P.x, mid, 26, 300, 0.8, PUFF, 30); });
+    this.say('poof', this.F.zap + gone, () => { audio.poof(); this.jolt = 4; this.burst(P.x, mid, 26, 300, 0.8, PUFF, 30); });
+  }
+
+  // --- her tricks, a top on the way (`again`): how he gets back onto the floor under where the balcony was.
+  // `b`: seconds since the tower stood (before it: negative); `tau`: since her trick began. He is the scene's own
+  // figure still (`prince`), in its measures; AGAIN.back after the tower stands he is the round's own (rejoin).
+  // Where on that floor, in the world: for what the round's own dust and sparks show.
+  floorX() { return this.m * this.land.x; }
+  // The bubble floats down with him and bursts over the floor.
+  bubbleBack(b) {
+    const P = this.prince, L = this.land, F = this.F, k = clamp((b + F.lead.bubble) / F.lead.bubble, 0, 1), e = easeInOutCubic(k);
+    P.pose = 'falling'; P.bubble = b < 0.06 ? 1 : 0;
+    P.x = lerp(-236, L.x, e) + Math.sin(this.t * 1.3) * 8 * (1 - e);
+    P.u = lerp(200, L.u + 120, e) + Math.sin(this.t * 2.1) * 6 * (1 - e);
+    this.say('pop', this.cut + 0.06, () => { audio.bubblePop(); this.real.particles.sparkles(this.floorX(), L.y + 120 + this.fig.h * 0.5, 14, FINALE.magic[0]); });
+  }
+  // He comes down head over heels, sits there and sees stars.
+  shoveBack(b) {
+    const P = this.prince, L = this.land, down = this.F.lead.shove, k = clamp((b + down) / down, 0, 1);
+    this.say('tumble', this.cut - down + 0.05, () => audio.whistle(down - 0.1));
+    if (k < 1) { P.x = lerp(L.x - 150, L.x, k); P.u = lerp(L.u + L.top + 200, L.u, k * k); P.rot = (1 - k) * TAU * 2.5; P.pose = 'falling'; return; }
+    P.x = L.x; P.u = L.u; P.pose = 'hurt'; P.dizzy = true; P.rot = Math.sin(this.t * 9) * 0.07; P.sq = clamp(1 - b / 0.15, 0, 1);
+    this.say('thump', this.cut, () => { audio.bonk(); this.real.particles.landingDust(this.floorX(), L.y, 2.2); this.jolt = 7; });
+    this.say('dizzy', this.cut + 0.3, () => audio.daze());
+  }
+  // The frog leaps off the rail and comes down on the floor, sits there, hops twice toward the tower as it comes
+  // to a stand, and is himself again in a puff.
+  frogBack(b, dt, tau) {
+    const P = this.prince, L = this.land, k = tau - 1.4, from = L.x - 90;
+    const kLand = (520 + Math.sqrt(520 * 520 + 4 * 850 * (BALCONY.rail - L.u))) / 1700;      // (when its leap is down at the floor)
+    P.form = 'frog';
+    if (k < kLand) { P.x = lerp(-BALCONY.stand, from, k / kLand); P.u = BALCONY.rail + 520 * k - 850 * k * k; P.leap = true; }
+    else if (b < -1) { P.x = from; P.u = L.u; }
+    else if (b < 0) { const n = Math.floor((b + 1) / 0.5), p = ((b + 1) % 0.5) / 0.5; P.x = from + 45 * (n + p); P.u = L.u + 4 * 70 * p * (1 - p); P.leap = p > 0.08 && p < 0.92; }
+    else { P.form = 'prince'; P.pose = 'standing'; P.x = L.x; P.u = L.u; }
+    this.frogSat = k >= kLand + 0.15 && b < -1.05;      // ("Ribbit!", while it sits there)
+    this.say('plop', this.F.zap + 1.4 + kLand, () => { audio.croak(); this.real.particles.landingDust(this.m * from, L.y, 0.8); });
+    this.say('hop', this.cut - 0.5, () => audio.ribbit());
+    this.say('back', this.cut, () => { audio.poof(); this.real.particles.cloudPuff(this.floorX(), L.y + this.fig.h * 0.4, 150, 14); this.real.particles.sparkles(this.floorX(), L.y + this.fig.h * 0.5, 14, FINALE.magic[0]); });
+  }
+  // He comes down as fast as he went up, black with soot; it wears off.
+  boltBack(b) {
+    const P = this.prince, L = this.land, from = -this.F.lead.bolt, down = from + 0.55;
+    P.x = L.x; P.tint = mixHex(FINALE.soot, '#ffffff', clamp((b + 0.5) / 0.8, 0, 1));
+    this.say('down', this.cut + from, () => audio.whistle(down - from));
+    if (b < down) { const k = clamp((b - from) / (down - from), 0, 1); P.u = lerp(L.u + L.top + 200, L.u, k * k); P.pose = 'falling'; return; }
+    P.u = L.u; P.pose = 'standing'; P.sq = clamp(1 - (b - down) / 0.18, 0, 1);
+    if (b < -0.1 && this.rng.range(0, 1) < 0.3) this.spark(P.x + this.rng.range(-26, 26), P.u + this.fig.h * 0.8, 40, 0.7, 120, SMOKE, 14);
+    this.say('crash', this.cut + down, () => { audio.bonk(); this.real.particles.landingDust(this.floorX(), L.y, 2.6); this.jolt = 8; });
+  }
+  // Out of a puff of smoke, a little above the floor.
+  poofBack(b) {
+    const P = this.prince, L = this.land;
+    P.x = L.x; P.u = L.u + 80; P.pose = 'falling';
+    if (b < 0) P.form = 'none';
+    this.say('out', this.cut, () => { audio.poof(); this.real.particles.cloudPuff(this.floorX(), L.y + 80 + this.fig.h * 0.5, 170, 16); this.real.particles.sparkles(this.floorX(), L.y + 80 + this.fig.h * 0.5, 16, FINALE.magic[0]); });
   }
 
   // --- the lawn -----------------------------------------------------------------
@@ -519,19 +695,20 @@ export class Finale {
   }
 
   draw(g) {
-    const F = FINALE, t = this.t;
+    const F = this.F, t = this.t;
     if (this.lawn) this.drawLawn(g); else this.drawTop(g);
     // out of black at the start (shown by itself), through black to the lawn, and through black when the rest is skipped
-    let black = this.lawn ? 1 - clamp(this.lawnT / F.black, 0, 1) : Math.max(this.live ? 0 : 1 - clamp(t / F.fadeIn, 0, 1), clamp((t - this.cut) / F.black, 0, 1));
+    // (a top on the way has no lawn to close for)
+    let black = this.again ? 0 : this.lawn ? 1 - clamp(this.lawnT / F.black, 0, 1) : Math.max(this.live ? 0 : 1 - clamp(t / F.fadeIn, 0, 1), clamp((t - this.cut) / F.black, 0, 1));
     if (this.skipT != null) black = Math.max(black, this.skipT < F.skipFade ? this.skipT / F.skipFade : 1 - clamp((this.skipT - F.skipFade) / F.skipFade, 0, 1));
     if (black > 0) { g.layer('hud'); g.rect(0, 0, W, H, '#0b0a12', black); }
   }
 
   drawTop(g) {
-    const F = FINALE, t = this.t, show = this.show, cam = show.cam, art = this.game.art, m = this.m, P = this.prince, Wt = this.witch;
+    const F = this.F, t = this.t, show = this.show, cam = show.cam, art = this.game.art, m = this.m, P = this.prince, Wt = this.witch;
     show.draw(g);
     const cx = W / 2 + cam.ox;
-    const fy = H - (this.floorLy - (toLayer(cam.y) - cam.rise)) + cam.oy;      // her balcony's floor in the picture, wherever the tower has taken it
+    const fy = H - (this.floorLy - (toLayer(cam.y) - this.rise)) + cam.oy;     // her balcony's floor in the picture, wherever the tower has taken it
     const ground = this.fy0 + (cam.y - this.cam0) + cam.oy;                    // and where it was: what is not on the tower stays there
     const arrive = F.grow + F.growT, growing = t >= F.grow;
     g.layer('world');
@@ -567,16 +744,28 @@ export class Finale {
       g.blit(art.creatures.heart, cx + h.x + Math.sin(h.t * 4 + h.ph) * 10, fy - h.u, { sx: s, sy: s, alpha: clamp((1 - k) * 3, 0, 1), glow: 0.5 });
     }
     // the witch on her broom (she goes up with the tower), and the wind of her dive
+    // (a top on the way: the angrier she is, the redder, and she shakes while she speaks)
+    const speaks = (t > F.halt[0] && t < F.halt[1]) || (t > F.growSay[0] && t < F.growSay[1]), A = AGAIN.anger;
+    const shake = this.again && speaks ? Math.round(Math.sin(t * 41)) * A.shake[this.anger] : 0;
     if (Wt.seen) {
-      const wx = cx + m * Wt.x, wy = fy - Wt.u, left = Wt.left === (m > 0);
+      const wx = cx + m * Wt.x + shake, wy = fy - Wt.u, left = Wt.left === (m > 0);
       if (this.gust > 0) for (let i = 0; i < 4; i++) g.blit(art.wind.curls[i % 3], wx + (left ? 1 : -1) * (70 + i * 46), wy + 14 + Math.sin(t * 20 + i * 2) * 16, { alpha: this.gust * (1 - i * 0.2), flip: !left });
-      if (wy > -200) g.blit((left ? art.creatures.witchL : art.creatures.witchR)[Math.floor(t * 7) % 2], wx, wy);
+      // (her anger: a red light about her, and the marks of it over her hat, one after the other)
+      if (this.again && this.anger && wy > -200 && wy < H + 200) {
+        g.halo(wx, wy - 50, 150, A.red, A.glow[this.anger] * (0.75 + 0.25 * Math.sin(t * 11)), { glow: 0.7 });
+        for (let i = 0; i < A.marks[this.anger]; i++) {
+          if (Math.sin(t * 9 + i * 2.1) < -0.2) continue;
+          const mx = wx + [50, -76, 68][i], my = wy - [98, 76, 50][i];      // (beside her hat and her face: her speech bubble is over the hat)
+          for (const [x, y] of A.mark) g.rect(mx + x * 4, my + y * 4, 4, 4, A.ink, 1, { glow: 0.6 });
+        }
+      }
+      if (wy > -200) g.blit((left ? art.creatures.witchL : art.creatures.witchR)[Math.floor(t * 7) % 2], wx, wy, this.again && A.tint[this.anger] ? { tint: mixHex('#ffffff', A.red, A.tint[this.anger]) } : undefined);
     }
     // her magic, smoke, dust
     for (const s of this.sparks) { const k = 1 - s.t / s.life, z = Math.max(4, Math.round(s.s * k / 4) * 4); g.rect(Math.round(cx + m * s.x - z / 2), Math.round(ground - s.y - z / 2), z, z, s.c, Math.min(1, k * 2), { glow: 1 }); }
     // the air rushing past while the tower grows
     if (this.speed > 1200) {
-      const a = clamp((this.speed - 1200) / 5000, 0, 1), ride = cam.y - this.cam0;
+      const a = clamp((this.speed - 1200) / 5000, 0, 1), ride = this.again ? this.rise / PARALLAX_TOWER : cam.y - this.cam0;
       for (let i = 0; i < 16; i++) {
         const len = 160 + ((i * 53) % 7) * 60 + a * 260, span = H + len;
         g.rect((i * 151 + 37) % W, ((i * 211 + ride * (0.5 + (i % 5) * 0.12)) % span) - len, 4, len, i % 3 ? '#ffffff' : F.magic[0], 0.12 + 0.22 * a);
@@ -584,18 +773,29 @@ export class Finale {
     }
     g.layer('hud');
     // her light over the picture, and the flash of her trick
-    const veil = clamp((t - F.witch) / 0.6, 0, 1);
+    const veil = clamp((t - F.witch) / 0.6, 0, 1) * (this.again ? 1 - clamp((t - arrive + 0.6) / 0.6, 0, 1) : 1);      // (a top on the way: it lifts as the tower comes to a stand)
     if (veil > 0) g.rect(0, 0, W, H, F.veil[0], F.veil[1] * veil);
     if (this.flash) g.rect(0, 0, W, H, this.flash[0], this.flash[1]);
     // the ribbon: which tower he has climbed
     const Rb = F.ribbon;
     if (t > Rb[0] && t < Rb[1] + 0.3) {
-      const set = art.logo.gold2, word = `TOWER ${this.tower}`, w = Math.ceil((wordWidth(set, word) + 2 * TAIL + 72) / 8) * 8, h = 80;
+      const set = art.logo.gold2, word = this.again ? 'RAPUNZEL' : `TOWER ${this.tower}`, w = Math.ceil((wordWidth(set, word) + 2 * TAIL + 72) / 8) * 8, h = 80;
       const k = clamp((t - Rb[0]) / 0.35, 0, 1), out = clamp((t - Rb[1]) / 0.3, 0, 1);
       const y = Math.round((SAFE.top + 48 - 300 * (1 - easeOutBack(k, 1.1)) - 300 * out * out) / 4) * 4, x = Math.round((W - w) / 8) * 4;
       drawRibbon(g, x, y, w, h, { t });
       drawWord(g, set, word, W / 2, y + h / 2 + set.body / 2 - 2, { glow: 0.3 });
-      g.text('climbed!', W / 2, y + h + 34, 24, C.gold, 'center', true, { alpha: clamp((t - Rb[0] - 0.3) / 0.2, 0, 1) * (1 - out) });
+      const sub = clamp((t - Rb[0] - 0.3) / 0.2, 0, 1) * (1 - out);
+      g.text(this.again ? (this.again > 1 ? `reached ${this.again} times! ${this.at} m` : `reached at ${this.at} m!`) : 'climbed!', W / 2, y + h + 34, 24, C.gold, 'center', true, { alpha: sub });
+      // (a top on the way: what she gives him, in the stars' place: his hearts, and a life more or suns)
+      if (this.again && this.gift) {
+        const G = this.gift, p = clamp((t - Rb[0] - 0.55) / 0.2, 0, 1), s = easeOutBack(p), gy = y + h + 84, who = art[this.fig.art];
+        if (p > 0) {
+          for (let i = 0; i < 3; i++) g.blit(art.creatures.heart, W / 2 - 150 + i * 44, gy, { sx: 0.8 * s, sy: 0.8 * s, alpha: 1 - out, glow: 0.5 });
+          g.text('+', W / 2 + 4, gy + 10, 28, '#ffffff', 'center', true, { alpha: p * (1 - out) });
+          if (G.life && who.life) { const k = (who.lifeScale || 0.5) * 1.3; g.blit(who.life, W / 2 + 70, gy + 22, { sx: k * s, sy: k * s, alpha: 1 - out }); g.text(`${G.life} life`, W / 2 + 104, gy + 10, 24, '#ffd0dc', 'left', true, { alpha: p * (1 - out) }); }
+          else g.text(`${G.suns} suns`, W / 2 + 40, gy + 10, 24, C.gold, 'left', true, { alpha: p * (1 - out) });
+        }
+      }
       // the stars of this climb, one after the other
       if (this.stars) for (let i = 0; i < 3; i++) {
         const p = clamp((t - Rb[0] - 0.5 - i * 0.22) / 0.2, 0, 1), s = i < this.stars ? easeOutBack(p) : p;
@@ -608,10 +808,11 @@ export class Finale {
     const say = (text, T, x, y, tx, ty) => { if (t > T[0] && t < T[1]) { const w = 26 * text.length + 44; speech(g, text, clamp(x, w / 2 + 12, W - w / 2 - 12), y, tx, ty, clamp((t - T[0]) / 0.22, 0, 1), clamp((T[1] - t) / 0.2, 0, 1)); } };
     const rx = cx + m * this.rap.x, head = fy - RAPUNZEL_H, wx = cx + m * Wt.x, wy = fy - Wt.u;
     say(this.line('hero'), F.hero, rx + m * 150, head - 96, rx + m * 30, head - 6);
-    say(this.line('halt'), F.halt, wx + m * 40, wy - 150, wx - m * 10, wy - 60);
+    say(this.line('halt'), F.halt, wx + m * 40 + shake, wy - 150, wx - m * 10, wy - 60);
     say(TRICKS[this.trick].word, F.spell, wx + m * 40, wy - 150, wx - m * 10, wy - 60);
-    say(this.line('grow'), F.growSay, wx - m * 60, wy - 150, wx - m * 10, wy - 60);
+    say(this.line('grow'), F.growSay, wx - m * 60 + shake, wy - 150, wx - m * 10, wy - 60);
     if (this.trick === 'frog' && P.form === 'frog') say('Ribbit?', [F.zap + 0.85, F.zap + 1.4], cx + m * (P.x - 130), ground - P.u - 150, cx + m * (P.x - 20), ground - P.u - 56);
+    if (this.again && this.frogSat) speech(g, 'Ribbit!', clamp(cx + m * (P.x + 130), 120, W - 120), ground - P.u - 150, cx + m * (P.x + 20), ground - P.u - 56, 1, 1);
     if (head > -260) say(this.line('call'), [F.grow + 0.5, this.cut], rx + m * 130, Math.max(180, head - 96), rx + m * 30, head - 6);
     if (this.hint && t > 1.6 && t < this.cut - 0.4 && this.skipT == null) g.text('tap to skip', W / 2, H - 44 - SAFE.bottom, 14, '#ffffff', 'center', true, { alpha: 0.75 });
   }

@@ -184,10 +184,26 @@ export const FLOW = {
   // flowerpot, a flask. Not the hedgehog (the boost turns him over) nor the snapping plant's open mouth (it shuts
   // on its beat).
   pogo: true,
+  // Rapunzel in the endless tower (Simon: can reaching her be built into the endless mode?): the tower without
+  // end has a top after all, again and again, and each time the witch makes it higher. Her balcony stands over a
+  // rest's floor outside (level.js `top`, makeRow): the first rest from `first` px on, the next one `gap` px
+  // further and each time `more` px further still (due at 250, 600, 1040, 1570, 2190, 2900 m: the floors at about
+  // 258, 617, 1065, 1605, 2238 and 2957 m). The wall ends
+  // above it under the roof, so it is the only way on, and the picture stops with that floor as at a stage's end
+  // (`shown`, `doorGap`); `late`: this far under it nothing long is begun and no door stands. He lands on it: all
+  // his hearts and the boost full, `life` lives more (up to `lives`; who has those, or climbs with one life and
+  // so without the good fairy, gets `suns` suns), and the
+  // witch, angrier each time, gets him off it and makes the tower grow, up out of the picture (finale.js, `again`);
+  // he is set down on the floor under it and climbs on from the height he had (world.js reachTop, passTop).
+  // `shield`: seconds nothing touches him then. null: the tower has no top, as it was
+  top: { first: 25000, gap: 35000, more: 9000, shown: 110, doorGap: 270, late: 1500, life: 1, lives: 5, suns: 10, shield: 2 },
 };
 
 // ?flow=0 (read here and not with the other helpers in dev.js: the world's first rows are built before those are read)
 if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) FLOW.on = false;
+// ?rapunzel=0: the endless tower without her balconies on the way (`top`), to compare and for the checks that build
+// the tower ahead (read here for the same reason)
+if (typeof location !== 'undefined' && /[?&]rapunzel=0(&|$)/.test(location.search)) FLOW.top = null;
 
 // Where a crow turns (px from the middle).
 export const crowTurn = () => W / 2 - FLOW.crow.edge;

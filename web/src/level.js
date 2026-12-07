@@ -9,7 +9,7 @@ import { hatchesBetween, pillarTile, hasDoor, HATCH, PLAIN } from './pillars.js'
 import { STONE_STYLE, STAIR } from './art/interior.js';
 import { placeOf } from './places.js';
 import { VAULT } from './vault.js';
-import { stageAt, stagePacing } from './stages.js';
+import { stageAt, stagePacing, STAGES } from './stages.js';
 import { layLessons, LESSONS, BOUNCE_REACH } from './lessons.js';
 import { TILE_H } from './art/tiles.js';
 import { FLOW } from './flow.js';
@@ -129,6 +129,8 @@ export function pacingAt(y) {
 // peak is than where the budget's line ends (1 there and below; Level.waveGrow). `enemy` is in the pacing's
 // units (the budget divides by PACE_MEAN): over a whole stretch it is PACE_MEAN x `level` on average, as the
 // old rise's was, so that below the line's end a stretch has as many creatures as before, in another order.
+// Rapunzel in the endless tower (flow.js `top`): from which height her balcony is due the i-th time (0 the first).
+export const topDue = (i) => { const F = FLOW.top; return F.first + i * F.gap + F.more * i * (i - 1) / 2; };
 const waveMean = (V) => { const end = PACE_CYCLE - PACE_BREATHER; return (V.intro * V.calm + (V.peakAt - V.intro) * (V.calm + 1) / 2 + (end - V.peakAt) * (1 + V.tail) / 2) / PACE_CYCLE; };
 export function wavePacing(y, grow = 1, room = null) {
   const V = FLOW.wave, A = room ? room.arc : null, end = A ? A.climb : PACE_CYCLE - PACE_BREATHER;
@@ -367,6 +369,7 @@ export class Level {
     this.rngVisit = rng;         // which room is behind a door of the endless tower, where its door out is, whether it has a treasury (flow.js `visit`)
     this.visit = null;           // the room he is in behind a door of the endless tower (enterVisit), or null
     this.forceVisit = null;      // dev: every door leads into this room (a key of VISITS)
+    this.top = null;             // Rapunzel's balcony in the endless tower, the next one (flow.js `top`): { n: the how-manieth he reaches in this climb, i: which of the heights, due, floorY, end }; null: the tower has none
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
     this.nextChimneyY = Infinity; // dev: a fireplace, the way into the chimney (chimney.js), in the first row from this height on
     this.forcePlan = null;       // dev: every treasury begins with this section (vault.js SECTIONS)
@@ -601,6 +604,7 @@ export class Level {
     this.visitBag = [];
     this.visitLast = null;
     this.visitN = 0;
+    this.top = FLOW.top && FLOW.on && !this.route ? { n: 1, i: 0, due: topDue(0), floorY: 0, end: null } : null;      // (flow.js `top`: Rapunzel's balcony, the first one)
     this.flowY = 0;              // the height the budget was last counted up to
     this.flowLast = null;        // the kind that stood last (not the same again if another is there)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
@@ -783,6 +787,40 @@ export class Level {
   }
   // He left the room's rows for the treasury (the world cleared them): what stood of its end is gone with them.
   clearVisitEnd() { if (this.visit) { this.visit.end = null; this.endNext = null; } }
+
+  // --- Rapunzel in the endless tower (flow.js `top`) -----------------------------
+  // Her balcony is due at a height, `due`, and stands over the first rest's floor outside from there on (makeRow:
+  // `topRow` the floor, then her balcony as a stage's last door, `end`), with no row above it: the tower ends there.
+  // The top that is being built or waited for, outside and in the endless tower's flow; else null.
+  topPlan() { const tp = this.top; return tp && FLOW.top && this.flow && !this.stage && !this.place.inside ? tp : null; }
+  // A round begun at a height (dev.js startAt): the tops that were due below it are not met on top of the start.
+  skipTops(y) { const tp = this.top; if (tp) while (tp.due < y) tp.due = topDue(++tp.i); }
+  // He has been on her balcony and is on the floor under it again (world.js passTop): the witch has made the tower
+  // higher, and its rows go on from that floor (it was a rest's: no second one, and no door right above it). The
+  // next top is further above this one than this one was above the last.
+  passTop(gap) {
+    const tp = this.top, F = FLOW.top, y = tp.floorY;
+    this.endNext = null;
+    this.restartFrom(y, gap);
+    this.top = { n: tp.n + 1, i: tp.i + 1, due: Math.max(topDue(tp.i + 1), y + F.gap * 0.6), floorY: 0, end: null };
+    if (this.gates) this.nextGateY = Math.max(this.nextGateY, y + 2000);
+    return this.top;
+  }
+  // How high her balcony stands (px), for whoever says it; where it does not stand yet, about: over the first
+  // rest's floor from the height it is due at (by the tower's stretches; a room on the way may put it off).
+  // `after`: the one after the top that stands.
+  topGuess(after = false) {
+    const tp = this.top, F = FLOW.top;
+    if (!tp) return 0;
+    if (tp.end && !after) return tp.end.door.y;
+    const due = tp.end ? Math.max(topDue(tp.i + 1), tp.floorY + F.gap * 0.6) : tp.due, rest = PACE_CYCLE - PACE_BREATHER;
+    let floor = Math.floor(due / PACE_CYCLE) * PACE_CYCLE + rest;
+    if (floor + PACE_BREATHER <= due) floor += PACE_CYCLE;
+    return Math.max(floor, due) + F.doorGap;
+  }
+  // What stood of the top is gone (he went through a door under it and the world cleared the rows): it is built
+  // again when he is outside once more.
+  clearTopEnd() { if (this.top) { this.top.end = null; this.top.floorY = 0; this.endNext = null; } }
 
   // Is row height y in a dark stretch? And how dark is it at a height (0 to 1)?
   inDark(y) { return this.darks.some((d) => y >= d.from && y <= d.to); }
@@ -1135,9 +1173,13 @@ export class Level {
     // A room behind a door of the endless tower (flow.js `visit`) ends as a stage does: `vis` is the room he is in.
     const st = this.stage;
     const vis = !st && this.visit && FLOW.visit && this.flow && this.place.inside ? this.visit : null;
-    const doorRow = st || vis ? this.endNext : null;
+    // The endless tower's top (flow.js `top`): Rapunzel's balcony is due (`tp`: its plan, outside), and stands as a
+    // tower's does, over a floor across the width (`topRow`, below) with no row above it.
+    const tp = !st && !vis ? this.topPlan() : null;
+    const doorRow = st || vis || tp ? this.endNext : null;
     this.endNext = null;
-    const due = !!st && !st.end && !doorRow && y >= st.to, late = (!!st && y >= st.to - 1500) || (!!vis && y >= vis.due - FLOW.visit.late);
+    const near = !!tp && !tp.end && y >= tp.due - FLOW.top.late;      // (her balcony is due or nearly: nothing long is begun, and no door stands)
+    const due = !!st && !st.end && !doorRow && y >= st.to, late = (!!st && y >= st.to - 1500) || (!!vis && y >= vis.due - FLOW.visit.late) || near;
     // Plan a braid cut: never in a stretch that starts or ends in a breather.
     if (!late && !this.cutPlan && !this.flockPlan && !this.flockNext && y >= this.nextCutY && this.zoneMul(y, 'scissors') > 0 && !this.pacingAt(y).breather && !this.pacingAt(y + CUT_AHEAD + CUT_MARGIN).breather) {
       this.cutPlan = { from: y, yc: y + CUT_AHEAD, until: y + CUT_AHEAD + CUT_MARGIN, fired: false };
@@ -1158,7 +1200,7 @@ export class Level {
     // A stage's last floor: across the whole width, like a flock's.
     const endRow = due && !flockRow && !this.flockPlan && !this.cutPlan && !dark;
     // A gate: its landing on one side, a healthy branch on the other.
-    const gateRow = !flockRow && !this.flockPlan && !this.cutPlan && !dark && y >= this.nextGateY;
+    const gateRow = !flockRow && !this.flockPlan && !this.cutPlan && !dark && y >= this.nextGateY && !near && !doorRow;
     // A golden door: the same row as a gate's, on its own plan.
     const hearth = y >= this.nextChimneyY;      // (a fireplace, the way into the chimney: a golden door's row, not on its plan)
     if (vis && y >= this.nextVaultY && y + VAULT.rise + 600 >= vis.due) this.nextVaultY = Infinity;      // (a room behind a door: no golden door so late that the treasury would let him out above the room's end)
@@ -1171,7 +1213,10 @@ export class Level {
     // A room's last floor: the rest's floor that is due (without the waves, or should that rest have gone by
     // without one, the first row from there on that nothing else has a claim to). The door stands over it.
     const outRow = !!vis && !vis.end && !doorRow && y >= vis.due && !flockRow && !this.flockPlan && !this.cutPlan && !gateRow && !vaultRow && (restRow || !(V && V.floor) || y >= vis.due + PACE_BREATHER);
-    const solid = !!flockRow || endRow || restRow || outRow;      // this row is a floor
+    // The floor under Rapunzel's balcony in the endless tower: the first rest's floor from the height she is due at
+    // (without the waves: the first row of a rest that nothing else has a claim to). Her gift is hers to give.
+    const topRow = !!tp && !tp.end && !doorRow && y >= tp.due && (restRow || (!(V && V.floor) && !!P0.breather && !flockRow && !this.flockPlan && !this.cutPlan && !vaultRow));
+    const solid = !!flockRow || endRow || restRow || outRow || topRow;      // this row is a floor
     const P = solid || doorRow || gateRow || vaultRow ? { ...P0, dry: 0, short: 0, enemy: 0 }      // a flock's floors, a gate's row, a stage's end: nothing crumbles, nothing small, nobody on them
       : dark ? { ...P0, dry: 0, short: 0, enemy: P0.enemy * 0.7, lantern: P0.lantern * 2.2 }   // in the dark: nothing crumbles, nothing small, fewer creatures, more lanterns
       : this.inCut(y) ? { ...P0, dry: 0 } : P0;                      // no crumbling branch where the ribbons will go
@@ -1305,7 +1350,7 @@ export class Level {
       }
       const py = y + (kinds.length > 1 ? r.int(-16, 16) : 0);
       // (a stage's door is met with the camera resting on the floor under it, not where the climb would have taken it)
-      if (kind === 'ribbon' || kind === 'bow' || kind === 'balcony' || kind === 'gate' || kind === 'bower') opts.ly = Platform.worldToLayer(py, Platform.layerFactor(kind), doorRow ? (st ? st.floorY - this.route.floorShown : vis.floorY - FLOW.visit.shown) : arrivalCam);
+      if (kind === 'ribbon' || kind === 'bow' || kind === 'balcony' || kind === 'gate' || kind === 'bower') opts.ly = Platform.worldToLayer(py, Platform.layerFactor(kind), doorRow ? (st ? st.floorY - this.route.floorShown : vis ? vis.floorY - FLOW.visit.shown : tp.floorY - FLOW.top.shown) : arrivalCam);
       const p = new Platform(kind, py, opts);
       platforms.push(p);
       if (p.cloud === 'storm') this.world.enemies.push(new Lightning(p, this.child()));
@@ -1320,10 +1365,12 @@ export class Level {
       // The stage ends here: its door (at a tower's top, Rapunzel's balcony), and no row above it. (The world keeps
       // the camera on the floor below until he has gone through.)
       // (a room behind a door of the endless tower ends so too: its door leads out, `leave`)
+      // (and the endless tower's top: Rapunzel's balcony, flow.js `top`; the witch makes the tower higher, passTop)
       if (st) { platforms[0].exit = !st.top; st.end = { floorY: st.floorY, door: platforms[0], top: !!st.top }; }
-      else { platforms[0].leave = true; vis.end = { floorY: vis.floorY, door: platforms[0] }; }
+      else if (vis) { platforms[0].leave = true; vis.end = { floorY: vis.floorY, door: platforms[0] }; }
+      else tp.end = { floorY: tp.floorY, door: platforms[0], said: false };
       this.lastSafeY = y; this.nextY = Infinity; this.rowIndex++;
-      if (st) this.world.onStageEnd(st); else this.world.onVisitEnd(vis);
+      if (st) this.world.onStageEnd(st); else if (vis) this.world.onVisitEnd(vis); else this.world.onTopEnd(tp);
       return;
     }
     // A gallery's door covers the pillar where it stands: a pike guard who
@@ -1337,8 +1384,9 @@ export class Level {
     if (restRow) {
       this.restFloor = stretch; this.restFloorY = y;
       for (const p of platforms) p.rest = true;
-      this.gifts.push({ x: this.rngHearts.sign() * this.rngHearts.range(V.gift[0], V.gift[1]), y });
+      if (!topRow) this.gifts.push({ x: this.rngHearts.sign() * this.rngHearts.range(V.gift[0], V.gift[1]), y });
     }
+    if (topRow) for (const p of platforms) p.under = true;      // (the floor under her balcony: where he is set down again, world.js passTop)
 
     // --- enemies -----------------------------------------------------------
     let gapMin = T.gap[0] * BEAT * P.gap, gapMax = T.gap[1] * BEAT * P.gap;
@@ -1397,6 +1445,15 @@ export class Level {
       this.nextLayout = null;
       vis.floorY = y;
       this.endNext = this.rngVisit.chance(0.5) ? 'gateL' : 'gateR';
+    } else if (topRow) {
+      // the endless tower's top: her balcony over this floor, in the middle, as at a tower's
+      gap = FLOW.top.doorGap;
+      this.nextLayout = null;
+      tp.floorY = y;
+      const f = Platform.layerFactor('bower'), rest = y - FLOW.top.shown, B = STAGES.topBelow;
+      const ly = Platform.worldToLayer(y + gap, f, rest);
+      gap += Math.round((ly + B) / TILE_H) * TILE_H - B - ly;
+      this.endNext = 'bower';
     }
     const bounceVy = kinds.includes('bow') || kinds.includes('bell') ? SPRING_VY : platforms.every((p) => p.dry) ? WEAK_JUMP_VY : JUMP_VY;
     this.prevRowY = y; this.prevRowApex = bounceVy * bounceVy / (2 * GRAVITY);

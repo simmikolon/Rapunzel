@@ -397,15 +397,18 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   { const land = world.onPlayerLand.bind(world); world.onPlayerLand = (pl, q) => { bot.home = null; land(pl, q); }; }      // (down again after her bubble: it plays on)
   { const die = world.onPlayerDie.bind(world); world.onPlayerDie = (pl, cause) => { if (t - letGoAt < 3) stats.fairyAgain++; die(pl, cause); }; }
   // towers: he lands on Rapunzel's balcony, and (no scene here) is at the next tower's foot at once
-  stats.towers = 0;
+  // (in the endless tower her balcony is a top on the way, flow.js `top`: the witch makes the tower higher at
+  // once, and he is on the floor under it and climbs on; counted: at which heights, and what she gave)
+  stats.towers = 0; stats.tops = []; stats.topLives = 0; stats.topHearts = 0;
   let topDue = false;
   world.onTop = () => { topDue = true; };
+  world.onTopGift = (pl, gift) => { stats.tops.push(Math.round(gift.y / 100)); stats.topLives += gift.life; if (gift.hearts) stats.topHearts++; };
   while (!world.over && t < maxTime && world.climbM < cap) {
     bot.step(STEP);
     input.tick(STEP, world.player);
     world.update(STEP);
     t += STEP;
-    if (topDue) { topDue = false; stats.towers++; world.nextTower(); world.start(); }
+    if (topDue) { topDue = false; if (world.route) { stats.towers++; world.nextTower(); world.start(); } else world.passTop(); }
     if (world.player.power) stats.powerTime += STEP;
     for (const k of world.pickups) if (k.kind === 'power' && !seenPowers.has(k.id)) { seenPowers.add(k.id); if (k.y <= world.player.maxY + 1400) stats.powerSpawns++; else seenPowers.delete(k.id); }
     for (const q of world.platforms) if (q.kind === 'gate' && q.gold === 'in' && !seenDoors.has(q.id) && q.y < world.player.maxY + 500) { seenDoors.add(q.id); stats.vaultDoors++; }
@@ -504,6 +507,8 @@ function summarize(all, cfg) {
     hitsByPhase: [0, 1, 2, 3, 4, 5].map((i) => all.reduce((a, q) => a + q.hitsByPhase[i], 0)), wave: !!(FLOW.on && FLOW.wave && !cfg.stages),
     hitsIntro: all.reduce((o, q) => { for (const k of Object.keys(q.hitsIntro)) o[k] = (o[k] || 0) + q.hitsIntro[k]; return o; }, {}), hitsRest: all.reduce((o, q) => { for (const k of Object.keys(q.hitsRest)) o[k] = (o[k] || 0) + q.hitsRest[k]; return o; }, {}),
     restHearts: total('restHearts'), restLanterns: total('restLanterns'), restTaken: total('restTaken'),
+    tops: all.map((q) => (q.tops || []).length), topAt: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => all.map((q) => (q.tops || [])[i]).filter((v) => v != null).sort((a, b) => a - b)).filter((a) => a.length).map((a) => a[Math.floor(a.length / 2)]),
+    topLives: total('topLives'), topHearts: total('topHearts'),
     rooms: total('rooms'), roomsLeft: total('roomsLeft'), roomLen: total('roomsLeft') ? Math.round(total('roomLen') / total('roomsLeft') / 100) : 0,
     roomMin: Math.round(Math.min(...all.map((q) => q.roomMin)) / 100), roomMax: Math.round(Math.max(0, ...all.map((q) => q.roomMax)) / 100),
     roomM: Math.round(total('roomM') / 100), roomHits: total('roomHits'), roomKinds: all.reduce((o, q) => { for (const k of Object.keys(q.roomKinds)) o[k] = (o[k] || 0) + q.roomKinds[k]; return o; }, {}),
@@ -583,6 +588,11 @@ export function formatReport(r) {
   if (r.rooms) {
     const allHits = Object.values(r.hits).reduce((a, b) => a + b, 0), allM = r.climbMean * n, outM = Math.max(1, allM - r.roomM);
     lines.push(`rooms behind the doors: ${r.rooms} entered (${(r.rooms / n).toFixed(1)} a run), ${r.roomsLeft} left by their door; ${r.roomLen} m long on average (${r.roomMin} to ${r.roomMax} m); ${Math.round(100 * r.roomM / Math.max(1, allM))} % of the climb in them; hits per 100 m in them ${(r.roomHits / Math.max(1, r.roomM) * 100).toFixed(2)}, outside ${((allHits - r.roomHits) / outM * 100).toFixed(2)}; which ${JSON.stringify(r.roomKinds)}`);
+  }
+  if (r.tops.some((v) => v > 0)) {
+    const most = Math.max(...r.tops), each = {};
+    for (let k = 1; k <= most; k++) each[k] = pct(r.tops.filter((v) => v >= k).length);
+    lines.push(`Rapunzel reached: ${(r.tops.reduce((a, b) => a + b, 0) / n).toFixed(1)} times a run; runs that reached her each time ${JSON.stringify(each)}, at a median of ${r.topAt.join(', ')} m; she gave ${r.topLives} lives (${(r.topLives / n).toFixed(1)} a run) and filled hearts ${r.topHearts} times`);
   }
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
   if (r.cuckooSprings || r.hits.cuckoo) lines.push(`cuckoos: pecked him ${r.hits.cuckoo || 0} times, a springboard ${r.cuckooSprings} times`);

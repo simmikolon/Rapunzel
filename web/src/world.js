@@ -22,7 +22,7 @@ import { nightAlpha } from './altitude.js';
 import { CAMERA_PLAYER_OFFSET } from './config.js';
 import { POWERS, RAINBOW } from './powerups.js';
 import { placeOf, TREASURY, CHIMNEY } from './places.js';
-import { stageAt } from './stages.js';
+import { stageAt, STAGES } from './stages.js';
 import { furnishVault, CHEST_SUNS } from './vault.js';
 import { furnishChimney } from './chimney.js';
 import { CHIMNEY_LOOK } from './art/chimney.js';
@@ -33,6 +33,7 @@ import { Sun, Treasure, Heart, Lantern } from './pickups.js';
 import { LESSONS } from './lessons.js';
 import { Fairy, FAIRY } from './fairy.js';
 import { FLOW } from './flow.js';
+import { speech } from './speech.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
@@ -149,6 +150,9 @@ export class World {
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
     this.topReached = false;      // he has landed on Rapunzel's balcony, the tower's top (reachTop): the finale is due
     this.bg.top = null;           // (no tower has a top until a tower's last stage has built its end)
+    this.tops = 0;                // how often he has reached Rapunzel in this endless climb (flow.js `top`; reachTop)
+    this.topGift = null;          // what she gave him the last time (giveTop)
+    this.said = null;             // what he says just now, in a bubble over him: { text, t, life } (say)
     this.retries = 0;             // how often he has lost a life this round and gone on (the good fairy has brought him back, or he went on from a door)
     this.fairy.reset();
     this.held = false;            // time stands still: the good fairy has him (updateHeld)
@@ -327,6 +331,7 @@ export class World {
     this.clock += dt;
     if (this.held) { this.updateHeld(dt); return; }      // the good fairy has him: time stands still
     this.time += dt;
+    if (this.said && (this.said.t += dt) >= this.said.life) this.said = null;
     this.countT += dt;
     if (this.started && !this.topReached && !this.over) this.tally.t += dt;
     this.stepStorm(dt);
@@ -369,7 +374,7 @@ export class World {
 
     // Out of the bottom of the picture: a life lost, except in the treasury, on a stage's last floor and in the
     // first tower's lessons (rescue). (Not in a bubble: it comes up from down there.)
-    if (pl.alive && !pl.carried && pl.headY < this.cam.y - 10) { if (!this.vault && !this.atStageEnd && !this.atVisitEnd && !this.inLessons) pl.die('fell'); else this.rescue(); }
+    if (pl.alive && !pl.carried && pl.headY < this.cam.y - 10) { if (!this.vault && !this.atStageEnd && !this.atVisitEnd && !this.atTopEnd && !this.inLessons) pl.die('fell'); else this.rescue(); }
     if (!pl.alive) {
       this.overT += dt;
       // (with a life left he goes on: the good fairy has him, and sooner than the round's end or a door: retry())
@@ -589,6 +594,7 @@ export class World {
     const into = this.flow && !!FLOW.visit && !this.place.inside && !this.place.vault, out = !!gate.leave;
     this.setPlace(this.place.other);
     if (out) this.cam.cap = null;
+    if (!this.route && this.level.top && this.level.top.end) { this.level.clearTopEnd(); this.clearTop(); this.cam.cap = null; }      // (a door under Rapunzel's balcony: what stood of the tower's top is gone with the rows)
     const top = gate.y + 60;
     this.platforms = this.platforms.map((p) => (p === gate || p.kind === 'ground' ? p : p.y > top || !p.landable ? null : this.twin(p))).filter(Boolean);
     this.enemies.length = 0;
@@ -610,6 +616,13 @@ export class World {
   onVisitEnd(vis) { this.cam.cap = vis.end.floorY - FLOW.visit.shown; }
   // He is on a room's last floor or over it: who drops out of the picture there is carried back up (rescue).
   get atVisitEnd() { const v = this.level.visit; return !!v && !!v.end && this.place.inside && !this.vault && this.player.maxY >= v.end.floorY; }
+  // The level has built the endless tower's top (flow.js `top`): the picture stops with the floor under Rapunzel's
+  // balcony, as at a tower's; the wall ends above it, and she stands in her door and waits. Who drops out of the
+  // picture there is carried back up.
+  onTopEnd(tp) { this.cam.cap = tp.end.floorY - FLOW.top.shown; this.raiseTop(tp.end.door); }
+  // About how high her balcony is, the next one he is to reach (m; the HUD says it). 0: the tower has no top.
+  get topGoalM() { return !this.route && FLOW.top && FLOW.on && this.level.top ? Math.round(this.level.topGuess() / 100) : 0; }
+  get atTopEnd() { const tp = this.route ? null : this.level.top; return !!tp && !!tp.end && !this.place.inside && !this.vault && this.player.maxY >= tp.end.floorY; }
   onVisit(pl, room) {}                      // he is in a room behind a door (the simulator counts here)
   onVisitLeft(pl, room, len) {}             // and out of it again, `len` px higher
   onGatePass(pl, gate) {}                   // the simulator counts here
@@ -663,19 +676,67 @@ export class World {
   // door and waits.
   raiseTop(bower) {
     const R = this.art.finale.rapunzel;
-    this.bg.top = { ly: bower.ly + this.route.topBelow, sill: bower.ly, balcony: true, on: (g, x, fy) => g.blit(R.stand, x, fy - Math.round(Math.abs(Math.sin(this.time * 2.2)) * 2) * 4) };
+    this.bg.top = { ly: bower.ly + (this.route || STAGES).topBelow, sill: bower.ly, balcony: true, on: (g, x, fy) => g.blit(R.stand, x, fy - Math.round(Math.abs(Math.sin(this.time * 2.2)) * 2) * 4) };
   }
   clearTop() { this.bg.top = null; this.topReached = false; }
   // He has landed on her balcony: the tower is climbed. He waits there, and
   // nothing can touch him; whoever runs the round shows what happens next
   // (the game: finale.js) and then calls nextTower().
+  // In the endless tower (flow.js `top`) it is a top on the way: she gives him what she has (giveTop), and
+  // whoever runs the round shows the witch making the tower higher (the game: finale.js, `again`) and then calls
+  // passTop().
   reachTop(bower) {
     this.topReached = true;
     this.player.frozen = true;
     this.enemies.length = 0; this.fields.length = 0;
+    if (!this.route) this.giveTop();
     this.onTop(this.player, this.level.stage);
   }
   onTop(pl, stage) {}
+  // What Rapunzel gives him in the endless tower: all his hearts, the boost full, and a life more (FLOW.top `life`,
+  // up to `lives`; who has those gets suns). `topGift` says what it was to whoever shows it.
+  giveTop() {
+    const F = FLOW.top, pl = this.player, missing = pl.hearts < MAX_HEARTS;
+    this.tops++;
+    pl.hearts = MAX_HEARTS; pl.boost = BOOST_CHARGES; pl.boostCooldown = 0;
+    // (a climb of one life is a climb without the good fairy, ?lives=1 and the simulator's measure: none to give there)
+    const life = isFinite(this.lives) && this.endlessLives > 1 ? Math.max(0, Math.min(F.life, F.lives - this.lives)) : 0, suns = life ? 0 : F.suns;
+    this.lives += life; this.suns += suns;
+    this.topGift = { n: this.tops, life, suns, hearts: missing, y: this.level.topGuess() };      // (`y`: how high her balcony stands)
+    this.toasts.length = 0;      // (what was said on the way up is over)
+    this.onTopGift(pl, this.topGift);
+  }
+  onTopGift(pl, gift) {}                     // (the stats and the simulator count here)
+  // The witch has made the endless tower higher (her balcony has gone up out of the picture with it): he is on
+  // the floor under where it was, at `at` (px from the middle, and above that floor) or straight under where he
+  // stood, the picture goes on with him again, and the tower's rows go on from that floor. Nothing touches him
+  // for a moment.
+  passTop(at = null) {
+    const pl = this.player, tp = this.level.top, F = FLOW.top;
+    if (!tp || !tp.end) return;
+    const floorY = tp.end.floorY, bower = tp.end.door;
+    this.platforms = this.platforms.filter((p) => p !== bower);
+    this.clearTop();
+    this.cam.cap = null;
+    // where he comes down: over the nearest thing of that floor
+    const floor = this.platforms.filter((p) => p.under && p.landable && Math.abs(p.y - floorY) < 80);
+    let x = at ? at.x : pl.x, on = null;
+    for (const p of floor) if (!on || Math.abs(clamp(x, p.left + 30, p.right - 30) - x) < Math.abs(clamp(x, on.left + 30, on.right - 30) - x)) on = p;
+    if (on) x = clamp(x, on.left + 30, on.right - 30);
+    pl.frozen = false; pl.landedOn = null; pl.vx = 0; pl.vy = 0; pl.flip = 0;
+    pl.x = x; pl.y = (on ? on.y : floorY) + Math.max(4, at ? at.y : 4); pl.prevY = pl.y;
+    pl.setState('falling');
+    pl.invuln = Math.max(pl.invuln, F.shield);
+    const next = this.level.passTop(BEAT * 0.9);
+    this.level.generateUpTo(this.cam.top + 900);
+    this.nextWitchY = Math.max(this.nextWitchY, pl.maxY + 3000);
+    this.toast(`Rapunzel: ${this.topGoalM} m now!`, '#ffd0dc', 2.6);
+    this.onTopPassed(pl, next);
+  }
+  onTopPassed(pl, next) {}
+  // He says something, in a speech bubble that goes with him for `life` seconds (his answer to Rapunzel as he
+  // climbs on: finale.js rejoin). For the eye only.
+  say(text, life = 1.5) { this.said = { text, t: 0, life }; }
   // The witch has made the tower higher: he is at its foot again, on the
   // lawn, and the next tower's first stage goes up from there. The height
   // begins at nothing again (it is the height in the tower he climbs); what
@@ -1366,6 +1427,9 @@ export class World {
     // A stage's end comes into view: where it goes on is said.
     const st = this.route && this.level.stage;
     if (st && st.end && !st.end.said && pl.maxY > st.end.floorY - 700) { st.end.said = true; this.toast(st.top ? 'To Rapunzel!' : 'To the door!', '#fff2a8', 2); this.audio.hint(); }
+    // (and so does the endless tower's top: flow.js `top`)
+    const tp = this.route ? null : this.level.top;
+    if (tp && tp.end && !tp.end.said && !this.place.inside && pl.maxY > tp.end.floorY - 700) { tp.end.said = true; this.toast('To Rapunzel!', '#fff2a8', 2); this.audio.hint(); }
     // (and so does the end of a room behind a door of the endless tower: flow.js `visit`)
     const vis = this.place.inside ? this.level.visit : null;
     if (vis && vis.end && !vis.end.said && pl.maxY > vis.end.floorY - 700) { vis.end.said = true; this.toast('To the door!', '#fff2a8', 2); this.audio.hint(); }
@@ -1810,6 +1874,10 @@ export class World {
       g.blit(V.bubble, bx, by, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.95, glow: 0.2 });
     }
     this.fairy.draw(g, cam, this.art, this.clock);      // Lady Sparkalot, whose bubble it is when a life was lost
+    if (this.said) {
+      const q = this.said, pl = this.player, px = cam.sx(pl.x), py = cam.sy(pl.y + pl.h), half = 13 * q.text.length + 34, side = px > W / 2 ? -1 : 1;
+      speech(g, q.text, clamp(px + side * 150, half, W - half), py - 96, px + side * 30, py - 10, clamp(q.t / 0.22, 0, 1), clamp((q.life - q.t) / 0.2, 0, 1));
+    }
     this.particles.draw(g, cam);
     this.bg.drawFront(g, cam, this.time);
     this.bg.drawFrontAtmosphere(g, cam, this.time, this);
