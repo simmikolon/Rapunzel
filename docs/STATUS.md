@@ -745,7 +745,9 @@ from the checkout; nothing is on TestFlight yet.
   1000 m) and passed alone three times after. In the run on
   `gameplay/endless-rooms` (45, and `identity.sh`) all passed but
   `wisp.mjs`, at its count again. So too on
-  `gameplay/endless-rapunzel` (46, and `identity.sh`). The checks
+  `gameplay/endless-rapunzel` (46, and `identity.sh`), and again
+  after the popping up was built, when `magpie.mjs` failed by her
+  nest as well (two runs of three: a sun or two too many). The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with

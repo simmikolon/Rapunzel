@@ -8866,7 +8866,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     none made or lost; what is drawn since a mark set smaller about
     a point, its glow with it; a skip before the growth and one in
     the middle of it; nothing popping where nobody shows the tower
-    growing. `sounds.mjs` has the plop.
+    growing. `sounds.mjs` has the plop. All the checks were run
+    after it (46, and `identity.sh`): all pass but the two that
+    fail on `master` too, `wisp.mjs` at its count and `magpie.mjs`
+    by chance at her nest (a sun or two too many: two runs of
+    three here).
   - Seen here in still pictures of a headless browser and in a film
     of frames, the scene stepped by hand: the same tower (seed 7,
     the first balcony at 258 m) as it was and as it is, side by
