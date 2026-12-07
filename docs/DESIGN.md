@@ -488,7 +488,7 @@ is a pool to draw from, not a promise.
   Waves in place of a line, Simon's choice of what to build next
   (`FLOW.wave`, `FLOW.heap`; `level.js` wavePacing, waveGrow,
   flowAdmit, makeRow, pickLayout; `world.js` giveRest, quietAt;
-  `enemies.js` Witch; `gameplay/endless-waves`, not merged). Flow comes
+  `enemies.js` Witch; `gameplay/endless-waves`, merged 2026-12-07). Flow comes
   of tension and of drawing breath, and a stretch had neither: its
   creatures stood at four fifths of their number from its first metre
   and at all of it at its end, a plateau with a gap behind it, and
@@ -523,7 +523,7 @@ is a pool to draw from, not a promise.
   Rooms behind the doors, Simon's wish after playing the waves
   (`FLOW.visit`; `level.js` VISITS, enterVisit, leaveVisit, pickVisit,
   makeRow; `world.js` switchPlace, onVisitEnd, atVisitEnd;
-  `gameplay/endless-rooms`, on top of the waves, not merged). The
+  `gameplay/endless-rooms`, on top of the waves, merged 2026-12-07). The
   endless climb always starts on the lawn: where it starts is no
   choice on the towers' screen any more. A door in the wall leads
   inside as before, and going in stays a choice (the door on one
@@ -2493,7 +2493,7 @@ false bow on the braid that is a moth and flies up.
   above the lessons it is a calm climb to her balcony, with a magpie
   on the way. Decision log, 2026-12-03 (two entries).
 - ✅ a first climb's hints (`src/tips.js`, `hud.js` drawTip; on
-  `element/tutorial-popups`, not merged): what there is to know, said
+  `element/tutorial-popups`, merged 2026-12-07): what there is to know, said
   in the endless climb as it comes. Nothing is laid by hand and the
   picture climbs as it always does (Simon, of the lessons: the camera
   that stands still looks as if the game were so). A hint is a card
@@ -2549,7 +2549,7 @@ its numbers and its open questions is `docs/plans/towers.md`):
   second tower until 2026-12-01),
   with its weather and its doors to choose (the plan;
   the decision log, 2026-11-30). ✅ On `gameplay/endless-default`
-  (2026-12-07, not merged) the switch stands on the endless climb
+  (merged 2026-12-07) the switch stands on the endless climb
   until the towers are chosen: it is what the game is, and the towers
   stay beside it (the decision log, 2026-12-07, the third entry). The
   second climber is off the title and comes back inside the game
@@ -8314,7 +8314,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   in time) and pass alone, three runs each of the latter.
 
 - **2026-12-05: Waves in place of a line** (`gameplay/endless-waves`,
-  not merged; `flow.js` FLOW.wave, FLOW.heap; `level.js` wavePacing,
+  merged 2026-12-07; `flow.js` FLOW.wave, FLOW.heap; `level.js` wavePacing,
   waveGrow, flowAdmit, makeRow, pickLayout, SEATED; `world.js`
   giveRest, quietAt; `enemies.js` Witch; `web/dev/sim.js`;
   `tools/checks/waves.mjs`, `cast.mjs`). Simon, with the merge: build
@@ -8456,7 +8456,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     that a rest is one but the floor.
 
 - **2026-12-05: Rooms behind the doors** (`gameplay/endless-rooms`, on
-  top of `gameplay/endless-waves`, not merged; `flow.js` FLOW.visit;
+  top of `gameplay/endless-waves`, merged 2026-12-07; `flow.js` FLOW.visit;
   `level.js` VISITS, enterVisit, leaveVisit, pickVisit, clearVisitEnd,
   makeRow; `world.js` switchPlace, onVisitEnd, atVisitEnd;
   `interior.js` drawBack; `main.js`, `title.js`, `hud.js` the
@@ -8695,7 +8695,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   of it was played or seen moving.
 - **2026-12-07: Rapunzel on the way up the endless tower**
   (`gameplay/endless-rapunzel`, on top of `gameplay/endless-rooms`,
-  not merged; `flow.js` FLOW.top; `level.js` topDue, topPlan,
+  merged 2026-12-07; `flow.js` FLOW.top; `level.js` topDue, topPlan,
   skipTops, passTop, topGuess, clearTopEnd, makeRow; `world.js`
   onTopEnd, topGoalM, atTopEnd, reachTop, giveTop, passTop, say;
   `finale.js` `again`, AGAIN, AGAIN_LINES; `main.js`; `hud.js`;
@@ -8906,7 +8906,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 - 2026-12-07: The endless climb is what the game is, the towers stay
   beside it; and reaching Rapunzel counts every time
   (`gameplay/endless-default`, on top of `gameplay/endless-rapunzel`,
-  not merged; `main.js` endlessOn, loadSave, save, keepTops; `hud.js`
+  merged 2026-12-07; `main.js` endlessOn, loadSave, save, keepTops; `hud.js`
   towersLayout; `title.js` drawEndless, drawEndlessPicture;
   `tools/checks/endless.mjs`, `rapunzel.mjs`)
   - Simon, having seen the next rows pop up ("really good, it can
@@ -8993,7 +8993,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 - 2026-12-07: A first climb's hints: the tutorial as cards that pop up
   in the endless climb, the picture climbing as it always does
   (`element/tutorial-popups`, on top of `gameplay/endless-default`,
-  not merged; `src/tips.js`, `world.js` hinting, hint, tip,
+  merged 2026-12-07; `src/tips.js`, `world.js` hinting, hint, tip,
   updateHeld; `hud.js` drawTip, drawHint; `main.js` tipping, taught;
   `tools/checks/tips.mjs`)
   - Simon, asked how a device that begins with the endless climb is to
@@ -9094,3 +9094,30 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   - Seen here in still pictures of a headless browser, the world
     stepped by hand. Not played, not seen moving, not on a phone; the
     card's plop and the two bells of "That's it!" not heard.
+
+- **2026-12-07: The endless climb as the game, merged**
+  (`element/tutorial-popups` into `master`, and with it the four
+  branches under it, each on top of the one before:
+  `gameplay/endless-waves`, `gameplay/endless-rooms`,
+  `gameplay/endless-rapunzel`, `gameplay/endless-default`). Simon had
+  each of them put on top of the last ("put a branch on top, all of
+  it is merged later") and played the waves, the rooms and Rapunzel
+  on the way on the phone as they came. With the pictures of the
+  hints and the question whether the first tower's lessons should
+  give way to them, his word was: merge into `master` first. So the
+  lessons are as they were, standing camera and all, and the question
+  stands (`docs/STATUS.md`, Open). What `master` has with this merge:
+  a stretch of the endless tower as a wave with a rest's floor and
+  its gift; rooms behind the doors, each a stretch of its own that
+  ends with a door out; Rapunzel's balcony on the way, again and
+  again and further apart, with the shorter scene and the tower's
+  next rows popping up while it grows; the towers' screen's switch on
+  the endless climb until the towers are chosen, and how often he
+  reached her in one climb kept beside his best; a first climb's
+  hints as cards that pop up. One merge commit; all five branches are
+  kept. At the merge: all the checks had been run on the top branch's
+  code (47, and `identity.sh`: the five baselines the same); all pass
+  but `wisp.mjs`, which fails at its count of wisps at the windows as
+  on `master` before. The merge itself adds only documents to that.
+  Not played before the merge: the hints and the endless climb as the
+  default (seen in still pictures of a headless browser only).
