@@ -10,10 +10,13 @@
 // door right above. Then the world stepped by hand: the HUD's line says how high she is; "To Rapunzel!"; a
 // fall under her balcony is a ride back up; the landing fills his hearts and gives a life, and the scene begins
 // (the shorter one, the round's own world behind it); what is said and shown; the picture does not move while
-// the tower's top goes up out of it; then the round is on again: he is on the floor, her balcony gone, the
+// the tower's top goes up out of it, and its next rows are built as it begins to: what of them is in the picture
+// is not there at once but pops up, one thing after another from the floor upwards, a plop for each, all of it
+// standing before the tower does (world.js growTop, popIn, POP; a thing drawn since the renderer's mark() is set
+// smaller as a whole); then the round is on again: he is on the floor, her balcony gone, the
 // picture free, the next height said. Six times in one climb: the witch angrier each time, other lines each
 // time, her five tricks in turn (each to its end, and he on the floor after it, on branches and on clouds);
-// lives up to five and suns beyond; a tap skips; a climb of one life gets suns and no life; a door under a
+// lives up to five and suns beyond; a tap skips, and nothing pops then; a climb of one life gets suns and no life; a door under a
 // balcony that stands; the round's summary has a row for her. And who has other rules: `top` null (the tower
 // as it was), the tower without its waves (a top still), ?flow=0, a tower's stage, a round begun inside; the
 // simulator. Pictures.
@@ -41,8 +44,8 @@ const start = async (page) => {
     // (no flock and no braid cut on the way: he is put from row to row and whoever is about is taken away, so their plans would never be done)
     { const L = g.world.level; if (L.cutPlan) L.cutDone(); if (L.flockPlan) L.flockDone(); L.flockNext = false; L.nextCutY = L.nextFlockY = Infinity; }
     window.step = (n = 1) => { for (let i = 0; i < n; i++) g.heldUpdate.call(g, 1 / 60); };
-    const [flow, finale, hud] = await Promise.all([import('/src/flow.js'), import('/src/finale.js'), import('/src/hud.js')]);
-    window.M = { FLOW: flow.FLOW, AGAIN: finale.AGAIN, AGAIN_LINES: finale.AGAIN_LINES, summaryPlan: hud.summaryPlan };
+    const [flow, finale, hud, world] = await Promise.all([import('/src/flow.js'), import('/src/finale.js'), import('/src/hud.js'), import('/src/world.js')]);
+    window.M = { FLOW: flow.FLOW, AGAIN: finale.AGAIN, AGAIN_LINES: finale.AGAIN_LINES, summaryPlan: hud.summaryPlan, POP: world.POP };
     // what is on screen in words
     window.texts = () => { g.draw(); const out = []; for (const L of g.gfx.all) for (const pool of L.texts.values()) for (const t of pool.list) if (t.visible) out.push(t.text); return out; };
     // he is put somewhere, in the air and coming down
@@ -115,7 +118,7 @@ const walk = (page, N, top) => page.evaluate(({ N, top }) => {
       cam(E.floorY - F.shown); pl.x = E.door.x; pl.y = E.door.y; pl.prevY = pl.y; pl.maxY = Math.max(pl.maxY, E.door.y);
       w.passTop();
       const nx = L.top;
-      r.after = { cap: w.cam.cap, top: !!w.bg.top, bower: w.platforms.some((q) => q.kind === 'bower'), next: { n: nx.n, i: nx.i, due: nx.due, end: !!nx.end }, gate: L.nextGateY - E.floorY, nextY: L.nextY - E.floorY, y: pl.y - E.floorY, frozen: pl.frozen };
+      r.after = { pops: !!w.pops, grown: !!w.topGrown, cap: w.cam.cap, top: !!w.bg.top, bower: w.platforms.some((q) => q.kind === 'bower'), next: { n: nx.n, i: nx.i, due: nx.due, end: !!nx.end }, gate: L.nextGateY - E.floorY, nextY: L.nextY - E.floorY, y: pl.y - E.floorY, frozen: pl.frozen };
       tops.push(r);
       head = E.floorY + 500;
       w.platforms = w.platforms.filter((q) => q.kind === 'ground' || q.y > E.floorY - 1500);
@@ -151,6 +154,7 @@ const N = 6, TOP = 320000;
   check('what the HUD says before she is in sight is where she then stands, to a few metres', tops.every((r) => r.goal > 0 && Math.abs(r.guess - r.doorY) <= 700), tops.slice(0, 6).map((r) => [r.goal, m(r.doorY)]));
   check('once he has been up there: her balcony is gone, the picture free, the rows go on from the floor, he is on it',
     tops.every((r) => r.after.cap === null && !r.after.top && !r.after.bower && r.after.nextY > 0 && r.after.nextY < 4000 && r.after.y > -40 && r.after.y < 60 && !r.after.frozen), { first: tops[0].after, y: [Math.round(Math.min(...tops.map((r) => r.after.y))), Math.round(Math.max(...tops.map((r) => r.after.y)))], nextY: [Math.min(...tops.map((r) => r.after.nextY)), Math.max(...tops.map((r) => r.after.nextY))] });
+  check('where nobody shows the tower growing (here, and in the simulator) its next rows are simply there: nothing pops up', tops.every((r) => !r.after.pops && !r.after.grown), tops.length);
   check('the next one is planned, further above, and no door stands right over the floor',
     tops.every((r) => r.after.next.n === r.n + 1 && r.after.next.i === r.i + 1 && !r.after.next.end && r.after.next.due > r.floorY + 20000 && r.after.gate >= 2000), tops.slice(0, 3).map((r) => [r.after.next, r.after.gate]));
 
@@ -306,6 +310,9 @@ const N = 6, TOP = 320000;
     pl.carried = null; pl.hearts = 1; pl.boost = 0; w.suns = 7;
     window.toFloor(20);
     const cam = w.cam.y;
+    window.floorY0 = w.level.top.end.floorY;
+    window.plops = 0;
+    const plop = w.audio.plop.bind(w.audio); w.audio.plop = (...x) => { window.plops++; return plop(...x); };
     const scene = window.toBalcony(), s = g.scene;
     return { scene, mode: g.mode, again: s && s.again, hearts: pl.hearts, boost: pl.boost, lives: w.lives, suns: w.suns, tops: w.tops, gift: w.topGift, frozen: pl.frozen, enemies: w.enemies.length, cam, camNow: w.cam.y,
       trick: s && s.trick, anger: s && s.anger, at: s && s.at, next: s && s.next, total: s && +(s.cut + s.F.back[s.trick]).toFixed(2),
@@ -323,14 +330,53 @@ const N = 6, TOP = 320000;
   const t2 = await to(5.3);
   await shot(page, '3_witch');
   check('the witch has come and says her line', t2.texts.includes(land.lines[1]) && t2.rise === 0, t2.texts);
+  // the tower's next rows: built as it begins to grow, and what of them is in the picture pops up from the floor upwards
+  const rowsAt = (t) => page.evaluate((t) => {
+    const g = window.game, s = g.scene, w = g.world, floorY = window.floorY0;
+    while (s.t < t && !s.done) s.update(1 / 60);
+    const q = w.pops, above = [...w.platforms, ...w.enemies, ...w.pickups].filter((o) => o.y > floorY + 150 && o.kind !== 'bower');      // (a ribbon on the braid or a sun of the floor's own row may be up there from the start)
+    const r = { t: +s.t.toFixed(2), grown: !!w.topGrown, above: above.length, all: w.platforms.length + w.enemies.length + w.pickups.length, plan: w.level.top && { n: w.level.top.n, end: !!w.level.top.end }, bower: w.platforms.some((p) => p.kind === 'bower'), top: !!w.bg.top, plops: window.plops,
+      seen: above.filter((o) => o.y < w.cam.top + 60 && Math.abs(o.x) < 444).length, hidden: above.filter((o) => w.popOf(o) <= 0).length, half: above.filter((o) => w.popOf(o) > 0 && w.popOf(o) < 1).length,
+      pops: q && { n: q.list.length, next: q.next, at: q.list.map((o) => +o.popAt.toFixed(3)), y: q.list.map((o) => Math.round(o.y - floorY)), plat: q.list.map((o) => w.platforms.includes(o)), shown: q.list.map((o) => +w.popOf(o).toFixed(2)) } };
+    // what a frame draws with them hidden, and with all of them there
+    if (q) { g.draw(); r.drawn = g.gfx.count.sprites; w.pops = null; g.draw(); r.drawnAll = g.gfx.count.sprites; w.pops = q; g.draw(); }
+    return r;
+  }, t);
+  const r0 = await rowsAt(8.0);
+  check('until the tower begins to grow its next rows are not there (nothing above the floor but her balcony and what is the floor\'s own), and nothing is planned to pop up', !r0.grown && r0.above <= 3 && !r0.pops && r0.plan.n === 1 && r0.plan.end && r0.bower, { t: r0.t, above: r0.above, plan: r0.plan });
+  const r1 = await rowsAt(8.2), P1 = r1.pops || { n: 0, at: [], y: [], plat: [], shown: [] };
+  check('as it begins to grow its next rows are built, the plan is the next top\'s, and her balcony still goes up with the top', r1.grown && r1.above > 5 && r1.plan.n === 2 && !r1.plan.end && r1.bower && r1.top, { above: r1.above, plan: r1.plan });
+  check('what of them is in the picture is not there yet: every thing has its time, none is drawn, no plop',
+    P1.n >= 3 && P1.n === r1.seen - r0.seen && P1.next === 0 && r1.hidden === P1.n && r1.half === 0 && r1.plops === 0 && P1.shown.every((k) => k === 0) && r1.drawnAll - r1.drawn >= P1.n, { n: P1.n, seen: r1.seen - r0.seen, hidden: r1.hidden, sprites: [r1.drawn, r1.drawnAll] });
+  const F = await page.evaluate(() => ({ pop: window.M.AGAIN.pop, POP: window.M.POP }));
+  const upward = P1.y.every((y, i) => P1.y.slice(0, i).every((v) => v <= y + 220)), plats = P1.y.filter((y, i) => P1.plat[i]);
+  const order = { apart: P1.at.every((v, i) => i === 0 || v > P1.at[i - 1] + 0.01), from: P1.at[0] >= F.pop[0] - 0.001, to: P1.at[P1.n - 1] <= F.pop[1] + 0.001, upward, plats: plats.every((y, i) => i === 0 || y >= plats[i - 1]), when: F.pop.join() === '0.55,1.85' };
+  check('one after another from the floor upwards: no two at once, what one stands on in the order of its height, between 0.55 and 1.85 s after the tower begins to grow',
+    Object.values(order).every(Boolean), { ...order, at: P1.at, y: P1.y, plat: P1.plat.map(Number).join('') });
   const t3 = await to(8.4);
+  const r2 = await rowsAt(9.3), P2 = r2.pops || { n: 0, next: 0, shown: [], y: [] };
+  const half = { some: P2.next > 0 && P2.next < P2.n, inOrder: P2.shown.every((k, i) => (i < P2.next ? k > 0 : k === 0)), plops: r2.plops === P2.next, hidden: r2.hidden === P2.n - P2.next, kept: r2.all === r1.all,
+    lower: Math.max(...P2.y.slice(0, P2.next)) <= Math.min(...P2.y.slice(P2.next)) + 220 };      // (within 220 px: who stands on a thing comes a moment after it)
+  check('halfway: the lower things are there, the upper ones not yet, a plop for each that has come', Object.values(half).every(Boolean), { ...half, next: P2.next, n: P2.n, shown: P2.shown, y: P2.y });
   const t4 = await to(9.6);
   await shot(page, '4_grows');
+  const r3 = await rowsAt(10.25);
+  check('all of it stands before the tower does: nothing hidden, nothing half there, as many plops as things, and none made or lost on the way',
+    r3.t < land.total - 0.05 && !r3.pops && r3.hidden === 0 && r3.half === 0 && r3.plops === P1.n && r3.all === r1.all, { t: r3.t, stands: 10.3, plops: r3.plops, things: [r1.all, r3.all] });
+  // (the renderer: what is drawn since a mark is one thing, set smaller about a point)
+  const sc = await page.evaluate(() => {
+    const G = window.game.gfx; G.layer('world'); const L = G.cur, n = L.ns;
+    G.mark(); G.rect(140, 200, 40, 20, '#ffffff'); G.rect(100, 240, 8, 8, '#ffffff', 1, { glow: 0.5 }); const g1 = G.layers.glow.ns;
+    G.scaleSince(100, 200, 0.5);
+    const a = L.sprites[n], b = L.sprites[n + 1], c = G.layers.glow.sprites[g1 - 1];
+    return { a: [a.position.x, a.position.y, a.scale.x, a.scale.y], b: [b.position.x, b.position.y, b.scale.x, b.scale.y], glow: [c.position.x, c.position.y, c.scale.x, c.scale.y] };
+  });
+  check('a thing that pops up is drawn as ever and set smaller as a whole about the point it grows from, its glow with it', sc.a.join() === '120,200,10,5' && sc.b.join() === '100,220,2,2' && sc.glow.join() === '100,220,2,2', sc);
   check('"' + land.lines[2] + '": the tower\'s top goes up out of the picture, and the picture stays where it is',
     t3.texts.includes(land.lines[2]) && t4.rise > t3.rise && t4.rise > 400 && t4.ly > t2.ly + 100 && t1.cam === land.camNow && t4.cam === land.camNow, { rise: [t3.rise, t4.rise], ly: [t2.ly, t4.ly], cam: [land.camNow, t4.cam] });
   check('the metres count up to the next height as it goes', t4.texts.some((t) => /^\d+ m$/.test(t) && +t.split(' ')[0] > land.at && +t.split(' ')[0] <= land.next), t4.texts.filter((t) => /\d+ m/.test(t)));
   const end = await page.evaluate(() => {
-    const g = window.game, w = g.world, pl = w.player, floorY = w.level.top.end.floorY;
+    const g = window.game, w = g.world, pl = w.player, floorY = window.floorY0;
     let n = 0; while (g.scene && !g.scene.done && n++ < 900) g.scene.update(1 / 60);
     const t = g.scene ? +g.scene.t.toFixed(2) : null;
     window.said.length = 0;
@@ -432,7 +478,7 @@ const N = 6, TOP = 320000;
     a.again = s.again; a.anger = s.anger; a.trick = s.trick; a.halt = s.line('halt'); a.hint = s.hint;
     while (s.t < 2) s.update(1 / 60);
     s.skip();
-    let n = 0; while (!s.done && n++ < 600) s.update(1 / 60);
+    let n = 0; a.popped = 0; while (!s.done && n++ < 600) { s.update(1 / 60); if (w.pops) a.popped++; }
     a.frames = n; a.t = +s.t.toFixed(2);
     window.step(1);
     a.mode = g.mode; a.y = Math.round(pl.y - E.floorY); a.top = !!w.bg.top; a.cap = w.cam.cap; a.lives = w.lives; a.next = [L.top.i, !!L.top.end];
@@ -443,6 +489,33 @@ const N = 6, TOP = 320000;
   });
   check('?reached=3 is a climb in which he has reached her three times: the fourth, the witch as angry, the trick asked for', r.tops === 3 && r.again === 4 && r.anger === 3 && r.trick === 'shove', { tops: r.tops, again: r.again, anger: r.anger, trick: r.trick, halt: r.halt });
   check('a tap skips to the scene\'s end: the round is on within two seconds, he on the floor, the tower grown', r.frames < 120 && r.mode === 'playing' && !r.top && r.cap === null && r.alive && r.on === true && r.lives === 4 && r.next.join() === '1,false', r);
+  check('skipped before the tower grew, nothing pops up: the picture opens on all of it', r.popped === 0, r.popped);
+  await page.close();
+}
+// (and a tap while the things are popping up: they are all there when the picture has closed)
+{
+  const page = await open('at=240&weather=clear&trick=bubble');
+  await start(page);
+  const r = await page.evaluate(() => {
+    const g = window.game, w = g.world, pl = w.player, L = w.level;
+    window.climb();
+    const floorY = L.top.end.floorY;
+    window.toFloor(30);
+    window.toBalcony();
+    const s = g.scene, a = {};
+    while (s.t < 9.1) s.update(1 / 60);
+    const q = w.pops;
+    a.mid = q ? [q.next, q.list.length] : null;
+    s.skip();
+    let n = 0; while (s.skipT != null && s.skipT < s.F.skipFade && n++ < 120) s.update(1 / 60);      // (until the picture is shut)
+    s.update(1 / 60);
+    a.shut = { pops: !!w.pops, left: q ? q.list.filter((o) => o.popAt != null).length : -1, t: +s.t.toFixed(2) };
+    n = 0; while (!s.done && n++ < 600) s.update(1 / 60);
+    window.step(1);
+    a.mode = g.mode; a.y = Math.round(pl.y - floorY); a.pops = !!w.pops;
+    return a;
+  });
+  check('a tap while they pop up: when the picture is shut they are all there, and the round goes on', r.mid && r.mid[0] > 0 && r.mid[0] < r.mid[1] && !r.shut.pops && r.shut.left === 0 && r.mode === 'playing' && !r.pops && r.y >= 0, r);
   await page.close();
 }
 

@@ -14,7 +14,7 @@ import { BROOM_LOOK } from './art/broom.js';
 import { STARSPRITE_LOOK } from './art/starsprite.js';
 import { audio } from './audio.js';
 import { PAL as C } from './palette.js';
-import { RNG, overlaps, clamp, TAU } from './util.js';
+import { RNG, overlaps, clamp, TAU, easeOutBack } from './util.js';
 import { hash } from './altitude.js';
 import { GLOW } from './art/darkwood.js';
 import { frontAt, isWinter, isChristmas, stormSpan, STORM_CLOCK, SEASON } from './weather.js';
@@ -79,6 +79,16 @@ const DRIPS = [5, 13];
 // Before the round starts the prince hops on the lawn by himself.
 const UNDER_AT = 0.08;      // what hangs under a ledge in a room above the belfry (rooms.js): this far from the ledge's middle toward its tip, in its lengths
 const IDLE_INPUT = { axis: 0, usingTilt: false, boostHeld: false, consumeBoost: () => false };
+
+// Things that pop into the picture (World.popIn): the tower's next rows when the witch has made it higher (a top
+// on the way, flow.js `top`), which would otherwise all stand there at once. For the eye and the ear.
+export const POP = {
+  time: 0.26,      // a thing has popped up in so long (s),
+  over: 2.6,       // a little too big on the way (easeOutBack's overshoot),
+  step: 0.035,     // no two of them nearer to each other in time than this (s),
+  after: 0.07,     // what is collected by a thing follows it by so much, and whoever stands on it or hangs by it by twice that
+  sparks: 4,       // the spell's sparks at each
+};
 
 // One round of the game: entities, collisions, generation, FX callbacks.
 export class World {
@@ -152,6 +162,8 @@ export class World {
     this.bg.top = null;           // (no tower has a top until a tower's last stage has built its end)
     this.tops = 0;                // how often he has reached Rapunzel in this endless climb (flow.js `top`; reachTop)
     this.topGift = null;          // what she gave him the last time (giveTop)
+    this.topGrown = null;         // the witch has made the tower higher and he is not back on the floor yet: { floorY, bower, next } (growTop, passTop)
+    this.pops = null;             // things that are popping into the picture: { t, list, next } (popIn)
     this.said = null;             // what he says just now, in a bubble over him: { text, t, life } (say)
     this.retries = 0;             // how often he has lost a life this round and gone on (the good fairy has brought him back, or he went on from a door)
     this.fairy.reset();
@@ -332,6 +344,7 @@ export class World {
     if (this.held) { this.updateHeld(dt); return; }      // the good fairy has him: time stands still
     this.time += dt;
     if (this.said && (this.said.t += dt) >= this.said.life) this.said = null;
+    if (this.pops) this.updatePops(dt);
     this.countT += dt;
     if (this.started && !this.topReached && !this.over) this.tally.t += dt;
     this.stepStorm(dt);
@@ -414,6 +427,7 @@ export class World {
     for (const e of this.enemies) if (!guests.has(e) && e.y > this.cam.y - 600 && e.y < this.cam.top + 600) e.update(dt, this);
     for (const k of this.pickups) if (!guests.has(k)) k.update(dt);
     this.particles.update(dt);
+    this.updatePops(dt);
   }
 
   collide() {
@@ -713,8 +727,9 @@ export class World {
   // for a moment.
   passTop(at = null) {
     const pl = this.player, tp = this.level.top, F = FLOW.top;
-    if (!tp || !tp.end) return;
-    const floorY = tp.end.floorY, bower = tp.end.door;
+    const G = this.topGrown || (tp && tp.end ? { floorY: tp.end.floorY, bower: tp.end.door } : null);
+    if (!G) return;
+    const floorY = G.floorY, bower = G.bower;
     this.platforms = this.platforms.filter((p) => p !== bower);
     this.clearTop();
     this.cam.cap = null;
@@ -727,13 +742,73 @@ export class World {
     pl.x = x; pl.y = (on ? on.y : floorY) + Math.max(4, at ? at.y : 4); pl.prevY = pl.y;
     pl.setState('falling');
     pl.invuln = Math.max(pl.invuln, F.shield);
-    const next = this.level.passTop(BEAT * 0.9);
-    this.level.generateUpTo(this.cam.top + 900);
+    if (!this.topGrown) this.growTop();      // (nobody has shown the tower growing: its rows are simply there)
+    const next = this.topGrown.next;
+    this.topGrown = null;
+    this.endPops();                          // (and whatever was still popping up is there when he is)
     this.nextWitchY = Math.max(this.nextWitchY, pl.maxY + 3000);
     this.toast(`Rapunzel: ${this.topGoalM} m now!`, '#ffd0dc', 2.6);
     this.onTopPassed(pl, next);
   }
   onTopPassed(pl, next) {}
+  // The witch makes the endless tower higher: its rows go on from the floor under her balcony (level.js passTop),
+  // before he is back on that floor (passTop, which does it itself if nobody has). Whoever shows the tower
+  // growing calls it as it begins to (finale.js `again`), with `pop`: what of the new rows is in the picture is
+  // not there all at once but pops up, between `from` and `to` seconds from now (popIn).
+  growTop(pop = null) {
+    const tp = this.level.top;
+    if (this.topGrown || !tp || !tp.end) return;
+    const was = pop ? new Set([...this.platforms, ...this.enemies, ...this.pickups, ...this.fields]) : null;
+    this.topGrown = { floorY: tp.end.floorY, bower: tp.end.door, next: null };
+    this.topGrown.next = this.level.passTop(BEAT * 0.9);
+    this.level.generateUpTo(this.cam.top + 900);
+    if (pop) this.popIn([...this.platforms, ...this.enemies, ...this.pickups, ...this.fields].filter((o) => !was.has(o)), pop.from, pop.to, pop.color);
+  }
+  // --- things that pop into the picture (POP) ---
+  // `things` have just been made. Those in the picture are not there yet: each pops up at a time of its own
+  // between `from` and `to` seconds from now, by its height, from the lowest upwards, and whoever stands on a
+  // thing or hangs by it a moment after it; no two at once. Until its time a thing is not drawn; then it is drawn
+  // growing out of a point, a little too big, and settles (draw), with a plop that climbs a scale and a few
+  // sparks in `color`. For the eye and the ear only: the things are in the world from the start, so nobody is in
+  // the round while they pop up, or endPops() has been called.
+  popIn(things, from, to, color = C.sun1) {
+    const cam = this.cam, list = [], braidX = (ly) => this.bg.braidX(ly, this.time);
+    for (const o of things) if (o instanceof Platform) o.update(0, this.time, braidX, cam);      // (what is on the tower or the braid is where the picture has it)
+    for (const o of things) if (o.y > cam.y - 60 && o.y < cam.top + 60 && Math.abs(o.x) < W / 2 + 60 && o.kind !== 'ground' && o.kind !== 'bower') list.push(o);
+    if (!list.length) return;
+    let y0 = Infinity, y1 = -Infinity;
+    for (const o of list) { y0 = Math.min(y0, o.y); y1 = Math.max(y1, o.y); }
+    const after = (o) => (o instanceof Platform ? 0 : this.enemies.includes(o) ? 2 : 1) * POP.after;
+    for (const o of list) o.popAt = from + (to - from) * (y1 > y0 ? (o.y - y0) / (y1 - y0) : 0) + after(o);
+    list.sort((a, b) => a.popAt - b.popAt);
+    for (let i = 1; i < list.length; i++) list[i].popAt = Math.max(list[i].popAt, list[i - 1].popAt + POP.step);
+    const last = list[list.length - 1].popAt;
+    if (last > to) for (const o of list) o.popAt = from + (o.popAt - from) * (to - from) / (last - from);      // (many of them: nearer to each other, and done in time all the same)
+    this.pops = { t: 0, list, next: 0, color };
+  }
+  updatePops(dt) {
+    const q = this.pops;
+    if (!q) return;
+    q.t += dt;
+    while (q.next < q.list.length && q.list[q.next].popAt <= q.t) {
+      const o = q.list[q.next];
+      this.audio.plop(q.next, q.list.length);
+      this.particles.sparkles(this.popX(o), o.y + (o instanceof Platform ? 0 : 20), POP.sparks, q.color);
+      q.next++;
+    }
+    if (q.next >= q.list.length && q.t >= q.list[q.list.length - 1].popAt + POP.time) this.endPops();
+  }
+  // Whatever was still to pop up is there.
+  endPops() {
+    const q = this.pops;
+    if (!q) return;
+    for (const o of q.list) o.popAt = null;
+    this.pops = null;
+  }
+  // How far a thing has popped up: 0 it is not there yet, 1 it is there (as is whatever does not pop up).
+  popOf(o) { const q = this.pops; return !q || o.popAt == null ? 1 : clamp((q.t - o.popAt) / POP.time, 0, 1); }
+  // The point it grows out of (world x): a branch out of its tree, a ledge out of its pillar, anything else out of its middle.
+  popX(o) { return o.kind === 'branchL' ? o.left : o.kind === 'branchR' ? o.right : o.x; }
   // He says something, in a speech bubble that goes with him for `life` seconds (his answer to Rapunzel as he
   // climbs on: finale.js rejoin). For the eye only.
   say(text, life = 1.5) { this.said = { text, t: 0, life }; }
@@ -1607,6 +1682,8 @@ export class World {
   // The slope of the shaft's chain at height y, as a rotation for what hangs on it.
   chainLean(y) { const c = this.bg.interior; return (c.chainX(y + 30, this.time) - c.chainX(y - 30, this.time)) / 60; }
 
+  // (a thing that is popping up, popIn; drawn since g.mark()) As small as it is yet, out of the point it grows from.
+  drawPop(g, o, k) { g.scaleSince(this.cam.sx(this.popX(o)), this.cam.sy(o.y), Math.max(0.02, easeOutBack(k, POP.over))); }
   drawPlatform(g, p) {
     if (p.kind === 'bower') return;      // (Rapunzel's balcony is the tower's top's own, background.js)
     const A = this.art.platforms;
@@ -1855,15 +1932,17 @@ export class World {
     const order = { swing: 0, step: 0, gate: 1, balcony: 1, gallery: 1, ribbon: 1, bow: 1, chandelier: 1, bell: 1, tome: 1, branchL: 2, branchR: 2, cloud: 2, skyLantern: 2, stork: 3, chest: 3 };
     this.sparkles.length = 0;
     const loose = this.braidCut.loose ? this.braidCut.ly : null;      // the opening story: the braid is still coming down, and nothing hangs on it below its end
-    const visible = this.platforms.filter((p) => p.kind !== 'ground' && p.y > cam.y - (p.flight ? 360 : 120) && p.y < cam.top + (p.flight ? 220 : 120) && !(loose != null && p.def.onBraid && p.ly < loose));   // a flight of stairs reaches well above and below its lowest tread
+    // (what is popping into the picture, popIn: not drawn before its time, then drawn as ever and set as small as it is yet)
+    const pops = this.pops;
+    const visible = this.platforms.filter((p) => p.kind !== 'ground' && p.y > cam.y - (p.flight ? 360 : 120) && p.y < cam.top + (p.flight ? 220 : 120) && !(loose != null && p.def.onBraid && p.ly < loose) && !(pops && this.popOf(p) <= 0));   // a flight of stairs reaches well above and below its lowest tread
     visible.sort((a, b) => (order[a.kind] || 0) - (order[b.kind] || 0));
-    for (const f of this.fields) f.draw(g, cam, this.time, this.art);
-    for (const p of visible) this.drawPlatform(g, p);
+    for (const f of this.fields) { const k = pops ? this.popOf(f) : 1; if (k <= 0) continue; if (k < 1) g.mark(); f.draw(g, cam, this.time, this.art); if (k < 1) this.drawPop(g, f, k); }
+    for (const p of visible) { const k = pops ? this.popOf(p) : 1; if (k < 1) g.mark(); this.drawPlatform(g, p); if (k < 1) this.drawPop(g, p, k); }
     if (this.bg.wood && !this.place.inside) for (const p of visible) this.branchGlow(g, p, false);
-    if (!this.place.inside) this.bg.weather.drawCaps(g, cam, visible, this.time);      // rain splashes and snow lies on what one stands on
+    if (!this.place.inside) this.bg.weather.drawCaps(g, cam, pops ? visible.filter((p) => this.popOf(p) >= 1) : visible, this.time);      // rain splashes and snow lies on what one stands on
     for (const [x, y, a, sc] of this.sparkles) g.blit(this.art.sign.sparkle, x, y, { alpha: a, sx: sc, sy: sc, glow: 0.5 });   // the golden doors' glints, over everything one stands on
-    for (const k of this.pickups) if (k.y > cam.y - 100 && k.y < cam.top + 100) k.draw(g, cam, this.art);
-    for (const e of this.enemies) e.draw(g, cam, this.art);
+    for (const k of this.pickups) if (k.y > cam.y - 100 && k.y < cam.top + 100) { const q = pops ? this.popOf(k) : 1; if (q <= 0) continue; if (q < 1) g.mark(); k.draw(g, cam, this.art); if (q < 1) this.drawPop(g, k, q); }
+    for (const e of this.enemies) { const k = pops ? this.popOf(e) : 1; if (k <= 0) continue; if (k < 1) g.mark(); e.draw(g, cam, this.art); if (k < 1) this.drawPop(g, e, k); }
     this.player.draw(g, cam, this.art);
     this.drawHandLantern(g);
     if (this.player.carried) {

@@ -578,7 +578,17 @@ from the checkout; nothing is on TestFlight yet.
   climbs on. The witch is angrier each time in a climb (five steps:
   redder, marks of anger, steam, shaking) and every line is another
   one each time; "tap to skip" from the second. The summary has a
-  row for it. By the bots as played (three lives, doors open, to
+  row for it. Simon played it: really good. One thing: when he
+  starts again after the tower has grown, every branch and creature
+  was there all at once, a hard cut; his idea, let them pop in one
+  after another. So the tower's next rows are built as it begins to
+  grow, and what of them is in the picture pops up while it does,
+  from the floor upwards (a thing grows out of nothing in a quarter
+  of a second, a branch out of its tree, with a plop that climbs a
+  scale and a few sparks; `world.js` growTop, popIn, POP; `AGAIN`
+  `pop`): all of it stands before he is back, so nothing appears
+  beside him while he plays (decision log, 2026-12-07, the second
+  entry). By the bots as played (three lives, doors open, to
   3000 m, 40 runs; without her and with): a good bold run median
   2863 m and 18 runs at the cap, then all 40 at the cap (to 6000 m:
   19 of 20 still climb at about 4000 m, where the simulator's clock
@@ -594,9 +604,14 @@ from the checkout; nothing is on TestFlight yet.
   time is too much (`top.life`, `top.lives`), whether 10 s of scene
   are a breather or a wait the sixth time, whether the first one at
   260 m is early or late, whether the witch's anger is seen at the
-  phone's size. Known and left: nothing on the towers' screen says
-  it; the gift's row can lie over the roof's flag; her balcony is
-  180 to 360 px over the floor, as the wall's courses fall.
+  phone's size, and whether the popping up is quick enough and not
+  too busy (1.3 s for what is in the picture, `AGAIN.pop`; a thing
+  in 0.26 s, `POP.time`). Known and left: nothing on the towers'
+  screen says it; the gift's row can lie over the roof's flag; her
+  balcony is 180 to 360 px over the floor, as the wall's courses
+  fall; a door's other side and the good fairy's return still show
+  their rows at once (the picture closes for the one, and nothing
+  is new at the other).
 - **Rooms behind the doors, built and not merged**
   (`gameplay/endless-rooms`, on top of `gameplay/endless-waves`;
   decision log, 2026-12-05, two entries; `FLOW.visit` in `flow.js`,
@@ -937,7 +952,14 @@ from the checkout; nothing is on TestFlight yet.
   whether the tower's top leaving the picture reads as "it has
   grown", whether coming down on the floor again feels right after
   each trick (the frog most of all), and whether the witch's anger
-  shows.
+  shows. Simon played it and found it really good. The popping up
+  of the next rows, built after that, was seen in still pictures
+  and in a film of frames (the same tower as it was and as it is,
+  side by side; over the clouds); not played, not seen on a phone,
+  the plop not heard. To look at: whether it reads as the spell
+  bringing the next stretch, whether the plops are sweet or too
+  many under the tower's rumble, and whether a creature that pops
+  up is noticed as one.
 
 - The rooms behind the doors (`gameplay/endless-rooms`, not merged)
   were walked in the plan, measured with bots and seen here in still

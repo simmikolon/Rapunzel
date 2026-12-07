@@ -101,6 +101,7 @@ export const AGAIN = {
   witch: 3.4, path: [[3.5, 640, 860], [4.05, -310, 650], [4.6, 150, 352]],
   halt: [4.7, 6.0], zap: 6.2, spell: [6.2, 7.0], growSay: [7.6, 8.7],
   grow: 8.1, growT: 2.2, hold: 0, up: 3,
+  pop: [0.55, 1.85],     // the tower's next rows pop up in the picture, from the floor upwards: from .. to (s after it begins to grow; world.js growTop, POP)
   back: { bubble: 0.1, shove: 0.5, frog: 0.15, bolt: 0.3, poof: 0.25 },
   lead: { bubble: 1.1, shove: 0.9, frog: 0, bolt: 1.2, poof: 0.02 },
   // how angry she is, by how often he has reached Rapunzel in this climb (the first time, the second, ... the
@@ -216,6 +217,8 @@ export class Finale {
     this.popped = false;                                        // he is the round's own again
     this.fig2 = null;                                           // he on the lawn until then, as her trick left him
     this.land = null;                                           // (a top on the way) where he comes down on the floor under the balcony (landing)
+    this.floorY = null;                                         // ... and that floor's height in the world
+    this.grown = false;                                         // ... and the tower's next rows are built (world.js growTop)
     this.steamT = 0;
     this.frogSat = false;
     if (this.again) this.lanterns = this.lanterns.filter((l) => !l.big);      // (the big ones are to stand on up there: none that is only painted)
@@ -239,6 +242,8 @@ export class Finale {
         // again), and the picture comes to rest where a stage's end has it
         pl.y = -1e6; pl.prevY = -1e6;
         this.camTo = real.cam.cap != null ? real.cam.cap : real.cam.y;
+        const tp = real.level.top;
+        if (tp && tp.end) this.floorY = tp.end.floorY;
         return;
       }
       real.platforms = real.platforms.filter((p) => p.layer === 1);
@@ -299,7 +304,7 @@ export class Finale {
     if (this.skipT != null) {
       const before = this.skipT;
       this.skipT += dt;
-      if (before < F.skipFade && this.skipT >= F.skipFade) this.t = Math.max(this.t, end - F.skipFade);
+      if (before < F.skipFade && this.skipT >= F.skipFade) { this.t = Math.max(this.t, end - F.skipFade); this.real.endPops(); }      // (and the tower's next rows are there when the picture opens)
       if (this.skipT >= 2 * F.skipFade) this.skipT = null;
     }
     this.t += dt;
@@ -322,13 +327,14 @@ export class Finale {
   // under the picture's upper edge it is.
   landing() {
     const real = this.real, tp = real.level.top, wx = this.m * -150;
+    if (this.floorY == null && tp && tp.end) this.floorY = tp.end.floorY;      // (kept: the plan is the next top's once the tower has grown, world.js growTop)
     let on = null, best = Infinity;
     for (const p of real.platforms) {
-      if (!p.under || !p.landable || (tp && tp.end && Math.abs(p.y - tp.end.floorY) > 80)) continue;
+      if (!p.under || !p.landable || (this.floorY != null && Math.abs(p.y - this.floorY) > 80)) continue;
       const d = Math.abs(clamp(wx, p.left + 40, p.right - 40) - wx);
       if (d < best) { best = d; on = p; }
     }
-    const y = on ? on.y : tp && tp.end ? tp.end.floorY : real.cam.y + 110, x = on ? clamp(wx, on.left + 40, on.right - 40) : wx;
+    const y = on ? on.y : this.floorY != null ? this.floorY : real.cam.y + 110, x = on ? clamp(wx, on.left + 40, on.right - 40) : wx;
     const sy = H - (y - this.cam0);      // (that floor in the picture)
     return (this.land = { x: this.m * x, u: this.fy0 - sy, y, top: sy });
   }
@@ -398,6 +404,10 @@ export class Finale {
       // a top on the way: the picture stays, and the tower's top goes up out of it, the wall coming up under it
       const T = show.bg.top;
       if (T) { T.ly = this.topLy + this.rise; T.sill = this.floorLy + this.rise; }
+      // and the tower's next rows come with it: they are built as it begins to grow, and what of them is in the
+      // picture pops up while it does, one thing after another from the floor upwards, so that all of it stands
+      // when he is back on that floor (world.js growTop, popIn; a skipped scene opens on it all)
+      if (!this.grown && t >= F.grow) { this.grown = true; show.growTop(this.skipT == null ? { from: F.pop[0], to: F.pop[1], color: FINALE.magic[0] } : null); }
       // she steams with anger (out of her ears, to either side: her speech bubble is over her hat)
       const steam = AGAIN.anger.steam[this.anger];
       if (steam && Wt.seen && t < arrive) { this.steamT -= dt; if (this.steamT <= 0) { this.steamT = 1 / steam; this.steamSide = -(this.steamSide || 1); this.spark(Wt.x + this.steamSide * this.rng.range(34, 54), Wt.u + 36 + this.rise, 24, 0.55, 150, STEAM, this.anger > 2 ? 16 : 12); } }
