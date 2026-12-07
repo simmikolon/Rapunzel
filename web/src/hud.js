@@ -159,6 +159,16 @@ export function summaryPlan(world, isNewBest) {
 const wordWidthGold = (L, str) => wordWidth(L.gold2, str);
 const rowValue = (row, t) => (row.dur > 0 ? row.n * clamp((t - row.from) / row.dur, 0, 1) : t >= row.from ? row.n : 0);
 
+// A first climb's hints (tips.js), as their card says them (drawTip): the word for each, how it is done by how
+// this player steers and boosts, what the card says when it has been done; where the card is and how big.
+const TIP = {
+  word: { steer: 'STEER', boost: 'BOOST', punch: 'BOOST THROUGH ENEMIES', pogo: 'BOUNCE ON ENEMIES' },
+  side: 'hold a side of the screen', swipe: 'slide your finger', tilt: 'lean your phone', keys: 'hold an arrow key',
+  flame: 'tap the flame', space: 'press space', holdFlame: 'hold the flame', holdSpace: 'hold space',
+  land: 'come down on top of them', done: "That's it!", go: 'tap to go on', goKey: 'space to go on',
+  y: 272, w: 340, h: 108,
+};
+
 export class HUD {
   constructor(game) {
     this.game = game; this.summary = null;
@@ -166,6 +176,8 @@ export class HUD {
     this.flames = { world: null, last: 0, lit: new Array(BOOST_CHARGES).fill(-9) };
     // the lessons' picture (drawHint): which one is up, how far it has faded in, and its own clock
     this.hint = { kind: null, a: 0, t: 0 };
+    // a first climb's hint (drawTip): the card that is up, how far it has popped up, what it says and its clock
+    this.card = { kind: null, k: 0, cheer: false, tap: false, t: 0 };
   }
 
   beginSummary(world, isNewBest) {
@@ -253,6 +265,7 @@ export class HUD {
     }
     this.drawBoost(g, world);
     this.drawHint(g, world);
+    this.drawTip(g, world);
     // Buttons
     iconButton(g, ZONES.pause, art.hud.pause);
     iconButton(g, ZONES.sound, speakerIcon(this.game));
@@ -340,6 +353,13 @@ export class HUD {
     // where he is to go: three arrowheads from (x, y) on, `step` apart, lit one after the other
     const lead = (x, y, dx, dy, o) => { for (let i = 0; i < 3; i++) g.blit(A.arrowhead, x + dx * i, y + dy * i, { ...o, alpha: a * (Math.floor(t * 5) % 4 === i ? 1 : 0.4) }); };
     const px = cam.sx(pl.x), py = cam.sy(pl.y);
+    if (h.kind === 'stomp') {
+      // (a first climb's hint, tips.js: down onto the creature under him; nothing is pressed for it)
+      const e = world.hintAt;
+      lead(px, py + 30, 0, 36, { rot: Math.PI / 2 });
+      if (e && e.alive && !e.dead) rings(cam.sx(e.x), cam.sy(e.y), t % 0.8);
+      return;
+    }
     if (h.kind === 'boost' || h.kind === 'punch' || h.kind === 'go') {
       // ('go': the good fairy holds him in her bubble and waits for a boost, fairy.js; a tap, whoever climbs, and
       // the one thing here that is said in words as well, for it is said to everybody and the game stands still)
@@ -347,7 +367,7 @@ export class HUD {
       lead(px, py - pl.h - (go ? 76 : 44), 0, -36, { rot: -Math.PI / 2 });
       if (go) g.text(FAIRY.prompt, W / 2, H - 270 - SAFE.bottom, 30, '#fff2a8', 'center', true, { alpha: a * (0.88 + 0.12 * Math.sin(t * 6)), glow: 0.35 });
       // through the crow that keeps over him: rings about it, as about what is to be pressed
-      const crow = h.kind === 'punch' && world.lessons ? world.lessons.crow : null;
+      const crow = h.kind === 'punch' ? world.hintAt : null;
       if (crow && crow.alive && !crow.dead) rings(cam.sx(crow.x), cam.sy(crow.y), t % 0.8);
       if (!touch) {
         // the space bar, pressed and let go
@@ -391,6 +411,31 @@ export class HUD {
       hand(x, y, down ? 1 : 0, flip);
       word('hold', x, y + 116);
     }
+  }
+
+  // A first climb's hint (tips.js) is a card that pops up under the HUD's top: a board with the word for what
+  // there is to do, and under it how this player does it (settings.js; the picture beside it shows the same,
+  // drawHint). When he has done it the card says so, rimmed in gold, and goes; one card goes before the next
+  // comes. Where a hint asks for nothing but to be read, a line under the card says that a tap goes on.
+  drawTip(g, world) {
+    const n = world.tip, c = this.card, dt = this.game.dt || 0, kind = n ? n.kind : null;
+    if (c.kind !== kind && c.k <= 0) c.kind = kind;
+    c.k = clamp(c.k + (c.kind && c.kind === kind ? 5 : -8) * dt, 0, 1);
+    if (!c.kind || c.k <= 0) return;
+    c.t += dt;
+    if (n && c.kind === kind) { c.cheer = n.state === 'cheer'; c.tap = world.tips.tapGoes; }
+    const input = this.game.input, touch = input.isTouch, steer = this.game.settings.v.steer, rocket = world.player.fig.rocket;
+    const how = c.cheer ? TIP.done
+      : c.kind === 'steer' ? (!touch ? TIP.keys : steer === 'tilt' && input.tiltEnabled ? TIP.tilt : steer === 'swipe' ? TIP.swipe : TIP.side)
+        : c.kind === 'pogo' ? TIP.land : rocket ? (touch ? TIP.holdFlame : TIP.holdSpace) : touch ? TIP.flame : TIP.space;
+    const title = TIP.word[c.kind], w = Math.max(TIP.w, title.length * 28 + 72, how.length * 18 + 72), x = Math.round((W - w) / 8) * 4, y = SAFE.top + TIP.y;
+    const a = clamp((c.k - 0.45) * 2.4, 0, 1);
+    g.mark();
+    drawPlankTag(g, x, y, w, TIP.h, { on: c.cheer });
+    g.scaleSince(W / 2, y + TIP.h / 2, easeOutBack(c.k));
+    paint(g, title, W / 2, y + 38, 28, 'center', { alpha: a });
+    paint(g, how, W / 2, y + 78, 18, 'center', { alpha: a });
+    if (c.tap && n) g.text(touch ? TIP.go : TIP.goKey, W / 2, y + TIP.h + 34, 22, '#fff2a8', 'center', true, { alpha: a * (0.85 + 0.15 * Math.sin(c.t * 6)), glow: 0.3 });
   }
 
   // One-line message at the top, used for device hints (e.g. iOS silent switch).

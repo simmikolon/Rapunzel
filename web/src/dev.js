@@ -78,8 +78,10 @@
 //                    a visit counts nothing in the stats. ?at=240&reached=3: a climb in which he has reached her three times
 //   ?season=christmas  as at Christmas: the lawn and the title snowed in, and Christmas put up (art/xmas.js);
 //                    winter: the snow without the decorations; summer: neither, whatever the settings say
-//   ?tutorial=1      the first tower's lessons say what to do, in pictures, as on a device that has not passed them
-//                    (lessons.js; 0: they say nothing), and the first tower is the one chosen
+//   ?tutorial=1      a first climb's hints pop up in the endless tower on this visit, all of them, whatever the device
+//                    has passed (tips.js; a device that has not passed them has them on a plain start, with nothing
+//                    after the `?`); with ?stages=1 the first tower is the one chosen and its lessons say what to
+//                    do, in pictures (lessons.js); 0: neither says anything
 //   ?who=lord        Lord Springalot climbs the tower on this visit, whatever the title's switch says (prince: the prince; player.js FIGURES)
 //   ?letters=0       paint every text with the browser as before the letter sheets (gfx/renderer.js _sheet), to compare
 import { PX_PER_METER, PARALLAX_TOWER } from './config.js';
@@ -95,7 +97,7 @@ import { POWERS } from './powerups.js';
 
 export function devParams() {
   const q = new URLSearchParams(location.search);
-  return { at: +q.get('at') || 0, spawn: q.get('spawn') || '', dev: q.get('dev') === '1', flow: q.get('flow') === '0' ? 'off' : '', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
+  return { plain: [...q.keys()].length === 0, at: +q.get('at') || 0, spawn: q.get('spawn') || '', dev: q.get('dev') === '1', flow: q.get('flow') === '0' ? 'off' : '', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
     stages: q.get('stages') || '', reached: Math.max(0, Math.floor(+q.get('reached') || 0)), room: q.get('room') || '', visit: q.get('visit') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', trick: q.get('trick') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', origin: q.get('origin') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '', tutorial: q.get('tutorial') || '', music: q.get('music') || '' };
 }
 

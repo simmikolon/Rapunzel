@@ -32,6 +32,7 @@ import { ROOM } from './rooms.js';
 import { Sun, Treasure, Heart, Lantern } from './pickups.js';
 import { LESSONS } from './lessons.js';
 import { Fairy, FAIRY } from './fairy.js';
+import { Tips, TIPS } from './tips.js';
 import { FLOW } from './flow.js';
 import { speech } from './speech.js';
 
@@ -108,6 +109,8 @@ export class World {
     this.who = 'prince';          // who climbs this tower (player.js FIGURES): the prince, or Lord Springalot; set before reset() like the route
     this.route = null;            // the tower in stages (stages.js): set before reset() by whoever starts the round; null is the endless game
     this.teach = false;           // the first tower's lessons say what to do, in pictures (lessons.js; whoever runs the round sets it)
+    this.taught = null;           // a first climb's hints are given (tips.js): the game's record of those passed, set before reset() like the route; null: nobody is taught
+    this.tips = new Tips();
     this.endlessLives = FAIRY.lives;      // the lives of an endless climb (fairy.js: the good fairy brings him back); set before reset() like the route (the simulator measures the tower by one)
     this.fairy = new Fairy();     // Lady Sparkalot, while she is about (fairyRescue)
     this.clock = 0;               // a clock that never stands still (what moves while the fairy holds time: her, her bubble)
@@ -167,7 +170,8 @@ export class World {
     this.said = null;             // what he says just now, in a bubble over him: { text, t, life } (say)
     this.retries = 0;             // how often he has lost a life this round and gone on (the good fairy has brought him back, or he went on from a door)
     this.fairy.reset();
-    this.held = false;            // time stands still: the good fairy has him (updateHeld)
+    this.held = false;            // time stands still: the good fairy has him, or a hint waits for him (updateHeld)
+    this.tips.reset(this.taught);
     this.fairySaid = false;       // this round has said who she is
     this.lives = this.route ? this.route.lives : this.endlessLives;   // how often he may still fall or lose his last heart, this time included: the good fairy brings him back (retry)
     this.topY = 0;                // the highest he was in this stage before he last went back to its door (the score counts it)
@@ -394,6 +398,7 @@ export class World {
       const caught = this.canRetry && this.fairyComes ? FAIRY.catch : 1.3;
       if (((pl.deathCause === 'caught' && this.overT > caught) || pl.headY < this.cam.y - 200 || this.overT > 3) && !this.retry()) this.over = true;
     }
+    if (this.hinting) this.tips.update(dt, this);      // a first climb's hints (tips.js)
   }
 
   // Time stands still (the good fairy has him, fairyRescue): no clock of
@@ -402,6 +407,7 @@ export class World {
   // her, what sparkles, and what is said. It ends with a boost, once the
   // bubble is where it waits (fairyLetGo); a press before that is not kept.
   updateHeld(dt) {
+    if (this.tips.holding) return this.tips.hold(dt, this);      // (a hint waits for him: tips.js; nothing at all moves)
     const pl = this.player, wx = this.bg.weather;
     for (const t of this.toasts) t.life -= dt;
     this.toasts = this.toasts.filter((t) => t.life > 0);
@@ -1002,7 +1008,8 @@ export class World {
   // crow is over him (the boost again, through it). Only where somebody is taught (`teach`).
   get hint() {
     const L = this.lessons, pl = this.player;
-    if (this.held) return pl.carried && pl.carried.there ? 'go' : null;      // (the good fairy waits for his boost: said to everybody)
+    if (this.held && !this.tips.holding) return pl.carried && pl.carried.there ? 'go' : null;      // (the good fairy waits for his boost: said to everybody)
+    if (this.hinting) return this.tip ? this.tips.hint : null;      // (a first climb's hints, tips.js: the same pictures, and 'stomp')
     if (!this.teach || !L || L.done || !this.started || this.over || !pl.alive || pl.carried) return null;
     const under = (y, mark) => y < L.marks[mark] - LESSONS.slack;
     if (L.i === 0) return under(L.last, 'right') ? 'right' : under(L.last, 'left') ? 'left' : null;
@@ -1010,6 +1017,20 @@ export class World {
     if (L.i === 3) return L.crow.alive && !L.crow.dead ? 'punch' : 'boost';
     return null;
   }
+  // A first climb's hints are given in this round (tips.js): somebody is taught, and it is not the first
+  // tower's stage, which has its lessons.
+  get hinting() { return this.tips.on && !this.lessons; }
+  // Whom the picture's rings are about: the lesson's crow, or the creature a hint is about.
+  get hintAt() { const L = this.lessons; return L ? L.crow : this.tips.target; }
+  // The hint that is up, for its card (hud.js drawTip), or null: { kind, state, t }. None while the round is not
+  // his (before GO, after its end, in a bubble).
+  get tip() {
+    const pl = this.player, n = this.hinting ? this.tips.now : null;
+    return n && this.started && !this.over && pl.alive && !pl.carried ? n : null;
+  }
+  // Whoever runs the round says whether its hints are given, for a world that is not set up anew (reset does it too).
+  hints(taught) { this.taught = taught; this.tips.reset(taught); }
+  onTip(kind, left) {}                      // a hint has been passed, `left` are still to come (the game keeps it: main.js `taught`)
   // Where the dark wood is now: in stages the middle of a stage whose theme says so, else this round's own stretch.
   setWood(st = this.route && this.level.stage) {
     this.bg.setWood(st ? (st.gloom && st.place === 'outside' ? { from: st.from + WOOD.stage[0], to: st.to - this.route.calmBefore - WOOD.stage[1] } : null) : this.woodSpan);
@@ -1297,6 +1318,7 @@ export class World {
   // A creature is a link once: what can be come down on again and again (a flock's backs, a broom that gets up, a
   // guard's halberd and then his helmet) is a pogo as it was every time after the first, 0 returned.
   chained(pl, e, punched) {
+    if (this.hinting) this.tips.did(punched ? 'punch' : 'pogo', this);      // (what a first climb's hints ask for: done)
     const c = this.flow ? FLOW.chain : null;
     if (!c || e.linked) return 0;
     e.linked = true;
@@ -1483,8 +1505,8 @@ export class World {
       this.spawnStork();
       this.nextStorkY = pl.maxY + this.rngEvents.range(1200, 2000);
     }
-    // Teach the boost shield the first time an enemy comes into view.
-    if (!this.hintShown && this.enemies.some((e) => e.alive && !e.dead && e.kind !== 'witch' && e.y < this.cam.top && e.y > this.cam.y)) {
+    // Teach the boost shield the first time an enemy comes into view (where a first climb's hints are given, their card does).
+    if (!this.hintShown && !this.hinting && this.enemies.some((e) => e.alive && !e.dead && e.kind !== 'witch' && e.y < this.cam.top && e.y > this.cam.y)) {
       this.hintShown = true;
       this.toast('Boost to punch through enemies!', '#ffd98a', 2.6);
     }
@@ -1554,6 +1576,7 @@ export class World {
   onPlayerLand(pl, p) {
     if (p.kind === 'ground' && !this.started) return this.groundLanding(pl);
     this.lessonLanding(p);
+    if (this.hinting) this.tips.landed(p, this);
     if (p.kind === 'gate' && !p.used && this.started && !this.passage) this.enterGate(p);
     if (p.kind === 'bower' && this.started && !this.topReached) this.reachTop(p);
     if (p.kind === 'chest') {
@@ -1849,7 +1872,7 @@ export class World {
   // bites comes out of the black.
   get darkness() { return this.vault ? this.vault.dark || 0 : this.place.inside ? this.level.darkAt(this.cam.y + H * 0.45) : this.bg.woodAt(this.cam.y + H * 0.45); }      // (a room has its own: the chimney is dark, the treasury is not)
   drawDarkness(g) {
-    const dk = this.darkness, hush = this.fairy.dim * FAIRY.hush;
+    const dk = this.darkness, hush = Math.max(this.fairy.dim * FAIRY.hush, this.tips.dim * TIPS.hush);      // (time stands still: the good fairy's, or a hint's)
     if (dk <= 0.01) { if (hush > 0.01) this.drawHush(g, hush); return; }
     const cam = this.cam, pl = this.player, wood = !this.vault && !this.place.inside;
     g.dark(Math.max(dk * (wood ? WOOD.depth : DARK_DEPTH), hush), wood ? WOOD.color : DARK_COLOR);
@@ -1896,6 +1919,8 @@ export class World {
     g.dark(hush, FAIRY.dusk);
     g.lamp(x, y, 520, FAIRY.light, 0.45); g.lamp(x, y, 300, '#ffffff', 0.9);
     this.fairy.lamp(g, cam);
+    const e = this.tips.dim > 0 ? this.tips.target : null;      // (a hint's creature is in the light as he is)
+    if (e) g.lamp(cam.sx(e.x), cam.sy(e.y), 190, '#ffffff', 0.9 * this.tips.dim);
   }
 
   // In the dark wood glowing mushrooms stand on the branches (art/darkwood.js): one to three on each, where the

@@ -2487,16 +2487,37 @@ false bow on the braid that is a moth and flies up.
   an arrow key, by how he steers), a hand on the flame's button for
   the boost (the space bar without a touch screen), rings about the
   crow he is to go through. They are shown until the lessons have been
-  passed once on a device (`?tutorial=1` shows them again, `0` never);
+  passed once on a device (`?stages=1&tutorial=1` shows them again,
+  `0` never);
   the layout stays. Nobody else who bites lives in the first tower:
   above the lessons it is a calm climb to her balcony, with a magpie
   on the way. Decision log, 2026-12-03 (two entries).
+- ✅ a first climb's hints (`src/tips.js`, `hud.js` drawTip; on
+  `element/tutorial-popups`, not merged): what there is to know, said
+  in the endless climb as it comes. Nothing is laid by hand and the
+  picture climbs as it always does (Simon, of the lessons: the camera
+  that stands still looks as if the game were so). A hint is a card
+  that pops up under the HUD's top, a board with the word for it and
+  how this player does it, with the lessons' pictures beside it.
+  STEER from GO on, to the side the nearest thing in reach is at, the
+  round going on. BOOST at the top of a bounce with nobody above:
+  time stands still, in the good fairy's dusk, until he boosts, and
+  his press is the boost. BOOST THROUGH ENEMIES with a creature nearly
+  straight above him on the boost's way: time stands still, rings
+  about it, his press takes him through it. BOUNCE ON ENEMIES as he
+  comes down on one: time stands still for a moment, and a tap lets
+  him land on it. What he does by himself before its hint has come is
+  not asked for: the card says "That's it!" once. What is passed is
+  kept on the device, each by itself, and with the last nothing is
+  said any more. Told on a plain start (nothing after the `?`) to a
+  device that has not passed them or the lessons; `?tutorial=1` tells
+  them all on a visit. Decision log, 2026-12-07 (the fourth entry).
 - 💡 the lessons to come: dodging what cannot be boosted through (it
   wants a danger in a bounce's way, where the game cannot wait: the
-  decision log), a first stomp, a heart and a power-up's bubble; Lady
-  Sparkalot as the one who shows it; a card at the first meeting with
-  each new creature (the game slowed, not stopped); HOW TO PLAY on the
-  settings' sign.
+  decision log), a heart and a power-up's bubble, the flames as the
+  boost's charges, a chain; Lady Sparkalot as the one who shows it; a
+  card at the first meeting with each new creature; HOW TO PLAY on
+  the settings' sign; the first tower's lessons replaced by the hints.
 - 💡 the last tower's end: the witch beaten, the way down the braid
   together.
 
@@ -2632,6 +2653,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`); a hit gives a hop of 900 px/s at the least, leaves him all he had of the way up and throws him aside at 220 px/s (`hurt`: `hop`, `keep` 1, `side`; `keep` 0 and `side` 380 are the throw as it was); whoever bites can be come down on (`pogo` true; false is the five as they were: the witch, her scissors, a window guard's pike, a flowerpot, a flask); the witch keeps 640 px above his feet until she dives (`witch.keep`; she follows his climb at 8 a second crossing and 20 taking aim, `follow`, `followAim`), hovers 0.55 s at the far edge before the dive (`windup`), leads him sideways by 0.25 s of his way and not upward (`lead`), dives at 620 px/s at 180 m rising to 860 px/s at 800 m (`dive`, `diveTop`) and is never with him in under 0.8 s (`least`); `witch` null is her as she was (the dive at once, 860 px/s everywhere, no keeping above); a guard on a balcony or a gallery sees him from 420 px under his floor (`guard.below`; 100 as it was), thrusts 0.7 s after the "!" at the soonest (`windup`; 0.35 s, whether he was there or not), stands down after 1.2 s out of sight (`lose`), steps 24 px back and forward (`step`: the thrust reaches 64 px past his body, 90 as it was), and needs 2.5 s once his halberd has been come down on (`parried`); `guard` null is him as he was (his body costs a heart); a bat, woken, drops clear of its roost for 0.3 s, 90 px down and 70 px aside, before its pass (`bat`: `drop`, `fall`, `back`; null is the bat as it was, biting from the moment it lets go); a pogo on a creature gives back 0.5 of a charge (`chain.boost`), a chain's second link and every further one 0.5 more (`more`) and a sun for every link after the first, 3 at the most (`suns`), and the pogo throws him up at 1500, 1650 and 1800 px/s off the first, second and every further link (`vy`); a creature is a link once; `chain` null is a pogo as it was (1500 px/s, no boost back); he lands on the end of what he comes down past by no more than 16 px (`edge.reach`; 0 or `edge` null: only where his body is over it); a guard and a window guard say a word in a speech bubble as they level their weapon (`say.guard`, `say.grabber` the words, another one each time; it pops up in 0.16 s, `pop`, and fades in 0.22 s after the thrust, `fade`; `say` null: the "!" as it was); a stretch is an arc (`wave`): a quiet beginning of 15 m (`intro`) at 0.2 of the peak's budget (`calm`) where only the lead stands, the peak 60 m in (`peakAt`), 0.3 of it where the rest begins (`tail`), in all as many as the line says (`level` 1; the peak is 2.3 times the line then) and 0.85 of that in the tower's first stretch (`first`); a balcony or a gallery 4 times as likely until a lead who stands on one has stood (`seat`), and nobody but the lead until one has, up to 30 m in (`meetBy`); above the line's end the peak 0.6 higher with every 1000 m, 1.5 at the most (`more`, `moreTop`); crumbling and short branches 0.8 to 1.2 of the tier's chance up to the peak (`dry`); the rest's first row a floor across the width (`floor`) with its gift 120 to 200 px beside the middle (`gift`), a heart if he is missing one, else a lantern; no hearts by chance beside it (`hearts` false); `wave` null is a stretch as it was (a rise from 0.92 to 1.48 of the line, no floor, hearts by chance); no more than 5 creatures in ten metres (`heap`); a door from outside leads into a room (`visit`; null: the inside without end and doors both ways, as it was): one of ten from a shuffled bag (`themes`), below 400 m one of the gentle four (`gentle`, `gentleTo`), the dark rooms from 500 m (`darkFrom`) with the lights out from 3 m inside for 90 m at the most (`darkMost`) and on again 12 m before the end (`lit`); a room is a stretch of its own (`arc`: `len` 80 to 170 m rolled, one arc up to `two` 120 m and two beyond with a rest between, nobody of the cast in its first `hush` 5 m, the lead alone for `intro` 10 m, its beginning at `calm` 0.6 of its peak; null: on the height's stretches, ending with the first rest's floor `min` 80 m or more above the way in, as the rooms were at first) and its line begins at the outside's 3 (`base`; null: the inside's 1.5); it ends with a floor where its last arc does, the door out 270 px over it (`doorGap`), the picture kept with the floor 110 px above its lower edge (`shown`); nothing long is begun in its last 25 m (`late`); a golden door in 0.35 of the rooms (`vault`), from 15 m inside to where the treasury (41 m as planned) lets him out 6 m under the end; outside again the next door 100 to 160 m above (`GATE_EVERY`); Rapunzel's balcony on the way (`top`; null: none, as it was): due from 250 m (`first`), the next 350 m on (`gap`) and each one 90 m further than the last (`more`: 600, 1040, 1570, 2190, 2900, 3700 m), over the first rest's floor outside from there, an easy jump above it (`doorGap` 270 px, laid on the wall's courses: 180 to 360), the picture kept with the floor (`shown`), no door and nothing long from 15 m under it (`late`); she fills his hearts and the boost and gives a life (`life`) up to five (`lives`), ten suns to who has five or climbs with one (`suns`), and nothing touches him for 2 s after the scene (`shield`); the scene's own numbers are `AGAIN` in `src/finale.js` (its times, how long after the tower stands he is the round's own by trick, the witch's anger in five steps: `tint`, `glow`, `shake`, `steam`, `marks`; the tower's next rows pop up from 0.55 to 1.85 s after it begins to grow, `pop`) and what is said `AGAIN_LINES`; how a thing pops up is `POP` in `src/world.js` (in 0.26 s, `time`, a little too big on the way, `over`; no two nearer in time than 0.035 s, `step`; what is collected by a thing 0.07 s after it and whoever stands on it twice that, `after`; 4 sparks, `sparks`) |
 | The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); she comes in the towers too (`towers`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); time stands still from then until his boost; the bubble waits with his feet 260 px under the top of the lowest thing that holds (`under`: a boost from rest rises 536 px, so he clears it by 276 px), itself at least 590 px above the picture's bottom edge (`min`) and inside the picture; a boost counts 0.35 s after the bubble is there (`ready`) and is free; nothing touches him in the bubble nor for 2 s after it (`grace`); the tower behind is dimmed by 0.36 (`hush`, 0 is not at all); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), looks after him for 0.8 s (`stay`) and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
+| A first climb's hints | `TIPS` in `src/tips.js`: the first card 0.5 s after GO (`wait`), 2.2 s between a hint's end and the next (`gap`), a press counts 0.35 s after time has stopped (`ready`), the card says "That's it!" for 1.3 s (`cheer`), a hint whose deed does not come within 0.9 s (`after`) comes again, three times in all (`tries`), the tower dimmed by 0.42 while time stands still (`hush`). STEER: done after 0.4 s of steering and a landing off the lawn (`held`); it points at the nearest thing within 580 px above where he last landed (`reach`). BOOST: after one landing off the lawn, at a bounce's top (vy -260 to 80), nobody within 760 px above him across the width (`above`). BOOST THROUGH ENEMIES: a crow, a spider or a squirrel (`who`) over his middle, no more than 80 px beside him (`near`), met 0.06 to 0.26 s along the boost's way, 14 px over it sideways at the least. BOUNCE ON ENEMIES: one of them first touched 0.12 to 0.32 s along his fall, his feet over it; a tap lets go after 0.7 s (`linger`). Each has `hold` (false: said in passing, time going on). The card: `TIP` in `src/hud.js` (272 px under the top, 108 px high, as wide as its words) |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | Sky / light keyframes | floor 0, deep forest 120, dawn at the windows 250, open sky 400, sunset 550, night 700 m |
 | 1 m | 100 px |
@@ -8968,3 +8990,104 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     start's title and screen as they were and as they are, and the
     board with nothing climbed, with three balconies reached and
     with five. Not played, not on a phone.
+- 2026-12-07: A first climb's hints: the tutorial as cards that pop up
+  in the endless climb, the picture climbing as it always does
+  (`element/tutorial-popups`, on top of `gameplay/endless-default`,
+  not merged; `src/tips.js`, `world.js` hinting, hint, tip,
+  updateHeld; `hud.js` drawTip, drawHint; `main.js` tipping, taught;
+  `tools/checks/tips.mjs`)
+  - Simon, asked how a device that begins with the endless climb is to
+    be taught (the lessons are the first tower's): he had asked
+    himself too. What he does not like about the tutorial as it is, is
+    its manner: the camera does not scroll along but stands still.
+    That looks odd, and whoever plays for the first time takes the
+    game to be so for good; it is not a good feeling. Much nicer if
+    the tutorial were faded in with pop-ups, or however. No word on
+    how: a free hand for that.
+  - So nothing is laid by hand for it and nothing keeps the picture:
+    the hints are said in the endless tower as it is rolled, to a
+    device that has not been taught. A hint is a card, a wooden board
+    that pops up under the HUD's top with the word for what there is
+    to do and under it how this player does it (by how he steers and
+    whether he has a touch screen), and beside it the lessons' own
+    pictures, which were good and stay: the arrowheads by the prince,
+    the hand at the screen's edge or on the flame's button, rings
+    about a creature. Words too now, not pictures alone: who plays is
+    mostly adults since 2026-12-01, and a card with nothing written
+    on it is no pop-up.
+  - Each comes when what it teaches is the thing to do, and goes when
+    it has been done; the deed is the OK, no button. STEER from GO on,
+    while he bounces on the lawn, pointing to the side the nearest
+    thing in a bounce's reach is at; the round goes on under it (he
+    loses nothing on the lawn, and he is to see that the prince
+    bounces by himself). Done when he has steered and landed off the
+    lawn. BOOST at the top of a bounce, after a landing more, with
+    nobody above him: here time stands still, as it does when the good
+    fairy has him (the same dusk, a little deeper), until he boosts,
+    and his press is the boost. BOOST THROUGH ENEMIES when a crow, a
+    spider or a squirrel is nearly straight above him and the boost
+    would take him through it: time stands still, rings about it, his
+    press takes him through. BOUNCE ON ENEMIES as he comes down on
+    one of them: time stands still for a moment, and since nothing is
+    pressed for it a line says "tap to go on"; the tap is no boost,
+    and he lands on it.
+  - Why time stands still for three of them and not for the first:
+    a card that passes while he is busy steering is not read, and the
+    moment a boost goes through a creature is a quarter of a second
+    long. Standing still, the moment is his for as long as he likes,
+    and what he then does is the thing itself, at once and with its
+    effect; the round goes on from where it was, the picture with it.
+    Three stops in a first climb, never again after. Each hint has
+    `hold` in `TIPS`: false, and it is said in passing.
+  - What he does by himself before its hint has come is not asked
+    for: the card comes up once with "That's it!" and a gold rim, as
+    it does after a hint that was asked. So whoever knows the game
+    sees the STEER card for the seconds until his first branch and
+    three short confirmations, and no stop at all. A hint whose deed
+    does not follow (he boosts beside the crow) comes again another
+    time, three times in all, and is then let be.
+  - What is passed is kept on the device, each hint by itself (`tips`
+    in the save), so a second round goes on where the first ended;
+    with the last of them the device counts as taught (`learned`, the
+    flag the first tower's lessons set: who has passed those, or has
+    climbed the first tower, is not told). Told on a plain start only,
+    nothing after the `?`: a visit with a helper is somebody trying
+    something, and no check is stopped by a card. `?tutorial=1` tells
+    them all on a visit, kept nowhere; it means the endless tower now
+    (`?stages=1&tutorial=1` is the first tower with its lessons
+    spoken, as `?tutorial=1` was).
+  - The old line at the first creature in the picture ("Boost to
+    punch through enemies!") is not said where the cards are.
+  - The first tower's lessons are as they were, standing camera and
+    all: the towers stay in for the time being, and taking the
+    lessons out changes their first stage and its numbers. Proposed
+    to Simon: replace them by these hints, the first tower then a
+    climb like any other. His to say.
+  - Measured with a beginner's bot in the game itself (it steers to
+    the nearest thing in a bounce's reach and boosts only when a hint
+    or the good fairy asks; 40 climbs, 150 s each at the most): STEER
+    is up 0.5 s after GO in all 40 and done after 4 to 6 s; BOOST is
+    asked in all 40, at a median of 10 s; BOOST THROUGH ENEMIES is
+    asked in 24, at a median of 21 s and 94 m, and the boost goes
+    through in 23 of the 24 (it was 27 of 33 with creatures promised
+    from further off and with the bat among them: a promise is made
+    only for one nearly straight above and near now); BOUNCE ON
+    ENEMIES is asked in 9 and the landing follows in all 9, and in 27
+    climbs he had come down on a creature by himself before, where
+    the card only confirms. All four are passed in 25 of the 40
+    climbs, at a median of 33 s; the rest go on in the next round. The
+    bot found a mistake too: the hint's note of where a creature was
+    had the name of the window guard's own `tipX`, and the game
+    stopped when one came into the picture; renamed.
+  - The simulator knows nothing of it (`taught` is null there): the
+    five baselines are the same.
+  - How it was checked: `tools/checks/tips.mjs` (37 points: who is
+    told and who not; each of the four with its card, its pictures,
+    the standing still and the deed; the picture climbing meanwhile;
+    a press too early; kept on the device and learned with the last;
+    a boost of his own; three times in vain; `?tutorial=1` keeping
+    nothing; the good fairy's hold beside it; the old line where no
+    cards are).
+  - Seen here in still pictures of a headless browser, the world
+    stepped by hand. Not played, not seen moving, not on a phone; the
+    card's plop and the two bells of "That's it!" not heard.

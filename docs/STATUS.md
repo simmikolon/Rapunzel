@@ -557,6 +557,44 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **A first climb's hints, built and not merged**
+  (`element/tutorial-popups`, on top of `gameplay/endless-default`;
+  decision log, 2026-12-07, the fourth entry; `tips.js` TIPS,
+  `hud.js` drawTip, `main.js` tipping, taught;
+  `tools/checks/tips.mjs`): Simon, asked how a device that begins
+  with the endless climb is to be taught: what he does not like
+  about the tutorial as it is, is that the camera stands still; it
+  looks odd and as if the game were so for good. Much nicer with
+  pop-ups, or however. So the tutorial of the endless climb is
+  cards that pop up in the round as it comes, nothing laid by hand,
+  the picture climbing as always: a board under the HUD's top with
+  the word and how this player does it, the lessons' pictures
+  beside it. STEER from GO on, the round going on. BOOST at the top
+  of a bounce, BOOST THROUGH ENEMIES with a creature nearly straight
+  above him, BOUNCE ON ENEMIES as he comes down on one: for these
+  three time stands still in the good fairy's dusk until he does it
+  (for the last a tap goes on), and his press is the deed. What he
+  does by himself is not asked for (the card says "That's it!"
+  once). Each is kept on the device when passed; with the last
+  nothing is said any more. Told on a plain start (nothing after
+  the `?`) to a device that has not been taught; `?tutorial=1`
+  tells them all on a visit (Simon's phone has learned: in the app
+  `-gameQuery "tutorial=1"`). A beginner's bot in the game itself,
+  40 climbs: STEER and BOOST come in all (0.5 s, 10 s), the boost
+  through a creature is asked in 24 (21 s, 94 m) and goes through
+  in 23, the pogo is asked in 9 and follows in 9 (in 27 he had come
+  down on one by himself before); all four passed in 25 climbs at a
+  median of 33 s. The simulator's reports are the same. Open,
+  Simon's to say: **the first tower's lessons are as they were**,
+  standing camera and all; proposed, replace them by these hints
+  (the first tower then a climb like any other; its numbers change).
+  Also his: whether time standing still is welcome three times
+  (each hint has `hold`; false, and it is said in passing), the
+  words on the cards, and whether a device that has learned by the
+  old lessons should be told of the pogo once. Known and left: no
+  hint for dodging, for the flames as charges, for a chain; the
+  hints are the same for Lord Springalot but for "hold".
+
 - **The endless climb as the default, built and not merged**
   (`gameplay/endless-default`, on top of `gameplay/endless-rapunzel`;
   decision log, 2026-12-07, the third entry; `main.js` endlessOn,
@@ -588,12 +626,9 @@ from the checkout; nothing is on TestFlight yet.
   count; `gates.mjs` failed twice while three rows ran side by side
   and passed alone. The checks of the towers ask for them with
   `?stages=1` since: a new check that wants a tower's round by PLAY
-  and CLIMB wants it too. Open, Simon's to say: **the lessons are
-  the first tower's**, so a device that begins with the endless
-  climb is taught nothing. Proposed: the same lessons at the
-  endless tower's foot for a device that has not passed them, once
-  (a branch of its own); or the small way, such a device's switch
-  stands on the towers until they are passed. Also his: whether a
+  and CLIMB wants it too. The lessons are the first tower's, so a
+  device that begins with the endless climb was taught nothing:
+  answered by the hints above, on their own branch. Simon's to say: whether a
   save from before should have kept the towers, and the row's
   words. Known and left: the landing page and the towers' own
   screen are as they were; the stats' screen has the total only.
@@ -982,6 +1017,20 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- A first climb's hints (`element/tutorial-popups`, not merged) were
+  seen here in still pictures of a headless browser, the world
+  stepped by hand (each card with its pictures in a phone's window,
+  "That's it!", the dusk measured: the picture 14 % darker at 0.3,
+  set to 0.42 since), and measured with a beginner's bot; not
+  played, not seen moving, not on a phone, the card's plop and the
+  two bells not heard. To look at (`?tutorial=1`): whether the card
+  is read while one looks at the prince, whether standing still at
+  the top of a bounce feels like a hint and not like a stutter,
+  whether the hand on the flame is seen at once, whether the boost
+  through the crow feels like his own deed, whether "tap to go on"
+  is one tap too many, and whether the STEER card over the first
+  seconds is in the way.
 
 - The endless climb as the default (`gameplay/endless-default`, not
   merged) was seen here in still pictures of a headless browser (a

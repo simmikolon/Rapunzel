@@ -7,7 +7,7 @@
 // back up to it. What to do is said in a picture, by the prince (arrowheads) and at the screen's edge (a hand on
 // that side, on the flame's button; a key for whoever plays with keys): right, then left, then nothing, then the
 // boost, then the boost with rings about the crow. Passed once, the device keeps it and the pictures are not shown again, not after a fall in the same
-// round and not on the next visit; ?tutorial=1 shows them again and ?tutorial=0 never. The layout stays. No
+// round and not on the next visit; ?stages=1&tutorial=1 shows them again and ?tutorial=0 never. The layout stays. No
 // other tower has them and the endless climb has none; a device that had climbed the first tower before needs
 // none. Lord Springalot passes with his rocket. Pictures go to check-out/.
 //   node tools/checks/lessons.mjs      (needs tools/serve.py; DSF=2 for pictures to show)
