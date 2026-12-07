@@ -557,6 +557,47 @@ from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The endless climb as the default, built and not merged**
+  (`gameplay/endless-default`, on top of `gameplay/endless-rapunzel`;
+  decision log, 2026-12-07, the third entry; `main.js` endlessOn,
+  keepTops; `title.js` drawEndless, drawEndlessPicture;
+  `tools/checks/endless.mjs`): Simon, after the popping up ("really
+  good, it can stay"): do the stats count reaching Rapunzel every
+  time; and the endless mode is the default now, the towers can
+  stay in for the time being. The stats did count it (every landing
+  on her balcony, a tower's top or one on the way, is one more in
+  RAPUNZEL REACHED; `rapunzel.mjs` has a point for it now), and the
+  endless climb has a record of its own besides: how often he
+  reached her in one climb at the most, kept with the best height.
+  The towers' screen's switch reads ENDLESS, TOWERS and stands on
+  the endless climb on a device that has never set it, so a first
+  start is the endless climb's from the title on; a choice of the
+  towers is kept and the next start has them. A save from before
+  (which kept only that the switch stood on the endless climb)
+  counts as never set: it comes up with the endless climb, his
+  towers as they were a tap beside it. The endless climb's board
+  says "up to Rapunzel, again and again" (it said "no top to
+  reach"), has a row RAPUNZEL IN ONE CLIMB under YOUR BEST, and its
+  picture shows her balconies on the tower with a star beside each,
+  gold for those reached. The plain round the check now plays found
+  a mistake in the scene on the way: in a round without a helper its
+  count went up by two each time (the stats' count and the visit's
+  both), so every other line was left out and the picture never
+  turned; it is one more each time now (`finale.js`). All the checks
+  were run (46, and `identity.sh`): all pass but `wisp.mjs` at its
+  count; `gates.mjs` failed twice while three rows ran side by side
+  and passed alone. The checks of the towers ask for them with
+  `?stages=1` since: a new check that wants a tower's round by PLAY
+  and CLIMB wants it too. Open, Simon's to say: **the lessons are
+  the first tower's**, so a device that begins with the endless
+  climb is taught nothing. Proposed: the same lessons at the
+  endless tower's foot for a device that has not passed them, once
+  (a branch of its own); or the small way, such a device's switch
+  stands on the towers until they are passed. Also his: whether a
+  save from before should have kept the towers, and the row's
+  words. Known and left: the landing page and the towers' own
+  screen are as they were; the stats' screen has the total only.
+
 - **Rapunzel on the way, built and not merged**
   (`gameplay/endless-rapunzel`, on top of `gameplay/endless-rooms`;
   decision log, 2026-12-07; `FLOW.top` in `flow.js`, `finale.js`
@@ -607,7 +648,7 @@ from the checkout; nothing is on TestFlight yet.
   phone's size, and whether the popping up is quick enough and not
   too busy (1.3 s for what is in the picture, `AGAIN.pop`; a thing
   in 0.26 s, `POP.time`). Known and left: nothing on the towers'
-  screen says it; the gift's row can lie over the roof's flag; her
+  screen said it (it does on `gameplay/endless-default`, above); the gift's row can lie over the roof's flag; her
   balcony is 180 to 360 px over the floor, as the wall's courses
   fall; a door's other side and the good fairy's return still show
   their rows at once (the picture closes for the one, and nothing
@@ -941,6 +982,17 @@ from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The endless climb as the default (`gameplay/endless-default`, not
+  merged) was seen here in still pictures of a headless browser (a
+  first start's title and screen as they were and as they are; the
+  endless climb's board with nothing climbed, with three of her
+  balconies reached and with five); not played, not on a phone. To
+  look at: whether her balconies and their stars read at the
+  phone's size, whether "RAPUNZEL IN ONE CLIMB" is understood, and
+  what a first start feels like without the lessons. Simon's own
+  phone will show no change at the switch if it stood on the
+  endless climb already.
 
 - Rapunzel on the way (`gameplay/endless-rapunzel`, not merged) was
   measured in the plan and with the bots and seen here in still

@@ -74,15 +74,19 @@ class Game {
     this.pick = 1;
     // The endless climb as the towers' screen sets it up (its switch; open from the start): the weather it is
     // climbed in ('auto': as it comes) and whether the tower's doors are open (a room behind each, flow.js
-    // `visit`), which are kept; `endlessOn`: the switch stands on it (kept too). It always starts on the lawn
+    // `visit`), which are kept; `endlessOn`: the switch stands on it (kept too). It is what the game is unless
+    // the towers were chosen: the switch stands on it on a device that has never set it (since 2026-12-07; a
+    // save from before, which kept only that it stood on the endless climb, counts as never set). It always starts on the lawn
     // (where it starts was a choice until 2026-12-05; a best height from a start inside is kept and not shown).
     // `direct`: this visit's round was chosen by a helper or a key (?place=, ?at=, ?spawn=, O, I), for trying
     // things out: PLAY begins it at once, and nothing of the screen's choices is in it.
     this.endless = { weather: 'auto', gates: true };
-    this.endlessOn = false;
+    this.endlessOn = true;
     this.direct = false;
     this.fromTowers = false; // PLAY was pressed on the towers' screen: its sign is the one pulled up over the countdown
-    this.allBests = { prince: { outside: 0, inside: 0, stages: 0 }, lord: { outside: 0, inside: 0, stages: 0 } };     // a best height per climb for each of them; `best` is the one of the climb and the climber chosen
+    // a best height per climb for each of them (`best` is the one of the climb and the climber chosen), and `tops`: how
+    // often he has reached Rapunzel in one endless climb at the most (flow.js `top`; keepTops)
+    this.allBests = { prince: { outside: 0, inside: 0, stages: 0, tops: 0 }, lord: { outside: 0, inside: 0, stages: 0, tops: 0 } };
     this.bestBeaten = false;  // this round has already beaten it (in stages it is kept at every door)
     this.isNewBest = false;
     this.noticeText = '';
@@ -141,7 +145,7 @@ class Game {
     this.world.onStage = () => this.keepBest();
     this.world.onRetry = () => this.keepBest();
     this.world.onFairy = () => this.keepBest();      // (the good fairy has brought him back)
-    this.world.onTop = () => { this.topDue = true; };
+    this.world.onTop = () => { this.topDue = true; this.keepTops(); };
     // the lessons are passed: they are not said again, not on a later visit and not after a fall in this round
     this.world.onLessons = () => { if (!this.learned) { this.learned = true; this.save(); } this.world.teach = this.teaching; };
     this.stats.forVisit(this.dev);
@@ -304,7 +308,7 @@ class Game {
   loadSave() {
     try {
       const s = JSON.parse(platform.storage.get(STORAGE_KEY) || platform.storage.get(LEGACY_STORAGE_KEY) || '{}');
-      this.allBests = { prince: { outside: s.best || 0, inside: s.bestInside || 0, stages: s.bestStages || 0 }, lord: { outside: +(s.lord && s.lord.best) || 0, inside: +(s.lord && s.lord.bestInside) || 0, stages: +(s.lord && s.lord.bestStages) || 0 } };
+      this.allBests = { prince: { outside: s.best || 0, inside: s.bestInside || 0, stages: s.bestStages || 0, tops: +s.tops || 0 }, lord: { outside: +(s.lord && s.lord.best) || 0, inside: +(s.lord && s.lord.bestInside) || 0, stages: +(s.lord && s.lord.bestStages) || 0, tops: +(s.lord && s.lord.tops) || 0 } };
       // (what a save from before the towers chose to climb, and who, is not read: the title offers the towers and
       // the prince; nor its best height in the twenty stages, which no tower's is)
       const tw = s.tw || {}, list = (a) => (Array.isArray(a) ? a.map((v) => +v || 0) : []);
@@ -312,7 +316,7 @@ class Game {
       this.pick = this.towers.open;
       const en = s.en || {};
       this.endless = { weather: ENDLESS_WEATHER.includes(en.w) ? en.w : 'auto', gates: en.g !== 0 };      // (a start inside that was kept, `p`, is not read any more)
-      this.endlessOn = !!en.on;
+      this.endlessOn = en.on !== 0;      // (0: the towers were chosen; nothing kept: the endless climb)
       this.seenStory = !!s.story;
       this.storyAt = +s.storyAt || 0;
       this.seenOrigin = !!s.origin;
@@ -320,11 +324,11 @@ class Game {
       // (An effects preset from before the settings, `fx` or `fxPick`, is not read: the effects are off until
       // they are switched on there.)
       this.settings.load(s.set);
-    } catch (_) { this.allBests = { prince: { outside: 0, inside: 0, stages: 0 }, lord: { outside: 0, inside: 0, stages: 0 } }; }
+    } catch (_) { this.allBests = { prince: { outside: 0, inside: 0, stages: 0, tops: 0 }, lord: { outside: 0, inside: 0, stages: 0, tops: 0 } }; }
   }
   save() {
-    const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined } : undefined;
-    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: this.endlessOn ? 1 : undefined, w: this.endless.weather, g: this.endless.gates ? 1 : 0 } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, learned: this.learned ? 1 : undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
+    const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined, tops: L.tops || undefined } : undefined;
+    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, tops: P.tops || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: this.endlessOn ? 1 : 0, w: this.endless.weather, g: this.endless.gates ? 1 : 0 } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, learned: this.learned ? 1 : undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
   }
   recordBest() {
     this.isNewBest = this.world.heightM > this.best || this.bestBeaten;
@@ -334,6 +338,14 @@ class Game {
   keepBest() {
     if (this.world.heightM <= this.best) return;
     this.best = this.world.heightM; this.bestBeaten = true; this.save();
+  }
+  // He has landed on Rapunzel's balcony on the way up the endless tower (flow.js `top`): how often in one climb at
+  // the most is kept beside the best height, and the towers' screen shows it. (A visit with a helper that makes
+  // the round another one keeps none, as the stats count nothing then: ?at=600&reached=3.)
+  keepTops() {
+    const w = this.world;
+    if (w.route || !this.stats.on || w.tops <= (this.bests.tops || 0)) return;
+    this.bests.tops = w.tops; this.save();
   }
 
   // The F key: the four combinations of the two effects, one after the other.

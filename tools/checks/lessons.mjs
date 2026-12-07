@@ -18,10 +18,13 @@ let failed = 0;
 const check = (name, ok, info = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${typeof info === 'string' ? info : JSON.stringify(info)}`); };
 const KEY = 'bouncealot.web.v1';
 const device = (touch = true) => browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: +(process.env.DSF || 1), hasTouch: touch });
-const open = async (context, query = '') => {
+// (The lessons are the first tower's, and a plain start is the endless climb since 2026-12-07: a visit asks for
+// the towers with ?stages=1, unless it is `plain` or for the endless tower, ?place=.)
+const open = async (context, query = '', plain = false) => {
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  if (!plain && !/(^|&)place=/.test(query)) query = `stages=1${query ? '&' + query : ''}`;
   await page.goto(`${GAME}/?fx=off&splash=0&story=0&origin=0${query ? '&' + query : ''}`);
   await page.waitForFunction(() => window.game && window.game.gfx && window.game.mode === 'title', null, { timeout: 40000 });
   await page.waitForTimeout(400);
@@ -260,6 +263,14 @@ const phone = await device(true);
   await start(page);
   s = await page.evaluate(() => ({ lessons: !!window.__w.lessons, hint: window.__w.hint, cap: window.__w.cam.cap }));
   check('the endless climb has none', !s.lessons && s.hint === null && s.cap === null, s);
+  await page.close();
+  // (a plain start: the endless climb is what the screen's switch stands on, so who begins there is not taught)
+  page = await open(fresh, '', true);
+  const plain = await page.evaluate(() => ({ staged: window.game.staged, teach: window.game.world.teach, learned: window.game.learned }));
+  await start(page);
+  await go(page, '() => false', null, 1);
+  s = await page.evaluate(() => ({ lessons: !!window.__w.lessons, hint: window.__w.hint, cap: window.__w.cam.cap, route: !!window.__w.route }));
+  check('a plain start is the endless climb, and it has none either: the lessons are the first tower\'s', !plain.staged && !plain.learned && !s.route && !s.lessons && s.hint === null && s.cap === null && (await seen(page)).length === 0, { plain, s });
   await page.close();
   await fresh.close();
   const old = await device(true);

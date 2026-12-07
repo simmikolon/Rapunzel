@@ -165,8 +165,12 @@ export class Finale {
     this.tower = Math.max(1, tower | 0);
     this.stars = this.again ? 0 : clamp(stars | 0, 0, 3);
     const route = this.real.route || STAGES, F = this.F = this.again ? { ...FINALE, ...AGAIN } : FINALE;
-    // (which of the scenes this is: a tower's by its tower; a top on the way by how many of them have been shown)
-    const shown = this.again ? (game.stats ? game.stats.v.tops : 0) + (game.agains = (game.agains || 0) + 1) - 1 : 0, n = this.again ? shown : this.tower - 1;
+    // (which of the scenes this is: a tower's by its tower; a top on the way by how often he had reached her before,
+    // on this device as the stats count it (this landing is counted already: stats.js), and where they count
+    // nothing, a visit with a helper, by how many have been shown on the visit besides. One more each time: counted
+    // both ways it went up by two in a plain round, so every other line was left out and the picture never turned)
+    const S = game.stats, kept = S ? S.v.tops : 0;
+    const shown = !this.again ? 0 : S && S.on ? Math.max(0, kept - 1) : kept + (game.agains = (game.agains || 0) + 1) - 1, n = this.again ? shown : this.tower - 1;
     this.anger = this.again ? Math.min(this.again, AGAIN.anger.tint.length) - 1 : 0;
     this.at = this.again ? Math.round((gift ? gift.y : this.real.player.maxY) / 100) : at > 0 ? at : towerHeight(route, n);
     this.next = this.again ? Math.max(this.at + 1, next | 0) : towerHeight(route, n + 1);      // how high the witch makes it

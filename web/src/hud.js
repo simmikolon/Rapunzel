@@ -109,7 +109,7 @@ export function towersLayout() {
     sign: S, at: S.at, chart,
     back: { id: 'back', x: S.x + 36, y: S.at.head.y + 14, w: 132, h: 52 },
     play: { id: 'play', x: W / 2 - 248, y: S.at.play.y + 12, w: 496, h: 88 },
-    tabs: [{ id: 'tab.stages', x: 76, y: ty, w: 302, h: 56 }, { id: 'tab.endless', x: 390, y: ty, w: 302, h: 56 }],
+    tabs: [{ id: 'tab.endless', x: 76, y: ty, w: 302, h: 56 }, { id: 'tab.stages', x: 390, y: ty, w: 302, h: 56 }],      // (the endless climb first: it is what the game is unless the towers are chosen)
     tower: (i) => ({ id: 'tower' + (i + 1), x: chart.x + i * col, y: chart.y, w: col, h: chart.h }),
     endless: {
       weather: ENDLESS_WEATHER.map((key, i) => ({ id: 'en.weather.' + key, key, x: bx + i * 60, y: ay + 84, w: 56, h: 56 })),

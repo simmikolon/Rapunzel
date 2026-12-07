@@ -2526,9 +2526,13 @@ its numbers and its open questions is `docs/plans/towers.md`):
   from there. A tower reached stays reached. The endless climb is
   behind the screen's switch, open from the start (it waited for the
   second tower until 2026-12-01),
-  with where it starts, its weather and its doors to choose (the plan;
-  the decision log, 2026-11-30). The second climber is off the title
-  and comes back inside the game later.
+  with its weather and its doors to choose (the plan;
+  the decision log, 2026-11-30). ✅ On `gameplay/endless-default`
+  (2026-12-07, not merged) the switch stands on the endless climb
+  until the towers are chosen: it is what the game is, and the towers
+  stay beside it (the decision log, 2026-12-07, the third entry). The
+  second climber is off the title and comes back inside the game
+  later.
 - The title's STATS board leads to the stats' screen: what was done in
   all the rounds on this device (`src/stats.js`; the decision log,
   2026-11-30).
@@ -8877,3 +8881,90 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     side; the second balcony over the clouds with paper lanterns
     popping up. Not played, not seen on a phone, and the plop not
     heard.
+- 2026-12-07: The endless climb is what the game is, the towers stay
+  beside it; and reaching Rapunzel counts every time
+  (`gameplay/endless-default`, on top of `gameplay/endless-rapunzel`,
+  not merged; `main.js` endlessOn, loadSave, save, keepTops; `hud.js`
+  towersLayout; `title.js` drawEndless, drawEndlessPicture;
+  `tools/checks/endless.mjs`, `rapunzel.mjs`)
+  - Simon, having seen the next rows pop up ("really good, it can
+    stay"): one thing to think of, have the stats been brought up to
+    it, so that reaching Rapunzel counts again and again? And the
+    endless mode is to be the default now; the towers can stay in for
+    the time being.
+  - The stats: they did already, and it is checked now. They count
+    on the world's hook for a landing on her balcony (`onTop`), which
+    a tower's top and the endless tower's balconies share, so RAPUNZEL
+    REACHED on the stats' screen goes up by one with every landing in
+    either, and is written at once. `rapunzel.mjs` has a plain round
+    for it (the endless climb from the lawn, as a first start now
+    is): three landings, each one more in the stats and in the save;
+    and its visit with a helper counts none, as every such visit.
+  - That plain round found a mistake in the scene on the way
+    (`finale.js`). Which scene it is (her trick, which way round the
+    picture is, which lines) went by how often he had reached her as
+    the stats count it plus how many scenes the visit had shown: on
+    a visit with a helper only the second counts, and every check
+    was such a visit; in a plain round both do, so it went up by two
+    each time. The tricks still took turns (five, an odd number),
+    but every other line was left out, so a line came round again
+    after three landings and not after six, and the picture never
+    turned. Now it is one more each time either way: by the stats
+    where they count, by the visit's scenes where they do not.
+  - What was missing was the endless climb's own record. How often he
+    has reached her in one climb at the most is kept beside the best
+    height (`main.js` keepTops; in the save as `tops`, Lord
+    Springalot's apart as his heights are; not on a visit with a
+    helper), and the towers' screen shows it (below). A round's
+    summary had its row already.
+  - The default. The towers' screen's switch stands on the endless
+    climb on a device that has never set it, so a first start is the
+    endless climb's from the title on (its line over PLAY, the lawn
+    without a stage behind the sign) and PLAY, CLIMB begins it. The
+    switch reads ENDLESS, TOWERS, the endless climb first. A choice
+    of the towers is kept as one (`en.on` 0 in the save) and the next
+    start has them. A save from before kept `on` only where the
+    switch stood on the endless climb, so one without it cannot say
+    whether the towers were chosen or simply never left: it counts as
+    never set and comes up with the endless climb, towers climbed or
+    not. His towers, their stars and the tower he is at are as they
+    were, a tap beside it. Nothing else of the towers is touched:
+    their screen, their finale, their lessons, the simulator's
+    eleventh argument.
+  - The endless climb's board said "no top to reach: as high as he
+    gets", which has not been so since she stands on the way. It
+    says "up to Rapunzel, again and again" now; under YOUR BEST it
+    has a row RAPUNZEL IN ONE CLIMB (not yet, once, 3 times); and
+    its picture of the tower has her balconies where they are due
+    (at about 260, 620, 1070 m and so on: a ledge across the wall,
+    her at its lit door) with a star beside each as the chart's
+    stars are, gold for those he has reached in one climb. With
+    `FLOW.top` null or `?flow=0` the board is as it was.
+  - Not done, and Simon's to say: the lessons. They are the first
+    tower's lower 43 m, so a device that begins with the endless
+    climb is taught nothing (teaching is switched on for it and
+    there is nothing to say: `lessons.mjs` has a point for a plain
+    start). Proposed to him: lay the same lessons at the endless
+    tower's foot for a device that has not passed them, once, and
+    the tower as it comes from then on (a branch of its own; the
+    simulator's tower has none, so the baselines stay); or, the
+    small way, have such a device's switch stand on the towers
+    until the lessons are passed.
+  - The checks that began a round of the towers by a plain start ask
+    for them now (`?stages=1`: `towers.mjs`, `lessons.mjs`, the
+    title's point of `stages.mjs`, the round of `music.mjs` that
+    falls at a stage's door). `endless.mjs` has eleven points (eight
+    before): a first start, the board's two rows, the choice of the
+    towers kept, a save from before. `rapunzel.mjs` has 66 (64): the
+    plain round's two; and two of its points on the popping up no
+    longer hang on the round's seed (they counted things above a
+    height, where a sun bobs across; they tell the new rows by what
+    they are now). All the checks were run (46, and `identity.sh`:
+    the five reports are the same): all pass but `wisp.mjs` at its
+    count, as on `master`. `gates.mjs` failed twice at other points
+    while three rows of checks ran side by side (a chandelier's sway
+    read a moment late) and passed alone.
+  - Seen here in still pictures of a headless browser: a first
+    start's title and screen as they were and as they are, and the
+    board with nothing climbed, with three balconies reached and
+    with five. Not played, not on a phone.

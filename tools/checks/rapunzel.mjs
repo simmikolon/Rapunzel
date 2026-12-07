@@ -335,19 +335,28 @@ const N = 6, TOP = 320000;
     const g = window.game, s = g.scene, w = g.world, floorY = window.floorY0;
     while (s.t < t && !s.done) s.update(1 / 60);
     const q = w.pops, above = [...w.platforms, ...w.enemies, ...w.pickups].filter((o) => o.y > floorY + 150 && o.kind !== 'bower');      // (a ribbon on the braid or a sun of the floor's own row may be up there from the start)
-    const r = { t: +s.t.toFixed(2), grown: !!w.topGrown, above: above.length, all: w.platforms.length + w.enemies.length + w.pickups.length, plan: w.level.top && { n: w.level.top.n, end: !!w.level.top.end }, bower: w.platforms.some((p) => p.kind === 'bower'), top: !!w.bg.top, plops: window.plops,
+    const balcony = w.platforms.find((p) => p.kind === 'bower');
+    const r = { t: +s.t.toFixed(2), grown: !!w.topGrown, above: above.length, over: balcony ? above.filter((o) => o.y > balcony.y + 40).length : -1, all: w.platforms.length + w.enemies.length + w.pickups.length, plan: w.level.top && { n: w.level.top.n, end: !!w.level.top.end }, bower: w.platforms.some((p) => p.kind === 'bower'), top: !!w.bg.top, plops: window.plops,
       seen: above.filter((o) => o.y < w.cam.top + 60 && Math.abs(o.x) < 444).length, hidden: above.filter((o) => w.popOf(o) <= 0).length, half: above.filter((o) => w.popOf(o) > 0 && w.popOf(o) < 1).length,
       pops: q && { n: q.list.length, next: q.next, at: q.list.map((o) => +o.popAt.toFixed(3)), y: q.list.map((o) => Math.round(o.y - floorY)), plat: q.list.map((o) => w.platforms.includes(o)), shown: q.list.map((o) => +w.popOf(o).toFixed(2)) } };
+    // what has come into the world since the first look (the next rows): all that is to pop up is of it, and of what
+    // of it is well inside the picture nothing is left out (by what they are, not by a count at a height: a sun
+    // bobs and a creature flies across any line)
+    const things = [...w.platforms, ...w.enemies, ...w.pickups, ...w.fields];
+    if (!window.had) window.had = new Set(things);
+    const fresh = things.filter((o) => !window.had.has(o)), inside = fresh.filter((o) => o.y > w.cam.y + 20 && o.y < w.cam.top - 20 && Math.abs(o.x) < 360 && o.kind !== 'ground' && o.kind !== 'bower');
+    r.fresh = fresh.length; r.inside = inside.length; r.listNew = !q || q.list.every((o) => fresh.includes(o)); r.missed = q ? inside.filter((o) => !q.list.includes(o)).length : inside.length;
     // what a frame draws with them hidden, and with all of them there
     if (q) { g.draw(); r.drawn = g.gfx.count.sprites; w.pops = null; g.draw(); r.drawnAll = g.gfx.count.sprites; w.pops = q; g.draw(); }
     return r;
   }, t);
   const r0 = await rowsAt(8.0);
-  check('until the tower begins to grow its next rows are not there (nothing above the floor but her balcony and what is the floor\'s own), and nothing is planned to pop up', !r0.grown && r0.above <= 3 && !r0.pops && r0.plan.n === 1 && r0.plan.end && r0.bower, { t: r0.t, above: r0.above, plan: r0.plan });
+  // (what is the floor's own, a ribbon on the braid, an arc of suns, is under her balcony: how many is the seed's)
+  check('until the tower begins to grow its next rows are not there (nothing above her balcony, and between it and the floor only what is the floor\'s own), and nothing is planned to pop up', !r0.grown && r0.over === 0 && r0.above <= 6 && !r0.pops && r0.plan.n === 1 && r0.plan.end && r0.bower, { t: r0.t, over: r0.over, above: r0.above, plan: r0.plan });
   const r1 = await rowsAt(8.2), P1 = r1.pops || { n: 0, at: [], y: [], plat: [], shown: [] };
   check('as it begins to grow its next rows are built, the plan is the next top\'s, and her balcony still goes up with the top', r1.grown && r1.above > 5 && r1.plan.n === 2 && !r1.plan.end && r1.bower && r1.top, { above: r1.above, plan: r1.plan });
   check('what of them is in the picture is not there yet: every thing has its time, none is drawn, no plop',
-    P1.n >= 3 && P1.n === r1.seen - r0.seen && P1.next === 0 && r1.hidden === P1.n && r1.half === 0 && r1.plops === 0 && P1.shown.every((k) => k === 0) && r1.drawnAll - r1.drawn >= P1.n, { n: P1.n, seen: r1.seen - r0.seen, hidden: r1.hidden, sprites: [r1.drawn, r1.drawnAll] });
+    P1.n >= 3 && r0.fresh === 0 && r1.fresh >= P1.n && r1.listNew && r1.missed === 0 && r1.inside >= 3 && P1.next === 0 && r1.hidden === P1.n && r1.half === 0 && r1.plops === 0 && P1.shown.every((k) => k === 0) && r1.drawnAll - r1.drawn >= P1.n, { n: P1.n, fresh: r1.fresh, inside: r1.inside, missed: r1.missed, hidden: r1.hidden, sprites: [r1.drawn, r1.drawnAll] });
   const F = await page.evaluate(() => ({ pop: window.M.AGAIN.pop, POP: window.M.POP }));
   const upward = P1.y.every((y, i) => P1.y.slice(0, i).every((v) => v <= y + 220)), plats = P1.y.filter((y, i) => P1.plat[i]);
   const order = { apart: P1.at.every((v, i) => i === 0 || v > P1.at[i - 1] + 0.01), from: P1.at[0] >= F.pop[0] - 0.001, to: P1.at[P1.n - 1] <= F.pop[1] + 0.001, upward, plats: plats.every((y, i) => i === 0 || y >= plats[i - 1]), when: F.pop.join() === '0.55,1.85' };
@@ -452,6 +461,36 @@ const N = 6, TOP = 320000;
     && more.every((r) => r.hearts === 3) && more.map((r) => r.gave).join('|') === '1 life|10 suns|10 suns|10 suns|10 suns', more.map((r) => [r.lives, r.life, r.suns, r.gave]));
   check('"tap to skip" is offered from the second one seen', more.every((r) => r.hint && r.skip), more.map((r) => [r.hint, r.skip]));
   await shot(page, '6_sixth');
+  // --- the stats, and a plain round ---
+  // This visit began with a helper (?at=): nothing of it is counted or kept. A plain start is the endless climb
+  // from the lawn (main.js endlessOn): there every landing on her balcony is one more in the stats (stats.js,
+  // RAPUNZEL REACHED), how often in one climb at the most is kept with the bests (main.js keepTops), and each
+  // scene is the next one, as on this visit: one step each time, not two.
+  const helped = await page.evaluate(() => { const g = window.game; return { on: g.stats.on, stats: g.stats.v.tops, most: g.bests.tops, tops: g.world.tops }; });
+  const plainPage = await open('');
+  await start(plainPage);
+  const plain = await plainPage.evaluate(() => {
+    const g = window.game, w = g.world, pl = w.player, L = w.level, read = (key) => JSON.parse(localStorage.getItem(key) || '{}').tops;
+    const out = { on: g.stats.on, staged: g.staged, route: !!w.route, from: Math.round(pl.y / 100), was: [g.stats.v.tops, g.bests.tops], scenes: [] };
+    for (let k = 1; k <= 3; k++) {
+      L.top.due = pl.maxY + 300;      // (the next one is brought near)
+      if (!window.climb(1200)) break;
+      window.toFloor(30);
+      if (!window.toBalcony()) break;
+      const s = g.scene;
+      out.scenes.push({ again: s.again, trick: s.trick, m: s.m, lines: ['call', 'answer'].map((row) => s.line(row)), stats: g.stats.v.tops, most: g.bests.tops, saved: [read('bouncealot.web.v1.stats'), read('bouncealot.web.v1')] });
+      let n = 0; while (!s.done && n++ < 900) s.update(1 / 60);
+      window.step(1); window.firstLanding(); window.step(60);
+    }
+    return out;
+  });
+  check('a visit with a helper counts none of it; a plain round, the endless climb from the lawn, counts every landing on her balcony in the stats and keeps how often in one climb at the most, both written at once',
+    !helped.on && helped.stats === 0 && helped.most === 0 && helped.tops === 6 && plain.on && !plain.staged && !plain.route && plain.from < 5 && plain.was.join() === '0,0' && plain.scenes.length === 3
+      && plain.scenes.map((r) => [r.again, r.stats, r.most, ...r.saved].join()).join(' ') === '1,1,1,1,1 2,2,2,2,2 3,3,3,3,3', { helped, plain: [plain.on, plain.staged, plain.from, plain.was, plain.scenes.map((r) => [r.again, r.stats, r.most, r.saved])] });
+  check('and each scene there is the next one, as here: her tricks in turn, the picture turned each time, the next lines',
+    plain.scenes.map((r) => r.trick).join() === all.slice(0, 3).map((r) => r.trick).join() && plain.scenes.map((r) => r.m).join() === '1,-1,1'
+      && plain.scenes.map((r) => r.lines.join('/')).join('|') === all.slice(0, 3).map((r) => r.lines.slice(3).join('/')).join('|'), { plain: plain.scenes.map((r) => [r.trick, r.m, r.lines]), here: all.slice(0, 3).map((r) => [r.trick, r.lines.slice(3)]) });
+  await plainPage.close();
 
   // the round's summary has a row for her
   const sum = await page.evaluate(() => {

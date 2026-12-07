@@ -5,7 +5,8 @@
 // right too) and a tap on one to come does not, and what there is to say of the one chosen; BACK is the title,
 // CLIMB begins the round; MENU out of a round leads back to it. A first start has the first tower only; a tower climbed opens the next one and has its stars, its
 // time and its suns, which are kept; the next start is at that one's foot; a round that is over begins again at
-// the tower he was in; the height is the height in that tower. Pictures go to check-out/.
+// the tower he was in; the height is the height in that tower. (The visits ask for the towers with ?stages=1: a
+// plain start is the endless climb since 2026-12-07, endless.mjs.) Pictures go to check-out/.
 //   node tools/checks/towers.mjs      (needs tools/serve.py; DSF=2 for pictures to show)
 import { launch, begin, GAME, OUT } from './lib.mjs';
 const browser = await launch();
@@ -17,7 +18,7 @@ const open = async (query = '') => {
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') page.errors.push(m.text()); });
-  await page.goto(`${GAME}/?story=0&fx=off${query ? '&' + query : ''}`);
+  await page.goto(`${GAME}/?story=0&fx=off&stages=1${query ? '&' + query : ''}`);
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 40000 });
   await page.waitForTimeout(900);
   return page;
@@ -36,7 +37,7 @@ const tap = async (page, id) => {
   return true;
 };
 {
-  // a first start: the small sign, the first tower; no boards for a mode or a climber, no chart on it
+  // a first start with the towers: the small sign, the first tower; no boards for a mode or a climber, no chart on it
   const page = await open();
   const a = await state(page);
   await page.screenshot({ path: `${OUT}/towers_title_first.png` });

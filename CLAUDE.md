@@ -241,11 +241,16 @@ which only copies the two folders together). The design document
   began (`web/src/origin.js`), its STATS board leads to the
   stats' screen (`web/src/stats.js`). A menu's sign is as high as its
   rows (`sign.js` signOf): add a row to its table, not a y by hand. In a
-  check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. The towers' screen has a switch, TOWERS or
-  ENDLESS: the endless climb (open from the start) with
+  check, `begin(page)` (`tools/checks/lib.mjs`) is PLAY and CLIMB. The towers' screen has a switch, ENDLESS or
+  TOWERS, and stands on the endless climb until the towers are chosen
+  (kept; `main.js` endlessOn: a plain start is the endless climb, a
+  check that wants the towers asks with `?stages=1`): the endless climb with
   its choices, the weather all the way and the tower's doors open or shut
   (it always starts on the lawn; behind an open door is a room;
-  `main.js` endless, setTab, setEndless; `title.js` drawEndless). Nothing chooses a climber: Lord Springalot is for trying
+  `main.js` endless, setTab, setEndless; `title.js` drawEndless), its
+  picture with Rapunzel's balconies on the way and its board with his
+  best height and how often he has reached her in one climb
+  (`main.js` keepTops). Nothing chooses a climber: Lord Springalot is for trying
   things out, by `?who=` or the key C. `?place=`, `?at=`, `?spawn=` and the
   keys O, I (T: the towers again) mean the endless tower as it comes, begun
   from the title at once and with none of the screen's choices in it
