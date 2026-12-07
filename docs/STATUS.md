@@ -584,7 +584,9 @@ from the checkout; nothing is on TestFlight yet.
   through a creature is asked in 24 (21 s, 94 m) and goes through
   in 23, the pogo is asked in 9 and follows in 9 (in 27 he had come
   down on one by himself before); all four passed in 25 climbs at a
-  median of 33 s. The simulator's reports are the same. Open,
+  median of 33 s. The simulator's reports are the same. All the
+  checks were run (47, and `identity.sh`): all pass but `wisp.mjs`
+  at its count. Open,
   Simon's to say: **the first tower's lessons are as they were**,
   standing camera and all; proposed, replace them by these hints
   (the first tower then a climb like any other; its numbers change).
@@ -823,7 +825,9 @@ from the checkout; nothing is on TestFlight yet.
   `wisp.mjs`, at its count again. So too on
   `gameplay/endless-rapunzel` (46, and `identity.sh`), and again
   after the popping up was built, when `magpie.mjs` failed by her
-  nest as well (two runs of three: a sun or two too many). The checks
+  nest as well (two runs of three: a sun or two too many). On
+  `element/tutorial-popups` (47, and `identity.sh`) all passed but
+  `wisp.mjs`, at its count. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with

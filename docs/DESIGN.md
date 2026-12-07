@@ -9087,7 +9087,10 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     a press too early; kept on the device and learned with the last;
     a boost of his own; three times in vain; `?tutorial=1` keeping
     nothing; the good fairy's hold beside it; the old line where no
-    cards are).
+    cards are). All the checks were run (47, and `identity.sh`: the
+    same five times): all pass but `wisp.mjs` at its count, as on
+    `master`. The checks that begin plainly on a new device
+    (`splash.mjs`, `origin.mjs`) now have the hints on and pass.
   - Seen here in still pictures of a headless browser, the world
     stepped by hand. Not played, not seen moving, not on a phone; the
     card's plop and the two bells of "That's it!" not heard.
