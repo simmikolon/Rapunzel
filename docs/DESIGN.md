@@ -8774,13 +8774,18 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     taken under a balcony that stands, the world stepped by hand
     through the landing and the scene, six scenes in one climb with
     the five tricks, the anger and the lines, lives and suns, a
-    skip, one life, who has none, the simulator). `waves.mjs`,
-    `visits.mjs`, `cast.mjs` and `gates.mjs` build the tower ahead
-    of a prince who is not there, and the plan now ends at her first
-    balcony: they run on the tower without her (`?rapunzel=0`, a
-    helper made for it), as `fairy.mjs`'s simulator does, whose
-    count of the fairy's rescues she would raise. Its stepped part runs on a round's
-    own seed, another tower each time: it passed six runs in a row.
+    skip, one life, who has none, the simulator). Its stepped part
+    runs on a round's own seed, another tower each time: it passed
+    six runs in a row. `waves.mjs`, `visits.mjs`, `cast.mjs`,
+    `gates.mjs`, `magpie.mjs`, `gargoyle.mjs`, `apprentice.mjs` and
+    `wisp.mjs` build the tower ahead of a prince who is not there,
+    and the plan now ends at her first balcony: they run on the
+    tower without her (`?rapunzel=0`, a helper made for it), as
+    `fairy.mjs`'s simulator does, whose count of the fairy's rescues
+    she would raise. All the checks were run then (46, and
+    `identity.sh` on the new baselines): all pass but `wisp.mjs`,
+    at its count (0.89 wisps to 100 m at the windows against 0.83
+    in the deep forest), as on `master`.
     Seen here in still pictures of a headless browser only, the
     scene stepped by hand: the floor with her balcony, the scene's
     moments for each trick, the witch calm and angry side by side,

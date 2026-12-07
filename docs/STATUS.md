@@ -729,7 +729,13 @@ from the checkout; nothing is on TestFlight yet.
   `gates.mjs` failed once (no cloud found opposite a landing at
   1000 m) and passed alone three times after. In the run on
   `gameplay/endless-rooms` (45, and `identity.sh`) all passed but
-  `wisp.mjs`, at its count again.
+  `wisp.mjs`, at its count again. So too on
+  `gameplay/endless-rapunzel` (46, and `identity.sh`). The checks
+  that build the endless tower ahead of a prince who is not there
+  (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
+  `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
+  `?rapunzel=0` since: the plan ends at her first balcony. A new
+  check of that kind wants it too.
 - **The music, what is left:** not one note was heard here. Simon
   heard renderings of each step (the second: really good; the third:
   all seems to fit) and had it merged; what he heard in the game on
