@@ -223,6 +223,15 @@ alone: a stretch of 90 m has a cast and a budget (section 7, the first
 of the enemies; `web/src/flow.js`). The zones below still say who is
 at home where, and the towers' stages go by them as they did.
 
+In the endless tower the heights below no longer hold either (on
+`gameplay/endless-forest`, 2026-12-08; section 7, the endless tower's
+journey; `web/src/journey.js`): its first 1080 m are twelve woods of
+90 m, each with a look, a cast, a weather and a wall of its own, and
+only above them does the tower go on as zones 3 to 5 describe it, at a
+slower pace: the birches from 1080 m, the trees' end at 1605 m, the
+evening sky from about 1850 m, night at 2250 m. A tower's stage is
+still built at its theme's height and looks as its zone does here.
+
 1. **Forest floor, 0 to 120 m** (✅ as is): crows, spiders, ribbons and
    branches, fireflies, kept light.
 2. **Deep forest, 120 to 250 m** (in progress): ✅ squirrels on branches
@@ -646,6 +655,66 @@ is a pool to draw from, not a promise.
   first pogo as a lesson, or a word the first time one of the five
   is come down on; a chain's best in the stats. (A ring about what
   is in his way: Simon does not want it, it would look odd.)
+- ✅ The endless tower's journey: twelve woods before the sky
+  (`web/src/journey.js` JOURNEY, SCENE; `altitude.js` setScene; on
+  `gameplay/endless-forest`, built 2026-12-08, not merged). Simon:
+  the endless climb is the game, but its scenery changes too fast,
+  one is under the night sky in no time and nothing changes any
+  more; the forest should run far longer and be played with, its
+  looks, creatures, weather and the tower's wall coming one after
+  another instead of all at once; forest only until he has reached
+  Rapunzel the third time; the deep forest with fog and the one with
+  leaves only are both lovely, and a few leaves may fall from the
+  start. So the height no longer says what a place looks like. The
+  tower's first 1080 m are a row of twelve woods, one to a stretch
+  of the flow (75 m of climb, a rest of 15 m), in three chapters
+  that end at her first three balconies:
+  the edge of the forest (0 m: light, a few leaves falling; crows
+  and spiders), the old oaks (90 m: the first shade and strings of
+  lights, timber and wisteria on the wall; the squirrel), the deep
+  forest (180 m: the mossy giants, leaves and no fog; the bat), and
+  her balcony at 258 m; the misty wood (270 m: fog and lanterns;
+  the wisp, and from here the witch herself), the sunny glade
+  (360 m: open, sunbeams, butterflies, briar roses; the hedgehog,
+  the first flock), the lantern wood (450 m: strings of lights
+  everywhere, slates; the imp), the falling leaves (540 m: nearly
+  twice the deep forest's leaves, timber, often the golden hour),
+  and her balcony at 617 m; the watchful wall (630 m: banners and
+  torches on a mended wall; the window guard, and the witch has her
+  scissors), the dark wood (720 m: the stretch of forest that was in
+  no round, half as dark, wisps and bats), the old keep (810 m:
+  worn stone, fog, rain more often than not; the living gargoyle),
+  the witch's balconies (900 m: balconies among the trees, which
+  stood only above them, with guards and flowerpots), the high wood
+  (990 m: light again, all of them together), and her balcony at
+  1065 m. A wood says what it is in one row of a table: the height
+  of old its sky and light are taken from, its trees, its air (fog,
+  leaves, canopy, strings of lights, sunbeams, the forest's life),
+  who lives in it (a zone's multipliers: nobody is at home who is
+  not named), who comes into the tower with it (the flow's `debut`,
+  so everybody is met first as a stretch's lead, one kind at a
+  time), how likely rain and the golden hour are, what the wall is
+  built of and what hangs on it. In a stretch's rest one wood goes
+  over into the next, and its name is said as he climbs into it.
+  Above the woods the tower is as it was from the upper forest on,
+  at a slower pace: birches from 1080 m, the last crowns at 1605 m,
+  where her fourth balcony is, the evening sky from about 1850 m,
+  night at her fifth, 2240 m. Falling leaves are drawn by their
+  number now (a few is a few leaves, not many faint ones). How many
+  are met still goes by the height (the flow's budget), and so do a
+  row's gaps; what the rows are built of (short branches, stubs,
+  crumbling ones) gets harder along the journey, in 1080 m where it
+  did in 265 m (`built`). The towers' stages, the story's and a
+  finale's tower know none of it; `?journey=0` is the endless tower
+  with its scenery by the height, as it was, `?wood=mist` a start
+  at a wood's foot. `tools/checks/journey.mjs`; the numbers in the
+  decision log (2026-12-08).
+  🔜 open: nothing of it was played (seen in still pictures only);
+  the woods' order is fixed (the chapters' middle woods could be
+  shuffled from climb to climb); snow has no wood; a wood has no
+  set piece of its own yet (a fallen trunk across, a hollow tree, a
+  swarm of fireflies to boost through); the sky above 1605 m is as
+  it was and wants the same treatment.
 - ✅ crow, ✅ spider, ✅ witch (dodge; deflected by a boost).
 - ✅ squirrel: sits on a healthy branch nibbling an acorn, patrols it,
   dashes at the prince when he comes within reach (chirp and "!"). Landing
@@ -1787,6 +1856,25 @@ false bow on the braid that is a moth and flies up.
   (the sign is lowered again, no ride). `Game.startRound(config)` is the one way into
   a round, so a mode or tower selection can sit between PLAY and the
   countdown later.
+- ✅ one mode: the endless climb is the game (2026-12-08;
+  `gameplay/endless-only`; `src/stages.js` TOWERS, `src/main.js`
+  endless, `src/title.js` drawEndless, `src/hud.js` towersLayout;
+  `tools/checks/endless.mjs`). The towers are out of the menu: the
+  screen behind PLAY has no switch ENDLESS / TOWERS any more and is the
+  endless climb's on every device, one that had chosen the towers
+  included (what it climbed of them is kept as it was). On it: the
+  picture of the tower without end, now up to 1200 m so that
+  Rapunzel's first three balconies are in it (it got the switch's and
+  the doors' height), a board with one choice, the weather all the
+  way, his best and how often he reached her in one climb, and CLIMB.
+  The tower's doors are no choice any more: always open, a room behind
+  each; a save that had them shut has them open. The towers' code,
+  their stages, lessons, finale and checks stay as they are, for a
+  visit that asks for them (`?stages=1`, `?tower=3`, `?stage=4`, the
+  key T on the title): the title's line and the screen are theirs
+  then, the chart and no switch. `TOWERS.menu` true puts the switch
+  back. Nothing of a round is changed: the simulator's reports are the
+  same.
 - ✅ the round's own controls in the signs' wood (`art/hud.js`,
   `drawBoost` in `hud.js`): the boost's charges bottom left as three
   flames, kin of the hearts (burning in two frames, a small flame at
@@ -2523,6 +2611,11 @@ false bow on the braid that is a moth and flies up.
 
 ## 8. The towers
 
+Out of the menu since 2026-12-08 (the decision log; `src/stages.js`
+TOWERS): the endless climb is the game, with Rapunzel's balcony on the
+way again and again. What follows is kept in the code and reached by a
+visit that asks for it (`?stages=1`, `?tower=3`, `?stage=4`, the key T).
+
 Decided on 2026-11-29, built as the title's TOWER climb on
 `element/rescue` and merged into `master` on 2026-11-30, with their
 tuning still to do (the decision log; the plan with its table of towers,
@@ -2583,6 +2676,7 @@ own (snow, jungle, space) once this one is climbed.
 | 4 | Windows zone | ✅ windows spread across the tower, guards reaching out of them, the witch with scissors cutting the braid; 🔜 Rapunzel's cameo (balconies moved above the treeline) | in progress |
 | 5 | Above the trees and the end of the tower | ✅ treeline, cloud platforms (thick, wispy, drifting, storm with lightning), sky lanterns, storks, updrafts, balconies with guards and flowerpots, the flock of starlings to boost through; 🔜 Rapunzel's window as a goal element; with it the forest tower exists, so a minimal campaign mode (play to the window, progress bar, stars) | in progress |
 | 5b | The towers | Reaching Rapunzel: her balcony at the top, the finale (the witch makes the tower grow), a row of seven towers that each bring something new. ✅ on `master` (2026-11-30): the finale, the seven towers (the first 60 m outside, the seventh eleven stages), the title and the towers' screen, the endless climb behind its switch, the stats; the stars' rule and the tuning are open. `docs/plans/towers.md` | built, tuning open |
+| 5c | One mode | The endless climb is the game: a stretch as a wave, rooms behind the doors, Rapunzel's balcony on the way, a first climb's hints, the journey through twelve woods; the towers out of the menu and kept in the code (`TOWERS.menu`) | ✅ on `master` (2026-12-08) |
 | 6 | Store and scenes | Suns as currency, upgrades, cosmetics; the last tower's end | 💡 |
 | 7 | Tower two | Snow zones with their own roster; endless chains them automatically | 💡 |
 | next | Inside the tower | A second place, chosen on the title sign. ✅ the switch, the room (pillars, windows with the outside behind them, the hall, ledges, chandeliers and the bell on the chain, scaffold boards, galleries, bats and guards, its light); 🔜 its own things (stairs, web, ghost, bat swarm), floors, gates. Plan in `docs/plans/tower-interior.md` | in progress |
@@ -2655,6 +2749,8 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | A first climb's hints | `TIPS` in `src/tips.js`: the first card 0.5 s after GO (`wait`), 2.2 s between a hint's end and the next (`gap`), a press counts 0.35 s after time has stopped (`ready`), the card says "That's it!" for 1.3 s (`cheer`), a hint whose deed does not come within 0.9 s (`after`) comes again, three times in all (`tries`), the tower dimmed by 0.42 while time stands still (`hush`). STEER: done after 0.4 s of steering and a landing off the lawn (`held`); it points at the nearest thing within 580 px above where he last landed (`reach`). BOOST: after one landing off the lawn, at a bounce's top (vy -260 to 80), nobody within 760 px above him across the width (`above`). BOOST THROUGH ENEMIES: a crow, a spider or a squirrel (`who`) over his middle, no more than 80 px beside him (`near`), met 0.06 to 0.26 s along the boost's way, 14 px over it sideways at the least. BOUNCE ON ENEMIES: one of them first touched 0.12 to 0.32 s along his fall, his feet over it; a tap lets go after 0.7 s (`linger`). Each has `hold` (false: said in passing, time going on). The card: `TIP` in `src/hud.js` (272 px under the top, 108 px high, as wide as its words) |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
+| The endless tower's journey | `JOURNEY` in `src/journey.js` (`on` false, `?journey=0` or `TUNE='{"journey":{"on":false}}'`: the scenery by the height, as it was): twelve woods of 9000 px (`stretch`), one going over into the next in its last 1500 px (`rest`); a wood's row says its sky's height of old (`at`), trees, air, who lives in it (`mul`), who comes in with it (`debut`), weather and wall; the witch herself from 270 m (`witchFrom`); above the woods the tower of old from 265 m on (`upper.at`) at a pace that ends the trees at 1605 m (`upper.treeline`): 0.37 of a metre of old to a metre; what the rows are built of goes with the journey (`built`) |
+| The towers in the menu | `TOWERS.menu` in `src/stages.js` (false since 2026-12-08: the endless climb is the one mode, the screen behind PLAY has no switch, and a kept choice of the towers is not read; true: the switch ENDLESS / TOWERS is back and kept). `PICTURE_TOP` in `src/title.js` (1200 m: how high the endless climb's picture reaches until he has been higher) |
 | Sky / light keyframes | floor 0, deep forest 120, dawn at the windows 250, open sky 400, sunset 550, night 700 m |
 | 1 m | 100 px |
 
@@ -9121,3 +9217,195 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   on `master` before. The merge itself adds only documents to that.
   Not played before the merge: the hints and the endless climb as the
   default (seen in still pictures of a headless browser only).
+- **2026-12-08: The endless tower's journey: twelve woods before the
+  sky** (`gameplay/endless-forest`, not merged; `web/src/journey.js`
+  JOURNEY, SCENE; `altitude.js` setScene and the amounts read through
+  it; `level.js` zone, tierOf, debut, wooded; `world.js` journey,
+  scene; `weather.js` frontAt; `towerwall.js` TowerPlan; `background.js`,
+  `atmosphere.js`, `lights.js`, `title.js`; `tools/checks/journey.mjs`).
+  Simon, with the endless climb merged: it has turned out really well
+  and can be the game's main mode. What bothers him: the scenery
+  changes too fast, one is too soon in the upper part, in the night
+  sky, and then there is hardly any variety left. The forest should
+  run much longer and be played with much more, its elements, themes,
+  enemies, the tower's variants, the weather; in the forest at least
+  until Rapunzel is reached the second time, perhaps the third, a
+  little different each time; the upper forest and the sky can come
+  much later. He loves the deep forest with fog and the deep forest
+  with leaves only, and at the very start a few leaves could fall
+  already. Build it for the long run, play with the elements instead
+  of everything at once; the forest first, forest only up to her
+  third balcony; a free hand.
+  What it was: the height said everything. The forest floor to 120 m,
+  the deep forest to 250 m, the upper forest to 400 m, clouds from
+  420 m, the evening sky from 550 m, night from 700 m, and from there
+  on the same picture for as long as one climbs; and all who live in
+  the forest had come in by 270 m.
+  What it is: in the endless tower a height is read through a scene
+  (`altitude.js` setScene: every amount a painter asks for, fog,
+  leaves, the canopy, the strings of lights, the sky's and the
+  light's height, the trees' look, where the trees end), and the
+  scene is a row of twelve woods, one to a stretch of the flow, so
+  that a wood has the flow's arc: a quiet beginning in which its new
+  creature is met first, a peak, and a rest in which it goes over
+  into the next wood (smoothly, over its last 15 m; nothing changes
+  within a wood's climb). Its name is said as he climbs into it.
+  Three chapters, each ending at her balcony: the edge of the forest
+  (the edge, the old oaks, the deep forest: light, who lives here is
+  learnt one at a time, squirrel, bat), the deep forest (the misty
+  wood, the sunny glade, the lantern wood, the falling leaves: a dark
+  wood and a light one in turn; the wisp, the hedgehog, the imp, the
+  first flocks; the witch herself only from here, 270 m for 180 m,
+  her apprentice below), the witch's forest (the watchful wall, the
+  dark wood, the old keep, the witch's balconies, the high wood: the
+  tower's own come out of its wall, window guards, gargoyles, guards
+  and flowerpots on balconies among the trees, and she has her
+  scissors). A wood is one row of `JOURNEY.woods`: `at` (the height
+  of old its sky and light are taken from), `trees`, its air, `mul`
+  (who lives in it: a zone's multipliers, and nobody is at home who
+  is not named), `debut` (who comes into the tower with it: the
+  flow's table, so everybody comes in exactly once and as a lead),
+  `weather` (its shares of rain and golden hour: none at the edge,
+  rain six times in ten at the old keep, the golden hour half the
+  time in the glade and the high wood), `wall` (weights of its own
+  for what the wall is built of and what grows on it, and what hangs
+  on it, runs under its courses and stands out at its edges: timber
+  and wisteria at the oaks, slates and many lanterns in the lantern
+  wood, worn stone, moss and gargoyles at the keep), `dark` (the dark
+  wood, which was in no round because Simon found it nearly
+  impossible to play: half as deep, 0.5 for 0.84, and only its 63 m).
+  Decided on the way: balconies can stand among the trees in a wood
+  that says so (they had been moved above the trees on 2026-10-29
+  because a balcony between two trees made no sense as a rule; as
+  one wood's own thing, the witch's, it is a sight); falling leaves
+  are drawn by their number, so that a few is a few (0.22 of the
+  deep forest's at the start); the dark wood's name is said like any
+  wood's; above the woods the tower is the tower of old from 265 m
+  on at 0.37 of its pace, so that the trees end where her fourth
+  balcony is (1605 m) and night falls at her fifth (2240 m), and
+  nothing of the sky was touched; the towers' screen's picture of
+  the endless tower shows trees up to the treeline in the woods'
+  greens. The towers' stages, the story's tower and a finale's are
+  built by the height as they were (a world that is `plain`, a round
+  with a route); `?journey=0` is the endless tower by its height.
+  Difficulty: how many are met goes by the height as before (the
+  flow's budget and its waves), and so do the rows' gaps. The first
+  measurement showed more falls: the tiers' numbers for branches
+  (short ones, stubs, crumbling ones) had been made for a forest
+  that ended at 400 m, and at their hardest all the way through the
+  later woods a cautious kid fell at 400 to 600 m twice as often as
+  he had from the clouds that used to be there (36 falls for 16 in
+  120 runs; his median 443 m for 498 m). So what the rows are built
+  of goes with the journey too (`built`): it gets harder from the
+  lawn to the woods' end as it did from the lawn to the upper forest
+  (crumbling 0.20, short 0.17, stubs 0.08 at 500 m; 0.28, 0.23, 0.13
+  at 1080 m), and above them as the tower of old did from there.
+  Measured, as the game is played (three lives, doors open, to
+  3000 m; before with `TUNE='{"journey":{"on":false}}'`, and after):
+  a cautious kid, 120 runs: median 498 m, then 492 m (mean 516 m and
+  515 m), hits to 100 m 1.75 and 1.78, reaches her a second time in
+  27 % and 25 % of runs; a good cautious run, 120 runs: median
+  2106 m, then 2125 m, hits 1.93 and 1.91, reaches her 4.1 times a
+  run both times; a good bold run, 40 runs: all at the cap both
+  times, hits 0.77 and 0.80. So everybody gets as far as before, and
+  what has changed is what is seen and who is met on the way. By one
+  life and without doors (the baselines' measure; 120 runs each): a
+  good bold run mean 1165 m, then 1093 m (median 1422 m and 1226 m),
+  hits 0.63 and 0.71: it is hit more from 1100 m on (1.0 to 1.3 to
+  100 m for 0.7 to 1.0; a guess at why, not looked into: among trees
+  everybody the budget pays for finds a place to stand, which above
+  them not all did); that is about what the budget's line was meant
+  to give (1.1 at 1200 m). The three
+  outside baselines were set anew (a good bold run median 1062 m,
+  mean 1041 m; a cautious kid 133 m and 142 m, 141 m and 155 m
+  before; the sky's is measured from 1650 m to 2300 m now, median at
+  the cap, hits 0.91); the two inside ones are the same.
+  The checks that named the old heights were brought to the new
+  ones (the trees' end at 1605 m, night from 2250 m, who lives
+  where: `cast`, `gates`, `visits`, `rapunzel`, `chain`, `magpie`,
+  `gargoyle`, `apprentice`, `imp`, `christmas`, `music`); the
+  helpers too (`?at=660&spawn=scissors`, `?at=370&spawn=flock`,
+  `&at=2400` for the sleigh; `?wood=<key>` is new).
+  Not done: a shuffled order of the woods (fixed for now: the
+  debuts hang on it); snow as a wood; set pieces of a wood's own;
+  the sky above 1605 m, which is as it was and as short on variety
+  as Simon said. Nothing of it was played: seen in still pictures
+  of a headless browser at every wood and above.
+  All the checks were run on the branch (49, and `identity.sh`: the
+  five baselines the same): all pass but `wisp.mjs`, at its count of
+  wisps by the old rule as on `master`, and once by chance with no
+  wisp in its dark stretch. `visits.mjs` failed at a float's last
+  digit in its own measure of a dark room (90.0000000000003 m for
+  90 m at the most, on a door at another height than before) and
+  has a tolerance there now.
+- **2026-12-08: One mode: the endless climb is the game, the towers
+  out of the menu** (`gameplay/endless-only`, on top of
+  `gameplay/endless-forest`; merged into `master` with it the same
+  day, by Simon's word beforehand). Simon, with the journey's
+  pictures in front of him ("all of it really good"): from here on
+  the endless mode is the main game mode; the tower or level mode
+  comes out of the game for the time being (it can stay in the code,
+  but out of the menu); the endless mode has no choice whether the
+  doors are open or shut, they are always open; after that a merge
+  into `master`. What was decided here:
+  - Out of the menu, not out of the code: one switch, `TOWERS.menu`
+    in `src/stages.js`, false. With it the screen behind PLAY has no
+    row for the switch ENDLESS / TOWERS (`hud.js` towersLayout: the
+    row's height is 0 and it has no zones; `title.js` draws no
+    tabs), `main.js` reads no kept choice of the towers (`en.on`)
+    and keeps none, and setTab does nothing. True, and all of it is
+    as it was on 2026-12-07. The towers' stages, lessons, finale,
+    stars, their screen and their checks are untouched, and what a
+    device has climbed of them (`tw` in its save) is kept and
+    written back as it was.
+  - A device that had chosen the towers comes up with the endless
+    climb, on the title and on the screen. Nothing tells it so and
+    nothing shows its towers: a line for it would be a line about a
+    mode that is not there.
+  - The towers for trying things out: `?stages=1`, `?tower=3`,
+    `?stage=4` and the key T on the title, as before. The title's
+    line over PLAY and the screen behind it are the towers' then,
+    the chart and no switch; nothing of such a visit is kept, and
+    the start after it is the endless climb. The towers' checks
+    have asked with `?stages=1` since 2026-12-07 and needed no
+    change.
+  - The doors: the board's row DOORS (OPEN, SHUT) is gone,
+    `endless.gates` with it; the level's `gates` is true in every
+    round of the game (the simulator still runs its baselines
+    without gates, by its own switch), and a save that had them
+    shut (`en.g` 0) has them open: `g` is neither read nor written.
+  - The screen behind PLAY stays, with the weather as its one
+    choice: neither was asked to go, and MENU out of a round wants
+    a place to come back to that shows how far he is. The board is
+    112 px shorter and the switch's 68 px are free, so the picture
+    of the tower without end is 180 px taller; it reaches 1200 m
+    now for 1000 m (`PICTURE_TOP`), at about the scale it had, so
+    that Rapunzel's first three balconies are in it from the first
+    start: the three chapters of the forest, which is what a new
+    player has before him. Put to Simon as his to say: with one
+    choice left, PLAY could begin the climb at once and the weather
+    go to the settings.
+  - The title is as it was (ENDLESS, the sign's eight and his best
+    over PLAY): the word says what kind of game it is.
+  - Not touched: the stats (they count what they counted; a round
+    of the towers on a helper's visit counts nothing anyway), the
+    landing page, the first tower's lessons (no player reaches them
+    now, so the question of replacing them by the hints has
+    answered itself for the time being), the sign's icons for a
+    door, a tree and a padlock (drawn by nothing now, a few hundred
+    art pixels in the atlas).
+  `tools/checks/endless.mjs` was written anew for it (a first
+  start with no switch and no towers, the board's one choice in the
+  world at once and kept, the doors open, CLIMB and MENU, the next
+  start, a device that had chosen the towers and shut the doors,
+  the towers on a visit and by the key T, a helper's visit, a kept
+  start inside). Nothing of a round is changed: `identity.sh` has
+  the five baselines the same. All the checks were run on the branch
+  (49, and `identity.sh`): all pass but `wisp.mjs`, at its count of
+  wisps by the old rule as on `master`, and `magpie.mjs`, by her
+  nest (a sun too many, by chance as before: run four times more
+  against the branch below it failed twice, and four times more
+  against this one once).
+  Seen in still pictures of a headless browser only (the title and
+  the screen behind PLAY in a phone's window, before and after; the
+  towers' screen on a visit); not played, not on a phone.

@@ -435,7 +435,8 @@ const game = {};
   // a storm, and the witch with her scissors
   await up('&weather=storm&at=100'); await p.mouse.click(30, 30); await begin(p); await p.waitForTimeout(900);
   game.storm = await state();
-  await up('&at=300&spawn=scissors'); await p.mouse.click(30, 30); await begin(p);
+  await up('&at=660&spawn=scissors');      // (in the endless tower she has her scissors from the watchful wall on, 630 m: journey.js)
+  await p.mouse.click(30, 30); await begin(p);
   await p.waitForFunction(() => window.game.world.enemies.some((e) => e.kind === 'scissors' || e.kind === 'witch'), null, { timeout: 30000 }).catch(() => {});
   game.witch = await state();
   await p.waitForFunction(() => window.__music.name === 'witch', null, { timeout: 8000 }).catch(() => {});

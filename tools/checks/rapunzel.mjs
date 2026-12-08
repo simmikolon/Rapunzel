@@ -141,9 +141,10 @@ const N = 6, TOP = 320000;
   check('due at 250, 600, 1040, 1570, 2190 and 2900 m: further apart every time', tops.every((r) => r.due === DUE[r.i] && r.n === r.i + 1), [...new Set(tops.map((r) => m(r.due)))]);
   check('each stands over the first rest\'s floor from its height on: the floor at about 255, 615, 1065, 1605, 2235, 2955 m',
     tops.every((r) => r.floorY >= r.due && r.floorY < r.due + CYCLE + 300 && r.floorY % CYCLE >= REST) && [258, 617, 1065, 1605, 2238, 2957].every((v, i) => towers.every((t) => Math.abs(m(t.tops[i].floorY) - v) <= 4)), towers[0].tops.map((r) => [m(r.floorY), r.floorY % CYCLE]));
-  const low = tops.filter((r) => r.floorY < 40000), high = tops.filter((r) => r.floorY > 45000);
-  check('the floor goes across the width: two long branches under the trees\' end, three clouds above, each a place to be set down on',
-    low.length > 0 && high.length > 0 && low.every((r) => r.floor.join() === 'branchL:long:under,branchR:long:under') && high.every((r) => r.floor.length === 3 && r.floor.every((f) => /^cloud:.*:under$/.test(f)))
+  // (the trees end at 1605 m on the endless tower's journey, journey.js: her first three balconies are in the forest, the fourth is where the trees end)
+  const low = tops.filter((r) => r.floorY < 149000), high = tops.filter((r) => r.floorY >= 160000);
+  check('the floor goes across the width: two long branches under the trees\' end (her first three balconies), three clouds from there on, each a place to be set down on',
+    low.length === 3 * N && high.length === 3 * N && low.every((r) => r.floor.join() === 'branchL:long:under,branchR:long:under') && high.every((r) => r.floor.length === 3 && r.floor.every((f) => /^cloud:.*:under$/.test(f)))
       && tops.every((r) => r.span[0] <= -250 && r.span[1] >= 250), { low: low[0] && low[0].floor, high: high[0] && high[0].floor, spans: [...new Set(tops.map((r) => r.span.join('..')))].slice(0, 6) });
   check('it has no gift of its own (hers is the gift) and nobody stands on it or about her balcony', tops.every((r) => !r.gift && r.who.length === 0), { gifts: tops.filter((r) => r.gift).length, who: [...new Set(tops.flatMap((r) => r.who))] });
   check('her balcony stands over it in the middle, an easy jump above it (on the wall\'s courses, as a tower\'s), and nothing above: the tower ends there',
@@ -336,7 +337,7 @@ const N = 6, TOP = 320000;
     while (s.t < t && !s.done) s.update(1 / 60);
     const q = w.pops, above = [...w.platforms, ...w.enemies, ...w.pickups].filter((o) => o.y > floorY + 150 && o.kind !== 'bower');      // (a ribbon on the braid or a sun of the floor's own row may be up there from the start)
     const balcony = w.platforms.find((p) => p.kind === 'bower');
-    const r = { t: +s.t.toFixed(2), grown: !!w.topGrown, above: above.length, over: balcony ? above.filter((o) => o.y > balcony.y + 40).length : -1, all: w.platforms.length + w.enemies.length + w.pickups.length, plan: w.level.top && { n: w.level.top.n, end: !!w.level.top.end }, bower: w.platforms.some((p) => p.kind === 'bower'), top: !!w.bg.top, plops: window.plops,
+    const r = { t: +s.t.toFixed(2), grown: !!w.topGrown, above: above.length, over: balcony ? above.filter((o) => o.y > balcony.y + 40).length : -1, overKinds: balcony ? above.filter((o) => o.y > balcony.y + 40).map((o) => `${o.kind} ${Math.round(o.y - balcony.y)}`) : [], all: w.platforms.length + w.enemies.length + w.pickups.length, plan: w.level.top && { n: w.level.top.n, end: !!w.level.top.end }, bower: w.platforms.some((p) => p.kind === 'bower'), top: !!w.bg.top, plops: window.plops,
       seen: above.filter((o) => o.y < w.cam.top + 60 && Math.abs(o.x) < 444).length, hidden: above.filter((o) => w.popOf(o) <= 0).length, half: above.filter((o) => w.popOf(o) > 0 && w.popOf(o) < 1).length,
       pops: q && { n: q.list.length, next: q.next, at: q.list.map((o) => +o.popAt.toFixed(3)), y: q.list.map((o) => Math.round(o.y - floorY)), plat: q.list.map((o) => w.platforms.includes(o)), shown: q.list.map((o) => +w.popOf(o).toFixed(2)) } };
     // what has come into the world since the first look (the next rows): all that is to pop up is of it, and of what
@@ -352,7 +353,7 @@ const N = 6, TOP = 320000;
   }, t);
   const r0 = await rowsAt(8.0);
   // (what is the floor's own, a ribbon on the braid, an arc of suns, is under her balcony: how many is the seed's)
-  check('until the tower begins to grow its next rows are not there (nothing above her balcony, and between it and the floor only what is the floor\'s own), and nothing is planned to pop up', !r0.grown && r0.over === 0 && r0.above <= 6 && !r0.pops && r0.plan.n === 1 && r0.plan.end && r0.bower, { t: r0.t, over: r0.over, above: r0.above, plan: r0.plan });
+  check('until the tower begins to grow its next rows are not there (nothing above her balcony, and between it and the floor only what is the floor\'s own), and nothing is planned to pop up', !r0.grown && r0.over === 0 && r0.above <= 6 && !r0.pops && r0.plan.n === 1 && r0.plan.end && r0.bower, { t: r0.t, over: r0.over, overKinds: r0.overKinds, above: r0.above, plan: r0.plan });
   const r1 = await rowsAt(8.2), P1 = r1.pops || { n: 0, at: [], y: [], plat: [], shown: [] };
   check('as it begins to grow its next rows are built, the plan is the next top\'s, and her balcony still goes up with the top', r1.grown && r1.above > 5 && r1.plan.n === 2 && !r1.plan.end && r1.bower && r1.top, { above: r1.above, plan: r1.plan });
   check('what of them is in the picture is not there yet: every thing has its time, none is drawn, no plop',
@@ -449,7 +450,7 @@ const N = 6, TOP = 320000;
   check('five times more in the same climb, each a scene to its end and he on the floor after it', more.length === 5 && more.every((r) => r.again === r.k && r.t > 8 && r.t < 12 && r.mode === 'playing' && !r.top && r.cap === null && r.alive && r.on === true && r.y > -40 && r.y < 500),
     more.map((r) => [r.k, r.floor, r.kinds, r.trick, r.t, r.y, r.on]));
   check('her five tricks in turn', new Set(all.slice(0, 5).map((r) => r.trick)).size === 5 && all[5].trick === all[0].trick, all.map((r) => r.trick));
-  check('on branches under the trees\' end and on clouds above', more.some((r) => /^branch/.test(r.kinds)) && more.some((r) => r.kinds === 'cloud'), more.map((r) => [r.floor, r.kinds]));
+  check('on the forest\'s branches each of these times (the floors above the trees\' end are clouds: the plan, above)', more.every((r) => /^branch/.test(r.kinds)), more.map((r) => [r.floor, r.kinds]));
   check('the witch is angrier each time, up to the fifth', all.map((r) => r.anger).join() === '0,1,2,3,4,4', all.map((r) => r.anger));
   check('what she says is by her anger, and another line each time; so with what Rapunzel says, and he',
     all.every((r) => r.anger != null && A.lines.halt[r.anger].includes(r.lines[1]) && A.lines.grow[r.anger].includes(r.lines[2])) && new Set(all.map((r) => r.lines[1])).size === 6 && new Set(all.map((r) => r.lines[2])).size >= 5

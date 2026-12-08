@@ -262,6 +262,7 @@ export class Finale {
     show.audio = QUIET;
     show.forceWeather = 'clear';
     show.season = real.forceSeason;      // (a season said for a visit is the scene's too: at Christmas her tower is decorated)
+    show.plain = true;      // (a tower's top at its height, as the towers have it: not the endless tower's journey)
     show.reset(4711, 'outside');
     show.bg.rollWall(FINALE.wall);
     show.bg.setWood(null);

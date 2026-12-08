@@ -6,6 +6,7 @@ import { drawSign, signHeight, signOf, drawPlankTag, drawRibbon, drawPlaque, pai
 import { drawWord, wordWidth } from './art/logo.js';
 import { audio } from './audio.js';
 import { FAIRY } from './fairy.js';
+import { TOWERS } from './stages.js';
 
 // Heads-up display and screens, drawn through the renderer facade `g`
 // (see gfx/renderer.js). Everything is in logical coordinates, 768 wide.
@@ -89,19 +90,21 @@ export function screenInner() {
   return { top, inner: boards * BOARD - 4 };
 }
 
-// The towers' screen (title.js drawTowers), where every round is begun. Its rows: a head (BACK, its name, the
-// stars he has), the switch between what is climbed (the towers, or the endless climb), a picture (the chart of
-// the towers, or the tower without end; it takes what height is left: the taller the screen, the taller it is),
-// a board (what there is to say of the tower chosen, or the endless climb's choices), and CLIMB. Worked out for
-// the screen as it is now: the sign's place, every row's, the picture's measures and the zones. The endless
-// climb's choices are rows of boards right of their labels: the weather it is climbed in (ENDLESS_WEATHER;
-// auto: as it comes), and whether the tower's doors are open. (Where it starts was one too, until 2026-12-05:
-// it always starts on the lawn now, and a door leads into a room and out again, flow.js `visit`.)
-const TOWERS_ROWS = { head: 84, tabs: 68, about: 432, play: 120 };
+// The screen behind PLAY (title.js drawTowers), where every round is begun: the endless climb's, which is the
+// game, or, on a visit that asks for the towers (stages.js TOWERS), theirs. Its rows: a head (BACK, its name,
+// the stars he has), a picture (the tower without end, or the chart of the towers; it takes what height is left:
+// the taller the screen, the taller it is), a board (the endless climb's choice and his numbers, or what there is
+// to say of the tower chosen), and CLIMB; and under the head, only if the towers are in the menu (TOWERS.menu),
+// the switch between the two. Worked out for the screen as it is now: the sign's place, every row's, the
+// picture's measures and the zones. The endless climb's choice is a row of boards right of its label: the
+// weather it is climbed in (ENDLESS_WEATHER; auto: as it comes). (Where it starts was one too, until 2026-12-05:
+// it always starts on the lawn, and a door leads into a room and out again, flow.js `visit`. And whether the
+// tower's doors are open, until 2026-12-08: they always are.) `staged`: the towers' screen.
+const TOWERS_ROWS = { head: 84, tabs: 68, about: 432, endless: 320, play: 120 };
 export const ENDLESS_WEATHER = ['auto', 'clear', 'rain', 'storm', 'snow', 'blizzard', 'golden'];
-export function towersLayout() {
-  const { top, inner } = screenInner(), R = TOWERS_ROWS;
-  const S = signOf([['head', R.head], ['tabs', R.tabs], ['chart', inner - R.head - R.tabs - R.about - R.play], ['about', R.about], ['play', R.play]], { y: top });
+export function towersLayout(staged = false) {
+  const { top, inner } = screenInner(), R = TOWERS_ROWS, tabs = TOWERS.menu ? R.tabs : 0, about = staged ? R.about : R.endless;
+  const S = signOf([['head', R.head], ['tabs', tabs], ['chart', inner - R.head - tabs - about - R.play], ['about', about], ['play', R.play]], { y: top });
   const C0 = S.at.chart, n = 7, col = 96, foot = 56;
   const chart = { x: (W - n * col) / 2, y: C0.y + 12, w: n * col, h: C0.h - 24, col, n, foot };
   const ty = S.at.tabs.y + 4, ay = S.at.about.y, bx = 252;
@@ -109,11 +112,10 @@ export function towersLayout() {
     sign: S, at: S.at, chart,
     back: { id: 'back', x: S.x + 36, y: S.at.head.y + 14, w: 132, h: 52 },
     play: { id: 'play', x: W / 2 - 248, y: S.at.play.y + 12, w: 496, h: 88 },
-    tabs: [{ id: 'tab.endless', x: 76, y: ty, w: 302, h: 56 }, { id: 'tab.stages', x: 390, y: ty, w: 302, h: 56 }],      // (the endless climb first: it is what the game is unless the towers are chosen)
+    tabs: TOWERS.menu ? [{ id: 'tab.endless', x: 76, y: ty, w: 302, h: 56 }, { id: 'tab.stages', x: 390, y: ty, w: 302, h: 56 }] : [],      // (the endless climb first: it is what the game is)
     tower: (i) => ({ id: 'tower' + (i + 1), x: chart.x + i * col, y: chart.y, w: col, h: chart.h }),
     endless: {
       weather: ENDLESS_WEATHER.map((key, i) => ({ id: 'en.weather.' + key, key, x: bx + i * 60, y: ay + 84, w: 56, h: 56 })),
-      gates: [true, false].map((key, i) => ({ id: 'en.gates.' + (key ? 'open' : 'shut'), key, x: bx + i * 214, y: ay + 200, w: 202, h: 56 })),
     },
   };
 }
@@ -219,10 +221,10 @@ export class HUD {
     }
     if (mode === 'stats') zones.push(...this.game.stats.zones());
     if (mode === 'towers') {
-      const L = towersLayout();
+      const L = towersLayout(this.game.staged);
       zones.push(L.back, L.play, ...L.tabs);
       if (this.game.staged) for (let i = 0; i < L.chart.n; i++) zones.push(L.tower(i));
-      else zones.push(...L.endless.weather, ...L.endless.gates);
+      else zones.push(...L.endless.weather);
     }
     if (mode === 'gameover') { const X = this.summary && this.summary.plan.extra ? BOARD : 0; zones.push(ZONES.sound, shiftZone(ZONES.again, X), shiftZone(ZONES.menu, X)); }      // (a row more: the buttons a board lower)
     input.buttonZones = zones;

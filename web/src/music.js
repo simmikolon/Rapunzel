@@ -29,7 +29,7 @@
 // the notes are put down a little ahead (MUSIC.ahead), and when nobody asks, it stops. No timer of its own.
 import { audio } from './audio.js';
 import { GRAVITY, JUMP_VY } from './config.js';
-import { TREELINE_Y } from './altitude.js';
+import { treeline } from './altitude.js';
 
 // `level` is all of it: 1 as it is, 0.7 quieter still. `vol`: each player's notes at their loudest. `bar`: a
 // bar's seconds (1.57: the ballad's two beats are 76 a minute, the romp's four 153); `pace`: a piece's bars to
@@ -269,7 +269,7 @@ export function moodOf(world) {
   const kind = world.bg.weather.kind;
   if (!world.place.inside && (kind === 'storm' || kind === 'blizzard')) return 'storm';
   if (world.place.inside) return 'inside';
-  return world.cam.y >= TREELINE_Y ? 'sky' : 'outside';
+  return world.cam.y >= treeline() ? 'sky' : 'outside';
 }
 
 const either = () => Math.random() * 2 - 1;

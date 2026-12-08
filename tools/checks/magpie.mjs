@@ -7,7 +7,7 @@
 // she sits on it, what she took lies over it with a stone of her own, and when he lands there it is his and she
 // flutters off. If he has the arc before her she does not come at all. Above the trees there is no branch: she is
 // gone with it. And the plan: the endless tower outside has its first magpie between 25 and 45 m and then one
-// every 60 to 100 m (fewer at the windows), the inside has none, and the first tower has exactly one. Pictures.
+// every 60 to 100 m (more often in two woods of the journey, journey.js), the inside has none, and the first tower has exactly one. Pictures.
 import { launch, GAME, OUT, begin } from './lib.mjs';
 const browser = await launch();
 const errors = [];
@@ -143,7 +143,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   await page.close();
 }
 {
-  const page = await open('at=520&spawn=magpie');
+  const page = await open('at=1700&spawn=magpie');      // (above the trees: they end at 1605 m on the endless tower's journey, journey.js)
   await start(page);
   await page.evaluate(() => window.__run('flee', 10));
   const gone = await page.evaluate(() => { const w = window.game.world; let lost = -1; w.onMagpieGone = (e, loot) => { lost = loot; }; window.__step(4); return { magpie: window.__state(), lost, nests: w.platforms.filter((p) => p.nest != null).length }; });
@@ -171,8 +171,8 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     return { out, inside };
   });
   const gaps = plan.out.flatMap((o) => o.ys.slice(1).map((y, i) => y - o.ys[i]));
-  check('the endless tower outside: the first between 25 and 45 m (at the next arc), then one every 60 to 100 m and a little more at the windows; none inside',
-    plan.out.every((o) => o.first >= 25 && o.first <= 45 && o.ys[0] >= o.first && o.ys[0] < o.first + 25 && o.ys.length >= 5 && o.ys.length <= 10) && Math.min(...gaps) >= 60 && Math.max(...gaps) < 175 && plan.inside === 0,
+  check('the endless tower outside: the first between 25 and 45 m (at the next arc), then one every 60 to 100 m, a little more often in the sunny glade and the falling leaves (journey.js: every 46 m at the least); none inside',
+    plan.out.every((o) => o.first >= 25 && o.first <= 45 && o.ys[0] >= o.first && o.ys[0] < o.first + 25 && o.ys.length >= 5 && o.ys.length <= 10) && Math.min(...gaps) >= 46 && Math.max(...gaps) < 175 && plan.inside === 0,
     { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)], inside: plan.inside });
   check('she comes from either side', plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)), {});
   await page.close();

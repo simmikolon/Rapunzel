@@ -11,7 +11,7 @@
 // the prince does (with the old rules it leaves by one edge, comes back by the other and makes for his
 // height); a window guard is there to be seen while he waits, his pike upright and harmless, levels it at the
 // prince for `grabber.windup` before the thrust, harmless until then (with the old rules he is hidden, and
-// half a second is all); the witch's first dive is due a stretch later and waits while more than one
+// half a second is all); the witch's first dive is due later (on the journey after Rapunzel's first balcony) and waits while more than one
 // creature is in the picture. And who has other rules: a tower (its stages), and a visit with ?flow=0.
 // Pictures.
 import { launch, GAME, OUT } from './lib.mjs';
@@ -48,6 +48,7 @@ const plan = (page, place, N, top, flow) => page.evaluate(async ({ place, N, top
   const make = L.makeRow;
   for (let seed = 1; seed <= N; seed++) {
     w.reset(seed, place);
+    out.debut = L.debut.map((row) => row.slice());      // (who comes in when, as this tower has it: outside the journey's woods say, journey.js)
     L.gates = false; L.vaults = false;
     L.nextFlockY = L.nextCutY = Infinity;      // (built ahead of a prince who is not there, their plans would never be done)
     const mine = [];
@@ -58,7 +59,7 @@ const plan = (page, place, N, top, flow) => page.evaluate(async ({ place, N, top
     if (flow) for (let k = 0; k * CYCLE < top; k++) { const c = L.castOf(k * CYCLE + 100); out.casts.push({ seed, k, lead: c.lead, cast: c.cast.slice() }); }
   }
   L.gates = true; L.vaults = true; FLOW.on = was; w.reset(1, 'outside');
-  out.debut = FLOW.debut[place]; out.cycle = CYCLE; out.rest = REST;
+  out.cycle = CYCLE; out.rest = REST;
   out.line = { base: FLOW.base, per100: FLOW.per100, most: FLOW.most };
   return out;
 }, { place, N, top, flow });
@@ -68,10 +69,10 @@ const read = (pl, N, top, place) => {
   const castAt = (seed, k) => casts.find((c) => c.seed === seed && c.k === k);
   const r = {};
   // the casts
-  r.leads = debut.map((row, k) => casts.filter((c) => c.k === k).every((c) => c.lead === row[0]));
+  r.leads = debut.map((row, k) => !row.length || casts.filter((c) => c.k === k).every((c) => c.lead === row[0]));      // (a stretch nobody comes in with has a lead of those known)
   r.sizes = [...new Set(casts.filter((c) => c.k < 3).map((c) => c.cast.length))].join() + ' then ' + [...new Set(casts.filter((c) => c.k >= 3).map((c) => c.cast.length))].join();
   r.unknown = casts.filter((c) => c.cast.some((kind) => debutOf(kind) < 0 || debutOf(kind) > c.k)).length;
-  r.sameLead = casts.filter((c) => c.k >= debut.length && castAt(c.seed, c.k - 1).lead === c.lead).length;
+  r.sameLead = casts.filter((c) => c.k > 0 && !(debut[c.k] || []).length && castAt(c.seed, c.k - 1).lead === c.lead).length;
   // nobody before its stretch
   r.early = rows.filter((e) => debutOf(e.kind) >= 0 && e.y < debutOf(e.kind) * cycle).map((e) => `${e.kind}@${Math.round(e.y / 100)}`);
   // who stands: the cast's share of the casts' kinds, and the stretches without their lead
@@ -102,7 +103,7 @@ const read = (pl, N, top, place) => {
   const page = await open('place=outside');
   const N = 12, top = 130000;
   const now = read(await plan(page, 'outside', N, top, true), N, top, 'outside'), old = read(await plan(page, 'outside', N, top, false), N, top, 'outside');
-  check('outside, a stretch has a cast: its lead is who comes into the tower there, two in the cast of the first three stretches and three from then on, all of them known by then, and once all are known no lead twice running',
+  check('outside, a stretch has a cast: its lead is who comes into the tower there (on the journey a wood says who, journey.js), two in the cast of the first three stretches and three from then on, all of them known by then, and where nobody comes in no lead twice running',
     now.leads.every(Boolean) && now.sizes === '2 then 3' && now.unknown === 0 && now.sameLead === 0, { leads: now.leads, sizes: now.sizes, unknown: now.unknown, sameLead: now.sameLead });
   check('nobody stands before its stretch', now.early.length === 0, now.early.slice(0, 8));
   check('who stands is mostly the cast, the lead more than a third of them, and few stretches are without their lead', now.castShare >= 0.7 && now.leadOf >= 0.34 && now.noLead <= 0.2, { castShare: now.castShare, leadOf: now.leadOf, stretchesWithoutLead: now.noLead });
@@ -253,15 +254,18 @@ const read = (pl, N, top, place) => {
   const page = await open('place=outside');
   const witch = await page.evaluate(async () => {
     const { FLOW } = await import('/src/flow.js');
+    const { JOURNEY } = await import('/src/journey.js');
     const w = window.game.world;
     w.reset(3, 'outside');
     const now = w.nextWitchY;
+    JOURNEY.on = false; w.reset(3, 'outside');
+    const plain = w.nextWitchY;
     FLOW.on = false; w.reset(3, 'outside');
     const old = w.nextWitchY;
-    FLOW.on = true; w.reset(3, 'outside');
-    return { now, old, from: FLOW.witchFrom, calm: FLOW.witchCalm };
+    FLOW.on = true; JOURNEY.on = true; w.reset(3, 'outside');
+    return { now, plain, old, journey: JOURNEY.witchFrom, from: FLOW.witchFrom, calm: FLOW.witchCalm };
   });
-  check('the witch\'s first dive is due from 180 m (120 m by the old rules)', witch.now === witch.from && witch.from === 18000 && witch.old === 12000, witch);
+  check('the witch\'s first dive is due from 270 m, once he has been to Rapunzel (the journey, journey.js; from 180 m without it, 120 m by the old rules)', witch.now === witch.journey && witch.journey === 27000 && witch.plain === witch.from && witch.from === 18000 && witch.old === 12000, witch);
   await page.close();
 }
 {

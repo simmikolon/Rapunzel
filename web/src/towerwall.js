@@ -115,8 +115,12 @@ const PAIRS = {
 // A recipe for a section at height y: { skin, growth } (null where that part is none), never both none, by the
 // stream `r`. `last`: the recipe before it, whose skin and whose growth it does not have again. `keep`: parts that are
 // given ({ skin } or { growth }, null for none), so that only the other is rolled. `full`: a recipe with both parts.
-function roll(r, y, last, keep = {}, full = false) {
-  const Z = RECIPES.find((z) => y < z.below), table = [];
+// `scene`: the endless tower's journey (journey.js SCENE), where the height is a wood: its own weights where it has
+// some, and else the band of the height of old that the wood is read at.
+const bandOf = (table, y, scene) => table.find((z) => (scene ? scene.y(y) : y) < z.below);
+function roll(r, y, last, keep = {}, full = false, scene = null) {
+  const own = scene && scene.wall(y), band = bandOf(RECIPES, y, scene), table = [];
+  const Z = own && (own.skin || own.growth) ? { ...band, pairs: null, ...own } : band;
   let sum = 0;
   for (const [s, ws] of Object.entries(Z.skin)) {
     for (const [g, wg] of Object.entries(Z.growth)) {
@@ -150,12 +154,14 @@ function lay(track, kind, from, tiles, n) {
 
 // One part that goes by storeys (`spec`: STOREYS.hung or .edge), rolled by the stream `r`: its cell at a storey, or null.
 class Runs {
-  constructor(r, spec) { this.r = r; this.spec = spec; this.cells = []; this.planned = 0; this.count = {}; this.last = null; }
+  constructor(r, spec, scene = null, part = null) { this.r = r; this.spec = spec; this.scene = scene; this.part = part; this.cells = []; this.planned = 0; this.count = {}; this.last = null; }
+  // the band a storey is in: { gap, w } (a wood's own for this part, where the journey's wood has one)
+  band(i) { const y = storeyY(i), own = this.scene && this.scene.wall(y); return (own && own[this.part]) || bandOf(this.spec.by, y, this.scene); }
   at(i) {
     if (i < 0) return null;
     while (this.planned <= i) {
-      const r = this.r, from = Math.max(FIRST_STOREY, this.planned + r.int(...this.spec.by.find((z) => storeyY(this.planned) < z.below).gap));
-      const table = Object.entries(this.spec.by.find((z) => storeyY(from) < z.below).w).filter(([kind]) => kind !== this.last || Object.keys(this.spec.by[0].w).length < 2);
+      const r = this.r, from = Math.max(FIRST_STOREY, this.planned + r.int(...this.band(this.planned).gap));
+      const w = this.band(from).w, table = Object.entries(w).filter(([kind]) => kind !== this.last || Object.keys(w).length < 2);
       const kind = r.weighted(table), n = this.count[kind] || 0, len = r.int(this.spec.run[0], this.spec.run[1]);
       this.count[kind] = n + 1; this.last = kind;
       for (let j = 0; j < len; j++) this.cells[from + j] = { kind, j, n };
@@ -167,12 +173,12 @@ class Runs {
 
 // The landmarks, rolled by the stream `r`: the one at a storey, or null.
 class Landmarks {
-  constructor(r) { this.r = r; this.cells = []; this.planned = FIRST_STOREY; }
+  constructor(r, scene = null) { this.r = r; this.scene = scene; this.cells = []; this.planned = FIRST_STOREY; }
   at(i) {
     if (i < 0) return null;
     while (this.planned <= i) {
-      const r = this.r, from = this.planned + r.int(...LANDMARKS.find((z) => storeyY(this.planned) < z.below).gap);
-      const kind = r.weighted(Object.entries(LANDMARKS.find((z) => storeyY(from) < z.below).w)), side = r.chance(0.5) ? 'L' : 'R';
+      const r = this.r, from = this.planned + r.int(...bandOf(LANDMARKS, storeyY(this.planned), this.scene).gap);
+      const kind = r.weighted(Object.entries(bandOf(LANDMARKS, storeyY(from), this.scene).w)), side = r.chance(0.5) ? 'L' : 'R';
       const n = kind === 'turret' ? r.int(TURRET_LEN[0], TURRET_LEN[1]) : 1;      // (a turret is so many storeys, `j` of `n` each)
       for (let j = 0; j < n; j++) this.cells[from + j] = { kind, side, j, n };
       this.planned = from + n;
@@ -182,12 +188,13 @@ class Landmarks {
 }
 
 export class TowerPlan {
-  constructor(seed = (Math.random() * 0x7fffffff) | 0) {
-    this.r = new RNG(seed);
-    this.hung = new Runs(new RNG(hash(seed + 1)), STOREYS.hung);      // (streams of their own: a seed's sections are the same whatever hangs on them)
-    this.edge = new Runs(new RNG(hash(seed + 2)), STOREYS.edge);
-    this.marks = new Landmarks(new RNG(hash(seed + 3)));
-    this.course = new Runs(new RNG(hash(seed + 4)), STOREYS.course);
+  // `scene`: the endless tower's journey (journey.js SCENE), or null: the wall by the height, as the story's tower and a finale's are.
+  constructor(seed = (Math.random() * 0x7fffffff) | 0, scene = null) {
+    this.r = new RNG(seed); this.scene = scene;
+    this.hung = new Runs(new RNG(hash(seed + 1)), STOREYS.hung, scene, 'hung');      // (streams of their own: a seed's sections are the same whatever hangs on them)
+    this.edge = new Runs(new RNG(hash(seed + 2)), STOREYS.edge, scene, 'edge');
+    this.marks = new Landmarks(new RNG(hash(seed + 3)), scene);
+    this.course = new Runs(new RNG(hash(seed + 4)), STOREYS.course, scene, 'course');
     this.skins = []; this.growths = [];      // the cells of either part, by tile (a hole where it is none)
     this.sections = [];                      // { from, to, skin, growth }: the tiles it begins at and ends under, bottom to top
     this.count = { stone: 1 };               // how many areas of a look there are so far (the foot is the first of old stone)
@@ -202,7 +209,7 @@ export class TowerPlan {
   planUpTo(k) {
     while (this.planned <= k) {
       const r = this.r, from = Math.max(FIRST, this.planned + r.int(GAP[0], GAP[1]));
-      const R = roll(r, (from * TILE_H) / PARALLAX_TOWER, this.last);      // (by about the height the prince is at when he passes it)
+      const R = roll(r, (from * TILE_H) / PARALLAX_TOWER, this.last, {}, false, this.scene);      // (by about the height the prince is at when he passes it)
       let first = from, to = from;
       if (R.skin) to = this.area(this.skins, R.skin, from);
       if (R.growth) { first = R.skin ? Math.max(FIRST, from + r.int(OFFSET[0], OFFSET[1])) : from; to = Math.max(to, this.area(this.growths, R.growth, first)); }

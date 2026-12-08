@@ -101,6 +101,7 @@ export class Origin {
     show.audio = QUIET;
     show.forceWeather = 'clear';
     show.season = 'summer';
+    show.plain = true;
     show.reset(2014, 'outside');
     show.bg.setWood(null);
     show.platforms = show.platforms.filter((p) => p.kind === 'ground');

@@ -5,8 +5,9 @@ import { tagButton, ribbonButton, iconButton, speakerIcon, leaderRow, ZONES, SIG
 import { drawSign, paint, drawPlankTag } from './sign.js';
 import { WORD_ADVANCE, drawWord } from './art/logo.js';
 import { skyAt } from './background.js';
-import { nightAlpha } from './altitude.js';
-import { STAGES, towerHeight } from './stages.js';
+import { nightAlpha0 } from './altitude.js';
+import { JOURNEY, SCENE, woodAt } from './journey.js';
+import { STAGES, TOWERS, towerHeight } from './stages.js';
 import { FLOW } from './flow.js';
 import { topDue } from './level.js';
 import { WEATHER, SNOW_COLOR } from './weather.js';
@@ -14,10 +15,11 @@ import { SWAG, XMAS_LIGHTS } from './art/xmas.js';
 
 // The title screen: a small wooden sign over the idle world where the prince
 // hops on the lawn. On the sign: the name, PLAY with a line over it that
-// says how far he is (the tower he is at, the seven as a row of marks, the
-// stars he has; or the endless climb and his best), and
+// says how far he is (the endless climb and his best; on a visit that asks
+// for the towers the tower he is at, the seven as a row of marks, the
+// stars he has), and
 // under it the stats, the settings and sound. PLAY leads to the
-// towers' screen (below), and that to the round. `t` is a running clock (the
+// screen behind it (below), and that to the round. `t` is a running clock (the
 // world's time, so the wave does not jump between modes). o.dy moves the
 // sign, which is lowered in on its ropes when the title opens and pulled up
 // again when it is left; o.alpha is there for fades. The scene behind it is
@@ -108,22 +110,23 @@ export function drawTitle(g, game, t, o = {}) {
   g.text(how, W / 2, Y(S.y + S.h + 30), 13, '#ffffff', 'center', true, { alpha: 0.85 * alpha });
 }
 
-// The towers' screen: a sign as high as the screen and nothing of the game
-// behind it (hud.js towersLayout). Every round is begun from here (the
+// The screen behind PLAY: a sign as high as the screen and nothing of the
+// game behind it (hud.js towersLayout). Every round is begun from here (the
 // title's PLAY leads here, and so does MENU out of a round), so that he
-// sees how far he is before he climbs. Under its head a switch: the
-// endless climb (open from the start, and what the switch stands on until
-// the towers are chosen), or the towers.
-// The towers: their chart, which is where one is chosen; under it what
+// sees how far he is before he climbs. It is the endless climb's
+// (drawEndless, below), which is the game since 2026-12-08: the towers
+// are out of the menu (stages.js TOWERS), and with them the switch
+// between the two that was under its head (drawn only if TOWERS.menu).
+// A visit that asks for the towers (?stages=1, the key T) has theirs:
+// their chart, which is where one is chosen; under it what
 // there is to say of the one chosen: its stars and what each is for, how
 // high it is and how far he has been, his best time and his most suns.
-// The endless climb: drawEndless, below. And CLIMB, which begins the
-// round. o: dy (the sign's travel: it is lowered in and pulled up like the
+// And CLIMB, which begins the round. o: dy (the sign's travel: it is lowered in and pulled up like the
 // title's), back (0..1: how far the picture behind it is covered).
 const STARS = ['reach Rapunzel', 'lose no life', 'take no hit'];
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export function drawTowers(g, game, t, o = {}) {
-  const L = towersLayout(), S = L.sign, A = L.at, art = game.art, T = game.towers, route = game.route, gold = art.logo.gold2;
+  const L = towersLayout(game.staged), S = L.sign, A = L.at, art = game.art, T = game.towers, route = game.route, gold = art.logo.gold2;
   const dy = o.dy || 0, Y = (y) => y + dy, zone = (z) => (dy ? { ...z, y: z.y + dy } : z);
   g.layer('hud');
   g.rect(0, 0, W, H, SCREEN_BACK, o.back == null ? 1 : o.back);
@@ -132,16 +135,17 @@ export function drawTowers(g, game, t, o = {}) {
   // its head: BACK, its name, the stars he has of those there are
   tagButton(g, zone(L.back), 'BACK', { size: 14, nails: false });
   drawWord(g, gold, game.staged ? 'TOWERS' : 'ENDLESS', W / 2 + (game.staged ? 0 : 28), Y(A.head.mid) + gold.body / 2 - 2, { glow: 0.3 });      // (the longer word clear of BACK)
-  // the switch: what is climbed (the endless climb with a padlock until it is his)
-  const open = game.endlessOpen;
-  const tab = (z, text, icon, on, alpha = 1) => {
-    drawPlankTag(g, z.x, z.y, z.w, z.h, { alpha, on, nails: false });
-    const half = (icon.w + 16 + text.length * 14) / 2, cx = z.x + z.w / 2;
-    g.blit(icon, cx - half + icon.w / 2, z.y + z.h / 2, { alpha });
-    paint(g, text, cx - half + icon.w + 16, z.y + z.h / 2 + 1, 14, 'left', { alpha });
-  };
-  tab(zone(L.tabs[0]), 'ENDLESS', open ? art.sign.eight : art.sign.lock, !game.staged, open ? 1 : 0.6);
-  tab(zone(L.tabs[1]), 'TOWERS', art.sign.tower, game.staged);
+  // the switch, if the towers are in the menu: what is climbed
+  if (TOWERS.menu) {
+    const tab = (z, text, icon, on) => {
+      drawPlankTag(g, z.x, z.y, z.w, z.h, { on, nails: false });
+      const half = (icon.w + 16 + text.length * 14) / 2, cx = z.x + z.w / 2;
+      g.blit(icon, cx - half + icon.w / 2, z.y + z.h / 2);
+      paint(g, text, cx - half + icon.w + 16, z.y + z.h / 2 + 1, 14, 'left');
+    };
+    tab(zone(L.tabs[0]), 'ENDLESS', art.sign.eight, !game.staged);
+    tab(zone(L.tabs[1]), 'TOWERS', art.sign.tower, game.staged);
+  }
   if (!game.staged) { drawEndless(g, game, t, L, Y, zone); ribbonButton(g, art, zone(L.play), 'CLIMB', { t }); return; }
   const all = T.stars.reduce((a, b) => a + (b || 0), 0);
   g.blit(art.sign.star, S.x + S.w - 156, Y(A.head.mid), all ? { glow: 0.3 } : STAR_OFF);
@@ -200,7 +204,7 @@ function drawChart(g, game, t, K, y0) {
     const q = skies.at[i], m = skies.seam[i];
     r(x, y0, K.col, a, q[0]); r(x, y0 + a, K.col, b, q[1]); r(x, y0 + a + b, K.col, sky - a - b, q[2]);
     if (m) { r(x - 4, y0, 8, a, m[0]); r(x - 4, y0 + a, 8, b, m[1]); r(x - 4, y0 + a + b, 8, sky - a - b, m[2]); }      // (where two skies meet, a strip of both)
-    const night = nightAlpha(h);
+    const night = nightAlpha0(h);
     if (night > 0.3) for (let n = 0; n < 8; n++) r(x + 8 + ((i * 37 + n * 29) % (K.col - 16)), y0 + 8 + ((i * 53 + n * 41) % Math.max(40, sky - 120)), 4, 4, '#ffffff', night * (0.5 + 0.5 * Math.sin(t * 2 + n * 1.7 + i)));
     if (h < TREELINE) for (let bx = 0; bx < K.col; bx += 8) { const th = 16 + ((i * 31 + bx * 7) % 28); r(x + bx, ground - th, 8, th, TREES[(bx / 8 + i) % 2], 0.9); }      // the forest's tree tops
     else if (night < 0.3 && h < 55000) { r(x + 10, y0 + 36, 28, 8, '#ffffff', 0.9); r(x + 18, y0 + 28, 16, 8, '#ffffff', 0.9); r(x + 52, y0 + 92, 28, 8, '#ffffff', 0.8); }      // the open sky's clouds
@@ -242,17 +246,17 @@ function drawChart(g, game, t, K, y0) {
   }
 }
 
-// The endless climb on the towers' screen: a picture of the tower without end, and under it a board with what
+// The endless climb on the screen behind PLAY: a picture of the tower without end, and under it a board with what
 // there is to choose: the weather it is climbed in (as it comes, or one kind all the way; a storm and a
-// blizzard are hard, and say so), and whether the tower's doors are open (a room behind each, flow.js `visit`,
-// or the outside all the way). And his best height, and how often he has reached Rapunzel in one climb at the
-// most (flow.js `top`: her balcony is on the way again and again). It always starts on the lawn.
+// blizzard are hard, and say so). And his best height, and how often he has reached Rapunzel in one climb at the
+// most (flow.js `top`: her balcony is on the way again and again). It always starts on the lawn, and the tower's
+// doors are always open, a room behind each (flow.js `visit`; they were a choice here until 2026-12-08).
 const times = (n) => (!n ? 'not yet' : n === 1 ? 'once' : `${n} times`);
 const WEATHER_SAYS = { auto: 'as it comes', clear: 'clear all the way', rain: 'rain all the way', storm: 'a storm all the way: hard', snow: 'snow all the way', blizzard: 'a blizzard all the way: hard', golden: 'the golden hour all the way' };      // (a line under seven small boards: short)
 function drawEndless(g, game, t, L, Y, zone) {
   const S = game.art.sign, E = game.endless, Z = L.endless, y0 = Y(L.at.about.y);
   drawEndlessPicture(g, game, t, L.chart, Y(L.chart.y));
-  drawPlankTag(g, 76, y0 + 12, W - 152, 376, { nails: false, rim: C.goldDark });
+  drawPlankTag(g, 76, y0 + 12, W - 152, 264, { nails: false, rim: C.goldDark });
   paint(g, FLOW.top && FLOW.on ? 'up to Rapunzel, again and again' : 'no top to reach: as high as he gets', W / 2, y0 + 40, 15, 'center', { color: C.ribbonDark });
   const label = (text, z) => paint(g, text, 104, Y(z.y) + z.h / 2 + 1, 15, 'left');
   const says = (text, z) => paint(g, text, 460, Y(z.y) + z.h + 18, 14, 'center', { color: C.ribbonDark });
@@ -265,22 +269,22 @@ function drawEndless(g, game, t, L, Y, zone) {
     g.blit(S.weather[z.key], q.x + q.w / 2, q.y + q.h / 2, { alpha: a });
   }
   says(WEATHER_SAYS[E.weather], Z.weather[0]);
-  label('DOORS', Z.gates[0]);
-  for (const z of Z.gates) tagButton(g, zone(z), z.key ? 'OPEN' : 'SHUT', { size: 13, on: z.key === E.gates, nails: false, icon: (gg, x, y, a) => gg.blit(z.key ? S.door : S.tree, x - 4, y, { alpha: a }) });
-  says(E.gates ? 'a room behind each door' : 'outside all the way', Z.gates[0]);
-  if (!(FLOW.top && FLOW.on)) { leaderRow(g, 'YOUR BEST', game.best > 0 ? `${game.best} m` : '-', y0 + 352, 104); return; }
-  leaderRow(g, 'YOUR BEST', game.best > 0 ? `${game.best} m` : '-', y0 + 322, 104);
-  leaderRow(g, 'RAPUNZEL IN ONE CLIMB', times(game.bests.tops || 0), y0 + 356, 104);
+  if (!(FLOW.top && FLOW.on)) { leaderRow(g, 'YOUR BEST', game.best > 0 ? `${game.best} m` : '-', y0 + 228, 104); return; }
+  leaderRow(g, 'YOUR BEST', game.best > 0 ? `${game.best} m` : '-', y0 + 210, 104);
+  leaderRow(g, 'RAPUNZEL IN ONE CLIMB', times(game.bests.tops || 0), y0 + 244, 104);
 }
 
-// The tower without end, a picture let into the towers' screen where the towers' chart is: from the lawn up
+// The tower without end, a picture let into the screen behind PLAY (where the towers' chart is on theirs): from the lawn up
 // through the forest's dusk, the open sky, the sunset and the night, and out of the picture's top, for it has no
-// roof: its wall with the braid down it, and with its doors open, doors in the wall; Rapunzel's balconies on the
+// roof: its wall with the braid down it and doors in it; Rapunzel's balconies on the
 // way, a gold star beside those he has reached. The weather chosen lies
 // over the sky and falls through it. A gold mark is at his best height. `K` as the chart's, `y0` its top.
-const PICTURE_TOP = 1000;      // (m) how high the picture reaches, unless he has been higher
+const WOOD_GREEN = [['#2c5a2a', '#4f8a3c'], ['#1c4a40', '#2f7a5c']];      // the leaves of the endless picture's two trees: an oak wood's, a mossy wood's
+const PICTURE_TOP = 1200;      // (m) how high the picture reaches, unless he has been higher: the woods' three chapters, her first three balconies (journey.js)
 const STAR_DARK = '#5a4a3c';    // a star he has not got (the chart's too)
 const BALCONY_UP = 10;         // (m) her balcony's floor is about this far above where it is due (the next rest's floor)
+// The height of old that the endless tower is at, at a height (px): on its journey a height is a wood (journey.js).
+const old = (y) => (FLOW.on && JOURNEY.on ? SCENE.y(y) : y);
 function drawEndlessPicture(g, game, t, K, y0) {
   const S = game.art.sign, E = game.endless;
   const x0 = K.x, w = K.w, ground = y0 + K.h - 24, sky = ground - y0, cx = x0 + w / 2, half = 68;
@@ -291,12 +295,14 @@ function drawEndlessPicture(g, game, t, K, y0) {
   // the sky in bands from the lawn's to the night's, its stars, a cloud or two, the moon
   const n = 12, bh = sky / n;
   for (let i = 0; i < n; i++) {
-    const h = (i + 0.5) * top / n * 100, q = skyAt(h), ya = snap(ground - (i + 1) * bh), yb = snap(ground - i * bh), night = nightAlpha(h);
+    const h = old((i + 0.5) * top / n * 100), q = skyAt(h), ya = snap(ground - (i + 1) * bh), yb = snap(ground - i * bh), night = nightAlpha0(h);
     r(x0, ya, w, yb - ya, mix(q.top, q.bot, 0.5));
     if (night > 0.3) for (let k = 0; k < 9; k++) r(x0 + 8 + ((i * 37 + k * 83) % (w - 16)), ya + ((i * 53 + k * 41) % Math.max(8, yb - ya - 4)), 4, 4, '#ffffff', night * (0.5 + 0.5 * Math.sin(t * 2 + k * 1.7 + i)));
   }
   { const mx = x0 + w - 44, my = y0 + 28; r(mx, my, 12, 4, C.gold, 0.9); r(mx - 4, my + 4, 8, 8, C.gold, 0.9); r(mx, my + 12, 12, 4, C.gold, 0.9); }
-  for (const [dx, m, cw] of [[60, 520, 44], [w - 132, 610, 56], [116, 760, 36]]) { const y = at(m); r(x0 + dx, y, cw, 8, '#ffffff', 0.85); r(x0 + dx + 8, y - 8, cw - 20, 8, '#ffffff', 0.85); }
+  // (the clouds where the sky is open: on the tower's journey that is above the woods, and above this picture until he has been there)
+  const woods = FLOW.on && JOURNEY.on, treesEnd = woods ? SCENE.treeline / 100 : 0;
+  for (const [dx, m, cw] of [[60, 520, 44], [w - 132, 610, 56], [116, 760, 36]]) { const y = at(woods ? SCENE.world(m * 100) / 100 : m); if (y < y0 + 16) continue; r(x0 + dx, y, cw, 8, '#ffffff', 0.85); r(x0 + dx + 8, y - 8, cw - 20, 8, '#ffffff', 0.85); }
   // the weather chosen: its sky over the picture's, and what falls through it
   const kind = E.weather === 'auto' ? 'clear' : E.weather, wx = WEATHER[kind];
   if (wx.sky) { const a = snap(sky / 2); r(x0, y0, w, a, wx.sky[0], wx.skyMix * 0.8); r(x0, y0 + a, w, sky - a, wx.sky[1], wx.skyMix * 0.8); }
@@ -304,6 +310,20 @@ function drawEndlessPicture(g, game, t, K, y0) {
   if (wx.rain) for (let i = 0; i < 46; i++) { const y = (i * 89 + t * 420 * wx.rain) % (sky - 16), x = ((i * 157 - y * (wx.gusts ? 0.5 : 0.2)) % w + w) % w; r(x0 + snap(Math.min(x, w - 4)), y0 + snap(y), 4, 12, '#cfe3ee', 0.55); }
   if (wx.snow) for (let i = 0; i < 40 * wx.snow; i++) { const y = (i * 71 + t * (wx.gusts ? 150 : 60)) % (sky - 8), x = ((i * 131 + Math.sin(t * 1.3 + i) * 10 - (wx.gusts ? t * 160 : 0)) % w + w) % w; r(x0 + snap(Math.min(x, w - 4)), y0 + snap(y), 4, 4, '#ffffff', 0.9); }
   if (wx.lightning && t % 3.4 < 0.14) { r(x0, y0, w, sky, '#ffffff', 0.16); let bx = x0 + 132, by = y0 + 36; for (const dx of [-8, 8, -12, 4, -8]) { r(bx, by, 8, 28, C.sun1); bx += dx; by += 24; } }
+  // on its journey the forest goes up with the tower, wood after wood (journey.js): the two trees beside it, their
+  // leaves in each wood's own green, up to where the trees end (out of this picture's top until he has been higher)
+  if (woods) {
+    const yT = Math.max(y0, at(treesEnd)), open = yT > y0;
+    for (const side of [0, 1]) {
+      const tx = side ? x0 + w - 40 : x0 + 16;
+      r(tx, yT, 24, ground - yT, C.barkDark); r(tx + (side ? 16 : 0), yT, 8, ground - yT, C.barkDeep); r(tx + (side ? 0 : 16), yT, 4, ground - yT, C.barkMid, 0.8);
+      for (let k = 0, y = ground - 44; y > yT + 8; y -= 36, k++) {
+        const wd = woodAt((ground - y) / sky * top * 100), c = wd && wd.trees ? WOOD_GREEN[1] : WOOD_GREEN[0], out = (k + side) % 2 === 0, bw = 20 + ((k * 7 + side * 3) % 3) * 4;
+        r(out ? tx - 12 : tx + 24 - 8, y, bw, 8, c[0]); r(out ? tx - 8 : tx + 24 - 4, y - 4, bw - 8, 4, c[1]);
+      }
+      if (open) { r(tx - 12, yT - 8, 48, 12, WOOD_GREEN[0][0]); r(tx - 4, yT - 16, 32, 8, WOOD_GREEN[0][1]); }
+    }
+  }
   // the forest at its foot, the lawn, the earth
   for (let bx = 0; bx < w; bx += 8) { if (Math.abs(x0 + bx + 4 - cx) < half + 12) continue; const th = 20 + ((bx * 7) % 36) + (bx < 120 || bx > w - 128 ? 28 : 0); r(x0 + bx, ground - th, 8, th, TREES[(bx / 8) % 2], 0.92); }
   r(x0, ground, w, 8, C.grass); r(x0, ground, w, 4, C.grassLight); r(x0, ground + 8, w, 16, C.barkShadow);
@@ -313,7 +333,7 @@ function drawEndlessPicture(g, game, t, K, y0) {
   for (let k = 0, y = ground - 72; y > y0 + 8; y -= 68, k++) r(cx + (k % 2 ? 28 : -44), y, 16, 20, C.uiDark);
   for (let y = y0; y < ground; y += 8) r(cx - 6 + Math.round(Math.sin((y - y0) / 26 + t * 1.4) * 1) * 4, y, 12, 8, (y / 8) % 2 ? C.braid : C.braidShade);      // the braid, swaying a little
   for (let y = ground - 96; y > y0 + 16; y -= 132) g.blit(S.chartBow, cx, y, { glow: 0.3 });
-  if (E.gates) for (let k = 0, y = at(170); y > y0 + 24; y -= snap(sky * 0.21), k++) { const dx = k % 2 ? -52 : 36; r(cx + dx, y - 24, 16, 24, C.uiDark); r(cx + dx + 4, y - 20, 8, 20, C.lanternGlow, 0.85); }      // doors: light out of the wall
+  for (let k = 0, y = at(170); y > y0 + 24; y -= snap(sky * 0.21), k++) { const dx = k % 2 ? -52 : 36; r(cx + dx, y - 24, 16, 24, C.uiDark); r(cx + dx + 4, y - 20, 8, 20, C.lanternGlow, 0.85); }      // doors: light out of the wall
   // Rapunzel's balconies on the way (flow.js `top`), each where it is due: a ledge across the wall and her at its
   // door, and beside it a star as the chart's are, gold for those he has reached in one climb
   if (FLOW.top && FLOW.on) for (let i = 0; i < 12; i++) {

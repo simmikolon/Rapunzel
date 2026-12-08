@@ -5,6 +5,11 @@ reached. This plan gives the climb a goal without taking the high score
 away. Decided with Simon on 2026-11-29; what is marked ❓ is a first
 guess of ours that he has not said yes to.
 
+Since 2026-12-08 the towers are out of the menu (`web/src/stages.js`
+TOWERS; the decision log): the endless climb is the game, and Rapunzel's
+balcony is on its way again and again (`flow.js` `top`). What this plan
+describes is kept in the code and reached by a visit with `?stages=1`.
+
 ## What was decided
 
 - **Reaching her is a goal on the way, not the end of the game.** He
