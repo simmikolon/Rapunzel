@@ -1856,6 +1856,25 @@ false bow on the braid that is a moth and flies up.
   (the sign is lowered again, no ride). `Game.startRound(config)` is the one way into
   a round, so a mode or tower selection can sit between PLAY and the
   countdown later.
+- ✅ one mode: the endless climb is the game (2026-12-08;
+  `gameplay/endless-only`; `src/stages.js` TOWERS, `src/main.js`
+  endless, `src/title.js` drawEndless, `src/hud.js` towersLayout;
+  `tools/checks/endless.mjs`). The towers are out of the menu: the
+  screen behind PLAY has no switch ENDLESS / TOWERS any more and is the
+  endless climb's on every device, one that had chosen the towers
+  included (what it climbed of them is kept as it was). On it: the
+  picture of the tower without end, now up to 1200 m so that
+  Rapunzel's first three balconies are in it (it got the switch's and
+  the doors' height), a board with one choice, the weather all the
+  way, his best and how often he reached her in one climb, and CLIMB.
+  The tower's doors are no choice any more: always open, a room behind
+  each; a save that had them shut has them open. The towers' code,
+  their stages, lessons, finale and checks stay as they are, for a
+  visit that asks for them (`?stages=1`, `?tower=3`, `?stage=4`, the
+  key T on the title): the title's line and the screen are theirs
+  then, the chart and no switch. `TOWERS.menu` true puts the switch
+  back. Nothing of a round is changed: the simulator's reports are the
+  same.
 - ✅ the round's own controls in the signs' wood (`art/hud.js`,
   `drawBoost` in `hud.js`): the boost's charges bottom left as three
   flames, kin of the hearts (burning in two frames, a small flame at
@@ -2592,6 +2611,11 @@ false bow on the braid that is a moth and flies up.
 
 ## 8. The towers
 
+Out of the menu since 2026-12-08 (the decision log; `src/stages.js`
+TOWERS): the endless climb is the game, with Rapunzel's balcony on the
+way again and again. What follows is kept in the code and reached by a
+visit that asks for it (`?stages=1`, `?tower=3`, `?stage=4`, the key T).
+
 Decided on 2026-11-29, built as the title's TOWER climb on
 `element/rescue` and merged into `master` on 2026-11-30, with their
 tuning still to do (the decision log; the plan with its table of towers,
@@ -2652,6 +2676,7 @@ own (snow, jungle, space) once this one is climbed.
 | 4 | Windows zone | ✅ windows spread across the tower, guards reaching out of them, the witch with scissors cutting the braid; 🔜 Rapunzel's cameo (balconies moved above the treeline) | in progress |
 | 5 | Above the trees and the end of the tower | ✅ treeline, cloud platforms (thick, wispy, drifting, storm with lightning), sky lanterns, storks, updrafts, balconies with guards and flowerpots, the flock of starlings to boost through; 🔜 Rapunzel's window as a goal element; with it the forest tower exists, so a minimal campaign mode (play to the window, progress bar, stars) | in progress |
 | 5b | The towers | Reaching Rapunzel: her balcony at the top, the finale (the witch makes the tower grow), a row of seven towers that each bring something new. ✅ on `master` (2026-11-30): the finale, the seven towers (the first 60 m outside, the seventh eleven stages), the title and the towers' screen, the endless climb behind its switch, the stats; the stars' rule and the tuning are open. `docs/plans/towers.md` | built, tuning open |
+| 5c | One mode | The endless climb is the game: a stretch as a wave, rooms behind the doors, Rapunzel's balcony on the way, a first climb's hints, the journey through twelve woods; the towers out of the menu and kept in the code (`TOWERS.menu`) | ✅ on `master` (2026-12-08) |
 | 6 | Store and scenes | Suns as currency, upgrades, cosmetics; the last tower's end | 💡 |
 | 7 | Tower two | Snow zones with their own roster; endless chains them automatically | 💡 |
 | next | Inside the tower | A second place, chosen on the title sign. ✅ the switch, the room (pillars, windows with the outside behind them, the hall, ledges, chandeliers and the bell on the chain, scaffold boards, galleries, bats and guards, its light); 🔜 its own things (stairs, web, ghost, bat swarm), floors, gates. Plan in `docs/plans/tower-interior.md` | in progress |
@@ -2725,6 +2750,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | A first climb's hints | `TIPS` in `src/tips.js`: the first card 0.5 s after GO (`wait`), 2.2 s between a hint's end and the next (`gap`), a press counts 0.35 s after time has stopped (`ready`), the card says "That's it!" for 1.3 s (`cheer`), a hint whose deed does not come within 0.9 s (`after`) comes again, three times in all (`tries`), the tower dimmed by 0.42 while time stands still (`hush`). STEER: done after 0.4 s of steering and a landing off the lawn (`held`); it points at the nearest thing within 580 px above where he last landed (`reach`). BOOST: after one landing off the lawn, at a bounce's top (vy -260 to 80), nobody within 760 px above him across the width (`above`). BOOST THROUGH ENEMIES: a crow, a spider or a squirrel (`who`) over his middle, no more than 80 px beside him (`near`), met 0.06 to 0.26 s along the boost's way, 14 px over it sideways at the least. BOUNCE ON ENEMIES: one of them first touched 0.12 to 0.32 s along his fall, his feet over it; a tap lets go after 0.7 s (`linger`). Each has `hold` (false: said in passing, time going on). The card: `TIP` in `src/hud.js` (272 px under the top, 108 px high, as wide as its words) |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | The endless tower's journey | `JOURNEY` in `src/journey.js` (`on` false, `?journey=0` or `TUNE='{"journey":{"on":false}}'`: the scenery by the height, as it was): twelve woods of 9000 px (`stretch`), one going over into the next in its last 1500 px (`rest`); a wood's row says its sky's height of old (`at`), trees, air, who lives in it (`mul`), who comes in with it (`debut`), weather and wall; the witch herself from 270 m (`witchFrom`); above the woods the tower of old from 265 m on (`upper.at`) at a pace that ends the trees at 1605 m (`upper.treeline`): 0.37 of a metre of old to a metre; what the rows are built of goes with the journey (`built`) |
+| The towers in the menu | `TOWERS.menu` in `src/stages.js` (false since 2026-12-08: the endless climb is the one mode, the screen behind PLAY has no switch, and a kept choice of the towers is not read; true: the switch ENDLESS / TOWERS is back and kept). `PICTURE_TOP` in `src/title.js` (1200 m: how high the endless climb's picture reaches until he has been higher) |
 | Sky / light keyframes | floor 0, deep forest 120, dawn at the windows 250, open sky 400, sunset 550, night 700 m |
 | 1 m | 100 px |
 
@@ -9312,3 +9338,74 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   digit in its own measure of a dark room (90.0000000000003 m for
   90 m at the most, on a door at another height than before) and
   has a tolerance there now.
+- **2026-12-08: One mode: the endless climb is the game, the towers
+  out of the menu** (`gameplay/endless-only`, on top of
+  `gameplay/endless-forest`; merged into `master` with it the same
+  day, by Simon's word beforehand). Simon, with the journey's
+  pictures in front of him ("all of it really good"): from here on
+  the endless mode is the main game mode; the tower or level mode
+  comes out of the game for the time being (it can stay in the code,
+  but out of the menu); the endless mode has no choice whether the
+  doors are open or shut, they are always open; after that a merge
+  into `master`. What was decided here:
+  - Out of the menu, not out of the code: one switch, `TOWERS.menu`
+    in `src/stages.js`, false. With it the screen behind PLAY has no
+    row for the switch ENDLESS / TOWERS (`hud.js` towersLayout: the
+    row's height is 0 and it has no zones; `title.js` draws no
+    tabs), `main.js` reads no kept choice of the towers (`en.on`)
+    and keeps none, and setTab does nothing. True, and all of it is
+    as it was on 2026-12-07. The towers' stages, lessons, finale,
+    stars, their screen and their checks are untouched, and what a
+    device has climbed of them (`tw` in its save) is kept and
+    written back as it was.
+  - A device that had chosen the towers comes up with the endless
+    climb, on the title and on the screen. Nothing tells it so and
+    nothing shows its towers: a line for it would be a line about a
+    mode that is not there.
+  - The towers for trying things out: `?stages=1`, `?tower=3`,
+    `?stage=4` and the key T on the title, as before. The title's
+    line over PLAY and the screen behind it are the towers' then,
+    the chart and no switch; nothing of such a visit is kept, and
+    the start after it is the endless climb. The towers' checks
+    have asked with `?stages=1` since 2026-12-07 and needed no
+    change.
+  - The doors: the board's row DOORS (OPEN, SHUT) is gone,
+    `endless.gates` with it; the level's `gates` is true in every
+    round of the game (the simulator still runs its baselines
+    without gates, by its own switch), and a save that had them
+    shut (`en.g` 0) has them open: `g` is neither read nor written.
+  - The screen behind PLAY stays, with the weather as its one
+    choice: neither was asked to go, and MENU out of a round wants
+    a place to come back to that shows how far he is. The board is
+    112 px shorter and the switch's 68 px are free, so the picture
+    of the tower without end is 180 px taller; it reaches 1200 m
+    now for 1000 m (`PICTURE_TOP`), at about the scale it had, so
+    that Rapunzel's first three balconies are in it from the first
+    start: the three chapters of the forest, which is what a new
+    player has before him. Put to Simon as his to say: with one
+    choice left, PLAY could begin the climb at once and the weather
+    go to the settings.
+  - The title is as it was (ENDLESS, the sign's eight and his best
+    over PLAY): the word says what kind of game it is.
+  - Not touched: the stats (they count what they counted; a round
+    of the towers on a helper's visit counts nothing anyway), the
+    landing page, the first tower's lessons (no player reaches them
+    now, so the question of replacing them by the hints has
+    answered itself for the time being), the sign's icons for a
+    door, a tree and a padlock (drawn by nothing now, a few hundred
+    art pixels in the atlas).
+  `tools/checks/endless.mjs` was written anew for it (a first
+  start with no switch and no towers, the board's one choice in the
+  world at once and kept, the doors open, CLIMB and MENU, the next
+  start, a device that had chosen the towers and shut the doors,
+  the towers on a visit and by the key T, a helper's visit, a kept
+  start inside). Nothing of a round is changed: `identity.sh` has
+  the five baselines the same. All the checks were run on the branch
+  (49, and `identity.sh`): all pass but `wisp.mjs`, at its count of
+  wisps by the old rule as on `master`, and `magpie.mjs`, by her
+  nest (a sun too many, by chance as before: run four times more
+  against the branch below it failed twice, and four times more
+  against this one once).
+  Seen in still pictures of a headless browser only (the title and
+  the screen behind PLAY in a phone's window, before and after; the
+  towers' screen on a visit); not played, not on a phone.

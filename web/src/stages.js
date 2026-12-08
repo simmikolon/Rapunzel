@@ -119,6 +119,12 @@ export const THEMES = {
   parlour:     { name: 'the parlour', place: 'inside', room: 'parlour', at: 545, len: 100 },
 };
 
+// Whether the towers are in the menu: the switch ENDLESS / TOWERS on the screen behind PLAY (title.js drawTowers,
+// main.js setTab). Out since 2026-12-08: the endless climb is the game. The towers are kept as they are, their
+// stages, their finale, their checks and what a device has climbed of them, for a visit that asks for them
+// (?stages=1, ?tower=3, ?stage=4, the key T): true, and the switch is back.
+export const TOWERS = { menu: false };
+
 export const STAGES = {
   // The towers, first to last: each a row of stages from the lawn to the balcony, the places taking turns, the first
   // and the last outside. (The guard rooms come before the dark rooms and the potion room late: their guards and

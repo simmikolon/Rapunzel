@@ -6,11 +6,15 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-07, `master` at "Merge element/tutorial-popups" (the
-endless climb as the game: a stretch as a wave with a rest, rooms behind
-the doors, Rapunzel's balcony on the way again and again, the endless
-climb as the default, a first climb's hints as cards that pop up; five
-branches, one on top of the other, in one merge; before it "Merge
+As of 2026-12-08, `master` at "Merge gameplay/endless-only" (one mode:
+the endless climb is the game, the towers out of the menu, the tower's
+doors always open; and, with the branch it stands on, the endless
+tower's journey: twelve woods before the sky; two branches, one on top
+of the other, in one merge; before it "Merge element/tutorial-popups",
+the endless climb as the game: a stretch as a wave with a rest, rooms
+behind the doors, Rapunzel's balcony on the way again and again, the
+endless climb as the default, a first climb's hints as cards that pop
+up, five branches in one merge, "Merge
 gameplay/endless-flow", the endless tower's flow: who is met when, how
 many, what is seen coming, what can be come down on, chains, doors all
 the way up, "Merge element/fairy-rescue", the good fairy: three lives in
@@ -46,10 +50,15 @@ the start).
 Sir Bouncealot, a prince on a pogo stick, climbs Rapunzel's tower by her
 braid: he bounces by himself, the player steers and boosts. Three
 hearts, enemies to stomp or dodge, power-ups in soap bubbles, suns to
-collect. The game is the endless climb. It starts on the lawn; a stretch
-of it is a wave (a quiet beginning, a peak, a rest with a floor and a
-gift); a door in the wall leads into a room, one of ten, which ends with
-a door out; and Rapunzel's balcony comes on the way again and again,
+collect. The game is the endless climb, and it is the one mode. It
+starts on the lawn; a stretch of it is a wave (a quiet beginning, a
+peak, a rest with a floor and a gift); its first 1080 m are a journey
+through twelve woods of 90 m, each with its own light, trees, creatures
+and weather, in three chapters that end at Rapunzel's first three
+balconies, and above them come the birches, the trees' end at 1605 m,
+the evening and the night sky; a door in the wall leads into a room,
+one of ten, which ends with a door out (the doors are always open); and
+Rapunzel's balcony comes on the way again and again,
 further apart each time: she fills his hearts and gives a life, the
 witch gets him off it and makes the tower higher, and he climbs on.
 Three lives: a fall or a last heart costs one, and the good fairy, Lady
@@ -58,15 +67,16 @@ boosts. The endless tower has rules of its own for flow (who is met when
 and how many, every danger seen first, whoever bites beaten from above,
 chains of pogos). A first climb is taught by cards that pop up in the
 round as it comes (steer, boost, boost through enemies, bounce on
-enemies), the picture climbing as always. Beside it the towers stay for
-the time being: seven, each a row of stages up to her balcony with a
-finale, each higher than the last, three lives in each; their stages
-still have the old rules, and the first tower's lower part is the first
-tutorial, laid by hand, where the game waits until a thing is done. The
-title is a small sign with PLAY, which leads to the towers' screen: a
-switch, ENDLESS or TOWERS (on the endless climb until the towers are
-chosen), the endless climb's weather and doors, his best and how often
-he reached her in one climb, or the chart of the seven towers. STATS
+enemies), the picture climbing as always. The towers are out of the
+menu and kept in the code (`stages.js` TOWERS; `?stages=1` or the key T
+has them for a visit): seven, each a row of stages up to her balcony
+with a finale, each higher than the last, three lives in each; their
+stages still have the old rules, and the first tower's lower part is
+the first tutorial, laid by hand, where the game waits until a thing is
+done. The title is a small sign with PLAY, which leads to the endless
+climb's screen: a picture of the tower with her balconies on the way,
+the weather to choose, his best and how often he reached her in one
+climb, and CLIMB. STATS
 shows what he has done in all his rounds, STORY tells how the game began
 (a device's first start tells it too). A splash is up while the game
 starts. Music plays under all of it, a piece for each place and for what
@@ -75,6 +85,59 @@ game at `/play/`). The iOS shell around the same `web/` folder runs on
 Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **One mode: the endless climb is the game** (`gameplay/endless-only`,
+  on top of `gameplay/endless-forest`, both in one merge; decision
+  log, 2026-12-08, the second entry; `stages.js` TOWERS, `main.js`
+  endless, `title.js` drawEndless, `hud.js` towersLayout;
+  `tools/checks/endless.mjs`): Simon, with the journey's pictures
+  ("all of it really good"): from here the endless mode is the main
+  mode, the tower or level mode comes out of the game for the time
+  being (it can stay in the code, but out of the menu), the endless
+  mode has no choice of doors open or shut, they are always open, then
+  merge into `master`. So the screen behind PLAY has no switch ENDLESS
+  or TOWERS any more and is the endless climb's on every device, one
+  that had chosen the towers included (what it climbed of them is kept
+  as it was). On it: the picture of the tower without end, taller and
+  up to 1200 m now, so that her first three balconies are in it; a
+  board with one choice, the weather all the way, his best and how
+  often he reached her in one climb; CLIMB. No row for the doors: they
+  are always open, and a save that had them shut has them open. The
+  title is as it was. The towers' code, stages, lessons, finale and
+  checks are as they were, reached by a visit that asks for them
+  (`?stages=1`, `?tower=3`, `?stage=4`, the key T on the title): the
+  title's line and the screen are theirs then, the chart and no
+  switch; `TOWERS.menu` true puts the switch back. Nothing of a round
+  is changed: the simulator's reports are the same.
+
+- **The endless tower's journey** (`gameplay/endless-forest`; decision
+  log, 2026-12-08; `web/src/journey.js`;
+  `tools/checks/journey.mjs`): Simon found the endless climb's scenery
+  changing too fast (the night sky in no time, then no variety) and
+  wanted the forest to run far longer and be played with, forest only
+  up to Rapunzel's third balcony, a free hand. The endless tower's
+  first 1080 m are twelve woods of 90 m, one to a stretch of the flow,
+  in three chapters that end at her first three balconies: the edge of
+  the forest, the old oaks, the deep forest; the misty wood, the sunny
+  glade, the lantern wood, the falling leaves; the watchful wall, the
+  dark wood, the old keep, the witch's balconies, the high wood. Each
+  has its own sky and light, trees, fog, leaves and lights, its own
+  creatures (one kind comes into the tower with a wood, as its lead),
+  weather and wall; one goes over into the next in a stretch's rest
+  and its name is said. Above them the tower is as it was at a slower
+  pace (birches from 1080 m, the trees' end at 1605 m, night at
+  2250 m). A few leaves fall from the start; the deep forest has
+  leaves and no fog, the misty wood the fog. The witch herself comes
+  from 270 m; balconies with guards stand among the trees in one wood;
+  the dark wood is in a round, half as dark. How many are met goes by
+  the height as before; what the rows are built of gets harder along
+  the journey. By the bots as played everybody gets as far as before
+  (a cautious kid 498 m, then 492 m; a good cautious run 2106 m, then
+  2125 m). The three outside baselines were set anew (a good bold run
+  median 1062 m, a cautious kid 133 m, the sky's measured from 1650 m
+  now). Simon had its pictures and found all of it really good.
+  `?wood=mist` starts at a wood, `?journey=0` is the tower by its
+  height. A tower's stage knows none of it.
 
 - **The endless climb as the game** (one merge of five branches, each
   on top of the one before, all kept: `gameplay/endless-waves`,
@@ -740,44 +803,27 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **The endless tower's journey, built and not merged**
-  (`gameplay/endless-forest`; decision log, 2026-12-08;
-  `web/src/journey.js`; `tools/checks/journey.mjs`): Simon found the
-  endless climb's scenery changing too fast (the night sky in no time,
-  then no variety) and wanted the forest to run far longer and be
-  played with, forest only up to Rapunzel's third balcony, a free
-  hand. On the branch the endless tower's first 1080 m are twelve
-  woods of 90 m, one to a stretch of the flow, in three chapters that
-  end at her first three balconies: the edge of the forest, the old
-  oaks, the deep forest; the misty wood, the sunny glade, the lantern
-  wood, the falling leaves; the watchful wall, the dark wood, the old
-  keep, the witch's balconies, the high wood. Each has its own sky
-  and light, trees, fog, leaves and lights, its own creatures (one
-  kind comes into the tower with a wood, as its lead), weather and
-  wall; one goes over into the next in a stretch's rest and its name
-  is said. Above them the tower is as it was at a slower pace
-  (birches from 1080 m, the trees' end at 1605 m, night at 2250 m).
-  A few leaves fall from the start; the deep forest has leaves and no
-  fog, the misty wood the fog. The witch herself comes from 270 m;
-  balconies with guards stand among the trees in one wood; the dark
-  wood is in a round, half as dark. How many are met goes by the
-  height as before; what the rows are built of gets harder along the
-  journey. By the bots as played everybody gets as far as before (a
-  cautious kid 498 m, then 492 m; a good cautious run 2106 m, then
-  2125 m). The three outside baselines are set anew on the branch;
-  all checks pass on it but `wisp.mjs`, at its count as before. His
-  to say after playing: the woods' order and names, whether the order
-  should be shuffled from climb to climb, how dark the dark wood may
-  be (`dark`, 0.5), whether balconies among trees look right, and the
-  merge. The towers' stages are as they were. `?wood=mist` starts at
-  a wood, `?journey=0` is the tower by its height.
+- **One mode, what is left:** Simon's to say: whether the screen
+  behind PLAY is still wanted now that it has one choice (PLAY could
+  begin the climb at once, the weather going to the settings, his best
+  and her balconies to the title or the stats), and whether the title
+  should go on saying ENDLESS over PLAY. Known and left: the first
+  tower's lessons are reached by no player now (the question of
+  replacing them by the hints has answered itself for the time being);
+  nothing shows a player what he had climbed of the towers (it is kept
+  on the device); the landing page is as it was; the entries below
+  that speak of the towers and of their screen mean a mode that is out
+  of the menu.
 
-- **The first tower's lessons, Simon's to say:** they are as they
-  were, standing camera and all, which is what he does not like about
-  them. Proposed with the hints: replace them by the hints (the first
-  tower then a climb like any other; its stage and its numbers change,
-  to be measured anew). His answer was to merge first; the question
-  stands.
+- **The endless tower's journey, what is left:** his to say after
+  playing: the woods' order and names, whether the order should be
+  shuffled from climb to climb (fixed for now: who comes in when hangs
+  on it), how dark the dark wood may be (`dark`, 0.5), whether
+  balconies among trees look right. Not done: snow as a wood, set
+  pieces of a wood's own, and the sky above 1605 m, which is as it was
+  and as short on variety as he said. A good bold run by one life is
+  hit more from 1100 m on than before (1.0 to 1.3 to 100 m for 0.7 to
+  1.0: about what the budget's line meant; not looked into).
 
 - **A first climb's hints, what is left:** Simon had them merged from
   still pictures and the bot's numbers: how they play is to be found
@@ -789,10 +835,8 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   chain; the hints are the same for Lord Springalot but for "hold".
 
 - **The endless climb as the default, what is left:** Simon's to say:
-  whether a save from before should have kept the towers, and the
-  words of the row RAPUNZEL IN ONE CLIMB. Known and left: the landing
-  page and the towers' own screen are as they were; the stats' screen
-  has the total only.
+  the words of the row RAPUNZEL IN ONE CLIMB. Known and left: the
+  landing page is as it was; the stats' screen has the total only.
 
 - **Rapunzel on the way, what is left:** for play to say: whether a
   life each time is too much (`top.life`, `top.lives`), whether 10 s
@@ -876,7 +920,13 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   after the popping up was built, when `magpie.mjs` failed by her
   nest as well (two runs of three: a sun or two too many). On
   `element/tutorial-popups` (47, and `identity.sh`) all passed but
-  `wisp.mjs`, at its count: that run is the merge's. The checks
+  `wisp.mjs`, at its count: that run is the merge's. On
+  `gameplay/endless-forest` (49, and `identity.sh`) all passed but
+  `wisp.mjs`, at its count and once with no wisp in its dark stretch;
+  on `gameplay/endless-only` (the same 49; the run of the merge of
+  2026-12-08) all passed but `wisp.mjs` at its count and `magpie.mjs`
+  by her nest (three runs of three then; of four more it failed two
+  on the branch below and one on this). The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
@@ -973,7 +1023,8 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   roster has more (`docs/DESIGN.md` section 7, "The roster to come"):
   a rule there is that a new enemy takes an old one's share in its
   zone.
-- **The towers, what is left:** Simon's to say: whether the stars' rule
+- **The towers, what is left** (out of the menu since 2026-12-08, so
+  all of this waits)**:** Simon's to say: whether the stars' rule
   is the one he wants, and the tuning, which he put off on purpose (a
   child bot climbs the first tower in 99 % of its runs and the second in
   59 % with the lessons (98 % and 58 % since the ribbon net, 35 % before
@@ -983,13 +1034,14 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   shows the old title. The settings could be a screen of their own like
   the towers'.
 - **The endless climb, what is left:** where it starts is no choice
-  any more (the rooms behind the doors, above); a storm and a
+  any more (the rooms behind the doors, above), nor are its doors (one
+  mode, above); a storm and a
   blizzard all the
   way are marked hard and are not measured (the simulator does not know
   the wind, below), and no round in them was played. More conditions
   (the dark wood, a room all the way, a harder or a gentler tower) would
   be rules of their own, to be measured first. The choice of a climber
-  belongs on the towers' screen once more than one is unlocked.
+  belongs on the screen behind PLAY once more than one is unlocked.
 - **The stats, what is left:** no way to set them back, nothing across
   devices (that would be iCloud or Game Center, with the shell); the
   chests and the hearts lost by kind are counted and not shown.
@@ -1071,8 +1123,16 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
-- The endless tower's journey (`gameplay/endless-forest`, not
-  merged) was measured in the plan and with the bots and seen here in
+- One mode (`gameplay/endless-only`) was seen here in still pictures
+  of a headless browser (the title and the screen behind PLAY in a
+  phone's window, as they were and as they are; the towers' screen on
+  a visit with `?stages=1`); not played, not on a phone. Simon had it
+  merged by his word beforehand. To look at: whether the taller
+  picture with her three balconies reads at the phone's size, and
+  whether anything is missed without the switch.
+
+- The endless tower's journey (`gameplay/endless-forest`) was
+  measured in the plan and with the bots and seen here in
   still pictures of a headless browser (every wood a few metres above
   its foot, the birches, the last crowns, above the trees, the evening
   and the night sky; ten heights from 20 to 620 m before and after; a

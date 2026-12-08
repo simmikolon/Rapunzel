@@ -1,15 +1,16 @@
-// The endless climb on the towers' screen (web/src/title.js drawEndless, main.js `endless`, setTab, setEndless).
-// The screen has a switch under its head: the endless climb, open from the start (until 2026-12-01 it waited for
-// the second tower), or the towers. The switch stands on the endless climb on a device that has never set it
-// (since 2026-12-07: it is what the game is unless the towers are chosen; a save from before, which kept only
-// that it stood on the endless climb, counts as never set), and a choice of the towers is kept as one. Its
-// picture has Rapunzel's balconies on the way and its board says how often he has reached her in one climb at
-// the most (flow.js `top`). It shows a board of choices: the weather it is climbed in (as it
-// comes, or one kind all the way) and whether the tower's doors are open (a room behind each, flow.js `visit`;
-// visits.mjs); each is in the world at once, CLIMB begins such a round, MENU out of it leads back to the
-// screen as it was, and the next start has the switch and the choices again. Where it starts is no choice any
-// more (it was one until 2026-12-05): it starts on the lawn, the best shown is that start's, and a start inside
-// that a device has kept is not taken up. The towers are a tap away and are as they were. A visit with a helper
+// The endless climb, which is the game, on the screen behind PLAY (web/src/title.js drawEndless, main.js
+// `endless`, setEndless; stages.js TOWERS).
+// Since 2026-12-08 the towers are out of the menu: the screen has no switch under its head any more (it stood on
+// the endless climb or on the towers, and a choice of the towers was kept), and a device that had chosen the
+// towers comes up with the endless climb, what it has climbed of them kept as it was. A visit that asks for the
+// towers has them (?stages=1, the key T), their chart on the screen and no switch, and nothing of it is kept.
+// The screen's picture has Rapunzel's balconies on the way and its board says how often he has reached her in
+// one climb at the most (flow.js `top`). It shows one choice: the weather it is climbed in (as it comes, or one
+// kind all the way), which is in the world at once and kept; CLIMB begins such a round, MENU out of it leads
+// back to the screen as it was. The tower's doors are no choice any more (they were one until 2026-12-08): they
+// are always open, a room behind each (flow.js `visit`; visits.mjs), and a save that had them shut has them
+// open. Where it starts is no choice either (it was one until 2026-12-05): it starts on the lawn, the best
+// shown is that start's, and a start inside that a device has kept is not taken up. A visit with a helper
 // (?place=) begins at once from the title and has none of the choices in it.
 // Pictures go to check-out/.
 //   node tools/checks/endless.mjs      (needs tools/serve.py; DSF=2 for pictures to show)
@@ -34,7 +35,7 @@ const state = (page) => page.evaluate((SAVE) => {
   g.hud.layout(g.mode);
   const texts = []; for (const L of g.gfx.all) for (const pool of L.texts.values()) for (const t of pool.list) if (t.visible) texts.push(t.text);
   return { mode: g.mode, staged: g.staged, climb: g.climb, open: g.endlessOpen, on: g.endlessOn, direct: g.direct, set: { ...g.endless }, place: w.placeName, route: !!w.route, weather: w.forceWeather || null, now: w.weatherKind(),
-    gates: w.level.gates, gate: isFinite(w.level.nextGateY), best: g.best, h: w.heightM, kept: (JSON.parse(localStorage.getItem(SAVE) || '{}').en) || null, zones: g.input.buttonZones.map((z) => z.id), texts };
+    gates: w.level.gates, gate: isFinite(w.level.nextGateY), best: g.best, h: w.heightM, kept: (JSON.parse(localStorage.getItem(SAVE) || '{}').en) || null, tw: (JSON.parse(localStorage.getItem(SAVE) || '{}').tw) || null, zones: g.input.buttonZones.map((z) => z.id), texts };
 }, SAVE);
 const tap = async (page, id) => {
   const at = await page.evaluate((id) => { const g = window.game; g.hud.layout(g.mode); const z = g.input.buttonZones.find((q) => q.id === id); if (!z) return null; const r = g.canvas.getBoundingClientRect(), k = r.width / 768; return [r.left + (z.x + z.w / 2) * k, r.top + (z.y + z.h / 2) * k]; }, id);
@@ -43,41 +44,38 @@ const tap = async (page, id) => {
   await page.waitForTimeout(350);
   return true;
 };
+const reopen = async (page) => { await page.reload(); await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 40000 }); await page.waitForTimeout(900); };
+const noSwitch = (z) => !z.zones.some((id) => id.startsWith('tab.')) && !z.zones.some((id) => id.startsWith('en.gates')) && !z.texts.includes('TOWERS') && !z.texts.includes('DOORS');
 {
-  // a first start: the switch is there and stands on the endless climb, nothing climbed and nothing kept. Its board, and each choice in the world at once
+  // a first start: the title and the screen are the endless climb's, with no switch and no towers, nothing climbed and nothing kept. Its board, and its choice in the world at once
   const page = await open();
   const t0 = await state(page);
   await tap(page, 'play');
   await page.waitForTimeout(900);
   const a = await state(page);
-  const tabs = await page.evaluate(() => { const g = window.game; g.hud.layout(g.mode); const x = (id) => g.input.buttonZones.find((z) => z.id === id).x; return [x('tab.endless'), x('tab.stages')]; });
   await page.screenshot({ path: `${OUT}/endless_first.png` });
-  report('a first start: the title and the screen are the endless climb\'s, the switch stands on it (the endless climb first, the towers beside it) and nothing is kept yet',
+  report('a first start: the title and the screen behind PLAY are the endless climb\'s, no switch and no towers on it, and nothing is kept yet',
     t0.mode === 'title' && !t0.staged && t0.on && !t0.route && t0.place === 'outside' && t0.texts.includes('ENDLESS') && !t0.texts.some((x) => /^TOWER \d/.test(x))
-    && a.mode === 'towers' && a.zones.includes('tab.stages') && a.zones.includes('tab.endless') && !a.zones.includes('tower1') && a.zones.includes('en.weather.auto') && a.open && !a.staged && a.on && !a.kept && tabs[0] < tabs[1]
+    && a.mode === 'towers' && noSwitch(a) && !a.zones.includes('tower1') && a.zones.includes('en.weather.auto') && a.open && !a.staged && a.on && !a.kept
     && a.texts.includes('up to Rapunzel, again and again') && a.texts.includes('RAPUNZEL IN ONE CLIMB') && a.texts.includes('not yet') && !page.errors.length,
-    JSON.stringify({ t0: [t0.mode, t0.staged, t0.on, t0.route], a: [a.mode, a.open, a.staged, a.on, a.kept, a.zones], tabs, texts: a.texts, errors: page.errors }));
+    JSON.stringify({ t0: [t0.mode, t0.staged, t0.on, t0.route], a: [a.mode, a.open, a.staged, a.on, a.kept, a.zones], texts: a.texts, errors: page.errors }));
   // (his best, and how often he has reached her in one climb)
   await page.evaluate(() => { const g = window.game; g.allBests.prince.outside = 236; g.allBests.prince.inside = 987; g.allBests.prince.tops = 3; });
-  await tap(page, 'tab.endless');
   await page.waitForTimeout(300);
   const c = await state(page);
   await page.screenshot({ path: `${OUT}/endless_best.png` });
   report('the board says his best and how often he has reached Rapunzel in one climb', c.texts.includes('236 m') && c.texts.includes('RAPUNZEL IN ONE CLIMB') && c.texts.includes('3 times') && !c.texts.includes('not yet'), JSON.stringify(c.texts));
   report('no start to choose: no START on the board, no button for one, the best is the one from the lawn (a best from a start inside is not shown)',
     !c.texts.includes('START') && !c.zones.some((id) => id.startsWith('en.place')) && c.set.place === undefined && c.texts.includes('236 m') && !c.texts.includes('987 m'), JSON.stringify({ zones: c.zones, set: c.set, texts: c.texts }));
-  report('the board of choices, the endless tower outside as it comes', c.open && !c.staged && c.on && c.climb === 'outside' && c.place === 'outside' && !c.route && c.weather === null && c.gates && c.gate
-    && ['en.weather.auto', 'en.weather.storm', 'en.weather.golden', 'en.gates.open', 'en.gates.shut', 'play', 'back'].every((id) => c.zones.includes(id)) && !c.zones.includes('tower1')
-    && c.texts.includes('WEATHER') && c.texts.includes('DOORS') && c.texts.includes('as it comes') && c.texts.includes('a room behind each door') && !c.kept && !page.errors.length,
-    JSON.stringify({ c: [c.staged, c.on, c.place, c.weather, c.gates, c.gate, c.zones, c.texts, c.kept], errors: page.errors }));
+  report('the board: the weather to choose and nothing else, the endless tower outside as it comes, its doors open', c.open && !c.staged && c.on && c.climb === 'outside' && c.place === 'outside' && !c.route && c.weather === null && c.gates && c.gate
+    && ['en.weather.auto', 'en.weather.storm', 'en.weather.golden', 'play', 'back'].every((id) => c.zones.includes(id)) && c.zones.length === 9 && !c.zones.includes('tower1') && noSwitch(c) && c.set.gates === undefined
+    && c.texts.includes('WEATHER') && c.texts.includes('as it comes') && !c.texts.includes('a room behind each door') && !c.kept && !page.errors.length,
+    JSON.stringify({ c: [c.staged, c.on, c.place, c.weather, c.gates, c.gate, c.zones, c.texts, c.kept, c.set], errors: page.errors }));
   await tap(page, 'en.weather.storm');
   const d = await state(page);
-  await tap(page, 'en.gates.shut');
-  const f = await state(page);
-  await page.screenshot({ path: `${OUT}/endless_storm_shut.png` });
-  report('a choice is in the world at once: a storm all the way, the doors shut', d.weather === 'storm' && d.now === 'storm' && d.place === 'outside' && d.gates && d.gate && d.texts.includes('a storm all the way: hard')
-    && f.place === 'outside' && f.weather === 'storm' && f.now === 'storm' && !f.gates && !f.gate && f.texts.includes('a storm all the way: hard') && f.texts.includes('outside all the way')
-    && f.kept.p === undefined && f.kept.w === 'storm' && f.kept.g === 0 && f.kept.on === 1 && !page.errors.length, JSON.stringify({ d: [d.weather, d.now, d.place, d.gates, d.gate], f: [f.place, f.gates, f.gate, f.texts, f.kept], errors: page.errors }));
+  await page.screenshot({ path: `${OUT}/endless_storm.png` });
+  report('the choice is in the world at once and kept: a storm all the way, the doors open as ever', d.weather === 'storm' && d.now === 'storm' && d.place === 'outside' && d.gates && d.gate && d.texts.includes('a storm all the way: hard')
+    && d.kept.p === undefined && d.kept.w === 'storm' && d.kept.g === undefined && d.kept.on === undefined && !page.errors.length, JSON.stringify({ d: [d.weather, d.now, d.place, d.gates, d.gate, d.texts, d.kept], errors: page.errors }));
   // CLIMB begins such a round; MENU out of it leads back to the screen as it was
   await tap(page, 'play');
   await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
@@ -87,68 +85,87 @@ const tap = async (page, id) => {
   await tap(page, 'menu');
   await page.waitForTimeout(700);
   const back = await state(page);
-  report('CLIMB begins the round as set up, and MENU leads back to the screen', up.mode === 'playing' && !up.route && up.place === 'outside' && !up.gates && !up.gate && up.weather === 'storm' && back.mode === 'towers' && !back.staged && back.zones.includes('en.gates.shut') && !back.set.gates && back.set.weather === 'storm' && !page.errors.length,
-    JSON.stringify({ up: [up.mode, up.route, up.place, up.gates, up.weather], back: [back.mode, back.staged, back.set], errors: page.errors }));
+  report('CLIMB begins the round as set up, and MENU leads back to the screen', up.mode === 'playing' && !up.route && up.place === 'outside' && up.gates && up.gate && up.weather === 'storm' && back.mode === 'towers' && !back.staged && noSwitch(back) && back.zones.includes('en.weather.storm') && back.set.weather === 'storm' && !page.errors.length,
+    JSON.stringify({ up: [up.mode, up.route, up.place, up.gates, up.weather], back: [back.mode, back.staged, back.set, back.zones], errors: page.errors }));
   await page.close();
 }
 {
-  // the next start: the switch and the choices are as they were left; the towers are a tap away and as they were
+  // the next start: the weather is as it was left, and there is still nothing to switch
   const page = await open();
   const a = await state(page);
   await tap(page, 'play');
   await page.waitForTimeout(900);
   const b = await state(page);
-  await tap(page, 'tab.stages');
-  await page.waitForTimeout(300);
-  const c = await state(page);
-  await page.screenshot({ path: `${OUT}/endless_towers_again.png` });
-  report('the next start has the switch and the choices again, and the towers are a tap away', !a.staged && a.on && a.place === 'outside' && a.set.weather === 'storm' && a.weather === 'storm' && !a.set.gates && !a.gates && !a.gate && b.mode === 'towers' && !b.staged && b.zones.includes('en.gates.shut')
-    && c.staged && !c.on && c.route && c.place === 'outside' && c.weather === null && c.gates && c.zones.includes('tower1') && !c.zones.some((id) => id.startsWith('en.')) && c.kept.on === 0 && c.kept.p === undefined && c.kept.w === 'storm' && !page.errors.length,
-    JSON.stringify({ a: [a.staged, a.on, a.place, a.set, a.gates], b: [b.mode, b.staged], c: [c.staged, c.on, c.route, c.place, c.weather, c.gates, c.kept], errors: page.errors }));
+  report('the next start has the weather again, the endless climb and no switch', !a.staged && a.on && !a.route && a.place === 'outside' && a.set.weather === 'storm' && a.weather === 'storm' && a.gates && a.gate && b.mode === 'towers' && !b.staged && noSwitch(b) && !b.zones.includes('tower1')
+    && b.texts.includes('a storm all the way: hard') && !page.errors.length, JSON.stringify({ a: [a.staged, a.on, a.place, a.set, a.gates], b: [b.mode, b.staged, b.zones], errors: page.errors }));
   await page.close();
 }
 {
-  // the towers were chosen: the start after that has them, on the title and on the screen, and the endless climb is a tap away
+  // a device that had chosen the towers, and had shut the endless climb's doors (a save from before 2026-12-08):
+  // it comes up with the endless climb, its doors open; what it climbed of the towers is kept as it was
   const page = await open();
+  const TW = { n: 3, b: [60, 150], s: [3, 2], t: [80, 200], u: [40, 90] };
+  await page.evaluate(({ SAVE, TW }) => { localStorage.setItem(SAVE, JSON.stringify({ best: 412, tops: 1, tw: TW, en: { on: 0, w: 'rain', g: 0 }, story: 1, origin: 1 })); }, { SAVE, TW });
+  await reopen(page);
   const a = await state(page);
   await tap(page, 'play');
   await page.waitForTimeout(900);
   const b = await state(page);
-  await tap(page, 'tab.endless');
-  await page.waitForTimeout(300);
-  const c = await state(page);
-  report('a choice of the towers is kept: the next start has them, and the endless climb is a tap away', a.mode === 'title' && a.staged && !a.on && a.route && a.texts.some((x) => /^TOWER \d/.test(x)) && b.mode === 'towers' && b.staged && b.zones.includes('tower1')
-    && !c.staged && c.on && !c.route && c.kept.on === 1 && c.set.weather === 'storm' && !page.errors.length, JSON.stringify({ a: [a.mode, a.staged, a.on, a.route], b: [b.mode, b.staged], c: [c.staged, c.on, c.route, c.kept], errors: page.errors }));
-  await page.close();
-}
-{
-  // a save from before the endless climb was what the switch stands on: it kept `on` only where the switch stood
-  // on the endless climb, so one without it counts as never set, towers climbed or not
-  const page = await open();
-  await page.evaluate((SAVE) => { localStorage.setItem(SAVE, JSON.stringify({ best: 412, tw: { n: 3, b: [60, 150], s: [3, 2], t: [80, 200], u: [40, 90] }, en: { w: 'rain', g: 1 }, story: 1, origin: 1 })); }, SAVE);
-  await page.reload();
-  await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 40000 });
-  await page.waitForTimeout(900);
-  const a = await state(page);
-  await tap(page, 'play');
-  await page.waitForTimeout(900);
-  const b = await state(page);
-  await tap(page, 'tab.stages');
-  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${OUT}/endless_was_towers.png` });
+  await tap(page, 'en.weather.golden');
   const c = await state(page), T = await page.evaluate(() => ({ pick: window.game.pick, open: window.game.towers.open, stars: window.game.towers.stars.join() }));
-  report('a save from before, which never kept a choice of the towers: the endless climb with its choices and his best, and his towers are as they were',
-    !a.staged && a.on && !a.route && a.set.weather === 'rain' && a.best === 412 && b.mode === 'towers' && !b.staged && b.texts.includes('412 m') && c.staged && c.zones.includes('tower3') && c.kept.on === 0 && T.pick === 3 && T.open === 3 && T.stars === '3,2' && !page.errors.length,
-    JSON.stringify({ a: [a.staged, a.on, a.route, a.set, a.best], b: [b.mode, b.staged], c: [c.staged, c.kept], T, errors: page.errors }));
+  await tap(page, 'play');
+  await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
+  await page.waitForTimeout(600);
+  const up = await state(page);
+  report('a device that had chosen the towers and shut the doors: the title and the screen are the endless climb\'s, with its weather and his best, the doors open, no switch; CLIMB begins the endless climb',
+    a.mode === 'title' && !a.staged && a.on && !a.route && a.texts.includes('ENDLESS') && !a.texts.some((x) => /^TOWER \d/.test(x)) && a.set.weather === 'rain' && a.weather === 'rain' && a.best === 412 && a.gates && a.gate
+    && b.mode === 'towers' && !b.staged && noSwitch(b) && !b.zones.includes('tower1') && b.texts.includes('412 m') && b.texts.includes('once')
+    && up.mode === 'playing' && !up.route && up.place === 'outside' && up.gates && up.gate && up.weather === 'golden' && !page.errors.length,
+    JSON.stringify({ a: [a.mode, a.staged, a.on, a.route, a.set, a.best, a.gates, a.gate], b: [b.mode, b.staged, b.zones], up: [up.mode, up.route, up.gates, up.weather], errors: page.errors }));
+  report('what it had climbed of the towers is kept as it was, and nothing of the switch or the doors is kept any more', T.open === 3 && T.stars === '3,2' && JSON.stringify(c.tw) === JSON.stringify(TW) && c.kept.w === 'golden' && c.kept.on === undefined && c.kept.g === undefined,
+    JSON.stringify({ T, tw: c.tw, kept: c.kept }));
   await page.close();
 }
 {
-  // a visit with a helper: PLAY begins at once, as the endless tower comes, whatever the choices are; and nothing of it is kept
+  // a visit that asks for the towers (they are for trying things out): the title and the screen are theirs, the
+  // chart and no switch, CLIMB begins a tower's stage; nothing of it is kept, and the next plain start is the
+  // endless climb
+  const page = await open('stages=1');
+  const a = await state(page);
+  await tap(page, 'play');
+  await page.waitForTimeout(900);
+  const b = await state(page);
+  await page.screenshot({ path: `${OUT}/endless_towers_visit.png` });
+  await tap(page, 'tower1');
+  await tap(page, 'play');
+  await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
+  await page.waitForTimeout(500);
+  const up = await state(page);
+  report('a visit with ?stages=1 has the towers: their line on the title, their chart on the screen and no switch, and CLIMB begins a tower',
+    a.mode === 'title' && a.staged && a.route && a.texts.some((x) => /^TOWER \d/.test(x)) && b.mode === 'towers' && b.staged && b.zones.includes('tower1') && b.zones.includes('tower7') && !b.zones.some((id) => id.startsWith('tab.') || id.startsWith('en.'))
+    && b.texts.includes('reach Rapunzel') && up.mode === 'playing' && up.route && up.kept.on === undefined && !page.errors.length, JSON.stringify({ a: [a.mode, a.staged, a.route], b: [b.mode, b.staged, b.zones, b.texts], up: [up.mode, up.route, up.kept], errors: page.errors }));
+  await page.close();
+  const next = await open();
+  const n = await state(next);
+  report('and the start after it is the endless climb again', n.mode === 'title' && !n.staged && n.on && !n.route && n.set.weather === 'golden' && !next.errors.length, JSON.stringify({ n: [n.mode, n.staged, n.on, n.route, n.set], errors: next.errors }));
+  // (the key T on the title: the towers for the visit; O: the endless tower as it comes)
+  await next.keyboard.press('t'); await next.waitForTimeout(400);
+  const t = await state(next);
+  await next.keyboard.press('o'); await next.waitForTimeout(400);
+  const o = await state(next);
+  report('the key T has the towers for the visit, O the endless tower as it comes', t.staged && t.route && t.texts.some((x) => /^TOWER \d/.test(x)) && !o.staged && !o.route && o.direct && o.place === 'outside' && o.kept.on === undefined && !next.errors.length,
+    JSON.stringify({ t: [t.staged, t.route], o: [o.staged, o.route, o.direct, o.place, o.kept], errors: next.errors }));
+  await next.close();
+}
+{
+  // a visit with a helper: PLAY begins at once, as the endless tower comes, whatever the choice is; and nothing of it is kept
   const page = await open('place=outside');
   const a = await state(page);
   await page.keyboard.press('Space');
   await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 20000 });
   const b = await state(page);
-  report('a visit with ?place= begins at once and has none of the choices in it', a.direct && !a.staged && a.place === 'outside' && a.gates && a.weather === null && b.mode === 'playing' && b.gates && b.gate && b.weather === null && b.kept.p === undefined && b.kept.w === 'rain' && b.kept.on === 0 && !page.errors.length,      // (what is kept is as the visit before left it: the towers chosen, rain)
+  report('a visit with ?place= begins at once and has none of the choices in it', a.direct && !a.staged && a.place === 'outside' && a.gates && a.weather === null && b.mode === 'playing' && b.gates && b.gate && b.weather === null && b.kept.p === undefined && b.kept.w === 'golden' && !page.errors.length,      // (what is kept is as the visit before left it: the golden hour)
     JSON.stringify({ a: [a.direct, a.staged, a.place, a.gates, a.weather], b: [b.mode, b.gates, b.weather, b.kept], errors: page.errors }));
   await page.close();
 }
@@ -157,9 +174,7 @@ const tap = async (page, id) => {
   // begins on the lawn, and the next thing kept has no start in it
   const page = await open();
   await page.evaluate((SAVE) => { const s = JSON.parse(localStorage.getItem(SAVE) || '{}'); s.en = { on: 1, p: 'inside', w: 'auto', g: 1 }; localStorage.setItem(SAVE, JSON.stringify(s)); }, SAVE);
-  await page.reload();
-  await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 40000 });
-  await page.waitForTimeout(900);
+  await reopen(page);
   const a = await state(page);
   await tap(page, 'play');
   await page.waitForTimeout(900);
