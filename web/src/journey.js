@@ -115,8 +115,9 @@ export const JOURNEY = {
   ],
   // Above the woods: the tower as it was from the upper forest on (`at`: the height of old that it begins with,
   // just above where the birches begin), at a pace that has its trees end at `treeline`: Rapunzel's fourth balcony.
-  // `names`: what its parts are called, by the height of old they begin at.
-  upper: { at: 26500, treeline: 160500, names: [[0, 'the birch wood'], [46000, 'above the trees'], [55000, 'the evening sky'], [70000, 'the night sky']] },
+  // `names`: what its parts are called, by the height of old they begin at ("above the trees" 16 m over the last
+  // crowns: once he is past Rapunzel's balcony there, not on top of "To Rapunzel!").
+  upper: { at: 26500, treeline: 160500, names: [[0, 'the birch wood'], [46600, 'above the trees'], [55000, 'the evening sky'], [70000, 'the night sky']] },
 };
 
 // ?journey=0: the endless tower with its scenery by the height, as it was (read here: the world builds its first

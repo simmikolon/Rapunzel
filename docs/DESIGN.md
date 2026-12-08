@@ -9305,3 +9305,10 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the sky above 1605 m, which is as it was and as short on variety
   as Simon said. Nothing of it was played: seen in still pictures
   of a headless browser at every wood and above.
+  All the checks were run on the branch (49, and `identity.sh`: the
+  five baselines the same): all pass but `wisp.mjs`, at its count of
+  wisps by the old rule as on `master`, and once by chance with no
+  wisp in its dark stretch. `visits.mjs` failed at a float's last
+  digit in its own measure of a dark room (90.0000000000003 m for
+  90 m at the most, on a door at another height than before) and
+  has a tolerance there now.

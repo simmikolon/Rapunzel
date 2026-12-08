@@ -206,9 +206,11 @@ const N = 6, TOP = 600000;
   check('and the place he comes out into is said: a wood of the journey below 1080 m, the sky above the trees\' end', saidOut.every(namedRight) && saidOut.filter((s) => s.startsWith('low ')).length >= 6 && saidOut.some((s) => s.startsWith('high ')), saidOut);
   // the dark rooms
   const darkRooms = whole.filter((r) => r.key === 'dark'), others = whole.filter((r) => r.key !== 'dark');
+  // (a height far up the tower minus another: 90 m and 12 m but for the float's last digits)
+  const darkOk = (r) => r.darks.length === 1 && Math.abs(r.darks[0][0] - 300) < 0.01 && r.darks[0][1] - r.darks[0][0] <= 9000.01 && r.darks[0][1] - r.darks[0][0] >= 5000 && r.darks[0][2] >= 1199.99;
   check('the dark rooms: the lights out from 3 m inside, for 90 m at the most, and on again 12 m or more before the room\'s end; no other room is dark',
-    darkRooms.length >= N && darkRooms.every((r) => r.darks.length === 1 && r.darks[0][0] === 300 && r.darks[0][1] - r.darks[0][0] <= 9000 && r.darks[0][1] - r.darks[0][0] >= 5000 && r.darks[0][2] >= 1200) && others.every((r) => r.darks.length === 0),
-    { rooms: darkRooms.length, dark: darkRooms.slice(0, 6).map((r) => `${m(r.darks[0][1] - r.darks[0][0])} m, lit ${m(r.darks[0][2])} m before the end`), others: others.filter((r) => r.darks.length).length });
+    darkRooms.length >= N && darkRooms.every(darkOk) && others.every((r) => r.darks.length === 0),
+    { rooms: darkRooms.length, wrong: darkRooms.filter((r) => !darkOk(r)).map((r) => r.darks), dark: darkRooms.map((r) => (r.darks.length === 1 ? `from ${r.darks[0][0] / 100} m in for ${m(r.darks[0][1] - r.darks[0][0])} m, lit ${(r.darks[0][2] / 100).toFixed(1)} m before the end` : `${r.darks.length} dark stretches`)), others: others.filter((r) => r.darks.length).length });
   // the treasury
   const withVaults = (await walk(page, N, TOP, { vaults: true })).flatMap((t) => t.rooms);
   const lit = withVaults.filter((r) => r.key !== 'dark'), planned = lit.filter((r) => r.vaultAt != null), built = lit.filter((r) => r.golden.length);
