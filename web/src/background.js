@@ -10,7 +10,7 @@ import { TOWER_AREAS, ROSES, COURSE, FOOT } from './art/tower.js';
 import { TowerPlan, stageWall, stageRecipe, forcedWall } from './towerwall.js';
 import { RNG, invLerp, smoothstep, lerp, mixHex, TAU, approach, clamp } from './util.js';
 import { PAL as C } from './palette.js';
-import { forestAlpha, cloudAlpha, nightAlpha, deepForestAmount, hash, treeStyleAt, TREELINE_Y, cloudAmount, lanternAmount } from './altitude.js';
+import { forestAlpha, cloudAlpha, nightAlpha, deepForestAmount, hash, treeStyleAt, TREELINE_Y, treeline, sceneY, worldY, cloudAmount, lanternAmount } from './altitude.js';
 import { TRUNK_W } from './art/tiles.js';
 import { TREE_FOOT } from './art/trees.js';
 import { Atmosphere } from './atmosphere.js';
@@ -94,6 +94,8 @@ const FOREST_EYE = 400;            // the prince is about this far above the pic
 // (for the picture's design height, so that the forest is the same on every screen).
 const forestLy = (y, f) => CAMERA_START_Y + (y - FOREST_EYE - CAMERA_START_Y) * f + 682;
 const forestY = (ly, f) => (ly - 682 - CAMERA_START_Y) / f + CAMERA_START_Y + FOREST_EYE;
+// A layer's roof where the trees end now (the endless tower's journey has them end much higher, altitude.js treeline).
+const roofOf = (L) => treeline() + L.topAt - TREELINE_Y;
 
 // How far back the tower stands. Its wall is drawn in the brick ramp's own
 // colours (light, so that its roundness shows in the tiles), and then a
@@ -212,7 +214,8 @@ export class Background {
   // and the strings of lights on every zone's trees in its colours.
   setFestive(on) { this.festive = !!on; this.lights.setFestive(this.festive); }
   // The endless tower's wall for a round: another tower from every seed (towerwall.js TowerPlan).
-  rollWall(seed) { this.plan = new TowerPlan(seed); this.wallSeed = seed; }
+  // `scene`: the endless tower's journey, which says what the wall is like wood by wood (journey.js SCENE), or null.
+  rollWall(seed, scene = null) { this.plan = new TowerPlan(seed, scene); this.wallSeed = seed; }
   // In stages: the tower's wall for the stage `st` that begins with the camera where it is (towerwall.js stageWall:
   // its theme's recipe, and when the theme comes round again what that leaves open is rolled from the round's seed).
   // setWall(null) gives the tower its own plan back.
@@ -235,7 +238,7 @@ export class Background {
     return [wall.skinAt(k), wall.growthAt(k), wall.hungAt(i), wall.edgeAt(i), wall.markAt(i), wall.courseAt && wall.courseAt(i)].filter(Boolean).map((c) => c.kind).join('+') || 'plain';
   }
   get inside() { return !!this.place && this.place.inside; }
-  skyColors(cam) { return skyAt(cam.y); }
+  skyColors(cam) { return skyAt(sceneY(cam.y)); }
 
   // A new round reseeds what can touch gameplay (the gusts that swing the braid).
   reset(rng) { this.atmo.reset(rng); this.lights.reset(); this.doves.clear(); this.struck.clear(); }
@@ -247,7 +250,7 @@ export class Background {
   }
 
   drawSky(g, cam) {
-    const { top, bot } = this.weather.sky(skyAt(cam.y), cam.y);
+    const { top, bot } = this.weather.sky(skyAt(sceneY(cam.y)), cam.y);
     g.sky(top, bot);
   }
 
@@ -308,7 +311,7 @@ export class Background {
     const haze = (k) => FOREST_HAZE[Math.min(k, FOREST_HAZE.length - 1)];
     const hazeColor = mixHex(haze(st.a)[0], haze(st.b)[0], st.t), hazeAlpha = lerp(haze(st.a)[1], haze(st.b)[1], st.t);
     FOREST.forEach((L, li) => {
-      const camF = cam.layerY(L.f), top = forestLy(L.topAt, L.f);
+      const camF = cam.layerY(L.f), top = forestLy(roofOf(L), L.f);
       const n0 = Math.max(0, Math.floor((top - (camF + H)) / TH)), n1 = Math.floor((top - camF) / TH);
       for (let n = n0; n <= n1; n++) {
         const lyBottom = top - (n + 1) * TH, sy = H - (lyBottom - camF) + cam.oy;
@@ -335,7 +338,7 @@ export class Background {
   // From where down the forest behind the tower hides what is behind it (screen y): half a tile under its far
   // layer's roof, where the crowns' outline has become leaves all over. It does so in a column as wide as its
   // canopy at either edge of the picture (under the leaves its trunks stand there, and the trees before them).
-  forestCover(cam) { const L = FOREST[0]; return H - (forestLy(L.topAt, L.f) - cam.layerY(L.f)) + cam.oy + BACKDROP.tileH * 2; }
+  forestCover(cam) { const L = FOREST[0]; return H - (forestLy(roofOf(L), L.f) - cam.layerY(L.f)) + cam.oy + BACKDROP.tileH * 2; }
   // Where the tower's wall begins in the picture (screen y): its upper edge where it has an end (`top`), the
   // picture's where it has none.
   wallTop(cam) { return this.top ? Math.max(0, H - (this.top.ly - cam.layerY(PARALLAX_TOWER)) + cam.oy) : 0; }
@@ -560,7 +563,7 @@ export class Background {
       const sill = WINDOW_FIRST + i * WINDOW_STOREY, ly = sill + STRING_COURSE;
       if (ly > camF + H + 60 || (this.top && ly > this.top.sill - 520)) break;
       const h = hash(i * 41 + 7);
-      if ((h % 1000) / 1000 >= DOVES.share[ly / PARALLAX_TOWER < TREELINE_Y ? 0 : 1]) continue;
+      if ((h % 1000) / 1000 >= DOVES.share[ly / PARALLAX_TOWER < treeline() ? 0 : 1]) continue;
       const m = wall.markAt(i), w = windowAt(i), side = w.side === 'L' ? 'R' : 'L', dir = side === 'L' ? -1 : 1;
       if ((m && m.kind === 'ring') || blockedBy({ side, ly: sill }, blockers)) continue;
       const sy = H - (ly - camF) + cam.oy;
@@ -799,7 +802,7 @@ export class Background {
   // tree style of its height (crossfading near a zone boundary), then gets
   // hashed overlays, climbing vines and swaying lianas.
   drawTrees(g, cam, time) {
-    const crownTile = Math.floor(TREELINE_Y / TILE_H);     // the trunks end here with a crown
+    const crownTile = Math.floor(treeline() / TILE_H);     // the trunks end here with a crown
     const first = Math.max(0, Math.floor(cam.y / TILE_H)), last = Math.min(crownTile, Math.ceil(cam.top / TILE_H));
     if (first > last) return;
     const T = this.art.trees;
@@ -865,7 +868,7 @@ export class Background {
         const style = this.art.trees.styles[treeStyleAt(startY).a];
         if (!style.vines.length || (seed % 100) >= style.vineChance * 100) continue;
         const len = TILE_H * (3 + (hash(seed + 1) % 5));
-        const endY = Math.min(startY + len, TREELINE_Y - TILE_H);
+        const endY = Math.min(startY + len, treeline() - TILE_H);
         if (endY <= startY) continue;
         if (endY < cam.y - 40 || startY > cam.top + 40) continue;
         const total = style.vines.reduce((a, v) => a + v[1], 0);
@@ -900,7 +903,7 @@ export class Background {
   drawLianas(g, cam, time, gust, first, last) {
     const leaves = this.art.tiles.leaves;
     for (let k = first - 2; k <= last; k++) {
-      if ((k + 1) * TILE_H > TREELINE_Y - TILE_H) break;
+      if ((k + 1) * TILE_H > treeline() - TILE_H) break;
       const style = this.art.trees.styles[treeStyleAt(k * TILE_H).a];
       if (style.lianas <= 0) continue;
       for (const side of ['L', 'R']) {
@@ -933,7 +936,7 @@ export class Background {
     if (amount <= 0) return;
     const first = Math.max(0, Math.floor(cam.y / TILE_H)), last = Math.ceil(cam.top / TILE_H);
     for (let k = first; k <= last; k++) {
-      if (k * TILE_H >= TREELINE_Y - TILE_H) break;
+      if (k * TILE_H >= treeline() - TILE_H) break;
       for (const side of ['L', 'R']) {
         if (this.trunkVariant(k, side) !== 2) continue;
         const cx = (side === 'L' ? 48 : W - 48) + cam.ox;
@@ -962,7 +965,7 @@ export class Background {
         const h = hash(k * 29 + side * 7 + 3);
         if (h % 100 >= WOOD.shelves * 100) continue;
         const y = k * TILE_H + 24 + ((h >>> 8) % (TILE_H - 48)), a = this.woodAt(y);
-        if (a <= 0.02 || y > TREELINE_Y - 400) continue;
+        if (a <= 0.02 || y > treeline() - 400) continue;
         const sx = (side ? W - TRUNK_W + 8 : TRUNK_W - 8) + cam.ox, sy = cam.sy(y), pulse = 0.84 + 0.16 * Math.sin(time * 1.3 + (h % 10));
         o.alpha = a;
         g.blit((side ? A.shelfR : A.shelfL)[(h >>> 4) % A.shelfL.length], sx, sy, o);
@@ -1096,7 +1099,7 @@ export class Background {
   // and in nothing else); and now and then an owl, where one looks out of its knot hole in this frame (drawOwls).
   hear(dt, cam, sound) {
     if (!sound || !sound.weather) return;
-    const w = this.weather, leafy = 1 - smoothstep(invLerp(LEAVES.thin, TREELINE_Y, cam.y));
+    const w = this.weather, leafy = 1 - smoothstep(invLerp(worldY(LEAVES.thin), treeline(), cam.y));
     sound.weather(w.hiss, w.air, w.gusting, leafy * (LEAVES.gust * this.atmo.gustEnv() + LEAVES.storm * w.gusting + LEAVES.breeze * w.air));
     if (this.owlSeen) {
       this.owlSeen = false;
@@ -1178,7 +1181,7 @@ export class Background {
 
   drawLighting(g, cam) {
     if (this.inside) return this.interior.drawLighting(g, cam);
-    const l = lightAt(cam.y);
+    const l = lightAt(sceneY(cam.y));
     if (l.alpha > 0.001) g.lighting(l.color, l.alpha);
     this.weather.drawLight(g);
     this.lights.drawGlow(g);      // lamps shine through the time of day

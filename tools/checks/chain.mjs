@@ -72,7 +72,9 @@ const stage = async (page) => {
       pl.shield = 0;
       return { chain: pl.chain, boost: +(pl.boost - b0).toFixed(2), suns: w.suns - s0, beaten: c.dead };
     };
-    window.__said = () => ({ notes: notes.slice(), toasts: toasts.slice() });
+    // (a wood's name, said as he climbs into it on the endless tower's journey, journey.js, is no word of a chain's)
+    const WOOD = /^(The |Above the trees)/;
+    window.__said = () => ({ notes: notes.slice(), toasts: toasts.filter((t) => !WOOD.test(t)) });
     window.__floor = floor;
     return { flow: w.flow, rule: FLOW.chain };
   });

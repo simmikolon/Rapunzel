@@ -5,7 +5,8 @@ import { tagButton, ribbonButton, iconButton, speakerIcon, leaderRow, ZONES, SIG
 import { drawSign, paint, drawPlankTag } from './sign.js';
 import { WORD_ADVANCE, drawWord } from './art/logo.js';
 import { skyAt } from './background.js';
-import { nightAlpha } from './altitude.js';
+import { nightAlpha0 } from './altitude.js';
+import { JOURNEY, SCENE, woodAt } from './journey.js';
 import { STAGES, towerHeight } from './stages.js';
 import { FLOW } from './flow.js';
 import { topDue } from './level.js';
@@ -200,7 +201,7 @@ function drawChart(g, game, t, K, y0) {
     const q = skies.at[i], m = skies.seam[i];
     r(x, y0, K.col, a, q[0]); r(x, y0 + a, K.col, b, q[1]); r(x, y0 + a + b, K.col, sky - a - b, q[2]);
     if (m) { r(x - 4, y0, 8, a, m[0]); r(x - 4, y0 + a, 8, b, m[1]); r(x - 4, y0 + a + b, 8, sky - a - b, m[2]); }      // (where two skies meet, a strip of both)
-    const night = nightAlpha(h);
+    const night = nightAlpha0(h);
     if (night > 0.3) for (let n = 0; n < 8; n++) r(x + 8 + ((i * 37 + n * 29) % (K.col - 16)), y0 + 8 + ((i * 53 + n * 41) % Math.max(40, sky - 120)), 4, 4, '#ffffff', night * (0.5 + 0.5 * Math.sin(t * 2 + n * 1.7 + i)));
     if (h < TREELINE) for (let bx = 0; bx < K.col; bx += 8) { const th = 16 + ((i * 31 + bx * 7) % 28); r(x + bx, ground - th, 8, th, TREES[(bx / 8 + i) % 2], 0.9); }      // the forest's tree tops
     else if (night < 0.3 && h < 55000) { r(x + 10, y0 + 36, 28, 8, '#ffffff', 0.9); r(x + 18, y0 + 28, 16, 8, '#ffffff', 0.9); r(x + 52, y0 + 92, 28, 8, '#ffffff', 0.8); }      // the open sky's clouds
@@ -278,9 +279,12 @@ function drawEndless(g, game, t, L, Y, zone) {
 // roof: its wall with the braid down it, and with its doors open, doors in the wall; Rapunzel's balconies on the
 // way, a gold star beside those he has reached. The weather chosen lies
 // over the sky and falls through it. A gold mark is at his best height. `K` as the chart's, `y0` its top.
+const WOOD_GREEN = [['#2c5a2a', '#4f8a3c'], ['#1c4a40', '#2f7a5c']];      // the leaves of the endless picture's two trees: an oak wood's, a mossy wood's
 const PICTURE_TOP = 1000;      // (m) how high the picture reaches, unless he has been higher
 const STAR_DARK = '#5a4a3c';    // a star he has not got (the chart's too)
 const BALCONY_UP = 10;         // (m) her balcony's floor is about this far above where it is due (the next rest's floor)
+// The height of old that the endless tower is at, at a height (px): on its journey a height is a wood (journey.js).
+const old = (y) => (FLOW.on && JOURNEY.on ? SCENE.y(y) : y);
 function drawEndlessPicture(g, game, t, K, y0) {
   const S = game.art.sign, E = game.endless;
   const x0 = K.x, w = K.w, ground = y0 + K.h - 24, sky = ground - y0, cx = x0 + w / 2, half = 68;
@@ -291,12 +295,14 @@ function drawEndlessPicture(g, game, t, K, y0) {
   // the sky in bands from the lawn's to the night's, its stars, a cloud or two, the moon
   const n = 12, bh = sky / n;
   for (let i = 0; i < n; i++) {
-    const h = (i + 0.5) * top / n * 100, q = skyAt(h), ya = snap(ground - (i + 1) * bh), yb = snap(ground - i * bh), night = nightAlpha(h);
+    const h = old((i + 0.5) * top / n * 100), q = skyAt(h), ya = snap(ground - (i + 1) * bh), yb = snap(ground - i * bh), night = nightAlpha0(h);
     r(x0, ya, w, yb - ya, mix(q.top, q.bot, 0.5));
     if (night > 0.3) for (let k = 0; k < 9; k++) r(x0 + 8 + ((i * 37 + k * 83) % (w - 16)), ya + ((i * 53 + k * 41) % Math.max(8, yb - ya - 4)), 4, 4, '#ffffff', night * (0.5 + 0.5 * Math.sin(t * 2 + k * 1.7 + i)));
   }
   { const mx = x0 + w - 44, my = y0 + 28; r(mx, my, 12, 4, C.gold, 0.9); r(mx - 4, my + 4, 8, 8, C.gold, 0.9); r(mx, my + 12, 12, 4, C.gold, 0.9); }
-  for (const [dx, m, cw] of [[60, 520, 44], [w - 132, 610, 56], [116, 760, 36]]) { const y = at(m); r(x0 + dx, y, cw, 8, '#ffffff', 0.85); r(x0 + dx + 8, y - 8, cw - 20, 8, '#ffffff', 0.85); }
+  // (the clouds where the sky is open: on the tower's journey that is above the woods, and above this picture until he has been there)
+  const woods = FLOW.on && JOURNEY.on, treesEnd = woods ? SCENE.treeline / 100 : 0;
+  for (const [dx, m, cw] of [[60, 520, 44], [w - 132, 610, 56], [116, 760, 36]]) { const y = at(woods ? SCENE.world(m * 100) / 100 : m); if (y < y0 + 16) continue; r(x0 + dx, y, cw, 8, '#ffffff', 0.85); r(x0 + dx + 8, y - 8, cw - 20, 8, '#ffffff', 0.85); }
   // the weather chosen: its sky over the picture's, and what falls through it
   const kind = E.weather === 'auto' ? 'clear' : E.weather, wx = WEATHER[kind];
   if (wx.sky) { const a = snap(sky / 2); r(x0, y0, w, a, wx.sky[0], wx.skyMix * 0.8); r(x0, y0 + a, w, sky - a, wx.sky[1], wx.skyMix * 0.8); }
@@ -304,6 +310,20 @@ function drawEndlessPicture(g, game, t, K, y0) {
   if (wx.rain) for (let i = 0; i < 46; i++) { const y = (i * 89 + t * 420 * wx.rain) % (sky - 16), x = ((i * 157 - y * (wx.gusts ? 0.5 : 0.2)) % w + w) % w; r(x0 + snap(Math.min(x, w - 4)), y0 + snap(y), 4, 12, '#cfe3ee', 0.55); }
   if (wx.snow) for (let i = 0; i < 40 * wx.snow; i++) { const y = (i * 71 + t * (wx.gusts ? 150 : 60)) % (sky - 8), x = ((i * 131 + Math.sin(t * 1.3 + i) * 10 - (wx.gusts ? t * 160 : 0)) % w + w) % w; r(x0 + snap(Math.min(x, w - 4)), y0 + snap(y), 4, 4, '#ffffff', 0.9); }
   if (wx.lightning && t % 3.4 < 0.14) { r(x0, y0, w, sky, '#ffffff', 0.16); let bx = x0 + 132, by = y0 + 36; for (const dx of [-8, 8, -12, 4, -8]) { r(bx, by, 8, 28, C.sun1); bx += dx; by += 24; } }
+  // on its journey the forest goes up with the tower, wood after wood (journey.js): the two trees beside it, their
+  // leaves in each wood's own green, up to where the trees end (out of this picture's top until he has been higher)
+  if (woods) {
+    const yT = Math.max(y0, at(treesEnd)), open = yT > y0;
+    for (const side of [0, 1]) {
+      const tx = side ? x0 + w - 40 : x0 + 16;
+      r(tx, yT, 24, ground - yT, C.barkDark); r(tx + (side ? 16 : 0), yT, 8, ground - yT, C.barkDeep); r(tx + (side ? 0 : 16), yT, 4, ground - yT, C.barkMid, 0.8);
+      for (let k = 0, y = ground - 44; y > yT + 8; y -= 36, k++) {
+        const wd = woodAt((ground - y) / sky * top * 100), c = wd && wd.trees ? WOOD_GREEN[1] : WOOD_GREEN[0], out = (k + side) % 2 === 0, bw = 20 + ((k * 7 + side * 3) % 3) * 4;
+        r(out ? tx - 12 : tx + 24 - 8, y, bw, 8, c[0]); r(out ? tx - 8 : tx + 24 - 4, y - 4, bw - 8, 4, c[1]);
+      }
+      if (open) { r(tx - 12, yT - 8, 48, 12, WOOD_GREEN[0][0]); r(tx - 4, yT - 16, 32, 8, WOOD_GREEN[0][1]); }
+    }
+  }
   // the forest at its foot, the lawn, the earth
   for (let bx = 0; bx < w; bx += 8) { if (Math.abs(x0 + bx + 4 - cx) < half + 12) continue; const th = 20 + ((bx * 7) % 36) + (bx < 120 || bx > w - 128 ? 28 : 0); r(x0 + bx, ground - th, 8, th, TREES[(bx / 8) % 2], 0.92); }
   r(x0, ground, w, 8, C.grass); r(x0, ground, w, 4, C.grassLight); r(x0, ground + 8, w, 16, C.barkShadow);

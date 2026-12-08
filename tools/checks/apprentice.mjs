@@ -88,7 +88,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   await page.close();
 }
 {
-  const page = await open('at=520&spawn=apprentice');
+  const page = await open('at=1700&spawn=apprentice');      // (the endless tower's trees end at 1605 m: journey.js)
   await start(page);
   const sky = await page.evaluate(() => { window.__run('fly', 3); const e = window.__a; let t = 0, turned = 0, dir = e.dir, far = 0, states = new Set(); while (e.alive && t < 20) { window.__step(1 / 120); t += 1 / 120; states.add(e.state); far = Math.max(far, Math.abs(e.x)); if (e.dir !== dir) { turned++; dir = e.dir; } } return { alive: e.alive, turned, far: Math.round(far), states: [...states], t: +t.toFixed(1) }; });
   check('above the trees she bumps into nothing: across, and gone', !sky.alive && sky.turned === 0 && sky.far > 480 && !sky.states.includes('dazed') && sky.t < 7, sky);
@@ -96,29 +96,44 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
 }
 
 // --- the plan ---
-{
-  const page = await open('place=outside');
-  const plan = await page.evaluate(() => {
+// On the endless tower's journey (journey.js) nobody but crows and spiders lives at the edge of the forest: she comes
+// with the old oaks, at 90 m, after their quiet beginning (flow.js `wave`), and is rarer where a wood gives her a
+// smaller share (0.4 to 1). The trees she flies into end at 1605 m. `journey=0` is the tower by its height, as it was.
+const planOf = async (query, upTo) => {
+  const page = await open(query);
+  const plan = await page.evaluate((upTo) => {
     const w = window.game.world, out = [];
     w.level.gates = false;
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       w.reset(seed, 'outside');
       w.level.nextFlockY = w.level.nextCutY = Infinity;      // (built ahead of a prince who is not there, their plans would never be done)
       const first = w.level.nextApprenticeY;
-      w.level.generateUpTo(60000);
+      for (let y = 4000; y <= upTo; y += 4000) w.level.generateUpTo(y);
       const all = w.enemies.filter((e) => e.kind === 'apprentice');
-      out.push({ first: Math.round(first / 100), ys: all.map((e) => Math.round(e.baseY / 100)).sort((a, b) => a - b), sides: all.map((e) => e.side), trunks: all.every((e) => e.trunks === e.baseY < 44000) });
+      out.push({ first: Math.round(first / 100), ys: all.map((e) => Math.round(e.baseY / 100)).sort((a, b) => a - b), sides: all.map((e) => e.side), bonk: all.filter((e) => e.trunks).map((e) => Math.round(e.baseY / 100)), free: all.filter((e) => !e.trunks).map((e) => Math.round(e.baseY / 100)) });
     }
     w.reset(1, 'inside'); w.level.generateUpTo(60000);
     const inside = w.enemies.filter((e) => e.kind === 'apprentice').length;
     w.level.gates = true; w.reset(1, 'outside');
-    return { out, inside };
-  });
-  const gaps = plan.out.flatMap((o) => o.ys.slice(1).map((y, i) => y - o.ys[i]));
-  check('the endless tower outside: the first due between 60 and 90 m (she comes after a rest and the next stretch\'s quiet beginning at the latest: flow.js `wave`), then one every 80 to 130 m and fewer higher up; none inside; from either side; trunks only where there are trees',
-    plan.out.every((o) => o.first >= 60 && o.first <= 90 && o.ys[0] >= o.first && o.ys[0] < o.first + 36 && o.ys.length >= 3 && o.ys.length <= 7 && o.trunks) && Math.min(...gaps) >= 80 && Math.max(...gaps) < 300 && plan.inside === 0 && plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)),
-    { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)], inside: plan.inside });
+    return { out, inside, journey: w.journey };
+  }, upTo);
   await page.close();
+  return plan;
+};
+{
+  const plan = await planOf('place=outside&rapunzel=0', 190000);
+  const gaps = plan.out.flatMap((o) => o.ys.slice(1).map((y, i) => y - o.ys[i]));
+  check('the endless tower outside: none at the edge of the forest, the first with the old oaks (after their quiet beginning, at 105 to 125 m), then one every 80 to 130 m by the wood\'s share of her and fewer higher up; none inside; from either side; trunks to fly into as long as there are trees (to 1500 m at the least), none above them (from 1605 m)',
+    plan.journey && plan.out.every((o) => o.first >= 60 && o.first <= 90 && o.ys[0] >= 105 && o.ys[0] < 125 && o.ys.length >= 6 && o.ys.length <= 16 && o.bonk.every((m) => m < 1605) && o.free.every((m) => m > 1500) && o.bonk.length >= 5) && plan.out.some((o) => o.free.length > 0)
+      && Math.min(...gaps) >= 80 && Math.max(...gaps) < 400 && plan.inside === 0 && plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)),
+    { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), free: plan.out.map((o) => o.free.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)], inside: plan.inside });
+}
+{
+  const plan = await planOf('place=outside&rapunzel=0&journey=0', 60000);
+  const gaps = plan.out.flatMap((o) => o.ys.slice(1).map((y, i) => y - o.ys[i]));
+  check('the tower by its height (`?journey=0`): the first due between 60 and 90 m (she comes after a rest and the next stretch\'s quiet beginning at the latest), then one every 80 to 130 m and fewer higher up; trunks only below 440 m',
+    !plan.journey && plan.out.every((o) => o.first >= 60 && o.first <= 90 && o.ys[0] >= o.first && o.ys[0] < o.first + 36 && o.ys.length >= 3 && o.ys.length <= 7 && o.bonk.every((m) => m < 440) && o.free.every((m) => m >= 440)) && Math.min(...gaps) >= 80 && Math.max(...gaps) < 300,
+    { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)] });
 }
 for (const [tower, want] of [[1, 0], [2, 1]]) {
   const page = await open(`stages=1${tower > 1 ? '&tower=' + tower : ''}`);

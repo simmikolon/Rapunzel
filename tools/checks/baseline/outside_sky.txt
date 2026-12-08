@@ -1,21 +1,21 @@
-config: {"runs":40,"skill":"good","policy":"bold","cap":1100,"startM":450,"gates":false}
-height: median 1100 m, mean 1034 m, max 1100 m (from 450 m, mean climb 584 m)
-reached: 100 m 100%, 200 m 100%, 300 m 100%, 500 m 100%, 800 m 90%
-deaths: {"cap":29,"caught":5,"fell":6}  falls: 55% of deaths, by band {"500":1,"600":1,"900":3,"1000":1}
-hits per 100 m: 0.77  by enemy: {"crow":46,"gargoyle":23,"scissors":1,"grabber":35,"flask":11,"guard":34,"witch":14,"pot":6,"apprentice":8,"lightning":2}
-hits per 100 m by band: {"400":0.4,"500":0.74,"600":0.92,"700":0.79,"800":0.64,"900":0.89,"1000":0.87}
-hits by band and enemy: {"400":{"guard":5,"crow":2,"gargoyle":1},"500":{"crow":10,"flask":2,"gargoyle":3,"guard":6,"pot":1,"witch":2,"grabber":4,"lightning":1},"600":{"gargoyle":3,"scissors":1,"guard":6,"flask":3,"grabber":8,"crow":6,"witch":3,"pot":1,"lightning":1,"apprentice":3},"700":{"guard":5,"gargoyle":6,"witch":2,"grabber":6,"crow":6,"pot":2,"apprentice":2},"800":{"crow":8,"gargoyle":2,"witch":2,"grabber":5,"guard":3,"apprentice":1,"flask":2},"900":{"guard":7,"grabber":5,"witch":4,"gargoyle":5,"pot":1,"crow":6,"flask":2},"1000":{"grabber":7,"guard":2,"witch":1,"gargoyle":3,"crow":8,"flask":2,"apprentice":2,"pot":1}}
-hearts 91, lanterns 499, boosts 867, stomps 187, boost-punches 556, witch events 212
-scissors events 109, braid cuts 102, falls within 15 m above a cut 0
-power-ups: {"magnet":61,"spring":52,"feather":55,"star":38,"cloak":13} of 289 passed, active 41% of the time; deaths by running power-up {"none":8,"feather":1,"spring":1,"magnet":1}
-suns 8733, climb speed 4.32 m/s
-flocks 71: burst through 59 times, turned back 7 times, falls at a flock 0
-chains: two in a row 97 times, three 22 times, the longest 5
-landings an edge forgave: 97
-hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 23, 18, 40, 48, 49, 2; in the beginning by {"gargoyle":3,"grabber":4,"guard":6,"flask":6,"crow":4}, in the rest by {"gargoyle":1,"grabber":1}
-rests: 212 floors, a heart on 86, a lantern on 126; taken 128
-magpies 266: took 554 suns; caught 51 times (214 suns back), 0 nests, gone with 356
-gargoyles: woke 129 times, hit 23 times, broken 35
-the witch's apprentice: came 122 times, hit 8 times, sent tumbling 25
-imps: threw 33 flasks, 11 of them hit; knocked off their seats 11
-Rapunzel reached: 1.7 times a run; runs that reached her each time {"1":"95%","2":"73%"}, at a median of 620, 1068 m; she gave 0 lives (0.0 a run) and filled hearts 34 times
+config: {"runs":40,"skill":"good","policy":"bold","cap":2300,"startM":1650,"gates":false}
+height: median 2300 m, mean 2137 m, max 2300 m (from 1650 m, mean climb 487 m)
+reached: 100 m 100%, 200 m 100%, 300 m 100%, 500 m 100%, 800 m 100%
+deaths: {"caught":11,"cap":21,"fell":8}  falls: 42% of deaths, by band {"1700":1,"1900":3,"2000":2,"2100":1,"2200":1}
+hits per 100 m: 0.91  by enemy: {"guard":18,"witch":17,"scissors":3,"crow":73,"gargoyle":20,"pot":8,"apprentice":12,"grabber":22,"flask":5}
+hits per 100 m by band: {"1600":0.7,"1700":0.97,"1800":0.98,"1900":0.95,"2000":0.84,"2100":1.1,"2200":0.76}
+hits by band and enemy: {"1600":{"pot":2,"scissors":2,"crow":8,"grabber":1,"guard":1},"1700":{"guard":4,"witch":6,"gargoyle":6,"crow":12,"grabber":6,"pot":2,"flask":1},"1800":{"scissors":1,"crow":7,"gargoyle":6,"grabber":4,"witch":5,"guard":5,"apprentice":4,"flask":1},"1900":{"apprentice":4,"crow":15,"witch":3,"grabber":4,"guard":1,"flask":1,"gargoyle":1},"2000":{"apprentice":2,"crow":11,"pot":1,"guard":3,"grabber":4,"gargoyle":2},"2100":{"gargoyle":3,"crow":14,"apprentice":2,"grabber":2,"witch":2,"flask":1,"guard":1,"pot":1},"2200":{"crow":6,"guard":3,"gargoyle":2,"witch":1,"pot":2,"flask":1,"grabber":1}}
+hearts 89, lanterns 381, boosts 891, stomps 167, boost-punches 671, witch events 167
+scissors events 99, braid cuts 78, falls within 15 m above a cut 0
+power-ups: {"magnet":34,"spring":36,"star":39,"feather":33,"cloak":31} of 243 passed, active 41% of the time; deaths by running power-up {"none":16,"spring":3}
+suns 7396, climb speed 4.59 m/s
+flocks 63: burst through 49 times, turned back 8 times, falls at a flock 0
+chains: two in a row 151 times, three 52 times, the longest 6
+landings an edge forgave: 66
+hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 10, 30, 50, 47, 36, 5; in the beginning by {"guard":3,"grabber":3,"crow":1,"flask":2,"pot":1}, in the rest by {"crow":1,"gargoyle":2,"grabber":2}
+rests: 143 floors, a heart on 83, a lantern on 60; taken 105
+magpies 240: took 538 suns; caught 42 times (186 suns back), 0 nests, gone with 344
+gargoyles: woke 155 times, hit 20 times, broken 37
+the witch's apprentice: came 103 times, hit 12 times, sent tumbling 14
+imps: threw 29 flasks, 5 of them hit; knocked off their seats 13
+Rapunzel reached: 0.5 times a run; runs that reached her each time {"1":"53%"}, at a median of 2241 m; she gave 0 lives (0.0 a run) and filled hearts 13 times

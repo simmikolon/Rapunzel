@@ -86,7 +86,8 @@
 //   ?letters=0       paint every text with the browser as before the letter sheets (gfx/renderer.js _sheet), to compare
 import { PX_PER_METER, PARALLAX_TOWER } from './config.js';
 import { Platform, BRANCH_LEN, GALLERY_X } from './platforms.js';
-import { TREELINE_Y, cloudAmount } from './altitude.js';
+import { treeline, cloudAmount } from './altitude.js';
+import { woodFrom } from './journey.js';
 import { Lightning, Guard, Flowerpot, Grabber, Ghost, Magpie, Apprentice, Wisp } from './enemies.js';
 import { windowsBetween } from './windows.js';
 import { hatchesBetween, hasDoor } from './pillars.js';
@@ -97,7 +98,9 @@ import { POWERS } from './powerups.js';
 
 export function devParams() {
   const q = new URLSearchParams(location.search);
-  return { plain: [...q.keys()].length === 0, at: +q.get('at') || 0, spawn: q.get('spawn') || '', dev: q.get('dev') === '1', flow: q.get('flow') === '0' ? 'off' : '', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
+  // (?wood=mist: a start at the foot of that wood of the endless tower's journey, journey.js; with ?at= that height)
+  const wood = woodFrom(q.get('wood') || '');
+  return { plain: [...q.keys()].length === 0, at: +q.get('at') || (wood >= 0 ? wood / 100 + 4 : 0), spawn: q.get('spawn') || '', dev: q.get('dev') === '1', flow: q.get('flow') === '0' ? 'off' : '', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
     stages: q.get('stages') || '', reached: Math.max(0, Math.floor(+q.get('reached') || 0)), room: q.get('room') || '', visit: q.get('visit') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', trick: q.get('trick') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', origin: q.get('origin') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '', tutorial: q.get('tutorial') || '', music: q.get('music') || '' };
 }
 
@@ -136,7 +139,7 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
   world.nextMilestone = Math.floor(metres / 100) * 100 + 100;   // no stacked milestone toasts
   world.hintShown = true;
   world.platforms = world.platforms.filter((q) => q.kind === 'ground');
-  world.platforms.push(y > TREELINE_Y && world.place.sky ? new Platform('cloud', y - 10, { x: -190, cloud: 'thick' }) : new Platform('branchL', y - 10, { style: world.place.inside ? STONE_STYLE : 0 })); // something to land on at the start
+  world.platforms.push(y > treeline() && world.place.sky ? new Platform('cloud', y - 10, { x: -190, cloud: 'thick' }) : new Platform('branchL', y - 10, { style: world.place.inside ? STONE_STYLE : 0 })); // something to land on at the start
   // In the browser the prince starts over that branch, so a round nobody
   // steers bounces there instead of dropping past it (the simulator keeps
   // its start in the middle: its reports are measured from there).

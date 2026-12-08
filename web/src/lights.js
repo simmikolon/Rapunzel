@@ -15,7 +15,7 @@
 // its paws at a bulb and looks up when he passes.
 import { W, H } from './config.js';
 import { TILE_H, TRUNK_W } from './art/tiles.js';
-import { hash, deepForestAmount, TREELINE_Y } from './altitude.js';
+import { hash, lightsAmount, treeline } from './altitude.js';
 import { BULBS } from './art/lights.js';
 import { clamp, lerp, approach } from './util.js';
 
@@ -52,7 +52,7 @@ export class StringLights {
   }
 
   // A new round: the birds are back on their wires.
-  reset() { this.states.clear(); }
+  reset() { this.states.clear(); this.strings.clear(); }      // (the strings too: where they hang goes by the round's scene, altitude.js)
 
   // The string of slot j, or null: where it is tied left and right, how far
   // it sags, its bulbs and who lives on it.
@@ -61,7 +61,7 @@ export class StringLights {
     let s = null;
     const X = this.festive, seed = hash(j * 53 + 17 + (X ? XMAS.salt : 0));
     const yL = j * SLOT + 140 + (seed % (SLOT - 300));
-    if (j >= 0 && yL < TREELINE_Y - 3 * TILE_H && (hash(seed + 1) % 100) < (X ? XMAS.density : DENSITY * deepForestAmount(yL)) * 100) {
+    if (j >= 0 && yL < treeline() - 3 * TILE_H && (hash(seed + 1) % 100) < (X ? XMAS.density : DENSITY * lightsAmount(yL)) * 100) {
       const pick = hash(seed + 4) % 100, guest = hash(seed + 5) % 100;
       const n = 8 + (hash(seed + 7) % 3);
       s = {

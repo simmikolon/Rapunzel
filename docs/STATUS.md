@@ -740,6 +740,38 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The endless tower's journey, built and not merged**
+  (`gameplay/endless-forest`; decision log, 2026-12-08;
+  `web/src/journey.js`; `tools/checks/journey.mjs`): Simon found the
+  endless climb's scenery changing too fast (the night sky in no time,
+  then no variety) and wanted the forest to run far longer and be
+  played with, forest only up to Rapunzel's third balcony, a free
+  hand. On the branch the endless tower's first 1080 m are twelve
+  woods of 90 m, one to a stretch of the flow, in three chapters that
+  end at her first three balconies: the edge of the forest, the old
+  oaks, the deep forest; the misty wood, the sunny glade, the lantern
+  wood, the falling leaves; the watchful wall, the dark wood, the old
+  keep, the witch's balconies, the high wood. Each has its own sky
+  and light, trees, fog, leaves and lights, its own creatures (one
+  kind comes into the tower with a wood, as its lead), weather and
+  wall; one goes over into the next in a stretch's rest and its name
+  is said. Above them the tower is as it was at a slower pace
+  (birches from 1080 m, the trees' end at 1605 m, night at 2250 m).
+  A few leaves fall from the start; the deep forest has leaves and no
+  fog, the misty wood the fog. The witch herself comes from 270 m;
+  balconies with guards stand among the trees in one wood; the dark
+  wood is in a round, half as dark. How many are met goes by the
+  height as before; what the rows are built of gets harder along the
+  journey. By the bots as played everybody gets as far as before (a
+  cautious kid 498 m, then 492 m; a good cautious run 2106 m, then
+  2125 m). The three outside baselines are set anew on the branch;
+  all checks pass on it but `wisp.mjs`, at its count as before. His
+  to say after playing: the woods' order and names, whether the order
+  should be shuffled from climb to climb, how dark the dark wood may
+  be (`dark`, 0.5), whether balconies among trees look right, and the
+  merge. The towers' stages are as they were. `?wood=mist` starts at
+  a wood, `?journey=0` is the tower by its height.
+
 - **The first tower's lessons, Simon's to say:** they are as they
   were, standing camera and all, which is what he does not like about
   them. Proposed with the hints: replace them by the hints (the first
@@ -1038,6 +1070,21 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The endless tower's journey (`gameplay/endless-forest`, not
+  merged) was measured in the plan and with the bots and seen here in
+  still pictures of a headless browser (every wood a few metres above
+  its foot, the birches, the last crowns, above the trees, the evening
+  and the night sky; ten heights from 20 to 620 m before and after; a
+  rest between two woods; a balcony among the trees; the towers'
+  screen's picture). Nothing of it was played or seen moving, and the
+  chime with a wood's name was not heard. To look at on the phone:
+  whether one wood going over into the next in a rest is noticed and
+  reads as meant, whether the names are welcome or too many, whether
+  the falling leaves' wood is too busy, whether the dark wood can be
+  played now, how the glade's light looks after the mist, and frame
+  times in the lantern wood and the falling leaves (more strings of
+  lights and up to 120 leaves).
 
 - A first climb's hints (`element/tutorial-popups`) were
   seen here in still pictures of a headless browser, the world

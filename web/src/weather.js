@@ -1,6 +1,7 @@
 import { W, H } from './config.js';
 import { clamp, lerp, mixHex, RNG, TAU } from './util.js';
-import { nightAlpha, hash } from './altitude.js';
+import { nightAlpha, hash, sceneY } from './altitude.js';
+import { woodWeather } from './journey.js';
 import { TOWER_W } from './art/tiles.js';
 
 // The weather outside the tower: rain, a storm, snow, and the golden hour.
@@ -158,10 +159,14 @@ const mod = (v, m) => ((v % m) + m) % m;
 // the clock, on a stream of the round's seed.
 export const STORM_CLOCK = { first: [35, 60], calm: [50, 100], storm: [18, 28], after: [16, 24] };
 const FRONT = 9000;
-export function frontAt(seed, y, winter) {
+// (`journey`: the endless tower's journey, journey.js. A band is a wood there, with its own chances of rain and of the
+// golden hour, and above the woods the weather is that of the height of old the tower is at.)
+export function frontAt(seed, y, winter, journey = false) {
   const k = Math.floor(y / FRONT);
   if (k < 1) return winter ? 'snow' : 'clear';
-  const r = hash(seed + k * 101) % 100, mid = (k + 0.5) * FRONT;
+  const r = hash(seed + k * 101) % 100, at = (k + 0.5) * FRONT, own = journey ? woodWeather(at, r) : null;
+  if (own) return own;
+  const mid = journey ? sceneY(at) : at;
   if (mid < 42000) return r < 22 ? 'rain' : r < 34 ? 'golden' : 'clear';
   if (mid < 56000) return r < 18 ? 'rain' : r < 34 ? 'golden' : 'clear';
   if (mid < 70000) return r < 60 ? 'golden' : 'clear';

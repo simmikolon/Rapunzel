@@ -3,7 +3,8 @@ import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
 import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice, Wisp, Imp, Gingerbread, Snapper, Cuckoo, Broom, StarSprite } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
-import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha } from './altitude.js';
+import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha, sceneY } from './altitude.js';
+import { JOURNEY, SCENE, woodAt, debutTable } from './journey.js';
 import { windowsBetween, WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
 import { hatchesBetween, pillarTile, hasDoor, HATCH, PLAIN } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
@@ -305,6 +306,7 @@ function aimGap(R, lo, hi, r) {
   return r.range(lo, hi);
 }
 
+const SKY_TIER = ['cloudSmall', 'cloudWide', 'drift', 'storm', 'updraft'], BUILT_TIER = ['dry', 'short', 'stub'];
 function tierAt(y) {
   // Linear interpolation between tier rows so difficulty ramps smoothly.
   let i = 0;
@@ -398,8 +400,18 @@ export class Level {
   zone(y) {
     const room = this.room;
     if (room && ROOM_ZONE[room]) return ROOM_ZONE[room];
-    return this.visit && this.place.inside && !this.place.vault ? this.visit.zone : zoneAt(y, this.zones);
+    if (this.visit && this.place.inside && !this.place.vault) return this.visit.zone;
+    // (the endless tower's journey, journey.js: outside a wood says who lives in it, and above the woods the bands
+    // of old do, at the height of old that the tower is at there)
+    if (this.journey) { const w = woodAt(y); return w ? w.zone : zoneAt(sceneY(y), this.zones); }
+    return zoneAt(y, this.zones);
   }
+  // Is the height one of the journey's woods (and not the tower above them)?
+  wooded(y) { return this.journey && !!woodAt(y); }
+  // Is the height a wood of the journey here (journey.js)? Outside in the endless tower, where its world says so.
+  get journey() { return !!this.world.journey && this.place.name === 'outside'; }
+  // Who comes into the tower in which stretch, here (flow.js `debut`; on the journey the woods say).
+  get debut() { return this.journey ? debutTable() : FLOW.debut[this.place.name]; }
   // An element's zone multiplier at height y in this place (1 when the zone does not name it).
   zoneMul(y, element) { const m = this.zone(y).mul[element]; return m == null ? 1 : m; }
 
@@ -410,7 +422,8 @@ export class Level {
   // of the trees ends with them, a balcony's guard and pot begin where the balconies do.
   livesAt(kind, y) {
     const T = this.tierOf(y), z = (k) => this.zoneMul(y, k), trees = this.place.inside ? 1 : 1 - cloudAmount(y);
-    const railed = this.place.inside ? T.balcony * z('gallery') : cloudAmount(y) >= 1 ? T.balcony * z('balcony') : 0;
+    // (on the endless tower's journey a wood may have balconies among its trees, journey.js: where it says so)
+    const railed = this.place.inside ? T.balcony * z('gallery') : cloudAmount(y) >= 1 || this.wooded(y) ? T.balcony * z('balcony') : 0;
     switch (kind) {
       case 'crow': return T.crow * z('crow');
       case 'ghost': return T.crow * z('ghost');
@@ -464,7 +477,7 @@ export class Level {
     const S = this.stretchAt(y), k = Math.max(0, S.k), key = this.place.name + ':' + (S.room ? S.id : k);
     let c = this.casts.get(key);
     if (c) return c;
-    const table = FLOW.debut[this.place.name] || [], r = this.rngFlow;
+    const table = this.debut || [], r = this.rngFlow;
     const at = this.stretchHome(y), size = 1 + (k < FLOW.supportFrom ? FLOW.support[0] : FLOW.support[1]);
     // (a room behind a door: all of the inside's who live in it, and nobody comes into the tower there)
     const known = (S.room ? table.flat() : table.slice(0, k).flat()).filter((kind) => this.livesAt(kind, at) > 0);
@@ -486,7 +499,7 @@ export class Level {
   // What a kind is in the stretch at height y: 2 its lead, 1 of its cast, 0 known and not in it, -1 not yet in
   // the tower. Null: not a kind the casts are about (a room's own, a wisp in the dark inside, a thing that happens).
   rankOf(y, kind) {
-    const table = FLOW.debut[this.place.name];
+    const table = this.debut;
     const d = table ? table.findIndex((row) => row.includes(kind)) : -1;
     if (d < 0) return null;
     const S = this.stretchAt(y);
@@ -617,7 +630,17 @@ export class Level {
   // How hard the tower is at height y. In the endless game that is the
   // height; in stages it is how far he has come in all (a stage is built at
   // its theme's height, `y0`, and `base` is what he had climbed before it).
-  tierOf(y) { const st = this.stage; return tierAt(st ? st.base + (y - st.y0) : y); }
+  // (On the endless tower's journey the height says how hard a row is, and the height of old that the tower is at
+  // there says what the sky is like: its clouds, their drift, its storm clouds and updraughts come in as they did.)
+  tierOf(y) {
+    const st = this.stage, T = tierAt(st ? st.base + (y - st.y0) : y);
+    if (this.journey) {
+      const S = tierAt(sceneY(y)); for (const k of SKY_TIER) T[k] = S[k];
+      // (and what the rows are built of gets harder along the journey, not in the first 265 m: journey.js `built`)
+      if (JOURNEY.built) { const B = tierAt(SCENE.built(y)); for (const k of BUILT_TIER) T[k] = B[k]; }
+    }
+    return T;
+  }
   // A stage begins (or begins again): what the endless game plans along the
   // height is planned from the stage's start instead, wherever in the tower
   // that is. A braid cut and a flock where the zone has them, one of each at
@@ -1057,7 +1080,9 @@ export class Level {
     // table only, at most one balcony row in two.
     const ca = this.place.sky ? cloudAmount(y) : 0;     // no sky rows inside
     const sky = ca > 0 && r.chance(ca);
-    const b0 = ca >= 1 ? T.balcony * this.zoneMul(y, 'balcony') * (rowIndex - this.lastBalconyRow < 2 ? 0 : 1) : 0;
+    // (And in a wood of the endless tower's journey that says so, journey.js: there a balcony stands between the
+    // wall and a tree, beside a branch of the other tree or alone.)
+    const b0 = ca >= 1 || this.wooded(y) ? T.balcony * this.zoneMul(y, 'balcony') * (rowIndex - this.lastBalconyRow < 2 ? 0 : 1) : 0;
     // Inside the tower the same slots hold the room's things: a stone ledge
     // on a pillar, a chandelier on the chain where a ribbon would be, the
     // bell for the bow, and from 35 m on a gallery at a pillar's door (never
@@ -1088,6 +1113,7 @@ export class Level {
       ['branchL', 1.0], ['branchR', 1.0], ['ribbon', 1.1],
       ['branchL+ribbon', T.double * 0.7], ['branchR+ribbon', T.double * 0.7], ['branchL+branchR', T.double * 0.6],
       ['bow', T.bow],
+      ['balconyL', b], ['balconyR', b], ['balconyL+branchR', b * T.double * 0.5], ['branchL+balconyR', b * T.double * 0.5],
     ];
     // the ribbons (the chandeliers) are the net's: none rolled between its marks
     items = items.filter((it) => !it[0].split('+').some((k) => k === 'ribbon' || k === 'chandelier'));

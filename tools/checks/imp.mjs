@@ -113,7 +113,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   await page.close();
 }
 {
-  const page = await open('at=520&spawn=imp');
+  const page = await open('at=1700&spawn=imp');      // (the endless tower's trees end at 1605 m: journey.js)
   await start(page);
   const sky = await page.evaluate(() => { const e = window.__i, b = e.platform; e.rest = 0; window.__at(e.dir * 200, 40); const s = window.__step(0.9); return { kind: b.kind, dry: !!b.dry, onRail: Math.abs(e.y - (b.y + 72 + 26)) < 1, outer: (e.x - b.x) * (b.side === 'L' ? -1 : 1) > 40, faces: e.dir === (b.side === 'L' ? 1 : -1), threw: s.flasks === 1 || s.state === 'thrown' }; });
   await shot(page, '5_balcony');

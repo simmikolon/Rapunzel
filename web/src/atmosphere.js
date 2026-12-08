@@ -10,10 +10,13 @@
 import { W, H, PARALLAX_TOWER } from './config.js';
 import { TILE_H, TOWER_W, TRUNK_W } from './art/tiles.js';
 import { invLerp, lerp, TAU, clamp, approach, RNG } from './util.js';
-import { deepForestAmount, shaftAmount, lifeAmount, hash } from './altitude.js';
+import { deepForestAmount, fogAmount, leafAmount, shaftAmount, lifeAmount, hash } from './altitude.js';
 
 const SHAFT_ROT = 1.12, SHAFT_LEN = 2600;
 const LAWN = { landable: true };   // the lawn butterflies' stand-in for a branch
+// The falling leaves: so many where their amount is 1 (the deep forest's), and so many at the most. The amount is how
+// many fall, not how faint they are: a few leaves are a few (the endless tower's woods say how many, journey.js).
+const LEAVES = { full: 60, most: 120 };
 
 export class Atmosphere {
   constructor(art, r) {
@@ -41,6 +44,9 @@ export class Atmosphere {
     this.cloud = { cover: 0, target: 0, timer: 15, rate: 0.15 };
     this.nudge = 0;
     this.wasOff = true;
+    // (the leaves beyond the deep forest's sixty, on a stream of their own: what was rolled before them stays as it was)
+    const rl = new RNG(4711);
+    while (this.leaves.length < LEAVES.most) this.leaves.push(this.newLeaf(rl));
   }
 
   // A leaf somewhere between far (f 0.85, small, dim) and near (f 1.35, big).
@@ -104,7 +110,7 @@ export class Atmosphere {
 
   // --- update ------------------------------------------------------------
   update(dt, cam, time, world) {
-    const deep = deepForestAmount(cam.y);
+    const deep = Math.max(deepForestAmount(cam.y), fogAmount(cam.y), leafAmount(cam.y));      // (any of the forest's air: its shade, its mist, its leaves)
     const p = world.player;
     // gusts
     const g = this.gust;
@@ -248,14 +254,15 @@ export class Atmosphere {
 
   // --- draw ---------------------------------------------------------------
   drawLeaves(g, cam, near, amount) {
-    const t = this.art.tiles.leaves;
-    for (const o of this.leaves) {
+    const t = this.art.tiles.leaves, n = amount * LEAVES.full, L = this.leaves;
+    for (let i = 0; i < L.length && i < n; i++) {
+      const o = L[i];
       if ((o.f >= 1) !== near) continue;
       const camF = cam.layerY(o.f);
       const sy = H - (o.ly - camF) + cam.oy;
       if (sy < -40 || sy > H + 40) continue;
       const nx = near ? this.nudge * (o.f - 1) / 0.35 : 0;
-      g.blit(t[o.v], o.x + nx + cam.ox, sy, { rot: o.rot, sx: o.s, sy: o.s, alpha: amount * o.a });
+      g.blit(t[o.v], o.x + nx + cam.ox, sy, { rot: o.rot, sx: o.s, sy: o.s, alpha: Math.min(1, n - i) * o.a });
     }
   }
 
@@ -296,11 +303,11 @@ export class Atmosphere {
     }
   }
 
-  drawBackFog(g, cam, time) { const d = deepForestAmount(cam.y); if (d > 0) this.drawFog(g, cam, time, this.fogBack, d, '#9fd4c4', 0); }
+  drawBackFog(g, cam, time) { const d = fogAmount(cam.y); if (d > 0) this.drawFog(g, cam, time, this.fogBack, d, '#9fd4c4', 0); }
   // In front of the wall, behind the trees: this is the layer that makes the
   // forest look misty without covering anything the prince interacts with.
-  drawMidFog(g, cam, time) { const d = deepForestAmount(cam.y); if (d > 0) this.drawFog(g, cam, time, this.fogMid, d, '#c4e2d6', this.nudge * 0.3, 0.12); }
-  drawBackLeaves(g, cam) { const d = deepForestAmount(cam.y); if (d > 0) this.drawLeaves(g, cam, false, d); }
+  drawMidFog(g, cam, time) { const d = fogAmount(cam.y); if (d > 0) this.drawFog(g, cam, time, this.fogMid, d, '#c4e2d6', this.nudge * 0.3, 0.12); }
+  drawBackLeaves(g, cam) { const d = leafAmount(cam.y); if (d > 0) this.drawLeaves(g, cam, false, d); }
 
   // Canopy shadows on the wall: soft dark blobs in the tower layer, swaying.
   drawDapple(g, cam, time) {
@@ -374,9 +381,9 @@ export class Atmosphere {
 
   // Closest layer: big leaves and mist drifting in front of everything.
   drawFront(g, cam, time, world) {
-    const d = deepForestAmount(cam.y);
+    const d = fogAmount(cam.y), l = leafAmount(cam.y);
+    if (l > 0) this.drawLeaves(g, cam, true, l);
     if (d <= 0) return;
-    this.drawLeaves(g, cam, true, d);
     this.drawFog(g, cam, time, this.fogFront, d, '#d8efe6', this.nudge, 0.12);
     if (world) this.drawBanks(g, cam, time, d, world.player);
   }

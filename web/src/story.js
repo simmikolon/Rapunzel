@@ -119,6 +119,7 @@ export class Story {
     show.audio = QUIET; real.audio = QUIET;      // (the round's world until the picture is its own: update)
     show.forceWeather = this.real.weatherKind();      // the weather of the lawn it ends on, all the way down (around Christmas it snows on her tower too)
     show.season = this.real.forceSeason;              // (... and a season said for a visit is the story's too)
+    show.plain = true;      // (her tower as it always was, by its height: not the endless tower's journey)
     show.reset((Math.random() * 0x7fffffff) | 0, 'outside');
     show.bg.rollWall(STORY.wall);      // the story's own tower, whatever the round's is
     show.bg.setWood(null);             // and no dark wood on the way down: nobody is there to carry a light
