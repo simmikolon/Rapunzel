@@ -964,7 +964,16 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   by her nest (three runs of three then; of four more it failed two
   on the branch below and one on this); on `cleanup/title-no-endless`
   (the same 47; the run of the merge of 2026-12-09) all passed but
-  `wisp.mjs` at its count. The checks
+  `wisp.mjs` at its count. On `element/choose-controls` (48 with
+  `controls.mjs`, and `identity.sh`; three rows at once) all passed
+  but `wisp.mjs` at its count and, once each, `waves.mjs` (the witch's
+  setting out; alone it passed three times of three) and
+  `rapunzel.mjs`, which fails by chance, on `master` too: of six runs
+  alone it failed three there (two with a lantern above her balcony
+  before the tower grows, one at her gift), and two of ten on the
+  branch (the lantern both times). A lantern rolled into a row under
+  her balcony rises all the time, by the page's own clock between the
+  check's steps as well; not mended. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
