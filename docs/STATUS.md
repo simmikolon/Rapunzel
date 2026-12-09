@@ -811,6 +811,33 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The controls, chosen and tried: built, not merged**
+  (`element/choose-controls`; decision log, 2026-12-09, the second
+  entry; `web/src/controls.js`, `main.js` mode `controls`;
+  `tools/checks/controls.mjs`). Simon's idea: at the first start the
+  game should ask how one wants to steer (it is hidden in the settings
+  and nobody knows at the beginning), not in the tutorial but in a
+  short scene of its own where one chooses and tries it, and the
+  boost; an empty scene, no branches, no tower. So a device with a
+  touch screen is shown a scene once, on a plain start before the
+  title (after how it began on a first start; a device started before
+  is asked once too): a sign headed CHOOSE YOUR CONTROLS with a board
+  to each way (TAP, SWIPE, TILT, as the settings call them) and what
+  the chosen one means, and under it a lawn with nothing on it but
+  the grass and the trees, where he hops and is steered and boosted as
+  in a round. The board tapped is the way from then on and is kept.
+  The lessons' pictures say what to try (right, left, the boost) and
+  two stars on the sign turn gold; DONE is there from the start. He
+  hops lower than in a round so that the picture stands; a boost takes
+  the picture up with him. With keys nothing is asked. `?controls=1`
+  shows it on a visit; TRY THEM OUT on the settings' sign shows it
+  again. No new art, nothing in the simulator (`identity.sh`: the
+  same). His to say after playing: the place (before the title; behind
+  the first PLAY was the other choice), the words (the heading, the
+  boards' names, the two lines), whether devices that were started
+  before should be asked, whether his lower hop feels like the game,
+  and whether the pictures are welcome or too much of a lesson.
+
 - **One mode, what is left:** put to Simon and left as it is ("all of
   it fits"): the screen behind PLAY, though it has one choice (PLAY
   could begin the climb at once, the weather going to the settings,
@@ -1133,6 +1160,21 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The controls' scene (`element/choose-controls`, not merged) was
+  seen here in still pictures of a headless browser, the scene stepped
+  by hand in a phone's window (TAP, SWIPE, TILT with its row, keys,
+  Lord Springalot, a boost high up, the settings' sign with its new
+  row), and its touches were sent by the check; not played, not seen
+  moving, not on a phone. The lean was not tried on a device at all
+  (a headless browser has no sensor: the check sends an angle), nor
+  the browser's prompt for it on an iPhone; its sounds (the sign, a
+  plop for a side, a chime for a star) were not heard. To look at:
+  whether the scene comes at the right moment after the story,
+  whether the three boards are understood without reading, whether
+  the hand at the screen's edge is seen, how tilt feels on the lawn
+  with nothing to aim at, and whether the picture going up with a
+  boost is pleasant or a lurch.
 
 - One mode (`gameplay/endless-only`) was seen here in still pictures
   of a headless browser (the title and the screen behind PLAY in a

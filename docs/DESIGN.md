@@ -2603,6 +2603,36 @@ false bow on the braid that is a moth and flies up.
   said any more. Told on a plain start (nothing after the `?`) to a
   device that has not passed them or the lessons; `?tutorial=1` tells
   them all on a visit. Decision log, 2026-12-07 (the fourth entry).
+- 🔨 the controls, chosen and tried (`src/controls.js`, `main.js` mode
+  `controls`; on `element/choose-controls`, not merged): how a touch
+  steers was a row on the settings' sign, and whoever began did not
+  know how to steer, nor that there is a choice. A device with a touch
+  screen is asked once, at a start, before the title, in a scene of
+  its own that is not the tutorial: a sign headed CHOOSE YOUR CONTROLS
+  with a board to each way there is (the settings' own words: TAP
+  holds a side of the screen, SWIPE slides a finger, TILT leans the
+  phone, where the phone can), and under it a lawn with nothing on it,
+  no tower, no braid, no branch, only the grass and the trees left and
+  right, where he hops and is steered and boosted as in a round. The
+  board tapped is the way from that moment on and is kept, so each can
+  be tried; the flame's button is where a round has it, a boost costs
+  a charge and landings bring it back. What there is to try is said
+  by the lessons' pictures (to the right, to the left, the boost; one
+  goes when it has been done) and in two lines on the sign, STEER and
+  BOOST with how the chosen way does each, a star to each that turns
+  gold. With TILT chosen the sign has a row more, its sensitivity. He
+  hops lower than in a round, as high as there is room for under the
+  sign, so the picture stands; a boost would take his head behind the
+  sign, and there the picture goes up with him and comes down again.
+  Nothing has to be done: DONE is there from the start (it bobs once
+  all is tried), and the start goes on: the title after how it began
+  on a first start, the ride down on a device that was started before.
+  With keys there is nothing to choose and nothing is asked (a first
+  climb's hint says which keys). `?controls=1` shows the scene on a
+  visit (with keys: what the keys are); TRY THEM OUT, a row under the
+  steering's on the settings' sign, shows it again. Purely the game's
+  shell: nothing in the simulator, no new art. `tools/checks/controls.mjs`.
+  Decision log, 2026-12-09 (the second entry).
 - 💡 the lessons to come: dodging what cannot be boosted through (it
   wants a danger in a bounce's way, where the game cannot wait: the
   decision log), a heart and a power-up's bubble, the flames as the
@@ -2751,6 +2781,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); she comes in the towers too (`towers`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); time stands still from then until his boost; the bubble waits with his feet 260 px under the top of the lowest thing that holds (`under`: a boost from rest rises 536 px, so he clears it by 276 px), itself at least 590 px above the picture's bottom edge (`min`) and inside the picture; a boost counts 0.35 s after the bubble is there (`ready`) and is free; nothing touches him in the bubble nor for 2 s after it (`grace`); the tower behind is dimmed by 0.36 (`hush`, 0 is not at all); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), looks after him for 0.8 s (`stay`) and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | A first climb's hints | `TIPS` in `src/tips.js`: the first card 0.5 s after GO (`wait`), 2.2 s between a hint's end and the next (`gap`), a press counts 0.35 s after time has stopped (`ready`), the card says "That's it!" for 1.3 s (`cheer`), a hint whose deed does not come within 0.9 s (`after`) comes again, three times in all (`tries`), the tower dimmed by 0.42 while time stands still (`hush`). STEER: done after 0.4 s of steering and a landing off the lawn (`held`); it points at the nearest thing within 580 px above where he last landed (`reach`). BOOST: after one landing off the lawn, at a bounce's top (vy -260 to 80), nobody within 760 px above him across the width (`above`). BOOST THROUGH ENEMIES: a crow, a spider or a squirrel (`who`) over his middle, no more than 80 px beside him (`near`), met 0.06 to 0.26 s along the boost's way, 14 px over it sideways at the least. BOUNCE ON ENEMIES: one of them first touched 0.12 to 0.32 s along his fall, his feet over it; a tap lets go after 0.7 s (`linger`). Each has `hold` (false: said in passing, time going on). The card: `TIP` in `src/hud.js` (272 px under the top, 108 px high, as wide as its words) |
+| The controls' scene | `CONTROLS` in `src/controls.js`: his hop on the lawn as high as there is room for under the sign, 1000 to 1300 px/s (`hop`; a round's bounce is 1650), his head kept 28 px under the sign (`headroom`: from there the picture goes up with him); a side counts as tried after 0.3 s of steering to it by more than 0.35 of full (`tried`, `axis`); the sign down in 0.6 s (`signT`), his first hop at 0.5 s (`launch`), 0.45 s out of black and 0.3 s into it; the sign 52 px under the safe area's top (`top`), seven boards high (eight with tilt's row), a way's board 208 x 132. Asked once on a device with a touch screen (`ctl` in the save). |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | The endless tower's journey | `JOURNEY` in `src/journey.js` (`on` false, `?journey=0` or `TUNE='{"journey":{"on":false}}'`: the scenery by the height, as it was): twelve woods of 9000 px (`stretch`), one going over into the next in its last 1500 px (`rest`); a wood's row says its sky's height of old (`at`), trees, air, who lives in it (`mul`), who comes in with it (`debut`), weather and wall; the witch herself from 270 m (`witchFrom`); above the woods the tower of old from 265 m on (`upper.at`) at a pace that ends the trees at 1605 m (`upper.treeline`): 0.37 of a metre of old to a metre; what the rows are built of goes with the journey (`built`) |
 | The towers in the menu | `TOWERS.menu` in `src/stages.js` (false since 2026-12-08: the endless climb is the one mode, the screen behind PLAY has no switch, and a kept choice of the towers is not read; true: the switch ENDLESS / TOWERS is back and kept). `PICTURE_TOP` in `src/title.js` (1200 m: how high the endless climb's picture reaches until he has been higher) |
@@ -9437,3 +9468,64 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   above.)
   Seen in still pictures of a headless browser (the sign with a best
   and on a first start, before and after); not on a phone.
+- **2026-12-09: The controls, chosen and tried** (`element/choose-controls`,
+  not merged; `src/controls.js`; `tools/checks/controls.mjs`). Simon:
+  when the game is started for the first time we should ask the player
+  how he prefers to steer; it is hidden in the settings, and at the
+  beginning one does not know how to steer. Not built into the
+  tutorial: a short scene at the first start, a heading over it
+  ("Select your control", "Which controls", whatever), where one
+  chooses and tries it at once, left and right by pressing, swiping,
+  tilt, and how the boost works. No jumping about, no branches and no
+  tower: an empty scene, perhaps the ground and the trees left and
+  right. What do you think; if you like it too, build it. It is a good
+  idea, and for more than its first reason: the three ways feel very
+  different, the default is not everybody's, and a choice made by
+  trying is better than one read off a sign. Decided here:
+  - **Where.** At the start, before the title, as he said: after how
+    it began on a device's first start (the story ends, the scene
+    opens out of its black, and the title follows it), before the ride
+    down on a device that was started before. The other place, behind
+    the first PLAY, was weighed (nearer to the moment it is needed)
+    and left: his words were the first start, and the title then says
+    in its line under the sign how the way that was chosen goes.
+  - **Who.** A device with a touch screen, once (`ctl` in the save,
+    set by DONE: closed before that, it is asked again). Devices that
+    were started before are asked once too, whatever they have learned
+    or set: the scene is two taps for whoever is content, and it is
+    where the choice is shown to those who never found it. With keys
+    there is nothing to choose, so nothing is asked. A plain start
+    only (nothing after the `?`), so no helper's visit and no check is
+    stopped by it; `?controls=1` for a visit.
+  - **The heading.** CHOOSE YOUR CONTROLS: his proposal in the usual
+    words. The boards are named as the settings name them (TAP, SWIPE,
+    TILT), so that they are found again there; what each means is
+    said under them in a line, and the sign says where it can be
+    changed later.
+  - **The lawn.** A world of its own, as how it began has one: the
+    game's lawn and trees, the tower let down under the grass, no
+    braid, nothing to land on but the ground. The stepping stones to
+    the gate are part of the lawn's picture and are left.
+  - **He hops lower than in a round** (1000 to 1300 px/s for 1650; as
+    high as there is room for under the sign). A round's bounce is 6.5 m
+    and would take his head behind the sign on a 9:16 screen, and the
+    picture would have to bob with every hop. The steering is the
+    round's own (the same player, the same numbers), only the time in
+    the air is shorter. The boost is the round's too, and there the
+    picture does go up with him: that shows what a boost is.
+  - **Trying is guided and not asked for.** The lessons' pictures say
+    what to try, one after the other, and two stars on the sign turn
+    gold; another way chosen is to be tried anew. But DONE is there
+    from the first moment: it is a choice, not a lesson, and a first
+    climb's hints still come in the round.
+  - **Tilt's sensitivity** has its row in the scene when TILT is
+    chosen: this is where one feels whether the lean is right. A
+    browser asks for the lean at the tap that chose it; refused, the
+    way is TAP again and a line under the sign says so.
+  - **A way back:** TRY THEM OUT on the settings' sign, a row under
+    the steering's (a device with a touch screen only).
+  No new art (the pictures are the lessons', the stars the towers'
+  screen's), nothing in the atlas, nothing in the simulator: the
+  reports of `identity.sh` are the same. Seen in still pictures of a
+  headless browser, the scene stepped by hand; not played, not on a
+  phone, the lean not tried on a device, its sounds not heard.
