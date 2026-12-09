@@ -130,19 +130,37 @@ her own fireplace).
   and this is where a player meets him. He is the hero here, not the
   one who can do less.
 
-### Lady Sparkalot, the good fairy
+### Lady Sparkalot, the good fairy: a minigame of her own
+
+Simon (2026-12-09): the fairy perhaps wants a minigame of her own,
+whatever it looks like. So hers is not a climb on a pogo with another
+sprite: she has wings, and her sub-stage is another kind of play. It
+still begins with a spell at a balcony and ends at Rapunzel.
 
 - **The spell.** The trick `poof`: the prince is gone in a puff of
-  smoke and does not come out of another. The fairy goes up to find
-  him.
-- **How she climbs.** She hops as he does, but comes down as the
-  feather does (`FEATHER_GRAVITY`), her wings beating. Her boost is her
-  **wand**: a spark that turns the creature it hits into something
-  harmless for a moment (a flower, a butterfly) and carries her up.
-- **The end.** The prince is a puff of smoke on Rapunzel's balcony,
-  grumpy and sooty; a touch of her wand and he is himself.
+  smoke and does not come out of another. The fairy goes to find him.
+- **Ideas for her game (his to choose, or another):**
+  1. **The lantern flight** (recommended). The tower by night, dark
+     (`g.dark`, as the dark rooms and the dark wood are). She does not
+     bounce, she flies: a tap or a hold is a beat of her wings (up a
+     little), gravity is the feather's, steering as always. Every
+     lantern she flies past lights up (`g.lamp`) and shows the way on;
+     the prince's sooty puffs hang in the air as a trail to follow.
+     Wisps lead her astray, bats are in the dark. At the top the
+     prince is a grumpy puff of smoke on Rapunzel's balcony, a touch of
+     her wand and he is himself. Built on what is there: the dark, the
+     lamps, the feather's fall, the wisps.
+  2. **The wand's trail.** She flies up by herself, slowly; the player
+     draws with a finger, and where the finger goes her wand leaves a
+     trail of sparkles that is a platform for a moment, for the prince
+     who bounces up behind her in his puff. Playing with a pencil: new
+     controls, so a tutorial of its own.
+  3. **The fairy's dance.** Rings of stars to fly through in time with
+     the music (`music.js` knows the bar), a ring missed costs a star,
+     not a heart. The gentlest; no creature at all.
 - **Open:** her looks are the scene's first drawing (`STATUS.md`, How
-  it began): she wants to be drawn for play first.
+  it began): she is to be drawn for play first, with her wings in
+  frames that beat. And her game wants its own controls card.
 
 ### The tiny prince, in the chimney
 
@@ -194,8 +212,8 @@ Around all of them:
    tongue, a sub-stage laid for it.
 3. **The tiny prince in the chimney** (`element/spell-chimney`): the
    chimney made longer and its way out to her.
-4. **The fairy**, once her looks are decided. Then stone and the mouse,
-   if the first ones are fun.
+4. **The fairy's minigame**, once her looks are decided and her game
+   is chosen. Then stone and the mouse, if the first ones are fun.
 
 ## His to say
 
@@ -206,3 +224,5 @@ Around all of them:
 - Where the frog climbs: outside with a pond's look, or a room of its
   own.
 - Which form comes first, if not Lord Springalot.
+- The fairy's game: the lantern flight, the wand's trail, the dance,
+  or another.
