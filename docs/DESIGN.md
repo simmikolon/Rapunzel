@@ -2603,8 +2603,9 @@ false bow on the braid that is a moth and flies up.
   said any more. Told on a plain start (nothing after the `?`) to a
   device that has not passed them or the lessons; `?tutorial=1` tells
   them all on a visit. Decision log, 2026-12-07 (the fourth entry).
-- 🔨 the controls, chosen and tried (`src/controls.js`, `main.js` mode
-  `controls`; on `element/choose-controls`, not merged): how a touch
+- ✅ the controls, chosen and tried (`src/controls.js`, `main.js` mode
+  `controls`; `element/choose-controls`, on `master` since 2026-12-09):
+  how a touch
   steers was a row on the settings' sign, and whoever began did not
   know how to steer, nor that there is a choice. A device with a touch
   screen is asked once, at a start, before the title, in a scene of
@@ -9469,7 +9470,8 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   Seen in still pictures of a headless browser (the sign with a best
   and on a first start, before and after); not on a phone.
 - **2026-12-09: The controls, chosen and tried** (`element/choose-controls`,
-  not merged; `src/controls.js`; `tools/checks/controls.mjs`). Simon:
+  merged into `master` the same day, by Simon's word;
+  `src/controls.js`; `tools/checks/controls.mjs`). Simon:
   when the game is started for the first time we should ask the player
   how he prefers to steer; it is hidden in the settings, and at the
   beginning one does not know how to steer. Not built into the
@@ -9529,3 +9531,16 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   reports of `identity.sh` are the same. Seen in still pictures of a
   headless browser, the scene stepped by hand; not played, not on a
   phone, the lean not tried on a device, its sounds not heard.
+  Simon had the pictures and what was decided put to him (the place,
+  the words, that devices started before are asked too: his to say),
+  and answered with the merge, without choosing otherwise: they stand
+  as built. All the checks were run on the branch (48 with
+  `controls.mjs`, and `identity.sh`: the five baselines the same):
+  all pass but `wisp.mjs`, at its count as before, and by chance
+  `waves.mjs` once (three rows of checks at once; alone three passes
+  of three) and `rapunzel.mjs`, which fails by chance on `master` as
+  well (run alone six times each in turn: three failures on `master`,
+  none on the branch; two of ten on the branch over all): a lantern
+  rolled into a row under her balcony rises by the page's own clock
+  between the check's steps and is above it when the check looks.
+  Not mended.
