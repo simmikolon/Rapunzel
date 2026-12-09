@@ -153,6 +153,17 @@ class Bot {
       lineUp = Math.max(0, Math.abs(above.x - p.x) - above.w / 2);
       if (Math.abs(above.x - ax) < Math.abs(above.x - target.x)) target = { x: ax, y: below.y, kind: 'side', w: 60 };
     }
+    // The witch's spell `frog` (spells.js): the next row is beyond his leap, and his tongue takes him up to it once
+    // he is under it. On the way up a player steers under it; coming down without it he steers back as ever. He
+    // flicks the tongue as soon as it would stick to something higher than what he leapt from.
+    if (p.fig.tongue && w.spell && !p.tongue && p.state !== 'bouncing') {
+      const at = w.tongueTarget(p);
+      if (at && (!below || at.on.y > below.y + 40) && p.boost >= 1 && p.boostCooldown <= 0) this.input.boostQueued++;
+      else if (above && p.vy > 0 && above.y - p.y > apexLeft + 20 && !(target && target.kind === 'gift')) {
+        const ax = clamp(p.x, above.left + 70, above.right - 70);
+        if (Math.abs(ax - p.x) > 20) target = { x: ax, y: above.y, kind: 'side', w: 40 };
+      }
+    }
     let axis = 0;
     if (target) {
       // a drifting cloud: aim where it will be when we come down on it
@@ -449,7 +460,8 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   // one took, and what it cost: hits, lives the good fairy gave back, the runs that ended in one
   stats.spells = 0; stats.spellsDone = 0; stats.spellTime = 0; stats.spellHits = 0; stats.spellFairy = 0; stats.spellM = 0;
   let spellT0 = 0;
-  world.onSpell = (pl, kind, plan) => { stats.spells++; spellT0 = t; stats.spellM += (plan.to - plan.from) / 100; };
+  stats.spellsFrog = 0; stats.spellsSon = 0;
+  world.onSpell = (pl, kind, plan) => { stats.spells++; stats[kind === 'frog' ? 'spellsFrog' : 'spellsSon']++; spellT0 = t; stats.spellM += (plan.to - plan.from) / 100; };
   world.onSpellEnd = () => { stats.spellsDone++; stats.spellTime += t - spellT0; };
   { const hurt = world.onPlayerHurt; world.onPlayerHurt = (pl, src) => { if (world.spell) stats.spellHits++; hurt(pl, src); }; }
   { const fairy = world.onFairy; world.onFairy = (pl, to, cause) => { if (world.spell) stats.spellFairy++; fairy(pl, to, cause); }; }
@@ -495,12 +507,13 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
 // `tune` tries other numbers for the one who climbs, for these runs: { bodyW, h, ... } of his figure (player.js FIGURES)
 // and `rocket: { accel, maxVy, burn, ... }` of his rocket; and `fairy: { towers: false, ... }` other numbers for the
 // good fairy (fairy.js FAIRY: without her in the towers a life lost is the last door); `spells: { on: false }` the
-// endless tower without the witch's spells, `spells: { force: 'son' }` one at every balcony of Rapunzel's, `spells: { son:
-// { row: 800 } }` other numbers for the son's chase (spells.js SPELLS). The report names them.
+// endless tower without the witch's spells, `spells: { force: 'son' }` (or 'frog') that one at every balcony of
+// Rapunzel's, `spells: { son: { row: 800 } }` other numbers for the son's chase, `spells: { frog: { row: 560 } }` for the
+// frog's sub-stage (spells.js SPELLS). The report names them.
 export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500, seedBase = 1, startM = 0, place = 'outside', gates = true, vaults = true, stages = false, lives = null, who = 'prince', tune = null } = {}) {
-  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY }, wasFlow = { ...FLOW }, wasJourney = { ...JOURNEY }, wasSpells = { ...SPELLS, son: { ...SPELLS.son } };
+  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY }, wasFlow = { ...FLOW }, wasJourney = { ...JOURNEY }, wasSpells = { ...SPELLS, son: { ...SPELLS.son }, frog: { ...SPELLS.frog } };
   KEEN = !!tune && tune.doors === 'all';
-  if (tune) { const { rocket, fairy, flow, journey, spells, doors, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); if (journey) Object.assign(JOURNEY, journey); if (spells) { const { son, ...o } = spells; Object.assign(SPELLS, o); if (son) Object.assign(SPELLS.son, son); } }
+  if (tune) { const { rocket, fairy, flow, journey, spells, doors, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); if (journey) Object.assign(JOURNEY, journey); if (spells) { const { son, frog, ...o } = spells; Object.assign(SPELLS, o); if (son) Object.assign(SPELLS.son, son); if (frog) Object.assign(SPELLS.frog, frog); } }
   const all = [];
   for (let i = 0; i < runs; i++) all.push(runOne({ seed: seedBase + i, skill, policy, cap, startM, place, gates, vaults, stages, lives, who }));
   // the place is named in the report only when it is not the outside, so the outside's reports read as they always did
@@ -511,7 +524,7 @@ export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500
   else if (lives != null && lives !== 1) cfg.lives = lives;      // (named only when it is not the one life the tower is measured by)
   if (who !== 'prince') cfg.who = who;      // (named only when it is not the prince, so his reports read as they always did)
   KEEN = false;
-  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); Object.assign(FLOW, wasFlow); Object.assign(JOURNEY, wasJourney); Object.assign(SPELLS.son, wasSpells.son); Object.assign(SPELLS, { ...wasSpells, son: SPELLS.son }); }
+  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); Object.assign(FLOW, wasFlow); Object.assign(JOURNEY, wasJourney); Object.assign(SPELLS.son, wasSpells.son); Object.assign(SPELLS.frog, wasSpells.frog); Object.assign(SPELLS, { ...wasSpells, son: SPELLS.son, frog: SPELLS.frog }); }
   return summarize(all, cfg);
 }
 
@@ -563,7 +576,7 @@ function summarize(all, cfg) {
     restHearts: total('restHearts'), restLanterns: total('restLanterns'), restTaken: total('restTaken'),
     tops: all.map((q) => (q.tops || []).length), topAt: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => all.map((q) => (q.tops || [])[i]).filter((v) => v != null).sort((a, b) => a - b)).filter((a) => a.length).map((a) => a[Math.floor(a.length / 2)]),
     topLives: total('topLives'), topHearts: total('topHearts'),
-    spells: total('spells'), spellsDone: total('spellsDone'), spellTime: total('spellTime'), spellHits: total('spellHits'), spellFairy: total('spellFairy'), spellM: total('spellM'), endedInSpell: total('endedInSpell'), cutInSpell: total('cutInSpell'),
+    spells: total('spells'), spellsFrog: total('spellsFrog'), spellsSon: total('spellsSon'), spellsDone: total('spellsDone'), spellTime: total('spellTime'), spellHits: total('spellHits'), spellFairy: total('spellFairy'), spellM: total('spellM'), endedInSpell: total('endedInSpell'), cutInSpell: total('cutInSpell'),
     rooms: total('rooms'), roomsLeft: total('roomsLeft'), roomLen: total('roomsLeft') ? Math.round(total('roomLen') / total('roomsLeft') / 100) : 0,
     roomMin: Math.round(Math.min(...all.map((q) => q.roomMin)) / 100), roomMax: Math.round(Math.max(0, ...all.map((q) => q.roomMax)) / 100),
     roomM: Math.round(total('roomM') / 100), roomHits: total('roomHits'), roomKinds: all.reduce((o, q) => { for (const k of Object.keys(q.roomKinds)) o[k] = (o[k] || 0) + q.roomKinds[k]; return o; }, {}),
@@ -647,7 +660,7 @@ export function formatReport(r) {
   if (r.tops.some((v) => v > 0)) {
     const most = Math.max(...r.tops), each = {};
     for (let k = 1; k <= most; k++) each[k] = pct(r.tops.filter((v) => v >= k).length);
-    if (r.spells) lines.push(`the witch's spells: ${r.spells} cast (${(r.spells / n).toFixed(1)} a run), ${r.spellsDone} climbed to their end (${Math.round(r.spellsDone / Math.max(1, r.spells - r.cutInSpell) * 100)}%${r.cutInSpell ? `; ${r.cutInSpell} more were cut short by the run's cap` : ''}), ${r.spellsDone ? (r.spellTime / r.spellsDone).toFixed(0) : 0} s each; in them ${(r.spellHits / Math.max(1, r.spellM) * 100).toFixed(2)} hits per 100 m, ${r.spellFairy} lives the good fairy gave back (${(r.spellFairy / r.spells).toFixed(2)} a spell), ${r.endedInSpell} runs ended in one`);
+    if (r.spells) lines.push(`the witch's spells: ${r.spells} cast (${(r.spells / n).toFixed(1)} a run; the frog ${r.spellsFrog}, the son ${r.spellsSon}), ${r.spellsDone} climbed to their end (${Math.round(r.spellsDone / Math.max(1, r.spells - r.cutInSpell) * 100)}%${r.cutInSpell ? `; ${r.cutInSpell} more were cut short by the run's cap` : ''}), ${r.spellsDone ? (r.spellTime / r.spellsDone).toFixed(0) : 0} s each; in them ${(r.spellHits / Math.max(1, r.spellM) * 100).toFixed(2)} hits per 100 m, ${r.spellFairy} lives the good fairy gave back (${(r.spellFairy / r.spells).toFixed(2)} a spell), ${r.endedInSpell} runs ended in one`);
     lines.push(`Rapunzel reached: ${(r.tops.reduce((a, b) => a + b, 0) / n).toFixed(1)} times a run; runs that reached her each time ${JSON.stringify(each)}, at a median of ${r.topAt.join(', ')} m; she gave ${r.topLives} lives (${(r.topLives / n).toFixed(1)} a run) and filled hearts ${r.topHearts} times`);
   }
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);

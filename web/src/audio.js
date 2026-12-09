@@ -714,6 +714,25 @@ class Synth {
     this.tone({ type: 'sawtooth', freq: 190, to: 120, dur: 0.11, vol: 0.12 });
     this.tone({ type: 'sawtooth', freq: 210, to: 130, dur: 0.14, vol: 0.12, delay: 0.16 });
   }
+  // The frog's tongue (the witch's spell, spells.js): it flicks out at something, a quick wet "thwip" up; at the
+  // air (`hit` 0) a shorter one that falls back.
+  tongue(hit = 1) {
+    if (hit) platform.haptic('bounce', 1);
+    this.tone({ type: 'sine', freq: hit ? 320 : 420, to: hit ? 1500 : 260, dur: hit ? 0.08 : 0.07, vol: hit ? 0.1 : 0.06 });
+    this.noise({ dur: 0.03, vol: hit ? 0.05 : 0.03, filter: 'bandpass', freq: 2400, q: 1.2 });
+  }
+  // The frog comes down on something: no spring under him, a soft wet plop (the landing's haptic as the pogo's).
+  frogLand() {
+    platform.haptic('bounce', 0.6);
+    this.tone({ type: 'sine', freq: 250, to: 150, dur: 0.09, vol: 0.16 });
+    this.noise({ dur: 0.04, vol: 0.05, filter: 'bandpass', freq: 900, q: 0.9 });
+  }
+  // Rapunzel's kiss: a smack, and two bright notes after it.
+  kiss() {
+    this.noise({ dur: 0.03, vol: 0.09, filter: 'highpass', freq: 2600, attack: 0.002 });
+    this.tone({ type: 'sine', freq: 950, to: 1900, dur: 0.07, vol: 0.1, delay: 0.02 });
+    [1568, 2093].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: 0.22, vol: 0.07, delay: 0.16 + i * 0.09 }));
+  }
   // the tower grows: a rumble that swells, and a rush of air rising with it, for `dur` seconds ...
   towerGrow(dur = 2.8) {
     this.noise({ dur, vol: 0.3, filter: 'lowpass', freq: 90, to: 420, q: 0.7 });

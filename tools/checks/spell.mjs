@@ -3,7 +3,9 @@
 // climber; finale.js `spell`, `rescue`, SON, SON_LINES; player.js land; hud.js; main.js keepTops; web/dev/sim.js),
 // in the browser.
 // The rule: a spell is cast at every second of Rapunzel's balconies on the way from the second on (at about
-// 620, 1610 and 2960 m), never at the first; none with SPELLS.on false, one at every balcony with `force`.
+// 620, 1610 and 2960 m), never at the first; none with SPELLS.on false, one at every balcony with `force`. The
+// spells take turns (SPELLS.order: the frog, the son, the frog): the frog has a check of its own (frog.mjs), and
+// this one, the son's and the frame's, has the son at every balcony where one is due (`order` set to him alone).
 // The plan, built ahead on fixed seeds from the lawn to 3200 m, with the spells and without: her six balconies
 // on the way stand where they stood, and after the second, the fourth and the sixth comes a balcony of the
 // spell's own, where the next stretch's rest begins (60 to 150 m on). Between the two the chase: rows no
@@ -39,15 +41,17 @@ const open = async (query, wait = 'title') => {
   return page;
 };
 // A round begun, the game's own clock stopped: the world is stepped by hand from here on (window.step).
-const start = async (page) => {
+// (`own`: the spells in the game's own order; otherwise the son wherever one is due, which is asked at the landing)
+const start = async (page, own = false) => {
   await begin(page);
-  await page.evaluate(async () => {
+  await page.evaluate(async (own) => {
     const g = window.game;
     g.heldUpdate = g.update; g.update = () => {};
     { const L = g.world.level; if (L.cutPlan) L.cutDone(); if (L.flockPlan) L.flockDone(); L.flockNext = false; L.nextCutY = L.nextFlockY = Infinity; }
     window.step = (n = 1) => { for (let i = 0; i < n; i++) g.heldUpdate.call(g, 1 / 60); };
     const [flow, finale, spells, player] = await Promise.all([import('/src/flow.js'), import('/src/finale.js'), import('/src/spells.js'), import('/src/player.js')]);
     window.M = { FLOW: flow.FLOW, AGAIN: finale.AGAIN, SON: finale.SON, SON_LINES: finale.SON_LINES, SPELLS: spells.SPELLS, spellAt: spells.spellAt, FIGURES: player.FIGURES };
+    if (!own) window.M.SPELLS.order = ['son'];
     window.toasts = []; { const w = g.world, say = w.toast; w.toast = function (text, ...more) { window.toasts.push(text); return say.call(this, text, ...more); }; }      // (what the round says, written down)
     window.texts = () => { g.draw(); const out = []; for (const L of g.gfx.all) for (const pool of L.texts.values()) for (const t of pool.list) if (t.visible) out.push(t.text); return out; };
     window.put = (x, y, vy = -200) => { const pl = g.world.player; pl.landedOn = null; pl.setState('falling'); pl.x = x; pl.y = y; pl.prevY = y + 10; pl.vy = vy; pl.vx = 0; };
@@ -98,7 +102,7 @@ const start = async (page) => {
       let n = 0; while (!w.player.landedOn && n++ < 40) window.step(1);
       return !!w.player.landedOn && Math.abs(w.player.landedOn.y - row.y) < 30;
     };
-  });
+  }, own);
 };
 const shot = async (page, name) => { await page.evaluate(() => window.game.draw()); await page.waitForTimeout(200); await page.screenshot({ path: `${OUT}/spell_${name}.png` }); };
 const m = (px) => Math.round(px / 100);
@@ -106,14 +110,17 @@ const CYCLE = 9000, REST = 7500;
 
 // --- the rule ---
 const first = await open('at=20&weather=clear');
-await start(first);
+await start(first, true);
 {
   const r = await first.evaluate(() => {
-    const { SPELLS, spellAt } = window.M, at = () => [0, 1, 2, 3, 4, 5, 6].map(spellAt);
+    const { SPELLS, spellAt } = window.M, at = () => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(spellAt);
     const as = at(); SPELLS.on = false; const off = at(); SPELLS.on = true; SPELLS.force = 'son'; const forced = at(); SPELLS.force = null;
-    return { as, off, forced, son: { who: SPELLS.son.who, trick: SPELLS.son.trick, row: SPELLS.son.row, life: SPELLS.son.life, refill: SPELLS.son.refill } };
+    const was = SPELLS.order; SPELLS.order = ['son']; const one = at(); SPELLS.order = was;
+    return { as, off, forced, one, order: SPELLS.order, son: { who: SPELLS.son.who, trick: SPELLS.son.trick, row: SPELLS.son.row, life: SPELLS.son.life, refill: SPELLS.son.refill } };
   });
-  check('a spell is cast at every second of her balconies from the second on, never at the first', JSON.stringify(r.as) === JSON.stringify([null, 'son', null, 'son', null, 'son', null]), r.as);
+  check('a spell is cast at every second of her balconies from the second on, never at the first', r.as.every((k, i) => !!k === (i % 2 === 1)), r.as);
+  check('the spells take turns, the frog first: the frog, the son, the frog, the son', JSON.stringify(r.order) === JSON.stringify(['frog', 'son']) && [1, 3, 5, 7, 9].map((i) => r.as[i]).join() === 'frog,son,frog,son,frog', { order: r.order, as: r.as });
+  check('with the son alone in the order (as this check has it from here on) it is his every time', r.one.every((k, i) => k === (i % 2 === 1 ? 'son' : null)), r.one);
   check('none with the spells off, one at every balcony when forced', r.off.every((k) => k === null) && r.forced.every((k) => k === 'son'), { off: r.off, forced: r.forced });
   check('the son\'s spell: Lord Springalot climbs, after the bubble; its rows just beyond a bounce (648 px) and within what a missed flight allows (714 px)', r.son.who === 'lord' && r.son.trick === 'bubble' && r.son.row > 648 && r.son.row + 12 < 714 && r.son.refill >= 3, r.son);
 }
@@ -122,8 +129,8 @@ await start(first);
 // The endless tower from the lawn to `top` px on `N` seeds, outside all the way: up to each of her balconies,
 // onto it, on the floor again, and on; with the spells (`on`) or without.
 const walk = (page, N, top, on) => page.evaluate(({ N, top, on }) => {
-  const w = window.game.world, L = w.level, pl = w.player, F = window.M.FLOW.top, out = [];
-  window.M.SPELLS.on = on;
+  const w = window.game.world, L = w.level, pl = w.player, F = window.M.FLOW.top, out = [], order = window.M.SPELLS.order;
+  window.M.SPELLS.on = on; window.M.SPELLS.order = ['son'];
   const cam = (y) => { w.cam.y = y; w.cam.target = y; w.cam.maxY = y; };
   for (let seed = 1; seed <= N; seed++) {
     w.reset(seed, 'outside');
@@ -159,7 +166,7 @@ const walk = (page, N, top, on) => page.evaluate(({ N, top, on }) => {
     }
     out.push({ seed, tops });
   }
-  window.M.SPELLS.on = true;
+  window.M.SPELLS.on = true; window.M.SPELLS.order = order;
   w.reset(1, 'outside');
   return out;
 }, { N, top, on });
@@ -210,7 +217,7 @@ const state = (page) => page.evaluate(() => {
     due: L.spellDue(), goal: w.topGoalM, hint: w.hint, tip: w.tip, gift: w.topGift, held: w.held, weather: w.weatherKind ? w.weatherKind() : null };
 });
 {
-  // (under her second balcony, having reached her once: the game's own rule casts it here)
+  // (under her second balcony, having reached her once: the game's own rule casts one here; `start` makes it the son's)
   const page = await open('at=600&weather=clear&reached=1');
   await start(page);
   await page.evaluate(() => { window.climb(); window.step(30); });
@@ -433,7 +440,7 @@ const state = (page) => page.evaluate(() => {
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate(() => {
     const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 760, seedBase: 1, startM: 560, lives: 3, ...o }); return { spells: r.spells, done: r.spellsDone, fairy: r.spellFairy, ended: r.endedInSpell, tops: r.tops, at: r.topAt, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 90) }; };
-    return { played: run({}), off: run({ tune: { spells: { on: false } } }), lord: run({ who: 'lord' }) };
+    return { played: run({ tune: { spells: { order: ['son'] } } }), off: run({ tune: { spells: { on: false } } }), lord: run({ who: 'lord' }) };
   });
   check('the simulator\'s bots are put under the spell at 620 m and climb the chase as the son: to its balcony at about 705 m', sim.played.spells >= 5 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && /^the witch's spells: \d+ cast/.test(sim.played.text) && sim.played.at.some((h) => h >= 700 && h <= 712), sim.played);
   check('`spells: { on: false }`: the tower without them, and the report says nothing of them', sim.off.spells === 0 && sim.off.text === '', sim.off);

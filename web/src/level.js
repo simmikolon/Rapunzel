@@ -885,8 +885,9 @@ export class Level {
     for (let k = 0; k < n - 1; k++) if (rows[k].floor) rows[k].x = rows[k + 1].side * S.pad;      // (a floor is left on the side of the perch above it)
     return { kind, from, to, rows, i: 0 };
   }
-  // The next row of the witch's spell's sub-stage (the son's chase: laid for a rocket). A floor across the width
-  // or a long perch at a side, a rocket's hop above the last; suns from it up to the next row along the way that
+  // The next row of the witch's spell's sub-stage (the son's chase: laid for a rocket; the frog's: for his tongue,
+  // with a pond's lily pads and rushes on it). A floor across the width
+  // or a long perch at a side, a rocket's hop above the last (the tongue's pull); suns from it up to the next row along the way that
   // is flown; on a floor a heart if he is missing one; crows in the way further up. Nothing crumbles, nothing is small, no door, no power-up. The last row is the floor under
   // Rapunzel's balcony, and the balcony is built over it as over any top's (makeRow, `endNext`).
   makeSpellRow() {
@@ -907,6 +908,7 @@ export class Level {
         opts.tint = r.pick([null, null, '#f2ece4', '#e4ddd2', '#d8d4cc', '#e8e0d0']);
       }
       const p = new Platform(kind, y + (slots.length > 1 ? r.int(-12, 12) : 0), opts);
+      if (S.pond) p.pond = 1 + r.int(0, 9999);      // (the frog's: lily pads and rushes on it, world.js drawPond)
       platforms.push(p);
       this.world.platforms.push(p);
     }
@@ -932,7 +934,7 @@ export class Level {
     // suns along the way up to the next row
     for (let j = 1; j <= S.suns; j++) {
       const t = j / (S.suns + 1);
-      this.world.pickups.push(new Sun(lerp(row.x, next.x, t * t * (3 - 2 * t)), lerp(y + 200, next.y + 150, t) + Math.sin(t * Math.PI) * 50, r));
+      this.world.pickups.push(new Sun(lerp(row.x, next.x, t * t * (3 - 2 * t)), lerp(y + S.sunsAt[0], next.y + S.sunsAt[1], t) + Math.sin(t * Math.PI) * S.sunsAt[2], r));
     }
     if (row.floor && this.world.player.hearts < MAX_HEARTS) {
       // a heart on the floor's other side if he is missing one (`pad`: what lies on such a floor, for whoever looks for it)

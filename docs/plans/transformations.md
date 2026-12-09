@@ -211,7 +211,7 @@ Around all of them:
    of its own, its end at Rapunzel, her balconies counted on from there.
    Of the form only the bubble above is new. **Built** (below).
 2. **The frog and Rapunzel's kiss** (`element/spell-frog`): new art, the
-   tongue, a sub-stage laid for it.
+   tongue, a sub-stage laid for it. **Built** (below).
 3. **The tiny prince in the chimney** (`element/spell-chimney`): the
    chimney made longer and its way out to her.
 4. **The fairy's minigame**, once her looks are decided and her game
@@ -276,3 +276,33 @@ ones on the way untouched), the scene's `spell` and `rescue`, the
 simulator's line. The frog needs of it: its figure in `FIGURES`, a
 `makeSpellRow` of its own, the two middles of the scene (the kiss),
 and art.
+
+## Built: the frog and Rapunzel's kiss (2026-12-09)
+
+`element/spell-frog`, on top of `element/spell-son`, not merged
+(`web/src/spells.js` SPELLS.frog, `web/src/art/frog.js`;
+`tools/checks/frog.mjs`; the decision log's fourth entry of that day
+has the why and the numbers). Simon: build the frog now, draw him anew
+and bigger. What was open above, decided for now:
+
+- **Small or very big:** neither. 34 x 36 art px (18 x 14 before):
+  about as wide as the prince and half as high, so that he reads and
+  still fits between two rows and into Rapunzel's arms.
+- **Where:** outside, on the tower as it is, with a pond's look laid
+  over it: lily pads and bulrushes on his rows, rain while he is a
+  frog. No room of its own, no dragonflies.
+- **How it climbs:** as proposed (he leaps by himself, lower, and sits
+  a beat on every landing), and the tongue otherwise in one point: it
+  goes to the nearest thing above that he is under (no more than
+  170 px to a side), not in the direction he faces, and a ring marks
+  where it would stick. It costs a charge that the landing gives
+  back. The rows are beyond his leap, so every row wants it.
+- **The end:** the kiss at her balcony at the end (not at a window
+  lower down): he lands on the rail, leaps into her arms, she kisses
+  him on his crown.
+- **Which spell when:** the two take turns (`SPELLS.order`), the frog
+  first: about 620 m, the son at 1610 m, the frog at 2960 m. The bag
+  proposed above comes with a third form.
+
+Left of this form: flies to catch with the tongue, dragonflies, a
+croak on a leap, a music of its own, a pond's backdrop.

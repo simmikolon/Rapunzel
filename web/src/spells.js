@@ -7,10 +7,15 @@
 // the sub-stage is a chase laid for a rocket: its rows a rocket's hop apart, where a bounce does not reach.
 // Up there the bubble hangs by Rapunzel's roof; he pops it, the prince is himself again and climbs on.
 //
-// What is where: `spellAt` says at which of her balconies a spell is cast (level.js spellDue asks; passTop
-// begins the sub-stage's plan and makeSpellRow builds its rows); world.js beginSpell and endSpell change who
-// climbs; `Chase` is the round's live state, the bubble ahead of him and the card that says what the rocket is
-// for; finale.js shows the cast and the rescue (`spell`, `rescue`).
+// The second, `frog`: her frog trick does not wear off. The prince climbs on as a frog (player.js FIGURES: a
+// leap lower than the pogo's bounce, a crouch on every landing, and for the boost his tongue, which sticks to
+// the nearest thing above him and pulls him up onto it), a sub-stage laid for a tongue: its rows beyond a
+// leap, lily pads and rushes on them, rain. Up there Rapunzel kisses him, and he is the prince again.
+//
+// What is where: `spellAt` says at which of her balconies a spell is cast, and which (level.js spellDue asks;
+// passTop begins the sub-stage's plan and makeSpellRow builds its rows); world.js beginSpell and endSpell
+// change who climbs; `Chase` is the round's live state, the bubble ahead of him if the spell has one, and the
+// card that says what the boost is now; finale.js shows the cast and the rescue (`spell`, `rescue`).
 import { W, H, SAFE, PLAYER_H } from './config.js';
 import { clamp, easeOutBack } from './util.js';
 import { speech } from './speech.js';
@@ -21,6 +26,7 @@ export const SPELLS = {
   on: true,            // false: the witch has no spells (?spell=0)
   force: null,         // dev: every one of Rapunzel's balconies on the way casts this one (?spell=son)
   from: 1, every: 2,   // which of her balconies cast one, counted from 0: from the second on, every second (at about 620, 1610, 2960 m)
+  order: ['frog', 'son'],      // ... and which: in turn (the frog at about 620 m, the son at 1610 m, the frog again at 2960 m)
   magic: '#c9a0ff',    // the witch's colour (finale.js FINALE.magic)
   son: {
     who: 'lord',       // who climbs (player.js FIGURES)
@@ -33,6 +39,7 @@ export const SPELLS = {
     floors: 3,         // every third row is a floor across the width, counted down from the last; the others are perches at a side
     perch: 1.04,       // a perch's length, of a long branch's
     suns: 5,           // suns from a row up to the next, along the way a rocket flies it
+    sunsAt: [200, 150, 50],      // ... from so high over the row to so high over the next (px), bulging up by so much on the way
     refill: 3,         // a landing gives the boost so many charges (config.js BOOST_REFILL_PER_LANDING is half a one): his tank is full with every landing, so a flight ends when it is empty and never the chase
     pad: 130,          // a floor is left for the next perch from so far beside its middle (px): the suns up to it begin there, and a heart lies on its other side if he is missing one
     crowFrom: 5,       // crows from this row on (the rocket goes through them: its shield)
@@ -55,9 +62,33 @@ export const SPELLS = {
     // the card that says what the rocket is for, each time a chase begins (hud.js drawTip, its picture drawHint)
     // It comes once his word is said (the bubble ahead is seen first, and the word is not over the card's pictures); who has burned
     // the rocket by then is not told.
-    card: { after: 1.7, burn: 0.45, wait: 7, cheer: 1.1 },      // up after so long (s); gone once he has burned so long, or after so long; "That's it!" so long
+    card: { kind: 'rocket', after: 1.7, burn: 0.45, wait: 7, cheer: 1.1 },      // up after so long (s); gone once he has burned so long, or after so long; "That's it!" so long
     toast: 'Lord Springalot to the rescue!',
     hello: ['On it, Dad!', 'Hold on, Dad!', 'Coming, Dad!', "I've got this!"],      // he, as he sets out
+  },
+  frog: {
+    who: 'frog',       // the prince himself, as a frog
+    trick: 'frog',
+    min: 6000,
+    row: 600,          // its rows are this far apart at the most (px; about 570 to 600): beyond his leap (436), so every row wants the tongue; and
+                       // within its reach for most of a leap (from 135 px up, straight under the row: player.js TONGUE)
+    jitter: 6,
+    floors: 3,
+    perch: 1.04,
+    suns: 4,           // suns up to the next row, along the way his tongue pulls him (it takes the ones it touches)
+    sunsAt: [250, -20, 0],
+    refill: 1,         // a landing gives back the charge the tongue cost: it is never empty on a row, and he cannot hang his way up from the air
+    pad: 130,
+    crowFrom: 5,       // crows from this row on (the tongue's pull knocks them out of the way)
+    crow: 0.25,        // ... over a row with this chance (with 0.4 the bots were hit as often as in the tower around it, 0.5 to 1.0 times to 100 m; so 0.2 to 0.7)
+    crowSpeed: [80, 120],
+    life: false,
+    weather: 'rain',   // it rains while he is a frog (unless the player has chosen the weather, or it snows)
+    pond: true,        // lily pads and rushes on its rows (art/frog.js; world.js drawPond)
+    bubble: null,      // nobody is ahead of him
+    card: { kind: 'tongue', after: 1.7, burn: 0.02, wait: 8, cheer: 1.1 },      // (`burn`: his tongue has pulled him for so long)
+    toast: 'Up to Rapunzel for a kiss!',
+    hello: ['Ribbit!', 'Ribbit?!', 'Croak!', 'Ribbit...'],
   },
 };
 if (typeof location !== 'undefined') {      // (read here, as flow.js reads its own: the world's first rows are built before dev.js is asked)
@@ -67,17 +98,18 @@ if (typeof location !== 'undefined') {      // (read here, as flow.js reads its 
 }
 
 // The spell that is cast at Rapunzel's balcony number `i` on the way (from 0), or null.
-export const spellAt = (i) => (!SPELLS.on ? null : SPELLS.force ? SPELLS.force : i >= SPELLS.from && (i - SPELLS.from) % SPELLS.every === 0 ? 'son' : null);
+export const spellAt = (i) => (!SPELLS.on ? null : SPELLS.force ? SPELLS.force
+  : i >= SPELLS.from && (i - SPELLS.from) % SPELLS.every === 0 ? SPELLS.order[((i - SPELLS.from) / SPELLS.every) % SPELLS.order.length] : null);
 
-// The chase as it is in a round: who is ahead of him (the bubble with the prince in it), and the card.
-//   stations   where the bubble waits, from the lowest: { x, y }; the last is by Rapunzel's roof
+// The sub-stage as it is in a round: who is ahead of him (the son's: the bubble with the prince in it), and the card.
+//   stations   where the bubble waits, from the lowest: { x, y }; the last is by Rapunzel's roof (null: the spell has no bubble)
 export class Chase {
   constructor(kind, stations, rng) {
     this.kind = kind;
     this.S = SPELLS[kind];
     this.stations = stations;
     this.at = 0;
-    this.x = stations[0].x; this.y = stations[0].y;
+    if (stations) { this.x = stations[0].x; this.y = stations[0].y; }
     this.t = 0;
     this.rng = rng;
     this.line = null;          // what the prince says from in there: { text, t }
@@ -85,23 +117,25 @@ export class Chase {
     this.hidden = false;       // the scene at Rapunzel's balcony shows the bubble itself (finale.js `rescue`)
     this.seen = 0;             // how long he has been as high as the floor it waits over (s)
     this.sparkT = 0;
-    this.card = { state: 'wait', t: 0, burn: 0 };      // wait, show, cheer, gone (hud.js drawTip: { kind: 'rocket', state })
+    this.card = { kind: this.S.card.kind, state: 'wait', t: 0, burn: 0 };      // wait, show, cheer, gone (hud.js drawTip: { kind: 'rocket' | 'tongue', state })
   }
   get last() { return this.at >= this.stations.length - 1; }
   // Rapunzel's balcony stands (level.js makeRow): the last station is by its roof, on the side `side`.
-  roof(bower, side) { const B = this.S.bubble, s = this.stations[this.stations.length - 1]; s.x = bower.x + side * B.roof[0]; s.on = bower; s.dy = B.roof[1]; s.y = bower.y + s.dy; }
+  roof(bower, side) { const B = this.S.bubble; if (!B) return; const s = this.stations[this.stations.length - 1]; s.x = bower.x + side * B.roof[0]; s.on = bower; s.dy = B.roof[1]; s.y = bower.y + s.dy; }
   update(dt, world) {
     const B = this.S.bubble, pl = world.player, C = this.card;
     this.t += dt;
-    // the card: up a moment after the chase has begun, until he has burned the rocket for a moment or it has been up long enough
+    // the card: up a moment after the sub-stage has begun, until he has burned the rocket for a moment (his tongue has
+    // pulled him up) or it has been up long enough
     const K = this.S.card;
     if (C.state === 'wait' || C.state === 'show') {
       C.t += dt;
-      if (pl.thrusting) C.burn += dt;
+      if (pl.thrusting || (pl.tongue && pl.tongue.state === 'pull')) C.burn += dt;
       if (C.state === 'wait') { if (C.burn >= K.burn) C.state = 'gone'; else if (C.t >= K.after) { C.state = 'show'; C.t = 0; } }
       else if (C.burn >= K.burn) { C.state = 'cheer'; C.t = 0; }
       else if (C.t >= K.wait) C.state = 'gone';
     } else if (C.state === 'cheer' && (C.t += dt) >= K.cheer) C.state = 'gone';
+    if (!B) return;
     // the bubble: on to the next station a moment after he has come up to its floor, or when he comes too near
     // (never from the last: there it waits for him)
     let s = this.stations[this.at];
@@ -127,7 +161,7 @@ export class Chase {
   // The bubble's middle in the picture, with its bobbing.
   spot(cam) { return { x: cam.sx(this.x) + Math.sin(this.t * 1.3) * 10, y: cam.sy(this.y) + Math.sin(this.t * 2.1) * 8 }; }
   draw(g, cam, art) {
-    if (this.hidden) return;
+    if (this.hidden || !this.S.bubble) return;
     const B = this.S.bubble, q = this.spot(cam);
     if (q.y < -B.r - 60 || q.y > H + B.r) return;
     drawBubbled(g, art, q.x, q.y, this.t, 1);

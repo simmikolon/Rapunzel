@@ -1208,6 +1208,41 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   plan: the frog and Rapunzel's kiss). Known and left: no music of
   its own; the kid bots lose a life in every second chase (they run
   the tank dry in the air); a chase is outside only.
+- **The witch's spell, the frog and Rapunzel's kiss, built and not
+  merged** (`element/spell-frog`, on top of `element/spell-son`;
+  decision log, 2026-12-09, the fourth entry; `web/src/spells.js`
+  SPELLS.frog, `web/src/art/frog.js`; `tools/checks/frog.mjs`; the
+  plan's second step): Simon: let us build the idea with the frog
+  now, and draw the frog anew, bigger, so that he is seen. The
+  spells take turns now, the frog first: at her second balcony on
+  the way (about 620 m) and her sixth (2960 m) the witch's frog
+  trick does not wear off; at her fourth (1610 m) it is the son's
+  turn. The frog is drawn anew (34 x 36 art px for 18 x 14, about as
+  wide as the prince and half as high, the crown on his head) and is
+  who is played: he leaps by himself, lower than the pogo, and sits
+  a beat on every landing; the boost is his tongue, which sticks to
+  the nearest thing above him that he is under and pulls him up onto
+  it, a charge that the landing gives back; a pink ring marks where
+  it would stick; it takes the suns it touches and knocks a crow out
+  of its way. His sub-stage, about 88 m: rows beyond his leap, a
+  floor and two perches in turn, lily pads and bulrushes, rain,
+  crows further up. Rapunzel calls that a kiss will mend it; at the
+  balcony at its end he lands on the rail, leaps into her arms, she
+  kisses him, and the prince climbs on. By the bots as played nobody
+  gets further or less far (a good cautious run 2193 m, then 2205 m;
+  the kids 575 m and 495 m both times), and the kids get up the
+  frog's sub-stage more surely than up the son's; one baseline set
+  anew (a good bold run by one life, median 1217 m, then 1198 m).
+  `?at=240&spell=frog` shows it at the first balcony. A mistake
+  found on the way and mended: a web could catch him knocked out,
+  and the round stood still when the good fairy took him. His to say
+  after playing: the frog's looks and size, how the tongue feels
+  (its reach, 380 px, how far to a side, 170 px, the rows' distance,
+  `TONGUE` and `SPELLS.frog`), whether the ring is welcome, whether
+  rain is wanted every time, the order and how often, whether the
+  kiss should give a life, the lines. Known and left: no music of
+  its own, no flies or dragonflies (the plan's), the frog has no
+  croak on a leap; the art's budget is at 79.7 of 80 MB.
 - **Ideas noted, not asked for:** a life for every 100 suns; a visible
   hint that a tap on Rapunzel tells the story again (the settings' sign has
   WATCH AGAIN); the story's three looks faded in instead of ridden to;
@@ -1216,6 +1251,23 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The frog's spell (`element/spell-frog`, not merged) was seen here
+  in still pictures of a headless browser, the world and both scenes
+  stepped by hand (her frog trick in the same frames before and
+  after; the cast moment by moment; the tongue on one row: sitting,
+  the leap, the ring, the flick, the pull, the landing; the card and
+  the HUD; the rescue: the rail, the leap, the kiss, the prince),
+  and measured with the bots; not played, not seen moving, not on a
+  phone, nothing of it heard (the tongue, the kiss, his landing's
+  plop). To look at: whether the frog reads as the prince (the
+  crown) and is sweet at the phone's size, whether his slower rhythm
+  is fun or a brake, whether it is understood at once that a tap is
+  the tongue and that one has to be under the row, whether the ring
+  is seen, whether steering under a perch at the side is easy with
+  the thumb, how the pull feels (1700 px/s, a third of a second),
+  whether the kiss is seen in its 0.8 s, and frame times in the rain
+  with the pond's pieces.
 
 - The witch's spell (`element/spell-son`, not merged) was seen here
   in still pictures of a headless browser, the world and both scenes

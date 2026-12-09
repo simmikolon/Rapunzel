@@ -24,11 +24,27 @@ import { FLOW } from './flow.js';
 //   nozzleY, nozzleX  where his rocket's nozzle is over his feet while it burns, and how far behind the pole
 //            (art/lord.js: its row in the burning pose, its column)
 //   rocket  null, or his rocket's numbers (config.js ROCKET_*): accel, maxVy, burn, tap, shield
-//   neigh   how high the mount under him neighs (audio.js neigh, whinny: the hobby horse 1, the pony higher)
+//   neigh   how high the mount under him neighs (audio.js neigh, whinny: the hobby horse 1, the pony higher; 0: none,
+//            he croaks)
+//   crouch  how long he sits on what he has landed on before he pushes off (s; the pogo's moment unless said)
+//   tongue  null, or his tongue's numbers (TONGUE, updateTongue below)
+// `frog` is the prince under the witch's spell that does not wear off (spells.js): he leaps by himself as the pogo
+// bounces, lower, and sits a beat on every landing; his boost is his tongue, which pulls him up to the next thing
+// that will hold him. The sub-stage he climbs is laid for that (level.js makeSpellRow).
+//   reach   how far from his mouth it gets (px), `min`: what it sticks to is at least so far above his feet
+//   out, pull   how fast its tip flies out, and how fast it pulls him (px/s)
+//   over    it lets go of him so far over the thing (px): he drops onto it
+//   miss    with nothing in reach it flicks at the air and is back in so long (s), at no cost
+//   shield  while it pulls, and so long after, he knocks away what he touches (the boost's shield)
+//   mouth   where it comes out of him: px from his feet, to the side he faces and up (art/frog.js, the gaping pose)
+//   lick    it takes the suns within so far of it (px; world.js lick)
+//   side    what it sticks to is no further to his side than this (px): he has to be steered under it; `end`: and so far in from that thing's end
+export const TONGUE = { reach: 380, min: 110, out: 3000, pull: 1700, over: 8, miss: 0.28, shield: 0.25, mouth: [12, 88], lick: 34, side: 170, end: 50 };
 const ROCKET = { accel: ROCKET_ACCEL, maxVy: ROCKET_MAX_VY, burn: ROCKET_BURN, tap: ROCKET_TAP, shield: ROCKET_SHIELD };
 export const FIGURES = {
   prince: { art: 'prince', h: PLAYER_H, bodyW: PLAYER_BODY_W, w: PLAYER_W, jump: 1, rocket: null, halo: 150, wingX: 16, wingY: 138, backX: 8, neigh: 1 },
   lord: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: 1, rocket: ROCKET, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34, neigh: 1.3 },
+  frog: { art: 'frog', h: 112, bodyW: 48, w: 136, jump: 0.82, rocket: null, tongue: TONGUE, crouch: 0.24, halo: 120, wingX: 18, wingY: 78, backX: 8, neigh: 0 },
   kid: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: KID_JUMP, rocket: null, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34, neigh: 1.3 },
 };
 
@@ -47,7 +63,7 @@ export class Player {
   }
 
   // Who he is from now on (FIGURES): the world says so at a room's door.
-  be(who) { this.who = who; this.fig = FIGURES[who]; this.h = this.fig.h; this.bodyW = this.fig.bodyW; }
+  be(who) { this.who = who; this.fig = FIGURES[who]; this.h = this.fig.h; this.bodyW = this.fig.bodyW; this.tongue = null; this.thrusting = false; }
 
   reset(x, y) {
     this.x = x; this.y = y; this.prevY = y;
@@ -90,6 +106,7 @@ export class Player {
     this.wasHeld = false;          // the boost was held in the step before
     this.sinceBurn = 9;            // seconds since it last burned
     this.trailT = 0;               // paces its sparks
+    this.tongue = null;            // the frog's tongue while it is out: { state: 'out' | 'pull' | 'miss', t, on, dx, len } (updateTongue)
   }
 
   get feetY() { return this.y; }
@@ -134,7 +151,8 @@ export class Player {
     if (this.frozen) { this.vx = 0; this.vy = 0; if (this.landedOn) this.y = this.landedOn.y; this.sx = approach(this.sx, 1, 14, dt); this.sy = approach(this.sy, 1, 14, dt); return; }
 
     // --- Horizontal control -------------------------------------------------
-    const axis = this.state === 'standing' || this.state === 'dead' ? 0 : input.axis;
+    const sits = this.fig.crouch && this.state === 'bouncing';      // (the frog on what he has landed on: he sits there, and only turns)
+    const axis = this.state === 'standing' || this.state === 'dead' || sits ? 0 : input.axis;
     const top = input.usingTilt ? TILT_SPEED : MOVE_SPEED;
     const targetVx = axis * top;
     if (this.shoved > 0) {
@@ -147,9 +165,11 @@ export class Player {
       this.vx = moveToward(this.vx, 0, MOVE_DECEL * dt);
     }
     if (Math.abs(this.vx) > 40) this.facing = sign(this.vx);
+    if (sits && input.axis) this.facing = sign(input.axis);
 
     // --- Boost (tap), or the rocket (held) -------------------------------------
     if (this.fig.rocket) this.updateRocket(dt, input);
+    else if (this.fig.tongue) this.updateTongue(dt, input);
     else if (this.state !== 'standing' && this.state !== 'dead' && this.state !== 'bonk' && input.consumeBoost()) {
       this.tryBoost();
     }
@@ -168,7 +188,7 @@ export class Player {
           this.x += this.landedOn.x - this.landedOn.prevX;
           this.landedOn.prevX = this.landedOn.x;
         }
-        if (this.stateT >= 0.075) {
+        if (this.stateT >= (this.fig.crouch || 0.075)) {
           this.vy = this.jumpVy(this.bounceVy);
           this.setState('jumping');
           this.sx = 0.78; this.sy = 1.28;
@@ -244,6 +264,7 @@ export class Player {
   // fairyRescue.)
   carry(platform, wait = false, above = CARRY_ABOVE) {
     this.carried = { platform, t: 0, wait, above, there: false, thereT: 0 };
+    this.heldBy = null; this.wriggle = 0;      // (out of a web, if he hung in one: the bubble has him now)
     this.vx = 0; this.vy = 0;
     this.landedOn = null;
     this.salto = null; this.sway = false; this.flip = 0;
@@ -419,6 +440,67 @@ export class Player {
     this.world.audio.rocket(1);      // it is heard for as long as it burns (audio.js: it stops by itself when this does)
   }
 
+  // The tongue (the frog's: the prince under the witch's spell, spells.js). A tap flicks it at the nearest thing
+  // above him that will hold him, within reach of his mouth (world.js tongueTarget): it sticks there and pulls
+  // him straight up onto it, for a charge of the boost, knocking away what is in his way as under the boost's
+  // shield. With nothing in reach it flicks at the air and is back, at no cost. Not while he sits crouched on
+  // what he has landed on, and not with his head just bumped.
+  get mouth() { const m = this.fig.tongue.mouth; return [this.x + this.facing * m[0], this.y + m[1]]; }
+  // It is seen: out of his mouth, as long as his mouth is under what it sticks to (the last of the way up he swings himself).
+  get tongueOut() { const tg = this.tongue; return !!tg && (tg.state === 'miss' || this.tongueTip[1] > this.mouth[1] + 14); }
+  // Where its tip is, in the world: on its way out, stuck, or licking the air.
+  get tongueTip() {
+    const tg = this.tongue, T = this.fig.tongue, [mx, my] = this.mouth;
+    if (tg.state === 'miss') { const k = Math.sin(Math.PI * clamp(tg.t / T.miss, 0, 1)) * T.reach * 0.5; return [mx + this.facing * 0.35 * k, my + 0.94 * k]; }
+    const gx = tg.on.x + tg.dx, gy = tg.on.y;
+    if (tg.state === 'pull') return [gx, gy];
+    const d = Math.hypot(gx - mx, gy - my) || 1, k = Math.min(1, tg.len / d);
+    return [mx + (gx - mx) * k, my + (gy - my) * k];
+  }
+  updateTongue(dt, input) {
+    const T = this.fig.tongue, w = this.world;
+    let tg = this.tongue;
+    const can = this.state !== 'standing' && this.state !== 'dead' && this.state !== 'bonk' && this.state !== 'bouncing' && this.state !== 'hurt';
+    if (!tg) {
+      if (!can || !input.consumeBoost() || this.boostCooldown > 0) return;
+      const at = w.tongueTarget(this);
+      if (at && this.boost < 1) { w.audio.boostEmpty(); this.boostDenied = 0.3; return; }
+      this.boostCooldown = BOOST_COOLDOWN;
+      if (!at) { this.tongue = { state: 'miss', t: 0, on: null, dx: 0, len: 0 }; w.onTongue(this, null); return; }
+      this.boost -= 1;
+      this.facing = sign(at.x - this.x) || this.facing;
+      tg = this.tongue = { state: 'out', t: 0, on: at.on, dx: at.x - at.on.x, len: 0 };
+      this.landedOn = null;
+      w.onTongue(this, at.on);
+    }
+    tg.t += dt;
+    if (tg.state === 'miss') { if (tg.t >= T.miss) this.tongue = null; return; }
+    if (this.state === 'dead' || this.state === 'hurt' || !tg.on.landable) { this.tongue = null; return; }      // (let go: what it stuck to is gone, or he is)
+    const gx = tg.on.x + tg.dx, gy = tg.on.y;
+    this.boostCooldown = Math.max(this.boostCooldown, 0.06);      // (the HUD's button is pressed in while it is out)
+    if (tg.state === 'out') {
+      const [mx, my] = this.mouth;
+      tg.len += T.out * dt;
+      this.vy = Math.max(this.vy, GRAVITY * dt);                  // (he hangs in the air for the moment it flies: the step below takes gravity off again)
+      if (tg.len < Math.hypot(gx - mx, gy - my)) return;
+      tg.state = 'pull'; w.onTongueStuck(this, tg.on);
+    }
+    // pulled: straight to a place just over it, and dropped there
+    const ty = gy + T.over, dx = gx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy), step = T.pull * dt;
+    this.shield = Math.max(this.shield, T.shield);
+    this.landedOn = null;
+    if (this.state !== 'jumping') this.setState('jumping');
+    this.vx = 0; this.vy = GRAVITY * dt;                          // (he is moved here: the step below adds nothing)
+    if (d <= step) {
+      this.x = gx; this.y = ty; this.vy = 0; this.tongue = null;
+      this.setState('falling');
+      this.sx = 1.2; this.sy = 0.82;
+      return;
+    }
+    this.x += dx / d * step; this.y += dy / d * step;
+    this.sx = 0.86; this.sy = 1.18;
+  }
+
   // World detected the feet crossing a platform surface while falling.
   land(platform) {
     if (!platform.jumpedOn()) return;
@@ -426,6 +508,7 @@ export class Player {
     this.vy = 0;
     this.landedOn = platform;
     if (this.salto) { this.salto = null; this.flip = 0; }
+    this.tongue = null;
     platform.prevX = platform.x;
     this.bounceVy = platform.bounceVy;
     this.setState('bouncing');
@@ -532,7 +615,7 @@ export class Player {
   // A life more (the good fairy, World.fairyRescue): he is himself again where he is, with all his hearts and the
   // boost full, and whatever carries him on has him from here.
   revive() {
-    this.state = 'falling'; this.stateT = 0;
+    this.state = 'falling'; this.stateT = 0; this.tongue = null;
     this.hearts = MAX_HEARTS; this.boost = BOOST_CHARGES; this.boostCooldown = 0;
     this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.chain = 0; this.shoved = 0;
     this.sx = 1; this.sy = 1;
@@ -545,10 +628,11 @@ export class Player {
   // --- Rendering ----------------------------------------------------------------
   pose() {
     if (this.thrusting && this.state !== 'dead' && this.state !== 'hurt') return 'boosting';
+    if (this.tongue && this.state !== 'dead' && this.state !== 'hurt') return this.tongueOut ? 'boosting' : 'jumpUp';      // (the frog with his mouth open)
     switch (this.state) {
-      case 'bouncing': return this.stateT < 0.04 ? 'bounceDown' : 'bounceUp';
-      case 'jumping': return this.vy > 350 ? 'jumpUp' : 'standing';
-      case 'falling': return this.vy < -250 ? 'falling' : 'standing';
+      case 'bouncing': return this.stateT < (this.fig.crouch ? 0.09 : 0.04) ? 'bounceDown' : 'bounceUp';
+      case 'jumping': return this.vy > 350 || this.fig.tongue ? 'jumpUp' : 'standing';      // (the frog is stretched out all the way up and spread out all the way down: 'standing' is him sitting)
+      case 'falling': return this.vy < -250 || this.fig.tongue ? 'falling' : 'standing';
       case 'boosting': return 'boosting';
       case 'bonk': return this.gentle ? 'falling' : 'hurt';
       case 'held': return 'falling';
@@ -632,6 +716,13 @@ export class Player {
       if (fx === 'star') g.blit(sil, x, sy, { ...opts, alpha: 0.25, tint: rainbow(t * 1.2 + 0.5), blend: 'add' });   // and a wash of colour over him
     };
     body(0);
+    if (F.tongue && this.tongueOut && this.state !== 'dead') {
+      // the frog's tongue, out of his open mouth to where its tip is: two art pixels thick, a knob at its end
+      const [mx, my] = this.mouth, [tx, ty] = this.tongueTip, x0 = cam.sx(mx), y0 = cam.sy(my), x1 = cam.sx(tx), y1 = cam.sy(ty);
+      g.line(x0, y0, x1, y1, TONGUE_LOOK.shade, 12, alpha);
+      g.line(x0, y0, x1, y1, TONGUE_LOOK.pink, 8, alpha);
+      g.rect(x1 - 10, y1 - 10, 20, 20, TONGUE_LOOK.pink, alpha); g.rect(x1 - 6, y1 - 8, 8, 4, TONGUE_LOOK.hi, alpha);
+    }
     if (this.heldBy) this.heldBy.drawFront(g, cam, this);     // the threads that hold him
     // Draw the wrap-around twin when near the screen edge (not in a room with walls).
     if (this.world.walls) return;
@@ -640,6 +731,8 @@ export class Player {
   }
 }
 
+// The frog's tongue as it is drawn out (the pink of his open mouth, art/frog.js).
+const TONGUE_LOOK = { pink: '#ff8fa8', shade: '#d8607e', hi: '#ffc6d2' };
 // The four sides a rim is drawn to.
 const RIM = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 // The cap's options on its draw call: his own, mirrored where he is.
