@@ -992,7 +992,12 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   check's steps as well; not mended. On `element/spell-son` (49 with
   `spell.mjs`, and `identity.sh`; three rows at once) all passed but
   `wisp.mjs` at its count and `lessons.mjs` at the ring about the
-  crow. The checks
+  crow. On `element/spell-frog` (50 with `frog.mjs`, and
+  `identity.sh`; three rows at once) all passed but `wisp.mjs` at its
+  count and, once, `tips.mjs` (its round is another one every time:
+  in this one he had come down on a creature by himself before BOOST
+  was asked for, and nine of its steps went astray; alone it passed
+  two times of two). The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with

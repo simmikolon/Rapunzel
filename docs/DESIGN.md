@@ -9874,4 +9874,9 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   stepped by hand (the same frames of her trick before and after;
   the cast, the tongue and the kiss moment by moment), and measured
   with the bots; not played, not seen moving, not on a phone,
-  nothing of it heard.
+  nothing of it heard. All the checks were run on the branch (50
+  with `frog.mjs`, three rows at once, and `identity.sh`: the same
+  five times against the baselines as they are now): all pass but
+  `wisp.mjs` at its count, as on `master`, and `tips.mjs` once (a
+  round in which he had come down on a creature by himself before
+  BOOST was asked for; alone it passed two times of two).
