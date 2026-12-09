@@ -19,8 +19,8 @@ const check = (name, ok, info = '') => { if (!ok) failed++; console.log(`${ok ? 
 const KEY = 'bouncealot.web.v1';
 const device = (touch = true) => browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: +(process.env.DSF || 1), hasTouch: touch });
 // A visit: `query` after the `?` (none: a plain start), `save` what the device has kept before it (the stories
-// told, so that the title comes at once).
-const TOLD = { origin: 1, story: 1, storyAt: Date.now() };
+// told and the controls asked, so that the title comes at once).
+const TOLD = { origin: 1, story: 1, storyAt: Date.now(), ctl: 1 };      // (and how he wants to steer has been asked: controls.js)
 const open = async (context, query = '', save = TOLD) => {
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.message));

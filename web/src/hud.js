@@ -220,6 +220,7 @@ export class HUD {
       }
     }
     if (mode === 'stats') zones.push(...this.game.stats.zones());
+    if (mode === 'controls' && this.game.controls) zones.push(...this.game.controls.zones());      // (the scene in which the controls are chosen and tried, controls.js)
     if (mode === 'towers') {
       const L = towersLayout(this.game.staged);
       zones.push(L.back, L.play, ...L.tabs);

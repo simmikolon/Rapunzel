@@ -6,7 +6,10 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-09, `master` at "Merge cleanup/title-no-endless" (the
+As of 2026-12-09, `master` at "Merge element/choose-controls" (the
+controls, chosen and tried: a device with a touch screen is asked once,
+at a start, how it wants to steer, in a scene where each way and the
+boost are tried; before it "Merge cleanup/title-no-endless", the
 title names no mode: the word ENDLESS is gone from over PLAY; before it
 "Merge gameplay/endless-only", one mode: the endless climb is the game,
 the towers out of the menu, the tower's doors always open, and, with
@@ -81,13 +84,40 @@ screen: a picture of the tower with her balconies on the way,
 the weather to choose, his best and how often he reached her in one
 climb, and CLIMB. STATS
 shows what he has done in all his rounds, STORY tells how the game began
-(a device's first start tells it too). A splash is up while the game
-starts. Music plays under all of it, a piece for each place and for what
-happens. Live at <https://www.bouncealot.de> (landing page at `/`, the
+(a device's first start tells it too). A device with a touch screen is
+asked once, at a start before the title, how it wants to steer: a scene
+on a lawn with nothing on it where each way and the boost are tried. A
+splash is up while the game starts. Music plays under all of it, a piece
+for each place and for what happens. Live at <https://www.bouncealot.de> (landing page at `/`, the
 game at `/play/`). The iOS shell around the same `web/` folder runs on
 Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The controls, chosen and tried** (`element/choose-controls`;
+  decision log, 2026-12-09, the second entry; `web/src/controls.js`,
+  `main.js` mode `controls`; `tools/checks/controls.mjs`): Simon's
+  idea: at the first start the game should ask how one wants to steer
+  (it is hidden in the settings and nobody knows at the beginning),
+  not in the tutorial but in a short scene of its own where one
+  chooses and tries it, and the boost; an empty scene, no branches, no
+  tower. So a device with a touch screen is shown a scene once, on a
+  plain start before the title (after how it began on a first start; a
+  device started before is asked once too): a sign headed CHOOSE YOUR
+  CONTROLS with a board to each way (TAP, SWIPE, TILT, as the settings
+  call them) and what the chosen one means, and under it a lawn with
+  nothing on it but the grass and the trees, where he hops and is
+  steered and boosted as in a round. The board tapped is the way from
+  then on and is kept. The lessons' pictures say what to try (right,
+  left, the boost) and two stars on the sign turn gold; DONE is there
+  from the start. He hops lower than in a round so that the picture
+  stands; a boost takes the picture up with him. TILT has its
+  sensitivity's row there. With keys nothing is asked. `?controls=1`
+  shows it on a visit (in the app `-gameQuery "controls=1"`); TRY THEM
+  OUT on the settings' sign shows it again. No new art, nothing in the
+  simulator (`identity.sh`: the same). Simon had its pictures and what
+  was decided, and had it merged. A check that starts plainly in a
+  phone's window keeps `ctl: 1` beforehand, or the scene comes first.
 
 - **One mode: the endless climb is the game** (`gameplay/endless-only`,
   on top of `gameplay/endless-forest`, both in one merge; decision
@@ -811,6 +841,18 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The controls' scene, what is left:** Simon had it merged
+  without a word on what was put to him: so the place
+  (before the title; behind the first PLAY was the other choice), the
+  words (the heading, the boards' names, the two lines) and that
+  devices started before are asked once too stand as built, and are
+  his to say after playing; so are whether his lower hop feels like
+  the game and whether the pictures are welcome or too much of a
+  lesson. Known and left: the lean was tried on no device, nor the
+  browser's prompt for it on an iPhone; the scene has no music of its
+  own (the signs' ballad plays); Lord Springalot's is the same but for
+  "hold".
+
 - **One mode, what is left:** put to Simon and left as it is ("all of
   it fits"): the screen behind PLAY, though it has one choice (PLAY
   could begin the climb at once, the weather going to the settings,
@@ -937,7 +979,17 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   by her nest (three runs of three then; of four more it failed two
   on the branch below and one on this); on `cleanup/title-no-endless`
   (the same 47; the run of the merge of 2026-12-09) all passed but
-  `wisp.mjs` at its count. The checks
+  `wisp.mjs` at its count. On `element/choose-controls` (48 with
+  `controls.mjs`, and `identity.sh`; three rows at once; the run of
+  the second merge of 2026-12-09) all passed
+  but `wisp.mjs` at its count and, once each, `waves.mjs` (the witch's
+  setting out; alone it passed three times of three) and
+  `rapunzel.mjs`, which fails by chance, on `master` too: of six runs
+  alone it failed three there (two with a lantern above her balcony
+  before the tower grows, one at her gift), and two of ten on the
+  branch (the lantern both times). A lantern rolled into a row under
+  her balcony rises all the time, by the page's own clock between the
+  check's steps as well; not mended. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
@@ -1133,6 +1185,22 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The controls' scene (`element/choose-controls`) was
+  seen here in still pictures of a headless browser, the scene stepped
+  by hand in a phone's window (TAP, SWIPE, TILT with its row, keys,
+  Lord Springalot, a boost high up, the settings' sign with its new
+  row), and its touches were sent by the check; not played, not seen
+  moving, not on a phone. The lean was not tried on a device at all
+  (a headless browser has no sensor: the check sends an angle), nor
+  the browser's prompt for it on an iPhone; its sounds (the sign, a
+  plop for a side, a chime for a star) were not heard. To look at:
+  whether the scene comes at the right moment after the story,
+  whether the three boards are understood without reading, whether
+  the hand at the screen's edge is seen, how tilt feels on the lawn
+  with nothing to aim at, and whether the picture going up with a
+  boost is pleasant or a lurch. Simon had the pictures and had it
+  merged; whether he had played it he did not say.
 
 - One mode (`gameplay/endless-only`) was seen here in still pictures
   of a headless browser (the title and the screen behind PLAY in a
