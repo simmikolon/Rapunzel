@@ -1177,6 +1177,12 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   (`SNOW`, 1.12), if they should come closer or stay further back.
 - **The landing page's tower** still ends in the lawn as it did: it has
   no plinth and no gate (its lawn is a CSS strip).
+- **The witch's spells, an idea to take up** (`docs/plans/transformations.md`,
+  on `docs/witch-transformations`; Simon, 2026-12-09): at Rapunzel's
+  balcony on the way the witch's spell lasts a stretch, and he climbs it
+  as somebody else (Lord Springalot after the bubble, the frog whom
+  Rapunzel kisses back, the good fairy; more forms proposed there).
+  Nothing built; the plan says what is his to say and where to begin.
 - **Ideas noted, not asked for:** a life for every 100 suns; a visible
   hint that a tap on Rapunzel tells the story again (the settings' sign has
   WATCH AGAIN); the story's three looks faded in instead of ridden to;
