@@ -1,7 +1,9 @@
 # Plan: the witch's spells (a climb as somebody else)
 
-An idea, written down so that it is not lost (Simon, 2026-12-09). Nothing
-of it is built; what is decided and what is his to say is marked.
+An idea, written down so that it is not lost (Simon, 2026-12-09). Its
+first step is built (the frame, and Lord Springalot after the bubble:
+`element/spell-son`, not merged; "Built", below); the rest is a plan,
+and what is decided and what is his to say is marked.
 
 ## Simon's idea
 
@@ -207,7 +209,7 @@ Around all of them:
 1. **The frame with Lord Springalot after the bubble**
    (`element/spell-son`): when a spell comes, the sub-stage as a place
    of its own, its end at Rapunzel, her balconies counted on from there.
-   Of the form only the bubble above is new.
+   Of the form only the bubble above is new. **Built** (below).
 2. **The frog and Rapunzel's kiss** (`element/spell-frog`): new art, the
    tongue, a sub-stage laid for it.
 3. **The tiny prince in the chimney** (`element/spell-chimney`): the
@@ -226,3 +228,51 @@ Around all of them:
 - Which form comes first, if not Lord Springalot.
 - The fairy's game: the lantern flight, the wand's trail, the dance,
   or another.
+
+## Built: the frame, and the son to the rescue (2026-12-09)
+
+`element/spell-son`, not merged (`web/src/spells.js`;
+`tools/checks/spell.mjs`; the decision log's third entry of that day
+has the why and the numbers). Simon gave a free hand, so his questions
+above were decided for now, each one number or one table to change:
+
+- **How often:** at every second of her balconies on the way from the
+  second on (about 620, 1610, 2960 m; `SPELLS.from`, `every`). With a
+  second form this becomes the bag proposed above.
+- **The sub-stage's length and her balconies after it:** otherwise than
+  proposed. The chase ends where the next stretch's rest begins (87 to
+  90 m on) at a balcony of hers of its own, and her balconies on the
+  way stay where they were: the journey's chapters end at them, and
+  what is met above a chase is unchanged. A spell is one more time at
+  her balcony, not a nearer one.
+- **A place of its own, by rules and not by hand:** the chase is the
+  tower outside with rows of its own, laid for a rocket (rows just
+  beyond a bounce and never out of the picture under a missed flight;
+  a floor and two perches in turn; a landing fills the tank; suns
+  along the way; crows and nobody else; no door, no power-up, no
+  storm). Its scenery is the wood it lies in.
+- **Seen first:** the scene in which it is cast (her bubble goes up
+  out of the picture with the tower's top, the prince calling for his
+  son, who comes up on his rocket), a toast, the son's word, a card
+  ROCKET with the boost's picture until he has burned it (up a moment
+  after his word, so that the bubble ahead is seen first); the HUD's
+  lives are his head. The card comes every time, not only the first.
+- **The goal in the picture:** the bubble waits over the first row and
+  over every floor and floats on up when he has come up to it; at the
+  end it hangs by her roof.
+- **The end:** he lands on her balcony, his rocket takes him to the
+  bubble, it bursts, father and son by Rapunzel; hearts and suns (no
+  life: with one every climb was longer, by the bots); the son says
+  goodbye and is off on his rocket (the high five and the ride down
+  the braid were left for what is drawn already); the witch's trick
+  there is never the bubble.
+- **Hearts, lives, the fairy; no doors; measured:** as the frame says.
+
+What the frame gives the next form: `spellAt` (which balcony casts
+what), `level.js` planSpell and makeSpellRow (a sub-stage's rows,
+keyed by the spell's kind), `world.js` beginSpell and endSpell (who
+climbs, and back), `top.extra` (a balcony of the spell's own, with the
+ones on the way untouched), the scene's `spell` and `rescue`, the
+simulator's line. The frog needs of it: its figure in `FIGURES`, a
+`makeSpellRow` of its own, the two middles of the scene (the kiss),
+and art.

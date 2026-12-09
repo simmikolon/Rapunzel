@@ -26,9 +26,10 @@ export const SPELLS = {
     who: 'lord',       // who climbs (player.js FIGURES)
     trick: 'bubble',   // the trick of hers it follows from (finale.js TRICKS)
     min: 6000,         // the chase is this long at the least (px); it ends where a stretch's rest begins (level.js spellEnd): 90 m as the woods lie
-    row: 695,          // its rows are about this far apart (px): just beyond a bounce (648), so every hop wants the rocket; and no further, so that
-                       // wherever a flight ends a row is still within the picture under him (he may be 714 px over what he comes down on)
-    jitter: 12,        // ... give or take (px; the last one stands where the chase ends)
+    row: 695,          // its rows are this far apart at the most (px; about 660 to 695 as the chase's length falls): beyond a bounce (648), so every hop
+                       // wants the rocket; and no further, so that a flight that ends just under a row still has the one below it within the
+                       // picture (he may be 714 px over what he comes down on)
+    jitter: 6,         // ... give or take (px; the last one stands where the chase ends)
     floors: 3,         // every third row is a floor across the width, counted down from the last; the others are perches at a side
     perch: 1.04,       // a perch's length, of a long branch's
     suns: 5,           // suns from a row up to the next, along the way a rocket flies it
@@ -52,7 +53,9 @@ export const SPELLS = {
       lines: ['Help!', 'Up here!', 'Son!', 'Hurry!', 'Whoa!', 'Mind the crows!', 'Higher!'],
     },
     // the card that says what the rocket is for, each time a chase begins (hud.js drawTip, its picture drawHint)
-    card: { burn: 0.45, wait: 7, cheer: 1.1 },      // gone once he has burned so long (s), or after so long; "That's it!" so long
+    // It comes once his word is said (the bubble ahead is seen first, and the word is not over the card's pictures); who has burned
+    // the rocket by then is not told.
+    card: { after: 1.7, burn: 0.45, wait: 7, cheer: 1.1 },      // up after so long (s); gone once he has burned so long, or after so long; "That's it!" so long
     toast: 'Lord Springalot to the rescue!',
     hello: ['On it, Dad!', 'Hold on, Dad!', 'Coming, Dad!', "I've got this!"],      // he, as he sets out
   },
@@ -82,7 +85,7 @@ export class Chase {
     this.hidden = false;       // the scene at Rapunzel's balcony shows the bubble itself (finale.js `rescue`)
     this.seen = 0;             // how long he has been as high as the floor it waits over (s)
     this.sparkT = 0;
-    this.card = { state: 'show', t: 0, burn: 0 };      // (hud.js drawTip: { kind: 'rocket', state })
+    this.card = { state: 'wait', t: 0, burn: 0 };      // wait, show, cheer, gone (hud.js drawTip: { kind: 'rocket', state })
   }
   get last() { return this.at >= this.stations.length - 1; }
   // Rapunzel's balcony stands (level.js makeRow): the last station is by its roof, on the side `side`.
@@ -90,13 +93,15 @@ export class Chase {
   update(dt, world) {
     const B = this.S.bubble, pl = world.player, C = this.card;
     this.t += dt;
-    // the card: up until he has burned the rocket for a moment, or it has been up long enough
-    if (C.state === 'show') {
+    // the card: up a moment after the chase has begun, until he has burned the rocket for a moment or it has been up long enough
+    const K = this.S.card;
+    if (C.state === 'wait' || C.state === 'show') {
       C.t += dt;
       if (pl.thrusting) C.burn += dt;
-      if (C.burn >= this.S.card.burn) { C.state = 'cheer'; C.t = 0; }
-      else if (C.t >= this.S.card.wait) C.state = 'gone';
-    } else if (C.state === 'cheer' && (C.t += dt) >= this.S.card.cheer) C.state = 'gone';
+      if (C.state === 'wait') { if (C.burn >= K.burn) C.state = 'gone'; else if (C.t >= K.after) { C.state = 'show'; C.t = 0; } }
+      else if (C.burn >= K.burn) { C.state = 'cheer'; C.t = 0; }
+      else if (C.t >= K.wait) C.state = 'gone';
+    } else if (C.state === 'cheer' && (C.t += dt) >= K.cheer) C.state = 'gone';
     // the bubble: on to the next station a moment after he has come up to its floor, or when he comes too near
     // (never from the last: there it waits for him)
     let s = this.stations[this.at];

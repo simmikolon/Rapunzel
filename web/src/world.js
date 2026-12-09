@@ -1097,7 +1097,7 @@ export class World {
     const pl = this.player, n = this.hinting ? this.tips.now : null, ok = this.started && !this.over && pl.alive && !pl.carried;
     if (n) return ok ? n : null;
     const c = this.spell && !this.topReached ? this.spell.card : null;
-    return c && c.state !== 'gone' && ok ? { kind: 'rocket', state: c.state, t: c.t } : null;
+    return c && (c.state === 'show' || c.state === 'cheer') && ok ? { kind: 'rocket', state: c.state, t: c.t } : null;
   }
   // Whoever runs the round says whether its hints are given, for a world that is not set up anew (reset does it too).
   hints(taught) { this.taught = taught; this.tips.reset(taught); }

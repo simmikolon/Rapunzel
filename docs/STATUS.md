@@ -989,7 +989,10 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   before the tower grows, one at her gift), and two of ten on the
   branch (the lantern both times). A lantern rolled into a row under
   her balcony rises all the time, by the page's own clock between the
-  check's steps as well; not mended. The checks
+  check's steps as well; not mended. On `element/spell-son` (49 with
+  `spell.mjs`, and `identity.sh`; three rows at once) all passed but
+  `wisp.mjs` at its count and `lessons.mjs` at the ring about the
+  crow. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
@@ -1177,14 +1180,34 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   (`SNOW`, 1.12), if they should come closer or stay further back.
 - **The landing page's tower** still ends in the lawn as it did: it has
   no plinth and no gate (its lawn is a CSS strip).
-- **The witch's spells, an idea to take up** (`docs/plans/transformations.md`,
-  on `docs/witch-transformations`; Simon, 2026-12-09): at Rapunzel's
-  balcony on the way, now and then, the witch's spell does not wear
-  off, and he climbs a sub-stage of its own, laid for the form, as
-  somebody else until he reaches Rapunzel again, who turns him back
-  (Lord Springalot after the bubble, the frog whom she kisses, the good
-  fairy, the tiny prince in the chimney; more forms proposed there).
-  Nothing built; the plan says what is his to say and where to begin.
+- **The witch's spell, the son to the rescue, built and not merged**
+  (`element/spell-son`, on top of `docs/witch-transformations`;
+  decision log, 2026-12-09, the third entry; `web/src/spells.js`;
+  `tools/checks/spell.mjs`; the plan is
+  `docs/plans/transformations.md`, of which it is the first step and
+  the frame): Simon, with the plan before him: let us take up Lord
+  Springalot, a free hand. At every second of Rapunzel's balconies on
+  the way from the second on (about 620, 1610, 2960 m) the witch's
+  bubble does not set the prince down: it goes up out of the picture
+  with the tower's top, and Lord Springalot comes up on his rocket
+  and climbs after it, a chase of about 90 m laid for a rocket (rows
+  just beyond a bounce, a floor and two perches in turn, the tank
+  full with every landing, suns along the way, crows further up, the
+  bubble with the prince ahead of him), to a balcony of hers of its
+  own, where he pops the bubble; then the prince climbs on. Her
+  balconies on the way stand where they stood. By the bots as played
+  nobody gets further or less far (a good cautious run 2125 m, then
+  2193 m; the kids 495 m and 575 m both times); one baseline set
+  anew (a good bold run by one life, median 1062 m, then 1217 m).
+  `?at=240&spell=son` shows it at the first balcony, `?spell=0` is
+  the tower without. His to say after playing: how often (every
+  second balcony for now), the chase's length, whether a landing
+  that fills the tank makes it too easy, whether the balcony at its
+  end should give a life (it gives hearts and suns: with a life
+  every climb was longer), the lines, and which form comes next (the
+  plan: the frog and Rapunzel's kiss). Known and left: no music of
+  its own; the kid bots lose a life in every second chase (they run
+  the tank dry in the air); a chase is outside only.
 - **Ideas noted, not asked for:** a life for every 100 suns; a visible
   hint that a tap on Rapunzel tells the story again (the settings' sign has
   WATCH AGAIN); the story's three looks faded in instead of ridden to;
@@ -1193,6 +1216,22 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The witch's spell (`element/spell-son`, not merged) was seen here
+  in still pictures of a headless browser, the world and both scenes
+  stepped by hand (the bubble closing round him and going up, the son
+  coming up on his rocket, the chase's start with its card, the
+  bubble over a row and floating on, a floor, the end with the bubble
+  by her roof, the rescue moment by moment, the goodbye), and
+  measured with the bots; not played, not seen moving, not on a
+  phone, nothing of it heard (the rocket, the bubble's pop, the
+  voices). To look at: whether it is understood at once that the son
+  is played now and that the bubble is the goal, whether a hop from
+  row to row with the rocket feels good on the phone (a short hold is
+  enough; a long one flies past a row), whether the perches at the
+  sides are found, whether the bubble's lines are sweet or too many,
+  whether the scenes are too long the second time, and how the son's
+  rocket reads in the scene.
 
 - The controls' scene (`element/choose-controls`) was
   seen here in still pictures of a headless browser, the scene stepped

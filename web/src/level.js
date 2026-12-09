@@ -874,7 +874,7 @@ export class Level {
   // side: a perch's (-1 left, 1 right), x: where one stands on it, about }. Every `floors`-th is a floor, counted
   // down from the last, which is the one under Rapunzel's balcony; the perches take sides in turn.
   planSpell(kind, from) {
-    const S = SPELLS[kind], r = this.rngSpell, to = this.spellEnd(from, kind), n = Math.max(2, Math.round((to - from) / S.row)), step = (to - from) / n;
+    const S = SPELLS[kind], r = this.rngSpell, to = this.spellEnd(from, kind), n = Math.max(2, Math.ceil((to - from) / S.row)), step = (to - from) / n;      // (rows `row` apart at the most)
     const rows = [];
     let side = r.sign();
     for (let k = 1; k <= n; k++) {

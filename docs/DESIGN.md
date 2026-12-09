@@ -627,6 +627,50 @@ is a pool to draw from, not a promise.
   `?rapunzel=0` the tower without her balconies (to compare).
   `tools/checks/rapunzel.mjs`; the numbers in the decision log
   (2026-12-07).
+  ✅ The witch's spell, the son to the rescue (`src/spells.js` SPELLS,
+  spellAt, Chase; `level.js` spellDue, spellEnd, planSpell,
+  makeSpellRow; `world.js` beginSpell, spellRoof, endSpell;
+  `finale.js` `spell`, `rescue`, SON, SON_LINES; `element/spell-son`,
+  built 2026-12-09, not merged; the plan is
+  `docs/plans/transformations.md`, of which it is the first step and
+  the frame for the others). At every second of her balconies on the
+  way from the second on (at about 620, 1610, 2960 m) the witch's
+  bubble does not set the prince down: it goes up with the tower's
+  top and out of the picture, he knocking on its wall and calling
+  for his son, and Lord Springalot comes up from under the picture
+  on his rocket and climbs after it. The sub-stage, the chase, is
+  laid for a rocket: from the floor under that balcony to where the
+  next stretch's rest begins (about 90 m, one wood), rows 660 to
+  695 px apart, just beyond a bounce, so every hop wants the rocket,
+  and never so far that a flight ended under a row has the row below
+  it out of the picture; a floor across the width and two long
+  perches at the sides in turn; suns along the way that is flown, a
+  heart on a floor if he is missing one, crows in the way from the
+  fifth row on; no witch, no stork, no storm, no door, no power-up,
+  nothing small and nothing that crumbles. A landing fills his tank
+  there. The bubble is ahead of him: it waits over the first row and
+  over every floor, the prince calling from it, floats on up a
+  moment after he has come up to it, and hangs by Rapunzel's roof at
+  the end. A card says ROCKET and how to hold it, with the lessons'
+  picture of the boost, until he has burned it. The chase ends at a
+  balcony of hers of its own, 90 m on: he lands on it, his rocket
+  takes him up to the bubble, it bursts, father and son stand by
+  her; she fills the hearts and gives suns (no life there: measured,
+  a life makes every climb longer), the son says goodbye and is off
+  on his rocket, and the witch's trick, the tower's growth and the
+  climb are the prince's again. Her balconies on the way stand where
+  they stood, so the woods' chapters end at them as before. She is
+  reached there as anywhere (the count in a climb, the stats); the
+  stars on the picture behind PLAY count her balconies on the way
+  only. Lives, hearts and the good fairy are his father's: a fall
+  costs a life and she brings the son back. No new art: the bubble
+  is the treasury's in the witch's colour, the prince his own
+  sprite, the son and his flame what there is. `?spell=son` casts
+  it at every balcony (`?at=240&spell=son`), `?spell=0` never; in
+  the simulator the bots climb the chase as the son, the report has
+  a line for it, and `TUNE='{"spells":{"on":false}}'` is the tower
+  without. `tools/checks/spell.mjs`; the numbers in the decision
+  log (2026-12-09, the third entry).
   🔜 open: the towers' stages; Rapunzel on the way is to be played
   (seen in still pictures only, nothing of it heard): whether a life
   each time is too much (a good bot's climb hardly ends with it),
@@ -2783,6 +2827,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | A first climb's hints | `TIPS` in `src/tips.js`: the first card 0.5 s after GO (`wait`), 2.2 s between a hint's end and the next (`gap`), a press counts 0.35 s after time has stopped (`ready`), the card says "That's it!" for 1.3 s (`cheer`), a hint whose deed does not come within 0.9 s (`after`) comes again, three times in all (`tries`), the tower dimmed by 0.42 while time stands still (`hush`). STEER: done after 0.4 s of steering and a landing off the lawn (`held`); it points at the nearest thing within 580 px above where he last landed (`reach`). BOOST: after one landing off the lawn, at a bounce's top (vy -260 to 80), nobody within 760 px above him across the width (`above`). BOOST THROUGH ENEMIES: a crow, a spider or a squirrel (`who`) over his middle, no more than 80 px beside him (`near`), met 0.06 to 0.26 s along the boost's way, 14 px over it sideways at the least. BOUNCE ON ENEMIES: one of them first touched 0.12 to 0.32 s along his fall, his feet over it; a tap lets go after 0.7 s (`linger`). Each has `hold` (false: said in passing, time going on). The card: `TIP` in `src/hud.js` (272 px under the top, 108 px high, as wide as its words) |
 | The controls' scene | `CONTROLS` in `src/controls.js`: his hop on the lawn as high as there is room for under the sign, 1000 to 1300 px/s (`hop`; a round's bounce is 1650), his head kept 28 px under the sign (`headroom`: from there the picture goes up with him); a side counts as tried after 0.3 s of steering to it by more than 0.35 of full (`tried`, `axis`); the sign down in 0.6 s (`signT`), his first hop at 0.5 s (`launch`), 0.45 s out of black and 0.3 s into it; the sign 52 px under the safe area's top (`top`), seven boards high (eight with tilt's row), a way's board 208 x 132. Asked once on a device with a touch screen (`ctl` in the save). |
+| The witch's spell, the son to the rescue | `SPELLS` in `src/spells.js` (`on` false, `?spell=0` or `TUNE='{"spells":{"on":false}}'`: the tower without; `force`, `?spell=son`: one at every balcony): cast at every second of Rapunzel's balconies on the way from the second on (`from` 1, `every` 2: at about 620, 1610, 2960 m), when the prince climbs; the chase from that balcony's floor to where the next stretch's rest begins, 60 m at the least (`min`; 87 to 90 m as the woods lie); rows 695 px apart at the most (`row`; about 660 to 695 as the chase's length falls, ± 6: a bounce is 648 px, and he may be 714 px over what he comes down on), every third a floor across the width counted down from the last (`floors`), the others one long perch at a side (1.04 of a long branch, `perch`), the sides in turn; 5 suns from row to row (`suns`); a landing fills the tank (`refill` 3; 0.5 a landing elsewhere); a heart 130 px beside a floor's middle if he is missing one (`pad`); a crow between two rows from the fifth on with a chance of 0.45, 90 to 140 px/s (`crowFrom`, `crow`, `crowSpeed`); her balcony at its end fills the hearts and gives 10 suns, no life (`life` false); the bubble 480 px over the first row and over each floor, 205 px beside the middle (`bubble.over`, `x`), floats on 0.55 s after he is as high as that row or when his head is 190 px under it (`linger`, `near`), at 820 px/s and up to 1.6 times that, faster than he while he is on its heels, and hangs 250 px beside her balcony's middle and 390 px over its floor at the end (`roof`); the card comes 1.7 s in, when his word is over, and goes when he has burned the rocket for 0.45 s, or after 7 s (`card`). The scenes: `SON` in `src/finale.js` (the son comes into the picture 0.3 s before the tower stands and is down 1.2 s later; at the rescue he looks up for 0.3 s, is at the bubble 0.4 s later, both are down 0.45 s after it bursts, and all that follows is 1.7 s later than in `AGAIN`; he is off 2.4 s after the witch has come) |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | The endless tower's journey | `JOURNEY` in `src/journey.js` (`on` false, `?journey=0` or `TUNE='{"journey":{"on":false}}'`: the scenery by the height, as it was): twelve woods of 9000 px (`stretch`), one going over into the next in its last 1500 px (`rest`); a wood's row says its sky's height of old (`at`), trees, air, who lives in it (`mul`), who comes in with it (`debut`), weather and wall; the witch herself from 270 m (`witchFrom`); above the woods the tower of old from 265 m on (`upper.at`) at a pace that ends the trees at 1605 m (`upper.treeline`): 0.37 of a metre of old to a metre; what the rows are built of goes with the journey (`built`) |
 | The towers in the menu | `TOWERS.menu` in `src/stages.js` (false since 2026-12-08: the endless climb is the one mode, the screen behind PLAY has no switch, and a kept choice of the towers is not read; true: the switch ENDLESS / TOWERS is back and kept). `PICTURE_TOP` in `src/title.js` (1200 m: how high the endless climb's picture reaches until he has been higher) |
@@ -9544,3 +9589,116 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   rolled into a row under her balcony rises by the page's own clock
   between the check's steps and is above it when the check looks.
   Not mended.
+- **2026-12-09: The witch's spell, the son to the rescue**
+  (`element/spell-son`, not merged; `src/spells.js`;
+  `tools/checks/spell.mjs`; the plan is
+  `docs/plans/transformations.md`, and this is its first step). Simon,
+  with the plan before him: let us take up Lord Springalot, a free
+  hand. Built: the frame for the witch's spells, and the first of
+  them. Decided here, since his questions at the plan's end were left
+  open:
+  - **How often.** At every second of Rapunzel's balconies on the way
+    from the second on (`SPELLS.from`, `every`): at about 620, 1610
+    and 2960 m. Never at the first, where the loop is met plainly
+    once; every second, so that it stays a treat and her other tricks
+    are still seen. Only while the prince climbs (Lord Springalot
+    himself has nobody to come for him). With more forms the rule
+    becomes a bag, as the plan says.
+  - **Where it ends, and her balconies after it.** The plan proposed
+    a sub-stage of 80 to 150 m with her balconies counted on from its
+    end. Built otherwise in one point: the chase ends where the next
+    stretch's rest begins (87 to 90 m on, one wood), at a balcony of
+    hers of its own, and her balconies on the way stand where they
+    stood. So the journey's chapters still end at her first three,
+    who is met when is unchanged above a chase, and a spell brings her
+    one time more, not nearer.
+  - **Laid for a rocket.** The tower's own rows are laid for a bounce,
+    and there the rocket only skips them: nothing new would be played.
+    The chase's rows are 660 to 695 px apart, just beyond a bounce
+    (648 px), so every hop wants the rocket, and no further, because
+    the picture only climbs: a flight that ends under a row must still
+    have the row below it in the picture (he may be 714 px over what
+    he comes down on). A floor across the width and two long perches
+    at the sides in turn, so that he flies in a zigzag and a floor
+    catches whoever missed; suns along the way that is flown; crows in
+    the way from the fifth row on, and nobody else; no witch, no
+    stork, no storm, no door, no power-up.
+  - **The tank.** A landing fills it there (half a charge elsewhere).
+    Found by measuring: with rows 880 px apart and half a charge a
+    landing, the bots ran the tank dry and fell (8 spells cast, 4
+    climbed, 4 runs ended in one), and so would anybody who holds the
+    flame too long once.
+  - **The bubble is the goal in the picture.** It waits over the first
+    row and over every floor, the prince knocking and calling ("Up
+    here!", "Hurry!", "Mind the crows!"), and floats on up a moment
+    after his son has come up to it; at the end it hangs by Rapunzel's
+    roof. Drawn with what there is (the treasury's bubble in the
+    witch's colour, the prince's own sprite): the art's budget is at
+    79 of 80 MB.
+  - **Said once each time.** A toast ("Lord Springalot to the
+    rescue!"), the son's word in a bubble, and a card ROCKET with how
+    to hold it and the lessons' picture of the boost, which goes when
+    he has burned the rocket for a moment. The card comes 1.7 s in,
+    when his word is over: together the word lay over the card's
+    arrowheads and the card over the bubble, which is to be seen
+    first; who has burned the rocket by then is not told. The HUD has
+    his head for the lives and his rocket's tank.
+  - **The two scenes** are the scene on the way with other middles.
+    Cast: her trick is the bubble, her word the spell's ("Up you
+    go!"), the bubble goes up with the tower's top and out of the
+    picture, the prince calling "Son! Help!" under it, and when the
+    tower stands his son comes up from under the picture on his
+    rocket and comes down on the floor. Rescue: the son lands on her
+    balcony, looks up, his rocket takes him to the bubble by the
+    roof, it bursts, father and son come down on the balcony; she has
+    a word for the two of them ("Both of you!"), the witch too ("Now
+    there are TWO?!"), the son says goodbye ("Home for dinner!") and
+    is off on his rocket, and her trick (never the bubble there), the
+    tower's growth and the climb are the prince's. The plan's high
+    five and the ride home down the braid became the goodbye and the
+    rocket: the same joke with what is drawn already.
+  - **Lives.** His father's: a fall or a last heart costs one and the
+    good fairy brings the son back, as the plan says.
+  - **No life at the rescue's balcony.** The plan had it give what any
+    of hers gives. Measured (as played: three lives, doors open, to
+    3000 m, 40 runs; the rule of rows of that moment), with a life
+    there a good cautious run's median went from 2125 m to 2579 m and
+    the kids' means from 560 m and 537 m to 637 m and 612 m: three
+    lives more in a long climb. So she fills his hearts and gives ten
+    suns there, and no life (`SPELLS.son.life`, one number).
+  - **Counted.** She is reached at that balcony as at any (the count
+    in a climb, the ribbon, the stats, the summary). The stars on the
+    picture behind PLAY stand by her balconies on the way, so those
+    are counted apart and kept beside the other number (`way` in the
+    save; a save from before has the one number for both).
+  The numbers, as played (three lives, doors open, to 3000 m, 40
+  runs; without the spell and with): a good bold run reaches the cap
+  in all 40 either way; a good cautious one median 2125 m, then
+  2193 m (mean 2094 m, then 2176 m); a bold kid 495 m both (mean
+  560 m, then 584 m); a cautious kid 575 m both (mean 537 m, then
+  536 m). So nobody gets further or less far for it. A chase takes the
+  bots 16 to 22 s; in it they are hit 0.05 to 0.53 times to 100 m
+  (0.8 to 1.9 in the tower around it) and lose 0.02 lives a chase (a
+  good bold run), 0.11 (good cautious), 0.46 (a bold kid) and 0.62 (a
+  cautious kid, 2 of whose 40 runs ended in one): the kid bots run
+  the tank dry in the air, as poor pilots as they are known to be,
+  and her hearts at its end make up for it. Chases forced at 240 m,
+  24 each: 1, 2, 12 and 13 lives lost. The baselines (one life, no
+  gates): four are the same; a good bold run outside was set anew
+  (median 1062 m, then 1217 m; mean 1041 m, then 1071 m; hits to
+  100 m 0.74, then 0.68; falls 44 % of the deaths, then 53 %: by one
+  life a fall in a chase is the run's end, which one run of 40 was;
+  Rapunzel reached 2.2 times a run, then 3.0).
+  `tools/checks/rapunzel.mjs` goes through Rapunzel on the way with
+  the spells switched off, as she is without them; `spell.mjs` goes
+  through the spell. Not done: a music of its own for a chase (the
+  round's plays on; the plan has the rocket's brass), a chase inside
+  the tower (a spell is cast outside, where her balconies are), the
+  other forms. Seen in still pictures of a headless browser, the
+  world and both scenes stepped by hand, and measured with the bots;
+  not played, not seen moving, not on a phone, nothing of it heard.
+  All the checks were run on the branch (49 with `spell.mjs`, three
+  rows at once, and `identity.sh`: the same five times against the
+  baselines as they are now): all pass but `wisp.mjs` at its count and
+  `lessons.mjs` at the ring about the crow in its picture, both as on
+  `master`.
