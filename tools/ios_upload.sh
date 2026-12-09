@@ -39,12 +39,29 @@ BUILD=$(sed -n 's/^CURRENT_PROJECT_VERSION *= *//p' ios/Version.xcconfig)
 ARCHIVE="$HOME/Library/Developer/Xcode/Archives/$(date +%Y-%m-%d)/SirBouncealot $VERSION ($BUILD) $(date +%H.%M).xcarchive"
 EXPORT="ios/build/$VERSION-$BUILD"
 OPTIONS=ios/ExportOptions.plist
+# The build must be master as pushed: a checkout behind origin/master would
+# upload an old game.
+git fetch -q origin master 2>/dev/null || echo "Could not reach origin; not compared with origin/master." >&2
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/master)" ]; then
+  echo "HEAD $(git rev-parse --short HEAD) is not origin/master $(git rev-parse --short origin/master): check out master and pull first." >&2
+  exit 1
+fi
 echo "Sir Bouncealot $VERSION ($BUILD) from $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD)"
 
 xcodebuild -project ios/SirBouncealot.xcodeproj -scheme SirBouncealot -configuration Release \
   -destination 'generic/platform=iOS' -derivedDataPath ios/DerivedData \
   -archivePath "$ARCHIVE" -allowProvisioningUpdates "$@" -quiet archive
 echo "Archive: $ARCHIVE"
+
+# The game in the archive must be web/ as checked out, file for file: a folder
+# reference copied by an incremental build can keep a stale file.
+APP=$(ls -d "$ARCHIVE"/Products/Applications/*.app)
+if ! diff -rq web "$APP/web" >/dev/null; then
+  echo "The archive's web/ differs from the checkout:" >&2
+  diff -rq web "$APP/web" | head -20 >&2
+  exit 1
+fi
+echo "The archive's web/ is the checkout's, file for file ($(git rev-parse --short HEAD))."
 
 mkdir -p "$EXPORT"
 if [ "$MODE" = "--no-upload" ]; then
