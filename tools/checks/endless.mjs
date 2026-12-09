@@ -4,6 +4,8 @@
 // the endless climb or on the towers, and a choice of the towers was kept), and a device that had chosen the
 // towers comes up with the endless climb, what it has climbed of them kept as it was. A visit that asks for the
 // towers has them (?stages=1, the key T), their chart on the screen and no switch, and nothing of it is kept.
+// The title names no mode (the word ENDLESS stood over PLAY until 2026-12-09): over PLAY is his best, once he
+// has one.
 // The screen's picture has Rapunzel's balconies on the way and its board says how often he has reached her in
 // one climb at the most (flow.js `top`). It shows one choice: the weather it is climbed in (as it comes, or one
 // kind all the way), which is in the world at once and kept; CLIMB begins such a round, MENU out of it leads
@@ -54,11 +56,11 @@ const noSwitch = (z) => !z.zones.some((id) => id.startsWith('tab.')) && !z.zones
   await page.waitForTimeout(900);
   const a = await state(page);
   await page.screenshot({ path: `${OUT}/endless_first.png` });
-  report('a first start: the title and the screen behind PLAY are the endless climb\'s, no switch and no towers on it, and nothing is kept yet',
-    t0.mode === 'title' && !t0.staged && t0.on && !t0.route && t0.place === 'outside' && t0.texts.includes('ENDLESS') && !t0.texts.some((x) => /^TOWER \d/.test(x))
+  report('a first start: the title and the screen behind PLAY are the endless climb\'s (the title names no mode and no best yet), no switch and no towers on it, and nothing is kept yet',
+    t0.mode === 'title' && !t0.staged && t0.on && !t0.route && t0.place === 'outside' && !t0.texts.includes('ENDLESS') && !t0.texts.some((x) => /^best /.test(x)) && !t0.texts.some((x) => /^TOWER \d/.test(x))
     && a.mode === 'towers' && noSwitch(a) && !a.zones.includes('tower1') && a.zones.includes('en.weather.auto') && a.open && !a.staged && a.on && !a.kept
     && a.texts.includes('up to Rapunzel, again and again') && a.texts.includes('RAPUNZEL IN ONE CLIMB') && a.texts.includes('not yet') && !page.errors.length,
-    JSON.stringify({ t0: [t0.mode, t0.staged, t0.on, t0.route], a: [a.mode, a.open, a.staged, a.on, a.kept, a.zones], texts: a.texts, errors: page.errors }));
+    JSON.stringify({ t0: [t0.mode, t0.staged, t0.on, t0.route, t0.texts], a: [a.mode, a.open, a.staged, a.on, a.kept, a.zones], texts: a.texts, errors: page.errors }));
   // (his best, and how often he has reached her in one climb)
   await page.evaluate(() => { const g = window.game; g.allBests.prince.outside = 236; g.allBests.prince.inside = 987; g.allBests.prince.tops = 3; });
   await page.waitForTimeout(300);
@@ -119,10 +121,10 @@ const noSwitch = (z) => !z.zones.some((id) => id.startsWith('tab.')) && !z.zones
   await page.waitForTimeout(600);
   const up = await state(page);
   report('a device that had chosen the towers and shut the doors: the title and the screen are the endless climb\'s, with its weather and his best, the doors open, no switch; CLIMB begins the endless climb',
-    a.mode === 'title' && !a.staged && a.on && !a.route && a.texts.includes('ENDLESS') && !a.texts.some((x) => /^TOWER \d/.test(x)) && a.set.weather === 'rain' && a.weather === 'rain' && a.best === 412 && a.gates && a.gate
+    a.mode === 'title' && !a.staged && a.on && !a.route && !a.texts.includes('ENDLESS') && a.texts.includes('best 412 m') && !a.texts.some((x) => /^TOWER \d/.test(x)) && a.set.weather === 'rain' && a.weather === 'rain' && a.best === 412 && a.gates && a.gate
     && b.mode === 'towers' && !b.staged && noSwitch(b) && !b.zones.includes('tower1') && b.texts.includes('412 m') && b.texts.includes('once')
     && up.mode === 'playing' && !up.route && up.place === 'outside' && up.gates && up.gate && up.weather === 'golden' && !page.errors.length,
-    JSON.stringify({ a: [a.mode, a.staged, a.on, a.route, a.set, a.best, a.gates, a.gate], b: [b.mode, b.staged, b.zones], up: [up.mode, up.route, up.gates, up.weather], errors: page.errors }));
+    JSON.stringify({ a: [a.mode, a.staged, a.on, a.route, a.set, a.best, a.gates, a.gate, a.texts], b: [b.mode, b.staged, b.zones], up: [up.mode, up.route, up.gates, up.weather], errors: page.errors }));
   report('what it had climbed of the towers is kept as it was, and nothing of the switch or the doors is kept any more', T.open === 3 && T.stars === '3,2' && JSON.stringify(c.tw) === JSON.stringify(TW) && c.kept.w === 'golden' && c.kept.on === undefined && c.kept.g === undefined,
     JSON.stringify({ T, tw: c.tw, kept: c.kept }));
   await page.close();

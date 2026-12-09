@@ -1874,7 +1874,10 @@ false bow on the braid that is a moth and flies up.
   key T on the title): the title's line and the screen are theirs
   then, the chart and no switch. `TOWERS.menu` true puts the switch
   back. Nothing of a round is changed: the simulator's reports are the
-  same.
+  same. Since 2026-12-09 the title names no mode either
+  (`cleanup/title-no-endless`): the word ENDLESS and the sign's eight
+  are gone from the line over PLAY, which is his best alone, in the
+  middle, and empty on a first start.
 - ✅ the round's own controls in the signs' wood (`art/hud.js`,
   `drawBoost` in `hud.js`): the boost's charges bottom left as three
   flames, kin of the hearts (burning in two frames, a small flame at
@@ -9331,7 +9334,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the sky above 1605 m, which is as it was and as short on variety
   as Simon said. Nothing of it was played: seen in still pictures
   of a headless browser at every wood and above.
-  All the checks were run on the branch (49, and `identity.sh`: the
+  All the checks were run on the branch (47, and `identity.sh`: the
   five baselines the same): all pass but `wisp.mjs`, at its count of
   wisps by the old rule as on `master`, and once by chance with no
   wisp in its dark stretch. `visits.mjs` failed at a float's last
@@ -9401,7 +9404,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the towers on a visit and by the key T, a helper's visit, a kept
   start inside). Nothing of a round is changed: `identity.sh` has
   the five baselines the same. All the checks were run on the branch
-  (49, and `identity.sh`): all pass but `wisp.mjs`, at its count of
+  (47, and `identity.sh`): all pass but `wisp.mjs`, at its count of
   wisps by the old rule as on `master`, and `magpie.mjs`, by her
   nest (a sun too many, by chance as before: run four times more
   against the branch below it failed twice, and four times more
@@ -9409,3 +9412,28 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   Seen in still pictures of a headless browser only (the title and
   the screen behind PLAY in a phone's window, before and after; the
   towers' screen on a visit); not played, not on a phone.
+- **2026-12-09: The title names no mode** (`cleanup/title-no-endless`;
+  merged into `master` the same day, by Simon's word). Asked with the
+  merge of the day before whether the title should go on saying
+  ENDLESS over PLAY, and whether the screen behind PLAY is still
+  wanted, Simon: ENDLESS can go from the title; then a merge into
+  `master`; all of it fits. So the line over PLAY (`title.js`
+  drawTitle) has no word and no sign's eight any more: it is his best
+  height alone, "best 640 m", in the middle of the sign, and nothing
+  at all until he has one (a first start has one empty board between
+  the name and PLAY; nothing was put there in the word's place). A
+  helper's visit that begins inside says INSIDE before it, as it did.
+  The screen behind PLAY is left as it is, by "all of it fits": its
+  head still reads ENDLESS (he spoke of the title), the weather is
+  its one choice. The sign's eight is drawn only on the switch now,
+  which is out of the menu. `tools/checks/endless.mjs` asks for a
+  title without the word, with no best on a first start and with his
+  best on a device that has one. Nothing of a round is changed.
+  All the checks were run on the branch (47, and `identity.sh`: the
+  five baselines the same): all pass but `wisp.mjs`, at its count as
+  before; `magpie.mjs` passed this time. (The two runs of the day
+  before were written down as 49 checks: that counted `lib.mjs` and
+  `shots.mjs`, which are none; it was these 47, and is corrected
+  above.)
+  Seen in still pictures of a headless browser (the sign with a best
+  and on a first start, before and after); not on a phone.

@@ -264,7 +264,8 @@ which only copies the two folders together). The design document
   until he boosts, `web/src/fairy.js`; `?at=150&lives=1` is a climb
   without her) (`?place=`, `?at=` and
   `?spawn=` mean the endless tower).
-  The title is a small sign with PLAY, which leads to the screen behind
+  The title is a small sign with PLAY (over it his best height, once he
+  has one; no word for a mode), which leads to the screen behind
   it (a sign as high as the screen, nothing of the game behind it; the
   mode `towers`, `web/src/title.js` drawTowers): the endless climb's,
   which is the game. Its picture of the tower without end with
