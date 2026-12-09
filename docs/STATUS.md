@@ -6,11 +6,13 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-08, `master` at "Merge gameplay/endless-only" (one mode:
-the endless climb is the game, the towers out of the menu, the tower's
-doors always open; and, with the branch it stands on, the endless
-tower's journey: twelve woods before the sky; two branches, one on top
-of the other, in one merge; before it "Merge element/tutorial-popups",
+As of 2026-12-09, `master` at "Merge cleanup/title-no-endless" (the
+title names no mode: the word ENDLESS is gone from over PLAY; before it
+"Merge gameplay/endless-only", one mode: the endless climb is the game,
+the towers out of the menu, the tower's doors always open, and, with
+the branch it stands on, the endless tower's journey: twelve woods
+before the sky, two branches in one merge, "Merge
+element/tutorial-popups",
 the endless climb as the game: a stretch as a wave with a rest, rooms
 behind the doors, Rapunzel's balcony on the way again and again, the
 endless climb as the default, a first climb's hints as cards that pop
@@ -73,8 +75,9 @@ has them for a visit): seven, each a row of stages up to her balcony
 with a finale, each higher than the last, three lives in each; their
 stages still have the old rules, and the first tower's lower part is
 the first tutorial, laid by hand, where the game waits until a thing is
-done. The title is a small sign with PLAY, which leads to the endless
-climb's screen: a picture of the tower with her balconies on the way,
+done. The title is a small sign with PLAY, over it his best height once
+he has one and no word for a mode, which leads to the endless climb's
+screen: a picture of the tower with her balconies on the way,
 the weather to choose, his best and how often he reached her in one
 climb, and CLIMB. STATS
 shows what he has done in all his rounds, STORY tells how the game began
@@ -103,7 +106,12 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   board with one choice, the weather all the way, his best and how
   often he reached her in one climb; CLIMB. No row for the doors: they
   are always open, and a save that had them shut has them open. The
-  title is as it was. The towers' code, stages, lessons, finale and
+  title's line over PLAY read ENDLESS, the sign's eight and his best;
+  asked whether it should go on saying so, Simon: ENDLESS can go from
+  the title, all of it fits (`cleanup/title-no-endless`, merged on
+  2026-12-09): over PLAY is his best alone, in the middle, and nothing
+  on a first start. The screen behind PLAY stays, its head ENDLESS and
+  the weather on it. The towers' code, stages, lessons, finale and
   checks are as they were, reached by a visit that asks for them
   (`?stages=1`, `?tower=3`, `?stage=4`, the key T on the title): the
   title's line and the screen are theirs then, the chart and no
@@ -803,11 +811,12 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **One mode, what is left:** Simon's to say: whether the screen
-  behind PLAY is still wanted now that it has one choice (PLAY could
-  begin the climb at once, the weather going to the settings, his best
-  and her balconies to the title or the stats), and whether the title
-  should go on saying ENDLESS over PLAY. Known and left: the first
+- **One mode, what is left:** put to Simon and left as it is ("all of
+  it fits"): the screen behind PLAY, though it has one choice (PLAY
+  could begin the climb at once, the weather going to the settings,
+  his best and her balconies to the title or the stats). Not asked:
+  that screen's head still reads ENDLESS, and a first start has an
+  empty line over PLAY. Known and left: the first
   tower's lessons are reached by no player now (the question of
   replacing them by the hints has answered itself for the time being);
   nothing shows a player what he had climbed of the towers (it is kept
@@ -921,12 +930,14 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   nest as well (two runs of three: a sun or two too many). On
   `element/tutorial-popups` (47, and `identity.sh`) all passed but
   `wisp.mjs`, at its count: that run is the merge's. On
-  `gameplay/endless-forest` (49, and `identity.sh`) all passed but
+  `gameplay/endless-forest` (47, and `identity.sh`) all passed but
   `wisp.mjs`, at its count and once with no wisp in its dark stretch;
-  on `gameplay/endless-only` (the same 49; the run of the merge of
+  on `gameplay/endless-only` (the same 47; the run of the merge of
   2026-12-08) all passed but `wisp.mjs` at its count and `magpie.mjs`
   by her nest (three runs of three then; of four more it failed two
-  on the branch below and one on this). The checks
+  on the branch below and one on this); on `cleanup/title-no-endless`
+  (the same 47; the run of the merge of 2026-12-09) all passed but
+  `wisp.mjs` at its count. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
@@ -1127,9 +1138,13 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   of a headless browser (the title and the screen behind PLAY in a
   phone's window, as they were and as they are; the towers' screen on
   a visit with `?stages=1`); not played, not on a phone. Simon had it
-  merged by his word beforehand. To look at: whether the taller
-  picture with her three balconies reads at the phone's size, and
-  whether anything is missed without the switch.
+  merged by his word beforehand, and said of its pictures afterwards
+  that all of it fits. The title without the word ENDLESS was seen the
+  same way (the sign with a best and on a first start, as it was and
+  as it is). To look at: whether the taller picture with her three
+  balconies reads at the phone's size, whether anything is missed
+  without the switch, and whether the empty line over PLAY on a first
+  start looks bare.
 
 - The endless tower's journey (`gameplay/endless-forest`) was
   measured in the plan and with the bots and seen here in

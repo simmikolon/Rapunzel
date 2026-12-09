@@ -15,9 +15,9 @@ import { SWAG, XMAS_LIGHTS } from './art/xmas.js';
 
 // The title screen: a small wooden sign over the idle world where the prince
 // hops on the lawn. On the sign: the name, PLAY with a line over it that
-// says how far he is (the endless climb and his best; on a visit that asks
-// for the towers the tower he is at, the seven as a row of marks, the
-// stars he has), and
+// says how far he is (his best height in the endless climb, once he has
+// one; on a visit that asks for the towers the tower he is at, the seven as
+// a row of marks, the stars he has), and
 // under it the stats, the settings and sound. PLAY leads to the
 // screen behind it (below), and that to the round. `t` is a running clock (the
 // world's time, so the wave does not jump between modes). o.dy moves the
@@ -86,13 +86,12 @@ export function drawTitle(g, game, t, o = {}) {
     g.blit(art.sign.star, x0 + n * 30 + 22, line, stars ? { alpha, glow: 0.3 * alpha } : { ...STAR_OFF, alpha: 0.5 * alpha });
     paint(g, `${stars}`, x0 + n * 30 + 46, line + 1, 16, 'left', { alpha });
   } else {
-    // (the endless climb: its sign and his best. It starts on the lawn, so where is said only on a helper's
-    // visit that begins inside, ?place=inside)
-    const inside = game.round.place === 'inside', dx = inside ? 0 : game.best > 0 ? 60 : 134;
-    paint(g, 'ENDLESS', W / 2 - 96 + dx, line, 17, 'right', { alpha });
-    g.blit(art.sign.eight, W / 2 - 70 + dx, line, { alpha });
-    if (inside) paint(g, 'INSIDE', W / 2 - 44, line, 17, 'left', { alpha });
-    if (game.best > 0) paint(g, `best ${game.best} m`, W / 2 + (inside ? 84 : 16), line + 1, 15, 'left', { alpha });
+    // (the endless climb, which is the game: his best, once he has one, and nothing before. The word ENDLESS and
+    // the sign's eight stood before it until 2026-12-09: with one mode there is nothing to tell apart. It starts
+    // on the lawn, so where is said only on a helper's visit that begins inside, ?place=inside)
+    const inside = game.round.place === 'inside', best = game.best > 0 ? `best ${game.best} m` : '';
+    if (inside) paint(g, best ? `INSIDE   ${best}` : 'INSIDE', W / 2, line, 16, 'center', { alpha });
+    else if (best) paint(g, best, W / 2, line, 16, 'center', { alpha });
   }
   ribbonButton(g, art, zone(ZONES.play), 'PLAY', { alpha, t });
   // under PLAY: how it began (origin.js; its mark is Emma's drawing), the stats' screen (stats.js), the settings'
