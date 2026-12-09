@@ -17,6 +17,7 @@ import { STAGES, TOWERS, towerHeight } from './stages.js';
 import { Story, STORY } from './story.js';
 import { Finale } from './finale.js';
 import { Origin } from './origin.js';
+import { Controls } from './controls.js';
 import { Perf, RES } from './perf.js';
 import { CLIMBERS } from './player.js';
 import { ROOM } from './rooms.js';
@@ -50,7 +51,8 @@ class Game {
     // screen behind PLAY: a sign as high as the screen with nothing of the game behind it, where every round is
     // begun (title.js drawTowers: the endless climb's, or, on a visit that asks for the towers, theirs, which
     // gave it its name; an endless climb chosen by a helper goes from the title to the countdown). 'scene': a
-    // tower's finale is shown (finale.js). 'stats': the stats' screen, from the title and back to it.
+    // tower's finale is shown (finale.js). 'stats': the stats' screen, from the title and back to it. 'controls':
+    // the scene in which the controls are chosen and tried (controls.js), once on a device, before the title.
     this.mode = 'title';
     this.intro = null;      // { from, dur, t, ease } while the camera rides down to the lawn
     this.story = null;      // the opening story while it is told instead of that ride (story.js)
@@ -62,6 +64,8 @@ class Game {
     this.storyAt = 0;       // when it was last told (ms; 0: a save from before this was kept)
     this.tellStory = false; // the next intro tells it
     this.seenOrigin = false; // how it began has been told on this device (origin.js): a first start tells it
+    this.controls = null;    // the scene in which the controls are chosen and tried, while it is shown (controls.js)
+    this.asked = false;      // this device has been asked how it wants to steer (that scene's DONE)
     this.learned = false;    // all there is to be taught has been passed on this device (the first tower's lessons, lessons.js, or a first climb's hints, tips.js): nothing is said any more
     this.taught = {};        // which of a first climb's hints have been passed on this device (tips.js: kind: 1)
     this.shown = {};         // (and on a visit that asks for them, ?tutorial=1: this visit's own, kept nowhere)
@@ -147,8 +151,13 @@ class Game {
     // started on a device, in place of the opening story (it ends as that one does: the braid comes down, and the
     // title follows; the opening story is told at the start after it). Not on a visit that begins somewhere else
     // (a helper, ?story=): ?origin=1 tells it on this visit, ?origin=0 does not.
-    const plain = !this.direct && !this.dev.stage && !this.dev.tower && !this.dev.scene && this.dev.story === '' && this.dev.tutorial === '';
+    const plain = !this.direct && !this.dev.stage && !this.dev.tower && !this.dev.scene && this.dev.story === '' && this.dev.tutorial === '' && this.dev.controls === '';
     this.tellOrigin = this.dev.origin === '1' || (this.dev.origin !== '0' && plain && !this.seenOrigin);
+    // How he wants to steer (controls.js): a device with a touch screen is asked once, in a scene where each way
+    // can be tried, at a plain start (nothing after the `?`) before the title: after how it began on a first
+    // start, before the ride down on a device that has been started before. With keys there is nothing to choose.
+    // ?controls=1 shows the scene on this visit, whatever the device.
+    this.askControls = this.dev.controls === '1' || (this.dev.plain && !this.asked && (this.input.isTouch || platform.isNative));
     this.world.onStage = () => this.keepBest();
     this.world.onRetry = () => this.keepBest();
     this.world.onFairy = () => this.keepBest();      // (the good fairy has brought him back)
@@ -164,7 +173,7 @@ class Game {
     // ?fx=off|bloom|lines|full forces the effects for this visit; otherwise they are the player's settings.
     const param = new URLSearchParams(location.search).get('fx');
     if (PRESETS.includes(param)) { this.fxForced = true; this.gfx.setPreset(param); }
-    this.input.onTilt = (ok) => { if (!ok) this.settings.tiltRefused(); };
+    this.input.onTilt = (ok) => { if (!ok) this.settings.tiltRefused(); };      // (said on the settings' sign, or under the controls' scene's)
     this.settings.apply();
     this.last = performance.now();
     this.dt = 0;
@@ -188,8 +197,12 @@ class Game {
     // the dev teleport goes straight to the title; everyone else rides down to the lawn first
     // (?scene=finale shows a tower's finale by itself: &tower=2 another tower's, &top=300 its top at another height)
     if (this.dev.scene === 'finale') { this.round.mode = 'stages'; this.showFinale({ tower: this.dev.tower || 1, at: this.dev.top, trick: this.dev.trick, stars: 3 }); }
-    else if (this.dev.scene === 'origin' || this.tellOrigin) { this.tellStory = false; this.showOrigin(); }      // (how it began, origin.js: a first start, or ?scene=origin)
-    else this.setMode((this.dev.at || this.dev.spawn || this.dev.stage) && this.dev.story !== '1' ? 'title' : 'intro');
+    else if (this.dev.scene === 'origin' || this.tellOrigin) { this.tellStory = false; this.showOrigin(); }      // (how it began, origin.js: a first start, or ?scene=origin; the controls are asked after it)
+    else {
+      const first = (this.dev.at || this.dev.spawn || this.dev.stage) && this.dev.story !== '1' ? 'title' : 'intro';
+      if (this.askControls) this.showControls(this.dev.controls === '1' && this.dev.story !== '1' ? 'title' : first);      // (how he wants to steer, controls.js; a visit that asks for the scene has the title after it at once)
+      else this.setMode(first);
+    }
     requestAnimationFrame((t) => this.frame(t));
   }
 
@@ -201,7 +214,7 @@ class Game {
   get tune() {
     if (this.dev.music === '0') return null;
     switch (this.mode) {
-      case 'title': case 'towers': case 'stats': return 'sign';
+      case 'title': case 'towers': case 'stats': case 'controls': return 'sign';
       case 'intro': return this.story ? null : 'sign';
       case 'gameover': return this.modeT > MUSIC.after ? 'over' : null;
       case 'paused': return 'hold';
@@ -335,6 +348,7 @@ class Game {
       this.seenStory = !!s.story;
       this.storyAt = +s.storyAt || 0;
       this.seenOrigin = !!s.origin;
+      this.asked = !!s.ctl;
       this.learned = !!s.learned || this.towers.open > 1;      // (who has climbed the first tower needs no lesson)
       for (const k of String(s.tips || '').split(',')) if (TIPS.kinds.includes(k)) this.taught[k] = 1;
       // (An effects preset from before the settings, `fx` or `fxPick`, is not read: the effects are off until
@@ -344,7 +358,7 @@ class Game {
   }
   save() {
     const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined, tops: L.tops || undefined } : undefined;
-    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, tops: P.tops || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: TOWERS.menu ? (this.endlessOn ? 1 : 0) : undefined, w: this.endless.weather } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, learned: this.learned ? 1 : undefined, tips: (!this.learned && Object.keys(this.taught).join(',')) || undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
+    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, tops: P.tops || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: TOWERS.menu ? (this.endlessOn ? 1 : 0) : undefined, w: this.endless.weather } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, ctl: this.asked ? 1 : undefined, learned: this.learned ? 1 : undefined, tips: (!this.learned && Object.keys(this.taught).join(',')) || undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
   }
   recordBest() {
     this.isNewBest = this.world.heightM > this.best || this.bestBeaten;
@@ -418,10 +432,29 @@ class Game {
     if (!this.seenOrigin) { this.seenOrigin = true; this.save(); }
     this.mode = 'scene'; this.modeT = 0;
   }
+  // The controls, chosen and tried (controls.js): a scene on a lawn of its own, shown once to a device with a
+  // touch screen, at a start; TRY THEM OUT on the settings' sign shows it again. `after`: the mode that follows.
+  showControls(after = 'title') {
+    this.askControls = false;
+    this.intro = null; this.story = null;
+    this.world.audio = audio;
+    this.settings.open = false;
+    this.controls = new Controls(this);
+    this.afterControls = after;
+    this.mode = 'controls'; this.modeT = 0;
+    audio.sign();
+  }
+  // Its DONE: the device has been asked (a visit that asked for the scene, ?controls=1, keeps nothing of that).
+  controlsAsked() { if (!this.asked && this.dev.controls !== '1') { this.asked = true; this.save(); } }
+  endControls() {
+    this.controls = null;
+    this.hud.hint = { kind: null, a: 0, t: 0 };      // (its pictures are the lessons': none is left over for a round)
+    this.setMode(this.afterControls || 'title');
+  }
   endFinale() {
     const live = this.scene.live, again = this.scene.again;
     this.scene = null;
-    if (!live) { this.setMode('title'); return; }
+    if (!live) { if (this.askControls) this.showControls('title'); else this.setMode('title'); return; }      // (after how it began on a first start: how he wants to steer)
     if (again) { this.setMode('playing'); return; }      // (a top on the way, in the endless tower: he is on the floor under it and the round goes on)
     // the next tower: "3" now, "2" and "1" on his next landings, as a round begins
     this.plainCount = true;
@@ -592,6 +625,12 @@ class Game {
         if (this.intro.t >= this.intro.dur) { this.intro = null; this.setMode('title'); }
         break;
       }
+      case 'controls': {
+        // (the scene moves its own lawn, and what is tapped is its own)
+        this.controls.update(dt);
+        if (this.controls.done) this.endControls();
+        break;
+      }
       case 'scene': {
         // (the scene moves the worlds it shows itself)
         if (input.consumeTap() || input.consumeBoost() || input.consumePause()) this.scene.skip();
@@ -605,7 +644,11 @@ class Game {
         if (this.settings.open) {
           // the settings' sign hangs in the title's place: taps are its own, Esc closes it
           if (input.consumePause()) { this.settings.open = false; audio.back(); }
-          else if (this.settings.update(dt, input) === 'story') { this.tellStory = true; this.setMode('intro'); }
+          else {
+            const asked = this.settings.update(dt, input);
+            if (asked === 'story') { this.tellStory = true; this.setMode('intro'); }
+            else if (asked === 'controls') { input.consumeTap(); this.showControls('title'); break; }      // TRY THEM OUT: the scene in which the controls are tried
+          }
           input.consumeTap(); input.consumePlace(); input.consumeStep();
           break;
         }
@@ -699,6 +742,7 @@ class Game {
     g.begin();
     const camY = cam.y;
     if (this.mode === 'scene') this.scene.draw(g);                 // a tower's finale draws the worlds it shows
+    else if (this.mode === 'controls') this.controls.draw(g);      // and the controls' scene its lawn and its sign
     else if ((this.mode === 'towers' || this.mode === 'stats') && this.modeT >= 0.25) { /* a screen of its own covers the picture: the world is not drawn */ }
     else if (this.mode === 'intro' && this.story) this.story.draw(g);   // the opening story draws the world itself
     else {

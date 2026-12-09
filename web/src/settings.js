@@ -26,14 +26,16 @@ import { SEASON } from './weather.js';
 // Sound on or off is the audio's own (audio.js keeps it); it has its board
 // here too. What a platform cannot do is not shown: steering only with a
 // touch screen, tilt only where the phone can, `silent` and `haptics` only
-// in the app.
+// in the app. How a touch steers is also what a device is asked at its
+// first start, in a scene where each way can be tried (controls.js); TRY
+// THEM OUT, the row under the steering's, shows that scene again.
 export const DEFAULTS = { steer: 'tap', tilt: 'low', glow: false, lines: false, silent: true, haptics: true, xmas: false, music: true };
 const CHOICES = { steer: ['tap', 'swipe', 'tilt'], tilt: Object.keys(TILT_FEEL) };
 
 // The sign's layout, on the title's sign (768 x 1364, moved with it on a taller screen).
 // Its rows from the top (sign.js signOf): the head, a row to every setting there is here (`step` each), a line for
-// what a choice means, and DONE. The sign is as high as they need: five settings in a browser on a desk, eight in
-// the app with tilt chosen.
+// what a choice means, and DONE. The sign is as high as they need: five settings in a browser on a desk, nine in
+// the app with tilt chosen (the row that leads to the controls' scene among them).
 const LAY = { top: 108, head: 84, step: 72, note: 36, foot: 108, label: 64, left: 252, right: 706, gap: 12, h: 52, one: 232, done: { w: 320, h: 80 } };
 
 export class Settings {
@@ -95,6 +97,7 @@ export class Settings {
       if (this.tiltOffered) steer.push({ id: 'set.steer.tilt', text: 'TILT', on: v.steer === 'tilt' });
       rows.push({ label: 'STEERING', boards: steer });
       if (v.steer === 'tilt') rows.push({ label: 'SENSITIVITY', boards: CHOICES.tilt.map((k) => ({ id: `set.tilt.${k}`, text: k.toUpperCase(), on: v.tilt === k })) });
+      rows.push({ label: 'CONTROLS', boards: [{ id: 'set.try', text: 'TRY THEM OUT', on: false }] });      // (the scene a device is asked in at its first start, controls.js: the ways to steer, each to be tried)
     }
     rows.push({ label: 'EFFECTS', boards: [{ id: 'set.glow', text: 'GLOW', on: v.glow }, { id: 'set.lines', text: 'SCANLINES', on: v.lines }] });
     const sound = [{ id: 'set.sound', text: audio.muted ? 'OFF' : 'ON', on: !audio.muted }];
@@ -132,8 +135,18 @@ export class Settings {
   }
 
   show() { this.open = true; this.note = ''; this.noteT = 0; }
+  // A choice made somewhere else than on this sign (the controls' scene, controls.js): taken, in effect and kept.
+  // Returns whether it was another one than before.
+  choose(key, value) {
+    if (!CHOICES[key] || !CHOICES[key].includes(value) || this.v[key] === value) return false;
+    this.v[key] = value;
+    this.apply();
+    this.game.save();
+    return true;
+  }
 
-  // A frame with the sign open: what was tapped. Returns 'story' when the story was asked for.
+  // A frame with the sign open: what was tapped. Returns 'story' when the story was asked for, 'controls' when
+  // the scene in which the controls are tried was.
   update(dt, input) {
     if (this.noteT > 0) this.noteT -= dt;
     const game = this.game, v = this.v;
@@ -143,6 +156,7 @@ export class Settings {
       const [, key, value] = id.split('.');
       if (key === 'done') { this.open = false; audio.back(); continue; }
       if (key === 'story') { this.open = false; result = 'story'; audio.click(); continue; }
+      if (key === 'try') { this.open = false; result = 'controls'; audio.click(); continue; }
       if (key === 'sound') { audio.unlock(); audio.toggleMute(); audio.click(); continue; }
       if (CHOICES[key]) {
         if (v[key] === value) continue;

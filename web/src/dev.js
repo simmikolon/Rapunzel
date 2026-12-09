@@ -82,6 +82,8 @@
 //                    has passed (tips.js; a device that has not passed them has them on a plain start, with nothing
 //                    after the `?`); with ?stages=1 the first tower is the one chosen and its lessons say what to
 //                    do, in pictures (lessons.js); 0: neither says anything
+//   ?controls=1      the scene in which the controls are chosen and tried, at the start of this visit (controls.js; a
+//                    device with a touch screen has it once, at a plain start; with keys it shows what the keys are); 0: not
 //   ?who=lord        Lord Springalot climbs the tower on this visit, whatever the title's switch says (prince: the prince; player.js FIGURES)
 //   ?letters=0       paint every text with the browser as before the letter sheets (gfx/renderer.js _sheet), to compare
 import { PX_PER_METER, PARALLAX_TOWER } from './config.js';
@@ -100,7 +102,7 @@ export function devParams() {
   const q = new URLSearchParams(location.search);
   // (?wood=mist: a start at the foot of that wood of the endless tower's journey, journey.js; with ?at= that height)
   const wood = woodFrom(q.get('wood') || '');
-  return { plain: [...q.keys()].length === 0, at: +q.get('at') || (wood >= 0 ? wood / 100 + 4 : 0), spawn: q.get('spawn') || '', dev: q.get('dev') === '1', flow: q.get('flow') === '0' ? 'off' : '', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
+  return { plain: [...q.keys()].length === 0, controls: q.get('controls') || '', at: +q.get('at') || (wood >= 0 ? wood / 100 + 4 : 0), spawn: q.get('spawn') || '', dev: q.get('dev') === '1', flow: q.get('flow') === '0' ? 'off' : '', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
     stages: q.get('stages') || '', reached: Math.max(0, Math.floor(+q.get('reached') || 0)), room: q.get('room') || '', visit: q.get('visit') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', trick: q.get('trick') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', origin: q.get('origin') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '', tutorial: q.get('tutorial') || '', music: q.get('music') || '' };
 }
 
