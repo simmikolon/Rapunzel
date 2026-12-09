@@ -1,4 +1,4 @@
-# Plan: the witch's spells (a stretch as someone else)
+# Plan: the witch's spells (a climb as somebody else)
 
 An idea, written down so that it is not lost (Simon, 2026-12-09). Nothing
 of it is built; what is decided and what is his to say is marked.
@@ -8,165 +8,201 @@ of it is built; what is decided and what is his to say is marked.
 Watching the witch turn the prince into a frog at Rapunzel's balcony on
 the way (`finale.js` `again`, the trick `frog`): take that up as an
 element of the endless climb. Now and then the witch's spell does not
-wear off on the floor under the balcony: he stays changed for a short
-while and has to climb the next stretch as somebody else, Lord
+wear off: he stays changed and climbs as somebody else, Lord
 Springalot, perhaps the good fairy, perhaps the frog. For the frog,
-Rapunzel kisses him at the end and he is the prince again. The jump's
-geometry may want a look for it; or the frog is a very big one, so that
-the geometry can stay as it is.
+Rapunzel kisses him at the end and he is the prince again.
 
-## The frame (proposed)
+Then, the same day, how it is to be (his words, the frame below):
 
-- **When.** At Rapunzel's balcony on the way (`FLOW.top`): the witch's
-  trick there is the spell, and its form is the next stretch's climber.
-  Not at the first balcony (260 m): the player meets the loop plainly
-  once. From the second (620 m) on, a spell at every other balcony, or
-  at each one, the plain trick between (his to say).
-- **How long.** One stretch of the flow: from the floor under the
-  balcony to the next rest's floor, 75 to 90 m. The stretch is an arc as
-  ever (quiet beginning, peak, rest): the quiet beginning is where the
-  new form is learned.
-- **The end.** The rest's floor breaks the spell, each form in its own
-  way (below), with a puff, a chime and the prince as he was. The rest's
-  gift is there as always.
+- **Sub-stages, each built on its own.** A spell is a scene of its own,
+  laid for its figure, not the endless tower's rows with another
+  sprite. So each form is its own piece of work.
+- **The chimney** (`chimney.js`, hidden behind `?spawn=chimney`) can be
+  taken up again for a small form.
+- **Not all the time.** Only now and then, for variety.
+- **Scenes of their own** for it (the spell, the way back).
+- **Until Rapunzel.** The whole sub-stage is played in the form until
+  he reaches Rapunzel again; only she turns him back.
+
+## The frame
+
+- **Where it begins.** At Rapunzel's balcony on the way (`FLOW.top`).
+  Mostly the scene is as it is (one of her five tricks, the tower grows,
+  he lands on the floor and climbs on). Now and then the trick is a
+  spell instead: the witch says another line, the form stays, and the
+  climb that follows is the spell's sub-stage.
+- **How often (his to say).** Proposed: never at the first balcony
+  (260 m, the loop is met plainly once), the first spell at the second
+  or third, then about one balcony in three, never two in a row, and no
+  form again before each has come once (a bag, as the rooms behind the
+  doors have).
+- **The sub-stage.** A place of its own, as a room behind a door is
+  (`FLOW.visit`): its own rows, written down by hand or by rules of its
+  own, laid for the form's jump and size, with its own scenery, its own
+  creatures (or none) and a length of its own. Since it is laid for the
+  form, a form may jump less or otherwise than the prince: the tower's
+  geometry does not bind it.
+- **Its end: Rapunzel.** The sub-stage ends at her: her balcony (or a
+  window, below), the landing there is a reaching of her as ever
+  (hearts, a life, the count of her in one climb) and her turning him
+  back is the scene there in place of the witch's trick. Then the tower
+  grows and the endless climb goes on as the prince.
+- **How long, and her balconies after it (his to say).** Her balconies
+  are 360 m and more apart, which is too long for one form in a scene
+  laid by hand. Proposed: the sub-stage has its own length, about 80 to
+  150 m, and ends at a balcony of hers of its own; the balconies after
+  it keep their rule, counted from there. So a spell brings her one
+  time nearer, as a reward for getting through it.
+- **Seen first.** A short scene for the spell (the witch's line, the
+  puff, the form looking down at itself), a card of `tips.js` the first
+  time with what the form does, and the HUD's lives as the form's head
+  while it lasts.
 - **Hearts, lives, the fairy.** The form has his hearts and his lives.
-  A fall or a last heart in the stretch: the good fairy brings him back
-  as he is, in the form, and the stretch goes on.
-- **Doors.** The balcony has no door near it (`visits.mjs`), and the
-  stretch after it is outside. A door in the spell's stretch is left
-  out, so a room is never entered as a frog (a room is a stretch of its
-  own, the two would overlap).
-- **Seen first.** The HUD's lives show the form's head while it lasts;
-  the first time a form comes, a card of `tips.js` says what it does
-  (FROG: TONGUE, and so on), time standing still as for the boost.
-- **Measured.** Each form is a figure in `player.js` `FIGURES` and a
-  climber the simulator knows (the twelfth argument, as `lord` is now),
-  so the stretch is measured by bots before it is played.
+  A fall or a last heart: the good fairy brings him back as he is, in
+  the form, and the sub-stage goes on.
+- **No doors.** No door in a sub-stage: it is a room of its own.
+- **Measured.** Each form is a figure in `player.js` `FIGURES`; a
+  sub-stage written by hand gets a check that it can be climbed by the
+  form (as `chimney.mjs` does), and the simulator gets the form where
+  the sub-stage has rules of its own.
 
-## The geometry
+## The chimney, again
 
-What a row of the tower can be reached by is the jump's speed and
-gravity, not the climber's size: `FIGURES` scales the push (`jump`),
-and the rows are laid for the prince's (`jump: 1`, an apex of about
-6.5 m). So a small frog with the prince's jump reaches every row the
-prince does, and no giant frog is needed. What size does change: the
-body's width on a landing (`bodyW`; the forgiving edge's 16 px helps),
-and how big a target he is for what bites. A form with a lower jump
-(Lord Springalot's kid hop, `KID_JUMP` 0.68, an apex of 3 m) would need
-rows laid for it: not for a stretch of the endless tower.
+The chimney is such a sub-stage already, laid by hand for a smaller
+figure: a fireplace inside the tower, a brick shaft half as wide as the
+tower and some 20 m high, dark, walls that stop him, ledges, kettles on
+the pot chain, iron dampers that are a ceiling from below, a soot door
+at the top. Who is played hops short and quick (`kid` in `FIGURES`, 0.68
+of the prince's push), drawn as Lord Springalot for now.
 
-Recommendation: every form keeps `jump: 1`. The frog drawn about as big
-as Lord Springalot (some 20 x 18 art px, the finale's frog is 14 x 12),
-wide when it sits, which lands well and reads at the phone's size. A
-very big frog stays a fallback if a small one does not read.
+What it taught (decision log, 2026-11-27): as Lord Springalot's part it
+was no fun and rather an insult to him; a figure whose own thing is
+that he can do less is no part for a main character. As the witch's
+spell it is another thing: being made small is her mischief, he is the
+prince the whole time, and it ends. So the chimney fits **the tiny
+prince** ("Shrink!", below), and a sweep who is no part of the family
+is no longer needed for it.
+
+To make a sub-stage of it: longer (20 m is a moment: several shafts one
+over the other, or a written shaft three to five times as long, with a
+rest's ledge between), a way in from the spell (he is put down at the
+hearth, not walking in through the fireplace), and at its top, in place
+of the soot door, the way out to Rapunzel (a hatch onto her balcony, or
+her window at the top of the flue, which is a good gag: he comes out of
+her own fireplace).
 
 ## The forms
 
 ### The frog (Simon's)
 
-- **The spell.** The balcony's trick `frog` as it is, only the frog
-  does not hop back into the prince on the floor.
-- **How it climbs.** It leaps by itself, as the pogo bounces, but sits
-  a beat longer on every landing (a frog's crouch: 0.25 s more), so the
-  rhythm is another. Its boost is its **tongue**: it flicks up to the
-  nearest thing above in the direction it faces (within some 3 m) and
-  pulls the frog up to it, three charges as ever. On the way the tongue
-  takes a sun it touches. A pogo on a creature is a frog landing on it.
-- **The end: Rapunzel's kiss.** Two ways, his to choose:
-  1. She is at a window of the wall beside the rest's floor (she ran
-     down the stairs inside: "I ran all the way down!"); the frog hops
-     to her, a kiss, hearts, poof, the prince. What Simon described.
-  2. She blows the kiss from her balcony and it comes down the braid as
-     a pink heart in a bubble; he catches it on the floor. No new
-     scene, cheaper.
-  Recommendation: the window. It is the fairy tale's moment, and the
-  wall has windows already (`art/tower.js`).
+- **The spell.** The trick `frog` as it is; the frog does not hop back
+  into the prince on the floor.
+- **Where.** Outside, a sub-stage of its own: a pond's world up the
+  tower? Proposed: lily pads and reeds on the branches, dragonflies,
+  rain (frogs like it). His to say.
+- **How it climbs.** It leaps by itself as the pogo bounces, but sits a
+  beat longer on every landing (a frog's crouch), so the rhythm is
+  another. Its boost is its **tongue**: it flicks up to the nearest
+  thing above in the direction it faces and pulls the frog up to it;
+  on the way it takes a sun it touches. A pogo on a creature is the
+  frog landing on it. Since the sub-stage is laid for it, the frog can
+  be the size it reads best at, small or very big (Simon's thought).
+- **The end: Rapunzel's kiss.** On her balcony at the end. A kiss,
+  hearts, a puff, the prince. (Or at a window of hers lower down: she
+  ran down the stairs inside, "I ran all the way down!")
 - **New art:** the frog in its poses (sit, leap, tongue, hurt, X eyes),
-  the tongue, Rapunzel at a window. Sounds: a croak on the leap, the
-  tongue's flick, the kiss.
+  the tongue, the kiss. Sounds: a croak on the leap, the tongue's flick,
+  the kiss.
 
 ### Lord Springalot (the son to the rescue)
 
-- **The spell.** The balcony's trick `bubble`: only the bubble does not
-  set the prince down; it floats up and hangs over the stretch's rest,
-  dad inside, knocking on its wall.
+- **The spell.** The trick `bubble`: the bubble does not set the prince
+  down, it floats away up the tower with dad inside, knocking on its
+  wall.
 - **How he climbs.** As he does now (`FIGURES.lord`): the prince's
-  jump, the rocket for the boost (held). Nothing new to tune.
-- **The end.** He reaches the bubble over the rest's floor and pops it;
-  father and son on the floor, a high five, the son goes home (down the
-  braid on his rocket, the wrong way round, a gag).
-- **Why first.** Everything is there: the figure, the art, the rocket,
-  the simulator's climber. It is also a debut: he is to be unlocked
-  some day, and this is where a player meets him.
+  jump, the rocket for the boost. The bubble is seen above now and then,
+  further up, so the goal is in the picture.
+- **The end.** At Rapunzel's balcony the bubble hangs; he reaches it and
+  pops it, father and son on the balcony, a high five, the son goes
+  home down the braid on his rocket (a gag).
+- **Why first.** The figure, the art, the rocket and the simulator's
+  climber are there. And it is a debut: he is to be unlocked some day,
+  and this is where a player meets him. He is the hero here, not the
+  one who can do less.
 
 ### Lady Sparkalot, the good fairy
 
 - **The spell.** The trick `poof`: the prince is gone in a puff of
-  smoke and does not come out of another. The fairy, who brings his
-  lives anyway, goes up to find him.
-- **How she climbs.** She hops on branches as he does (`jump: 1`), but
-  comes down as the feather does (`FEATHER_GRAVITY`), her wings beating.
-  Her boost is her **wand**: a spark that turns the creature it hits
-  into something harmless for a moment (a flower, a butterfly), and
-  carries her up as a boost does.
-- **The end.** The prince sits in a puff of smoke over the rest's
-  floor, grumpy and sooty; a touch of her wand and he is himself.
+  smoke and does not come out of another. The fairy goes up to find
+  him.
+- **How she climbs.** She hops as he does, but comes down as the
+  feather does (`FEATHER_GRAVITY`), her wings beating. Her boost is her
+  **wand**: a spark that turns the creature it hits into something
+  harmless for a moment (a flower, a butterfly) and carries her up.
+- **The end.** The prince is a puff of smoke on Rapunzel's balcony,
+  grumpy and sooty; a touch of her wand and he is himself.
 - **Open:** her looks are the scene's first drawing (`STATUS.md`, How
-  it began); she would want to be drawn for play, about Lord
-  Springalot's size.
+  it began): she wants to be drawn for play first.
 
-## More ideas (from this session)
+### The tiny prince, in the chimney
+
+- **The spell.** The trick `shove` turned into "Shrink!": he is half
+  his size, squeaks, and the witch sweeps him into the tower's
+  fireplace.
+- **How he climbs.** The chimney's figure (`kid`): short quick hops,
+  the boost. A pogo on anything bigger than him only bounces him off.
+- **The end.** Out of the flue into Rapunzel's own fireplace; she
+  laughs, a cake ("Eat me") or a kiss on the head, and he is his size.
+- **New art:** the tiny prince (the `kid` figure drawn as him; the
+  chimney's art is there).
+
+## More ideas
 
 Each with its own rule, so a spell is a new way to play and not only a
-new look. The last two are cheap but may annoy.
+new look.
 
 - **Stone** (the trick `bolt`, "Turn to stone!"): a statue on a pogo.
   Nothing hurts him (stone), but what he lands on crumbles under him,
-  every branch, so he must keep moving; he falls a little faster. The
-  rule turned round: safe from the creatures, never safe to stand. The
-  end: the rain or the rest's lantern softens him, cracks, and out he
-  hops.
-- **Tiny** (the trick `shove`, "Shrink!"): the prince at half his size,
-  the same jump. A smaller target (easier to slip between), but a pogo
-  on anything bigger than a squirrel only bounces him off without
-  beating it. The end: he eats a cake on the rest's floor ("Eat me").
-- **A mouse, inside only:** for a room with the witch's cat, who hunts
-  him for once. Needs a lower jump and rows of its own, so for a room
-  laid for it, not for a stretch outside.
-- **Topsy-turvy** (a curse, not a form): left and right swapped for a
-  stretch, the picture with a green tint. A classic and nearly free;
-  may feel unfair on a phone. Only if play says it is fun.
-- **A form's look for the witch:** at the sixth balcony she misfires
-  and turns herself into a frog for the scene (Rapunzel laughs). For
-  the scene only, nothing to play.
+  so he must keep moving. The end: Rapunzel's tears, or her watering
+  can, and the stone cracks.
+- **A mouse, inside:** a room of the tower with the witch's cat, who
+  hunts him for once. A sub-stage laid for a mouse's jump.
+- **Topsy-turvy** (a curse, not a form): left and right swapped, the
+  picture tinted green. Nearly free, may feel unfair on a phone: only
+  if play says it is fun.
+- **The witch's misfire:** once, much later, her spell rebounds and she
+  is the frog for the scene (Rapunzel laughs). For the scene only.
 
 Around all of them:
 
 - **Each trick its form:** bubble the son, frog the frog, poof the
-  fairy, bolt the stone, shove the tiny prince. The order of her tricks
-  (`ORDER` in `finale.js`) is then the order of the spells.
-- **A spell's own music:** the dash's way of four bars that go round,
-  one per form (a croaking bassoon for the frog, the rocket's brass for
-  the son, a celesta for the fairy).
-- **Stats:** metres climbed as each form; the frog's crown on the
-  stats' board for a stretch as a frog without a hit.
-- **The landing page and the social pictures:** the frog with a crown
-  is a good picture.
+  fairy, shove the tiny prince, bolt the stone. The order of her tricks
+  (`ORDER` in `finale.js`) gives the order the spells come in.
+- **A spell's own music:** one piece per form (a croaking bassoon for
+  the frog, the rocket's brass for the son, a celesta for the fairy,
+  something small and quick for the chimney).
+- **Stats:** each form's sub-stages climbed; a crown for the frog's
+  without a hit.
 
 ## The order to build in (recommended)
 
-1. **Lord Springalot after the bubble.** The frame (a stretch as
-   someone else, the HUD, the card, the fairy, the end on the rest's
-   floor) is built with a figure that exists, so only the frame is
-   new. A branch `element/spell-son`.
-2. **The frog and Rapunzel's kiss.** New art, the tongue, the kiss at a
-   window. `element/spell-frog`.
-3. **The fairy**, once her looks are decided. Then stone and tiny, if
-   the first three are fun.
+1. **The frame with Lord Springalot after the bubble**
+   (`element/spell-son`): when a spell comes, the sub-stage as a place
+   of its own, its end at Rapunzel, her balconies counted on from there.
+   Of the form only the bubble above is new.
+2. **The frog and Rapunzel's kiss** (`element/spell-frog`): new art, the
+   tongue, a sub-stage laid for it.
+3. **The tiny prince in the chimney** (`element/spell-chimney`): the
+   chimney made longer and its way out to her.
+4. **The fairy**, once her looks are decided. Then stone and the mouse,
+   if the first ones are fun.
 
 ## His to say
 
-- At every balcony from the second on, or at every other one?
-- The frog's end: Rapunzel at a window, or the kiss down the braid?
-- Small frog with the prince's jump (recommended) or a very big one?
-- Which of the other forms are worth a branch.
+- How often: one balcony in three from the second or third, as
+  proposed?
+- The sub-stage's length, and that it brings her balcony nearer (or the
+  whole climb to her next balcony in the form, which is long).
+- Where the frog climbs: outside with a pond's look, or a room of its
+  own.
+- Which form comes first, if not Lord Springalot.
