@@ -340,7 +340,7 @@ function drawEndlessPicture(g, game, t, K, y0) {
     if (y < y0 + 44) break;
     r(cx - half - 8, y, half * 2 + 16, 4, C.brickLight); r(cx - half - 4, y + 4, half * 2 + 8, 4, C.brickDark);
     r(cx - 44, y - 24, 20, 24, C.lanternGlow); g.blit(S.chartHead, cx - 34, y - 12);
-    { const sx = cx + half + 16, sy = y - 12, has = i < (game.bests.tops || 0), c = has ? C.gold : STAR_DARK; r(sx + 4, sy, 4, 12, c, 1, has ? 0.4 : 0); r(sx, sy + 4, 12, 4, c, 1, has ? 0.4 : 0); }
+    { const sx = cx + half + 16, sy = y - 12, has = i < (game.bests.way || 0), c = has ? C.gold : STAR_DARK; r(sx + 4, sy, 4, 12, c, 1, has ? 0.4 : 0); r(sx, sy + 4, 12, 4, c, 1, has ? 0.4 : 0); }
   }
   // up there it is lost in the night
   for (let i = 0; i < 5; i++) r(cx - half, y0 + i * 12, half * 2, 12, C.nightDeep, 0.6 - i * 0.12);

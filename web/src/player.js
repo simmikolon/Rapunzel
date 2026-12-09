@@ -432,7 +432,7 @@ export class Player {
     this.sx = 1.3; this.sy = 0.7;
     this.combo = platform.kind === 'ground' ? 0 : this.combo + 1;
     this.chain = 0;
-    this.boost = clamp(this.boost + BOOST_REFILL_PER_LANDING, 0, BOOST_CHARGES);
+    this.boost = clamp(this.boost + (this.world.spell ? this.world.spell.S.refill : BOOST_REFILL_PER_LANDING), 0, BOOST_CHARGES);      // (under the witch's spell as the spell says: the son's tank is full with every landing, spells.js)
     this.world.onPlayerLand(this, platform);
   }
 

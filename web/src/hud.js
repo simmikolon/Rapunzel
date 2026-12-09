@@ -164,7 +164,7 @@ const rowValue = (row, t) => (row.dur > 0 ? row.n * clamp((t - row.from) / row.d
 // A first climb's hints (tips.js), as their card says them (drawTip): the word for each, how it is done by how
 // this player steers and boosts, what the card says when it has been done; where the card is and how big.
 const TIP = {
-  word: { steer: 'STEER', boost: 'BOOST', punch: 'BOOST THROUGH ENEMIES', pogo: 'BOUNCE ON ENEMIES' },
+  word: { steer: 'STEER', boost: 'BOOST', punch: 'BOOST THROUGH ENEMIES', pogo: 'BOUNCE ON ENEMIES', rocket: 'ROCKET' },      // (`rocket`: the witch's spell, spells.js: Lord Springalot climbs)
   side: 'hold a side of the screen', swipe: 'slide your finger', tilt: 'lean your phone', keys: 'hold an arrow key',
   flame: 'tap the flame', space: 'press space', holdFlame: 'hold the flame', holdSpace: 'hold space',
   land: 'come down on top of them', done: "That's it!", go: 'tap to go on', goKey: 'space to go on',
@@ -247,7 +247,7 @@ export class HUD {
     if (goal) g.text(`Rapunzel ${goal} m`, 28, top + 196, 16, '#ffd0dc');
     // and his lives: a little prince for each he still has, this one included (in the endless tower, where no
     // tower is named, a line higher; none where a climb has but one)
-    if (isFinite(world.lives) && (stage || world.endlessLives > 1)) for (let i = 0, A = art[world.who === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5, y = top + (stage || goal ? 258 : 222); i < world.lives; i++) g.blit(A.life, 44 + i * 44, y, { sx: k, sy: k });      // (his head, whoever climbs)
+    if (isFinite(world.lives) && (stage || world.endlessLives > 1)) for (let i = 0, A = art[world.climber === 'lord' ? 'lord' : 'prince'], k = A.lifeScale || 0.5, y = top + (stage || goal ? 258 : 222); i < world.lives; i++) g.blit(A.life, 44 + i * 44, y, { sx: k, sy: k });      // (his head, whoever climbs)
     // Hearts
     for (let i = 0; i < MAX_HEARTS; i++) {
       const full = i < pl.hearts;

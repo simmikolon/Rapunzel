@@ -30,7 +30,7 @@ const blank = () => { const v = {}; for (const k of COUNTS) v[k] = 0; for (const
 // its web, and inside the tower a flock is one of bats.
 const AS = { scissors: 'witch', grabber: 'guard', web: 'spider', flask: 'imp' };
 const kindOf = (e) => (!e || !e.kind ? 'other' : e.kind === 'flock' && e.bats ? 'bat' : AS[e.kind] || e.kind);
-const CHEATS = ['at', 'spawn', 'stage', 'tower', 'lives', 'len', 'room', 'scene', 'storm', 'flow', 'rapunzel', 'reached'];
+const CHEATS = ['at', 'spawn', 'stage', 'tower', 'lives', 'len', 'room', 'scene', 'storm', 'flow', 'rapunzel', 'reached', 'spell'];
 
 export class Stats {
   constructor(game) {

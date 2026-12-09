@@ -36,6 +36,7 @@ import { Fairy, FAIRY } from './fairy.js';
 import { Tips, TIPS } from './tips.js';
 import { FLOW } from './flow.js';
 import { speech } from './speech.js';
+import { SPELLS, Chase } from './spells.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
@@ -162,12 +163,15 @@ export class World {
     this.level.rngSnap = new RNG(seed == null ? undefined : hash(seed + 22));
     this.level.rngFlow = new RNG(seed == null ? undefined : hash(seed + 26));
     this.level.rngVisit = new RNG(seed == null ? undefined : hash(seed + 27));
+    this.level.rngSpell = new RNG(seed == null ? undefined : hash(seed + 28));
+    this.spell = null;            // the witch's spell he climbs under, as somebody else (spells.js: the chase, beginSpell), or null
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
     this.topReached = false;      // he has landed on Rapunzel's balcony, the tower's top (reachTop): the finale is due
     this.bg.top = null;           // (no tower has a top until a tower's last stage has built its end)
     this.tops = 0;                // how often he has reached Rapunzel in this endless climb (flow.js `top`; reachTop)
+    this.topsWay = 0;             // ... and how many of her balconies on the way that was (one that ends a spell of the witch's is none of those)
     this.topGift = null;          // what she gave him the last time (giveTop)
     this.topGrown = null;         // the witch has made the tower higher and he is not back on the floor yet: { floorY, bower, next } (growTop, passTop)
     this.pops = null;             // things that are popping into the picture: { t, list, next } (popIn)
@@ -292,8 +296,8 @@ export class World {
     }
     // the endless tower: the front of this height, and over it the storm when its time has come
     const own = frontAt(this.weatherSeed || 0, this.cam.y, this.winter, this.journey), c = this.stormClock;
-    if (c && c.phase === 'storm') return own === 'snow' ? 'blizzard' : 'storm';
-    return c && c.phase === 'after' ? this.afterStorm(own) : own;
+    if (c && c.phase === 'storm' && !this.spell) return own === 'snow' ? 'blizzard' : 'storm';      // (a storm holds off while the witch's spell is on: its sub-stage is flown, spells.js)
+    return c && c.phase !== 'calm' ? this.afterStorm(own) : own;
   }
   // After a storm the sun comes out: the golden hour, where the weather would be clear and it is not night.
   afterStorm(own) { return (own === 'clear' || own === 'golden') && nightAlpha(this.cam.y) < 0.5 ? 'golden' : own; }
@@ -386,6 +390,7 @@ export class World {
     for (const e of this.enemies) e.update(dt, this);
     for (const f of this.fields) f.update(dt, this);
     for (const k of this.pickups) k.update(dt);
+    if (this.spell) this.spell.update(dt, this);      // (the witch's spell: the bubble ahead of him, spells.js)
     this.magnet(dt);
     this.fairy.update(dt, this);
     this.particles.update(dt);
@@ -654,7 +659,7 @@ export class World {
   // The level has built the endless tower's top (flow.js `top`): the picture stops with the floor under Rapunzel's
   // balcony, as at a tower's; the wall ends above it, and she stands in her door and waits. Who drops out of the
   // picture there is carried back up.
-  onTopEnd(tp) { this.cam.cap = tp.end.floorY - FLOW.top.shown; this.raiseTop(tp.end.door); }
+  onTopEnd(tp) { this.cam.cap = tp.end.floorY - FLOW.top.shown; this.raiseTop(tp.end.door); if (this.spell && tp.extra) this.spellRoof(tp); }
   // About how high her balcony is, the next one he is to reach (m; the HUD says it). 0: the tower has no top.
   get topGoalM() { return !this.route && FLOW.top && FLOW.on && this.level.top ? Math.round(this.level.topGuess() / 100) : 0; }
   get atTopEnd() { const tp = this.route ? null : this.level.top; return !!tp && !!tp.end && !this.place.inside && !this.vault && this.player.maxY >= tp.end.floorY; }
@@ -734,9 +739,12 @@ export class World {
   giveTop() {
     const F = FLOW.top, pl = this.player, missing = pl.hearts < MAX_HEARTS;
     this.tops++;
+    if (!(this.level.top && this.level.top.extra)) this.topsWay++;
     pl.hearts = MAX_HEARTS; pl.boost = BOOST_CHARGES; pl.boostCooldown = 0;
     // (a climb of one life is a climb without the good fairy, ?lives=1 and the simulator's measure: none to give there)
-    const life = isFinite(this.lives) && this.endlessLives > 1 ? Math.max(0, Math.min(F.life, F.lives - this.lives)) : 0, suns = life ? 0 : F.suns;
+    // (and the balcony a spell of the witch's ends at, spells.js, gives one only if its table says so)
+    const tp = this.level.top, own = tp && tp.extra && !SPELLS[tp.extra].life;
+    const life = isFinite(this.lives) && this.endlessLives > 1 && !own ? Math.max(0, Math.min(F.life, F.lives - this.lives)) : 0, suns = life ? 0 : F.suns;
     this.lives += life; this.suns += suns;
     this.topGift = { n: this.tops, life, suns, hearts: missing, y: this.level.topGuess() };      // (`y`: how high her balcony stands)
     this.toasts.length = 0;      // (what was said on the way up is over)
@@ -765,11 +773,13 @@ export class World {
     pl.setState('falling');
     pl.invuln = Math.max(pl.invuln, F.shield);
     if (!this.topGrown) this.growTop();      // (nobody has shown the tower growing: its rows are simply there)
-    const next = this.topGrown.next;
+    const { next, cast, rescue } = this.topGrown;
     this.topGrown = null;
     this.endPops();                          // (and whatever was still popping up is there when he is)
     this.nextWitchY = Math.max(this.nextWitchY, pl.maxY + 3000);
-    this.toast(`Rapunzel: ${this.topGoalM} m now!`, '#ffd0dc', 2.6);
+    if (rescue) this.endSpell();             // (the witch's spell is over: he is himself again, spells.js)
+    if (cast) this.beginSpell(cast);         // (or it begins: somebody else climbs from here, and says so; the HUD's line has her height)
+    else this.toast(`Rapunzel: ${this.topGoalM} m now!`, '#ffd0dc', 2.6);
     this.onTopPassed(pl, next);
   }
   onTopPassed(pl, next) {}
@@ -781,11 +791,51 @@ export class World {
     const tp = this.level.top;
     if (this.topGrown || !tp || !tp.end) return;
     const was = pop ? new Set([...this.platforms, ...this.enemies, ...this.pickups, ...this.fields]) : null;
-    this.topGrown = { floorY: tp.end.floorY, bower: tp.end.door, next: null };
+    // (the witch's spell, spells.js: `cast`, one begins on this floor; `rescue`, this balcony ends one)
+    this.topGrown = { floorY: tp.end.floorY, bower: tp.end.door, next: null, cast: this.level.spellDue(), rescue: tp.extra || null };
     this.topGrown.next = this.level.passTop(BEAT * 0.9);
     this.level.generateUpTo(this.cam.top + 900);
     if (pop) this.popIn([...this.platforms, ...this.enemies, ...this.pickups, ...this.fields].filter((o) => !was.has(o)), pop.from, pop.to, pop.color);
   }
+  // --- The witch's spells (spells.js) ---
+  // Who is played just now: who climbs this tower, or whoever the witch's spell has put in his place.
+  get climber() { return this.spell ? this.spell.S.who : this.who; }
+  // The witch's trick has not worn off (passTop, on the floor under the balcony it was cast at): somebody else
+  // climbs from here, the sub-stage the level has planned (level.js planSpell), up to a balcony of Rapunzel's of
+  // its own. `son`: the bubble has floated away up the tower with the prince, and Lord Springalot is after it,
+  // his tank full. The bubble waits over the sub-stage's floors, the last time by her roof.
+  beginSpell(kind) {
+    const S = SPELLS[kind], B = S.bubble, pl = this.player, sp = this.level.spell, tp = this.level.top;
+    if (!sp) return;
+    pl.be(S.who);
+    pl.boost = BOOST_CHARGES; pl.boostCooldown = 0;
+    const stations = [];
+    // (the bubble's stations: over the chase's first row, over each of its floors, and by Rapunzel's roof at the end)
+    sp.rows.forEach((row, k) => { const next = sp.rows[k + 1]; if ((row.floor || !k) && next) stations.push({ x: -(next.side || 1) * B.x, y: row.y + B.over, floor: row.y }); });
+    stations.push({ x: 0, y: sp.to + FLOW.top.doorGap + B.roof[1], floor: sp.to });
+    this.spell = new Chase(kind, stations, new RNG(hash(sp.to + 7)));
+    if (tp && tp.extra && tp.end) this.spellRoof(tp);
+    this.toast(S.toast, SPELLS.magic, 3);
+    this.say(S.hello[this.tops % S.hello.length], 1.6);
+    this.onSpell(pl, kind, sp);
+  }
+  // Rapunzel's balcony at the sub-stage's end stands: the bubble's last place is by its roof, on the side away
+  // from the last perch below it.
+  spellRoof(tp) {
+    const sp = this.level.spell, perch = sp ? [...sp.rows].reverse().find((r) => !r.floor) : null;
+    this.spell.roof(tp.end.door, perch ? -perch.side : -1);
+  }
+  // He has reached that balcony and is on the floor under it again (passTop): the spell is over, and who climbs
+  // this tower is himself again.
+  endSpell() {
+    const sp = this.spell;
+    if (!sp) return;
+    this.spell = null;
+    this.player.be(this.who);
+    this.onSpellEnd(this.player, sp.kind);
+  }
+  onSpell(pl, kind, plan) {}                // the witch's spell begins (the simulator counts here)
+  onSpellEnd(pl, kind) {}
   // --- things that pop into the picture (POP) ---
   // `things` have just been made. Those in the picture are not there yet: each pops up at a time of its own
   // between `from` and `to` seconds from now, by its height, from the lowest upwards, and whoever stands on a
@@ -1025,7 +1075,9 @@ export class World {
   get hint() {
     const L = this.lessons, pl = this.player;
     if (this.held && !this.tips.holding) return pl.carried && pl.carried.there ? 'go' : null;      // (the good fairy waits for his boost: said to everybody)
-    if (this.hinting) return this.tip ? this.tips.hint : null;      // (a first climb's hints, tips.js: the same pictures, and 'stomp')
+    const tip = this.tip;
+    if (tip && tip.kind === 'rocket') return tip.state === 'show' ? 'boost' : null;      // (the witch's spell: what the rocket is for, spells.js)
+    if (this.hinting) return tip ? this.tips.hint : null;      // (a first climb's hints, tips.js: the same pictures, and 'stomp')
     if (!this.teach || !L || L.done || !this.started || this.over || !pl.alive || pl.carried) return null;
     const under = (y, mark) => y < L.marks[mark] - LESSONS.slack;
     if (L.i === 0) return under(L.last, 'right') ? 'right' : under(L.last, 'left') ? 'left' : null;
@@ -1040,9 +1092,12 @@ export class World {
   get hintAt() { const L = this.lessons; return L ? L.crow : this.tips.target; }
   // The hint that is up, for its card (hud.js drawTip), or null: { kind, state, t }. None while the round is not
   // his (before GO, after its end, in a bubble).
+  // (And the card of the witch's spell, spells.js: what the rocket is for, each time a chase begins.)
   get tip() {
-    const pl = this.player, n = this.hinting ? this.tips.now : null;
-    return n && this.started && !this.over && pl.alive && !pl.carried ? n : null;
+    const pl = this.player, n = this.hinting ? this.tips.now : null, ok = this.started && !this.over && pl.alive && !pl.carried;
+    if (n) return ok ? n : null;
+    const c = this.spell && !this.topReached ? this.spell.card : null;
+    return c && c.state !== 'gone' && ok ? { kind: 'rocket', state: c.state, t: c.t } : null;
   }
   // Whoever runs the round says whether its hints are given, for a world that is not set up anew (reset does it too).
   hints(taught) { this.taught = taught; this.tips.reset(taught); }
@@ -1078,7 +1133,7 @@ export class World {
   // the door he came out of shut behind him.
   leaveVault(gate) {
     const pl = this.player, v = this.vault;
-    pl.be(this.who);      // out of the chimney it is the one who climbs the tower again
+    pl.be(this.climber);      // out of the chimney it is the one who climbs the tower again
     this.setPlace(v.from);
     this.platforms = this.platforms.filter((p) => p === gate || p.kind === 'ground');
     this.enemies.length = 0; this.fields.length = 0; this.pickups.length = 0;
@@ -1491,7 +1546,7 @@ export class World {
         this.toast(bats ? 'Bats! Boost through!' : 'A flock! Boost through!', '#ffd98a', 2.2);
       }
     }
-    if (this.place.witch && pl.maxY > this.nextWitchY && !witchAbout && !flockNear && pl.seen && this.witchMay(pl.maxY) && (!this.flow || this.creaturesInView() <= FLOW.witchCalm)) {   // she does not set out for a prince she cannot see (nor, in the endless tower, into a picture that is busy, into a stretch's quiet beginning or past its peak, when her dive would come down in its rest: flow.js)
+    if (this.place.witch && !this.spell && pl.maxY > this.nextWitchY && !witchAbout && !flockNear && pl.seen && this.witchMay(pl.maxY) && (!this.flow || this.creaturesInView() <= FLOW.witchCalm)) {   // she does not set out for a prince she cannot see (nor, in the endless tower, into a picture that is busy, into a stretch's quiet beginning or past its peak, when her dive would come down in its rest: flow.js)
       const side = this.rngEvents.sign();
       const dives = this.level.difficulty.index >= 3.5 ? 2 : 1;
       this.enemies.push(new Witch(pl, side, dives));
@@ -1517,7 +1572,7 @@ export class World {
     }
     // Storks: once the clouds are fully in, a stork crosses the screen a few
     // bounces above the prince, from one edge to the other.
-    if (this.place.storks && pl.maxY > this.nextStorkY && cloudAmount(pl.maxY) >= 1) {
+    if (this.place.storks && !this.spell && pl.maxY > this.nextStorkY && cloudAmount(pl.maxY) >= 1) {      // (none across a spell's sub-stage: its rows are its own)
       this.spawnStork();
       this.nextStorkY = pl.maxY + this.rngEvents.range(1200, 2000);
     }
@@ -1990,6 +2045,7 @@ export class World {
     for (const [x, y, a, sc] of this.sparkles) g.blit(this.art.sign.sparkle, x, y, { alpha: a, sx: sc, sy: sc, glow: 0.5 });   // the golden doors' glints, over everything one stands on
     for (const k of this.pickups) if (k.y > cam.y - 100 && k.y < cam.top + 100) { const q = pops ? this.popOf(k) : 1; if (q <= 0) continue; if (q < 1) g.mark(); k.draw(g, cam, this.art); if (q < 1) this.drawPop(g, k, q); }
     for (const e of this.enemies) { const k = pops ? this.popOf(e) : 1; if (k <= 0) continue; if (k < 1) g.mark(); e.draw(g, cam, this.art); if (k < 1) this.drawPop(g, e, k); }
+    if (this.spell) this.spell.draw(g, cam, this.art);      // (the witch's bubble with the prince in it, ahead of his son)
     this.player.draw(g, cam, this.art);
     this.drawHandLantern(g);
     if (this.player.carried) {
