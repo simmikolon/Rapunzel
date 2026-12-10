@@ -1086,7 +1086,10 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   but `wisp.mjs` at its count and `controls.mjs` at one step: after
   DONE its watch of the modes had not seen the title yet (a slower
   machine; the commit before failed there too). Its wait was mended,
-  and it passed three times of three after. The checks
+  and it passed three times of three after. On
+  `element/son-flight` (not merged; the same 50, `spell.mjs` written
+  anew, and `identity.sh`) all passed but `wisp.mjs` at its count
+  and, once, `rapunzel.mjs` at the lantern (alone it passed). The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with

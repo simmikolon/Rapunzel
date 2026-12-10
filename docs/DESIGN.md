@@ -10131,6 +10131,14 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   21 of 40 at the cap (13), hits to 100 m 0.60 (0.67); 25 flights,
   in the spells 0.30 hits to 100 m, one run ended in one. The other
   four are the same.
+  All the checks were run on the branch (50, three rows at once, in
+  two parts, the machine having been restarted in between; and
+  `identity.sh`: the same five times against the baselines as they
+  are now): all pass but `wisp.mjs` at its count, as on `master`.
+  `rapunzel.mjs` failed once at the lantern above her balcony, which
+  is known, and passed when run again; `frog.mjs` failed at a step
+  of the check's own (it read a row of the flight with nothing on it
+  as a row with lily pads), which was mended, and passes.
   Not played, not seen moving, not on a phone, nothing heard (the
   bump under a bough, the bramble's prick, the web's twang and its
   tearing): seen in still pictures of a headless browser, the world
