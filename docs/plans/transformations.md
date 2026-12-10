@@ -514,6 +514,19 @@ hit 0.04 times to 100 m of tree. So the bots do not test the tree:
 they leap on time by the numbers, and the gaps, the paces and the
 woodpecker's beat are guesses for the thumb to try.
 
+Simon played it on the branch (2026-12-10): really well done, a
+splendid diversion. Two things from it, both built there: the
+squirrel squeaks as it leaps (his daughter's idea; four pitches in
+turn, `audio.js` leapSqueak), and the trunk's walls and the back of
+the hollow, which he found drawn a little lovelessly, are drawn
+anew: the wood cut along its length with its bark, its year rings
+and a chipped lip, the back in flutes, and over both small pieces
+that make the tree somebody's home (a window with curtains, a blue
+door, a pantry, the washing, a picture, a young squirrel in its
+hole, glowing mushrooms, a bunting, chalk drawings, eyes in a den;
+`hollow.js` WALL_BITS, FAR_BITS). The decision log's last entry has
+it. Which balcony it comes at is still his to say.
+
 What this gives the next form: a sub-stage need not be the tower at
 all (`Hollow`: a place drawn over it, with walls of its own, nothing
 of the tower's built or met meanwhile), a figure need not jump

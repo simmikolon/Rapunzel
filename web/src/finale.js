@@ -874,7 +874,7 @@ export class Finale {
     if (a < N.go) { Q.x = N.seat; Q.u = BALCONY.rail; Q.pose = 'sit'; Q.hold = 'nut'; Q.sq = 0; Q.face = 1; }
     else { const k = a - N.go; Q.pose = 'leap'; Q.hold = 'nut'; Q.face = -1; Q.x = N.seat - 460 * k; Q.u = BALCONY.rail + 420 * k - 0.5 * 2000 * k * k; Q.tilt = clamp((420 - 2000 * k) / 900, -0.6, 0.5); if (Q.u < -H) Q.on = false; }
     this.say('bye', this.F.witch + N.bye[0], () => audio.voice('squirrel', this.line('bye')));
-    this.say('away', this.F.witch + N.go, () => audio.leap());
+    this.say('away', this.F.witch + N.go, () => { audio.leap(); audio.leapSqueak(1); });
   }
 
   // --- her tricks, at the top: `tau` seconds after she began ---------------------
@@ -899,7 +899,7 @@ export class Finale {
     }
     this.say('acorn', this.F.zap + N.turn, () => { audio.acornPop(); audio.poof(); this.jolt = 4; this.burst(-BALCONY.stand, mid, 18, 260, 0.6, PUFF, 26); this.burst(-BALCONY.stand, mid, 12, 220, 0.6, NUTTY); });
     this.say('rail', this.F.zap + N.up, () => audio.hop());
-    this.say('in', this.F.zap + N.come[0], () => audio.leap());
+    this.say('in', this.F.zap + N.come[0], () => { audio.leap(); audio.leapSqueak(0); });
     this.say('claws', this.F.zap + N.come[1], () => audio.clawLand());
     this.say('mine', this.F.zap + N.mine[0], () => { audio.chatter(); audio.voice('squirrel', this.line('mine')); });
     this.say('grab', this.F.zap + N.grab, () => audio.acorn(3));
@@ -1041,7 +1041,7 @@ export class Finale {
     if (k < kLand) { Q.pose = 'leap'; Q.face = L.x < seat ? -1 : 1; Q.x = lerp(seat, L.x, k / kLand); Q.u = BALCONY.rail + 520 * k - 850 * k * k; Q.tilt = clamp((520 - 1700 * k) / 900, -0.7, 0.5); }
     else if (b < 0) { const a = k - kLand; Q.pose = 'sit'; Q.x = L.x; Q.u = L.u; Q.sq = clamp(1 - a / 0.12, 0, 1); Q.face = a % 1.3 < 0.65 ? 1 : -1; }      // (it looks about: nobody is to have it)
     else { const e = clamp(b / N.run, 0, 1), far = -W / 2 - 110; Q.pose = 'leap'; Q.face = -1; Q.x = lerp(L.x, far, e * e * (3 - 2 * e)); Q.u = L.u + Math.abs(Math.sin(e * Math.PI * 3)) * 34; Q.tilt = 0.35 * Math.cos(e * Math.PI * 6); }
-    this.say('off', this.F.zap + N.off, () => audio.leap());
+    this.say('off', this.F.zap + N.off, () => { audio.leap(); audio.leapSqueak(3); });
     this.say('plop', this.F.zap + N.off + kLand, () => { audio.clawLand(); this.real.particles.landingDust(this.floorX(), L.y, 0.8); });
     this.say('mine2', this.F.zap + N.off + kLand + 0.4, () => audio.chatter());
     this.say('run', this.cut, () => audio.leap());

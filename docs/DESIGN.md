@@ -848,8 +848,18 @@ is a pool to draw from, not a promise.
   its tree at the picture's side, and the picture goes dark. From
   there the squirrel is who is played, inside the trunk: a shaft
   half as wide as the tower (the chimney's width) drawn over the
-  tower, its walls the wood cut through, knotholes with the day in
-  them, bracket fungi, moss, its back dark heartwood. It runs up a
+  tower, its walls the wood cut along its length (bark at the
+  picture's edge, the year rings running up, a lip toward the
+  hollow lit and chipped), its back dark heartwood in flutes; and
+  the tree is somebody's home: small pieces laid over the walls and
+  the back, a little window with curtains, a blue door with a
+  lantern, a pantry, the washing on a line, a picture on a nail, a
+  young squirrel looking out of its hole, knotholes with the day in
+  them, bracket fungi, mushrooms that glow, ivy, moss, on the back a
+  bunting, chalk drawings, a pair of eyes in a den, an owl's feather
+  (`hollow.js` WALL_BITS, FAR_BITS: home low down, the trunk's own
+  in the middle, the owls' at the top). It squeaks as it leaps. It
+  runs up a
   wall by itself, 300 px/s at the foot and 370 px/s at the top, the
   acorn that is the prince in its mouth, and a press is its leap to
   the other wall (0.3 s): the boost's button, a side newly held, a
@@ -10702,3 +10712,78 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the word "leap" though a leap costs nothing; no music of its own;
   the stats do not count it; the squirrel's two acorns differ in
   size.
+- **2026-12-10: The squirrel squeaks, and its tree is somebody's
+  home** (`element/spell-squirrel`, still not merged;
+  `audio.js` leapSqueak; `art/hollow.js` drawWall, drawBack, `bits`,
+  `far`; `hollow.js` WALL_BITS, FAR_BITS, layBits). Simon played the
+  tree on the branch: really well done, a splendid diversion. He
+  showed it to his daughter, who said the squirrel should squeak
+  when it leaps; he thinks so too. And the sides of the trunk, left
+  and right, were drawn a little lovelessly, the background as
+  well: could they be made better.
+  - **The squeak.** Every leap has a short bright "eek" over its
+    whoosh, a sine that jumps up (0.08 s, about 2.2 to 3 kHz), one
+    of four pitches by the leap's number, so that a tree's thirty
+    leaps are not one sound; the squirrel of the two scenes squeaks
+    at its three leaps too. Measured (peak 0.054, the whoosh 0.017,
+    an acorn taken 0.041, a bounce 0.167), not heard: whether it is
+    sweet thirty times a tree, and loud enough on the phone, is his
+    to hear (`leapSqueak`: the two volumes).
+  - **The walls** were one flat brown with streaks, a ruled lip and
+    grey bark, and one tile in three had a knothole, fungi or a
+    knot. Now a wall is the trunk's wood cut along its length: bark
+    at the picture's edge in the wood's own browns (`RIND`: the
+    trees' grey read as masonry in there), two ridges and a furrow
+    that wanders; pale sapwood under it; the year rings as lines
+    that run up the wall and wander, soft, dark only in runs, round
+    a knot where there is one; the lip toward the hollow lit, its
+    light stopping short, chips out of it (the wall the squirrel
+    runs on stays where it was). Four tiles; what crosses a tile's
+    ends stands at the same place in all four, so any goes over
+    into any.
+  - **The back** was one dark brown with streaks. Now it is
+    heartwood in nine flutes, each lit along its left and in shade
+    toward its right, a deep crevice between two, the outermost in
+    the walls' shadow, so that the hollow is round and the squirrel
+    stands out on its wall. Four tiles.
+  - **Somebody lives there.** Small pieces are laid over the tiles
+    (the art's rule: a small piece over a shared tile, not another
+    tile): thirteen for the walls' faces (a knothole with the day
+    in it, a little window with curtains and a flower pot, bracket
+    fungi, mushrooms that glow, a pantry with jars, honey and
+    hazelnuts, a blue door with a lantern, a squirrel's picture on
+    a nail, a young squirrel looking out of its hole, which blinks,
+    a carved heart, ivy, a moss cushion, the washing on a line, a
+    jar of fireflies) and ten for the back (a bunting, two chalk
+    drawings, a den with a pair of eyes in it now and then, a great
+    knot, rootlets, old claw marks, an owl's feather, a crack with
+    the day behind it, the mushrooms again, dimmer). The tree is
+    home low down (the door, the pantry, the washing, the bunting),
+    the trunk's own in the middle, the owls' at the top (feathers,
+    cracks). They are dealt from shuffled bags, a tile bare for
+    every one that has a piece, and a piece waits until the last of
+    its kind is far enough below: the door or the washing is not
+    seen twice in one picture. They keep clear of the wall's lip,
+    where the woodpecker's hole and the resin are. Left out on
+    purpose: cobwebs, insects, anything red, acorns on a shelf
+    (they would read as the tree's dangers or as something to
+    take).
+  - Tried and changed on the way: bark in plates with lit tops
+    (bricks), a green door (a cactus), pieces by a hash of the tile
+    (the same chalk drawing three times in a picture), a check and
+    a flaked patch drawn into the back's tiles (seen three times in
+    a picture: what repeats belongs in a piece, not in a tile).
+  For the eye and the ear only: the pieces are laid by a stream of
+  their own, when the tree is first drawn (the simulator never
+  draws); `identity.sh`, the same five times. 25 sprites more (65
+  for the tree), the start still at 89 MB of the budget's 100, the
+  atlas 1024 x 1612. `squirrel.mjs` counts the new art (67 steps,
+  all pass); `sounds.mjs`, `atlas.mjs`, `finale.mjs`, `spell.mjs`
+  pass.
+  Seen in still pictures of a headless browser only (the same six
+  frames of the tree before and after, on a fixed seed, and the
+  pieces enlarged); not seen moving, the squeak not heard. His to
+  say: whether the squeak is right, whether the walls are now too
+  busy beside the play or the dangers harder to read, whether the
+  glowing mushrooms fit in there, and which pieces he would rather
+  not have.

@@ -766,6 +766,14 @@ class Synth {
     this.noise({ dur: 0.09, vol: 0.05, filter: 'bandpass', freq: 900, to: 2600, q: 1.2 });
     this.tone({ type: 'triangle', freq: 620, to: 980, dur: 0.07, vol: 0.035 });
   }
+  // ... and it squeaks as it leaps (the idea of Simon's daughter): a short bright "eek!" that jumps up, one of
+  // four pitches by the leap's number, so that a tree's thirty leaps are not one sound.
+  leapSqueak(i = 0) {
+    const f = [2350, 2750, 2150, 3000][i % 4];
+    this.tone({ type: 'sine', freq: f * 0.7, to: f, dur: 0.05, vol: 0.11, attack: 0.004 });
+    this.tone({ type: 'sine', freq: f, to: f * 1.14, dur: 0.075, vol: 0.1, delay: 0.042, vib: [38, f * 0.03] });
+    this.tone({ type: 'triangle', freq: f * 2, to: f * 2.2, dur: 0.05, vol: 0.02, delay: 0.042 });
+  }
   // ... and its claws on the bark again: two dry ticks.
   clawLand() {
     this.noise({ dur: 0.025, vol: 0.06, filter: 'highpass', freq: 2400, attack: 0.002 });

@@ -12,13 +12,70 @@
 // the tree's inside. While `inside`, the world draws nothing of the tower (world.js drawHollow) and nothing of it
 // can be met: the tree is a place of its own, as high as the stretch of tower it stands beside.
 import { W, H, MAX_HEARTS } from './config.js';
-import { clamp, lerp } from './util.js';
+import { clamp, lerp, RNG } from './util.js';
 import { hash } from './altitude.js';
 import { Chase } from './spells.js';
 import { HOLLOW_LOOK } from './art/hollow.js';
 
 const TILE = 128;      // a wall tile and a tile of the back are so high (px: 32 art px, art/hollow.js)
-const FLIP = { flip: true };
+const WALL = 192;      // a wall is so wide in the picture (48 art px)
+const FLIP = { flip: true }, LIT = { glow: 0.5 }, FLIP_LIT = { flip: true, glow: 0.5 }, SHINE = { glow: 0.4 };
+
+// What is on the walls' faces and on the back of the hollow, for the eye only (art/hollow.js `bits`, `far`): a
+// small piece laid over a tile, one to a tile at the most and none twice running. The tree is somebody's home low
+// down (a door, a pantry, the washing, a bunting), the trunk's own further up (fungi, ivy, moss, knotholes), the
+// owls' at the top (their feathers, cracks with the day behind them). `x`: where a piece's left edge may be, in
+// art px from the picture's edge on the left wall (clear of the wall's lip, where the woodpecker's hole and the
+// resin are) and from the back's left edge; `h` its height in art px; `light`: what it shines with [which of
+// HOLLOW_LOOK, radius, alpha, where from its upper left in art px]; `lit`: drawn with a glow; `rare`: once in a
+// picture at the most.
+const WALL_BITS = {
+  hole: { x: [11, 15], h: 16, light: ['light', 90, 0.22, 11, 8] }, pane: { x: [10, 19], h: 18, light: ['light', 84, 0.2, 7, 8] },
+  fungi: { x: [10, 13], h: 23 }, shrooms: { x: [11, 21], h: 12, rare: true, lit: true, light: ['glow', 56, 0.2, 7, 4] },
+  pantry: { x: [10, 11], h: 19, rare: true }, door: { x: [10, 17], h: 24, rare: true, light: ['lamp', 46, 0.3, 15, 5] },
+  portrait: { x: [11, 22], h: 15, rare: true }, peek: { x: [11, 19], h: 14, rare: true }, heart: { x: [12, 24], h: 10, rare: true },
+  ivy: { x: [3, 4], h: 27 }, moss: { x: [5, 8], h: 7 }, wash: { x: [9, 9], h: 10, rare: true }, lamp: { x: [13, 25], h: 12, rare: true, light: ['lamp', 60, 0.26, 4, 8] },
+};
+const FAR_BITS = {
+  den: { x: [14, 62], h: 14, rare: true }, burl: { x: [12, 62], h: 18 }, roots: { x: [12, 66], h: 23 }, slit: { x: [16, 74], h: 21, light: ['light', 64, 0.16, 2, 10] },
+  claws: { x: [14, 68], h: 18 }, chalk: { x: [12, 54], h: 16, rare: true }, doodle: { x: [12, 60], h: 19, rare: true }, feather: { x: [14, 72], h: 16 },
+  bunting: { x: [26, 26], h: 10, rare: true }, glow: { x: [12, 70], h: 12, rare: true, light: ['glow', 46, 0.12, 7, 4] },
+};
+const GAP = 5, GAP_RARE = 12;      // so many tiles up before a piece comes again, and one that is `rare`: more than a picture is high
+// Which pieces come how often, low down, in the middle and at the top of the tree; `none` tiles in each stay bare.
+const some = (names, none) => names.concat(new Array(none).fill(null));
+const WALL_ZONES = [
+  some(['door', 'pantry', 'wash', 'portrait', 'lamp', 'pane', 'pane', 'peek', 'hole', 'moss', 'heart'], 8),
+  some(['hole', 'hole', 'fungi', 'fungi', 'shrooms', 'ivy', 'ivy', 'moss', 'heart', 'peek', 'pane', 'lamp'], 9),
+  some(['hole', 'hole', 'pane', 'fungi', 'ivy', 'ivy', 'moss', 'shrooms', 'heart', 'peek'], 8),
+];
+const FAR_ZONES = [
+  some(['bunting', 'chalk', 'doodle', 'den', 'burl', 'claws'], 6),
+  some(['burl', 'den', 'roots', 'glow', 'claws', 'slit', 'doodle'], 8),
+  some(['slit', 'slit', 'feather', 'feather', 'claws', 'roots', 'burl', 'den'], 8),
+];
+// Lay the pieces over `n` tiles of each of `lanes` (the two walls, or the back), once for a tree: every part of the
+// tree has a bag of them that is shuffled and dealt tile by tile and filled again when it is empty, and a piece
+// waits in its bag until the last one of its kind is far enough below (GAP), so that the door or the washing is
+// not seen twice in one picture. For the eye only: by a stream of its own, not the round's.
+function layBits(zones, bits, n, lanes, seed) {
+  const rng = new RNG(seed), out = [], seen = {};
+  for (let l = 0; l < lanes; l++) out.push(new Array(Math.max(0, n)).fill(null));
+  let bag = [], zone = -1;
+  for (let j = 1; j < n - 1; j++) for (let l = 0; l < lanes; l++) {
+    const z = j < n * 0.3 ? 0 : j < n * 0.72 ? 1 : 2;
+    if (z !== zone || !bag.length) { zone = z; bag = zones[z].slice(); for (let i = bag.length - 1; i > 0; i--) { const k = rng.int(0, i), q = bag[i]; bag[i] = bag[k]; bag[k] = q; } }
+    let at = bag.length - 1;
+    while (at >= 0 && bag[at] && seen[bag[at]] != null && j - seen[bag[at]] < (bits[bag[at]].rare ? GAP_RARE : GAP)) at--;
+    if (at < 0) continue;      // (all that is left in the bag has been seen just now: this tile stays bare)
+    const name = bag.splice(at, 1)[0];
+    if (!name) continue;
+    const B = bits[name];
+    out[l][j] = { name, B, x: rng.int(B.x[0], B.x[1]) * 4, y: (((32 - B.h) >> 1) + rng.int(-2, 2)) * 4 };
+    seen[name] = j;
+  }
+  return out;
+}
 
 // What of a wall a thing takes up: from the wall `side` so far into the shaft, from y0 to y1.
 const box = [0, 0, 0, 0];
@@ -318,7 +375,7 @@ export class Hollow extends Chase {
     const K = this.K;
     this.leaps++;
     this.card.burn++;
-    world.audio.leap();
+    world.audio.leap(); world.audio.leapSqueak(this.leaps);
     this.dust(world, pl.run.side, pl.y + 30, 3);
     if (this.leaps % K.every === 0 && !world.said) world.say(K.lines[(this.said++) % K.lines.length], 1.1);
     world.onLeap(pl, this);
@@ -373,13 +430,26 @@ export class Hollow extends Chase {
       g.rect(0, 0, W, Math.min(H, ry + 8), L.sky[0]);
       g.rect(0, Math.max(0, ry - 260), W, Math.min(H, ry + 8) - Math.max(0, ry - 260), L.sky[1], 0.55);
     }
-    // the back: its tiles from the floor up to its splintered top, by a camera that climbs a little slower
+    // the back: its tiles from the floor up to its splintered top, by a camera that climbs a little slower, and
+    // what is on it
     const camB = this.cam0 + (cam.y - this.cam0) * K.depth, top = this.rimY - (this.exitY - K.offset - this.cam0) * (1 - K.depth) - 40;
     const sb = (y) => H - (y - camB) + cam.oy;
-    const i0 = Math.max(-6, Math.floor((camB - this.floorY) / TILE) - 1), i1 = Math.min(Math.floor((camB + H - this.floorY) / TILE) + 1, Math.ceil((top - this.floorY) / TILE) - 1);
+    const in1 = Math.ceil((top - this.floorY) / TILE) - 1, i0 = Math.max(-6, Math.floor((camB - this.floorY) / TILE) - 1), i1 = Math.min(Math.floor((camB + H - this.floorY) / TILE) + 1, in1);
+    const jn1 = Math.ceil((this.rimY - this.floorY) / TILE) - 1;
+    if (!this.decor) this.decor = { far: layBits(FAR_ZONES, FAR_BITS, in1 + 1, 1, 7)[0], wall: layBits(WALL_ZONES, WALL_BITS, jn1 + 1, 2, 3) };
+    const D = this.decor;
     for (let i = i0; i <= i1; i++) {
-      const h = hash(i * 7 + 3);
-      g.blit(A.back[h % 9 < 5 ? 0 : 1 + (h >>> 4) % 2], cx, sb(this.floorY + i * TILE), (h >>> 8) & 1 ? FLIP : undefined);
+      const h = hash(i * 7 + 3), y = sb(this.floorY + i * TILE), bit = i >= 0 ? D.far[i] : null;
+      g.blit(A.back[h % 10 < 4 ? 0 : 1 + (h >>> 4) % 3], cx, y);
+      if (!bit) continue;
+      const B = bit.B, bx = cx - WALL + bit.x, by = y - TILE + bit.y;
+      g.blit(A.far[bit.name], bx, by);
+      if (B.light) g.halo(bx + B.light[3] * 4, by + B.light[4] * 4, B.light[1], L[B.light[0]], B.light[2] * (1 + 0.2 * Math.sin(time * 1.1 + i)), SHINE);
+      if (bit.name === 'den') {
+        // somebody is at home: a pair of eyes in the dark, now and then, and a blink
+        const k = (time * 0.35 + i * 0.61) % 7;
+        if (k < 2.2 && !(k > 0.9 && k < 1.02)) { g.rect(bx + 24, by + 24, 4, 8, L.eyes); g.rect(bx + 44, by + 24, 4, 8, L.eyes); }
+      }
     }
     const sr = sb(this.floorY + (i1 + 1) * TILE);
     if (sr > -90 && sr < H + 90 && i1 >= i0) g.blit(A.rim, cx, sr + 2);
@@ -389,14 +459,18 @@ export class Hollow extends Chase {
       g.halo(cx, ry + 140, 460, L.light, 0.3 * k, { glow: 0.3 });
       g.halo(cx, ry + 520, 330, L.light, 0.14 * k);
     }
-    // the walls: a tile of each at every 128 px, from under the floor up to their broken tops
-    const j0 = Math.floor((cam.y - this.floorY) / TILE) - 1, j1 = Math.min(Math.floor((cam.top - this.floorY) / TILE) + 1, Math.ceil((this.rimY - this.floorY) / TILE) - 1);
+    // the walls: a tile of each at every 128 px, from under the floor up to their broken tops, and what is on them
+    const j0 = Math.floor((cam.y - this.floorY) / TILE) - 1, j1 = Math.min(Math.floor((cam.top - this.floorY) / TILE) + 1, jn1);
     for (let j = j0; j <= j1; j++) {
       const y = cam.sy(this.floorY + j * TILE);
       for (const side of [-1, 1]) {
-        const h = hash(j * 13 + (side > 0 ? 5 : 0)), v = j < 1 ? 0 : wallTile(h);
-        g.blit(A.wall[v], side < 0 ? lx : rx, y, side > 0 ? FLIP : undefined);
-        if (v === 1) g.halo((side < 0 ? lx : rx) + side * 72, y - 64, 90, L.light, 0.22 + 0.04 * Math.sin(time * 1.3 + j), { glow: 0.4 });      // (a knothole: the day in it)
+        const h = hash(j * 13 + (side > 0 ? 5 : 0)), wx = side < 0 ? lx : rx, bit = j >= 0 ? D.wall[side < 0 ? 0 : 1][j] : null;
+        g.blit(A.wall[j < 1 ? 0 : wallTile(h)], wx, y, side > 0 ? FLIP : undefined);
+        if (!bit) continue;
+        const B = bit.B, bx = wx + side * (WALL - bit.x), by = y - TILE + bit.y;
+        const s = bit.name === 'peek' ? A.bits.peek[(time * 0.8 + j * 1.3) % 4.5 < 0.14 ? 1 : 0] : A.bits[bit.name];      // (the young one blinks)
+        g.blit(s, bx, by, side > 0 ? (B.lit ? FLIP_LIT : FLIP) : B.lit ? LIT : undefined);
+        if (B.light) g.halo(bx - side * B.light[3] * 4, by + B.light[4] * 4, B.light[1], L[B.light[0]], B.light[2] * (1 + 0.16 * Math.sin(time * 1.3 + j)), SHINE);
       }
     }
     const ly = cam.sy(this.floorY + (j1 + 1) * TILE);
@@ -432,5 +506,5 @@ export class Hollow extends Chase {
   drawOver(g) { if (this.veil > 0.005) g.rect(0, 0, W, H, this.veilColor, this.veil); }
 }
 
-// Which of a wall's tiles (art/hollow.js `wall`): mostly plain; a knothole, fungi, a knot now and then.
-function wallTile(h) { const r = h % 16; return r < 10 ? 0 : r < 12 ? 1 : r < 14 ? 2 : 3; }
+// Which of a wall's tiles (art/hollow.js `wall`): plain; a knot the rings go round; a check; a small knot and moss.
+function wallTile(h) { const r = h % 16; return r < 9 ? 0 : r < 11 ? 1 : r < 14 ? 2 : 3; }
