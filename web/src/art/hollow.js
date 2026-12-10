@@ -29,6 +29,7 @@ const HEART = { hi: '#6a4a34', base: '#4a3226', shade: '#3a2620', dark: '#2a1b17
 const FUNGI = { hi: '#ffe9c2', base: '#f0b36a', shade: '#c9783a', under: '#fff4dc' };
 const LITTER = ['#d98a2b', '#e8b84a', '#a8552a', '#c96f2a'];
 const NUT = { hi: '#ffd98a', base: '#e0a850', shade: '#b07a30', cap: '#7a5632', capHi: '#9c744a', capDark: '#4f3620' };
+const WALNUT = { hi: '#e8c79a', base: '#c49a66', shade: '#96693c', dark: '#6e4a2a' };
 const BEETLE = { hi: '#ff8a78', base: '#d24545', shade: '#9c2a3c', dark: '#3a1a26', horn: '#ffb04a', hornDark: '#c9702a' };
 const PECKER = { cap: '#e8413a', capHi: '#ff7a6a', black: '#2a2630', blackHi: '#4a4656', white: '#f4efe6', shade: '#c9c2b6', beak: '#e8dcc0', beakHi: '#fff6dc', beakDark: '#a89a80' };
 const RESIN = { hi: '#fff0b0', base: '#ffb52e', shade: '#d98a1c', dark: '#a8620f' };
@@ -160,8 +161,9 @@ function drawClimb(t, pose) {
   p(1, h + y0, 5, 2, C.furDark); p(2, h + y0, 3, 1, C.fur); p(0, h + y0 + 1, 1, 1, C.furDark);
   carried(p, 0, 3 + y0 - (pose === 2 ? 0 : b));
 }
-// In the air, looking right: 34 x 18 art px, stretched out, the tail streaming. `out`: crossed eyes.
-function drawLeap(t, out) {
+// In the air, looking right: 34 x 18 art px, stretched out, the tail streaming. `out`: crossed eyes; `hold`: the
+// acorn in its mouth (not before it has him: the scene where the spell is cast, finale.js).
+function drawLeap(t, out, hold = true) {
   const { p, disc, ellipse } = t;
   ellipse(6, 7, 6, 4, C.fur); disc(2, 5, 2, C.furHi); p(1, 4, 7, 1, C.furHi); p(3, 10, 8, 1, C.furDark); p(0, 8, 2, 2, C.furDark);
   ellipse(17, 9, 8, 4, C.fur); p(11, 6, 10, 1, C.furHi); p(12, 11, 11, 2, C.belly); p(13, 13, 8, 1, C.furDark);
@@ -171,10 +173,10 @@ function drawLeap(t, out) {
   if (out) { for (const d of [-1, 0, 1]) { p(26 + d, 6 + d, 1, 1, C.black); p(26 + d, 6 - d, 1, 1, C.black); } }
   else { p(26, 5, 1, 2, C.black); p(27, 5, 1, 1, C.white); }
   p(24, 12, 6, 2, C.furDark); p(27, 12, 3, 1, C.fur);                                  // the arms, ahead
-  carried(p, 29, 9);
+  if (hold) carried(p, 29, 9);
 }
-// On its haunches, looking right: 24 x 24 art px. `hold`: 'prince' (the acorn with his crown), 'nut', or nothing
-// (its paws out); `glad`: eyes shut.
+// On its haunches, looking right: 24 x 24 art px. `hold`: 'prince' (the acorn with his crown in its paws), or nothing
+// (its paws out: what it holds in a scene is laid over them, finale.js); `glad`: eyes shut.
 function drawSit(t, hold, glad) {
   const { p, disc, ellipse } = t;
   // the tail, a great S behind it
@@ -189,8 +191,6 @@ function drawSit(t, hold, glad) {
     p(20, 8, 1, 1, C.gold); p(22, 7, 1, 2, C.gold); p(24, 8, 1, 1, C.goldDark); p(20, 9, 5, 1, C.gold); p(22, 9, 1, 1, C.gem);
     p(19, 10, 7, 2, NUT.cap); p(20, 10, 3, 1, NUT.capHi); p(20, 12, 5, 4, NUT.base); p(20, 12, 1, 3, NUT.hi); p(24, 14, 1, 2, NUT.shade); p(21, 16, 3, 1, NUT.shade);
     p(21, 13, 1, 1, C.black); p(23, 13, 1, 1, C.black); p(22, 15, 1, 1, C.cheek);
-  } else if (hold === 'nut') {
-    p(20, 11, 4, 4, NUT.shade); p(20, 11, 3, 3, NUT.base); p(20, 11, 2, 1, NUT.hi); p(21, 10, 2, 1, NUT.cap);
   }
 }
 function drawLife(t) {
@@ -209,6 +209,26 @@ function drawPrinceAcorn(t, wide) {
   if (wide) { p(3, 9, 2, 3, C.white); p(7, 9, 2, 3, C.white); p(4, 10, 1, 1, C.black); p(7, 10, 1, 1, C.black); p(5, 13, 2, 1, C.black); }
   else { p(4, 10, 1, 2, C.black); p(7, 10, 1, 2, C.black); p(5, 13, 2, 1, NUT.shade); }
   p(2, 12, 2, 1, C.cheek); p(8, 12, 2, 1, C.cheek);
+}
+// ... and big, for the two scenes (finale.js: on the rail of Rapunzel's balcony he is looked at): 18 x 24 art px,
+// anchor its foot. His crown, the cap's scales set by hand, his eyes, his moustache, his cheeks. `wide`: startled.
+function drawBigAcorn(t, wide) {
+  const { p, ellipse } = t;
+  p(5, 2, 8, 3, C.gold); p(5, 0, 1, 2, C.gold); p(8, 0, 2, 2, C.gold); p(12, 0, 1, 2, C.goldDark); p(12, 2, 1, 3, C.goldDark); p(6, 4, 6, 1, C.goldDark); p(8, 3, 2, 1, C.gem);
+  p(3, 5, 12, 1, NUT.cap); p(2, 6, 14, 1, NUT.cap); p(1, 7, 16, 3, NUT.cap); p(1, 10, 16, 1, NUT.capDark);
+  p(4, 5, 6, 1, NUT.capHi); p(3, 6, 4, 1, NUT.capHi); p(2, 7, 2, 1, NUT.capHi);
+  for (const [x, y] of [[7, 7], [11, 6], [14, 8], [4, 9], [9, 9], [12, 9]]) p(x, y, 1, 1, NUT.capDark);
+  ellipse(9, 16, 7, 6, NUT.base); p(4, 12, 3, 2, NUT.hi); p(3, 13, 2, 4, NUT.hi); p(13, 18, 3, 3, NUT.shade); p(11, 20, 3, 2, NUT.shade); p(7, 22, 5, 1, NUT.shade); p(8, 23, 2, 1, NUT.shade);
+  if (wide) { p(5, 12, 3, 4, C.white); p(10, 12, 3, 4, C.white); p(6, 13, 1, 2, C.black); p(11, 13, 1, 2, C.black); p(8, 19, 2, 2, C.black); }
+  else { p(6, 13, 2, 3, C.black); p(10, 13, 2, 3, C.black); p(6, 13, 1, 1, C.white); p(10, 13, 1, 1, C.white); }
+  p(6, 17, 6, 1, C.hair); p(5, 18, 2, 1, C.hair); p(11, 18, 2, 1, C.hair);
+  p(3, 17, 2, 1, C.cheek); p(13, 17, 2, 1, C.cheek);
+}
+// The nut Rapunzel gives for him: a walnut, 9 x 9 art px, its seam down the middle.
+function drawWalnut(t) {
+  const { p, disc } = t;
+  disc(4, 4, 4, WALNUT.base); p(1, 2, 3, 2, WALNUT.hi); p(2, 1, 2, 1, WALNUT.hi); p(6, 5, 2, 3, WALNUT.shade); p(3, 7, 4, 1, WALNUT.shade);
+  p(4, 0, 1, 3, WALNUT.dark); p(5, 3, 1, 3, WALNUT.dark); p(4, 6, 1, 3, WALNUT.dark); p(2, 5, 1, 1, WALNUT.shade); p(6, 2, 1, 1, WALNUT.hi); p(7, 3, 1, 1, WALNUT.shade);
 }
 function drawAcorn(t) {
   const { p } = t;
@@ -295,7 +315,8 @@ export function buildHollow() {
     runA: makeSprite(24, 30, (t) => drawClimb(t, 0), { ax: 0, ay: 1 }), runB: makeSprite(24, 30, (t) => drawClimb(t, 1), { ax: 0, ay: 1 }),
     stuck: makeSprite(24, 30, (t) => drawClimb(t, 2), { ax: 0, ay: 1 }),
     leap: makeSprite(34, 18, (t) => drawLeap(t, false), mid), out: makeSprite(34, 18, (t) => drawLeap(t, true), mid),
-    sit: { prince: makeSprite(26, 24, (t) => drawSit(t, 'prince', false), undefined, { axPx: 14 * 4, ayPx: 23 * 4 }), nut: makeSprite(26, 24, (t) => drawSit(t, 'nut', true), undefined, { axPx: 14 * 4, ayPx: 23 * 4 }), none: makeSprite(26, 24, (t) => drawSit(t, null, false), undefined, { axPx: 14 * 4, ayPx: 23 * 4 }) },
+    bound: makeSprite(34, 18, (t) => drawLeap(t, false, false), mid),
+    sit: { prince: makeSprite(26, 24, (t) => drawSit(t, 'prince', false), undefined, { axPx: 14 * 4, ayPx: 23 * 4 }), glad: makeSprite(26, 24, (t) => drawSit(t, null, true), undefined, { axPx: 14 * 4, ayPx: 23 * 4 }), none: makeSprite(26, 24, (t) => drawSit(t, null, false), undefined, { axPx: 14 * 4, ayPx: 23 * 4 }) },
     life: makeSprite(12, 12, drawLife), lifeScale: 0.75,
   };
   return {
@@ -305,6 +326,7 @@ export function buildHollow() {
     rim: makeSprite(96, 20, drawRim), lip: makeSprite(48, 18, drawLip, { ax: 1, ay: 1 }), spray: makeSprite(18, 15, drawSpray, { ax: 0.5, ay: 0 }),
     squirrel, life: squirrel.life, lifeScale: squirrel.lifeScale,      // (`life`: where the HUD looks for a climber's head)
     prince: [0, 1].map((f) => makeSprite(12, 16, (t) => drawPrinceAcorn(t, f))),
+    big: [0, 1].map((f) => makeSprite(18, 24, (t) => drawBigAcorn(t, f))), walnut: makeSprite(9, 9, drawWalnut, mid),
     acorn: makeSprite(7, 10, drawAcorn, { ax: 0.5, ay: 0 }), nut: makeSprite(6, 7, drawNut, mid),
     beetle: [0, 1].map((f) => makeSprite(14, 18, (t) => drawBeetle(t, f), atWall)),
     bore: makeSprite(12, 12, drawBore, { ax: 1, ay: 0.5 }), beak: [0, 1].map((f) => makeSprite(26, 14, (t) => drawBeak(t, f), atWall)),
