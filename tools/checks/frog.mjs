@@ -13,7 +13,7 @@
 // and on nothing else; nobody but crows, none before the fifth row; suns along the way.
 // Then the world stepped by hand: the scene in which it is cast (her trick is the frog, Rapunzel calls that a
 // kiss will mend it, the tower grows, and nothing wears off: he is a frog still and says so), and the round
-// after it: the frog climbs, the HUD's word is "tongue", it rains; by himself he sits a beat on each landing
+// after it: the frog climbs, the HUD's word is "tongue", it rains (the roll set for it); by himself he sits a beat on each landing
 // and does not reach the next row; the card says TONGUE; a press at the air costs nothing; under a row the
 // tongue flicks out, sticks, costs a charge, pulls him up through the air and sets him on it, and the landing
 // gives the charge back; too far to a side it does not reach; it takes the suns it touches; its pull knocks a
@@ -21,7 +21,10 @@
 // lands on the rail, Rapunzel sees him, he leaps into her arms, she kisses him (her kiss's pose, his, a
 // heart), and it is the prince who comes down; her hearts and suns, no life; the witch's trick is not the
 // frog. Then the prince climbs again, her next balcony is the one that was due and no spell is due there. A tap skips both scenes. The player's weather is kept. ?spell=frog casts it at
-// the first balcony. The simulator: the bots climb it as the frog, and the report names it. Pictures.
+// the first balcony. The sub-stage's length: two stretches of the tower's, about 180 m, twice the son's. Its
+// weather: rolled as the spell is cast (rain, the golden hour, or the tower's own there), in about the table's
+// shares and never the same twice running in a climb; each in a round. The kiss: all his hearts again, and no
+// life. The simulator: the bots climb it as the frog, and the report names it. Pictures.
 import { launch, GAME, OUT, begin } from './lib.mjs';
 const browser = await launch();
 const errors = [];
@@ -124,7 +127,7 @@ const state = (page) => page.evaluate(() => {
     spell: sp ? { kind: sp.kind, stations: sp.stations, card: sp.card.state } : null,
     plan: L.spell ? { from: Math.round(L.spell.from), to: L.spell.to, n: L.spell.rows.length } : null,
     top: L.top ? { i: L.top.i, extra: L.top.extra || null, due: Math.round(L.top.due), end: !!L.top.end } : null,
-    due: L.spellDue(), goal: w.topGoalM, hint: w.hint, tip: w.tip, gift: w.topGift, held: w.held, weather: w.weatherKind() };
+    due: L.spellDue(), goal: w.topGoalM, hint: w.hint, tip: w.tip, gift: w.topGift, held: w.held, weather: w.weatherKind(), sky: sp ? sp.weather : null };
 });
 
 // --- the table and the art ---
@@ -134,13 +137,15 @@ await start(first);
   const r = await first.evaluate(() => {
     const { SPELLS, spellAt, FIGURES, TONGUE, JUMP_VY, GRAVITY } = window.M, F = FIGURES.frog, P = FIGURES.prince, A = window.game.art.frog;
     const size = (s) => [s.w / 4, s.h / 4];
-    return { order: SPELLS.order, at: [0, 1, 2, 3, 4, 5].map(spellAt), frog: { who: SPELLS.frog.who, trick: SPELLS.frog.trick, row: SPELLS.frog.row, jitter: SPELLS.frog.jitter, life: SPELLS.frog.life, refill: SPELLS.frog.refill, weather: SPELLS.frog.weather, pond: SPELLS.frog.pond, bubble: SPELLS.frog.bubble },
+    return { order: SPELLS.order, at: [0, 1, 2, 3, 4, 5].map(spellAt), sonMin: SPELLS.son.min, frog: { who: SPELLS.frog.who, min: SPELLS.frog.min, trick: SPELLS.frog.trick, row: SPELLS.frog.row, jitter: SPELLS.frog.jitter, life: SPELLS.frog.life, refill: SPELLS.frog.refill, weather: SPELLS.frog.weather, pond: SPELLS.frog.pond, bubble: SPELLS.frog.bubble },
       fig: { art: F.art, jump: F.jump, crouch: F.crouch, rocket: F.rocket, tongue: F.tongue === TONGUE, h: F.h, w: F.w }, prince: { h: P.h, w: P.w }, T: TONGUE,
       leap: (JUMP_VY * F.jump) ** 2 / (2 * GRAVITY), bounce: JUMP_VY ** 2 / (2 * GRAVITY),
       art: { stand: size(A.right.standing), poses: Object.keys(A.right).length, shapes: new Set(Object.values(A.right).map((s) => s.w + 'x' + s.h)).size, kiss: !!A.kiss, life: size(A.life), pads: A.pad.length, rushes: !!A.rushes, mark: size(A.mark), old: window.game.art.finale.frog === undefined } };
   });
   check('the frog is the first of the spells in turn: at her second balcony, the son at her fourth, the frog at her sixth', r.order[0] === 'frog' && JSON.stringify(r.at) === JSON.stringify([null, 'frog', null, 'son', null, 'frog']), { order: r.order, at: r.at });
-  check('the frog\'s spell: the frog climbs, after her frog trick; no bubble ahead, a pond on its rows, rain, no life at its end', r.frog.who === 'frog' && r.frog.trick === 'frog' && r.frog.bubble === null && r.frog.pond && r.frog.weather === 'rain' && r.frog.life === false, r.frog);
+  check('the frog\'s spell: the frog climbs, after her frog trick; no bubble ahead, a pond on its rows, no life at its end', r.frog.who === 'frog' && r.frog.trick === 'frog' && r.frog.bubble === null && r.frog.pond && r.frog.life === false, r.frog);
+  check('its weather is a roll: rain now and then, the golden hour now and then, and the tower\'s own for the rest', r.frog.weather.rain >= 0.25 && r.frog.weather.rain <= 0.6 && r.frog.weather.golden >= 0.15 && r.frog.weather.rain + r.frog.weather.golden <= 0.8, r.frog.weather);
+  check('it is twice as long as the son\'s at the least, and longer by half than it was (90 m)', r.frog.min >= 2 * r.sonMin && r.frog.min >= 12000, { frog: r.frog.min, son: r.sonMin });
   check('the frog is a figure of its own: a leap lower than the pogo\'s bounce, a crouch on every landing, a tongue for the boost and no rocket', r.fig.art === 'frog' && r.fig.jump < 0.9 && r.fig.crouch >= 0.2 && r.fig.rocket === null && r.fig.tongue, r.fig);
   check('its rows are beyond his leap (436 px) and within his tongue\'s reach from the top of it', r.leap > 420 && r.leap < 450 && r.frog.row - 60 > r.leap && r.frog.row + r.frog.jitter - r.leap - r.T.mouth[1] < r.T.reach / 2 && r.frog.row + r.frog.jitter < r.bounce, { leap: Math.round(r.leap), bounce: Math.round(r.bounce), row: r.frog.row, reach: r.T.reach });
   check('a landing gives back the charge the tongue cost, and no more', r.frog.refill === 1, r.frog.refill);
@@ -203,7 +208,7 @@ const N = 6, TOP = 320000;
   check('after it the frog climbs, with no bubble ahead of him; after the son\'s, Lord Springalot with his', own.every((o) => o[1].after.who === 'frog' && o[1].after.spell === 'frog' && o[1].after.stations === null && o[5].after.who === 'frog' && o[3].after.who === 'lord' && Array.isArray(o[3].after.stations)),
     own[0].map((t) => t.after.who));
   const frogs = extra.flatMap((x) => x.filter((t) => t.extra === 'frog').map((t) => t.chase)), sons = extra.flatMap((x) => x.filter((t) => t.extra === 'son').map((t) => t.chase));
-  check('each a sub-stage of the frog\'s own, 60 to 150 m long', frogs.length === 2 * N && frogs.every((c) => c.kind === 'frog' && c.to - c.from >= 5990 && c.to - c.from <= 15000), frogs.map((c) => m(c.to - c.from)));
+  check('each a sub-stage of the frog\'s own, 170 to 185 m long: two stretches of the tower\'s, twice the son\'s', frogs.length === 2 * N && frogs.every((c) => c.kind === 'frog' && c.to - c.from >= 17000 && c.to - c.from <= 18500) && sons.every((c) => c.to - c.from >= 8500 && c.to - c.from <= 9300), { frogs: frogs.map((c) => m(c.to - c.from)), sons: sons.map((c) => m(c.to - c.from)), rows: frogs.map((c) => c.rows.length) });
   const gaps = frogs.flatMap((c) => c.rows.map((r, k) => r.y - (k ? c.rows[k - 1].y : c.from)));
   check(`its rows are beyond his leap (${Math.round(T.leap)} px) by 90 px and more, so every one wants the tongue, and no further apart than the table says (${T.row + 2 * T.jitter} px)`, Math.min(...gaps) > T.leap + 90 && Math.max(...gaps) <= T.row + 2 * T.jitter, { rows: gaps.length, min: Math.min(...gaps), max: Math.max(...gaps) });
   check('every third row is a floor across the width, counted down from the last; the others one long perch at a side, the sides in turn', frogs.every((c) => c.rows.every((r, k) => r.floor === ((c.rows.length - 1 - k) % 3 === 0)
@@ -236,6 +241,7 @@ let words;
   // (under her second balcony, having reached her once: the game's own rule casts the frog's here; the weather as it comes)
   const page = await open('at=600&reached=1');
   await start(page);
+  await page.evaluate(() => { window.M.SPELLS.frog.weather = { rain: 1 }; });      // (the roll set: rain this time)
   words = await page.evaluate(() => ({ ...window.M.FROG_LINES, toast: window.M.SPELLS.frog.toast, hello: window.M.SPELLS.frog.hello }));
   await page.evaluate(() => { window.climb(); window.step(30); });
   const before = await state(page);
@@ -265,9 +271,9 @@ let words;
   check('the round is on again, and the frog climbs: his figure, his tongue, three charges', a.mode === 'playing' && a.who === 'frog' && a.climber === 'frog' && a.tongue && !a.rocket && a.boost === 3 && a.spell && a.spell.kind === 'frog' && a.plan && a.top.extra === 'frog', { mode: a.mode, who: a.who, boost: a.boost, plan: a.plan, top: a.top });
   check('the lives and the hearts are the prince\'s; Rapunzel gave a life as at any balcony on the way', a.lives === before.lives + 1 && a.hearts === 3 && a.tops === 2, { lives: [before.lives, a.lives], hearts: a.hearts });
   const word = await page.evaluate(() => { const q = window.game.world.said; return q && q.text; });
-  check('it is said where to, and he has a word; the HUD says "tongue" under the flames and how high her balcony is', (await page.evaluate(() => window.toasts)).includes(words.toast) && words.hello.includes(word) && texts.includes('tongue') && !texts.includes('boost') && texts.includes(`Rapunzel ${a.goal} m`) && a.goal > m(a.plan.from) + 55 && a.goal < m(a.plan.from) + 160,
+  check('it is said where to, and he has a word; the HUD says "tongue" under the flames and how high her balcony is', (await page.evaluate(() => window.toasts)).includes(words.toast) && words.hello.includes(word) && texts.includes('tongue') && !texts.includes('boost') && texts.includes(`Rapunzel ${a.goal} m`) && a.goal > m(a.plan.from) + 170 && a.goal < m(a.plan.from) + 190,
     { word, goal: a.goal, from: m(a.plan.from), hud: texts.filter((t) => /tongue|boost|Rapunzel/.test(t)) });
-  check('no bubble floats ahead of him, and it rains while he is a frog', a.spell.stations === null && a.weather === 'rain', { stations: a.spell.stations, weather: a.weather });
+  check('no bubble floats ahead of him, and it rains while he is a frog, where the roll says rain', a.spell.stations === null && a.weather === 'rain' && a.sky === 'rain', { stations: a.spell.stations, weather: a.weather, sky: a.sky });
   await page.evaluate(() => window.step(8));
   await shot(page, 'start');
 
@@ -394,10 +400,11 @@ let words;
   check('at the sub-stage\'s end her balcony stands, and "To Rapunzel!" is said', end.top.end && end.top.extra === 'frog' && end.who === 'frog' && endTexts.includes('To Rapunzel!'), { top: end.top, said: endTexts.filter((t) => /Rapunzel/.test(t)) });
   await shot(page, 'end');
   const sunsWas = end.suns, livesEnd = end.lives;
+  await page.evaluate(() => { window.game.world.player.hearts = 1; });      // (he comes up with one heart left)
   const landed2 = await page.evaluate(() => window.toBalcony());
   const r0 = await state(page);
   check('his landing on her balcony begins the rescue: a frog comes up, and the witch\'s trick will be another one', landed2 && r0.scene && r0.scene.rescue === 'frog' && !r0.scene.spell && r0.scene.P.form === 'frog' && r0.scene.trick !== 'frog', r0.scene);
-  check('Rapunzel is reached: her hearts and suns, and no life at this one', r0.tops === 3 && r0.way === 1 && r0.gift && r0.gift.life === 0 && r0.gift.suns > 0 && r0.suns === sunsWas + r0.gift.suns && r0.lives === livesEnd && r0.hearts === 3, { tops: r0.tops, way: r0.way, gift: r0.gift, lives: [livesEnd, r0.lives] });
+  check('Rapunzel is reached: all his hearts again (he had one left), suns, and no life at this one', r0.tops === 3 && r0.way === 1 && r0.gift && r0.gift.life === 0 && r0.gift.hearts === true && r0.gift.suns > 0 && r0.suns === sunsWas + r0.gift.suns && r0.lives === livesEnd && r0.hearts === 3, { tops: r0.tops, way: r0.way, gift: r0.gift, lives: [livesEnd, r0.lives], hearts: r0.hearts });
   // moment by moment
   const kiss = await page.evaluate(() => {
     const g = window.game, s = g.scene, F = window.M.FROG, said = new Set(), at = {};
@@ -430,8 +437,8 @@ let words;
     { hero: [...rest.said, ...after.texts].filter((l) => words.hero.includes(l)), halt: rest.said.filter((l) => words.halt.includes(l)), forms: rest.forms });
   await page.evaluate(() => window.step(20));
   const z = await state(page), zTexts = await page.evaluate(() => window.texts());
-  check('the round is on again and the prince climbs: nothing of the spell is left, and the HUD says "boost" again', rest.out && z.mode === 'playing' && z.who === 'prince' && z.climber === 'prince' && !z.tongue && z.spell === null && z.plan === null && z.tip === null && zTexts.includes('boost') && !zTexts.includes('tongue'),
-    { mode: z.mode, who: z.who, spell: z.spell, plan: z.plan });
+  check('the round is on again and the prince climbs, all his hearts and no life more: nothing of the spell is left, and the HUD says "boost" again', rest.out && z.mode === 'playing' && z.who === 'prince' && z.climber === 'prince' && !z.tongue && z.spell === null && z.plan === null && z.tip === null && z.hearts === 3 && z.lives === livesEnd && zTexts.includes('boost') && !zTexts.includes('tongue'),
+    { mode: z.mode, who: z.who, spell: z.spell, plan: z.plan, hearts: z.hearts, lives: [livesEnd, z.lives] });
   check('her next balcony is the one that was due, her third on the way at about 1070 m; no spell is due there', z.top.i === 2 && !z.top.extra && z.due === null && z.goal > 1040 && z.goal < 1090 && zTexts.includes(`Rapunzel ${z.goal} m`), { top: z.top, due: z.due, goal: z.goal });
   check('the counts: reached three times in this climb, one of them her balcony on the way since the start', z.tops === 3 && z.way === 1, { tops: z.tops, way: z.way });
   await shot(page, 'after');
@@ -461,6 +468,47 @@ let words;
   await page.close();
 }
 
+// --- the sub-stage's weather ---
+{
+  const page = await open('at=240&spell=frog');
+  await start(page);
+  // the roll, as the world makes it, on 600 seeds: the first of a climb, and six in a row
+  const roll = await page.evaluate(() => {
+    const w = window.game.world, S = window.M.SPELLS, n = { rain: 0, golden: 0, own: 0 }, was = [w.weatherSeed, w.tops, w.spellSky];
+    let twice = 0, kinds = new Set();
+    for (let seed = 1; seed <= 600; seed++) {
+      w.weatherSeed = seed * 7919; w.spellSky = null;
+      let last = null;
+      for (let k = 1; k <= 6; k++) { w.tops = k; const got = w.spellWeather(S.frog); if (k === 1) n[got]++; if (got === last) twice++; last = got; kinds.add(got); }
+    }
+    w.spellSky = 'rain';
+    const son = w.spellWeather(S.son), kept = w.spellSky;
+    [w.weatherSeed, w.tops, w.spellSky] = was;
+    return { n, twice, kinds: [...kinds].sort(), table: S.frog.weather, son, kept };
+  });
+  const share = (k) => roll.n[k] / 600, T = roll.table;
+  check('the weather of his sub-stage is rolled as the spell is cast: rain, the golden hour or the tower\'s own, in about the table\'s shares', roll.kinds.join() === 'golden,own,rain' && Math.abs(share('rain') - T.rain) < 0.07 && Math.abs(share('golden') - T.golden) < 0.07 && share('own') > 0.15,
+    { rain: +share('rain').toFixed(2), golden: +share('golden').toFixed(2), own: +share('own').toFixed(2), table: T });
+  check('never the same twice running in a climb: it takes turns', roll.twice === 0, roll.twice);
+  check('the son\'s chase has the tower\'s own weather, and does not count in the turns', roll.son === 'own' && roll.kept === 'rain', { son: roll.son, kept: roll.kept });
+  // in a round: the golden hour this time
+  await page.evaluate(() => { window.M.SPELLS.frog.weather = { golden: 1 }; window.climb(); window.step(30); window.toBalcony(); window.step(70); window.game.scene.skip(); let n = 0; while (window.game.scene && n++ < 200) window.step(1); window.step(10); });
+  const a = await state(page);
+  const kinds = await page.evaluate(() => {
+    const w = window.game.world, sp = w.spell, out = {};
+    out.golden = w.weatherKind();
+    sp.weather = 'rain'; out.rain = w.weatherKind();
+    sp.weather = 'own'; out.own = w.weatherKind();
+    w.spell = null; out.tower = w.weatherKind(); w.spell = sp;
+    sp.weather = 'golden';
+    return out;
+  });
+  check('where the roll says the golden hour, it is the golden hour while he is a frog; rain where it says rain; and the tower\'s own where it says neither', a.who === 'frog' && a.sky === 'golden' && kinds.golden === 'golden' && kinds.rain === 'rain' && kinds.own === kinds.tower, { sky: a.sky, kinds });
+  await page.evaluate(() => { window.toStart(); window.step(140); });
+  await shot(page, 'golden');
+  await page.close();
+}
+
 // --- the simulator ---
 {
   const page = await browser.newPage();
@@ -468,10 +516,10 @@ let words;
   await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate(() => {
-    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 760, seedBase: 1, startM: 560, lives: 3, ...o }); return { spells: r.spells, frog: r.spellsFrog, son: r.spellsSon, done: r.spellsDone, ended: r.endedInSpell, at: r.topAt, clock: r.causes && r.causes.clock || 0, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 110) }; };
+    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 850, seedBase: 1, startM: 560, lives: 3, ...o }); return { spells: r.spells, frog: r.spellsFrog, son: r.spellsSon, done: r.spellsDone, ended: r.endedInSpell, at: r.topAt, clock: r.causes && r.causes.clock || 0, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 110) }; };
     return { played: run({}), kid: run({ skill: 'kid', policy: 'cautious' }) };
   });
-  check('the simulator\'s bots are made a frog at 620 m and climb the sub-stage with the tongue: to its balcony at about 705 m, and the report names the frog', sim.played.spells >= 5 && sim.played.frog === sim.played.spells && sim.played.son === 0 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && /the frog \d+, the son 0/.test(sim.played.text) && sim.played.at.some((h) => h >= 700 && h <= 712), sim.played);
+  check('the simulator\'s bots are made a frog at 620 m and climb the sub-stage with the tongue: to its balcony at about 797 m, and the report names the frog', sim.played.spells >= 5 && sim.played.frog === sim.played.spells && sim.played.son === 0 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && /the frog \d+, the son 0/.test(sim.played.text) && sim.played.at.some((h) => h >= 790 && h <= 802), sim.played);
   check('a cautious kid\'s bot gets up it too, and no run stands still', sim.kid.spells === 0 || (sim.kid.done >= sim.kid.spells - 1 && sim.kid.clock === 0), sim.kid);
   await page.close();
 }

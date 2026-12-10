@@ -1,9 +1,10 @@
 # Plan: the witch's spells (a climb as somebody else)
 
 An idea, written down so that it is not lost (Simon, 2026-12-09). Its
-first step is built (the frame, and Lord Springalot after the bubble:
-`element/spell-son`, not merged; "Built", below); the rest is a plan,
-and what is decided and what is his to say is marked.
+first two steps are built and on `master` since 2026-12-10 (the frame,
+and Lord Springalot after the bubble, `element/spell-son`; the frog and
+Rapunzel's kiss, `element/spell-frog`; "Built", below); the rest is a
+plan, and what is decided and what is his to say is marked.
 
 ## Simon's idea
 
@@ -231,7 +232,8 @@ Around all of them:
 
 ## Built: the frame, and the son to the rescue (2026-12-09)
 
-`element/spell-son`, not merged (`web/src/spells.js`;
+`element/spell-son`, merged on 2026-12-10 with the frog's
+(`web/src/spells.js`;
 `tools/checks/spell.mjs`; the decision log's third entry of that day
 has the why and the numbers). Simon gave a free hand, so his questions
 above were decided for now, each one number or one table to change:
@@ -279,8 +281,8 @@ and art.
 
 ## Built: the frog and Rapunzel's kiss (2026-12-09)
 
-`element/spell-frog`, on top of `element/spell-son`, not merged
-(`web/src/spells.js` SPELLS.frog, `web/src/art/frog.js`;
+`element/spell-frog`, on top of `element/spell-son`, merged on
+2026-12-10 (`web/src/spells.js` SPELLS.frog, `web/src/art/frog.js`;
 `tools/checks/frog.mjs`; the decision log's fourth entry of that day
 has the why and the numbers). Simon: build the frog now, draw him anew
 and bigger. What was open above, decided for now:
@@ -306,3 +308,21 @@ and bigger. What was open above, decided for now:
 
 Left of this form: flies to catch with the tongue, dragonflies, a
 croak on a leap, a music of its own, a pond's backdrop.
+
+Simon played it on 2026-12-10: super, all of it positive, and had it
+merged into `master` with the son's (decision log, that day). From
+it:
+
+- **Longer:** by half at the least. It is two stretches of the
+  tower's now, about 180 m and 30 rows (`SPELLS.frog.min`), so that
+  it still ends on a rest's floor; the son's chase is as it was.
+- **The weather takes turns:** it does not rain every time. Rolled as
+  the spell is cast: rain, the golden hour, or the tower's own there,
+  never the same twice running in a climb (`SPELLS.frog.weather`).
+- **The kiss:** no life, and all his hearts. So it was built; it
+  stays.
+- **The lines:** good for now; the variety is to be kept in the
+  forms to come.
+- **Which spell when, and how often:** decided at the end, when more
+  sub-stages and characters are built. Until then the two take turns
+  at every second balcony, as built.

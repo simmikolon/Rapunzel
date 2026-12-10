@@ -165,6 +165,7 @@ export class World {
     this.level.rngVisit = new RNG(seed == null ? undefined : hash(seed + 27));
     this.level.rngSpell = new RNG(seed == null ? undefined : hash(seed + 28));
     this.spell = null;            // the witch's spell he climbs under, as somebody else (spells.js: the chase, beginSpell), or null
+    this.spellSky = null;         // the weather his last sub-stage with a weather of its own had in this climb (spellWeather)
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
     this.vault = null;            // the treasury he is in (enterVault): its floor, ceiling, doors, and what he had when he came
     this.checkpoint = null;       // in stages: the door he goes on from after a fall, and where the camera was ({ door, camY }); null is the lawn
@@ -296,7 +297,7 @@ export class World {
     }
     // the endless tower: the front of this height, and over it the storm when its time has come
     const own = frontAt(this.weatherSeed || 0, this.cam.y, this.winter, this.journey), c = this.stormClock;
-    if (this.spell && this.spell.S.weather && own !== 'snow' && own !== 'blizzard') return this.spell.S.weather;      // (the witch's spell: a sub-stage with a weather of its own, the frog's rain; spells.js)
+    if (this.spell && this.spell.weather !== 'own' && own !== 'snow' && own !== 'blizzard') return this.spell.weather;      // (the witch's spell: a sub-stage with a weather of its own, the frog's rain or his golden hour; spellWeather)
     if (c && c.phase === 'storm' && !this.spell) return own === 'snow' ? 'blizzard' : 'storm';      // (a storm holds off while the witch's spell is on: its sub-stage is flown, spells.js)
     return c && c.phase !== 'calm' ? this.afterStorm(own) : own;
   }
@@ -820,10 +821,23 @@ export class World {
       stations.push({ x: 0, y: sp.to + FLOW.top.doorGap + B.roof[1], floor: sp.to });
     }
     this.spell = new Chase(kind, stations, new RNG(hash(sp.to + 7)));
+    this.spell.weather = this.spellWeather(S);
     if (tp && tp.extra && tp.end) this.spellRoof(tp);
     this.toast(S.toast, SPELLS.magic, 3);
     this.say(S.hello[this.tops % S.hello.length], 1.6);
     this.onSpell(pl, kind, sp);
+  }
+  // The weather of a spell's sub-stage (spells.js `weather`: a kind's chance, and what is left over is the tower's own
+  // there, 'own'): rolled as the spell is cast, on the weather's own seed, and never what the last such sub-stage
+  // had in this climb, so that it takes turns (the next of the table then).
+  spellWeather(S) {
+    const T = S.weather;
+    if (!T) return 'own';
+    const kinds = [...Object.keys(T), 'own'], r = (hash((this.weatherSeed || 0) + 131 * this.tops) % 1000) / 1000;
+    let k = kinds.length - 1, sum = 0;
+    for (let i = 0; i < kinds.length - 1; i++) if (r < (sum += T[kinds[i]])) { k = i; break; }
+    if (kinds[k] === this.spellSky) k = (k + 1) % kinds.length;
+    return (this.spellSky = kinds[k]);
   }
   // Rapunzel's balcony at the sub-stage's end stands: the bubble's last place is by its roof, on the side away
   // from the last perch below it.

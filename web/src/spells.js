@@ -10,7 +10,7 @@
 // The second, `frog`: her frog trick does not wear off. The prince climbs on as a frog (player.js FIGURES: a
 // leap lower than the pogo's bounce, a crouch on every landing, and for the boost his tongue, which sticks to
 // the nearest thing above him and pulls him up onto it), a sub-stage laid for a tongue: its rows beyond a
-// leap, lily pads and rushes on them, rain. Up there Rapunzel kisses him, and he is the prince again.
+// leap, lily pads and rushes on them, rain now and then. Up there Rapunzel kisses him, and he is the prince again.
 //
 // What is where: `spellAt` says at which of her balconies a spell is cast, and which (level.js spellDue asks;
 // passTop begins the sub-stage's plan and makeSpellRow builds its rows); world.js beginSpell and endSpell
@@ -69,7 +69,8 @@ export const SPELLS = {
   frog: {
     who: 'frog',       // the prince himself, as a frog
     trick: 'frog',
-    min: 6000,
+    min: 13000,        // it is this long at the least (px), and ends where a stretch's rest begins (level.js spellEnd): 180 m as the woods lie, two
+                       // stretches of the tower's (90 m it was at first, and Simon, having played it: longer by half at the least)
     row: 600,          // its rows are this far apart at the most (px; about 570 to 600): beyond his leap (436), so every row wants the tongue; and
                        // within its reach for most of a leap (from 135 px up, straight under the row: player.js TONGUE)
     jitter: 6,
@@ -80,10 +81,14 @@ export const SPELLS = {
     refill: 1,         // a landing gives back the charge the tongue cost: it is never empty on a row, and he cannot hang his way up from the air
     pad: 130,
     crowFrom: 5,       // crows from this row on (the tongue's pull knocks them out of the way)
-    crow: 0.25,        // ... over a row with this chance (with 0.4 the bots were hit as often as in the tower around it, 0.5 to 1.0 times to 100 m; so 0.2 to 0.7)
+    crow: 0.2,         // ... over a row with this chance: about five in its 30 rows, as many to 100 m as when it was 15 rows long with 0.25 (the rows
+                       // without one at its beginning and its end are a smaller part of it now). The bots are hit 0.1 to 0.6 times to 100 m in it
+                       // (with 0.25: 0.3 to 0.9, as often as in the tower around it; with 0.4 in the short one 0.5 to 1.0)
     crowSpeed: [80, 120],
     life: false,
-    weather: 'rain',   // it rains while he is a frog (unless the player has chosen the weather, or it snows)
+    weather: { rain: 0.4, golden: 0.25 },      // the weather while he is a frog: rain with this chance, the golden hour with that, else the tower's own
+                       // there; rolled as the spell is cast, and never what his last sub-stage had in this climb (world.js spellWeather; and not
+                       // where the player has chosen the weather, or where it snows). It rained every time at first; Simon: not always, it can take turns.
     pond: true,        // lily pads and rushes on its rows (art/frog.js; world.js drawPond)
     bubble: null,      // nobody is ahead of him
     card: { kind: 'tongue', after: 1.7, burn: 0.02, wait: 8, cheer: 1.1 },      // (`burn`: his tongue has pulled him for so long)
@@ -117,6 +122,7 @@ export class Chase {
     this.hidden = false;       // the scene at Rapunzel's balcony shows the bubble itself (finale.js `rescue`)
     this.seen = 0;             // how long he has been as high as the floor it waits over (s)
     this.sparkT = 0;
+    this.weather = 'own';      // the sub-stage's weather: a kind of its own, or 'own', the tower's there (world.js spellWeather)
     this.card = { kind: this.S.card.kind, state: 'wait', t: 0, burn: 0 };      // wait, show, cheer, gone (hud.js drawTip: { kind: 'rocket' | 'tongue', state })
   }
   get last() { return this.at >= this.stations.length - 1; }
