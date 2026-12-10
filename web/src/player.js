@@ -6,7 +6,7 @@ import {
   POWER_TIME, POWER_WARN, POWER_GRACE, SUPER_JUMP_MUL, SUPER_BOOST_VY, SUPER_MAX_VY, SALTO_TIME,
   FEATHER_GRAVITY, FEATHER_MAX_FALL, CARRY_ABOVE, CARRY_VY, CARRY_VX,
 } from './config.js';
-import { approach, clamp, moveToward, sign, easeInOutCubic, TAU } from './util.js';
+import { approach, clamp, lerp, moveToward, sign, easeInOutCubic, TAU } from './util.js';
 import { rainbow, POWER_FX } from './powerups.js';
 import { FLOW } from './flow.js';
 
@@ -45,6 +45,10 @@ import { FLOW } from './flow.js';
 //           from the picture's edge he is turned back (no going out at one side and in at the other: she would have to
 //           follow), at `back` of his speed and `least` px/s at the least
 //   wand    his boost is her wand (the HUD's word for it)
+// `squirrel` is who carries him under the witch's spell of that name (spells.js; hollow.js): he is an acorn in its
+// mouth, and it runs up the inside of its tree. It has no jump and no boost: it runs up a wall of the shaft by
+// itself, and a press is its leap to the other wall (updateRunner; the numbers are the spell's, SPELLS.squirrel.hollow).
+//   runner  it is one who runs up a wall (the HUD's word for the boost: leap)
 export const TONGUE = { reach: 380, min: 110, out: 3000, pull: 1700, over: 8, miss: 0.28, shield: 0.25, mouth: [12, 88], lick: 34, side: 170, end: 50 };
 const ROCKET = { accel: ROCKET_ACCEL, maxVy: ROCKET_MAX_VY, burn: ROCKET_BURN, tap: ROCKET_TAP, shield: ROCKET_SHIELD };
 export const FIGURES = {
@@ -52,6 +56,7 @@ export const FIGURES = {
   lord: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: 1, rocket: ROCKET, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34, neigh: 1.3 },
   frog: { art: 'frog', h: 112, bodyW: 48, w: 136, jump: 0.82, rocket: null, tongue: TONGUE, crouch: 0.24, halo: 120, wingX: 18, wingY: 78, backX: 8, neigh: 0 },
   sleeper: { art: 'sleeper', h: PLAYER_H, bodyW: PLAYER_BODY_W, w: PLAYER_W, jump: 1, rocket: null, crouch: 0.1, adrift: { edge: 64, back: 0.85, least: 130 }, wand: true, halo: 150, wingX: 16, wingY: 138, backX: 8, neigh: 0 },
+  squirrel: { art: 'hollow', h: 96, bodyW: 44, w: 136, jump: 1, rocket: null, runner: true, halo: 100, wingX: 12, wingY: 60, backX: 0, neigh: 0 },
   kid: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: KID_JUMP, rocket: null, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34, neigh: 1.3 },
 };
 
@@ -70,7 +75,12 @@ export class Player {
   }
 
   // Who he is from now on (FIGURES): the world says so at a room's door.
-  be(who) { this.who = who; this.fig = FIGURES[who]; this.h = this.fig.h; this.bodyW = this.fig.bodyW; this.tongue = null; this.thrusting = false; }
+  be(who) {
+    this.who = who; this.fig = FIGURES[who]; this.h = this.fig.h; this.bodyW = this.fig.bodyW; this.tongue = null; this.thrusting = false;
+    // (one who runs up a wall: which wall, its leap across { x0, x1, to, t, dur, arc, hurt }, the resin that holds it,
+    // how far over its line it is in a leap, whether a press is waiting for its landing, whether a side is held)
+    this.run = this.fig.runner ? { side: 1, leap: null, stuck: null, lift: 0, queued: false, held: true, t: 0 } : null;
+  }
 
   reset(x, y) {
     this.x = x; this.y = y; this.prevY = y;
@@ -156,6 +166,7 @@ export class Player {
     if (this.heldBy) { this.updateHeld(dt, input); return; }
     if (this.carried) { this.updateCarried(dt); return; }
     if (this.frozen) { this.vx = 0; this.vy = 0; if (this.landedOn) this.y = this.landedOn.y; this.sx = approach(this.sx, 1, 14, dt); this.sy = approach(this.sy, 1, 14, dt); return; }
+    if (this.running) { this.updateRunner(dt, input); return; }      // (the squirrel in its tree: no jump, no fall)
 
     // --- Horizontal control -------------------------------------------------
     const sits = this.fig.crouch && this.state === 'bouncing';      // (the frog on what he has landed on: he sits there, and only turns)
@@ -310,6 +321,13 @@ export class Player {
   // boost throws him, its shield about him, and none of his charges spent
   // (Lord Springalot too: a kick, and his rocket is his to light after it).
   kick() {
+    if (this.running) {      // (the squirrel in its tree: out of the bubble with a leap to a wall)
+      this.carried = null; this.flip = 0;
+      this.setState('jumping');
+      this.world.spell.kicked(this);
+      this.world.onPlayerBoost(this);
+      return;
+    }
     this.carried = null; this.flip = 0;
     this.vx = 0; this.vy = BOOST_VY * this.fig.jump;
     this.landedOn = null;
@@ -318,6 +336,74 @@ export class Player {
     this.setState(this.fig.rocket ? 'jumping' : 'boosting');
     this.sx = 0.72; this.sy = 1.36;
     this.world.onPlayerBoost(this);
+  }
+
+  // --- The squirrel in its tree (spells.js `squirrel`; hollow.js) -----------------------
+  // It is in there, and not dead: nothing of the pogo's rules is its own.
+  get running() { const sp = this.world.spell; return !!this.run && this.state !== 'dead' && !!sp && !!sp.inside; }
+  // It runs up its wall by itself. A press is its leap to the other wall: the boost, or a side newly held (a finger
+  // set down to steer, an arrow key; not the lean and not a sliding finger, which are there all the time). In a leap
+  // it goes on up a little slower, and a press just before it lands is the next leap. In resin it stays where it is,
+  // and a press is a tug at it (hollow.js Resin).
+  updateRunner(dt, input) {
+    const R = this.run, sp = this.world.spell, K = sp.K;
+    const held = !input.usingTilt && Math.abs(input.axis) > K.steer;
+    const press = input.consumeBoost() || (held && !R.held);
+    R.held = held;
+    R.t += dt;
+    this.vx = 0; this.vy = 0;
+    if (R.stuck) { if (press) R.stuck.tug(this, sp, this.world); }
+    else if (R.leap) {
+      const L = R.leap;
+      L.t += dt;
+      const k = clamp(L.t / L.dur, 0, 1);
+      this.x = lerp(L.x0, L.x1, k);
+      R.lift = Math.sin(k * Math.PI) * L.arc;
+      this.y += sp.speedAt(this.y) * K.air * dt;
+      if (press && !L.hurt && L.dur - L.t <= K.buffer) R.queued = true;
+      if (k >= 1) {
+        R.side = L.to; R.leap = null; R.lift = 0;
+        this.x = R.side * K.at;
+        this.sx = 1.2; this.sy = 0.82;
+        sp.landed(this, this.world);
+        if (R.queued) this.leapTo(-R.side);
+      }
+    } else {
+      this.x = R.side * K.at;
+      this.y += sp.speedAt(this.y) * dt;
+      if (press) this.leapTo(-R.side);
+    }
+    if (this.y > this.maxY) this.maxY = this.y;
+    this.sx = approach(this.sx, 1, 14, dt);
+    this.sy = approach(this.sy, 1, 14, dt);
+  }
+  // Off to the wall `side`, from where it is: across the shaft in the leap's time, less from nearer. `hurt`: it has
+  // been thrown there (no leap of its own: slower, and no press is kept); `quiet`: nor one that counts (out of the
+  // good fairy's bubble).
+  leapTo(side, hurt = false, quiet = false) {
+    const R = this.run, sp = this.world.spell, K = sp.K, x1 = side * K.at, far = Math.abs(x1 - this.x) / (2 * K.at);
+    R.leap = { x0: this.x, x1, to: side, t: 0, dur: Math.max(0.12, K.leap * far) * (hurt ? 1.4 : 1), arc: K.arc * Math.max(0.4, far), hurt };
+    R.stuck = null; R.queued = false;
+    this.facing = side;
+    this.sx = 0.84; this.sy = 1.2;
+    if (!hurt && !quiet) sp.leapt(this, this.world);
+  }
+  drawRunner(g, cam, art) {
+    const A = art.hollow.squirrel, R = this.run, sp = this.world.spell, dead = this.state === 'dead';
+    const blink = this.invuln > 0 && !dead && !this.carried && Math.floor(this.invuln * 14) % 2 === 0, alpha = blink ? 0.35 : 1;
+    const x = cam.sx(this.x), y = cam.sy(this.y + R.lift), mid = y - this.h * 0.5;
+    if (dead) g.blit(A.out, x, mid, { rot: this.spin, flip: this.facing < 0 });                              // its last heart: it tumbles
+    else if (this.carried) g.blit(A.sit.prince, x, y + 8, { rot: this.flip, flip: this.facing < 0, sx: 0.9, sy: 0.9 });      // in the good fairy's bubble
+    else if (!sp || !sp.inside) g.blit(A.sit.prince, x, y, { flip: this.facing < 0, alpha });                // out of its tree, on Rapunzel's balcony
+    else if (R.leap) {
+      // in the air: stretched out along its way
+      const L = R.leap, way = L.x1 < L.x0 ? -1 : 1, k = clamp(L.t / L.dur, 0, 1);
+      g.blit(L.hurt ? A.out : A.leap, x, mid, { flip: way < 0, rot: -way * (0.3 - 0.6 * k), sx: this.sx, sy: this.sy, alpha });
+    } else {
+      // on a wall, its paws on the bark: paw over paw, or held fast and tugging
+      const s = R.stuck ? A.stuck : Math.floor(R.t * 13) % 2 ? A.runB : A.runA, wr = R.stuck ? Math.sin(this.idleT * 30) * 2 * R.stuck.pull : 0;
+      g.blit(s, cam.sx(R.side * sp.half) + wr, y, { flip: R.side > 0, sx: this.sx, sy: this.sy, alpha });
+    }
   }
 
   // --- The spider's web ------------------------------------------------------------
@@ -660,6 +746,7 @@ export class Player {
   // boost full, and whatever carries him on has him from here.
   revive() {
     this.state = 'falling'; this.stateT = 0; this.tongue = null;
+    if (this.run) { this.run.leap = null; this.run.stuck = null; this.run.lift = 0; this.run.queued = false; }
     this.hearts = MAX_HEARTS; this.boost = BOOST_CHARGES; this.boostCooldown = 0;
     this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.chain = 0; this.shoved = 0;
     this.sx = 1; this.sy = 1;
@@ -690,6 +777,7 @@ export class Player {
   flipOffset(flip) { const r = this.h * 0.5; return flip ? [-Math.sin(flip) * r, Math.cos(flip) * r - r] : [0, 0]; }
 
   draw(g, cam, art) {
+    if (this.run) return this.drawRunner(g, cam, art);      // (the squirrel: drawn by where it is, a wall, the air, her balcony)
     // His sprites: a figure that is drawn one way round only is mirrored on the draw call (`flip`).
     const A = art[this.fig.art], F = this.fig, left = this.facing < 0;
     let pose = this.pose();

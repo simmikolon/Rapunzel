@@ -1,5 +1,5 @@
 import { W, H } from './config.js';
-import { clamp, lerp, mixHex, RNG, TAU } from './util.js';
+import { clamp, lerp, mixHex, hexToRgb, RNG, TAU } from './util.js';
 import { nightAlpha, hash, sceneY } from './altitude.js';
 import { woodWeather } from './journey.js';
 import { TOWER_W } from './art/tiles.js';
@@ -173,6 +173,12 @@ export function frontAt(seed, y, winter, journey = false) {
   return r < 45 ? 'snow' : 'clear';
 }
 
+// A colour as the sky has them, "#rrggbb" or "rgb(r,g,b)", and one gone over into another.
+const rgbOf = (c) => (c[0] === '#' ? hexToRgb(c) : c.slice(4, -1).split(',').map(Number));
+const mixRgb = (a, b, t) => { const p = rgbOf(a), q = rgbOf(b); return `rgb(${Math.round(lerp(p[0], q[0], t))},${Math.round(lerp(p[1], q[1], t))},${Math.round(lerp(p[2], q[2], t))})`; };
+// What a weather's sky is laid over: the night's sky (the one that comes as "#rrggbb"), and by day nothing.
+const under = (c) => (c[0] === '#' ? c : '#000000');
+
 export class Weather {
   constructor(art) {
     this.art = art;
@@ -269,15 +275,20 @@ export class Weather {
   }
 
   // The sky's colours under this weather. At night it stays a night.
+  // By day a weather's sky stands by itself, darker by what `skyMix` leaves out of it, and only the night's own
+  // sky is mixed into it: so it has been drawn from the start (the day's sky comes as "rgb(...)", which mixHex
+  // reads as black), and that is the look that was seen and found good, so it is kept, said here in so many
+  // words (`under`). What it did to a change is mended: a weather that set in began at black and one that passed
+  // ended there, for the seconds of its fade (seen above the trees, where the sky shows: the frog's rain at
+  // Rapunzel's fourth balcony). The sky goes over from the look it had to the look it gets.
   sky(sky, y) {
     if (this.a === CLEAR && this.b === CLEAR) return sky;
     const night = 1 - 0.55 * nightAlpha(y);
-    let { top, bot } = sky;
-    for (const [def, k] of [[this.a, 1 - this.t], [this.b, this.t]]) {
-      if (!def.sky || k <= 0) continue;
-      top = mixHex(top, def.sky[0], def.skyMix * k * night); bot = mixHex(bot, def.sky[1], def.skyMix * k * night);
-    }
-    return { top, bot };
+    const look = (def) => (def.sky ? { top: mixHex(under(sky.top), def.sky[0], def.skyMix * night), bot: mixHex(under(sky.bot), def.sky[1], def.skyMix * night) } : sky);
+    const to = look(this.b);
+    if (this.t >= 1) return to;
+    const from = look(this.a);
+    return { top: mixRgb(from.top, to.top, this.t), bot: mixRgb(from.bot, to.bot, this.t) };
   }
 
   // --- what falls -----------------------------------------------------------

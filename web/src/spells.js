@@ -21,6 +21,13 @@
 // wand, which throws him up from where he is. A sub-stage with nothing to stand on, so it is the sky's as well as
 // the forest's. Up there Rapunzel tickles his nose with the end of her braid, and he is awake.
 //
+// The fourth, `squirrel`: her word makes an acorn of him, and a squirrel has him ("Mine!") and carries him home, up
+// the inside of its hollow tree (hollow.js `Hollow`: a place of its own, a narrow shaft as the chimney's is). Who is
+// played is the squirrel (player.js FIGURES: a runner): it runs up the bark by itself, and a tap is its leap to the
+// other wall. What is in its way sits on the walls, stag beetles, a woodpecker's beak, resin, at the top the owl;
+// acorns hang across the middle and are taken in a leap. Only where trees stand (`forest`). Out of the tree's top
+// it is on Rapunzel's balcony, and she trades it a real nut for him.
+//
 // What is where: `spellAt` says at which of her balconies a spell is cast, and which (level.js spellDue asks;
 // passTop begins the sub-stage's plan and makeSpellRow builds its rows); world.js beginSpell and endSpell
 // change who climbs; `Chase` is the round's live state, the bubble ahead of him if the spell has one, and the
@@ -36,13 +43,15 @@ const FLIP = { flip: true };
 export const SPELLS = {
   on: true,            // false: the witch has no spells (?spell=0)
   force: null,         // dev: every one of Rapunzel's balconies on the way casts this one (?spell=son)
-  // Which of her balconies cast one, counted from 0, and which: the frog at her second (about 620 m), the son at her
-  // third (1070 m), which is the last one among the trees, and his flight is through their boughs; the good fairy
-  // at her fourth (1610 m, the first in the sky: her game wants nothing to stand on); none at her fifth, the frog
-  // again at her sixth (2960 m), and beyond the table every `every`-th from its last, `order` in turn. (They took
-  // turns at every second from the second at first, the son's at 1610 m, in the sky. Which comes when and how
-  // often is Simon's to say once there are more of them.)
-  at: [null, 'frog', 'son', 'fairy', null, 'frog'],
+  // Which of her balconies cast one, counted from 0, and which: the squirrel at her second (about 620 m, among the
+  // trees: it is one of them that is climbed), the son at her third (1070 m), which is the last one among the
+  // trees, and his flight is through their boughs; the frog at her fourth (1610 m, the first in the sky); none at
+  // her fifth, the good fairy at her sixth (2960 m, under the night sky: her game wants nothing to stand on), and
+  // beyond the table every `every`-th from its last, `order` in turn. (Simon's order of 2026-12-10, when the
+  // squirrel came into the climb: the squirrel from the second balcony, the frog at the fourth then, the son at
+  // the sixth; the son cannot fly up there, where no trees stand, so, asked, Simon left him where he was and gave
+  // the fairy the sixth. Until then: the frog at the second and the sixth, the son at the third, the fairy at the fourth.)
+  at: [null, 'squirrel', 'son', 'frog', null, 'fairy'],
   every: 3, order: ['frog'],
   magic: '#c9a0ff',    // the witch's colour (finale.js FINALE.magic)
   son: {
@@ -202,6 +211,77 @@ export const SPELLS = {
     card: { kind: 'catch', after: 0.5, burn: 2, wait: 9, cheer: 1.1 },
     toast: 'Lady Sparkalot will catch him!',
     hello: ['Zzz...', 'Five more minutes...', 'Zzz... Rapunzel...', 'Snore...'],      // he, as she sets out with him
+  },
+  squirrel: {
+    who: 'squirrel',   // the squirrel that has snatched him (player.js FIGURES): it runs up the inside of its tree by itself
+    trick: 'acorn',    // her word turns him into an acorn (finale.js acornTop: no trick of her five)
+    min: 13000,        // as the others: 180 m as the tower's stretches lie, three quarters of a minute of running
+    forest: true,      // cast only where trees stand all the way up it: it is one of them that is climbed, from the inside
+    // The game (hollow.js Hollow): the trunk's inside is a narrow shaft, as the chimney's (chimney.js: the same width,
+    // and the world's walls as there). The squirrel runs up a wall by itself, as the pogo bounces by itself, and a tap
+    // is its leap across to the other wall: the boost, or a finger set down to steer (any press: there is nothing else
+    // to do in there). What is in its way sits on the walls and is leapt past; acorns hang across the middle and are
+    // taken in a leap. It cannot fall: a hit is a heart and throws it across.
+    hollow: {
+      half: 192,       // from the shaft's middle to a wall (px; chimney.js CHIMNEY.half)
+      at: 162,         // its body's middle is so far from the shaft's on a wall (px: 30 from the wall)
+      tall: 96,        // ... and it is so high on the wall (px; player.js FIGURES.squirrel `h`)
+      speed: [390, 460],      // it runs up so fast at the hollow's foot, and so fast at its top (px/s; 300 and 370 until Simon had
+                              // played it: very slow at the beginning, 30 % faster there),
+      start: 0.9,      // ... up to that pace in so long, from the hollow's floor (s)
+      leap: 0.3,       // a leap to the other wall takes so long (s),
+      air: 0.9,        // ... it keeps so much of its pace up the wall meanwhile,
+      arc: 44,         // ... and is so far over its line in the middle of it (px, for the eye and for what it takes there)
+      buffer: 0.14,    // a tap so long before it has landed is kept, and is the next leap (s)
+      steer: 0.45,     // a side held further than this (0 to 1) is a press: a tap (not the lean, nor a sliding finger)
+      offset: 300,     // the picture has its feet so high over its lower edge (px; 520 else): what comes is seen 2.5 s before
+      foot: 70,        // it begins so high over the hollow's floor (px),
+      clear: 1000,     // ... and nothing is in its way for so far from there
+      gap: [430, 320], // from the top of one thing in its way to the foot of the next: so far at the hollow's foot, so far at its top (px),
+      jitter: 40,      // ... give or take
+      pad: 20,         // a leap is planned to be clear of a thing by so far (px: where the acorns hang)
+      same: 0.3,       // the next thing is on the wall the last was on with this chance (else on the other: a leap)
+      easy: 4,         // the first so many things are beetles that sit still
+      forms: { beetle: 5, pecker: 4, resin: 3 },      // what is in its way, by weight (never the same twice running but a beetle),
+      since: { pecker: 0.12, resin: 0.25 },           // ... and none before so far up the hollow (0 to 1)
+      // a stag beetle on a wall: it walks up a stretch of it and down again
+      beetle: { roam: [80, 220], pace: [50, 90], w: 44, h: 60 },      // so far up from its place (px), so fast (px/s); what hurts of it (px from the wall, high)
+      // a woodpecker, outside: its hole in the wall is seen from afar; it knocks when the squirrel is `near` under it,
+      // `knock` s later its beak is through the wall and across a quarter of the shaft, `out` s long, then it draws
+      // back for `back` s and knocks again
+      // (`near`, and the owl's `sees` and `swoops`, are a quarter more since it runs faster: as long beforehand as they were)
+      pecker: { near: 800, knock: 0.85, out: 1.5, back: 0.6, reach: 96, h: 40 },
+      // resin that has run down a wall: it holds whoever runs into it until `taps` taps have torn it free. The
+      // woodpecker hears it struggle: it knocks at that place, and after `hold` s its beak is through the wall there
+      // (a heart, and free). `reach`, `h`: how far it stands out from the wall, how high it is (px)
+      resin: { reach: 36, h: 100, taps: 3, hold: 1.8 },
+      // the owl, at the hollow's top: on a stub out of a wall, `perches` times, `apart` px from one to the next, the
+      // last `rest` px under the way out. Awake, it sees the squirrel `sees` px under it and hoots; `swoops` px under
+      // it, it makes for the wall the squirrel is on (across in `fly` s, if that is the other one) and waits there with
+      // its wings out: the leap away from it comes after that. Asleep it stays where it is. `w`, `h`: what hurts of it
+      // (px from the wall, and over its stub)
+      owl: { perches: 3, apart: 680, rest: 620, sees: 1000, swoops: 600, fly: 0.4, w: 84, h: 92 },
+      // acorns across the middle of the shaft, a row of `n`, `dx` px apart, where a leap takes them all: where a leap
+      // is due, between two things on different walls; and between two on the same wall with the chance `bonus`: a
+      // leap there and one back (`room`: only where there is so much room for it, px). One is taken within `r` px of
+      // the squirrel's middle and is `suns` suns. `hearts`: so far up the hollow (0 to 1) the middle one of the next
+      // row is a heart, if one is missing when it comes into the picture
+      acorns: { n: 3, dx: 84, bonus: 0.4, room: 150, r: 58, suns: 1, hearts: [0.36, 0.68] },
+      top: 320,        // the way out, into the day: so far under the sub-stage's last floor (px)
+      rise: 560,       // ... and the trunk's broken top is so far over the way out (px): the day falls in from there
+      out: 0.3,        // the picture goes over into the day in so long (s), and comes up out of the dark as quickly
+      depth: 0.86,     // the back of the hollow is a little further away than the squirrel: it goes by this much slower
+      lines: ['Whee!', 'Mine, mine, mine!', 'Nearly home!', 'Hup!'],      // the squirrel, now and then (`every`: at every so-manieth leap)
+      every: 9,
+      ouch: ['Eek!', 'My tail!', 'Ow!'],      // ... and when it has been hit
+    },
+    row: 600, jitter: 0, floors: 0, perch: 1.04, suns: 0, sunsAt: [0, 0, 0], refill: 0, pad: 0, crowFrom: 9999, crow: 0, crowSpeed: [0, 0],
+    life: false,
+    bubble: null,
+    // the card that says what there is to do (hud.js drawTip): gone once it has leapt twice
+    card: { kind: 'leap', after: 0.6, burn: 2, wait: 9, cheer: 1.1 },
+    toast: "Up the squirrel's tree!",
+    hello: ['Home we go!', 'Up we go, acorn!', 'Off to my nest!', 'Hold on tight!'],      // the squirrel, as it sets out with him ("Mine!" it has said in the scene, finale.js)
   },
 };
 if (typeof location !== 'undefined') {      // (read here, as flow.js reads its own: the world's first rows are built before dev.js is asked)

@@ -39,9 +39,14 @@ function burnFor(p, need) {
 // there is to take (px), how fast to the side it throws him away from a crow (px/s), how near where it wants the
 // cushion a kid and a good player let it stop (px), and how far from the cushion's end it stays when it aims (px).
 const CATCHER = { air: 1.24, see: 900, dodge: 200, kid: 38, good: 12, end: 14 };
+// The bot as the squirrel in its hollow tree (Bot.leapUp; the witch's spell `squirrel`): how far under what is on
+// its wall it leaps away (px, its head to the thing's underside), how far off the height it meant its thumb is at
+// the most (px: the input leaps at a height, so the timing is the thumb's and not the bot's clock), how much
+// sooner a cautious one leaps, and how near an owl that has come to its wall it leaps away from it.
+const LEAPER = { kid: { near: 200, slip: 90 }, good: { near: 240, slip: 30 }, cautious: 50, owl: 330 };
 
 class BotInput {
-  constructor() { this.axis = 0; this.usingTilt = false; this.boostQueued = 0; this.boostHeld = false; this.rocket = false; this.holdT = 0; this.catchX = null; this.catchBand = 12; }
+  constructor() { this.axis = 0; this.usingTilt = false; this.boostQueued = 0; this.boostHeld = false; this.rocket = false; this.holdT = 0; this.catchX = null; this.catchBand = 12; this.leapAt = null; }
   consumeBoost() { const v = this.boostQueued > 0; this.boostQueued = 0; return v; }
   // Lord Springalot's rocket burns while the boost is held. Where the bot
   // means "boost now" it holds instead: for as long as it takes to be on
@@ -55,6 +60,12 @@ class BotInput {
       const sp = p.world.spell, c = sp && sp.cushion;
       if (!c) this.catchX = null;
       else { const dx = this.catchX - c.x; this.axis = Math.abs(dx) < this.catchBand ? 0 : Math.sign(dx); }
+    }
+    // (the witch's spell `squirrel`, Bot.leapUp: the leap at the height the bot chose, once it has run up to it)
+    if (this.leapAt != null) {
+      const R = p.run, sp = p.world.spell;
+      if (!R || !sp || !sp.inside || p.world.held) this.leapAt = null;
+      else if (!R.leap && !R.stuck && p.y >= this.leapAt) { this.boostQueued = 1; this.leapAt = null; }
     }
     if (!this.rocket || p.heldBy || p.world.held) return;      // (nor in the good fairy's bubble: the boost she waits for is a tap)
     if (this.boostQueued > 0) { this.boostQueued = 0; this.holdT = Math.max(this.holdT, Math.min(1.4, Math.max(0.35, (1300 - p.vy) / 2100))); }
@@ -157,6 +168,40 @@ class Bot {
     this.input.boostQueued = 0;
     return true;
   }
+  // The witch's spell `squirrel` (hollow.js): the squirrel runs up its tree by itself, and a tap is its leap to the
+  // other wall. The bot looks at the next thing above it. Is that on its wall (or an owl come to it), a leap is due
+  // before it: where a row of acorns hangs before the thing, the leap that takes them (the plan hangs it where the
+  // leap is safe, level.js planHollow); else `near` under the thing, and not before it is past what is on the other
+  // wall. A row with no leap due (there and back) a bold one leaps for, if the other wall is free there; a cautious
+  // one runs past it. In resin it taps. It leaps at a height (BotInput.leapAt), a thumb's `slip` off: so a leap
+  // can come too soon and land on what it has not passed yet, or too late.
+  leapUp(w, p) {
+    const sp = w.spell, R = p.run, K = sp.K, L = this.skill === 'kid' ? LEAPER.kid : LEAPER.good, bold = this.policy === 'bold';
+    this.input.axis = 0;
+    if (R.stuck) { this.input.leapAt = null; this.input.boostQueued++; return; }
+    if (R.leap) return;
+    const head = p.y + p.h, climb = sp.speedAt(p.y) * K.air * K.leap, th = sp.next(p.y - 20);
+    const under = climb / 2 + K.arc + K.tall / 2;      // (the leap that takes a row of acorns begins so far under it)
+    const row = sp.acorns.find((a) => !a.taken && a.y - under > p.y - 30);
+    // (the thumb: off by the same for as long as it means the same leap)
+    const slip = (key) => { if (this.slipKey !== key) { this.slipKey = key; this.slipBy = (this.rng.next() + this.rng.next() - 1) * L.slip; } return this.slipBy; };
+    // an owl off its stub: away from the wall it has come to
+    if (th && th.kind === 'owl' && (th.state === 'fly' || th.state === 'wait')) { this.input.leapAt = th.wall === R.side && th.lo - head < LEAPER.owl ? p.y : null; return; }
+    if (th && th.safe && th.safe !== R.side) {
+      // a leap is due before it
+      let at = th.lo - p.h - L.near - (bold ? 0 : LEAPER.cautious);
+      for (const q of sp.things) { if (q.lo > at + climb + p.h) break; if (q !== th && q.wall === -R.side && q.hi > p.y - 60) at = Math.max(at, q.hi - climb + K.pad + 10); }      // (past what is on the other wall)
+      if (row && row.y - under < th.lo - p.h - 30) at = row.y - under;
+      this.input.leapAt = Math.max(p.y, at + slip(th.y));
+      return;
+    }
+    // nothing due: a row of acorns, there and back
+    this.input.leapAt = null;
+    if (!row || !bold) return;
+    const y0 = row.y - under, there = y0 + climb;
+    if (sp.things.some((q) => (q.kind === 'owl' && q.awake && Math.abs(q.y - there) < 700) || (q.wall === -R.side && q.hi > there - 30 && q.lo < there + p.h + 90))) return;
+    this.input.leapAt = Math.max(p.y, y0 + slip(row.y));
+  }
   // The witch's spell `fairy` (spells.js Catch): the prince is asleep and bounces on by himself, and what is steered is
   // the good fairy's cushion under him. The bot looks where he will come down (the game shows it: her sparkle) and
   // has the cushion go there. He drifts on in his sleep, so it has to every time; under his middle he drifts on as he
@@ -205,6 +250,9 @@ class Bot {
     // The witch's spell `fairy`: it is the good fairy's cushion that is steered (spells.js Catch).
     if (w.spell && w.spell.cushion) { this.home = null; if (p.alive) this.catchHim(w, p); return; }
     this.input.catchX = null;
+    // The witch's spell `squirrel`: the squirrel in its hollow tree, and a tap is its leap (hollow.js).
+    if (w.spell && w.spell.inside) { this.home = null; if (p.alive) this.leapUp(w, p); return; }
+    this.input.leapAt = null;
     if (this.home) {
       const h = this.home;
       if (!h.landable || p.y < h.y - 500) this.home = null;      // (a landing ends it too: runOne)
@@ -566,7 +614,9 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   stats.spells = 0; stats.spellsDone = 0; stats.spellTime = 0; stats.spellHits = 0; stats.spellFairy = 0; stats.spellM = 0;
   let spellT0 = 0;
   stats.spellsFrog = 0; stats.spellsSon = 0; stats.spellsFairy = 0; stats.catches = 0; stats.misses = 0;
-  world.onSpell = (pl, kind, plan) => { stats.spells++; stats[kind === 'frog' ? 'spellsFrog' : kind === 'fairy' ? 'spellsFairy' : 'spellsSon']++; spellT0 = t; stats.spellM += (plan.to - plan.from) / 100; };
+  stats.spellsSquirrel = 0; stats.leaps = 0; stats.acorns = 0; stats.stucks = 0;      // (the squirrel's: its leaps, the acorns it took, how often resin held it)
+  world.onLeap = () => { stats.leaps++; }; world.onAcorn = () => { stats.acorns++; }; world.onStuck = () => { stats.stucks++; };
+  world.onSpell = (pl, kind, plan) => { stats.spells++; stats[kind === 'frog' ? 'spellsFrog' : kind === 'fairy' ? 'spellsFairy' : kind === 'squirrel' ? 'spellsSquirrel' : 'spellsSon']++; spellT0 = t; stats.spellM += (plan.to - plan.from) / 100; };
   world.onCatch = () => { stats.catches++; };
   world.onMiss = () => { stats.misses++; };
   world.onSpellEnd = () => { stats.spellsDone++; stats.spellTime += t - spellT0; };
@@ -614,13 +664,14 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
 // `tune` tries other numbers for the one who climbs, for these runs: { bodyW, h, ... } of his figure (player.js FIGURES)
 // and `rocket: { accel, maxVy, burn, ... }` of his rocket; and `fairy: { towers: false, ... }` other numbers for the
 // good fairy (fairy.js FAIRY: without her in the towers a life lost is the last door); `spells: { on: false }` the
-// endless tower without the witch's spells, `spells: { force: 'son' }` (or 'frog') that one at every balcony of
-// Rapunzel's, `spells: { son: { row: 800 } }` other numbers for the son's chase, `spells: { frog: { row: 560 } }` for the
-// frog's sub-stage (spells.js SPELLS). The report names them.
+// endless tower without the witch's spells, `spells: { force: 'son' }` (or 'frog', 'fairy', 'squirrel') that one at
+// every balcony of Rapunzel's, `spells: { son: { row: 800 } }` other numbers for the son's chase, `spells: { frog: {
+// row: 560 } }` for the frog's sub-stage, `spells: { squirrel: { hollow: { leap: 0.35 } } }` for the squirrel's
+// tree (spells.js SPELLS). The report names them.
 export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500, seedBase = 1, startM = 0, place = 'outside', gates = true, vaults = true, stages = false, lives = null, who = 'prince', tune = null } = {}) {
-  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY }, wasFlow = { ...FLOW }, wasJourney = { ...JOURNEY }, wasSpells = { ...SPELLS, son: { ...SPELLS.son }, frog: { ...SPELLS.frog } };
+  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY }, wasFlow = { ...FLOW }, wasJourney = { ...JOURNEY }, wasSpells = { ...SPELLS, son: { ...SPELLS.son }, frog: { ...SPELLS.frog }, squirrel: { ...SPELLS.squirrel } };
   KEEN = !!tune && tune.doors === 'all';
-  if (tune) { const { rocket, fairy, flow, journey, spells, doors, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); if (journey) Object.assign(JOURNEY, journey); if (spells) { const { son, frog, ...o } = spells; Object.assign(SPELLS, o); if (son) { const { flight, ...sr } = son, F = SPELLS.son.flight; Object.assign(SPELLS.son, sr); if (flight) SPELLS.son.flight = { ...F, ...flight, forms: { ...F.forms, ...flight.forms } }; } if (frog) Object.assign(SPELLS.frog, frog); } }
+  if (tune) { const { rocket, fairy, flow, journey, spells, doors, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); if (journey) Object.assign(JOURNEY, journey); if (spells) { const { son, frog, squirrel, ...o } = spells; Object.assign(SPELLS, o); if (squirrel) { const { hollow, ...q } = squirrel, Hw = SPELLS.squirrel.hollow; Object.assign(SPELLS.squirrel, q); if (hollow) SPELLS.squirrel.hollow = { ...Hw, ...hollow }; } if (son) { const { flight, ...sr } = son, F = SPELLS.son.flight; Object.assign(SPELLS.son, sr); if (flight) SPELLS.son.flight = { ...F, ...flight, forms: { ...F.forms, ...flight.forms } }; } if (frog) Object.assign(SPELLS.frog, frog); } }
   const all = [];
   for (let i = 0; i < runs; i++) all.push(runOne({ seed: seedBase + i, skill, policy, cap, startM, place, gates, vaults, stages, lives, who }));
   // the place is named in the report only when it is not the outside, so the outside's reports read as they always did
@@ -631,7 +682,7 @@ export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500
   else if (lives != null && lives !== 1) cfg.lives = lives;      // (named only when it is not the one life the tower is measured by)
   if (who !== 'prince') cfg.who = who;      // (named only when it is not the prince, so his reports read as they always did)
   KEEN = false;
-  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); Object.assign(FLOW, wasFlow); Object.assign(JOURNEY, wasJourney); Object.assign(SPELLS.son, wasSpells.son); Object.assign(SPELLS.frog, wasSpells.frog); Object.assign(SPELLS, { ...wasSpells, son: SPELLS.son, frog: SPELLS.frog }); }
+  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); Object.assign(FLOW, wasFlow); Object.assign(JOURNEY, wasJourney); Object.assign(SPELLS.son, wasSpells.son); Object.assign(SPELLS.frog, wasSpells.frog); Object.assign(SPELLS.squirrel, wasSpells.squirrel); Object.assign(SPELLS, { ...wasSpells, son: SPELLS.son, frog: SPELLS.frog, squirrel: SPELLS.squirrel }); }
   return summarize(all, cfg);
 }
 
@@ -683,7 +734,7 @@ function summarize(all, cfg) {
     restHearts: total('restHearts'), restLanterns: total('restLanterns'), restTaken: total('restTaken'),
     tops: all.map((q) => (q.tops || []).length), topAt: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => all.map((q) => (q.tops || [])[i]).filter((v) => v != null).sort((a, b) => a - b)).filter((a) => a.length).map((a) => a[Math.floor(a.length / 2)]),
     topLives: total('topLives'), topHearts: total('topHearts'),
-    spells: total('spells'), spellsFrog: total('spellsFrog'), spellsSon: total('spellsSon'), spellsFairy: total('spellsFairy'), catches: total('catches'), misses: total('misses'), spellsDone: total('spellsDone'), spellTime: total('spellTime'), spellHits: total('spellHits'), spellFairy: total('spellFairy'), spellM: total('spellM'), endedInSpell: total('endedInSpell'), cutInSpell: total('cutInSpell'),
+    spells: total('spells'), spellsFrog: total('spellsFrog'), spellsSon: total('spellsSon'), spellsFairy: total('spellsFairy'), catches: total('catches'), misses: total('misses'), spellsSquirrel: total('spellsSquirrel'), leaps: total('leaps'), acorns: total('acorns'), stucks: total('stucks'), spellsDone: total('spellsDone'), spellTime: total('spellTime'), spellHits: total('spellHits'), spellFairy: total('spellFairy'), spellM: total('spellM'), endedInSpell: total('endedInSpell'), cutInSpell: total('cutInSpell'),
     rooms: total('rooms'), roomsLeft: total('roomsLeft'), roomLen: total('roomsLeft') ? Math.round(total('roomLen') / total('roomsLeft') / 100) : 0,
     roomMin: Math.round(Math.min(...all.map((q) => q.roomMin)) / 100), roomMax: Math.round(Math.max(0, ...all.map((q) => q.roomMax)) / 100),
     roomM: Math.round(total('roomM') / 100), roomHits: total('roomHits'), roomKinds: all.reduce((o, q) => { for (const k of Object.keys(q.roomKinds)) o[k] = (o[k] || 0) + q.roomKinds[k]; return o; }, {}),
@@ -767,7 +818,7 @@ export function formatReport(r) {
   if (r.tops.some((v) => v > 0)) {
     const most = Math.max(...r.tops), each = {};
     for (let k = 1; k <= most; k++) each[k] = pct(r.tops.filter((v) => v >= k).length);
-    if (r.spells) lines.push(`the witch's spells: ${r.spells} cast (${(r.spells / n).toFixed(1)} a run; the frog ${r.spellsFrog}, the son ${r.spellsSon}${r.spellsFairy ? `, the fairy ${r.spellsFairy}: ${(r.catches / r.spellsFairy).toFixed(0)} catches and ${(r.misses / r.spellsFairy).toFixed(1)} misses each` : ''}), ${r.spellsDone} climbed to their end (${Math.round(r.spellsDone / Math.max(1, r.spells - r.cutInSpell) * 100)}%${r.cutInSpell ? `; ${r.cutInSpell} more were cut short by the run's cap` : ''}), ${r.spellsDone ? (r.spellTime / r.spellsDone).toFixed(0) : 0} s each; in them ${(r.spellHits / Math.max(1, r.spellM) * 100).toFixed(2)} hits per 100 m, ${r.spellFairy} lives the good fairy gave back (${(r.spellFairy / r.spells).toFixed(2)} a spell), ${r.endedInSpell} runs ended in one`);
+    if (r.spells) lines.push(`the witch's spells: ${r.spells} cast (${(r.spells / n).toFixed(1)} a run; the frog ${r.spellsFrog}, the son ${r.spellsSon}${r.spellsFairy ? `, the fairy ${r.spellsFairy}: ${(r.catches / r.spellsFairy).toFixed(0)} catches and ${(r.misses / r.spellsFairy).toFixed(1)} misses each` : ''}${r.spellsSquirrel ? `, the squirrel ${r.spellsSquirrel}: ${(r.leaps / r.spellsSquirrel).toFixed(0)} leaps, ${(r.acorns / r.spellsSquirrel).toFixed(0)} acorns and ${(r.stucks / r.spellsSquirrel).toFixed(1)} times in resin each` : ''}), ${r.spellsDone} climbed to their end (${Math.round(r.spellsDone / Math.max(1, r.spells - r.cutInSpell) * 100)}%${r.cutInSpell ? `; ${r.cutInSpell} more were cut short by the run's cap` : ''}), ${r.spellsDone ? (r.spellTime / r.spellsDone).toFixed(0) : 0} s each; in them ${(r.spellHits / Math.max(1, r.spellM) * 100).toFixed(2)} hits per 100 m, ${r.spellFairy} lives the good fairy gave back (${(r.spellFairy / r.spells).toFixed(2)} a spell), ${r.endedInSpell} runs ended in one`);
     lines.push(`Rapunzel reached: ${(r.tops.reduce((a, b) => a + b, 0) / n).toFixed(1)} times a run; runs that reached her each time ${JSON.stringify(each)}, at a median of ${r.topAt.join(', ')} m; she gave ${r.topLives} lives (${(r.topLives / n).toFixed(1)} a run) and filled hearts ${r.topHearts} times`);
   }
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);

@@ -43,6 +43,7 @@ import { buildStarSprite } from './starsprite.js';
 import { buildFinale } from './finale.js';
 import { buildFrog } from './frog.js';
 import { buildSleep } from './sleep.js';
+import { buildHollow } from './hollow.js';
 import { buildXmas } from './xmas.js';
 import { buildOrigin } from './origin.js';
 
@@ -99,6 +100,7 @@ export function buildAllArt() {
     frog: buildFrog(),
     sleeper,
     sleep: buildSleep(),
+    hollow: buildHollow(),
     xmas: buildXmas(),
     origin: buildOrigin(),
   };

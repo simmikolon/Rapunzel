@@ -11,6 +11,7 @@ import { BALCONY, RAPUNZEL_H } from './art/finale.js';
 import { FIGURES } from './player.js';
 import { PAL as C } from './palette.js';
 import { drawBubbled, SPELLS } from './spells.js';
+import { HOLLOW_LOOK } from './art/hollow.js';
 
 // A tower's finale (docs/plans/towers.md), told in the game's own world as
 // the opening story is (story.js), and ending where that one ends.
@@ -224,15 +225,64 @@ export const SLEEP_LINES = {
   halt: ['WHO woke him up?!', 'He was SLEEPING!', 'Tickling is CHEATING!'],            // the witch, when she has come
   bye: ['Off I go!', 'Good luck, sleepyhead!', 'Call me any time!'],         // the fairy, before she is off
 };
+// The witch's spell `squirrel`: what its two scenes have.
+// The cast (`spell`): her word makes an acorn of him, his crown on its cap; it pops up onto the rail. A squirrel
+// comes leaping out of the trees, lands beside it ("Mine!"), has it in its paws and is off the rail with it, down
+// onto the floor under where the balcony was, where it sits and looks about, its find held fast. When the tower
+// stands it runs for its tree at the picture's side, and the picture goes dark: the round goes on inside that tree
+// (hollow.js), and it is the squirrel who is played.
+// The rescue (`rescue`): the picture comes out of the light at the tree's top. The squirrel comes over the rail
+// with the acorn and sits there; Rapunzel sees the crown, holds out a walnut and offers a trade; "Deal!": the
+// acorn flies to her side of the rail, the nut into the squirrel's paws, and in a puff the prince comes down
+// behind the rail and hops for joy. The squirrel, glad of its nut, says goodbye and is off the rail when the witch
+// has come. All that follows is as ever, `wait` later.
+export const ACORN = {
+  more: 0.6,                // the cast: the witch speaks to the tower so much later than in AGAIN (the squirrel's moment; s)
+  turn: 0.3,                // he is an acorn so long after her word
+  up: 0.7,                  // ... and on the rail
+  come: [0.85, 1.35],       // the squirrel leaps in from the trees and is on the rail: from .. to
+  mine: [1.4, 2.4],         // ... and says so
+  grab: 1.75,               // it has him
+  off: 2.3,                 // ... and is off the rail with him
+  perch: -70,               // where it sits on the rail: px from where he is (outward)
+  held: [58, 4],            // where it holds him: px before its feet, and over them
+  back: 0.95,               // it is the round's own so long after the tower stands: it has run for its tree,
+  run: 0.75,                // ... for so long,
+  dusk: 0.4,                // and the picture has gone dark over so long (the tree's inside is what follows)
+  wait: 2.9,                // the rescue: what follows it is so much later than in AGAIN
+  dawn: 0.45,               // the picture comes out of the tree's light in so long
+  seat: -140,               // where the squirrel sits on the rail: px from the balcony's middle
+  oh: [0.15, 1.25],         // Rapunzel sees the crown: from .. to (s after its landing)
+  swap: [1.3, 2.3],         // ... holds out a nut and offers the trade
+  deal: [2.35, 3.15],       // the squirrel's answer
+  trade: 2.55, fly: 0.35,   // the acorn and the nut fly: when, and for so long
+  drop: 0.25,               // the prince is down on the balcony so long after the puff
+  bye: [0.3, 1.3], go: 1.0, // the squirrel says goodbye: from .. to (s after the witch has come), and when it is off
+  h: 96,                    // so high is the squirrel, for what it says (px)
+};
+export const ACORN_LINES = {
+  word: ['Be an ACORN!', 'Acorn! Now!', 'A NUT you are!'],                               // the witch, to her trick
+  mine: ['Mine!', 'An acorn! Mine!', 'Ooh! Mine!'],                                      // the squirrel, on the rail beside him
+  call: ["I'll trade you a nut!", 'A nut for my prince!', 'Squirrel! Up here!'],         // Rapunzel, on her way up
+  oh: ['An acorn with a crown?!', 'That crown! My prince?!', 'Is that... my prince?'],   // Rapunzel, when she sees what it carries
+  swap: ['Swap you for a nut?', 'A big nut for him?', 'Trade you! A walnut!'],           // ... and holds out a nut
+  deal: ['Deal!', 'A NUT! Deal!', 'Ooh! Deal!'],                                         // the squirrel
+  hero: ['My prince again!', 'A fair trade!', 'Worth every nut!'],                       // Rapunzel, when he is himself
+  halt: ['Beaten by a SQUIRREL?!', 'A NUT?! For MY acorn?!', 'I HATE squirrels!'],       // the witch, when she has come
+  bye: ['Bye, acorn!', 'Thanks for the nut!', 'Nice doing business!'],                   // the squirrel, before it is off
+};
 // (which of a spell's lines belong to the scene where it is cast, and which to the one where it ends)
-const CAST_LINES = { son: { word: SON_LINES.word, cry: SON_LINES.cry }, frog: { word: FROG_LINES.word, call: FROG_LINES.call, still: FROG_LINES.still }, fairy: { word: SLEEP_LINES.word, call: SLEEP_LINES.call, got: SLEEP_LINES.got } };
-const RESCUE_LINES = { son: { got: SON_LINES.got, hero: SON_LINES.hero, halt: SON_LINES.halt, bye: SON_LINES.bye }, frog: { oh: FROG_LINES.oh, hero: FROG_LINES.hero, halt: FROG_LINES.halt }, fairy: { oh: SLEEP_LINES.oh, hero: SLEEP_LINES.hero, halt: SLEEP_LINES.halt, bye: SLEEP_LINES.bye } };
+const CAST_LINES = { son: { word: SON_LINES.word, cry: SON_LINES.cry }, frog: { word: FROG_LINES.word, call: FROG_LINES.call, still: FROG_LINES.still }, fairy: { word: SLEEP_LINES.word, call: SLEEP_LINES.call, got: SLEEP_LINES.got },
+  squirrel: { word: ACORN_LINES.word, mine: ACORN_LINES.mine, call: ACORN_LINES.call } };
+const RESCUE_LINES = { son: { got: SON_LINES.got, hero: SON_LINES.hero, halt: SON_LINES.halt, bye: SON_LINES.bye }, frog: { oh: FROG_LINES.oh, hero: FROG_LINES.hero, halt: FROG_LINES.halt }, fairy: { oh: SLEEP_LINES.oh, hero: SLEEP_LINES.hero, halt: SLEEP_LINES.halt, bye: SLEEP_LINES.bye },
+  squirrel: { oh: ACORN_LINES.oh, swap: ACORN_LINES.swap, deal: ACORN_LINES.deal, hero: ACORN_LINES.hero, halt: ACORN_LINES.halt, bye: ACORN_LINES.bye } };
 // (a spell's own numbers, by its kind; when after the tower stands he is the round's own again where one is cast; and
 // the tricks whose way back down begins with a leap off the balcony, so long after her word)
-const OWN = { son: SON, frog: FROG, fairy: SLEEP };
-const LEAP = { frog: 1.4, sleep: SLEEP.off };
+const OWN = { son: SON, frog: FROG, fairy: SLEEP, squirrel: ACORN };
+const LEAP = { frog: 1.4, sleep: SLEEP.off, acorn: ACORN.off };
 const STARS = ['#eaf5ff', '#a9cdf0', '#ffffff', '#ffe9a0'];
 const KISS = ['#ffffff', '#ffd0dc', '#ff93a8', '#ffe08a'];
+const NUTTY = ['#ffd98a', '#e0a850', '#ffffff', '#b07a30'];
 const STEAM = ['#ffffff', '#ffd9d2', '#ffb0a4'];
 const QUIET = new Proxy({}, { get: () => () => {} });      // the top's world makes no sound
 const NOBODY = new Set();
@@ -256,9 +306,11 @@ export class Finale {
   // `again`: in a round of the endless tower, the how-manieth time he reaches her in this climb (1 the first): a
   // top on the way, the shorter scene (AGAIN); `gift`: what she gave him (World.giveTop), `next`: how high the
   // witch makes the tower (m: where her balcony is due next).
-  // `spell`: the witch's spell is cast at this top (spells.js; 'son', 'frog'): her trick does not wear off, and
-  // somebody else climbs from here. `rescue`: this top ends one ('son': the bubble with the prince in it hangs by
-  // its roof; 'frog': it is a frog who lands on it, and she kisses him).
+  // `spell`: the witch's spell is cast at this top (spells.js; 'son', 'frog', 'fairy', 'squirrel'): her trick does
+  // not wear off, and somebody else climbs from here. `rescue`: this top ends one ('son': the bubble with the prince
+  // in it hangs by its roof; 'frog': it is a frog who lands on it, and she kisses him; 'fairy': he lands on it
+  // asleep, and she tickles him awake; 'squirrel': a squirrel comes over its rail with the acorn he is, and she
+  // trades a nut for him).
   constructor(game, { tower = 1, at = 0, hint = true, live = false, trick = '', stars = 0, again = 0, gift = null, next = 0, spell = null, rescue = null } = {}) {
     this.game = game;
     this.real = game.world;
@@ -274,6 +326,7 @@ export class Finale {
       const d = OWN[this.rescue].wait, later = (a) => a.map((v) => v + d);
       Object.assign(F, { hero: later(F.hero), ribbon: later(F.ribbon), witch: F.witch + d, path: F.path.map(([q, x, u]) => [q + d, x, u]), halt: later(F.halt), zap: F.zap + d, spell: later(F.spell), growSay: later(F.growSay), grow: F.grow + d });
     }
+    if (this.spell === 'squirrel') { const d = ACORN.more; Object.assign(F, { growSay: F.growSay.map((v) => v + d), grow: F.grow + d }); }      // (the squirrel has its moment on the rail before the tower grows)
     // (which of the scenes this is: a tower's by its tower; a top on the way by how often he had reached her before,
     // on this device as the stats count it (this landing is counted already: stats.js), and where they count
     // nothing, a visit with a helper, by how many have been shown on the visit besides. One more each time: counted
@@ -316,8 +369,9 @@ export class Finale {
     this.landT = this.v0 / GRAVITY + Math.sqrt(2 * F.over / GRAVITY);
     this.hopT = 2 * F.hop / GRAVITY + 0.1;                      // a hop for joy and the moment on the floor between two
     // he, as the scene's own figure: where (u: his feet above the balcony's floor), how he holds himself, whether he is
-    // behind the rail, how far he is turned, what colour is left of him, what he is ('prince', 'frog' or 'none')
-    // (`leap`, `gulp`, `kiss`, `turn`: the frog's, in the air, its throat out, its eyes shut, looking the other way)
+    // behind the rail, how far he is turned, what colour is left of him, what he is ('prince', 'frog', 'acorn' or 'none')
+    // (`leap`, `gulp`, `kiss`, `turn`: the frog's, in the air, its throat out, its eyes shut, looking the other way;
+    // `wide`: the acorn's, its eyes wide)
     this.prince = { x: this.x0, u: -this.from, pose: 'jumpUp', behind: false, sq: 0, rot: 0, tint: null, form: this.rescue === 'frog' ? 'frog' : 'prince', leap: false, bubble: 0 };
     // (the witch's spell: his son, the scene's own figure too, `fig` whose sprites; `burn`: his rocket is lit. Where
     // it is cast he comes at the end; at the rescue it is he who comes over the rail, and the prince is in the
@@ -335,6 +389,13 @@ export class Finale {
       this.fay.on = true; this.fay.x = this.fay0.x; this.fay.u = this.fay0.u;
       sp.hidden = true;       // (the scene shows her from here on)
     }
+    // (the witch's spell `squirrel`: the squirrel, the scene's own figure too: where its feet are, what it does ('sit',
+    // 'leap'), what it holds ('prince', the acorn he is; 'nut'; or nothing), which way it looks (1: toward Rapunzel),
+    // how far its nose is up in a leap, how it is pressed down. At the rescue it comes over the rail with him.
+    // `offer`: how far Rapunzel holds her nut out; `toss`: how far the acorn and the nut have flown.)
+    this.sq = { on: false, x: this.x0, u: -this.from, pose: 'leap', hold: null, face: 1, tilt: 0, sq: 0 };
+    this.offer = 0; this.toss = null;
+    if (this.rescue === 'squirrel') { this.fig = FIGURES.prince; this.prince.form = 'none'; this.sq.on = true; this.sq.hold = 'prince'; }
     if (this.rescue === 'son') {
       this.fig = FIGURES.prince;
       const P = this.prince, half = this.fig.h * 0.5;
@@ -467,6 +528,7 @@ export class Finale {
     real.player.facing = this.m;
     if (this.spell === 'son') audio.voice('lord', real.said ? real.said.text : '');      // (what he says as he sets out is the world's: world.js beginSpell)
     else if (this.spell === 'fairy') audio.snore();
+    else if (this.spell === 'squirrel') audio.chatter();
     else if (this.spell) audio.ribbit();
     else { if (real.say) real.say(this.line('answer'), 1.5); audio.voice(this.game.who, this.line('answer')); }
     this.done = true;
@@ -521,16 +583,17 @@ export class Finale {
     else if (this.spell === 'son') this.sonCast(tau, dt, t - arrive);      // (the witch's spell: her bubble does not bring him back)
     else if (this.again && (LEAP[this.trick] != null ? tau >= LEAP[this.trick] : t >= arrive - F.lead[this.trick])) {
       // (a top on the way: his way back onto the floor under the balcony)
-      P.rot = 0; P.tint = null; P.dizzy = false; P.sq = 0; P.bubble = 0; P.leap = false; P.turn = false; P.gulp = false; P.form = 'prince'; P.behind = false;
+      P.rot = 0; P.tint = null; P.dizzy = false; P.sq = 0; P.bubble = 0; P.leap = false; P.turn = false; P.gulp = false; P.wide = false; P.form = 'prince'; P.behind = false;
       this.landing();
       this[this.trick + 'Back'](t - arrive, dt, tau);
     } else this[this.trick + 'Top'](tau, dt);
     if (this.rescue === 'son' && t >= F.witch) this.sonOff(t - F.witch, dt);      // (the son says goodbye and is off)
     if (this.rescue === 'fairy' && t >= F.witch) this.fairyOff(t - F.witch, dt);  // (and so is the good fairy)
+    if (this.rescue === 'squirrel' && t >= F.witch) this.squirrelOff(t - F.witch, dt);      // (and the squirrel, with its nut)
     // Rapunzel: out of her door, cheering, frightened, calling down from the rail
     const o = clamp((t - F.out[0]) / (F.out[1] - F.out[0]), 0, 1);
     R.x = (this.rescue === 'son' ? SON.spots.rap : BALCONY.stand) * easeOutCubic(o) - (t >= F.witch && t < F.grow ? Math.min(14, (t - F.witch) * 40) : 0);
-    const glad = this.rescue === 'frog' || this.rescue === 'fairy' ? this.joyT : this.landT;      // (the frog's rescue: she is glad once he is himself; the sleeper's: once he is awake)
+    const glad = this.rescue && this.rescue !== 'son' ? this.joyT : this.landT;      // (the frog's rescue: she is glad once he is himself; the sleeper's: once he is awake; the acorn's: once he is traded)
     if (t < this.landT) { R.pose = 'stand'; R.dy = Math.abs(Math.sin(o * Math.PI * 2)) * 12; }
     else if (t < glad) { R.pose = this.kissing ? 'kiss' : 'stand'; R.dy = 0; }
     else if (t < F.witch - 0.6) { R.pose = 'cheer'; R.dy = Math.abs(Math.sin((t - glad) / this.hopT * Math.PI)) * 22; }
@@ -770,7 +833,77 @@ export class Finale {
     this.say('away', this.F.witch + N.go, () => audio.fairy());
   }
 
+  // The acorn's rescue, up to the witch's coming: the squirrel comes up over the rail with him and sits on it (it
+  // would hardly be seen behind it); Rapunzel sees the crown; she holds out a walnut; the squirrel lets go of the
+  // acorn, which flies over the rail, and has the nut; a flash and a puff, and it is the prince who comes down
+  // behind the rail and hops for joy, the squirrel glad on the rail before him.
+  squirrelRescue(t, dt) {
+    const P = this.prince, Q = this.sq, N = ACORN, trade = this.landT + N.trade, done = trade + N.fly, down = done + N.drop, mid = this.fig.h * 0.5;
+    this.joyT = down;
+    Q.on = true; Q.face = 1; Q.tilt = 0; Q.sq = 0; this.toss = null;
+    if (t < this.landT) {
+      const vy = this.v0 - GRAVITY * t, u = -this.from + this.v0 * t - 0.5 * GRAVITY * t * t, on = vy <= 0 && u <= BALCONY.rail;
+      Q.u = on ? BALCONY.rail : u; Q.x = lerp(this.x0, N.seat, t / this.landT);
+      Q.pose = on ? 'sit' : 'leap'; Q.tilt = clamp(vy / 900, -0.5, 0.7); Q.hold = 'prince';
+      if (this.x0 < N.seat) Q.face = 1; else Q.face = -1;
+    } else if (t < trade) { const a = t - this.landT; Q.x = N.seat; Q.u = BALCONY.rail; Q.pose = 'sit'; Q.hold = 'prince'; Q.sq = clamp(1 - a / 0.12, 0, 1); }
+    else if (t < done) { Q.x = N.seat; Q.u = BALCONY.rail; Q.pose = 'sit'; Q.hold = null; this.toss = (t - trade) / N.fly; }
+    else { const a = t - done; Q.x = N.seat; Q.u = BALCONY.rail + (a < 0.3 ? 4 * 26 * (a / 0.3) * (1 - a / 0.3) : 0); Q.pose = 'sit'; Q.hold = 'nut'; Q.sq = a < 0.3 ? 0 : 0.5 + 0.5 * Math.sin(a * 24); }      // (a hop for its nut, and it gnaws)
+    P.wide = t > this.landT + N.swap[0];      // (he sees the nut he is worth)
+    this.offer = t < trade ? clamp((t - this.landT - N.swap[0]) / 0.25, 0, 1) : 0;
+    if (t < done) P.form = 'none';
+    else if (t < down) { const k = (t - done) / N.drop; P.form = 'prince'; P.pose = 'falling'; P.x = -BALCONY.stand; P.u = lerp(70, 0, k * k); P.behind = true; P.sq = 0; P.rot = 0; }
+    else { P.form = 'prince'; this.hopFor(P, (t - down) % this.hopT, -BALCONY.stand); }
+    if (t >= done && t < done + 0.25) this.flash = [NUTTY[0], 0.55 * (1 - (t - done) / 0.25)];
+    this.say('claws', this.landT, () => audio.clawLand());
+    this.say('chatter', this.landT + 0.2, () => audio.chatter());
+    this.say('oh', this.landT + N.oh[0], () => audio.voice('rapunzel', this.line('oh')));
+    this.say('swap', this.landT + N.swap[0], () => audio.voice('rapunzel', this.line('swap')));
+    this.say('deal', this.landT + N.deal[0], () => audio.voice('squirrel', this.line('deal')));
+    this.say('toss', trade, () => audio.leap());
+    this.say('prince', done, () => { audio.acornPop(); audio.poof(true); audio.milestone(); this.jolt = 5; this.burst(-BALCONY.stand, mid * 0.7, 22, 300, 0.7, PUFF, 24); this.burst(-BALCONY.stand, mid * 0.7, 16, 260, 0.9, NUTTY); });
+    this.say('gnaw', done + 0.35, () => audio.gnaw());
+    this.say('thud', down, () => audio.bounce(2));
+  }
+  // ... and after it (`a` seconds since the witch came): it looks up, says goodbye and is off the rail with its nut,
+  // out to the trees, before her trick.
+  squirrelOff(a, dt) {
+    const Q = this.sq, N = ACORN;
+    if (!Q.on) return;
+    this.toss = null; this.offer = 0;
+    if (a < N.go) { Q.x = N.seat; Q.u = BALCONY.rail; Q.pose = 'sit'; Q.hold = 'nut'; Q.sq = 0; Q.face = 1; }
+    else { const k = a - N.go; Q.pose = 'leap'; Q.hold = 'nut'; Q.face = -1; Q.x = N.seat - 460 * k; Q.u = BALCONY.rail + 420 * k - 0.5 * 2000 * k * k; Q.tilt = clamp((420 - 2000 * k) / 900, -0.6, 0.5); if (Q.u < -H) Q.on = false; }
+    this.say('bye', this.F.witch + N.bye[0], () => audio.voice('squirrel', this.line('bye')));
+    this.say('away', this.F.witch + N.go, () => { audio.leap(); audio.leapSqueak(1); });
+  }
+
   // --- her tricks, at the top: `tau` seconds after she began ---------------------
+  // "Be an acorn!": a flash, a puff, and what pops up onto the rail is an acorn with his crown on its cap, rocking
+  // there. A squirrel comes leaping out of the trees, lands beside it on the rail ("Mine!") and has it in its paws.
+  // (Only as her spell `squirrel`: it is no trick of her five.) What follows is acornBack: it is off the rail with him.
+  acornTop(tau, dt) {
+    const P = this.prince, Q = this.sq, N = ACORN, mid = this.fig.h * 0.5, seat = -BALCONY.stand + N.perch;
+    if (tau < N.turn) {
+      this.flash = [NUTTY[0], 0.45 * (1 - tau / N.turn)];
+      for (let n = 0; n < 4; n++) this.spark(P.x + this.rng.range(-70, 70), mid + this.rng.range(-110, 110), 60, 0.4, 0, NUTTY);
+      P.pose = 'falling';
+      return;
+    }
+    P.x = -BALCONY.stand; P.rot = 0; P.sq = 0; P.form = tau < N.grab ? 'acorn' : 'none'; P.wide = tau < N.up + 0.15 || tau >= N.come[0];
+    if (tau < N.up) { const k = (tau - N.turn) / (N.up - N.turn); P.u = BALCONY.rail * k + 4 * 60 * k * (1 - k); P.behind = true; }
+    else { const a = tau - N.up; P.u = BALCONY.rail; P.behind = false; P.sq = clamp(1 - a / 0.12, 0, 1); P.rot = Math.sin(a * 9) * 0.1 * clamp(1 - a / 1.2, 0.3, 1); }      // (it rocks on the rail)
+    if (tau >= N.come[0]) {
+      Q.on = true; Q.face = 1; Q.sq = 0; Q.tilt = 0;
+      if (tau < N.come[1]) { const k = (tau - N.come[0]) / (N.come[1] - N.come[0]); Q.pose = 'leap'; Q.hold = null; Q.x = lerp(-W / 2 - 90, seat, k); Q.u = lerp(BALCONY.rail + 150, BALCONY.rail, k) + 4 * 120 * k * (1 - k); Q.tilt = lerp(0.45, -0.55, k); }
+      else { const a = tau - N.come[1], g = tau - N.grab; Q.pose = 'sit'; Q.x = seat; Q.u = BALCONY.rail + (g >= 0 && g < 0.3 ? 4 * 30 * (g / 0.3) * (1 - g / 0.3) : 0); Q.sq = clamp(1 - a / 0.12, 0, 1); Q.hold = g >= 0 ? 'prince' : null; }
+    }
+    this.say('acorn', this.F.zap + N.turn, () => { audio.acornPop(); audio.poof(); this.jolt = 4; this.burst(-BALCONY.stand, mid, 18, 260, 0.6, PUFF, 26); this.burst(-BALCONY.stand, mid, 12, 220, 0.6, NUTTY); });
+    this.say('rail', this.F.zap + N.up, () => audio.hop());
+    this.say('in', this.F.zap + N.come[0], () => { audio.leap(); audio.leapSqueak(0); });
+    this.say('claws', this.F.zap + N.come[1], () => audio.clawLand());
+    this.say('mine', this.F.zap + N.mine[0], () => { audio.chatter(); audio.voice('squirrel', this.line('mine')); });
+    this.say('grab', this.F.zap + N.grab, () => audio.acorn(3));
+  }
   // "Sleep!": her stars rain on him and his eyes fall shut, a nightcap on his head; asleep on his feet, he sways.
   // (Only as her spell `fairy`: it is no trick of her five.) What follows is sleepBack: he hops off the balcony.
   sleepTop(tau, dt) {
@@ -896,6 +1029,23 @@ export class Finale {
     this.say('hop', this.cut - 0.5, () => audio.ribbit());
     if (this.spell) { this.say('fizzle', this.cut, () => { audio.croak(); this.real.particles.sparkles(this.floorX(), L.y + FROG.h * 0.5, 10, GREEN[0]); }); return; }      // (a few sparks, and that is all)
     this.say('back', this.cut, () => { audio.poof(); this.real.particles.cloudPuff(this.floorX(), L.y + this.fig.h * 0.4, 150, 14); this.real.particles.sparkles(this.floorX(), L.y + this.fig.h * 0.5, 14, FINALE.magic[0]); });
+  }
+  // The squirrel is off the rail with the acorn he is: down onto the floor under where the balcony was, where it
+  // sits and looks about, him held fast. When the tower stands it runs for its tree at the picture's side, in
+  // bounds, and the picture goes dark over it (draw): what follows is the tree's inside (hollow.js).
+  acornBack(b, dt, tau) {
+    const P = this.prince, Q = this.sq, L = this.land, N = ACORN, k = tau - N.off, seat = -BALCONY.stand + N.perch;
+    const kLand = (520 + Math.sqrt(520 * 520 + 4 * 850 * (BALCONY.rail - L.u))) / 1700;      // (when its leap is down at the floor)
+    P.form = 'none'; P.x = L.x; P.u = L.u; P.wide = true;
+    Q.on = true; Q.hold = 'prince'; Q.sq = 0; Q.tilt = 0;
+    if (k < kLand) { Q.pose = 'leap'; Q.face = L.x < seat ? -1 : 1; Q.x = lerp(seat, L.x, k / kLand); Q.u = BALCONY.rail + 520 * k - 850 * k * k; Q.tilt = clamp((520 - 1700 * k) / 900, -0.7, 0.5); }
+    else if (b < 0) { const a = k - kLand; Q.pose = 'sit'; Q.x = L.x; Q.u = L.u; Q.sq = clamp(1 - a / 0.12, 0, 1); Q.face = a % 1.3 < 0.65 ? 1 : -1; }      // (it looks about: nobody is to have it)
+    else { const e = clamp(b / N.run, 0, 1), far = -W / 2 - 110; Q.pose = 'leap'; Q.face = -1; Q.x = lerp(L.x, far, e * e * (3 - 2 * e)); Q.u = L.u + Math.abs(Math.sin(e * Math.PI * 3)) * 34; Q.tilt = 0.35 * Math.cos(e * Math.PI * 6); }
+    this.say('off', this.F.zap + N.off, () => { audio.leap(); audio.leapSqueak(3); });
+    this.say('plop', this.F.zap + N.off + kLand, () => { audio.clawLand(); this.real.particles.landingDust(this.floorX(), L.y, 0.8); });
+    this.say('mine2', this.F.zap + N.off + kLand + 0.4, () => audio.chatter());
+    this.say('run', this.cut, () => audio.leap());
+    this.say('home', this.cut + N.run * 0.5, () => audio.leap());
   }
   // Asleep, he hops on: over the rail and off the balcony, down onto the floor under it, where he sleeps on on his
   // feet and then bounces as his pogo stick does. The bounces are counted back from the one that ends on the good
@@ -1052,6 +1202,12 @@ export class Finale {
       g.blit(s, sx, sy, o);
       return;
     }
+    if (f.form === 'acorn') {     // (art/hollow.js: the acorn he is, the witch's spell `squirrel`)
+      const o = { rot: (f.rot || 0) * this.m };
+      if (f.sq) { o.sx = 1 + 0.12 * f.sq; o.sy = 1 - 0.14 * f.sq; }
+      g.blit(art.hollow.big[f.wide ? 1 : 0], sx, sy, o);
+      return;
+    }
     const fig = f.fig || this.fig, A = art[fig.art], h = fig.h;
     if (f.knock && f.bubble > 0) { drawBubbled(g, art, sx, sy - h * 0.5, this.t, f.bubble); return; }      // (the witch's spell: in her bubble for good, knocking on its wall)
     let pose = f.pose;
@@ -1084,6 +1240,23 @@ export class Finale {
     g.blit(art.sign.sparkle, sx + face * 44, sy + bob - 156, { sx: 0.9 + 0.2 * Math.sin(t * 9), sy: 0.9 + 0.2 * Math.sin(t * 9), glow: 0.9 });
     g.blit(art.sleep.cushion, sx, sy - SPELLS.fairy.catch.under + bob * 0.5 + d * 10, { sx: 1 + 0.1 * d, sy: 1 - 0.3 * d });
   }
+  // The squirrel, the scene's own figure (`sq`), its feet at (sx, sy) in the picture: on its haunches or in a leap,
+  // and what it holds laid over its paws: the acorn he is, as big as itself, or Rapunzel's nut.
+  drawSquirrel(g, sx, sy) {
+    const A = this.game.art.hollow, Q = this.sq, way = Q.face * this.m, flip = way < 0, N = ACORN;
+    if (Q.pose === 'leap') {
+      const rot = -way * Q.tilt, cy = sy - 44, c = Math.cos(rot), s = Math.sin(rot), at = (dx, dy) => [sx + way * dx * c - dy * s, cy + way * dx * s + dy * c];
+      g.blit(A.squirrel.bound, sx, cy, { flip, rot });
+      if (Q.hold === 'prince') { const [x, y] = at(78, 40); g.blit(A.big[1], x, y, { rot }); }
+      else if (Q.hold === 'nut') { const [x, y] = at(66, 8); g.blit(A.walnut, x, y, { rot }); }
+      return;
+    }
+    const o = { flip };
+    if (Q.sq) { o.sx = 1 + 0.1 * Q.sq; o.sy = 1 - 0.12 * Q.sq; }
+    g.blit(Q.hold === 'nut' ? A.squirrel.sit.glad : A.squirrel.sit.none, sx, sy, o);
+    if (Q.hold === 'prince') g.blit(A.big[this.prince.wide ? 1 : 0], sx + way * N.held[0], sy - N.held[1], { rot: way * 0.12 });
+    else if (Q.hold === 'nut') g.blit(A.walnut, sx + way * 30, sy - 40 + (Q.sq ? Math.round(Q.sq * 2) * 2 : 0));
+  }
   // Who stands on the balcony, between its slab and its rail (background.js drawTowerTop calls this).
   drawOn(g, x, fy) {
     const R = this.rap, A = this.game.art.finale, P = this.prince, m = this.m;
@@ -1091,6 +1264,8 @@ export class Finale {
     if (P.behind) this.drawFigure(g, P, x + m * P.x, fy - P.u);
     const S = this.son;
     if (S.behind && S.form !== 'none') this.drawFigure(g, S, x + m * S.x, fy - S.u);
+    // (the acorn's rescue: the walnut she holds out to the squirrel)
+    if (this.offer > 0) g.blit(this.game.art.hollow.walnut, x + m * (R.x - 34 - 16 * this.offer), fy - 96 - 6 * this.offer, { sx: this.offer, sy: this.offer });
     // (the sleeper's rescue: she holds the end of her braid out to him and tickles his nose with it: a length of the
     // plait from her hand, sagging a little, its tuft at his nose, wiggling)
     if (this.tickling > 0) {
@@ -1114,6 +1289,10 @@ export class Finale {
     let black = this.again ? 0 : this.lawn ? 1 - clamp(this.lawnT / F.black, 0, 1) : Math.max(this.live ? 0 : 1 - clamp(t / F.fadeIn, 0, 1), clamp((t - this.cut) / F.black, 0, 1));
     if (this.skipT != null) black = Math.max(black, this.skipT < F.skipFade ? this.skipT / F.skipFade : 1 - clamp((this.skipT - F.skipFade) / F.skipFade, 0, 1));
     if (black > 0) { g.layer('hud'); g.rect(0, 0, W, H, '#0b0a12', black); }
+    // (the witch's spell `squirrel`: the picture goes dark as the squirrel reaches its tree, whose inside follows, and
+    // comes out of the light the tree's top was left in)
+    if (this.spell === 'squirrel') { const k = clamp((t - (this.cut + ACORN.back - ACORN.dusk)) / ACORN.dusk, 0, 1); if (k > 0) { g.layer('hud'); g.rect(0, 0, W, H, HOLLOW_LOOK.dark, k); } }
+    if (this.rescue === 'squirrel' && t < ACORN.dawn) { g.layer('hud'); g.rect(0, 0, W, H, HOLLOW_LOOK.fade, 1 - t / ACORN.dawn); }
   }
 
   drawTop(g) {
@@ -1152,6 +1331,14 @@ export class Finale {
     // he, on his way up or off the balcony (on it he is drawn with her, behind its rail): he does not go up with the tower
     if (!P.behind) this.drawFigure(g, P, cx + m * P.x, ground - P.u);
     if (!this.son.behind && this.son.form !== 'none') this.drawFigure(g, this.son, cx + m * this.son.x, ground - this.son.u);
+    // (the witch's spell `squirrel`: the squirrel, on the rail, in the air or on the floor under where the balcony was;
+    // and at the rescue what flies when the trade is made: the acorn over the rail to her, her nut to the squirrel)
+    if (this.sq.on) this.drawSquirrel(g, cx + m * this.sq.x, ground - this.sq.u);
+    if (this.toss != null) {
+      const k = this.toss, N = ACORN, R = this.rap, ax = N.seat + N.held[0], au = BALCONY.rail + N.held[1];
+      g.blit(art.hollow.big[1], cx + m * lerp(ax, -BALCONY.stand, k), fy - (lerp(au, 70, k) + 4 * 90 * k * (1 - k)), { rot: m * k * TAU });
+      g.blit(art.hollow.walnut, cx + m * lerp(R.x - 50, N.seat + 30, k), fy - (lerp(102, BALCONY.rail + 40, k) + 4 * 130 * k * (1 - k)), { rot: -m * k * TAU * 1.5 });
+    }
     if (this.twinkle > 0) { const s = 1 + 2 * (1 - this.twinkle); g.blit(art.sign.sparkle, cx + m * P.x, 60, { sx: s, sy: s, alpha: this.twinkle, glow: 1 }); }
     // hearts
     for (const h of this.hearts) {
@@ -1239,6 +1426,16 @@ export class Finale {
       say(this.line('oh'), [this.landT + SLEEP.oh[0], this.landT + SLEEP.oh[1]], rx + m * 150, head - 96, rx + m * 30, head - 6);
       say('A-CHOO!', [this.sneezeT + SLEEP.sneeze[0], this.sneezeT + SLEEP.sneeze[1]], px - m * 130, py - 90, px - m * 20, py - 4);
       if (Fy.on) say(this.line('bye'), [F.witch + SLEEP.bye[0], F.witch + SLEEP.bye[1]], fx + m * 40, Math.max(SAFE.top + 190, fyy - 90), fx + m * 20, fyy - 4);
+    }
+    // (the witch's spell `squirrel`: the squirrel beside its find; and where it ends Rapunzel when she sees the crown and
+    // when she holds out her nut, the squirrel's answer and its goodbye)
+    const Q = this.sq, qx = cx + m * Q.x, qh = ground - Q.u - ACORN.h;
+    if (this.spell === 'squirrel') say(this.line('mine'), [F.zap + ACORN.mine[0], F.zap + ACORN.mine[1]], qx - m * 40, qh - 96, qx + m * 10, qh - 6);
+    if (this.rescue === 'squirrel') {
+      say(this.line('oh'), [this.landT + ACORN.oh[0], this.landT + ACORN.oh[1]], rx + m * 150, head - 96, rx + m * 30, head - 6);
+      say(this.line('swap'), [this.landT + ACORN.swap[0], this.landT + ACORN.swap[1]], rx + m * 150, head - 96, rx + m * 30, head - 6);
+      say(this.line('deal'), [this.landT + ACORN.deal[0], this.landT + ACORN.deal[1]], qx - m * 40, qh - 96, qx + m * 10, qh - 6);
+      if (Q.on) say(this.line('bye'), [F.witch + ACORN.bye[0], F.witch + ACORN.bye[1]], qx - m * 40, qh - 96, qx + m * 10, qh - 6);
     }
     if (this.spell === 'son') {
       // (the witch's spell: it is the prince who calls, from the bubble on its way up)

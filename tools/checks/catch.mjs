@@ -2,13 +2,13 @@
 // makeSpellRow; platforms.js KIND.cushion; player.js FIGURES.sleeper; camera.js `offset`; world.js beginSpell,
 // endSpell, onPlayerLand, fairySpot, fairyRescue; finale.js `spell`, `rescue`, SLEEP, SLEEP_LINES, sleepTop,
 // sleepBack, fairyRescue; art/sleep.js, art/prince.js `asleep`; hud.js; web/dev/sim.js catchHim), in the browser.
-// The table: the fairy's at Rapunzel's fourth balcony (about 1610 m: the first above the trees), after the frog's at
-// her second and the son's at her third. The numbers: the sleeper is the prince with his eyes shut, his jump the
+// The table: the fairy's at Rapunzel's sixth balcony (about 2960 m, under the night sky), after the squirrel's at
+// her second, the son's at her third and the frog's at her fourth. The numbers: the sleeper is the prince with his eyes shut, his jump the
 // prince's, adrift (nothing steers him), the boost a wand; the cushion as wide as its platform; the picture keeps
 // him 620 px over its lower edge and the cushion 400, so he comes down 220 px from the top of a throw. The art: the
 // sleeper in the prince's poses and sizes, the cushion, the z's, the braid's end.
 // The plan, built ahead on fixed seeds to 3200 m: her six balconies where they stand without the spells, a balcony
-// of the fairy's own after her fourth; the sub-stage between them 130 m at the least; a row every 520 px at the
+// of the fairy's own after her sixth; the sub-stage between them 130 m at the least; a row every 520 px at the
 // most, each a place in a lane that winds no further than 210 px from the middle; nothing to land on in it but small
 // clouds (none in the first three rows) and the last floor; nobody but crows, none before the fourth row; suns.
 // Then stepped by hand: the scene in which it is cast (her word, he falls asleep, hops off the balcony asleep, the
@@ -79,11 +79,14 @@ const start = async (page) => {
       }
       return !!(w.level.top && w.level.top.end);
     };
-    // he comes down on her balcony: the scene
+    // he comes down on her balcony: the scene. (Her balcony is on the tower's plane, so where it is in the world goes
+    // with the picture, and the picture is still some 15 m lower when he is put there: now and then, at her sixth
+    // balcony in 4 tries of 93, he comes down past it onto the floor and lands on it only out of the bounce
+    // from there, a little over two seconds on. So the wait is five.)
     window.toBalcony = () => {
       const w = g.world, b = w.level.top.end.door;
       window.put(b.x + 40, b.y + 60, -300);
-      let n = 0; while (!g.scene && n++ < 120) window.step(1);
+      let n = 0; while (!g.scene && n++ < 300) window.step(1);
       return !!g.scene;
     };
     // the scene skipped, as a tap does
@@ -166,7 +169,7 @@ await start(first);
       art: { poses: Object.keys(A.sleeper.right).sort().join(), prince: Object.keys(A.prince.right).sort().join(), same: Object.keys(A.prince.right).every((k) => A.sleeper.right[k] && A.sleeper.right[k].w === A.prince.right[k].w && A.sleeper.right[k].h === A.prince.right[k].h), life: !!A.sleeper.life,
         cushion: size(A.sleep.cushion), z: size(A.sleep.z), zBig: size(A.sleep.zBig), tuft: size(A.sleep.tuft), fairy: !!A.origin.fairy.castA && !!A.origin.fairy.castB } };
   });
-  check('the fairy\'s spell is the third: at her fourth balcony, after the frog at her second and the son at her third', JSON.stringify(r.at) === JSON.stringify([null, 'frog', 'son', 'fairy', null, 'frog']), r.at);
+  check('the fairy\'s spell is the last in the table: at her sixth balcony, after the squirrel at her second, the son at her third and the frog at her fourth', JSON.stringify(r.at) === JSON.stringify([null, 'squirrel', 'son', 'frog', null, 'fairy']), r.at);
   check('the fairy\'s spell: the sleeper climbs, after her word "Sleep!"; anywhere outside, 130 m at the least, something every 520 px, no floors on the way, no bubble ahead, no life at its end', r.S.who === 'sleeper' && r.S.trick === 'sleep' && !r.S.forest && r.S.min === 13000 && r.S.row === 520 && r.S.floors === 0 && r.S.life === false && r.S.bubble === null && r.S.card === 'catch', r.S);
   check('the sleeper is a figure of its own: the prince\'s size and jump, no rocket, adrift, the boost a wand', r.fig.art === 'sleeper' && r.fig.jump === r.prince.jump && r.fig.h === r.prince.h && r.fig.w === r.prince.w && r.fig.rocket === null && !!r.fig.adrift && r.fig.wand === true && r.fig.adrift.edge > 30 && r.fig.adrift.back > 0.5, r.fig);
   check('the cushion is a platform as wide as the spell says, and throws as the tower\'s branches do', r.kind.w === r.K.w && r.kind.cushion === true && r.kind.bounce === 1650 && r.K.w >= 180 && r.K.w <= 240, { kind: r.kind, w: r.K.w });
@@ -225,11 +228,11 @@ const N = 6, TOP = 320000;
   const plain = await walk(first, N, TOP, false), cast = await walk(first, N, TOP, true);
   const S = await first.evaluate(() => ({ row: window.M.SPELLS.fairy.row, jitter: window.M.SPELLS.fairy.jitter, suns: window.M.SPELLS.fairy.suns, from: window.M.SPELLS.fairy.crowFrom, K: window.M.SPELLS.fairy.catch, W: window.M.C.W }));
   const own = cast.map((s) => s.tops.filter((t) => !t.extra)), extra = cast.map((s) => s.tops.filter((t) => t.extra));
-  check('her balcony stands ten times on the way to 3200 m: her six and four of a spell\'s own, the fairy\'s after her fourth', cast.every((s) => s.tops.map((t) => (t.extra ? t.extra[0] + t.extra[1] : t.i)).join(' ') === '0 1 fr 2 so 3 fa 4 5 fr'), cast.map((s) => s.tops.map((t) => (t.extra ? t.extra[0] + t.extra[1] : t.i)).join(' ')));
+  check('her balcony stands ten times on the way to 3200 m: her six and four of a spell\'s own, the fairy\'s after her sixth', cast.every((s) => s.tops.map((t) => (t.extra ? t.extra[0] + t.extra[1] : t.i)).join(' ') === '0 1 sq 2 so 3 fr 4 5 fa'), cast.map((s) => s.tops.map((t) => (t.extra ? t.extra[0] + t.extra[1] : t.i)).join(' ')));
   check('her six balconies on the way stand where they stand without the spells', own.every((o, s) => o.length === 6 && o.every((t, i) => Math.abs(t.floorY - plain[s].tops[i].floorY) < 800)), own.map((o, s) => o.map((t, i) => Math.round(t.floorY - plain[s].tops[i].floorY))));
-  check('at her fourth the fairy\'s is cast: the sleeper is who climbs from there, her cushion under him, the picture higher', own.every((o) => o[3].cast === 'fairy' && o[3].after.who === 'sleeper' && o[3].after.spell === 'fairy' && o[3].after.cushion && o[3].after.offset === S.K.offset), own.map((o) => o[3].after));
+  check('at her sixth the fairy\'s is cast: the sleeper is who climbs from there, her cushion under him, the picture higher', own.every((o) => o[5].cast === 'fairy' && o[5].after.who === 'sleeper' && o[5].after.spell === 'fairy' && o[5].after.cushion && o[5].after.offset === S.K.offset), own.map((o) => o[5].after));
   const subs = extra.flatMap((x) => x.filter((t) => t.extra === 'fairy')), ends = extra.flatMap((x) => x.filter((t) => t.extra === 'fairy').map((t) => t.after));
-  check('its sub-stage is about 180 m, above the trees, to a balcony of its own, where the prince climbs on with no cushion', subs.length === N && subs.every((t) => t.sub && t.sub.to - t.sub.from >= 13000 && t.sub.to - t.sub.from <= 20000 && t.sub.from > 155000 && Math.abs(t.floorY - t.sub.to) < 1) && ends.every((a) => a.who === 'prince' && a.spell === null && !a.cushion && a.offset === null),
+  check('its sub-stage is about 180 m, high above the trees, to a balcony of its own, where the prince climbs on with no cushion', subs.length === N && subs.every((t) => t.sub && t.sub.to - t.sub.from >= 13000 && t.sub.to - t.sub.from <= 20000 && t.sub.from > 290000 && Math.abs(t.floorY - t.sub.to) < 1) && ends.every((a) => a.who === 'prince' && a.spell === null && !a.cushion && a.offset === null),
     subs.map((t) => [m(t.sub.from), m(t.sub.to)]));
   const rows = subs.map((t) => t.sub.rows);
   check('a row every 520 px or so, about 35 of them; the last is the floor under her balcony, in the middle', rows.every((R) => R.length >= 26 && R.length <= 40 && R.every((r, k) => !k || (r.y - R[k - 1].y <= S.row + 2 * S.jitter + 1 && r.y - R[k - 1].y > 300)) && R[R.length - 1].floor && R[R.length - 1].x === 0 && R.slice(0, -1).every((r) => !r.floor && r.form === 'air')), rows.map((R) => R.length));
@@ -247,16 +250,16 @@ await first.close();
 // --- the round, stepped by hand ---
 let words;
 {
-  // (under her fourth balcony, having reached her three times: the game's own rule casts the fairy's here)
-  const page = await open('at=1560&reached=3&weather=clear');
+  // (under her sixth balcony, having reached her five times: the game's own rule casts the fairy's here)
+  const page = await open('at=2900&reached=5&weather=clear');
   await start(page);
   words = await page.evaluate(() => ({ ...window.M.SLEEP_LINES, toast: window.M.SPELLS.fairy.toast, hello: window.M.SPELLS.fairy.hello, lines: window.M.SPELLS.fairy.catch.lines, oops: window.M.SPELLS.fairy.catch.oops, off: window.M.SPELLS.fairy.catch.off }));
   await page.evaluate(() => { window.climb(); window.step(30); });
   const before = await state(page);
-  check('under her fourth balcony the prince climbs, and the fairy\'s spell is due there', before.who === 'prince' && before.climber === 'prince' && before.due === 'fairy' && before.top.i === 3 && !before.top.extra && before.spell === null && before.cushions === 0 && before.cam.offset === null, { who: before.who, due: before.due, top: before.top });
+  check('under her sixth balcony the prince climbs, and the fairy\'s spell is due there', before.who === 'prince' && before.climber === 'prince' && before.due === 'fairy' && before.top.i === 5 && !before.top.extra && before.spell === null && before.cushions === 0 && before.cam.offset === null, { who: before.who, due: before.due, top: before.top });
   const landed = await page.evaluate(() => window.toBalcony());
   const s0 = await state(page);
-  check('the landing begins the scene in which it is cast: her trick is "sleep", her word the spell\'s; Rapunzel\'s hearts and a life as ever', landed && s0.scene && s0.scene.spell === 'fairy' && !s0.scene.rescue && s0.scene.trick === 'sleep' && words.word.includes(s0.scene.word) && s0.tops === 4 && s0.gift && s0.gift.life === 1, { scene: s0.scene, gift: s0.gift });
+  check('the landing begins the scene in which it is cast: her trick is "sleep", her word the spell\'s; Rapunzel\'s hearts and a life as ever', landed && s0.scene && s0.scene.spell === 'fairy' && !s0.scene.rescue && s0.scene.trick === 'sleep' && words.word.includes(s0.scene.word) && s0.tops === 6 && s0.gift && s0.gift.life === 1, { scene: s0.scene, gift: s0.gift });
   // the scene to its end, written down: when he falls asleep, where he is, the fairy, what is said
   const seen = await page.evaluate(() => {
     const g = window.game, s = g.scene, said = new Set(), N = window.M.SLEEP;
@@ -436,7 +439,7 @@ let words;
     const sp = w.spell, tp = w.level.top;
     return { n, tp: tp && { i: tp.i, extra: tp.extra, floorY: tp.end && tp.end.floorY, door: tp.end && Math.round(tp.end.door.y) }, cap: sp.capY, cushion: Math.round(sp.cushion.y), to: w.level.spell.to, catches: sp.catches, hearts: pl.hearts };
   });
-  check('up the rest of it with the cushion under him: at its end her balcony stands over the last floor, and the cushion stops 110 px over that floor, under the balcony', end.n > 0 && end.tp && end.tp.extra === 'fairy' && end.tp.i === 4 && end.tp.floorY === end.to && end.cap === end.to + 110 && Math.abs(end.cushion - end.cap) <= 1 && end.tp.door - end.cap >= 40, end);
+  check('up the rest of it with the cushion under him: at its end her balcony stands over the last floor, and the cushion stops 110 px over that floor, under the balcony', end.n > 0 && end.tp && end.tp.extra === 'fairy' && end.tp.i === 6 && end.tp.floorY === end.to && end.cap === end.to + 110 && Math.abs(end.cushion - end.cap) <= 1 && end.tp.door - end.cap >= 40, end);
   const texts = await page.evaluate(() => { window.step(2); return window.texts(); });
   check('"To Rapunzel!" is said', (await page.evaluate(() => window.toasts)).includes('To Rapunzel!') || texts.includes('To Rapunzel!'), texts.filter((t) => !/ m$/.test(t)));
   await shot(page, 'end');
@@ -477,7 +480,7 @@ let words;
   const z = await state(page);
   const zTexts = await page.evaluate(() => { window.step(20); return window.texts(); });
   check('then the prince climbs again: all his hearts, no life more, no cushion, the picture as ever, the boost a boost', !z.scene && z.who === 'prince' && z.climber === 'prince' && z.spell === null && z.plan === null && z.cushions === 0 && z.cam.offset === null && z.hearts === 3 && z.lives === home.lives0 && z.gift && z.gift.life === 0 && zTexts.includes('boost') && !zTexts.includes('wand'), { who: z.who, hearts: z.hearts, lives: z.lives, gift: z.gift, cam: z.cam });
-  check('her next balcony is the one that was due, her fifth on the way; no spell is due there', z.top.i === 4 && !z.top.extra && z.due === null && z.tops === 5, { top: z.top, due: z.due, tops: z.tops });
+  check('her next balcony is the one that was due, her seventh on the way; no spell is due there', z.top.i === 6 && !z.top.extra && z.due === null && z.tops === 7, { top: z.top, due: z.due, tops: z.tops });
   await page.close();
 }
 
@@ -540,7 +543,7 @@ let words;
 
 // --- who has none ---
 {
-  const page = await open('at=1560&reached=3&spell=0&weather=clear');
+  const page = await open('at=2900&reached=5&spell=0&weather=clear');
   await start(page);
   await page.evaluate(() => { window.climb(); window.step(30); });
   const due = await state(page);
@@ -548,7 +551,7 @@ let words;
   const s = await state(page);
   await page.evaluate(() => window.skip());
   const a = await state(page);
-  check('?spell=0: her fourth balcony is as it was, the witch\'s trick wears off and the prince climbs on', due.due === null && due.top.i === 3 && s.scene && !s.scene.spell && a.who === 'prince' && a.spell === null && a.cushions === 0, { due: due.due, scene: s.scene, who: a.who });
+  check('?spell=0: her sixth balcony is as it was, the witch\'s trick wears off and the prince climbs on', due.due === null && due.top.i === 5 && s.scene && !s.scene.spell && a.who === 'prince' && a.spell === null && a.cushions === 0, { due: due.due, scene: s.scene, who: a.who });
   await page.close();
 }
 
@@ -559,10 +562,10 @@ let words;
   await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate(() => {
-    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 1850, seedBase: 1, startM: 1560, lives: 3, ...o }); return { spells: r.spells, fairy: r.spellsFairy, frog: r.spellsFrog, son: r.spellsSon, done: r.spellsDone, ended: r.endedInSpell, catches: r.catches, misses: r.misses, at: r.topAt, clock: r.causes && r.causes.clock || 0, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 140) }; };
+    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 3200, seedBase: 1, startM: 2880, lives: 3, ...o }); return { spells: r.spells, fairy: r.spellsFairy, frog: r.spellsFrog, son: r.spellsSon, done: r.spellsDone, ended: r.endedInSpell, catches: r.catches, misses: r.misses, at: r.topAt, clock: r.causes && r.causes.clock || 0, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 140) }; };
     return { played: run({}), kid: run({ skill: 'kid', policy: 'cautious' }) };
   });
-  check('the simulator\'s bots are put to sleep at 1610 m and steer the cushion: to the sub-stage\'s balcony at about 1790 m, some 40 catches each, and the report names the fairy', sim.played.spells >= 5 && sim.played.fairy === sim.played.spells && sim.played.frog === 0 && sim.played.son === 0 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && sim.played.catches / sim.played.spells > 25 && /the fairy \d+: \d+ catches and [\d.]+ misses each/.test(sim.played.text) && sim.played.at.some((h) => h >= 1775 && h <= 1800), sim.played);
+  check('the simulator\'s bots are put to sleep at 2960 m and steer the cushion: to the sub-stage\'s balcony at about 3140 m, some 40 catches each, and the report names the fairy', sim.played.spells >= 5 && sim.played.fairy === sim.played.spells && sim.played.frog === 0 && sim.played.son === 0 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && sim.played.catches / sim.played.spells > 25 && /the fairy \d+: \d+ catches and [\d.]+ misses each/.test(sim.played.text) && sim.played.at.some((h) => h >= 3120 && h <= 3160), sim.played);
   check('a cautious kid\'s bot gets up it too, and no run stands still', sim.kid.spells === 0 || (sim.kid.done >= sim.kid.spells - 1 && sim.kid.clock === 0), sim.kid);
   await page.close();
 }
