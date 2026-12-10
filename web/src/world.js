@@ -37,6 +37,7 @@ import { Tips, TIPS } from './tips.js';
 import { FLOW } from './flow.js';
 import { speech } from './speech.js';
 import { SPELLS, Chase, Catch } from './spells.js';
+import { Hollow } from './hollow.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
@@ -329,7 +330,10 @@ export class World {
   // How fast a storm's gust carries the prince sideways now, px/s. Only where the world has gusts (`gusts`: the
   // game's world; the simulator's and the opening story's have none, so the bots are not blown about yet).
   // A room with walls (the chimney): how far they are from its middle; 0 where the picture's edges lead to each other.
-  get walls() { return this.vault && this.vault.half ? this.vault.half : 0; }
+  get walls() { return this.vault && this.vault.half ? this.vault.half : this.hollowed ? this.spell.half : 0; }
+  // He is inside the squirrel's hollow tree (the witch's spell `squirrel`, hollow.js): a place of its own, with
+  // nothing of the tower in it. The picture is the tree's, and nothing of the tower's is met.
+  get hollowed() { return !!this.spell && !!this.spell.inside; }
   windPush() { return this.gusts && !this.place.inside ? this.bg.weather.push : 0; }
   get stageInfo() { const st = this.route && this.level.stage; return st ? { n: st.n + 1, name: st.name, tower: st.tower + 1 } : null; }
 
@@ -386,7 +390,7 @@ export class World {
     const pl = this.player;
     pl.update(dt, this.started ? this.input : IDLE_INPUT);
     if (this.showoff) { this.showoff.t += dt; pl.flip = clamp(this.showoff.t / this.showoff.dur, 0, 1) * TAU; }
-    if (pl.alive && !pl.frozen && !pl.carried) this.collide();
+    if (pl.alive && !pl.frozen && !pl.carried && !this.hollowed) this.collide();
     if (this.passage) this.updatePassage(dt);
 
     for (const e of this.enemies) e.update(dt, this);
@@ -853,8 +857,10 @@ export class World {
       stations.push({ x: 0, y: sp.to + FLOW.top.doorGap + B.roof[1], floor: sp.to });
     }
     // (`fairy`: the good fairy's cushion under him, which is what is steered from here, and the picture has him higher)
-    this.spell = S.catch ? new Catch(kind, new RNG(hash(sp.to + 7)), this, sp.from) : new Chase(kind, stations, new RNG(hash(sp.to + 7)));
+    // (`squirrel`: the hollow tree it runs up, a place of its own, and the picture has it lower: what comes is seen sooner)
+    this.spell = S.catch ? new Catch(kind, new RNG(hash(sp.to + 7)), this, sp.from) : S.hollow ? new Hollow(kind, new RNG(hash(sp.to + 7)), this, sp) : new Chase(kind, stations, new RNG(hash(sp.to + 7)));
     if (S.catch) this.cam.offset = S.catch.offset;
+    if (S.hollow) this.cam.offset = S.hollow.offset;
     this.spell.weather = this.spellWeather(S);
     if (tp && tp.extra && tp.end) this.spellRoof(tp);
     this.toast(S.toast, SPELLS.magic, 3);
@@ -892,6 +898,9 @@ export class World {
   }
   onSpell(pl, kind, plan) {}                // the witch's spell begins (the simulator counts here)
   onSpellEnd(pl, kind) {}
+  onLeap(pl, spell) {}                      // the squirrel has leapt to the other wall of its tree (hollow.js), taken an acorn, stuck in resin
+  onAcorn(pl, acorn) {}
+  onStuck(pl, resin) {}
   onCatch(pl, spell) {}                     // the good fairy has caught him on her cushion (spells.js Catch), or missed him
   onMiss(pl, spell) {}
   // Asleep, he is turned back before the picture's edge (player.js `adrift`): a puff of her light where it happens.
@@ -1054,6 +1063,7 @@ export class World {
     const pl = this.player, bottom = Math.max(this.cam.y, this.cam.target), floor = bottom + FAIRY.min, top = bottom + H - 20;      // (the picture's bottom edge where it is going to be: it may still be on its way up)
     const lower = (p, q) => !q || p.y < q.y - 40 || (Math.abs(p.y - q.y) <= 40 && Math.abs(p.x - pl.x) < Math.abs(q.x - pl.x));
     if (this.spell && this.spell.cushion) return this.spell.cushion;      // (the witch's spell `fairy`: under her own cushion, wherever it is in the picture)
+    if (this.hollowed) return this.spell.air(bottom, FAIRY.under);          // (`squirrel`: in the middle of its tree's shaft, hollow.js)
     let good = null, any = null;
     for (const p of this.platforms) {
       if (!p.landable || p.def.ground || p.def.bough || p.y < floor || p.y > top) continue;      // (no bough: there is no getting up through one)
@@ -1154,7 +1164,7 @@ export class World {
     if (this.held && !this.tips.holding) return pl.carried && pl.carried.there ? 'go' : null;      // (the good fairy waits for his boost: said to everybody)
     const tip = this.tip;
     if (tip && (tip.kind === 'rocket' || tip.kind === 'tongue')) return tip.state === 'show' ? 'boost' : null;
-    if (tip && tip.kind === 'catch') return null;      // (the good fairy's game: its card says it all)      // (the witch's spell: what the rocket is for, or the tongue, spells.js)
+    if (tip && (tip.kind === 'catch' || tip.kind === 'leap')) return null;      // (the good fairy's game: its card says it all)      // (the witch's spell: what the rocket is for, or the tongue, spells.js)
     if (this.hinting) return tip ? this.tips.hint : null;      // (a first climb's hints, tips.js: the same pictures, and 'stomp')
     if (!this.teach || !L || L.done || !this.started || this.over || !pl.alive || pl.carried) return null;
     const under = (y, mark) => y < L.marks[mark] - LESSONS.slack;
@@ -1697,7 +1707,7 @@ export class World {
       }
     }
     // On the endless tower's journey a wood says its name as he climbs into it (journey.js).
-    if (this.journey && !this.place.inside && !this.vault) {
+    if (this.journey && !this.place.inside && !this.vault && !this.hollowed) {      // (not in the squirrel's tree: it is said once he is out)
       const name = nameAt(pl.maxY);
       if (name !== this.woodName) { const first = this.woodName == null; this.woodName = name; if (!first) { this.toast(cap(name), WOOD_SAID, 2.6); this.audio.floor(); this.onWood(pl, name); } }
     }
@@ -2166,11 +2176,46 @@ export class World {
     g.blit(this.art.darkwood.lantern, x, y, { rot, alpha: Math.min(1, a * 2), glow: 0.7 });
   }
 
+  // The bubble that carries him (the treasury's rescue, the good fairy's): the power-ups' soap bubble at his size, in gold.
+  drawCarried(g) {
+    if (!this.player.carried) return;
+    const cam = this.cam, V = this.art.vault, bx = cam.sx(this.player.x), by = cam.sy(this.player.y + this.player.h * 0.5), wob = Math.sin(this.clock * 5) * 0.03, sc = this.player.run ? 0.62 : this.player.h / PLAYER_H;      // (a squirrel's: big enough to hold it)
+    g.halo(bx, by, 200 * sc, VAULT_LOOK.goldLight, 0.3, { glow: 0.4 });
+    g.blit(V.bubbleFill, bx, by, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.16, tint: VAULT_LOOK.goldLight });
+    g.blit(V.bubble, bx, by, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.95, glow: 0.2 });
+  }
+  // What he has just said (say), in a bubble by him.
+  drawSaid(g) {
+    if (!this.said) return;
+    const cam = this.cam, q = this.said, pl = this.player, px = cam.sx(pl.x), py = cam.sy(pl.y + pl.h), half = 13 * q.text.length + 34, side = px > W / 2 ? -1 : 1;
+    speech(g, q.text, clamp(px + side * 150, half, W - half), Math.max(py - 96, SAFE.top + 500), px + side * 30, py - 10, clamp(q.t / 0.22, 0, 1), clamp((q.life - q.t) / 0.2, 0, 1));      // (under a toast's row: thrown up by the good fairy's cushion he is higher in the picture than else)
+  }
+  // The picture inside the squirrel's hollow tree (hollow.js): the tree's inside and what is in it, the squirrel,
+  // the good fairy and her bubble if she has come, what is said and what flies about; over it the dark it came out
+  // of or the day it goes out into. Nothing of the tower, its weather or its light.
+  drawHollow(g) {
+    const cam = this.cam, sp = this.spell;
+    g.layer('bg');
+    sp.drawBack(g, cam, this.art, this.time);
+    g.layer('world');
+    sp.draw(g, cam, this.art);
+    this.player.draw(g, cam, this.art);
+    this.drawCarried(g);
+    this.fairy.draw(g, cam, this.art, this.clock);
+    this.drawSaid(g);
+    this.particles.draw(g, cam);
+    g.layer('light');
+    const hush = Math.max(this.fairy.dim * FAIRY.hush, this.tips.dim * TIPS.hush);      // (time stands still: the good fairy's dusk)
+    if (hush > 0.01) this.drawHush(g, hush);
+    sp.drawOver(g);
+  }
+
   // `g` is the renderer facade (gfx/renderer.js); everything is drawn in
   // screen coordinates, back to front, into the layer named by g.layer().
   draw(g) {
     setScene(this.scene);
     const cam = this.cam;
+    if (this.hollowed) return this.drawHollow(g);      // (in the squirrel's tree: nothing of the tower is seen)
     g.layer('bg');
     this.bg.drawBack(g, cam, this.time, this);
     g.layer('world');
@@ -2193,18 +2238,9 @@ export class World {
     this.drawReach(g);
     this.player.draw(g, cam, this.art);
     this.drawHandLantern(g);
-    if (this.player.carried) {
-      // the bubble that carries him (the treasury's rescue): the power-ups' soap bubble at his size, in gold
-      const V = this.art.vault, bx = cam.sx(this.player.x), by = cam.sy(this.player.y + this.player.h * 0.5), wob = Math.sin(this.clock * 5) * 0.03, sc = this.player.h / PLAYER_H;
-      g.halo(bx, by, 200 * sc, VAULT_LOOK.goldLight, 0.3, { glow: 0.4 });
-      g.blit(V.bubbleFill, bx, by, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.16, tint: VAULT_LOOK.goldLight });
-      g.blit(V.bubble, bx, by, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.95, glow: 0.2 });
-    }
+    this.drawCarried(g);
     this.fairy.draw(g, cam, this.art, this.clock);      // Lady Sparkalot, whose bubble it is when a life was lost
-    if (this.said) {
-      const q = this.said, pl = this.player, px = cam.sx(pl.x), py = cam.sy(pl.y + pl.h), half = 13 * q.text.length + 34, side = px > W / 2 ? -1 : 1;
-      speech(g, q.text, clamp(px + side * 150, half, W - half), Math.max(py - 96, SAFE.top + 500), px + side * 30, py - 10, clamp(q.t / 0.22, 0, 1), clamp((q.life - q.t) / 0.2, 0, 1));      // (under a toast's row: thrown up by the good fairy's cushion he is higher in the picture than else)
-    }
+    this.drawSaid(g);
     this.particles.draw(g, cam);
     this.bg.drawFront(g, cam, this.time);
     this.bg.drawFrontAtmosphere(g, cam, this.time, this);

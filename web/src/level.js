@@ -883,6 +883,7 @@ export class Level {
     const S = SPELLS[kind], r = this.rngSpell, to = this.spellEnd(from, kind), n = Math.max(2, Math.ceil((to - from) / S.row)), step = (to - from) / n;      // (rows `row` apart at the most)
     if (S.flight) return { kind, from, to, rows: this.planFlight(S, from, to, n, step, r), i: 0 };
     if (S.catch) return { kind, from, to, rows: this.planCatch(S, from, to, n, step, r), i: 0 };
+    if (S.hollow) return { kind, from, to, rows: this.planHollow(S, from, to, r), i: 0 };
     const rows = [];
     let side = r.sign();
     for (let k = 1; k <= n; k++) {
@@ -957,6 +958,65 @@ export class Level {
     }
     return rows;
   }
+  // The squirrel's hollow tree (spells.js `hollow`; hollow.js): its rows from the lowest. Nothing in them to stand on:
+  // what a row has sits on a wall of the shaft, `side` (-1 the left one), from `lo` to `hi` (px: what of the wall it
+  // takes up), and `safe` is the wall the squirrel has to be on as it passes (`x`: where that is; 0: it is not known
+  // beforehand); or it is a row of acorns across the middle. By `form`:
+  //   beetle   a stag beetle that walks `roam` px up from y and down again at `pace` px/s (the first ones sit still)
+  //   pecker   a woodpecker's hole: it knocks, and its beak comes through
+  //   resin    a run of resin, which holds whoever runs into it
+  //   owl      the owl on a stub, at the hollow's top: `awake`, it makes for the wall the squirrel is on as it comes;
+  //            asleep it stays where it is
+  //   acorns   a row of them, its middle at y, where a leap takes them: where one is due between two things (`due`),
+  //            or, now and then, between two things on the same wall (a leap there and one back); `heart`: its
+  //            middle one is a heart for whoever is missing one
+  // The last row is the floor under Rapunzel's balcony, which stands outside the tree: the way out of the hollow is
+  // `top` px under it.
+  planHollow(S, from, to, r) {
+    const K = S.hollow, O = K.owl, A = K.acorns, rows = [], end = to - K.top;
+    const owlFrom = end - O.rest - (O.perches - 1) * O.apart;
+    const at = (y) => clamp((y - from) / (end - from), 0, 1);
+    const hearts = [...A.hearts];
+    // (a leap, begun with its feet at y: it is so far up the wall when it lands, and its middle is so far over y halfway)
+    const climb = (y) => lerp(K.speed[0], K.speed[1], at(y)) * K.air * K.leap, mid = (y) => climb(y) / 2 + K.arc + K.tall / 2;
+    const put = (row) => {
+      const last = rows.length ? rows[rows.length - 1] : null;
+      row.x = row.safe * K.at; row.floor = false;
+      if (last && last.safe && row.safe) {
+        // where a leap can begin between the two: landed over the last one, and off before the next
+        const lo = last.hi - climb(last.hi) + K.pad, hi = row.lo - K.tall - K.pad, due = last.safe !== row.safe;
+        const y0 = due ? (lo + hi) / 2 : hi - lo >= climb(lo) + A.room && r.chance(A.bonus) ? lo + 30 : null;
+        if (y0 != null) {
+          const acorns = { y: Math.round(y0 + mid(y0)), floor: false, form: 'acorns', side: 0, safe: last.safe, x: 0, due, n: A.n, lo: 0, hi: 0 };
+          if (hearts.length && at(acorns.y) >= hearts[0]) { acorns.heart = true; hearts.shift(); }
+          rows.push(acorns);
+        }
+      }
+      rows.push(row);
+    };
+    let y = from + K.foot + K.clear, side = r.sign(), k = 0, was = null;
+    for (;;) {
+      const t = at(y);
+      const form = k < K.easy ? 'beetle' : r.weighted([['beetle', K.forms.beetle], ['pecker', t >= K.since.pecker && was !== 'pecker' ? K.forms.pecker : 0], ['resin', t >= K.since.resin && was !== 'resin' ? K.forms.resin : 0]]);
+      const h = K[form].h, roam = form === 'beetle' && k >= K.easy ? Math.round(r.range(K.beetle.roam[0], K.beetle.roam[1])) : 0;
+      if (y + h + roam + K.gap[0] > owlFrom) break;      // (and room under the first owl)
+      if (k > 0 && !r.chance(K.same)) side = -side;
+      const row = { y: Math.round(y + h / 2), form, side, safe: -side, lo: Math.round(y), hi: Math.round(y + h + roam) };
+      if (form === 'beetle') { row.roam = roam; row.pace = Math.round(r.range(K.beetle.pace[0], K.beetle.pace[1])); row.phase = r.range(0, 1); }
+      put(row);
+      was = form; k++;
+      y = row.hi + lerp(K.gap[0], K.gap[1], t) + r.range(-K.jitter, K.jitter);
+    }
+    // the owl: awake the first time, and of the others one asleep
+    const nap = 1 + r.int(0, Math.max(0, O.perches - 2));
+    for (let j = 0; j < O.perches; j++) {
+      const awake = j !== nap || O.perches < 2, oy = Math.round(owlFrom + j * O.apart);
+      side = r.chance(0.5) ? -side : side;
+      put({ y: oy, form: 'owl', side, awake, safe: awake ? 0 : -side, lo: oy - 10, hi: oy + O.h });
+    }
+    rows.push({ y: to, floor: true, side: 0, safe: 0, x: 0, form: 'floor' });
+    return rows;
+  }
   // The next row of the witch's spell's sub-stage (the son's chase: laid for a rocket; the frog's: for his tongue,
   // with a pond's lily pads and rushes on it). A floor across the width
   // or a long perch at a side, a rocket's hop above the last (the tongue's pull); suns from it up to the next row along the way that
@@ -965,7 +1025,7 @@ export class Level {
   makeSpellRow() {
     const sp = this.spell, S = SPELLS[sp.kind], r = this.rngSpell, row = sp.rows[sp.i], next = sp.rows[sp.i + 1], y = row.y, tp = this.top;
     const sky = this.place.sky && cloudAmount(y) >= 0.5, platforms = [];
-    const slots = row.floor ? floorLayout(y, this.place).split('+') : S.flight || S.catch ? [] : [sky ? (row.side < 0 ? 'cloudL' : 'cloudR') : row.side < 0 ? 'branchL' : 'branchR'];
+    const slots = row.floor ? floorLayout(y, this.place).split('+') : S.flight || S.catch || S.hollow ? [] : [sky ? (row.side < 0 ? 'cloudL' : 'cloudR') : row.side < 0 ? 'branchL' : 'branchR'];
     // (the good fairy's game: a small cloud in the lane, where there are clouds; he bounces on it by himself, planCatch)
     if (row.cloud && sky) this.world.platforms.push(new Platform('cloud', y, { x: row.x, phase: r.range(0, 6.28), variant: r.int(0, 1), size: 'small', cloud: 'thick' }));
     // (the son's flight: in a row that is no floor, boughs out of the trunks or a great web in his way, planFlight)

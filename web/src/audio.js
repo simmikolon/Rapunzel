@@ -56,6 +56,7 @@ const VOICES = {
   lord: { type: 'square', at: 494, vol: 0.048, vib: [5.5, 7] },
   emma: { type: 'triangle', at: 1046, vol: 0.085, vib: [7.5, 18] },      // a child of five (origin.js)
   mum: { type: 'triangle', at: 622, vol: 0.085, vib: [6, 12] },         // her mother (origin.js): a woman's voice, lower than Rapunzel's
+  squirrel: { type: 'square', at: 1568, vol: 0.03, vib: [11, 22] },      // the squirrel that has snatched him (finale.js, the witch's spell `squirrel`): high and quick
 };
 const SPEECH = [0, 2, 4, 2, 5, 4, 7, 4];
 // How many syllables a line has, near enough: its groups of vowels, a word's silent last e not counted ("here",
@@ -757,6 +758,75 @@ class Synth {
     this.noise({ dur: 0.07, vol: 0.14, filter: 'highpass', freq: 1800, attack: 0.003 });
     this.noise({ dur: 0.22, vol: 0.1, filter: 'bandpass', freq: 2600, to: 700, q: 0.7, delay: 0.02 });
     this.tone({ type: 'square', freq: 620, to: 260, dur: 0.2, vol: 0.06, delay: 0.02 });
+  }
+  // --- the witch's spell `squirrel`: the squirrel runs up the inside of its tree with him (hollow.js) ---
+  // Its leap to the other wall: claws off the bark, a small rush of air going up. Heard at every leap: quiet.
+  leap() {
+    platform.haptic('bounce', 0.6);
+    this.noise({ dur: 0.09, vol: 0.05, filter: 'bandpass', freq: 900, to: 2600, q: 1.2 });
+    this.tone({ type: 'triangle', freq: 620, to: 980, dur: 0.07, vol: 0.035 });
+  }
+  // ... and its claws on the bark again: two dry ticks.
+  clawLand() {
+    this.noise({ dur: 0.025, vol: 0.06, filter: 'highpass', freq: 2400, attack: 0.002 });
+    this.noise({ dur: 0.03, vol: 0.045, filter: 'bandpass', freq: 1500, q: 2, delay: 0.035 });
+  }
+  // The woodpecker knocks on the trunk from outside: a hollow wooden knock, a little higher with each of the three.
+  peck(i = 0) {
+    const f = 300 * Math.pow(1.06, i);
+    this.tone({ type: 'sine', freq: f, to: f * 0.62, dur: 0.07, vol: 0.16, attack: 0.002 });
+    this.noise({ dur: 0.03, vol: 0.08, filter: 'bandpass', freq: 1300, q: 2.5, attack: 0.002 });
+  }
+  // ... and its beak comes through the wall: wood that splits, and its cry.
+  peckOut() {
+    platform.haptic('spring');
+    this.noise({ dur: 0.12, vol: 0.16, filter: 'bandpass', freq: 2200, to: 700, q: 0.9, attack: 0.002 });
+    this.tone({ type: 'sine', freq: 210, to: 90, dur: 0.12, vol: 0.14 });
+    this.tone({ type: 'square', freq: 1900, to: 2500, dur: 0.07, vol: 0.035, delay: 0.07 });
+  }
+  // Resin: it runs into it, a wet smack that sinks; a tug at it, a string that stretches, higher each time; torn
+  // free, a sticky rip and a small pop.
+  resin() {
+    platform.haptic('soft');
+    this.noise({ dur: 0.1, vol: 0.1, filter: 'lowpass', freq: 900, to: 300, q: 0.8 });
+    this.tone({ type: 'sine', freq: 300, to: 150, dur: 0.2, vol: 0.12 });
+  }
+  resinTug(n = 1) {
+    platform.haptic('bounce', 0.7);
+    const f = 260 * Math.pow(1.22, n);
+    this.tone({ type: 'sawtooth', freq: f, to: f * 1.7, dur: 0.12, vol: 0.06, slide: 'lin' });
+    this.noise({ dur: 0.06, vol: 0.05, filter: 'bandpass', freq: 1200, q: 2 });
+  }
+  resinTear() {
+    platform.haptic('spring');
+    this.noise({ dur: 0.18, vol: 0.13, filter: 'bandpass', freq: 700, to: 2600, q: 0.9 });
+    this.tone({ type: 'sine', freq: 500, to: 1300, dur: 0.09, vol: 0.1, delay: 0.12 });
+  }
+  // An acorn taken in a leap: a small wooden tock and a bright note, a step up with each one of a row.
+  acorn(n = 1) {
+    const f = 1175 * Math.pow(1.122, (n - 1) % 3);
+    this.tone({ type: 'sine', freq: 520, to: 380, dur: 0.035, vol: 0.09, attack: 0.002 });
+    this.tone({ type: 'triangle', freq: f, dur: 0.12, vol: 0.07, delay: 0.02 });
+    this.tone({ type: 'sine', freq: f * 2, dur: 0.08, vol: 0.02, delay: 0.02 });
+  }
+  // The owl sets out for it: soft wide wings, two beats, and a cry that falls.
+  swoop() {
+    for (let i = 0; i < 2; i++) this.noise({ dur: 0.16, vol: 0.09 - i * 0.02, filter: 'lowpass', freq: 520, to: 260, q: 0.7, attack: 0.03, delay: i * 0.17 });
+    this.tone({ type: 'sine', freq: 620, to: 400, dur: 0.22, vol: 0.05, attack: 0.03, delay: 0.05, vib: [7, 10] });
+  }
+  // Out of the tree's top, into the day: air that opens, leaves, three bright notes going up.
+  treeOut() {
+    this.noise({ dur: 0.5, vol: 0.07, filter: 'highpass', freq: 1800, to: 5200, attack: 0.1 });
+    [1047, 1319, 1568].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: 0.24, vol: 0.06, delay: 0.08 + i * 0.09 }));
+  }
+  // The squirrel chatters ("Mine!"): three quick high squeaks, the last one up. And it gnaws at its nut.
+  chatter() { [2100, 1900, 2500].forEach((f, i) => this.tone({ type: 'square', freq: f, to: f * (i === 2 ? 1.25 : 0.92), dur: 0.05, vol: 0.04, delay: i * 0.075 })); }
+  gnaw() { for (let i = 0; i < 5; i++) this.noise({ dur: 0.03, vol: 0.06, filter: 'bandpass', freq: 2400 + (i % 2) * 500, q: 3, delay: i * 0.085, attack: 0.002 }); }
+  // The witch's word turns him into an acorn: a pop that drops, and a wooden tock as he lands on the rail.
+  acornPop() {
+    this.tone({ type: 'sine', freq: 900, to: 240, dur: 0.16, vol: 0.12 });
+    this.noise({ dur: 0.06, vol: 0.08, filter: 'highpass', freq: 2200 });
+    this.tone({ type: 'sine', freq: 430, to: 300, dur: 0.05, vol: 0.12, delay: 0.3, attack: 0.002 });
   }
   // Rapunzel's kiss: a smack, and two bright notes after it.
   kiss() {

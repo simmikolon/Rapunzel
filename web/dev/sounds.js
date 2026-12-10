@@ -2,7 +2,7 @@
 // it) and tools/checks/sounds.mjs (which renders each one into a buffer and measures it). An entry is
 // [what the button says, the audio.js call, its arguments, whether it is new]. `NEW` is the day the newest came.
 // A sound that is added to audio.js goes in here too: the check fails for one that is in no group.
-export const NEW = '2026-12-09';
+export const NEW = '2026-12-10';
 const N = true;
 export const SOUNDS = [
   ['The prince', [
@@ -67,7 +67,11 @@ export const SOUNDS = [
     ['the witch: "Not so fast!"', 'voice', ['witch', 'Not so fast!'], N], ['the witch: "Grow, tower, grow!"', 'voice', ['witch', 'Grow, tower, grow!'], N], ['the witch: "Zap!"', 'voice', ['witch', 'Zap!'], N],
     ['the prince: "On my way!"', 'voice', ['prince', 'On my way!'], N], ['Lord Springalot: "Here I come!"', 'voice', ['lord', 'Here I come!'], N], ['Emma: "Daddy, look!"', 'voice', ['emma', 'Daddy, look!'], N], ['Mum: "I want to play too!"', 'voice', ['mum', 'I want to play too!'], N],
     ["Rapunzel's fright", 'gasp', [], N],
-    ["the witch's spell", 'spell'], ['a frog', 'croak'], ["the frog's tongue", 'tongue', [1], N], ['... at the air', 'tongue', [0], N], ['the frog lands', 'frogLand', [], N], ["Rapunzel's kiss", 'kiss', [], N], ["the fairy's cushion", 'pillow', [], N], ['he snores', 'snore', [], N], ['he yawns', 'yawn', [], N], ['the braid tickles', 'tickle', [], N], ['he sneezes', 'sneeze', [], N], ['the tower grows', 'towerGrow', [2.8]], ['... and stands', 'towerStop'], ['its next rows pop up: the first', 'plop', [0, 12], N], ['... the seventh', 'plop', [6, 12], N], ['... the last', 'plop', [11, 12], N],
+    ["the witch's spell", 'spell'], ['a frog', 'croak'], ["the frog's tongue", 'tongue', [1], N], ['... at the air', 'tongue', [0], N], ['the frog lands', 'frogLand', [], N], ["Rapunzel's kiss", 'kiss', [], N], ["the fairy's cushion", 'pillow', [], N], ['he snores', 'snore', [], N], ['he yawns', 'yawn', [], N], ['the braid tickles', 'tickle', [], N], ['he sneezes', 'sneeze', [], N], 
+    ["the squirrel's leap", 'leap', [], N], ['... its claws on the bark', 'clawLand', [], N], ['the woodpecker knocks', 'peck', [0], N], ['... the third knock', 'peck', [2], N], ['its beak through the wall', 'peckOut', [], N],
+    ['into the resin', 'resin', [], N], ['a tug at it', 'resinTug', [1], N], ['... the second', 'resinTug', [2], N], ['torn free', 'resinTear', [], N], ['an acorn taken', 'acorn', [1], N], ['... the third of a row', 'acorn', [3], N],
+    ['the owl sets out', 'swoop', [], N], ["out of the tree's top", 'treeOut', [], N], ['the squirrel chatters', 'chatter', [], N], ['it gnaws its nut', 'gnaw', [], N], ['he is an acorn', 'acornPop', [], N], ['the squirrel: "Mine!"', 'voice', ['squirrel', 'Mine!'], N],
+    ['the tower grows', 'towerGrow', [2.8]], ['... and stands', 'towerStop'], ['its next rows pop up: the first', 'plop', [0, 12], N], ['... the seventh', 'plop', [6, 12], N], ['... the last', 'plop', [11, 12], N],
   ]],
   ['The signs', [
     ['a board', 'click'], ['BACK, DONE, MENU', 'back', [], N], ['a sign comes down', 'sign', [], N], ['pause', 'pauseOn', [], N], ['on again', 'pauseOff', [], N],
