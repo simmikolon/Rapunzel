@@ -894,6 +894,37 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The son's flight through the forest, not merged**
+  (`element/son-flight`, on `master` as it is; decision log,
+  2026-12-10, the last entry; `tools/checks/spell.mjs`, written
+  anew): Simon played the son's chase: the son did not get from row
+  to row; if that is because every row wants the rocket, then
+  obstacles in place of the platforms, a platform only now and then,
+  the boost endless for him. Built so, with the witch's violet thorn
+  hedges at first; Simon: the thorns do not fit, as if we had had no
+  idea, rather something that grows out of the trees (thick leafy
+  boughs from left and right, great webs, boughs with thorns
+  underneath), Lord Springalot in the forest only for now, and the
+  art's 80 MB to be ignored for now. On the branch: the chase is a
+  flight of about 178 m; the tank does not run down, the rocket is
+  tamer, with the flame out he sinks; in his way every 6 m two
+  boughs out of the trunks with a gap (a bump from below at no
+  heart, a low hop on top), some with a bramble under them (a heart,
+  from below only), and now and then a great web (it holds him,
+  three taps tear it, the spider bites after 2.4 s); every sixth row
+  a floor. He jumps as high as the prince. A table says which spell
+  where (`SPELLS.at`): the frog at her second and sixth balcony, the
+  son at her third (1070 m, the last among the trees; it was her
+  fourth, 1610 m), and the son's is cast only where trees stand. The
+  good fairy's bubble waits in the air there. The art's budget is
+  100 MB for now (the start is at 86). By the bots as played nobody
+  gets less far (a good cautious run 2482 m, then 2490 m; the kids
+  575 m and 495 m both times); one baseline set anew (a good bold
+  run by one life: median 1232 m, then 1500 m, the report's cap).
+  Seen in still pictures only, not played: his to play and to say
+  whether it is merged. `?at=1040&reached=2` is a climb just under
+  it, `?at=240&spell=son` casts it among the oaks.
+
 - **The controls' scene, what is left:** Simon had it merged
   without a word on what was put to him: so the place
   (before the title; behind the first PLAY was the other choice), the
@@ -1254,10 +1285,10 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   or 178 m; 135 m would end in the middle of a wave), the weather's
   shares (`weather`: rain 0.4, the golden hour 0.25), and how the
   frog fares in the dark wood, which the longer way leads through
-  after her second balcony. Of the son's chase he has said nothing
-  yet (whether he played it he did not say): how often, its length
-  (it is 90 m still), whether a landing that fills the tank makes it
-  too easy, the lines. Known and left: no music of their own; no
+  after her second balcony. The son's chase he has played since: the son did
+  not get from row to row, and it is to be a flight (the first entry
+  here, not merged; on `master` it is the chase still, at her fourth
+  balcony, 90 m of rows to hop). Known and left: no music of their own; no
   flies or dragonflies and no croak on a leap (the plan's); the kid
   bots lose a life in every second chase of the son's (they run the
   tank dry in the air) and in about one of five of the frog's sub-stages;
@@ -1271,6 +1302,20 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The son's flight (`element/son-flight`, not merged) was seen here
+  in still pictures of a headless browser, the world stepped by hand
+  (boughs among the oaks at 270 m and among the birches at 1100 m, a
+  bramble, a bough's tip, a landing on a bough, a great web with him
+  caught, torn and bitten, the good fairy's bubble in the air, a
+  floor), and measured with the bots; not played, not seen moving,
+  not on a phone, nothing of it heard (the bump, the prick, the web).
+  To look at: whether a bough reads at once as no way through from
+  below and a bramble as the worse one, whether the bump under a
+  bough is a nuisance or fair, whether holding and letting go to
+  wait feels like flying, whether a web's three taps are right and
+  "Tap to tear free!" is seen, whether the gaps are too easy or too
+  narrow with the thumb, and frame times with the boughs' leaves.
 
 - The frog's spell (`element/spell-frog`) was played by Simon on the
   phone as it was first built (88 m, rain every time): super, all of

@@ -41,6 +41,7 @@ import { speech } from './speech.js';
 export const FAIRY = {
   lives: 3, towers: true, under: 260, min: 590, catch: 0.75, ready: 0.35, grace: 2, hush: 0.36,
   beside: 176, over: 26, shoulder: 170, low: 210, rate: 5.5, stay: 0.8, away: 2600,
+  air: 400, clear: [230, 280],      // with nothing to hold him (the son's flight, spells.js; world.js fairyAir): the bubble waits so far over the picture's bottom edge, or so far over a thing of the witch's that is less than so far above that
   lines: ["Don't give up!", 'Up you go!', 'Careful now!'], prompt: 'Boost to go on!',
   light: '#fff3c4', dust: ['#ffe9a0', '#f3a9d0', '#d9c8f7'], dusk: '#0a0a2a',
 };

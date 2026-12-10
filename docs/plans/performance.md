@@ -362,6 +362,9 @@ size, its anchor and `tex`, which is all the renderer reads.
   still holds a canvas (run against `master`, it names all 709).
 - Packing art that has been packed before throws and says so.
 - The budget of 80 MB in the check stays, as what the start may take.
+  (Raised to 100 MB on 2026-12-10, on purpose: the son's flight brought
+  the start to 86 MB, and Simon had said to ignore the 80 until the
+  art is slimmed.)
 
 ## The suspects, in the order we take them
 

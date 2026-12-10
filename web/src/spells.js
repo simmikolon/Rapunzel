@@ -4,8 +4,10 @@
 //
 // The first of them, and the frame for the others, `son`: her bubble does not set the prince down, it floats
 // away up the tower with him. His son comes after it, Lord Springalot on his rocket (player.js FIGURES), and
-// the sub-stage is a chase laid for a rocket: its rows a rocket's hop apart, where a bounce does not reach.
-// Up there the bubble hangs by Rapunzel's roof; he pops it, the prince is himself again and climbs on.
+// the sub-stage is a flight through the forest: his rocket's tank is endless while it lasts, and in place of
+// rows to land on the trees' boughs and great spiders' webs are in his way, to be flown around (`flight`), a
+// floor only now and then, to draw breath. So it is cast only where the trees stand (`forest`). Up there the
+// bubble hangs by Rapunzel's roof; he pops it, the prince is himself again and climbs on.
 //
 // The second, `frog`: her frog trick does not wear off. The prince climbs on as a frog (player.js FIGURES: a
 // leap lower than the pogo's bounce, a crouch on every landing, and for the boost his tongue, which sticks to
@@ -25,39 +27,77 @@ const FLIP = { flip: true };
 export const SPELLS = {
   on: true,            // false: the witch has no spells (?spell=0)
   force: null,         // dev: every one of Rapunzel's balconies on the way casts this one (?spell=son)
-  from: 1, every: 2,   // which of her balconies cast one, counted from 0: from the second on, every second (at about 620, 1610, 2960 m)
-  order: ['frog', 'son'],      // ... and which: in turn (the frog at about 620 m, the son at 1610 m, the frog again at 2960 m)
+  // Which of her balconies cast one, counted from 0, and which: the frog at her second (about 620 m), the son at her
+  // third (1070 m), which is the last one among the trees, and his flight is through their boughs; none at her
+  // fourth and fifth, the frog again at her sixth (2960 m), and beyond the table every `every`-th from its last,
+  // `order` in turn. (They took turns at every second from the second at first, the son's at 1610 m, in the sky.
+  // Which comes when and how often is Simon's to say once there are more of them.)
+  at: [null, 'frog', 'son', null, null, 'frog'],
+  every: 3, order: ['frog'],
   magic: '#c9a0ff',    // the witch's colour (finale.js FINALE.magic)
   son: {
     who: 'lord',       // who climbs (player.js FIGURES)
     trick: 'bubble',   // the trick of hers it follows from (finale.js TRICKS)
-    min: 6000,         // the chase is this long at the least (px); it ends where a stretch's rest begins (level.js spellEnd): 90 m as the woods lie
-    row: 695,          // its rows are this far apart at the most (px; about 660 to 695 as the chase's length falls): beyond a bounce (648), so every hop
-                       // wants the rocket; and no further, so that a flight that ends just under a row still has the one below it within the
-                       // picture (he may be 714 px over what he comes down on)
-    jitter: 6,         // ... give or take (px; the last one stands where the chase ends)
-    floors: 3,         // every third row is a floor across the width, counted down from the last; the others are perches at a side
-    perch: 1.04,       // a perch's length, of a long branch's
-    suns: 5,           // suns from a row up to the next, along the way a rocket flies it
-    sunsAt: [200, 150, 50],      // ... from so high over the row to so high over the next (px), bulging up by so much on the way
-    refill: 3,         // a landing gives the boost so many charges (config.js BOOST_REFILL_PER_LANDING is half a one): his tank is full with every landing, so a flight ends when it is empty and never the chase
-    pad: 130,          // a floor is left for the next perch from so far beside its middle (px): the suns up to it begin there, and a heart lies on its other side if he is missing one
-    crowFrom: 5,       // crows from this row on (the rocket goes through them: its shield)
-    crow: 0.45,        // ... over a row with this chance, never over the last two
+    min: 13000,        // the chase is this long at the least (px); it ends where a stretch's rest begins (level.js spellEnd): 180 m as the woods lie, two
+                       // stretches of the tower's (90 m at first, as rows to hop: a flight is through that in a quarter of a minute)
+    forest: true,      // cast only where trees stand all the way up it (level.js spellDue): what is in his way grows out of them
+    // The chase is a flight. (At first it was rows a rocket's hop apart, just beyond a bounce. Simon, having played that: obstacles in place of
+    // the platforms, to be steered around; a platform only now and then, to draw breath; and the boost endless for the son, so that the flow
+    // stays. The obstacles were the witch's thorns then, violet hedges across the picture; Simon, of those: they do not fit, as if we had had
+    // no idea; rather thick boughs with many leaves from left and right, great spiders' webs, boughs with thorns underneath, something
+    // that grows out of the trees.) While it lasts his rocket's tank does not run down and the rocket is tamer (player.js updateRocket), and
+    // what is in his way is the forest's own (level.js planFlight): boughs out of the two trunks with a gap between them (platforms.js
+    // boughL, boughR; world.js meetBough: from below there is no getting through, a bump; on top one stands, and its leaves give), some
+    // with a bramble under them, which pricks; and a great web between the trees, which holds him until he has torn it (enemies.js GreatWeb).
+    flight: {
+      maxVy: 820,      // his rocket pushes him no faster than this (px/s; 1500 where he climbs the tower himself, config.js ROCKET_MAX_VY): what
+                       // comes is in the picture a second before he is there
+      brake: 0.65,     // faster than that (off a floor, out of the good fairy's bubble), the rocket leaves him to so much of gravity: he slows down to it
+      open: 1,         // after the floor it begins on, and after every floor on the way, so many rows have nothing in them: a bounce on a floor
+                       // reaches nothing that pricks
+      easy: 4,         // the first so many things in his way are boughs without thorns
+      gap: [296, 240], // the gap between two boughs: so wide at the least at the flight's beginning, so wide at its end (px; he is 40 wide), and
+      slack: 80,       // no wider than that by more than this (a bough has five lengths, platforms.js BOUGH_LEN: the gap is what two of them
+                       // leave, 296 to 344 at first and 248 to 296 at the end)
+      shift: 0.42,     // the way through a thing is at most so far to the side of the way through the last, per px between them (he steers at
+                       // 560 px/s and flies at 820). (With gaps of 300 to 230 and 0.5 a kid's bot lost a heart at every eighth hedge.)
+      turn: 0.3,       // ... and at least so much of that, where the boughs' lengths allow it: the way winds
+      forms: { gate: 6, web: 2.5 },      // what is in his way, by weight: two boughs with a gap, a great web with a way past on either side (never
+      webFrom: 0.2,    // two webs running; none before so far into the flight, 0 to 1)
+      webX: 70,        // a web's middle is so far from the picture's at the most (px)
+      thorny: [0.25, 0.75],    // a bough has a bramble under it with this chance, from the first that may to the flight's end (none of the first `easy`)
+      fall: 0.5,       // with the flame out he sinks, he does not drop: so much of gravity on the way down, and no faster than `sink` (px/s). Letting
+      sink: 520,       // go is how he waits for a way to open, and it is no plunge onto what is under him
+      bump: -170,      // turned back from under a bough he comes down so fast (px/s); `knock`: pricked by its thorns; `aside`: pushed past its
+      knock: -260, aside: 300, hold: 0.14,      // tip, sideways, and for `hold` s he cannot steer against it
+      graze: 26,       // a bough's tip forgives: in it by no more than this from its end (px; he is 40 wide), he is pushed aside past it,
+                       // thorns or none (world.js meetBough)
+    },
+    row: 600,          // something every so far at the most (px; about 575 to 600 as the chase's length falls): a thing in his way, a floor, or nothing
+    jitter: 24,        // ... give or take (px; the floors stand where they stand)
+    floors: 6,         // every sixth row is a floor across the width, to draw breath on, counted down from the last (which is under Rapunzel's balcony)
+    perch: 1.04,       // (a perch's length, of a long branch's: the flight has none)
+    suns: 4,           // suns from a row up to the next, along the way through
+    sunsAt: [130, -120, 0],      // ... from so high over the row to so high over the next (px: under it), bulging up by so much on the way
+    refill: 3,         // a landing gives the boost so many charges (config.js BOOST_REFILL_PER_LANDING is half a one; the flight's tank is full anyway)
+    pad: 200,          // on a floor a heart lies so far beside its middle if he is missing one (px), on the side away from the way on
+    crowFrom: 3,       // crows from this row on (the rocket goes through them: its shield)
+    crow: 0.25,        // ... between two rows with this chance, never by a web or near the end
     crowSpeed: [90, 140],
     life: false,       // Rapunzel's balcony at its end fills his hearts and gives suns, and no life (true: a life as any of hers; measured, that makes every climb longer)
     // the bubble with the prince in it, ahead of him: it waits over a floor, and floats on up a moment after he
     // has come up to that floor (or at once when he comes too near)
     bubble: {
-      over: 480,       // so high over a floor it waits (px)
+      over: 430,       // so high over a floor it waits (px)
+      first: [720, 420],      // at the flight's beginning: so high over the floor it begins on, and it floats on once he has been so high (px)
       linger: 0.55,    // he has been as high as its floor for so long (s), and it floats on
       near: 190,       // ... or his head is this near under it (px)
       speed: 820,      // so fast (px/s), faster the further it has to go (up to 1.6 times: it is out of the picture in a second)
-      x: 205,          // so far from the middle (px), on the side away from the next perch
+      x: 205,          // so far from the middle (px), on the side away from the way on
       roof: [250, 390],      // where it hangs by Rapunzel's roof at the end: so far beside her balcony's middle, so high over its floor
       r: 150,          // its radius as drawn, for its halo (px)
       say: 1.5,        // a line of his is up so long (s)
-      lines: ['Help!', 'Up here!', 'Son!', 'Hurry!', 'Whoa!', 'Mind the crows!', 'Higher!'],
+      lines: ['Help!', 'Up here!', 'Son!', 'Hurry!', 'Whoa!', 'Mind the branches!', 'Higher!', 'Mind the webs!'],
     },
     // the card that says what the rocket is for, each time a chase begins (hud.js drawTip, its picture drawHint)
     // It comes once his word is said (the bubble ahead is seen first, and the word is not over the card's pictures); who has burned
@@ -103,8 +143,13 @@ if (typeof location !== 'undefined') {      // (read here, as flow.js reads its 
 }
 
 // The spell that is cast at Rapunzel's balcony number `i` on the way (from 0), or null.
-export const spellAt = (i) => (!SPELLS.on ? null : SPELLS.force ? SPELLS.force
-  : i >= SPELLS.from && (i - SPELLS.from) % SPELLS.every === 0 ? SPELLS.order[((i - SPELLS.from) / SPELLS.every) % SPELLS.order.length] : null);
+// (Whether it is cast there is the level's to say: the son's only among the trees, level.js spellDue.)
+export const spellAt = (i) => {
+  if (!SPELLS.on) return null;
+  if (SPELLS.force) return SPELLS.force;
+  const A = SPELLS.at, k = i - (A.length - 1);
+  return i < A.length ? A[i] || null : k % SPELLS.every === 0 ? SPELLS.order[(k / SPELLS.every - 1) % SPELLS.order.length] : null;
+};
 
 // The sub-stage as it is in a round: who is ahead of him (the son's: the bubble with the prince in it), and the card.
 //   stations   where the bubble waits, from the lowest: { x, y }; the last is by Rapunzel's roof (null: the spell has no bubble)

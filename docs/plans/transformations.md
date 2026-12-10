@@ -3,8 +3,10 @@
 An idea, written down so that it is not lost (Simon, 2026-12-09). Its
 first two steps are built and on `master` since 2026-12-10 (the frame,
 and Lord Springalot after the bubble, `element/spell-son`; the frog and
-Rapunzel's kiss, `element/spell-frog`; "Built", below); the rest is a
-plan, and what is decided and what is his to say is marked.
+Rapunzel's kiss, `element/spell-frog`; "Built", below); the son's
+chase is a flight through the forest since `element/son-flight`, not
+merged (the last section); the rest is a plan, and what is decided and
+what is his to say is marked.
 
 ## Simon's idea
 
@@ -326,3 +328,42 @@ it:
 - **Which spell when, and how often:** decided at the end, when more
   sub-stages and characters are built. Until then the two take turns
   at every second balcony, as built.
+
+## Built: the son's chase as a flight through the forest (2026-12-10)
+
+`element/son-flight`, not merged (`web/src/spells.js` SPELLS.at,
+SPELLS.son.flight; `level.js` planFlight; `tools/checks/spell.mjs`;
+the decision log's entry of that day has the why and the numbers).
+Simon played the chase: the son did not get from row to row, and if
+that was because he has to boost for every row, then obstacles in
+place of the platforms, a platform only now and then, and the boost
+endless. Of the first obstacles, the witch's violet thorn hedges: they
+do not fit, as if we had had no idea; rather something that grows out
+of the trees. So, changed from the section above:
+
+- **A place of its own:** a flight, about 178 m (two stretches, as the
+  frog's). The tank does not run down, the rocket is tamer (820 px/s),
+  with the flame out he sinks. Something in his way every 6 m: two
+  thick boughs full of leaves out of the trunks with a gap between
+  them (a bump from below at no heart, a low hop on top, a tip that
+  forgives), some with a bramble under them (a heart, from below
+  only; none at the beginning, most at the end), and now and then a
+  great spider's web between the trees (it holds him, three taps tear
+  it, the spider bites who hangs too long). The way through winds, no
+  further than he can steer. Every sixth row a floor across the width,
+  nothing in the row after it.
+- **Where:** only where trees stand all the way up it (`forest`).
+- **Which spell when:** a table (`SPELLS.at`): the frog at her second
+  balcony (620 m) and her sixth (2960 m), the son at her third
+  (1070 m, the last among the trees: his flight is among the birches),
+  none at her fourth and fifth. Still to be decided at the end, as
+  above.
+- **The good fairy:** with nothing to stand on, her bubble waits in
+  the air under the way through the next thing above.
+- **The goal in the picture, the scenes, the end:** as they were.
+
+What this gives the next form: a sub-stage need not be rows to stand
+on (`planFlight`: a plan of forms row by row, a way through that the
+suns and the bubble follow), the good fairy can bring him back
+without a platform (`world.js` fairyAir), a spell can be tied to a
+place (`forest`), and the table says who comes where.

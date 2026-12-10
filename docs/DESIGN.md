@@ -628,60 +628,99 @@ is a pool to draw from, not a promise.
   `tools/checks/rapunzel.mjs`; the numbers in the decision log
   (2026-12-07).
   ✅ The witch's spell, the son to the rescue (`src/spells.js` SPELLS,
-  spellAt, Chase; `level.js` spellDue, spellEnd, planSpell,
-  makeSpellRow; `world.js` beginSpell, spellRoof, endSpell;
-  `finale.js` `spell`, `rescue`, SON, SON_LINES; `element/spell-son`,
-  built 2026-12-09, on `master` since 2026-12-10 with the frog's;
-  the plan is
-  `docs/plans/transformations.md`, of which it is the first step and
-  the frame for the others). At every second of her balconies on the
-  way from the second on (at about 620, 1610, 2960 m) the witch's
-  bubble does not set the prince down: it goes up with the tower's
-  top and out of the picture, he knocking on its wall and calling
-  for his son, and Lord Springalot comes up from under the picture
-  on his rocket and climbs after it. The sub-stage, the chase, is
-  laid for a rocket: from the floor under that balcony to where the
-  next stretch's rest begins (about 90 m, one wood), rows 660 to
-  695 px apart, just beyond a bounce, so every hop wants the rocket,
-  and never so far that a flight ended under a row has the row below
-  it out of the picture; a floor across the width and two long
-  perches at the sides in turn; suns along the way that is flown, a
-  heart on a floor if he is missing one, crows in the way from the
-  fifth row on; no witch, no stork, no storm, no door, no power-up,
-  nothing small and nothing that crumbles. A landing fills his tank
-  there. The bubble is ahead of him: it waits over the first row and
-  over every floor, the prince calling from it, floats on up a
-  moment after he has come up to it, and hangs by Rapunzel's roof at
-  the end. A card says ROCKET and how to hold it, with the lessons'
-  picture of the boost, until he has burned it. The chase ends at a
-  balcony of hers of its own, 90 m on: he lands on it, his rocket
-  takes him up to the bubble, it bursts, father and son stand by
-  her; she fills the hearts and gives suns (no life there: measured,
-  a life makes every climb longer), the son says goodbye and is off
-  on his rocket, and the witch's trick, the tower's growth and the
-  climb are the prince's again. Her balconies on the way stand where
-  they stood, so the woods' chapters end at them as before. She is
-  reached there as anywhere (the count in a climb, the stats); the
-  stars on the picture behind PLAY count her balconies on the way
-  only. Lives, hearts and the good fairy are his father's: a fall
-  costs a life and she brings the son back. No new art: the bubble
-  is the treasury's in the witch's colour, the prince his own
-  sprite, the son and his flame what there is. `?spell=son` casts
-  it at every balcony (`?at=240&spell=son`), `?spell=0` never; in
-  the simulator the bots climb the chase as the son, the report has
-  a line for it, and `TUNE='{"spells":{"on":false}}'` is the tower
-  without. `tools/checks/spell.mjs`; the numbers in the decision
-  log (2026-12-09, the third entry).
+  `at`, spellAt, Chase; `level.js` spellDue, treesUp, spellEnd,
+  planSpell, planFlight, makeSpellRow; `platforms.js` boughL, boughR,
+  BOUGH_LEN; `enemies.js` GreatWeb, GREAT_WEB; `world.js` beginSpell,
+  meetBough, meetWeb, fairyAir, endSpell; `player.js` updateRocket;
+  `art/trees.js` drawBough, drawBramble; `art/interior.js`
+  drawGreatWeb; `finale.js` `spell`, `rescue`, SON, SON_LINES;
+  `element/spell-son`, built 2026-12-09, on `master` since 2026-12-10
+  with the frog's as a chase of rows to hop; a flight through the
+  forest since `element/son-flight`, 2026-12-10, not merged; the plan
+  is `docs/plans/transformations.md`, of which it is the first step
+  and the frame for the others). At Rapunzel's third balcony on the
+  way (about 1070 m, the last one among the trees; `SPELLS.at`) the
+  witch's bubble does not set the prince down: it goes up with the
+  tower's top and out of the picture, he knocking on its wall and
+  calling for his son, and Lord Springalot comes up from under the
+  picture on his rocket and flies after it. He bounces as high as
+  the prince (the same jump, to the pixel); what is his own is the
+  rocket, and the sub-stage is laid for it: a flight, about 178 m,
+  two stretches of the tower's, from the floor under that balcony to
+  where the rest of the stretch after the next begins. While it
+  lasts the rocket's tank does not run down, so it is held and let
+  go as one likes; it is tamer than in the tower (820 px/s at the
+  most for 1500, so what comes is in the picture a second before he
+  is there), and with the flame out he sinks, he does not drop
+  (520 px/s at the most): letting go is how he waits for a way to
+  open. What is in his way grows out of the forest, and only where
+  trees stand is the spell cast at all (`forest`: none above the
+  trees' end). Something every 6 m (`planFlight`): mostly **two
+  boughs**, thick ones full of leaves, out of the two trunks with a
+  gap between them (five lengths each; the gap about 320 px at the
+  flight's beginning and 290 px toward its end, he is 40 wide). A bough
+  cannot be flown through from below: he bumps his head, is thrown
+  back down a little and comes again, at no heart; from above it
+  holds him, its leaves give, and he hops low on it; its tip
+  forgives (in it by no more than 26 px he is pushed past). Some
+  have a **bramble** hanging under them, red thorns, which costs a
+  heart from below and only from below: none under the first four
+  boughs, then one in four, three in four at the end. And now and
+  then a **great web** between the two trees (never two running,
+  none in the first fifth), a spider's web 208 px across on four
+  threads to the trunks with its spider in it, with a way past on
+  either side: flown into, it holds him, the rocket burning or not,
+  "Tap to tear free!", three taps tear it (it throws him up and
+  holds nobody after), and who hangs in it for 2.4 s is bitten and
+  thrown out, a heart; the star goes through. The way through winds
+  from thing to thing, never further than he can steer in the time
+  (0.42 of the distance up). Every sixth row is a **floor** across
+  the width to draw breath on (two long branches), a heart on it if
+  he is missing one, and the row after a floor has nothing in it, so
+  a bounce on a floor reaches nothing that pricks. Four suns from
+  row to row along the way through; a crow between two rows now and
+  then from the third on (the rocket goes through it); no witch, no
+  stork, no storm, no door, no power-up. The bubble is ahead of him:
+  it waits high over the floor he sets out from and over every
+  floor on the way, the prince calling from it ("Mind the branches!"), floats on up a moment
+  after he has come up to it, and hangs by Rapunzel's roof at the
+  end. A card says ROCKET and how to hold it, with the lessons'
+  picture of the boost, until he has burned it. The flight ends at a
+  balcony of hers of its own (about 1250 m, among the birches): he
+  lands on it, his rocket takes him up to the bubble, it bursts,
+  father and son stand by her; she fills the hearts and gives suns
+  (no life there: measured, a life makes every climb longer), the
+  son says goodbye and is off on his rocket, and the witch's trick,
+  the tower's growth and the climb are the prince's again. Her
+  balconies on the way stand where they stood, so the woods'
+  chapters end at them as before. She is reached there as anywhere
+  (the count in a climb, the stats); the stars on the picture behind
+  PLAY count her balconies on the way only. Lives, hearts and the
+  good fairy are his father's: a fall out of the picture costs a
+  life, and her bubble brings the son back and waits in the air,
+  with nothing over it to stand on, under the way through the next
+  thing above. New art: the boughs (five lengths, the oaks', the
+  deep forest's and the birches', each its tree's own bark and
+  leaves), the bramble, the great web and its spider; the bubble is
+  the treasury's in the witch's colour. `?at=1040&reached=2` is a
+  climb just under it; `?spell=son` casts it at every balcony where
+  trees stand (`?at=240&spell=son`, among the oaks), `?spell=0`
+  never; in the simulator the bots fly it as the son, the report
+  has a line for it, and `TUNE='{"spells":{"on":false}}'` is the
+  tower without. `tools/checks/spell.mjs`; the numbers in the
+  decision log (2026-12-09, the third entry, and 2026-12-10, the
+  flight).
   ✅ The witch's spell, the frog and Rapunzel's kiss (`src/spells.js`
-  SPELLS.frog, `order`; `player.js` FIGURES.frog, TONGUE,
+  SPELLS.frog, `at`; `player.js` FIGURES.frog, TONGUE,
   updateTongue; `world.js` tongueTarget, lick, drawReach, drawPond;
   `finale.js` FROG, FROG_LINES, frogRescue; `art/frog.js`;
   `element/spell-frog`, built 2026-12-09, longer and with a weather
   that takes turns since 2026-12-10, on `master` since then; the
-  plan's second step, in the frame the son's spell built). The spells take
-  turns, the frog first: at her second balcony on the way (about
-  620 m) and her sixth (2960 m) the witch's frog trick does not wear
-  off, at her fourth (1610 m) it is the son's turn. The trick is as
+  plan's second step, in the frame the son's spell built). A table
+  says which spell at which of her balconies (`SPELLS.at`): at her
+  second on the way (about 620 m) and her sixth (2960 m) the witch's
+  frog trick does not wear off; her third (1070 m) is the son's
+  (they took turns at every second at first, the son's at 1610 m). The trick is as
   ever (a flash, a frog on her balcony, a leap down to the floor),
   her word "And STAY a frog!"; Rapunzel calls down "A kiss will fix
   it!" as the tower grows, and when it stands there is no puff: a
@@ -2886,8 +2925,8 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | A first climb's hints | `TIPS` in `src/tips.js`: the first card 0.5 s after GO (`wait`), 2.2 s between a hint's end and the next (`gap`), a press counts 0.35 s after time has stopped (`ready`), the card says "That's it!" for 1.3 s (`cheer`), a hint whose deed does not come within 0.9 s (`after`) comes again, three times in all (`tries`), the tower dimmed by 0.42 while time stands still (`hush`). STEER: done after 0.4 s of steering and a landing off the lawn (`held`); it points at the nearest thing within 580 px above where he last landed (`reach`). BOOST: after one landing off the lawn, at a bounce's top (vy -260 to 80), nobody within 760 px above him across the width (`above`). BOOST THROUGH ENEMIES: a crow, a spider or a squirrel (`who`) over his middle, no more than 80 px beside him (`near`), met 0.06 to 0.26 s along the boost's way, 14 px over it sideways at the least. BOUNCE ON ENEMIES: one of them first touched 0.12 to 0.32 s along his fall, his feet over it; a tap lets go after 0.7 s (`linger`). Each has `hold` (false: said in passing, time going on). The card: `TIP` in `src/hud.js` (272 px under the top, 108 px high, as wide as its words) |
 | The controls' scene | `CONTROLS` in `src/controls.js`: his hop on the lawn as high as there is room for under the sign, 1000 to 1300 px/s (`hop`; a round's bounce is 1650), his head kept 28 px under the sign (`headroom`: from there the picture goes up with him); a side counts as tried after 0.3 s of steering to it by more than 0.35 of full (`tried`, `axis`); the sign down in 0.6 s (`signT`), his first hop at 0.5 s (`launch`), 0.45 s out of black and 0.3 s into it; the sign 52 px under the safe area's top (`top`), seven boards high (eight with tilt's row), a way's board 208 x 132. Asked once on a device with a touch screen (`ctl` in the save). |
-| The witch's spell, the son to the rescue | `SPELLS` in `src/spells.js` (`on` false, `?spell=0` or `TUNE='{"spells":{"on":false}}'`: the tower without; `force`, `?spell=son`: one at every balcony): cast at every second of Rapunzel's balconies on the way from the second on (`from` 1, `every` 2: at about 620, 1610, 2960 m), when the prince climbs; the chase from that balcony's floor to where the next stretch's rest begins, 60 m at the least (`min`; 87 to 90 m as the woods lie); rows 695 px apart at the most (`row`; about 660 to 695 as the chase's length falls, ± 6: a bounce is 648 px, and he may be 714 px over what he comes down on), every third a floor across the width counted down from the last (`floors`), the others one long perch at a side (1.04 of a long branch, `perch`), the sides in turn; 5 suns from row to row (`suns`); a landing fills the tank (`refill` 3; 0.5 a landing elsewhere); a heart 130 px beside a floor's middle if he is missing one (`pad`); a crow between two rows from the fifth on with a chance of 0.45, 90 to 140 px/s (`crowFrom`, `crow`, `crowSpeed`); her balcony at its end fills the hearts and gives 10 suns, no life (`life` false); the bubble 480 px over the first row and over each floor, 205 px beside the middle (`bubble.over`, `x`), floats on 0.55 s after he is as high as that row or when his head is 190 px under it (`linger`, `near`), at 820 px/s and up to 1.6 times that, faster than he while he is on its heels, and hangs 250 px beside her balcony's middle and 390 px over its floor at the end (`roof`); the card comes 1.7 s in, when his word is over, and goes when he has burned the rocket for 0.45 s, or after 7 s (`card`). The scenes: `SON` in `src/finale.js` (the son comes into the picture 0.3 s before the tower stands and is down 1.2 s later; at the rescue he looks up for 0.3 s, is at the bubble 0.4 s later, both are down 0.45 s after it bursts, and all that follows is 1.7 s later than in `AGAIN`; he is off 2.4 s after the witch has come) |
-| The witch's spell, the frog and Rapunzel's kiss | `SPELLS.order` in `src/spells.js` (`['frog', 'son']`: who is cast at the balconies where a spell is due, in turn; `?spell=frog` or `TUNE='{"spells":{"force":"frog"}}'`: the frog at every balcony); `SPELLS.frog`: 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m, two stretches, 30 rows; 6000 is one stretch and 88 m, as it was at first and as the son's is); rows 600 px apart at the most (`row`; 580 to 608 as the sub-stage's length falls: his leap is 436 px), every third a floor (`floors`), the others a long perch at a side (`perch` 1.04); 4 suns from row to row, from 250 px over a row to 20 px under the next (`suns`, `sunsAt`); a landing gives back one charge (`refill` 1: what the tongue cost); a crow between two rows from the fifth on with a chance of 0.2, 80 to 120 px/s (`crowFrom`, `crow`, `crowSpeed`; about five in a sub-stage; 0.25 in the long one and 0.4 in the short one were measured as too many); lily pads on its rows (`pond`); its weather a roll as the spell is cast, rain with a chance of 0.4, the golden hour with 0.25, else the tower's own, never the same twice running in a climb (`weather`; `world.js` spellWeather); no bubble ahead (`bubble` null), no life at its end (`life` false); the card 1.7 s in, until the tongue has pulled him, or after 8 s (`card`). The frog: `FIGURES.frog` in `src/player.js` (his leap 0.82 of the pogo's speed, `jump`; he sits 0.24 s on a landing, `crouch`; 136 x 112 px in the picture) and `TONGUE` (it reaches 380 px from his mouth, `reach`, to what is 110 px or more over his feet, `min`, and no more than 170 px to a side of him, `side`; it sticks 50 px in from an end at the least, `end`; flies at 3000 px/s and pulls at 1700 px/s, `out`, `pull`; sets him down 8 px over the thing, `over`; a flick at the air is back after 0.28 s, `miss`; a shield about him for 0.25 s while it pulls, `shield`; it takes suns within 34 px of it, `lick`). The scenes: `FROG` in `src/finale.js` (the cast: he is the round's own 1.1 s after the tower stands, `back`, and says so from 0.15 to 1.1 s; the rescue: he sits on the rail for 0.95 s, `sit`, leaps into her arms in 0.32 s, `up`, the kiss lasts 0.8 s, `kiss`, the prince is down 0.3 s after it, `drop`; she holds him 4 px beside where she stands and 26 px over the floor, `at`; all that follows is 2.1 s later than in `AGAIN`, `wait`) and `FROG_LINES` (three lines each for the witch's word, Rapunzel's call, his "Ribbit?!", her "Oh!", her word for the prince and the witch's "WHO kissed him?!") |
+| The witch's spell, the son to the rescue | `SPELLS` in `src/spells.js` (`on` false, `?spell=0` or `TUNE='{"spells":{"on":false}}'`: the tower without; `force`, `?spell=son`: one at every balcony where it can be): which spell at which of Rapunzel's balconies on the way is a table (`at`, counted from 0: `[null, 'frog', 'son', null, null, 'frog']`, at about 620, 1070 and 2960 m), beyond it every third from its last (`every`), `order` in turn; when the prince climbs. `SPELLS.son`: cast only where trees stand all the way up it (`forest`; `level.js` treesUp: no cloud up to 15 m above its end); the flight from that balcony's floor to where a stretch's rest begins, 130 m at the least (`min` 13000: about 178 m, two stretches; 6000 is one and 88 m, as the chase of rows was); something every 600 px at the most (`row`; about 575 to 600 as its length falls, ± 24, `jitter`), every sixth a floor across the width counted down from the last (`floors`); 4 suns from row to row along the way through (`suns`, `sunsAt`); a heart 200 px beside a floor's middle if he is missing one (`pad`); a crow between two rows from the third on with a chance of 0.25, 90 to 140 px/s, none by a web (`crowFrom`, `crow`, `crowSpeed`); her balcony at its end fills the hearts and gives 10 suns, no life (`life` false). `SPELLS.son.flight`: the rocket pushes him no faster than 820 px/s (`maxVy`; 1500 in the tower) and leaves him to 0.65 of gravity when he is faster (`brake`); with the flame out he falls at half of gravity and no faster than 520 px/s (`fall`, `sink`); the tank does not run down; the row after a floor has nothing in it (`open` 1); the first 4 things in his way are boughs without thorns (`easy`); the gap between two boughs 296 px at the least at the beginning and 240 px at the end, and up to 80 px more as the boughs' five lengths fall (`gap`, `slack`; `BOUGH_LEN` in `src/platforms.js`: 88, 136, 184, 232, 280 px from the trunk); the way through a thing no further to the side of the last one's than 0.42 of the distance up, and 0.3 of that at the least where the lengths allow (`shift`, `turn`); two boughs or a great web by weights of 6 and 2.5 (`forms`), no web in the first fifth, never two running, a web's middle within 70 px of the picture's (`webFrom`, `webX`); a bramble under a bough with a chance from 0.25 to 0.75 along the flight (`thorny`); turned back from under a bough he comes down at 170 px/s, pricked at 260 px/s, and at a tip, in it by no more than 26 px, he is pushed aside at 300 px/s and cannot steer against it for 0.14 s (`bump`, `knock`, `aside`, `hold`, `graze`). A bough: `boughL`, `boughR` in `src/platforms.js` (46 px thick, its bramble 20 px more, `thickness`, `thorns`; a landing on it throws him up at 760 px/s, `bounce`). The great web: `GREAT_WEB` in `src/enemies.js` (104 px from its middle as drawn, `r`; it catches his head or his chest within 84 px, `holds`; 3 taps tear it, `tugs`; held 2.4 s the spider bites, `bite`; torn, it lets him go upward at 620 px/s, `toss`). The bubble (`SPELLS.son.bubble`): 720 px over the floor he sets out from until he has been 420 px up (`first`), then 430 px over each floor (`over`), 205 px beside the middle on the side away from the way on (`x`), floats on 0.55 s after he is as high as its floor or when his head is 190 px under it (`linger`, `near`), at 820 px/s and up to 1.6 times that, and hangs 250 px beside her balcony's middle and 390 px over its floor at the end (`roof`); the card comes 1.7 s in, when his word is over, and goes when he has burned the rocket for 0.45 s, or after 7 s (`card`). The good fairy's bubble in the air: `FAIRY.clear` in `src/fairy.js` (`world.js` fairyAir). The scenes: `SON` in `src/finale.js` (the son comes into the picture 0.3 s before the tower stands and is down 1.2 s later; at the rescue he looks up for 0.3 s, is at the bubble 0.4 s later, both are down 0.45 s after it bursts, and all that follows is 1.7 s later than in `AGAIN`; he is off 2.4 s after the witch has come) |
+| The witch's spell, the frog and Rapunzel's kiss | `SPELLS.at` in `src/spells.js` (the table of who is cast at which of her balconies, the row above; `?spell=frog` or `TUNE='{"spells":{"force":"frog"}}'`: the frog at every balcony); `SPELLS.frog`: 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m, two stretches, 30 rows; 6000 is one stretch and 88 m, as it was at first); rows 600 px apart at the most (`row`; 580 to 608 as the sub-stage's length falls: his leap is 436 px), every third a floor (`floors`), the others a long perch at a side (`perch` 1.04); 4 suns from row to row, from 250 px over a row to 20 px under the next (`suns`, `sunsAt`); a landing gives back one charge (`refill` 1: what the tongue cost); a crow between two rows from the fifth on with a chance of 0.2, 80 to 120 px/s (`crowFrom`, `crow`, `crowSpeed`; about five in a sub-stage; 0.25 in the long one and 0.4 in the short one were measured as too many); lily pads on its rows (`pond`); its weather a roll as the spell is cast, rain with a chance of 0.4, the golden hour with 0.25, else the tower's own, never the same twice running in a climb (`weather`; `world.js` spellWeather); no bubble ahead (`bubble` null), no life at its end (`life` false); the card 1.7 s in, until the tongue has pulled him, or after 8 s (`card`). The frog: `FIGURES.frog` in `src/player.js` (his leap 0.82 of the pogo's speed, `jump`; he sits 0.24 s on a landing, `crouch`; 136 x 112 px in the picture) and `TONGUE` (it reaches 380 px from his mouth, `reach`, to what is 110 px or more over his feet, `min`, and no more than 170 px to a side of him, `side`; it sticks 50 px in from an end at the least, `end`; flies at 3000 px/s and pulls at 1700 px/s, `out`, `pull`; sets him down 8 px over the thing, `over`; a flick at the air is back after 0.28 s, `miss`; a shield about him for 0.25 s while it pulls, `shield`; it takes suns within 34 px of it, `lick`). The scenes: `FROG` in `src/finale.js` (the cast: he is the round's own 1.1 s after the tower stands, `back`, and says so from 0.15 to 1.1 s; the rescue: he sits on the rail for 0.95 s, `sit`, leaps into her arms in 0.32 s, `up`, the kiss lasts 0.8 s, `kiss`, the prince is down 0.3 s after it, `drop`; she holds him 4 px beside where she stands and 26 px over the floor, `at`; all that follows is 2.1 s later than in `AGAIN`, `wait`) and `FROG_LINES` (three lines each for the witch's word, Rapunzel's call, his "Ribbit?!", her "Oh!", her word for the prince and the witch's "WHO kissed him?!") |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | The endless tower's journey | `JOURNEY` in `src/journey.js` (`on` false, `?journey=0` or `TUNE='{"journey":{"on":false}}'`: the scenery by the height, as it was): twelve woods of 9000 px (`stretch`), one going over into the next in its last 1500 px (`rest`); a wood's row says its sky's height of old (`at`), trees, air, who lives in it (`mul`), who comes in with it (`debut`), weather and wall; the witch herself from 270 m (`witchFrom`); above the woods the tower of old from 265 m on (`upper.at`) at a pace that ends the trees at 1605 m (`upper.treeline`): 0.37 of a metre of old to a metre; what the rows are built of goes with the journey (`built`) |
 | The towers in the menu | `TOWERS.menu` in `src/stages.js` (false since 2026-12-08: the endless climb is the one mode, the screen behind PLAY has no switch, and a kept choice of the towers is not read; true: the switch ENDLESS / TOWERS is back and kept). `PICTURE_TOP` in `src/title.js` (1200 m: how high the endless climb's picture reaches until he has been higher) |
@@ -9970,3 +10009,130 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   headless browser (the frog in rain, in the golden hour, in the
   tower's own weather and in the dark wood; a chart of the rows) and
   measured with the bots; not played, not on a phone.
+- **2026-12-10: The son's chase is a flight through the forest**
+  (`element/son-flight`, on `master`'s "Merge element/spell-frog",
+  not merged; `src/spells.js` SPELLS.at, SPELLS.son.flight;
+  `src/level.js` planFlight, treesUp; `src/platforms.js` boughL,
+  boughR; `src/enemies.js` GreatWeb; `src/world.js` meetBough,
+  meetWeb, fairyAir; `src/art/trees.js` drawBough, drawBramble;
+  `tools/checks/spell.mjs`, written anew). Simon played the son's
+  chase as it was merged and asked two things. Does the son jump a
+  little lower, since he does not get from one platform to the next?
+  And could it not be a whole stretch with him in place of a special
+  level, the mechanics being the same; or is it so because he can
+  boost all the time and has to, to reach the next platform? That
+  would be brilliant, but then: obstacles in place of the platforms,
+  to be steered around; a platform only now and then, to draw
+  breath; and the boost endless for the son, so that the flow stays.
+  A free hand for the obstacles.
+  - **He jumps as high as the prince,** to the pixel (the check says
+    so now). The rows were 660 to 695 px apart, just beyond a bounce
+    of 648 px, on purpose, so that every hop wanted the rocket; that
+    was the second thing he guessed, and it did not say so.
+  - **A flight.** Built as he said: while the spell lasts the tank
+    does not run down; the rocket is tamer than in the tower
+    (820 px/s at the most for 1500, so what comes is in the picture a
+    second before he is there) and with the flame out he sinks at
+    520 px/s at the most, so letting go is waiting and no plunge;
+    something in his way every 6 m; every sixth row a floor across
+    the width, and nothing in the row after a floor. Twice as long
+    as the chase was (about 178 m for 88 m: a flight is through 88 m
+    in a quarter of a minute).
+  - **The thorns, tried and dropped.** The obstacles were the witch's
+    thorn hedges at first, violet, across the picture with a gap.
+    Simon, of the pictures: the thorns do not fit, it looks as if we
+    had had no idea. Better thick boughs with many leaves from left
+    and right, or great spiders' webs, or boughs with thorns from
+    below: something that joins organically with the trees; and Lord
+    Springalot may be played in the forest only for the time being.
+    And: if the sprite catalogue is past 80 MB, ignore it for now,
+    it is optimised later.
+  - **Boughs.** Thick boughs full of leaves out of the two trunks, a
+    gap between them (five lengths, 88 to 280 px from the trunk; of
+    its tree's kind: the oaks', the deep forest's, the birches'). A
+    bough is a thing of the forest as a branch is, and so it behaves
+    like one where that is kind: from above it holds him, its leaves
+    give, and he hops low on it (760 px/s for the bounce's 1650: 1.4 m up for
+    6.5 m, so that a landing does not throw him into the next row). From below
+    it is closed: he bumps his head, comes down a little and comes
+    again, and it costs nothing. Its tip forgives, as an edge does
+    (in it by no more than 26 px he is pushed past it).
+  - **Brambles.** Some boughs have a bramble hanging under them, red
+    thorns on dark canes: that one costs a heart, from below and only
+    from below, and none again right after. None under the first
+    four boughs, then one in four, three in four at the flight's end.
+    So a mistake at the beginning costs time and later a heart, and
+    which is which is seen (leaves, or thorns).
+  - **Great webs.** Between the two trees, on four threads to the
+    trunks, 208 px across, its spider in it, a way of 110 px and more
+    past it on either side; never two running, none in the first
+    fifth of the flight, about four a flight. Flown into, it holds
+    him, with the rocket burning too (so it is no wall and no hit:
+    a third thing), "Tap to tear free!"; three taps tear it and
+    throw him up, and torn it holds nobody; who hangs in it for
+    2.4 s is bitten, a heart, and thrown out. The star goes through.
+  - **The way through winds,** and no further than he can steer: the
+    way through a thing is at most 0.42 of the distance up to the
+    side of the last one's (he steers at 560 px/s and flies at 820),
+    139 px on average. The gap is about 320 px at the beginning and
+    290 px toward the end (he is 40 wide). With gaps of 300 to
+    230 px and 0.5, as the hedges had them, a kid's bot lost a heart
+    at every eighth; with these the kids' bots lose one at every
+    twenty-fourth thing (10 hearts in 12 flights of about 20).
+  - **Only where trees stand,** and at her third balcony. A table
+    says which spell at which of her balconies now (`SPELLS.at`):
+    the frog at her second (620 m) and her sixth (2960 m) as before,
+    the son at her third (1070 m), which is the last one among the
+    trees: his flight is 1070 to about 1250 m, among the birches,
+    whose boughs it has. Nothing at her fourth (1610 m), where the
+    son's was: that is the trees' end. So a climb has a spell at
+    620, 1070 and 2960 m (620, 1610, 2960 before); forced
+    (`?spell=son`), it is cast wherever trees stand all the way up
+    it, at none above. Which comes when and how often is still his
+    to say when there are more of them.
+  - **The good fairy in the air.** A flight has stretches with
+    nothing in the picture to stand on. A fall out of the picture
+    costs a life as ever, and her bubble then waits in the air, 4 m
+    over the picture's bottom edge, under the way through the next
+    thing above; the boost that costs none takes him on from there.
+    The new check found a mistake in that: where the bubble had to
+    wait over a thing (it would have hung in the boughs), it kept
+    that thing's way through, and the boost threw him up under the
+    next row's bough. It takes the next one's now.
+  - **The art's budget** is raised from 80 to 100 MB on purpose
+    (`tools/checks/atlas.mjs`): the boughs and the webs bring the
+    start to 86 MB (the atlas 1024 x 1557, 1179 sprites), and Simon
+    had said to ignore the 80 for now. What it catches until the art
+    is slimmed is growth nobody meant.
+  Measured as the game is played (three lives, doors open, to
+  3000 m, 40 runs; `master`, then this): a good bold run at the cap
+  in all 40 both times (hits to 100 m 0.78, then 0.72; in the spells
+  0.26, then 0.21; 39 chases and 40 flights, all climbed to their
+  end; in the flights 3 hearts lost to brambles); a good cautious
+  one median 2482 m, then 2490 m (mean 2361 m, then 2435 m; in the
+  spells 0.24 hits to 100 m, then 0.10; lives the good fairy gave
+  back in them 5, then 0); a cautious kid 575 m both times (mean
+  615 m, then 637 m; the son's spell was cast in none of his runs
+  at 1610 m and is in 4 at 1070 m, all four flown to their end); a
+  bold kid 495 m both times (mean 656 m, then 717 m; 1 chase, then
+  8 flights, all to their end, 8 hearts to brambles in them). No
+  bot was bitten by a web's spider (they steer past them or tear
+  free), and no run ended in a flight. So nobody gets less far, and
+  the son's spell is met by more players, 440 m lower. One baseline
+  set anew on purpose, the outside's good bold run by one life:
+  median 1500 m, the report's cap (1232 m), mean 1161 m (1112 m),
+  21 of 40 at the cap (13), hits to 100 m 0.60 (0.67); 25 flights,
+  in the spells 0.30 hits to 100 m, one run ended in one. The other
+  four are the same.
+  Not played, not seen moving, not on a phone, nothing heard (the
+  bump under a bough, the bramble's prick, the web's twang and its
+  tearing): seen in still pictures of a headless browser, the world
+  stepped by hand (boughs among the oaks and among the birches, a
+  bramble, a tip, a landing on a bough, the web caught, torn and
+  bitten, the good fairy's bubble in the air), and measured with
+  the bots, who fly it as pilots who never let go for long. His to
+  say after playing: whether a bough reads at once as "no way
+  through from below" and a bramble as worse, whether the bump is a
+  nuisance, whether three taps are right for a web, whether 178 m
+  is a good length, and whether it is still too easy or already too
+  much with the thumb.

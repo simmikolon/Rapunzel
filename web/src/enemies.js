@@ -2441,3 +2441,129 @@ export class StarSprite extends Enemy {
     if (this.room) this.room.glow(sx, sy, 150, STARSPRITE_LOOK.light, 0.12 * fl);      // it lights the wall, and the dark
   }
 }
+
+// A great web between the trees (spells.js: the son's flight; art/interior.js drawGreatWeb): a whole orb as wide
+// as a bough is long, hung on long threads from the two trunks. Whoever flies into it hangs in it as in the web
+// under a ledge (Web, above; world.js meetWeb): taps tear it, GREAT_WEB.tugs of them free him, and the spider
+// comes down from its seat at the rim for him, slowly at first: after `bite` s it bites, a heart, and he is tossed
+// free. His rocket's flame is no help in it (its shield tears the small ones, this one has too many threads;
+// only the star goes through). Torn, it lets everybody through. It is flown around: a way is open beside it.
+export const GREAT_WEB = {
+  r: 104,              // as drawn, from its middle (px)
+  holds: 84,           // ... and what catches: his head or his chest so near its middle
+  tugs: 3, bite: 2.4,
+  toss: 620,           // torn, it lets him go upward so fast (px/s)
+  seat: [0.3, 0.7],    // where the spider sits: so far beside its middle and so far over it, of `r`
+  threads: [[0.93, 0.36, 1, 150], [0.82, -0.57, 1, -70], [-0.92, 0.4, -1, 110], [-0.8, -0.6, -1, -130]],      // the threads it hangs on: from the rim at
+                       // (x, y of `r`) to the trunk on that side, so much higher there (px)
+};
+const SILK_THREAD = 'rgba(246,243,255,0.8)';
+export class GreatWeb extends Enemy {
+  constructor(x, y, rng = new RNG()) {
+    super(x, y);
+    this.kind = 'web'; this.great = true;
+    this.w = this.h = 2 * GREAT_WEB.r;
+    this.hurtful = false;
+    this.tugs = 0; this.torn = false;
+    this.prey = null; this.comeT = 0; this.shake = 0; this.puzzled = false;
+    this.spider = 'wait';                    // wait | come | back | sulk | out | gone
+    this.turned = rng.chance(0.5);           // drawn the other way round
+    this.holdX = x; this.holdY = y;          // where he hangs (his feet), set as he is caught
+    this.spX = this.hubX; this.spY = this.hubY; this.spVy = 0; this.spSpin = 0;
+    this.phase = rng.range(0, TAU);
+  }
+  get stompable() { return false; }
+  get hubX() { return this.x + (this.turned ? -1 : 1) * GREAT_WEB.seat[0] * GREAT_WEB.r; }
+  get hubY() { return this.y + GREAT_WEB.seat[1] * GREAT_WEB.r; }
+  get tossVy() { return GREAT_WEB.toss; }
+  inside(x, y) { return Math.hypot(x - this.x, y - this.y) < GREAT_WEB.holds; }
+  // His head or his chest in the threads.
+  hits(r) { const x = r.x + r.w / 2; return !this.torn && (this.inside(x, r.y + r.h - 24) || this.inside(x, r.y + r.h * 0.62)); }
+  update(dt, world) {
+    this.t += dt;
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 3);
+    const p = world.player;
+    const held = this.prey && p.heldBy === this;
+    if (this.prey && !held) { this.prey = null; if (this.spider === 'come') this.spider = 'back'; }   // something else took him out of it
+    this.puzzled = !!held && !p.seen;
+    if (held && p.seen) {
+      if (this.spider === 'wait' || this.spider === 'back') { this.spider = 'come'; world.audio.skitter(); }
+      if (this.spider === 'come') {
+        this.comeT += dt;
+        const k = clamp(this.comeT / GREAT_WEB.bite, 0, 1), e = k * k;      // slow at first: time to see it coming
+        this.spX = this.hubX + (p.x - this.hubX) * e;
+        this.spY = this.hubY + (p.y + p.h * 0.8 - this.hubY) * e;
+        if (this.comeT >= GREAT_WEB.bite) this.bite(world);
+      }
+    } else if (this.spider === 'back' || this.spider === 'come') {
+      const dx = this.hubX - this.spX, dy = this.hubY - this.spY, d = Math.hypot(dx, dy), step = 170 * dt;
+      if (d <= step) { this.spX = this.hubX; this.spY = this.hubY; this.spider = this.torn ? 'sulk' : 'wait'; this.comeT = 0; }
+      else { this.spX += dx / d * step; this.spY += dy / d * step; this.spider = 'back'; }
+    } else if (this.spider === 'out') {
+      this.spVy -= GRAVITY * 0.8 * dt; this.spY += this.spVy * dt; this.spX += (this.turned ? -1 : 1) * 80 * dt; this.spSpin += dt * 10;
+      if (this.spY < world.cam.y - 120) this.spider = 'gone';
+    }
+  }
+  // He hangs where he flew into it, drawn a little toward its middle.
+  caught(world) {
+    const p = world.player, G = GREAT_WEB, chest = p.h * 0.62;
+    this.holdX = this.x + clamp(p.x - this.x, -0.45 * G.r, 0.45 * G.r);
+    this.holdY = this.y + clamp(p.y + chest - this.y, -0.4 * G.r, 0.3 * G.r) - chest;
+    this.prey = p; this.comeT = 0; this.shake = 1;
+    world.onWebCatch(p, this);
+  }
+  tug(world) {
+    if (this.torn) return;
+    this.tugs++; this.shake = 1;
+    world.onWebTug(world.player, this);
+    if (this.tugs >= GREAT_WEB.tugs) this.tear(world, false);
+  }
+  tear(world, punched) {
+    const p = world.player, held = p.heldBy === this;
+    this.torn = true; this.tugs = GREAT_WEB.tugs; this.prey = null;
+    if (punched && this.spider !== 'gone') { this.spider = 'out'; this.spVy = 300; }
+    else if (this.spider === 'wait' || this.spider === 'come') this.spider = 'back';
+    if (held) p.release(this.tossVy);
+    world.onWebTear(p, this, punched);
+  }
+  bite(world) {
+    const p = world.player;
+    p.heldBy = null;
+    p.hit(this);
+    this.torn = true; this.tugs = GREAT_WEB.tugs; this.prey = null; this.spider = 'back';
+    if (p.state === 'held') p.release(this.tossVy);           // he could not be hurt just now: let go all the same
+    else if (p.alive) { p.vx = 0; p.vy = this.tossVy; }
+    world.onWebBite(p, this);
+  }
+  // A few threads across him while he hangs in it (the player draws himself, then this).
+  drawFront(g, cam, p) {
+    const hx = cam.sx(p.x), hy = cam.sy(p.y + p.h * 0.96), j = Math.sin(this.t * 40) * 4 * this.shake;
+    g.line(hx - 70, hy + 30 - j, hx + 34, hy + 62 + j, SILK_THREAD, 2);
+    g.line(hx + 66, hy + 22 + j, hx - 30, hy + 84 - j, SILK_THREAD, 2);
+    g.line(hx - 36, hy + 108 + j, hx + 40, hy + 96 - j, SILK_THREAD, 2);
+  }
+  draw(g, cam, art) {
+    const G = GREAT_WEB, cx = cam.sx(this.x), cy = cam.sy(this.y), k = this.turned ? -1 : 1;
+    // the threads to the trunks first: they are what holds it (two are left when it hangs in tatters)
+    for (let i = 0; i < G.threads.length; i++) {
+      const [fx, fy, side, up] = G.threads[i];
+      if (this.torn && i % 2 === (this.turned ? 0 : 1)) continue;
+      g.line(cx + fx * G.r, cy - fy * G.r, W / 2 + side * 296, cy - fy * G.r - up, SILK_THREAD, 2, 0.7);
+    }
+    g.blit(art.interior.greatWeb[this.torn ? 3 : this.tugs], cx, cy, { flip: this.turned, rot: this.shake > 0 ? Math.sin(this.t * 55) * 0.05 * this.shake : 0 });
+    if (!this.torn) {
+      // dew catching the light now and then
+      for (const [ax, ay, ph] of [[52, -40, 0], [-60, 28, 2.1], [-18, -72, 4.2], [30, 66, 1.3]]) {
+        const tw = Math.sin(this.t * 1.7 + this.phase + ph);
+        if (tw > 0.86) g.rect(cx + k * ax - 4, cy + ay - 4, 8, 8, '#ffffff', (tw - 0.86) * 6, { glow: 0.5 });
+      }
+    }
+    if (this.spider === 'gone') return;
+    const S = art.creatures.spider, sx = cam.sx(this.spX), sy = cam.sy(this.spY);
+    if (this.spider === 'out') { g.blit(S[0], sx, sy - 24, { rot: this.spSpin }); return; }
+    const walking = this.spider === 'come' || this.spider === 'back';
+    g.blit(S[walking ? Math.floor(this.t * 12) % 2 : Math.floor(this.t * 1.5 + this.phase) % 2], sx, sy - 24, this.spider === 'sulk' ? { sy: 0.85 } : undefined);
+    if (this.spider === 'come') g.text('!', sx + k * 34, sy - 40, 22, '#ffe9a0', 'center', true);
+    else if (this.puzzled) g.text('?', sx + k * 34, sy - 40, 22, PUZZLED, 'center', true);
+  }
+}

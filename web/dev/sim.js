@@ -45,7 +45,8 @@ class BotInput {
     this.rocket = !!p.fig.rocket;      // (whoever is played just now: the witch's spell has the son climb for a stretch, spells.js)
     if (!this.rocket || p.heldBy || p.world.held) return;      // (nor in the good fairy's bubble: the boost she waits for is a tap)
     if (this.boostQueued > 0) { this.boostQueued = 0; this.holdT = Math.max(this.holdT, Math.min(1.4, Math.max(0.35, (1300 - p.vy) / 2100))); }
-    this.boostHeld = this.holdT > 0;
+    this.boostHeld = this.holdT > 0 || (this.hover && p.world.spell && p.vy < -90);      // (the son's flight, Bot.fly: holding his height while he waits)
+    if (!p.world.spell) this.hover = false;
     if (this.holdT > 0) this.holdT -= dt;
   }
 }
@@ -85,12 +86,63 @@ class BotInput {
 // A bot that takes every door of the endless tower it comes by (runSims `tune.doors`: 'all'), to measure the
 // rooms behind them (flow.js `visit`); left to itself a bot goes through one only where its landing is the
 // better thing to land on.
+// The son's flight (spells.js `flight`; platforms.js boughs, enemies.js GreatWeb): his rocket is endless there, and
+// what is in his way is flown around. The pilot looks at the next thing above his feet (and what stands close over
+// it): where it leaves a way. He steers for the way that is nearest, burns while he is under it or still has the
+// time to get under it, and else holds his height on short burns until he is. A bough without thorns he keeps
+// clear of as of one with (a bump costs the way he had). A heart on a floor he is missing he flies through.
+// `margin`: how much room he wants beside him (px), and `spare` how much time in hand (s), by who he is and how
+// he plays.
+const PILOT = { kid: { margin: 34, spare: 0.3 }, good: { margin: 22, spare: 0.12 }, cautious: 1.5, group: 340, see: 60, low: 300, crow: 180 };
 let KEEN = false;
 class Bot {
   constructor(world, input, skill, policy, rng) {
-    this.world = world; this.input = input; this.s = SKILLS[skill]; this.policy = policy; this.rng = rng;
+    this.world = world; this.input = input; this.s = SKILLS[skill]; this.skill = skill; this.policy = policy; this.rng = rng;
     this.timer = 0;
     this.home = null;      // what the good fairy's bubble waited under, until it has landed again
+  }
+  // False: nothing of the witch's is above him any more (the flight's end: he lands on Rapunzel's balcony as ever).
+  fly(w, p) {
+    const cam = w.cam, head = p.y + p.h, K = this.skill === 'kid' ? PILOT.kid : PILOT.good, wary = this.policy === 'bold' ? 1 : PILOT.cautious;
+    const margin = K.margin * wary + p.bodyW / 2, hold = this.s.reaction * 1.3;
+    // what is in his way, each a box: { lo, hi: its underside and its top, left, right }
+    const all = [];
+    for (const q of w.platforms) if (q.def.bough && q.landable && q.y > p.y) all.push({ lo: q.bottom, hi: q.y, left: q.left, right: q.right });
+    for (const e of w.enemies) if (e.great && e.alive && !e.torn && e.y + e.h / 2 > p.y) all.push({ lo: e.y - e.h / 2, hi: e.y + e.h / 2, left: e.x - e.w / 2, right: e.x + e.w / 2 });
+    if (!all.length) return false;
+    const seen = all.filter((e) => e.lo < cam.top + PILOT.see).sort((a, b) => a.lo - b.lo);
+    // the next thing he has not got his feet past, and what stands close over it (until then its way is the way)
+    const first = seen[0], group = first ? seen.filter((e) => e.lo - first.lo < PILOT.group) : [];
+    const v = Math.max(p.vy, 250);
+    let target = p.x, ok = true, dist = Infinity;
+    if (first) {
+      dist = Math.max(0, first.lo - head);
+      // what each of them shuts
+      const shut = group.map((e) => [e.left - margin, e.right + margin]);
+      shut.sort((a, b) => a[0] - b[0]);
+      // the ways that are left, and the one nearest to him that he fits through
+      let at = -W / 2 + p.bodyW / 2, best = null;
+      const way = (lo, hi) => { if (hi - lo < 8) return; const x = clamp(p.x, lo, hi), mid = (lo + hi) / 2, to = x + clamp(mid - x, -40, 40); if (!best || Math.abs(to - p.x) < Math.abs(best - p.x)) best = to; };
+      for (const [lo, hi] of shut) { if (lo > at) way(at, lo); at = Math.max(at, hi); }
+      if (at < W / 2 - p.bodyW / 2) way(at, W / 2 - p.bodyW / 2);
+      if (best != null) target = best;
+      ok = best != null && shut.every(([lo, hi]) => p.x <= lo + 6 || p.x >= hi - 6);
+    }
+    // a heart on a floor he comes by, if he is missing one and nothing of hers is before it
+    if (p.hearts < MAX_HEARTS) {
+      const h = w.pickups.find((k) => k.alive && k.kind === 'heart' && k.y > p.y - 40 && k.y < head + Math.min(dist, 700));
+      if (h) { target = h.x; }
+    }
+    const dx = target - p.x, need = Math.abs(dx) / 480 + K.spare * wary;
+    let burn = ok || dist / v > need;
+    if (p.y < cam.y + PILOT.low && ok) burn = true;      // (low in the picture: up, if nothing is over him)
+    // a crow about and no flame: the flame is his shield
+    if (!burn && w.enemies.some((e) => e.alive && !e.dead && e.hurtful && Math.abs(e.x - p.x) < PILOT.crow && Math.abs(e.y - (p.y + p.h / 2)) < PILOT.crow)) burn = true;
+    this.input.axis = Math.abs(dx) > 10 ? Math.sign(dx) : 0;
+    this.input.holdT = burn ? hold : 0;
+    this.input.hover = !burn;      // (waiting, he keeps his height on short burns: a rhythm of the thumb, no decision each time, so the input does it)
+    this.input.boostQueued = 0;
+    return true;
   }
   step(dt) {
     this.timer -= dt;
@@ -110,6 +162,8 @@ class Bot {
     if (!p.alive) { this.input.axis = 0; return; }
     // In a spider's web: tap to tear free, as fast as this player taps.
     if (p.heldBy) { this.input.axis = 0; this.input.boostQueued++; return; }
+    // The witch's spell, the son's flight (spells.js `flight`): no rows to land on, boughs and great webs in his way.
+    if (w.spell && w.spell.S.flight && p.fig.rocket && this.fly(w, p)) return;
     // A stork is only worth chasing while it will still be on screen and
     // within reach when we get there; otherwise it is scenery.
     const storkOk = (q) => {
@@ -216,7 +270,7 @@ class Bot {
         // A web his head will pass through on the way up: a bold player with
         // a charge boosts through it (the punch below), anyone else steers
         // out from under it, toward the room, and lands on the ledge from above.
-        if (e.torn || p.vy <= 0) continue;
+        if (e.torn || p.vy <= 0 || e.great) continue;      // (a great web between the trees is the pilot's, above)
         const head = p.y + 200, inward = (p.x - e.face) * e.dir;
         if (head > e.topY || e.topY - e.h - head > apexLeft || inward > e.w + 30 || inward < -40) continue;
         if (!threat) threat = { e, dx: -e.dir, dy: Math.max(1, e.y - (p.y + 110)) };
@@ -513,7 +567,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
 export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500, seedBase = 1, startM = 0, place = 'outside', gates = true, vaults = true, stages = false, lives = null, who = 'prince', tune = null } = {}) {
   const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY }, wasFlow = { ...FLOW }, wasJourney = { ...JOURNEY }, wasSpells = { ...SPELLS, son: { ...SPELLS.son }, frog: { ...SPELLS.frog } };
   KEEN = !!tune && tune.doors === 'all';
-  if (tune) { const { rocket, fairy, flow, journey, spells, doors, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); if (journey) Object.assign(JOURNEY, journey); if (spells) { const { son, frog, ...o } = spells; Object.assign(SPELLS, o); if (son) Object.assign(SPELLS.son, son); if (frog) Object.assign(SPELLS.frog, frog); } }
+  if (tune) { const { rocket, fairy, flow, journey, spells, doors, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); if (journey) Object.assign(JOURNEY, journey); if (spells) { const { son, frog, ...o } = spells; Object.assign(SPELLS, o); if (son) { const { flight, ...sr } = son, F = SPELLS.son.flight; Object.assign(SPELLS.son, sr); if (flight) SPELLS.son.flight = { ...F, ...flight, forms: { ...F.forms, ...flight.forms } }; } if (frog) Object.assign(SPELLS.frog, frog); } }
   const all = [];
   for (let i = 0; i < runs; i++) all.push(runOne({ seed: seedBase + i, skill, policy, cap, startM, place, gates, vaults, stages, lives, who }));
   // the place is named in the report only when it is not the outside, so the outside's reports read as they always did

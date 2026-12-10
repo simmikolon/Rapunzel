@@ -16,7 +16,9 @@
 //   node tools/checks/atlas.mjs
 import { launch, GAME } from './lib.mjs';
 const LIMIT = 4096;
-const BUDGET = { drawnMB: 80, fine: 2 };      // the sprites' canvases in all while the game starts (55 MB on 2026-11-27), and sprites kept off the grid (1)
+// (2026-12-10: raised from 80 to 100 MB on purpose. The boughs and the great webs of the son's flight brought the start to 86 MB, and
+// Simon: past 80 MB is to be ignored for now, the art is slimmed later. What it catches until then is growth that nobody meant.)
+const BUDGET = { drawnMB: 100, fine: 2 };      // the sprites' canvases in all while the game starts (55 MB on 2026-11-27, 86 on 2026-12-10), and sprites kept off the grid (1)
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 432, height: 768 } });
 const errors = [];

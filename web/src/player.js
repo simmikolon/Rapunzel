@@ -221,7 +221,10 @@ export class Player {
     if (this.state !== 'standing' && this.state !== 'bouncing') {
       // the feather: he comes down slowly (the way up is untouched)
       const floaty = this.power === 'feather' && this.vy < 0 && this.state !== 'dead';
-      this.vy -= GRAVITY * (floaty ? FEATHER_GRAVITY : 1) * dt;
+      // (the witch's spell, spells.js: in the son's flight he sinks with the flame out, he does not drop)
+      const glide = this.fig.rocket && this.vy < 0 && this.state !== 'dead' && this.world.spell ? this.world.spell.S.flight : null;
+      this.vy -= GRAVITY * (floaty ? FEATHER_GRAVITY : glide ? glide.fall : 1) * dt;
+      if (glide && !floaty && this.vy < -glide.sink) this.vy = moveToward(this.vy, -glide.sink, 6000 * dt);
       if (floaty && this.vy < -FEATHER_MAX_FALL) this.vy = moveToward(this.vy, -FEATHER_MAX_FALL, 6000 * dt);   // caught in a fall: braked, not stopped dead
       if (this.vy < -MAX_FALL_SPEED) this.vy = -MAX_FALL_SPEED;
       this.y += this.vy * dt;
@@ -427,9 +430,13 @@ export class Player {
       if (this.sinceBurn > 0.25) { this.sx = 0.8; this.sy = 1.25; if (spring > 1) this.startSalto(SALTO_TIME * 0.7); this.world.onPlayerBoost(this); }      // lit: not said again for a flame that only stuttered
     }
     this.sinceBurn = 0;
-    this.boost = Math.max(0, this.boost - dt / R.burn);
-    const top = R.maxVy * spring;
-    this.vy += GRAVITY * dt;                                                        // (the step below takes gravity off again: held against it)
+    // (The witch's spell, spells.js: in the son's flight the tank does not run down, and the rocket is tamer: it
+    // pushes him no faster than the flight's pace, and one who is faster, off a floor or out of the good fairy's
+    // bubble, it lets slow down to it.)
+    const F = this.world.spell ? this.world.spell.S.flight : null;
+    if (!F) this.boost = Math.max(0, this.boost - dt / R.burn);
+    const top = (F ? F.maxVy : R.maxVy) * spring;
+    this.vy += GRAVITY * dt * (F && this.vy > top ? 1 - F.brake : 1);               // (the step below takes gravity off again: held against it)
     if (this.vy < top) this.vy = Math.min(top, this.vy + R.accel * spring * dt);
     if (this.state === 'falling' && this.vy > 0) this.setState('jumping');
     this.shield = Math.max(this.shield, R.shield);
@@ -596,6 +603,31 @@ export class Player {
     this.world.onPlayerHurt(this, source);
     if (this.hearts <= 0) this.die('caught');
     return true;
+  }
+
+  // Pricked by what no shield is a help against (the thorns under a bough, spells.js: the rocket's least of all): a
+  // heart, unless he has just lost one or the star is his. Where he is thrown is the world's to say (meetBough).
+  // False: it cost none.
+  prick(source) {
+    if (this.invuln > 0 || this.power === 'star' || this.state === 'dead') return false;
+    this.hearts -= 1;
+    this.heldBy = null; this.wriggle = 0;
+    this.invuln = INVULNERABLE_TIME;
+    this.combo = 0; this.chain = 0;
+    this.world.onPlayerHurt(this, source);
+    if (this.hearts <= 0) this.die('caught');
+    return true;
+  }
+  // Turned back by something he cannot get through (a bough in his way): from under it down again, as under a plank
+  // (`y`: where his feet are then); off its top, up; from its end, aside, and for `hold` s he cannot steer against it.
+  // `hurt`: it pricked him (else he is only startled: no red face).
+  turnBack(way, at, v, hurt, hold = 0) {
+    if (this.state === 'dead') return;
+    if (this.salto) { this.salto = null; this.flip = 0; }
+    this.landedOn = null;
+    if (way === 'down') { this.y = at; this.vy = Math.min(this.vy, v); this.setState('bonk'); this.gentle = !hurt; this.sx = 1.2; this.sy = 0.8; }
+    else if (way === 'up') { this.y = at; this.vy = Math.max(this.vy, v); this.setState(hurt ? 'hurt' : 'jumping'); this.sx = 0.8; this.sy = 1.25; }
+    else { this.x = at; this.vx = v; this.shoved = hold; this.setState(hurt ? 'hurt' : this.vy > 0 ? 'jumping' : 'falling'); this.sx = 1.2; this.sy = 0.85; }
   }
 
   die(cause) {

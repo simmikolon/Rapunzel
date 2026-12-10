@@ -2,7 +2,7 @@ import { makeSprite, flipH } from './sprite.js';
 import { PAL as C } from '../palette.js';
 import { RNG, mixHex } from '../util.js';
 import { PX } from '../config.js';
-import { BRANCH_LEN } from '../platforms.js';
+import { BRANCH_LEN, BOUGH_LEN } from '../platforms.js';
 
 // Trees: one look per zone (oak on the forest floor, mossy giants in the
 // deep forest, birch-like trunks at the windows, bare tops above the
@@ -50,13 +50,13 @@ const BRANCH = { root: 5, h: 26, surf: 10 };
 // underside's row at x.
 function limb(t, T, L, rng, opts = {}) {
   const { p } = t;
-  const S = BRANCH.surf, R = L - 1, X1 = R + BRANCH.root, stub = L <= 24;
+  const S = opts.surf != null ? opts.surf : BRANCH.surf, fat = opts.fat || 1, R = L - 1, X1 = R + BRANCH.root, stub = L <= 24 && !opts.fat;      // (`surf`, `fat`: a bough's, below)
   const at = (f) => Math.round(3 + (R - 3) * f);
   const frac = (x) => Math.max(0, Math.min(1.25, (x - 3) / (R - 3)));
   const ease = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
   // the top: flat on the surface, rising a little into the collar; the underside: the taper, a slight belly, the collar's swell
   const top = (x) => S - Math.round(ease((frac(x) - 0.92) / 0.08)) - (x > R + 2 ? 1 : 0);
-  const thick = (x) => { const f = frac(x); return 5 + (stub ? 2 : 3.2) * Math.min(1, f) + 2.6 * ease((f - 0.78) / 0.22) + (x > R ? (x - R) * 0.45 : 0) + (opts.hump && !stub ? 1.6 * Math.exp(-(((f - 0.45) / 0.12) ** 2)) : 0); };
+  const thick = (x) => { const f = frac(x); return fat * (5 + (stub ? 2 : 3.2) * Math.min(1, f)) + 2.6 * ease((f - 0.78) / 0.22) + (x > R ? (x - R) * 0.45 : 0) + (opts.hump && !stub ? 1.6 * Math.exp(-(((f - 0.45) / 0.12) ** 2)) : 0); };
   const under = (x) => S + Math.round(thick(x));
   // (the bands of tone down its side wander a little along it, so that none of them is ruled)
   let wob = 0;
@@ -170,6 +170,88 @@ function drawBranch(t, style, variant, rng, L = 50) {
     line(5, S, 1, S - 5, B.dark); line(3, S - 2, 0, S - 2, B.dark); line(5, S + 3, 2, S + 6, B.dark);
     for (const f of [0.3, 0.6, 0.86]) { const x = at(f); line(x, S, x - 3, S - 6, B.dark); line(x - 2, S - 4, x - 5, S - 5, B.dark); }
   }
+}
+
+// --- boughs ----------------------------------------------------------------
+// A bough (platforms.js boughL, boughR; spells.js, the son's flight): a limb half as thick again as a branch and
+// heavy with leaves, which is in his way: from below there is no getting through it, on top of it one stands.
+// Drawn as a branch is, out of the RIGHT trunk, by the same routines and in the tree's own bark and greens, so
+// that it is that tree's: on a canvas of (L + BOUGH.root) x BOUGH.h art px, the tip at x = 3, the trunk's inner
+// edge at x = L (the sprite's anchor, with the surface's row), and BOUGH.root art px over the trunk, where its
+// leaves billow across the bark as far as the picture's edge: nobody gets past it there either.
+// Its lengths are `BOUGH_LEN` (platforms.js). The leaves are masses set by hand relative to the tip and the
+// trunk: a crown along its top, lower toward the tip, a tuft about the tip, bunches hanging from its underside,
+// and gaps where the wood shows, most of all its underside, which is what turns him back.
+export const BOUGH = { root: 27, h: 50, surf: 22, fat: 1.5 };
+function drawBough(t, style, L, rng) {
+  const { p, line } = t;
+  const B = style.branchBark || style.bark, G = style.leaf, T = barkTones(B), S = BOUGH.surf, R = L - 1;
+  const birch = style.leaves === 'sparse', droop = style.leaves === 'droop';
+  // what is behind the limb: the crown's far side, darker, standing up over its top (and the trunk's own bunch)
+  if (G) {
+    const back = { a: G.dark, b: G.a, c: G.b, dark: mixHex(G.dark, '#081410', 0.35) };
+    for (let x = R - 4; x > 10; x -= rng.int(9, 13)) leaves(t, x, S - rng.int(5, 8), rng.int(4, 6), back, rng);
+    leaves(t, R + 9, S - 9, 8, back, rng); leaves(t, R + 20, S - 4, 7, back, rng); leaves(t, R + 22, S + 12, 6, back, rng);
+  }
+  const { at, under } = limb(t, T, L, rng, { surf: S, fat: BOUGH.fat });
+  if (!G) {      // (bare: twigs only)
+    for (const f of [0.05, 0.3, 0.55, 0.8]) { const x = at(f); line(x, S, x - 4, S - 8, B.dark); line(x - 2, S - 5, x - 6, S - 6, B.dark); line(x, under(x), x - 3, under(x) + 5, B.dark); }
+    return;
+  }
+  // the crown in front: masses along its top, their feet on the surface or just over it, bigger toward the trunk
+  const n = Math.max(2, Math.round(L / 12));
+  for (let i = 0; i < n; i++) {
+    const f = (i + 0.5) / n + rng.range(-0.06, 0.06), x = at(Math.max(0.04, Math.min(0.96, f))), r = Math.round((birch ? 3.4 : 4.2) + 2.2 * f + rng.range(0, 1.2));
+    if (birch && i % 3 === 1) continue;                    // (a birch's is lighter: the wood shows between)
+    leaves(t, x, S - r + 2 + (i % 2), r, G, rng);
+    if (!birch || i % 2 === 0) leaves(t, x + rng.int(-4, 4), S - r - rng.int(2, 4), Math.max(2, r - 2), G, rng);
+  }
+  // about the tip, and over the trunk, where it comes out of the tree
+  leaves(t, 5, S + 1, birch ? 4 : 5, G, rng); leaves(t, 2, S + 5, 3, G, rng); leaves(t, 8, S - 4, birch ? 3 : 4, G, rng);
+  leaves(t, R + 8, S - 3, 8, G, rng); leaves(t, R + 18, S + 3, 8, G, rng); leaves(t, R + 12, S + 13, 7, G, rng); leaves(t, R + 21, S - 9, 5, G, rng); leaves(t, R + 22, S + 20, 5, G, rng);
+  // bunches hanging from its underside, few and small: what he flies against is the wood
+  for (const f of birch ? [0.22, 0.7] : [0.14, 0.44, 0.74]) { const x = at(f) + rng.int(-2, 2), r = rng.int(3, 4); leaves(t, x, under(x) + r - 2, r, G, rng); }
+  if (droop) {
+    // moss hanging from it in strands, a pale tip on the longest
+    for (const [f, k] of [[0.06, 6], [0.2, 9], [0.33, 5], [0.52, 8], [0.63, 4], [0.86, 9]]) { const x = at(f) - 1, y = under(x); line(x, y, x, y + k, k > 6 ? G.a : G.dark); if (k > 6) p(x, y + k, 1, 1, G.c); }
+    for (let i = 0; i < L / 7; i++) p(10 + rng.int(0, R - 14), S - rng.int(0, 1), 1, 1, C.moss);
+  } else if (birch) {
+    for (const f of [0.34, 0.58, 0.9]) { const x = at(f); p(x, under(x), 1, 3, G.b); p(x, under(x) + 3, 1, 1, G.a); }      // catkins
+  }
+}
+// The same limb's underside (no drawing, no roll: where a bramble lies under a bough of length L).
+function boughUnder(L) {
+  const R = L - 1, f = (x) => Math.max(0, Math.min(1.25, (x - 3) / (R - 3))), ease = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
+  return (x) => BOUGH.surf + Math.round(BOUGH.fat * (5 + 3.2 * Math.min(1, f(x))) + 2.6 * ease((f(x) - 0.78) / 0.22) + (x > R ? (x - R) * 0.45 : 0));
+}
+// A bramble along a bough's underside, laid over it (a bough with thorns under it: from below it pricks): a dark
+// cane that hugs the wood and sags away from it here and there, long thorns down out of it at uneven places, pale
+// at the tip and red where they sit, as the tendrils on the trunks have them; a few of its own small leaves and a
+// berry or two. On the bough's canvas, so that the two lie on each other. What says "do not touch" is the row of
+// pale thorns under the dark wood.
+const BRAMBLE = { cane: '#4a2a28', caneHi: '#7d4a40', barb: '#c23a3a', barbDark: '#8e2727', blush: '#e8a48c', tip: '#f6d9b8', leaf: '#3f6b3a', leafHi: '#6f9a4c', berry: '#e04a5e', berryHi: '#ffb0a8' };
+function drawBramble(t, L, rng) {
+  const { p } = t, R = L - 1, under = boughUnder(L), K = BRAMBLE;
+  let sag = 0;
+  const ys = [];
+  for (let x = 2; x <= R + 3; x++) {
+    if (rng.chance(0.22)) sag = Math.max(0, Math.min(2, sag + rng.sign()));
+    const y = under(Math.max(5, x)) - (x < 5 ? 5 - x : 0) + sag;
+    ys[x] = y;
+    p(x, y, 1, 1, K.cane); p(x, y - 1, 1, 1, sag ? K.caneHi : K.cane);
+  }
+  // the thorns: down, leaning a little either way, four to six long, broad where they sit; never two alike side by side
+  let last = 0;
+  for (let x = 3 + rng.int(0, 2); x <= R + 1; x += rng.int(3, 5)) {
+    let len = rng.int(4, 6); if (len === last) len = len === 6 ? 4 : len + 1; last = len;
+    const lean = rng.pick([-1, 0, 0, 1]), y = ys[x] + 1;
+    p(x, y, 2, 1, K.barbDark); p(x, y + 1, 2, 1, K.barb);
+    for (let i = 1; i < len; i++) p(x + Math.round(lean * i / (len - 1)), y + i, 1, 1, i >= len - 2 ? K.tip : i === len - 3 ? K.blush : K.barb);
+  }
+  // a thorn or two off the tip, sideways; its leaves and berries
+  p(1, ys[3] - 2, 1, 1, K.tip); p(2, ys[3] - 1, 1, 1, K.barb); p(0, ys[2] + 1, 1, 1, K.tip); p(1, ys[2] + 1, 1, 1, K.barb);
+  for (let x = 7 + rng.int(0, 4); x < R - 2; x += rng.int(9, 15)) { const y = ys[x] - 1; p(x, y, 3, 2, K.leaf); p(x + 1, y - 1, 2, 1, K.leaf); p(x + 1, y, 1, 1, K.leafHi); p(x + 2, y - 1, 1, 1, K.leafHi); }
+  for (let x = 12 + rng.int(0, 6); x < R - 4; x += rng.int(17, 26)) { const y = ys[x] + 2; p(x, y, 2, 2, K.berry); p(x, y, 1, 1, K.berryHi); p(x + 1, y - 1, 1, 1, K.leaf); }
 }
 
 // Dry (crumbling) branch: the same limb in dead-wood greys, cracked through
@@ -484,6 +566,7 @@ function drawTreeFootGrass(t, look) {
 export function buildTrees() {
   const rng = new RNG(2024);
   const branch = (L, v, draw) => makeSprite(L + BRANCH.root, BRANCH.h, draw, undefined, { axPx: L * 2, ayPx: BRANCH.surf * 4 });
+  const bough = (L, draw) => makeSprite(L + BOUGH.root, BOUGH.h, draw, undefined, { axPx: L * PX, ayPx: BOUGH.surf * PX });      // (its anchor: the trunk's inner edge, on its surface)
   const styles = TREE_STYLES.map((style, si) => {
     const branchR = {};
     for (const [len, { art }] of Object.entries(BRANCH_LEN)) {
@@ -491,7 +574,9 @@ export function buildTrees() {
       branchR[len] = variants.map((v) => branch(art, v, (t) => drawBranch(t, style, v, rng, art)));
     }
     const trunkL = [0, 1, 2, 3].map((v) => makeSprite(25, 48, (t) => drawTrunk(t, style, v, new RNG(100 + si * 10 + v)), { ax: 0, ay: 1 }));
-    return { ...style, branchR, trunkL };       // (the right trunk and the left tree's branches are these, mirrored when drawn)
+    // (the boughs, one to a length; on a stream of their own, so that what was drawn before them is as it was)
+    const boughR = BOUGH_LEN.map(({ art }, k) => bough(art, (t) => drawBough(t, style, art, new RNG(7300 + si * 40 + k))));
+    return { ...style, branchR, trunkL, boughR };       // (the right trunk and the left tree's branches are these, mirrored when drawn)
   });
   const branchRDry = { normal: branch(50, 0, (t) => drawDryBranch(t, 50)), long: branch(76, 0, (t) => drawDryBranch(t, 76)) };
   const burlL = makeSprite(6, 9, (t) => drawBurl(t), { ax: 0, ay: 0.5 });
@@ -506,5 +591,6 @@ export function buildTrees() {
     burlL, burlR: flipH(burlL),
   };
   const crownL = makeSprite(25, 48, (t) => drawCrown(t, TREE_STYLES[3]), { ax: 0, ay: 1 });
-  return { styles, branchRDry, overlays, crownL, feet, feetGrass };
+  const brambleR = BOUGH_LEN.map(({ art }, k) => bough(art, (t) => drawBramble(t, art, new RNG(7700 + k))));      // (a bough's thorns, laid over it: one to a length, whatever the tree)
+  return { styles, branchRDry, brambleR, overlays, crownL, feet, feetGrass };
 }
