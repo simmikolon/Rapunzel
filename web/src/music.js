@@ -1,7 +1,7 @@
 // The music. No file: a score, written down below, played note by note on the game's own synthesizer (audio.js:
 // its context and its master, so SOUND off silences it with everything else; MUSIC on the settings' sign is its
-// own switch). Five pieces, all on the white keys, as the game's jingles are (GO, a lantern, a run of suns), and
-// all but the last with a bar as long as a bounce on the spot (MUSIC.bar):
+// own switch). Six pieces, all on the white keys, as the game's jingles are (GO, a lantern, a run of suns), the
+// first four with a bar as long as a bounce on the spot (MUSIC.bar):
 //   the ballad   a troubadour's tune in 6/8, as a jig is: the signs' music (the title, the towers' screen, the
 //                stats) and the treasury's
 //   the romp     a round's outside: four beats to the bar and twice as quick, the eighths swung, a tune that
@@ -11,12 +11,15 @@
 //   the dash     while a power-up runs: four bars that go round, even eighths, the bass leaping octaves, the
 //                music box running up and down the chords
 //   the recap    a round's end, under the summary: sober. A lute alone, slower, plain and dry
+//   the scamper  in the squirrel's hollow tree (the witch's spell `squirrel`): a galop, a third quicker than the
+//                romp, even eighths. A xylophone has the tune, which chatters as a squirrel does, runs up the
+//                scale and stops dead; its middle part goes on tiptoe in the minor, a bassoon under it
 //
 // Who plays: a lute (a bass string and the strings over it, each piece its own ways: um-pa-pa, rolling, oom-pah,
 // driving, on tiptoe, the witch's habanera), a recorder with the tune, a bassoon with the tower's, a music box
 // (the tune by itself, an octave over the recorder, or the answer where the tune rests), a tambourine, two wood
-// blocks (clip-clop), hands that clap, and now and then the pogo's spring. A note is an oscillator with a wave
-// and an envelope of its own; nothing is recorded.
+// blocks (clip-clop), hands that clap, a xylophone (the squirrel's), and now and then the pogo's spring. A note
+// is an oscillator with a wave and an envelope of its own; nothing is recorded.
 //
 // What is played where is a mood (MOODS): its piece, which of them play, and in which key. The moods of a piece
 // are one tune: a mood is taken at the next bar line and the tune goes on; a mood of another piece leaves this
@@ -33,7 +36,7 @@ import { treeline } from './altitude.js';
 
 // `level` is all of it: 1 as it is, 0.7 quieter still. `vol`: each player's notes at their loudest. `bar`: a
 // bar's seconds (1.57: the ballad's two beats are 76 a minute, the romp's four 153); `pace`: a piece's bars to
-// that time (0.8: a fifth slower). `swing`: how much of a beat the romp's first eighth takes (0.5: even).
+// that time (0.8: a fifth slower; 4/3: a third quicker, 204 beats a minute). `swing`: how much of a beat the romp's first eighth takes (0.5: even).
 // `lead`: the silence before it begins, a round's after GO's jingle. `after`: at a round's end the recap comes
 // this long after it (the end's own tune is heard first). `early`: a power-up's music is no longer asked for
 // this long before the power-up is over (a mood is taken about that much after it is asked for). `fall`: how
@@ -42,9 +45,9 @@ import { treeline } from './altitude.js';
 // waver on a long note, cents either way.
 export const MUSIC = {
   level: 1,
-  vol: { bass: 0.075, lute: 0.045, stab: 0.026, flute: 0.036, reed: 0.042, box: 0.045, over: 0.016, tamb: 0.012, block: 0.02, clap: 0.016, boing: 0.06 },
+  vol: { bass: 0.075, lute: 0.045, stab: 0.026, flute: 0.036, reed: 0.042, box: 0.045, over: 0.016, tamb: 0.012, block: 0.02, clap: 0.016, boing: 0.06, xylo: 0.06 },
   bar: (2 * JUMP_VY) / GRAVITY,
-  pace: { ballad: 1, romp: 1, prowl: 1, dash: 1, recap: 0.8 },
+  pace: { ballad: 1, romp: 1, prowl: 1, dash: 1, recap: 0.8, scamper: 4 / 3 },
   swing: 0.58,
   ahead: 0.35,
   lead: { round: 0.45, sign: 0.25 },
@@ -62,6 +65,7 @@ const WAVES = {
   flute: [1, 0.2, 0.2, 0.05, 0.03],
   reed: [1, 0.8, 0.62, 0.5, 0.36, 0.3, 0.2, 0.16, 0.1, 0.08, 0.05, 0.04],
   box: [1, 0.06, 0, 0.2, 0, 0.05],
+  xylo: [1, 0.04, 0.34, 0, 0.06, 0.1],
 };
 
 // A note's name as a step of the scale, counted from C0, seven to an octave; and a step's pitch (Hz): C major's,
@@ -134,6 +138,29 @@ const DASH = {
 };
 // The recap's eight: long notes that come down a step at a time and say no more than they must.
 const RECAP = ['E5:4 G5:4', 'D5:6 B4:2', 'C5:4 E5:4', 'B4:6 -:2', 'A4:4 C5:4', 'G4:4 C5:4', 'A4:2 C5:2 F5:4', 'D5:6 -:2'];
+// The scamper's, eight even eighths to a bar. A: the squirrel's chatter (three quick notes on one pitch, then
+// off it and back), the same a step lower, a run up the scale as it runs up its tree, two hops at the top, and
+// it stops dead. B: its middle part, on tiptoe in the minor, written where the bassoon plays it (the xylophone
+// an octave over it), with a chatter where it stops to listen. A2: the chatter as it comes back last, reaching
+// higher, with no stop before its end.
+const SCAMPER = {
+  A: ['G5 G5 G5 E5 G5 C6 G5:2', 'F5 F5 F5 D5 F5 B5 G5:2', 'D5 E5 F5 G5 A5 B5 C6 D6', 'E6:2 C6:2 -:4',
+    'G5 G5 G5 E5 G5 C6 G5:2', 'A5 A5 A5 F5 A5 C6 A5:2', 'D6 C6 B5 A5 G5 F5 E5 D5', 'C5:2 C6:2 -:4'],
+  B: ['A3:2 C4:2 E4:2 C4:2', 'A3:2 C4:2 E4 E4 E4:2', 'D4:2 F4:2 A4:2 F4:2', 'E4 E4 E4:2 -:4',
+    'A3:2 C4:2 E4:2 C4:2', 'D4:2 F4:2 A4 A4 A4:2', 'G3 A3 B3 C4 D4 E4 F4 G4', 'B4:2 D5:2 -:4'],
+  A2: ['G5 G5 G5 E5 G5 C6 E6:2', 'F5 F5 F5 D5 F5 B5 D6:2', 'D5 E5 F5 G5 A5 B5 C6 D6', 'E6 D6 C6 B5 C6:2 -:2',
+    'G5 G5 G5 E5 G5 C6 G5:2', 'A5 A5 A5 F5 A5 C6 A5:2', 'D6 C6 B5 A5 G5 F5 E5 D5', 'C5 E5 G5 C6 C6:2 -:2'],
+};
+// ... and what answers where it stops: the pogo's spring, an acorn that tumbles down the chord, the chatter from
+// further up the tree, and three notes up into the tune whenever it begins.
+const UP = '-:5 D5 E5 F5';
+const SCAMPER_REPLY = {
+  intro: ['G5 G5 G5:2 -:4', 'G5 G5 G5:2 - D5 E5 F5'],
+  A: [NONE, NONE, NONE, '-:4 ~C3:2 -:2', NONE, NONE, NONE, '-:4 G4 E4 C4:2'],
+  B: [NONE, NONE, NONE, '-:4 E6 E6 E6:2', NONE, NONE, NONE, UP],
+  A2: [NONE, NONE, NONE, '-:6 ~C3:2', NONE, NONE, NONE, '-:6 ~C3:2'],
+  rest: ['G5 G5 G5:2 -:2 ~C3:2', UP],
+};
 
 // A piece: its parts in their order, each with a chord to a bar (`F/G`: half a bar each). An intro is played
 // once, when the music begins with it; from the next part on it goes round (a `pass` each time). `steps`: the
@@ -141,7 +168,7 @@ const RECAP = ['E5:4 G5:4', 'D5:6 B4:2', 'C5:4 E5:4', 'B4:6 -:2', 'A4:4 C5:4', '
 // the music box plays so many steps over what is written (the prowl's tune is the bassoon's); `tonic`: its scale
 // begins so many steps over C; `relief`: a threat is left for it with a run up; `fresh`: it begins at its top
 // whenever it is taken.
-const THEME = 'C C F G C Am F/G C', ROUND = 'C G Am F C G F/G C', SKIP = 'Dm G Dm C Dm G C/Am Dm';
+const THEME = 'C C F G C Am F/G C', ROUND = 'C G Am F C G F/G C', SKIP = 'Dm G Dm C Dm G C/Am Dm', GALOP = 'C G G C C F G C';
 export const PIECES = {
   ballad: { steps: 6, beat: 3, swing: 0.5, echo: 1 / 2, form: [
     { name: 'intro', chords: 'C G' },
@@ -168,6 +195,13 @@ export const PIECES = {
     { name: 'A1', chords: 'C/F C/G Am/F G', tune: DASH.tune, fig: DASH.fig }] },
   recap: { steps: 8, beat: 2, swing: 0.5, echo: 1 / 4, form: [
     { name: 'A1', chords: 'C G Am Em F C F G', tune: RECAP }] },
+  scamper: { steps: 8, beat: 2, swing: 0.5, echo: 1 / 4, fresh: true, form: [
+    { name: 'intro', chords: 'C G', reply: SCAMPER_REPLY.intro },
+    { name: 'A1', chords: GALOP, tune: SCAMPER.A, reply: SCAMPER_REPLY.A },
+    { name: 'A2', chords: GALOP, tune: SCAMPER.A, reply: SCAMPER_REPLY.A },
+    { name: 'B', chords: 'Am Am Dm Em Am Dm G G', tune: SCAMPER.B, reply: SCAMPER_REPLY.B },
+    { name: 'A3', chords: GALOP, tune: SCAMPER.A2, reply: SCAMPER_REPLY.A2 },
+    { name: 'rest', chords: 'C G', reply: SCAMPER_REPLY.rest }] },
 };
 
 const chord = (name) => { const c = CHORDS[name]; return { name, bass: stepOf(c.bass), alt: stepOf(c.alt), pa: c.pa.map(stepOf), top: stepOf(c.top), st: c.st.map(stepOf) }; };
@@ -222,6 +256,7 @@ const BLOCK = { hi: stepOf('E5'), lo: stepOf('B4') };
 //   x  the habanera: the bass long, short, long, long
 //   y  the bass leaps octaves, an eighth each
 //   q  plain: the bass on one, a string on every other beat
+//   w  the xylophone has the tune (an octave over the bassoon, where that has it too), and the answers
 const all = (who) => ({ intro: who, A1: who, A2: who, B: who, A3: who, rest: who });
 // (the run a mood of threat is left with: up the scale of the mood that follows)
 const RELIEF = run('C5 D5 E5 G5 C6:2');
@@ -250,6 +285,11 @@ export const MOODS = {
   power: { piece: 'dash', shift: 0, wet: 0.1, level: 1, quick: true, brief: true, plays: [all('fiyecj')] },
   // a round's end, under the summary: the recap, a lute alone, dry
   over: { piece: 'recap', shift: 0, wet: 0.05, level: 0.9, brief: true, plays: [all('qm')] },
+  // in the squirrel's hollow tree (the witch's spell `squirrel`): the scamper, the xylophone, dry as a tree is
+  // within. No wood blocks: the woodpecker's knock is a warning, and it is wood on wood too
+  hollow: { piece: 'scamper', shift: 0, wet: 0.06, level: 0.85, plays: [
+    { intro: 'nwa', A1: 'woja', A2: 'wloca', B: 'gwnta', A3: 'wfocja', rest: 'nwa' },
+    { intro: 'nwa', A1: 'wfoja', A2: 'wocja', B: 'gwnta', A3: 'wfocja', rest: 'nwa' }] },
 };
 for (const M of Object.values(MOODS)) for (const P of M.plays) for (const part of Object.keys(P)) { const who = {}; for (const ch of P[part]) who[ch] = true; P[part] = who; }
 
@@ -258,10 +298,12 @@ for (const M of Object.values(MOODS)) for (const P of M.plays) for (const part o
 // Where a life lost is the last door (a tower without her) it is held, and goes on where it was when he is back
 // at the door. With no life left there is none: a round's end has its own tune, and a round that is over begins
 // it anew. A power-up's is over all the others, and is given up a moment before the power-up is (MUSIC.early).
+// In the squirrel's tree nothing of the tower is about: its own, whatever else.
 const witchy = (e) => e.kind === 'witch' || e.kind === 'scissors';
 export function moodOf(world) {
   const pl = world.player;
   if (!pl.alive && !(world.canRetry && world.fairyComes)) return world.canRetry ? 'hold' : null;      // (the good fairy brings him back and it plays on; a door holds it)
+  if (world.hollowed) return 'hollow';
   if (pl.power && pl.powerT > MUSIC.early) return 'power';
   if (world.darkness > 0.5) return 'dark';
   if (world.vault) return 'vault';
@@ -304,7 +346,7 @@ class Music {
     this.ctx = c; this.state = 'off'; this.name = null; this.mood = null; this.gen = null; this.old.length = 0;
     if (!c) return;
     const wave = (h) => { const im = new Float32Array(h.length + 1); im.set(h, 1); return c.createPeriodicWave(new Float32Array(h.length + 1), im); };
-    this.waves = { lute: wave(WAVES.lute), flute: wave(WAVES.flute), reed: wave(WAVES.reed), box: wave(WAVES.box) };
+    this.waves = { lute: wave(WAVES.lute), flute: wave(WAVES.flute), reed: wave(WAVES.reed), box: wave(WAVES.box), xylo: wave(WAVES.xylo) };
     this.mix = c.createGain();
     this.out = c.createGain(); this.out.gain.value = MUSIC.level;
     this.mix.connect(this.out);
@@ -475,6 +517,7 @@ class Music {
       if (W.p) this.pluck('bass', n.s + sh - 7, t, V.bass * 0.7, 0.16);
       if (W.m) this.pluck('lute', n.s + sh, t, V.lute * 1.25, 0.5);
       if (W.b) this.ping(n.s + sh + (W.f ? 7 : P.high), t, with_ ? V.over : V.box, with_ ? 0.2 : 0.32);
+      if (W.w) this.tap(n.s + sh + (W.g ? 7 : 0), t, V.xylo);
     }
     const q = W.i && B.fig && B.fig[s];
     if (q) this.ping(q.s + sh, t, V.box * 0.55, 0.12);
@@ -482,6 +525,7 @@ class Music {
     if (a) {
       if (a.boing) this.boing(a.s + sh, t, V.boing);
       else if (W.b && !W.f && !W.l && !W.g) this.blow(a.s + sh, t, span(P, s, a.n) * 0.88, V.flute * 0.85);
+      else if (W.w) this.tap(a.s + sh, t, V.xylo * 0.8);
       else this.ping(a.s + sh, t, V.box * 0.8, 0.24);
     }
   }
@@ -554,6 +598,19 @@ class Music {
     o.connect(g).connect(this.gen);
     o.start(t); o.stop(t + ring * 6);
     if (this.heard) this.heard('box', f, t, ring, step);
+  }
+  // The xylophone: a bar of wood struck, the mallet's knock in it, and gone at once (a tune of quick notes stays
+  // a row of single ones).
+  tap(step, t, vol) {
+    const c = this.ctx, f = this.freq[step];
+    const o = c.createOscillator(), g = c.createGain(), k = c.createOscillator(), kg = c.createGain();
+    o.setPeriodicWave(this.waves.xylo); o.frequency.value = f; g.gain.value = 0;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.002); g.gain.setTargetAtTime(0, t + 0.002, 0.055);
+    k.type = 'triangle'; k.frequency.setValueAtTime(f * 3, t); k.frequency.exponentialRampToValueAtTime(f * 2, t + 0.01); kg.gain.value = 0;
+    kg.gain.setValueAtTime(0, t); kg.gain.linearRampToValueAtTime(vol * 0.3, t + 0.002); kg.gain.setTargetAtTime(0, t + 0.002, 0.008);
+    o.connect(g).connect(this.gen); k.connect(kg).connect(this.gen);
+    o.start(t); o.stop(t + 0.45); k.start(t); k.stop(t + 0.08);
+    if (this.heard) this.heard('xylo', f, t, 0.055, step);
   }
   // A wood block: a knock that drops to its note at once and is gone (two of them are a hoof's clip-clop).
   knock(step, t, vol) {

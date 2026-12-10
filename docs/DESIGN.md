@@ -858,9 +858,11 @@ is a pool to draw from, not a promise.
   them, bracket fungi, mushrooms that glow, ivy, moss, on the back a
   bunting, chalk drawings, a pair of eyes in a den, an owl's feather
   (`hollow.js` WALL_BITS, FAR_BITS: home low down, the trunk's own
-  in the middle, the owls' at the top). It squeaks as it leaps. It
-  runs up a
-  wall by itself, 300 px/s at the foot and 370 px/s at the top, the
+  in the middle, the owls' at the top). It squeaks as it leaps, and
+  the tree has a music of its own (`music.js` `hollow`: the scamper,
+  a galop a third quicker than a round's, a xylophone with the
+  tune). It runs up a
+  wall by itself, 390 px/s at the foot and 460 px/s at the top, the
   acorn that is the prince in its mouth, and a press is its leap to
   the other wall (0.3 s): the boost's button, a side newly held, a
   key; a press in a leap's last 0.14 s is the next leap. Nothing
@@ -868,14 +870,14 @@ is a pool to draw from, not a promise.
   and throws it across. In its way, every 430 px at the foot and
   every 320 px at the top: stag beetles that walk a stretch of the
   wall up and down (the first four sit still); a woodpecker, whose
-  hole is seen from afar: it knocks when the squirrel is 640 px
+  hole is seen from afar: it knocks when the squirrel is 800 px
   under it, 0.85 s later its beak is through the wall for 1.5 s,
   then it draws back and knocks again; resin, which holds whoever
   runs into it until three taps have torn it free, and after 1.8 s
   the woodpecker's beak comes through the wall there; and at the
   top three owls on stubs: an owl awake hoots when it sees the
   squirrel and flies to the wall the squirrel is on when that is
-  480 px under it (so the leap comes after it has moved), one of
+  600 px under it (so the leap comes after it has moved), one of
   the three sleeps. Acorns hang across the middle in rows of three
   where a leap takes them, a sun each; a third and two thirds of
   the way up the middle one is a heart if he is missing one. A last
@@ -883,7 +885,7 @@ is a pool to draw from, not a promise.
   middle and the boost is a leap to the free wall. A card says LEAP
   with the boost's picture until it has leapt twice; the HUD's
   flames are labelled "leap" and the lives are squirrels' heads.
-  About 178 m and 54 s. The day falls in through the trunk's broken
+  About 178 m and 43 s. The day falls in through the trunk's broken
   top, and at a balcony of Rapunzel's of its own the squirrel comes
   over the rail with the acorn; she sees the crown ("That crown! My
   prince?!"), holds out a walnut ("A big nut for him?"), "Deal!":
@@ -2700,8 +2702,8 @@ false bow on the braid that is a moth and flies up.
 - ✅ The music (`web/src/music.js`; `element/music`; decision log,
   2026-12-03 and two entries of 2026-12-04): no file, as no sound is
   one. A score is written down in `music.js` and played note by note
-  on the game's synthesizer. Five pieces, all on the white keys (the
-  jingles are in C major), a bar of each but the last as long as a
+  on the game's synthesizer. Six pieces, all on the white keys (the
+  jingles are in C major), a bar of the first four as long as a
   bounce on the spot (1.57 s):
   - the ballad, a troubadour's tune in 6/8: the signs' music (title,
     the towers' screen, stats; a music box over the lute rolling) and
@@ -2727,7 +2729,20 @@ false bow on the braid that is a moth and flies up.
   - the recap, a round's end under the summary: sober. A lute alone,
     a fifth slower, a bass note and a string or two to the bar, a
     plain tune in long notes, no echo; it begins when the end's own
-    jingle is over.
+    jingle is over;
+  - the scamper, in the squirrel's hollow tree (the witch's spell
+    `squirrel`; decision log, 2026-12-10, the last entry): a galop,
+    a third quicker than the romp (204 beats a minute, a bar 1.18 s),
+    even eighths. A xylophone has the tune: a squirrel's chatter
+    (three quick notes on one pitch, off it and back), the same a
+    step lower, a run up the scale, two hops at the top, and it stops
+    dead, where the pogo's spring answers or an acorn tumbles down
+    the chord. Its middle part goes on tiptoe in the minor, a bassoon
+    with the tune and the xylophone an octave over it, the chatter
+    answered from further up; then the chatter again, reaching
+    higher, the recorder with it. The lute's oom-pah under it, claps,
+    a tambourine off the beat. No wood blocks: the woodpecker's knock
+    is a warning. 36 bars, round again after 40 s, about a tree.
   What is played where is a mood. A mood of the same piece is taken
   at the next bar line while the tune goes on; a mood of another
   piece leaves this one where it is, and that one goes on where it
@@ -2751,7 +2766,9 @@ false bow on the braid that is a moth and flies up.
   - where the lights are out: the prowl without its tune, a string
     or two go on;
   - the round is over: the recap; MENU or AGAIN leave it on the next
-    beat.
+    beat;
+  - in the squirrel's tree: the scamper, dry, from its top (the
+    scenes before and after it have none), whatever else is about.
   None while a round is counted in, in a scene (the opening story, a
   finale, how it began: those have their own sounds) and when he has
   fallen. A pause holds it, and so does a life lost: it goes on
@@ -3056,7 +3073,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The witch's spell, the son to the rescue | `SPELLS` in `src/spells.js` (`on` false, `?spell=0` or `TUNE='{"spells":{"on":false}}'`: the tower without; `force`, `?spell=son`: one at every balcony where it can be): which spell at which of Rapunzel's balconies on the way is a table (`at`, counted from 0: `[null, 'frog', 'son', null, null, 'frog']`, at about 620, 1070 and 2960 m), beyond it every third from its last (`every`), `order` in turn; when the prince climbs. `SPELLS.son`: cast only where trees stand all the way up it (`forest`; `level.js` treesUp: no cloud up to 15 m above its end); the flight from that balcony's floor to where a stretch's rest begins, 130 m at the least (`min` 13000: about 178 m, two stretches; 6000 is one and 88 m, as the chase of rows was); something every 600 px at the most (`row`; about 575 to 600 as its length falls, ± 24, `jitter`), every sixth a floor across the width counted down from the last (`floors`); 4 suns from row to row along the way through (`suns`, `sunsAt`); a heart 200 px beside a floor's middle if he is missing one (`pad`); a crow between two rows from the third on with a chance of 0.25, 90 to 140 px/s, none by a web (`crowFrom`, `crow`, `crowSpeed`); her balcony at its end fills the hearts and gives 10 suns, no life (`life` false). `SPELLS.son.flight`: the rocket pushes him no faster than 820 px/s (`maxVy`; 1500 in the tower) and leaves him to 0.65 of gravity when he is faster (`brake`); with the flame out he falls at half of gravity and no faster than 520 px/s (`fall`, `sink`); the tank does not run down; the row after a floor has nothing in it (`open` 1); the first 4 things in his way are boughs without thorns (`easy`); the gap between two boughs 296 px at the least at the beginning and 240 px at the end, and up to 80 px more as the boughs' five lengths fall (`gap`, `slack`; `BOUGH_LEN` in `src/platforms.js`: 88, 136, 184, 232, 280 px from the trunk); the way through a thing no further to the side of the last one's than 0.42 of the distance up, and 0.3 of that at the least where the lengths allow (`shift`, `turn`); two boughs or a great web by weights of 6 and 2.5 (`forms`), no web in the first fifth, never two running, a web's middle within 70 px of the picture's (`webFrom`, `webX`); a bramble under a bough with a chance from 0.25 to 0.75 along the flight (`thorny`); turned back from under a bough he comes down at 170 px/s, pricked at 260 px/s, and at a tip, in it by no more than 26 px, he is pushed aside at 300 px/s and cannot steer against it for 0.14 s (`bump`, `knock`, `aside`, `hold`, `graze`). A bough: `boughL`, `boughR` in `src/platforms.js` (46 px thick, its bramble 20 px more, `thickness`, `thorns`; a landing on it throws him up at 760 px/s, `bounce`). The great web: `GREAT_WEB` in `src/enemies.js` (104 px from its middle as drawn, `r`; it catches his head or his chest within 84 px, `holds`; 3 taps tear it, `tugs`; held 2.4 s the spider bites, `bite`; torn, it lets him go upward at 620 px/s, `toss`). The bubble (`SPELLS.son.bubble`): 720 px over the floor he sets out from until he has been 420 px up (`first`), then 430 px over each floor (`over`), 205 px beside the middle on the side away from the way on (`x`), floats on 0.55 s after he is as high as its floor or when his head is 190 px under it (`linger`, `near`), at 820 px/s and up to 1.6 times that, and hangs 250 px beside her balcony's middle and 390 px over its floor at the end (`roof`); the card comes 1.7 s in, when his word is over, and goes when he has burned the rocket for 0.45 s, or after 7 s (`card`). The good fairy's bubble in the air: `FAIRY.clear` in `src/fairy.js` (`world.js` fairyAir). The scenes: `SON` in `src/finale.js` (the son comes into the picture 0.3 s before the tower stands and is down 1.2 s later; at the rescue he looks up for 0.3 s, is at the bubble 0.4 s later, both are down 0.45 s after it bursts, and all that follows is 1.7 s later than in `AGAIN`; he is off 2.4 s after the witch has come) |
 | The witch's spell, the frog and Rapunzel's kiss | `SPELLS.at` in `src/spells.js` (the table of who is cast at which of her balconies, the row above; `?spell=frog` or `TUNE='{"spells":{"force":"frog"}}'`: the frog at every balcony); `SPELLS.frog`: 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m, two stretches, 30 rows; 6000 is one stretch and 88 m, as it was at first); rows 600 px apart at the most (`row`; 580 to 608 as the sub-stage's length falls: his leap is 436 px), every third a floor (`floors`), the others a long perch at a side (`perch` 1.04); 4 suns from row to row, from 250 px over a row to 20 px under the next (`suns`, `sunsAt`); a landing gives back one charge (`refill` 1: what the tongue cost); a crow between two rows from the fifth on with a chance of 0.2, 80 to 120 px/s (`crowFrom`, `crow`, `crowSpeed`; about five in a sub-stage; 0.25 in the long one and 0.4 in the short one were measured as too many); lily pads on its rows (`pond`); its weather a roll as the spell is cast, rain with a chance of 0.4, the golden hour with 0.25, else the tower's own, never the same twice running in a climb (`weather`; `world.js` spellWeather); no bubble ahead (`bubble` null), no life at its end (`life` false); the card 1.7 s in, until the tongue has pulled him, or after 8 s (`card`). The frog: `FIGURES.frog` in `src/player.js` (his leap 0.82 of the pogo's speed, `jump`; he sits 0.24 s on a landing, `crouch`; 136 x 112 px in the picture) and `TONGUE` (it reaches 380 px from his mouth, `reach`, to what is 110 px or more over his feet, `min`, and no more than 170 px to a side of him, `side`; it sticks 50 px in from an end at the least, `end`; flies at 3000 px/s and pulls at 1700 px/s, `out`, `pull`; sets him down 8 px over the thing, `over`; a flick at the air is back after 0.28 s, `miss`; a shield about him for 0.25 s while it pulls, `shield`; it takes suns within 34 px of it, `lick`). The scenes: `FROG` in `src/finale.js` (the cast: he is the round's own 1.1 s after the tower stands, `back`, and says so from 0.15 to 1.1 s; the rescue: he sits on the rail for 0.95 s, `sit`, leaps into her arms in 0.32 s, `up`, the kiss lasts 0.8 s, `kiss`, the prince is down 0.3 s after it, `drop`; she holds him 4 px beside where she stands and 26 px over the floor, `at`; all that follows is 2.1 s later than in `AGAIN`, `wait`) and `FROG_LINES` (three lines each for the witch's word, Rapunzel's call, his "Ribbit?!", her "Oh!", her word for the prince and the witch's "WHO kissed him?!") |
 | The witch's spell, sleep, and the good fairy who catches him | `SPELLS.fairy` in `src/spells.js` (`?spell=fairy` or `TUNE='{"spells":{"force":"fairy"}}'`: at every balcony; in the table at her fourth, `SPELLS.at`): 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m); `catch`: the cushion 208 px wide (`w`; `KIND.cushion` in `src/platforms.js`), the picture follows the sleeper 620 px over its lower edge (`offset`; 520 else) and the cushion keeps 400 px over it (`at`), so he comes down 220 px short of a throw's top and a catch is some 430 px higher than the last; the cushion begins 290 px over the floor the spell is cast on (`start`), goes up no faster than 1400 px/s and never nearer under his feet than 80 px (`rise`, `clear`), its middle no further than 292 px from the picture's (`lim`), steered as the prince is (`MOVE_SPEED` 560 px/s, tilt 820); the fairy's feet 250 px under its top (`under`); he drifts on in his sleep, 130 px/s of his own way in every throw (`drift`: the way he was going, and come down slower to the side than 40 px/s, `still`, toward the picture's middle; 161 px in a throw's 1.24 s, where the cushion's end is 104 px out), and a landing off the cushion's middle adds to it, 340 px/s at its end, which no throw exceeds (`aim`): straight up 40 px out on the side he comes from, back beyond that; a miss when his feet are 320 px under it (`miss`); her sparkle where he will come down from 0.5 s before (`mark`); her word at every seventh catch (`every`, `lines`; `oops` after a miss, `off` at the last); the suns' lane no further than 210 px from the middle, 70 to 170 px to the side from row to row, turning with a chance of 0.3 (`lane`, `sway`, `turn`); a small cloud in a row's lane with a chance of 0.22 in the sky, none in the first three rows (`cloud`, `cloudFrom`); a heart 0.34 and 0.67 of the way up if he is missing one (`hearts`); a z from him every 0.9 s (`z`). Rows 520 px apart at the most (`row`), 5 suns to a row (`suns`), a crow between two rows from the fourth on with a chance of 0.3, 70 to 120 px/s (`crowFrom`, `crow`, `crowSpeed`); a catch gives back 0.34 of a charge (`refill`); no life at its end (`life` false); the card 0.5 s in, until two catches, or after 9 s (`card`). The sleeper: `FIGURES.sleeper` in `src/player.js` (the prince's jump; `adrift`: turned back 64 px before the picture's edge with 0.85 of his way, 130 px/s at the least; `wand`). The scenes: `SLEEP` in `src/finale.js` (the cast: he nods off 0.45 s after her word and hops off the balcony 1.0 s after it, `nod`, `off`; the fairy comes into the picture from 0.5 s before the tower stands and is under him 0.55 s after, `come`, and says so from 0.45 to 1.3 s, `got`; he is the round's own 1.3 s after the tower stands, `back`, on a throw of 900 px/s from her cushion, `toss`; the rescue: he snores for 1.0 s, `snore`, her "Oh!" from 0.15 to 1.15 s, the tickle 0.9 s, `tickle`, a breath of 0.3 s before the sneeze, `choo`, "A-CHOO!" for 0.9 s, `sneeze`; the fairy glides to 290 px beside the balcony and 150 px under its floor in 0.7 s, `spot`, `glide`, says goodbye from 0.9 to 2.0 s after the witch has come and is off at 1.7 s, `bye`, `go`; all that follows is 2.4 s later than in `AGAIN`, `wait`) and `SLEEP_LINES` (three lines each for the witch's word, Rapunzel's call, the fairy's "I've got you!", Rapunzel's "Is he ASLEEP?!", her word for him awake, the witch's scolding and the fairy's goodbye). The bots: `CATCHER` in `dev/sim.js` (how far off the sparkle a kid's and a good bot's cushion may be, 38 and 12 px; a crow seen 900 px above, dodged within 200 px) |
-| The witch's spell, an acorn, and the squirrel in its hollow tree | `SPELLS.squirrel` in `src/spells.js` (`?spell=squirrel` or `TUNE='{"spells":{"force":"squirrel"}}'`: at every balcony among the trees; in no row of the table `SPELLS.at`): cast only where trees stand all the way up it (`forest`), 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m); none of its rows is built (`floors` 0, no suns, no crows). `hollow`: the shaft 192 px from its middle to a wall (`half`; `CHIMNEY.half`), the squirrel's middle 162 px from the shaft's on a wall (`at`), 96 px high (`tall`; `FIGURES.squirrel` in `src/player.js`, a `runner`); it runs up at 300 px/s at the hollow's foot and 370 px/s at its top (`speed`), up to pace in 0.9 s (`start`); a leap takes 0.3 s and keeps 0.9 of its pace up (`leap`, `air`), 44 px over its line in the middle (`arc`); a press in a leap's last 0.14 s is the next leap (`buffer`); a side held further than 0.45 is a press (`steer`); the picture has its feet 300 px over its lower edge (`offset`; 520 else); it begins 70 px over the floor and nothing is in its way for 1000 px (`foot`, `clear`); from the top of one thing to the foot of the next 430 px at the foot and 320 px at the top, ± 40 (`gap`, `jitter`); the next thing on the same wall with a chance of 0.3 (`same`); the first 4 are beetles that sit still (`easy`); beetle, woodpecker, resin by weights of 5, 4, 3, never the same twice running but a beetle (`forms`), no woodpecker before 0.12 of the way up and no resin before 0.25 (`since`); a beetle walks 80 to 220 px up from its place and back at 50 to 90 px/s, and hurts 44 px from the wall, 60 px high (`beetle`); a woodpecker knocks when the squirrel is 640 px under it, its beak is through 0.85 s later, 96 px into the shaft and 40 px high, for 1.5 s, and back for 0.6 s (`pecker`); resin stands 36 px out and is 100 px high, 3 taps tear it, held 1.8 s the beak comes (`resin`); 3 owls 680 px apart, the last 620 px under the way out, one of them asleep; awake one sees the squirrel 800 px under it, makes for its wall 480 px under it, across in 0.4 s, and hurts 84 px from the wall, 92 px over its stub (`owl`); acorns in rows of 3, 84 px apart, where a leap is due, and with a chance of 0.4 between two things on the same wall with 150 px of room, taken within 58 px, a sun each; a heart 0.36 and 0.68 of the way up if he is missing one (`acorns`); the way out 320 px under the sub-stage's last floor, the trunk's broken top 560 px over it (`top`, `rise`); the picture goes over into the day in 0.3 s (`out`); the hollow's back goes by at 0.86 of the pace (`depth`); its word at every ninth leap (`every`, `lines`; `ouch` when hit); no life at its end (`life` false); the card 0.6 s in, until two leaps, or after 9 s (`card`). The scenes: `ACORN` in `src/finale.js` (the cast: the witch speaks to the tower 0.6 s later than in `AGAIN`, `more`; he is an acorn 0.3 s after her word and on the rail 0.7 s after it, `turn`, `up`; the squirrel leaps in from 0.85 to 1.35 s, `come`, says "Mine!" from 1.4 to 2.4 s, `mine`, has him at 1.75 s and is off the rail at 2.3 s, `grab`, `off`; when the tower stands it sits for 0.95 s, `back`, runs for its tree in 0.75 s, `run`, and the picture goes dark over the last 0.4 s, `dusk`; the rescue: out of the light in 0.45 s, `dawn`; Rapunzel's "Oh!" from 0.15 to 1.25 s, her offer from 1.3 to 2.3 s, "Deal!" from 2.35 to 3.15 s, the trade at 2.55 s, the nut and the acorn 0.35 s in the air, the prince down 0.25 s later, `oh`, `swap`, `deal`, `trade`, `fly`, `drop`; the squirrel's goodbye from 0.3 to 1.3 s after the witch has come, off at 1.0 s, `bye`, `go`; all that follows is 2.9 s later than in `AGAIN`, `wait`) and `ACORN_LINES` (three lines each for the witch's word, the squirrel's "Mine!", Rapunzel's call, her "Oh!", her offer, "Deal!", her word for the prince, the witch's scolding and the squirrel's goodbye). The bots: `LEAPER` in `dev/sim.js` (a kid leaps 200 px under what is on its wall and a good bot 240 px, the thumb up to 90 and 30 px off, `near`, `slip`; a cautious one 50 px sooner; away from an owl on its wall within 330 px) |
+| The witch's spell, an acorn, and the squirrel in its hollow tree | `SPELLS.squirrel` in `src/spells.js` (`?spell=squirrel` or `TUNE='{"spells":{"force":"squirrel"}}'`: at every balcony among the trees; in no row of the table `SPELLS.at`): cast only where trees stand all the way up it (`forest`), 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m); none of its rows is built (`floors` 0, no suns, no crows). `hollow`: the shaft 192 px from its middle to a wall (`half`; `CHIMNEY.half`), the squirrel's middle 162 px from the shaft's on a wall (`at`), 96 px high (`tall`; `FIGURES.squirrel` in `src/player.js`, a `runner`); it runs up at 390 px/s at the hollow's foot and 460 px/s at its top (`speed`; 300 and 370 until Simon had played it), up to pace in 0.9 s (`start`); a leap takes 0.3 s and keeps 0.9 of its pace up (`leap`, `air`), 44 px over its line in the middle (`arc`); a press in a leap's last 0.14 s is the next leap (`buffer`); a side held further than 0.45 is a press (`steer`); the picture has its feet 300 px over its lower edge (`offset`; 520 else); it begins 70 px over the floor and nothing is in its way for 1000 px (`foot`, `clear`); from the top of one thing to the foot of the next 430 px at the foot and 320 px at the top, ± 40 (`gap`, `jitter`); the next thing on the same wall with a chance of 0.3 (`same`); the first 4 are beetles that sit still (`easy`); beetle, woodpecker, resin by weights of 5, 4, 3, never the same twice running but a beetle (`forms`), no woodpecker before 0.12 of the way up and no resin before 0.25 (`since`); a beetle walks 80 to 220 px up from its place and back at 50 to 90 px/s, and hurts 44 px from the wall, 60 px high (`beetle`); a woodpecker knocks when the squirrel is 800 px under it, its beak is through 0.85 s later, 96 px into the shaft and 40 px high, for 1.5 s, and back for 0.6 s (`pecker`); resin stands 36 px out and is 100 px high, 3 taps tear it, held 1.8 s the beak comes (`resin`); 3 owls 680 px apart, the last 620 px under the way out, one of them asleep; awake one sees the squirrel 1000 px under it, makes for its wall 600 px under it, across in 0.4 s, and hurts 84 px from the wall, 92 px over its stub (`owl`); acorns in rows of 3, 84 px apart, where a leap is due, and with a chance of 0.4 between two things on the same wall with 150 px of room, taken within 58 px, a sun each; a heart 0.36 and 0.68 of the way up if he is missing one (`acorns`); the way out 320 px under the sub-stage's last floor, the trunk's broken top 560 px over it (`top`, `rise`); the picture goes over into the day in 0.3 s (`out`); the hollow's back goes by at 0.86 of the pace (`depth`); its word at every ninth leap (`every`, `lines`; `ouch` when hit); no life at its end (`life` false); the card 0.6 s in, until two leaps, or after 9 s (`card`). The scenes: `ACORN` in `src/finale.js` (the cast: the witch speaks to the tower 0.6 s later than in `AGAIN`, `more`; he is an acorn 0.3 s after her word and on the rail 0.7 s after it, `turn`, `up`; the squirrel leaps in from 0.85 to 1.35 s, `come`, says "Mine!" from 1.4 to 2.4 s, `mine`, has him at 1.75 s and is off the rail at 2.3 s, `grab`, `off`; when the tower stands it sits for 0.95 s, `back`, runs for its tree in 0.75 s, `run`, and the picture goes dark over the last 0.4 s, `dusk`; the rescue: out of the light in 0.45 s, `dawn`; Rapunzel's "Oh!" from 0.15 to 1.25 s, her offer from 1.3 to 2.3 s, "Deal!" from 2.35 to 3.15 s, the trade at 2.55 s, the nut and the acorn 0.35 s in the air, the prince down 0.25 s later, `oh`, `swap`, `deal`, `trade`, `fly`, `drop`; the squirrel's goodbye from 0.3 to 1.3 s after the witch has come, off at 1.0 s, `bye`, `go`; all that follows is 2.9 s later than in `AGAIN`, `wait`) and `ACORN_LINES` (three lines each for the witch's word, the squirrel's "Mine!", Rapunzel's call, her "Oh!", her offer, "Deal!", her word for the prince, the witch's scolding and the squirrel's goodbye). The bots: `LEAPER` in `dev/sim.js` (a kid leaps 200 px under what is on its wall and a good bot 240 px, the thumb up to 90 and 30 px off, `near`, `slip`; a cautious one 50 px sooner; away from an owl on its wall within 330 px) |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | The endless tower's journey | `JOURNEY` in `src/journey.js` (`on` false, `?journey=0` or `TUNE='{"journey":{"on":false}}'`: the scenery by the height, as it was): twelve woods of 9000 px (`stretch`), one going over into the next in its last 1500 px (`rest`); a wood's row says its sky's height of old (`at`), trees, air, who lives in it (`mul`), who comes in with it (`debut`), weather and wall; the witch herself from 270 m (`witchFrom`); above the woods the tower of old from 265 m on (`upper.at`) at a pace that ends the trees at 1605 m (`upper.treeline`): 0.37 of a metre of old to a metre; what the rows are built of goes with the journey (`built`) |
 | The towers in the menu | `TOWERS.menu` in `src/stages.js` (false since 2026-12-08: the endless climb is the one mode, the screen behind PLAY has no switch, and a kept choice of the towers is not read; true: the switch ENDLESS / TOWERS is back and kept). `PICTURE_TOP` in `src/title.js` (1200 m: how high the endless climb's picture reaches until he has been higher) |
@@ -10787,3 +10804,87 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   busy beside the play or the dangers harder to read, whether the
   glowing mushrooms fit in there, and which pieces he would rather
   not have.
+- **2026-12-10: The squirrel is faster, and its tree has a music of
+  its own** (`element/spell-squirrel`, still not merged;
+  `spells.js` SPELLS.squirrel.hollow `speed`, `pecker.near`,
+  `owl.sees`, `owl.swoops`; `music.js` SCAMPER, PIECES.scamper,
+  MOODS.hollow, tap, moodOf). Simon played the tree with its squeak
+  and its new walls: all of it fits so far. Two things more. The
+  squirrel should be a little faster: it is very slow at the
+  beginning and may well be 30 % faster there (it gets faster toward
+  the end anyway, he thinks). And the music should be another one:
+  it is the round's standard music, where a funny, squirrel-like,
+  quick one should play.
+  - **The pace.** It ran up at 300 px/s at the hollow's foot and
+    370 px/s at its top; now 390 px/s and 460 px/s: 30 % more at the
+    foot as he said, a quarter more at the top, so that it still
+    gets faster on the way up (by 18 %; 23 % before). The gaps
+    between the things on the walls are as they were (430 px at the
+    foot, 320 px at the top), so the leaps come sooner after each
+    other. What warns by the squirrel's distance was moved out by a
+    quarter, so that the warning comes as long beforehand as when he
+    played it: the woodpecker knocks when the squirrel is 800 px
+    under it (640 px before), an owl awake sees it 1000 px under it
+    and makes for its wall 600 px under it (800 px and 480 px). The
+    leap is as long as it was (0.3 s; it climbs 112 px in it now).
+    By the bots, the spell forced at every balcony among the trees
+    (40 runs each, three lives, to 3000 m; as it was and as it is):
+    every one gets up every tree both times, no life lost in one; a
+    tree takes 43 s (54 s); a bold kid is hit 0.15 times to 100 m of
+    tree (0.05) and takes 54 acorns (56), a cautious kid 0.33 times
+    (0.04) and 40 acorns (46); the good ones are not hit (27 and 21
+    leaps a tree, 65 and 55 acorns). Tried beside it: a top of 440
+    px/s (44 s, the kids 0.15 and 0.27) and of 480 px/s (42 s, the
+    same); gaps of 350 px at the top (a cautious kid 0.21). The kids'
+    bots press by a distance and not by a time, so they are a little
+    late at the higher pace: a player sees what comes two and a half
+    seconds before. `identity.sh`: the same five times (no climb has
+    the tree).
+  - **The music.** A sixth piece, the scamper (`PIECES.scamper`), and
+    a mood for it (`MOODS.hollow`), which `moodOf` names for as long
+    as the squirrel is in its tree, whatever else is about. A galop
+    in C: a bar is three quarters of the romp's (1.18 s: 204 beats a
+    minute against 153), its eighths even where the romp's are
+    swung. The tune is a squirrel's: a chatter (three quick notes on
+    one pitch, off it and back), the same a step lower over the
+    dominant, a run up the scale as it runs up its tree, two hops at
+    the top, and it stops dead, as a squirrel does; in the stop the
+    pogo's spring, or an acorn that tumbles down the chord. The
+    middle part goes on tiptoe in A minor, the bassoon with the tune
+    and the lute in single short strings, a chatter where it stops
+    to listen, answered from further up the tree; then the chatter
+    comes back, reaching higher, with no stop before its end. It
+    begins with the chatter alone, twice, and three notes up into
+    the tune. Who plays: a xylophone, new (`tap`: a wave of its own,
+    the fundamental and its twelfth, the mallet's knock in it, gone
+    in a twentieth of a second, so that a row of quick notes stays a
+    row of single ones), has the tune and the answers; the low
+    recorder joins it the second time and the recorder at its pitch
+    the last; the lute's oom-pah, claps on two and four, a
+    tambourine off the beat. No wood blocks, which every round's
+    piece has: the woodpecker's knock is a warning and is wood on
+    wood too. Nearly dry, as a tree is within. 36 bars, round again
+    after 40 s: about a tree, so it is heard once from its top (the
+    scenes before and after the tree have no music, so it always
+    begins with its first bar). The other spells' games have the
+    round's music still.
+    Measured, not heard: 0.0150 RMS and a peak of 0.071 (a round
+    outside 0.0150 and 0.077), no click, on the white keys, every
+    note of the tune as written and in time, 1016 notes a minute (a
+    round outside 744, a power-up 1176); the mood's `level` is 0.85,
+    at 1 it was the loudest of all (0.0177). `music.mjs` (six
+    pieces, eleven moods, the scamper's tune against what is
+    written, the bassoon in its middle part only, its mood on
+    `moodOf`), `squirrel.mjs` (69 steps: the pace, the knock at 800
+    px, the owl at 1000 and 600 px, the mood in the tree and after
+    it) and `sounds.mjs` pass. `web/dev/sounds.html` has its button,
+    `?music=hollow` plays it in any round.
+  Not one note of it was heard here, and the pace was not played:
+  the numbers are the bots'. Simon had two renderings to listen to
+  (the piece alone, and with a tree's sounds over it: the leaps with
+  their squeaks, acorns, the woodpecker, resin, an owl). His to say:
+  whether the pace at the foot is right now and the top not too
+  fast for the thumb, whether the owls and the woodpecker are still
+  seen in time, whether the tune is funny or a nuisance for 43 s,
+  whether the xylophone is heard over the squeaks, and whether the
+  frog, the son and the fairy want a music of their own too.

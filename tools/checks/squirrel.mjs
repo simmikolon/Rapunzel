@@ -14,7 +14,8 @@
 // that leap is safe; two hearts at the most; nothing of the tower's in there, no platform, nobody, nothing to take.
 // Then stepped by hand: the scene in which it is cast (her word, the acorn on the rail, the squirrel out of the
 // trees, "Mine!", it has him, off the rail, down on the floor, the run for its tree) and the round after it: the
-// squirrel at the foot of a wall, in its tree, the picture lower, the HUD's word "leap", the card LEAP; it runs up
+// squirrel at the foot of a wall, in its tree, the picture lower, the HUD's word "leap", the card LEAP, the music's
+// mood its own (music.js `hollow`) and the tower's again after it; it runs up
 // by itself and steering moves nothing; a press is the leap to the other wall, in 0.3 s, and it climbs on in it; a
 // press at the leap's end is the next leap, one earlier is none; a side newly held is a leap, held on it is none;
 // it cannot fall; a beetle costs a heart and throws it across, and nothing more for a moment; passed on the other
@@ -50,8 +51,8 @@ const start = async (page) => {
     g.heldUpdate = g.update; g.update = () => {};
     { const L = g.world.level; if (L.cutPlan) L.cutDone(); if (L.flockPlan) L.flockDone(); L.flockNext = false; L.nextCutY = L.nextFlockY = Infinity; }
     window.step = (n = 1) => { for (let i = 0; i < n; i++) g.heldUpdate.call(g, 1 / 60); };
-    const [flow, finale, spells, player, config] = await Promise.all([import('/src/flow.js'), import('/src/finale.js'), import('/src/spells.js'), import('/src/player.js'), import('/src/config.js')]);
-    window.M = { FLOW: flow.FLOW, ACORN: finale.ACORN, ACORN_LINES: finale.ACORN_LINES, SPELLS: spells.SPELLS, spellAt: spells.spellAt, FIGURES: player.FIGURES, C: config };
+    const [flow, finale, spells, player, config, music] = await Promise.all([import('/src/flow.js'), import('/src/finale.js'), import('/src/spells.js'), import('/src/player.js'), import('/src/config.js'), import('/src/music.js')]);
+    window.M = { FLOW: flow.FLOW, ACORN: finale.ACORN, ACORN_LINES: finale.ACORN_LINES, SPELLS: spells.SPELLS, spellAt: spells.spellAt, FIGURES: player.FIGURES, C: config, moodOf: music.moodOf };
     window.toasts = []; { const w = g.world, say = w.toast; w.toast = function (text, ...more) { window.toasts.push(text); return say.call(this, text, ...more); }; }      // (what the round says, written down)
     window.hurts = []; { const w = g.world, hurt = w.onPlayerHurt; w.onPlayerHurt = function (pl, src) { window.hurts.push(src && src.kind); return hurt.call(this, pl, src); }; }
     window.texts = () => { g.draw(); const out = []; for (const L of g.gfx.all) for (const pool of L.texts.values()) for (const t of pool.list) if (t.visible) out.push(t.text); return out; };
@@ -218,8 +219,9 @@ await first.close();
   check('Rapunzel gave him his hearts and a life at the balcony it was cast at, as ever', j.hearts === 3 && j.lives === up.lives + 1, { lives: j.lives, was: up.lives });
   await page.evaluate(() => window.step(40));
   await shot(page, 'tree-1-foot');
-  const k = await page.evaluate(() => { const g = window.game, w = g.world; const t = window.texts(); return { veil: +w.spell.veil.toFixed(2), leap: t.includes('leap'), card: t.includes('LEAP'), how: t.filter((x) => /leap across|space/.test(x)), tip: w.spell.tip && w.spell.tip.kind }; });
+  const k = await page.evaluate(() => { const g = window.game, w = g.world; const t = window.texts(); return { tune: window.M.moodOf(w), veil: +w.spell.veil.toFixed(2), leap: t.includes('leap'), card: t.includes('LEAP'), how: t.filter((x) => /leap across|space/.test(x)), tip: w.spell.tip && w.spell.tip.kind }; });
   check('the picture has come up out of the dark; the HUD\'s word for the boost is "leap", and a card says LEAP and how', k.veil === 0 && k.leap && k.card && k.how.length === 1, k);
+  check('the music\'s mood in the tree is the squirrel\'s own (music.js moodOf, `hollow`: the scamper)', k.tune === 'hollow', k.tune);
 
   // it runs up by itself; steering moves nothing
   const run = await page.evaluate(() => {
@@ -228,9 +230,9 @@ await first.close();
     const y0 = pl.y; for (let n = 0; n < 30; n++) window.frame(false, 0);
     const y1 = pl.y, x1 = pl.x; R.held = true;      // (a side held from before: no press)
     for (let n = 0; n < 30; n++) window.frame(false, -1);
-    return { up: Math.round(y1 - y0), up2: Math.round(pl.y - y1), x1, x2: pl.x, side: R.side, speed: Math.round(sp.speedAt(pl.y)), state: pl.state };
+    return { up: Math.round(y1 - y0), up2: Math.round(pl.y - y1), x1, x2: pl.x, side: R.side, speed: Math.round(sp.speedAt(pl.y)), table: sp.K.speed.join(), state: pl.state };
   });
-  check('the squirrel runs up its wall by itself, some 300 px/s, and a side held on does not move it', run.up > 120 && run.up < 170 && run.up2 > 120 && run.x1 === 162 && run.x2 === 162 && run.side === 1, run);
+  check('the squirrel runs up its wall by itself, some 390 px/s at the foot (460 at the top), and a side held on does not move it', run.up > 170 && run.up < 215 && run.up2 > 170 && run.x1 === 162 && run.x2 === 162 && run.side === 1 && run.table === '390,460', run);
   // the leap
   const leap = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, sp = w.spell, R = pl.run, K = sp.K;
@@ -253,7 +255,7 @@ await first.close();
     r.back = R.side;
     return r;
   });
-  check('a press is its leap to the other wall: across in 0.3 s (18 frames), over the middle halfway, an arc of 44 px, and it climbs on in it', leap.began && leap.to === -1 && leap.frames >= 18 && leap.frames <= 20 && leap.x === -162 && leap.side === -1 && Math.abs(leap.mid) < 30 && leap.lift >= 40 && leap.lift <= 44 && leap.up > 60 && leap.up < 110 && leap.leaps === 1, leap);
+  check('a press is its leap to the other wall: across in 0.3 s (18 frames), over the middle halfway, an arc of 44 px, and it climbs on in it', leap.began && leap.to === -1 && leap.frames >= 18 && leap.frames <= 20 && leap.x === -162 && leap.side === -1 && Math.abs(leap.mid) < 30 && leap.lift >= 40 && leap.lift <= 44 && leap.up > 85 && leap.up < 140 && leap.leaps === 1, leap);
   check('a press early in a leap is none; a press as it lands is the next leap, back again', leap.early.side === -1 && !leap.early.leap && leap.late.side === -1 && leap.late.leap && leap.late.to === 1 && leap.back === 1, { early: leap.early, late: leap.late, back: leap.back });
   const side = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, sp = w.spell, R = pl.run;
@@ -308,7 +310,7 @@ await first.close();
     return r;
   });
   await shot(page, 'tree-3-woodpecker');
-  check('the woodpecker\'s hole is in the wall from the start and harmless; it knocks when the squirrel is 640 px under it, for 0.85 s, and then its beak is through, 96 px into the shaft', peck.state0 === 'idle' && !peck.box0 && peck.state1 === 'knock' && !peck.box1 && Math.abs(peck.knockAt - 640) < 12 && peck.knockT >= 50 && peck.knockT <= 53 && peck.state2 === 'out' && peck.box2 && Math.abs(peck.box2[1] - peck.box2[0]) === 96, peck);
+  check('the woodpecker\'s hole is in the wall from the start and harmless; it knocks when the squirrel is 800 px under it, for 0.85 s, and then its beak is through, 96 px into the shaft', peck.state0 === 'idle' && !peck.box0 && peck.state1 === 'knock' && !peck.box1 && Math.abs(peck.knockAt - 800) < 12 && peck.knockT >= 50 && peck.knockT <= 53 && peck.state2 === 'out' && peck.box2 && Math.abs(peck.box2[1] - peck.box2[0]) === 96, peck);
   const beak = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, sp = w.spell, R = pl.run, K = sp.K, th = sp.things.find((q) => q.kind === 'pecker');
     // on its wall with the beak out: a heart; and with the beak drawn back, past it for nothing
@@ -408,7 +410,7 @@ await first.close();
     r.woken = { hearts: pl.hearts, by: window.hurts.slice(), awake: z.awake, state: z.state };
     return r;
   });
-  check('three owls at the top; the one awake sees the squirrel 800 px under it and, 480 px under it, makes for the wall the squirrel is on: the other wall is the way past', owl.n === 3 && owl.top && Math.abs(owl.sees - 800) < 12 && owl.state1 === 'sit' && Math.abs(owl.swoops - 480) < 12 && owl.to === owl.mine && owl.safe === -owl.mine && (owl.state2 === 'fly' || owl.state2 === 'wait'), owl);
+  check('three owls at the top; the one awake sees the squirrel 1000 px under it and, 600 px under it, makes for the wall the squirrel is on: the other wall is the way past', owl.n === 3 && owl.top && Math.abs(owl.sees - 1000) < 12 && owl.state1 === 'sit' && Math.abs(owl.swoops - 600) < 12 && owl.to === owl.mine && owl.safe === -owl.mine && (owl.state2 === 'fly' || owl.state2 === 'wait'), owl);
   check('it waits at that wall with its wings out; a leap away, and the squirrel is past it for nothing', owl2.state === 'wait' && owl2.wall === owl2.mine && owl2.past.hearts === 3 && owl2.past.side === -owl2.mine && owl2.past.state === 'after', owl2);
   check('the owl asleep stays on its stub: past it on the other wall for nothing; run into, it costs a heart and is awake, on its stub still', owl2.asleep.hearts === 3 && owl2.asleep.state === 'sit' && owl2.asleep.awake === false && owl2.woken.hearts === 2 && owl2.woken.by.join() === 'owl' && owl2.woken.awake === true && owl2.woken.state === 'sit', { asleep: owl2.asleep, woken: owl2.woken });
 
@@ -479,8 +481,9 @@ await first.close();
   check('when the witch has come the squirrel says goodbye', s7.witch && s7.on && s7.hold === 'nut' && s7.texts.includes(s7.lines.bye), s7);
   const s8 = await see(R.witch + 2.6); await shot(page, 'rescue-8-witch');
   check('... and is off the rail with its nut before her trick; the witch says what she thinks of it', !s8.on && s8.form === 'prince', s8);
-  const end = await page.evaluate(() => { const g = window.game; let n = 0; while (g.scene && n++ < 1500) window.step(1); window.step(3); const w = g.world, pl = w.player; return { mode: g.mode, scene: !!g.scene, who: pl.fig.art, run: !!pl.run, spell: w.spell, offset: w.cam.offset, walls: w.walls, hearts: pl.hearts, lives: w.lives, tops: w.tops, y: Math.round(pl.y / 100) }; });
+  const end = await page.evaluate(() => { const g = window.game; let n = 0; while (g.scene && n++ < 1500) window.step(1); window.step(3); const w = g.world, pl = w.player; return { mode: g.mode, scene: !!g.scene, tune: window.M.moodOf(w), who: pl.fig.art, run: !!pl.run, spell: w.spell, offset: w.cam.offset, walls: w.walls, hearts: pl.hearts, lives: w.lives, tops: w.tops, y: Math.round(pl.y / 100) }; });
   check('then the prince climbs on from the floor under that balcony, about 180 m higher: himself, all his hearts, no life more, the picture and the world as ever', end.mode === 'playing' && !end.scene && end.who === 'prince' && !end.run && end.spell === null && end.offset === null && !end.walls && end.hearts === 3 && end.lives === j.lives - 1 && end.tops === 2 && end.y > 420 && end.y < 470, { end, lives: j.lives });
+  check('... and the music\'s mood is the tower\'s again', end.tune === 'outside', end.tune);
   await shot(page, 'after');
   await page.close();
 }
@@ -534,7 +537,7 @@ await first.close();
     const plain = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 470, seedBase: 1, startM: 200, lives: 3 });
     return { played: run({}), kid: run({ skill: 'kid', policy: 'cautious' }), plain: { spells: plain.spells, squirrel: plain.spellsSquirrel } };
   });
-  check('the simulator\'s bots are made acorns of at 260 m and leap up the tree to its top: every tree begun is climbed, in about 55 s, some 20 to 30 leaps and 40 to 70 acorns each, and the report names the squirrel', sim.played.squirrel === 6 && sim.played.done + sim.played.cut === sim.played.spells && sim.played.done >= 6 && sim.played.ended === 0 && sim.played.time > 40 && sim.played.time < 70 && sim.played.leaps / sim.played.squirrel > 15 && sim.played.leaps / sim.played.squirrel < 40 && sim.played.acorns / sim.played.squirrel > 30 && /the squirrel 6:/.test(sim.played.line || ''), sim.played);
+  check('the simulator\'s bots are made acorns of at 260 m and leap up the tree to its top: every tree begun is climbed, in about 43 s, some 20 to 30 leaps and 40 to 70 acorns each, and the report names the squirrel', sim.played.squirrel === 6 && sim.played.done + sim.played.cut === sim.played.spells && sim.played.done >= 6 && sim.played.ended === 0 && sim.played.time > 35 && sim.played.time < 55 && sim.played.leaps / sim.played.squirrel > 15 && sim.played.leaps / sim.played.squirrel < 40 && sim.played.acorns / sim.played.squirrel > 30 && /the squirrel 6:/.test(sim.played.line || ''), sim.played);
   check('a cautious kid\'s bot gets up it too, with fewer acorns', sim.kid.squirrel > 0 && sim.kid.done + sim.kid.cut + sim.kid.ended === sim.kid.spells && sim.kid.ended === 0 && sim.kid.acorns / sim.kid.squirrel < sim.played.acorns / sim.played.squirrel, sim.kid);
   check('as the game is, no bot meets it: the same climbs without the spell forced cast none of the squirrel\'s', sim.plain.squirrel === 0, sim.plain);
   await page.close();

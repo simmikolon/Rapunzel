@@ -1405,12 +1405,15 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   2026-12-10: the squirrel in the hollow tree** (it runs up the bark
   by itself, a tap is its leap to the other wall; built on
   `element/spell-squirrel`, not merged and in no climb yet:
-  `?at=240&spell=squirrel` casts it, the decision log's last two
+  `?at=240&spell=squirrel` casts it, the decision log's last three
   entries have what was decided and what is his to say; Simon
   played it on the branch: really well done, and from it the
   squirrel squeaks as it leaps and the trunk's walls and back are
   drawn anew, as somebody's home; that was seen here in still
-  pictures only, the squeak not heard). It is written down
+  pictures only, the squeak not heard; he played that too, it fits
+  so far, and from it the squirrel runs 30 % faster at the foot and
+  the tree has a music of its own, a quick galop with a xylophone:
+  measured, and not one note of it heard here). It is written down
   in the plan's last section, `docs/plans/transformations.md`, with
   the other ideas put to him that day for more games (the chimney
   with a fire lit under him, the witch's body swapped for his, the

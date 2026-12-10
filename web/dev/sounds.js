@@ -104,7 +104,7 @@ export const BEDS = [
 export const MUSIC_MOODS = [
   ['the signs: title, towers, stats', 'sign'], ['the treasury', 'vault'], ['a round outside', 'outside'], ['above the trees', 'sky'],
   ['inside the tower', 'inside'], ['a storm', 'storm'], ['the witch is about', 'witch'], ['the lights are out', 'dark'],
-  ['a power-up runs', 'power'], ["a round's end, the summary", 'over'],
+  ['a power-up runs', 'power'], ["a round's end, the summary", 'over'], ["in the squirrel's hollow tree", 'hollow'],
 ];
 // One step of a bed: what `ask` says there is at second t is asked of `audio` (its weather, or `method`).
 export const askBed = (audio, ask, t, method = 'weather') => { const v = ask(t); if (v) audio[method](...v); };

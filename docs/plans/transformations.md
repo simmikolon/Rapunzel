@@ -457,13 +457,14 @@ section, and how it is settled for now:
   a little slower. Only where trees stand all the way up (`forest`,
   as the son's flight).
 - **The verb** is the leap's timing. The squirrel runs up a wall by
-  itself (300 px/s at the foot, 370 px/s at the top), and a press is
+  itself (390 px/s at the foot, 460 px/s at the top; 300 and 370
+  as it was first built), and a press is
   its leap across (0.3 s, keeping nine tenths of its pace): the
   boost's button, a side newly held or a key. Steering does nothing
   else, and the lean and a sliding finger nothing at all. A press in
   the last 0.14 s of a leap is the next leap. Nothing bounces, and
   the picture has its feet lower (300 px over the lower edge), so
-  what comes is seen three seconds before.
+  what comes is seen two and a half seconds before.
 - **It cannot fall.** What sits on a wall costs a heart and throws
   it across to the other wall; a last heart is a life, and the good
   fairy's bubble waits in the shaft's middle, the boost a leap to
@@ -472,14 +473,14 @@ section, and how it is settled for now:
   at the top, nothing for the first 10 m: stag beetles that walk a
   stretch of the wall up and down (the first four sit still); a
   woodpecker, from an eighth of the way up: its hole in the wall is
-  seen from afar, it knocks when the squirrel is 640 px under it,
+  seen from afar, it knocks when the squirrel is 800 px under it,
   0.85 s later its beak is through the wall for 1.5 s, then it draws
   back and knocks again; resin, from a quarter of the way up: it
   holds whoever runs into it until three taps have torn it free, and
   a woodpecker hears the struggle and comes through the wall there
   after 1.8 s; and at the top three owls on stubs, 680 px apart: an
   owl that is awake hoots when it sees the squirrel and flies to the
-  wall the squirrel is on when that is 480 px under it, so the leap
+  wall the squirrel is on when that is 600 px under it, so the leap
   comes after the owl has moved; one of the three is asleep and
   stays where it is.
 - **Acorns** hang across the middle in rows of three where a leap
@@ -507,10 +508,12 @@ section, and how it is settled for now:
   a leap costs nothing), the lives are squirrels' heads.
 
 By the bots, the spell forced at every balcony among the trees (40
-runs each, three lives, to 3000 m): every one gets up every tree, in
-about 54 s; a good bold run leaps 27 times and takes 65 acorns a
-tree and is not hit, a cautious kid leaps 21 times, takes 46 and is
-hit 0.04 times to 100 m of tree. So the bots do not test the tree:
+runs each, three lives, to 3000 m), at the pace it has now: every
+one gets up every tree, in about 43 s (54 s at the first pace); a
+good bold run leaps 27 times and takes 65 acorns a tree and is not
+hit, a cautious kid leaps 21 times, takes 40 and is hit 0.33 times
+to 100 m of tree (0.04 at the first pace). So the bots do not test
+the tree:
 they leap on time by the numbers, and the gaps, the paces and the
 woodpecker's beat are guesses for the thumb to try.
 
@@ -524,8 +527,19 @@ and a chipped lip, the back in flutes, and over both small pieces
 that make the tree somebody's home (a window with curtains, a blue
 door, a pantry, the washing, a picture, a young squirrel in its
 hole, glowing mushrooms, a bunting, chalk drawings, eyes in a den;
-`hollow.js` WALL_BITS, FAR_BITS). The decision log's last entry has
-it. Which balcony it comes at is still his to say.
+`hollow.js` WALL_BITS, FAR_BITS). Which balcony it comes at is
+still his to say.
+
+He played that too (2026-12-10): all of it fits so far. Two more
+things, both built there: the squirrel was very slow at the
+beginning and may well be 30 % faster there (it runs at 390 px/s at
+the foot now and 460 px/s at the top, and the woodpecker's knock and
+the owls' eyes reach a quarter further down, so that their warnings
+come as long beforehand as they did); and the tree had the round's
+music, where a funny, quick, squirrel-like one should play: a piece
+of its own, the scamper, a galop a third quicker than the round's
+with a xylophone (`music.js` `hollow`). The decision log's last
+entry has both.
 
 What this gives the next form: a sub-stage need not be the tower at
 all (`Hollow`: a place drawn over it, with walls of its own, nothing

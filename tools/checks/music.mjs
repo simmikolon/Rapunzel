@@ -12,8 +12,10 @@
 //     notes are the harmonic minor's (no G, and a G sharp is heard); and the tune is as it is written, bar by bar,
 //     in time: the romp's by the recorder outside, the prowl's by the bassoon inside with a bass string an octave
 //     under every note of it, the ballad's on the signs, the dash's with what the music box runs under it, the
-//     recap's by the lute (the romp's and the prowl's eighths are swung: MUSIC.swing); the tower's tune is lower
-//     than the forest's;
+//     recap's by the lute, the scamper's by the xylophone in the squirrel's tree, with the bassoon an octave
+//     under it in its middle part and nowhere else (the romp's and the prowl's eighths are swung: MUSIC.swing; the
+//     scamper's are even, and a third quicker); the tower's tune is lower than the forest's; the squirrel's tree
+//     is busier than a round outside and has no wood blocks (the woodpecker's knock is a warning);
 //   - one voice has the tune at a time: no two recorder notes sound together;
 //   - it goes round: after the last bar the first one after the intro comes again, the intro does not, and the
 //     players take turns;
@@ -31,7 +33,7 @@
 //     goes on without making up for them;
 //   - silent when nobody asks, with MUSIC off (music.on) and with SOUND off (audio.muted);
 //   - which mood a round asks for (moodOf): a power-up, the witch about, a storm, the inside, the treasury, the
-//     dark, the sky;
+//     dark, the sky, the squirrel's tree (that it is asked for in a round is tools/checks/squirrel.mjs);
 //   - in the game: the signs have the signs' mood, the countdown none, a round its place's, a pause holds, a fall
 //     with no life left ends it and the recap follows; a storm, the witch's scissors and a star have theirs;
 //     ?music=0 has none, ?music=inside that mood in a round; MUSIC on the settings' sign switches it and is kept.
@@ -86,7 +88,7 @@ const r = await page.evaluate(async () => {
       if (B.tune && B.reply) B.tune.forEach((x, s) => { if (x) for (let k = s; k < s + x.n; k++) if (B.reply[k]) out.score.bad.push(`${name} bar ${i}: an answer while the tune plays`); });
     }
   }
-  const KNOWN = { ballad: 'ursfblt', romp: 'ondxrsflbatkc', prowl: 'gpebnsatkc', dash: 'fiyecj', recap: 'qm' };
+  const KNOWN = { ballad: 'ursfblt', romp: 'ondxrsflbatkc', prowl: 'gpebnsatkc', dash: 'fiyecj', recap: 'qm', scamper: 'wflgonatcj' };
   for (const [name, M] of Object.entries(MOODS)) {
     const P = PIECES[M.piece];
     if (!P) { out.score.bad.push(`${name}: its piece`); continue; }
@@ -133,6 +135,7 @@ const r = await page.evaluate(async () => {
         if (who.p) { checked++; const n = at('bass'); if (!n || n.step !== x.s + M.shift - 7) wrong.push(`${name} bar ${i}, eighth ${s}: the string under the bassoon`); }
         if (who.m) { checked++; const n = notes.find((q) => q.voice === 'lute' && Math.abs(q.t - t) < 0.01 && q.step === x.s + M.shift); if (!n) wrong.push(`${name} bar ${i}, eighth ${s}: the lute's tune`); }
         if (who.b) { checked++; const n = at('box'); if (!n || n.step !== x.s + M.shift + (who.f ? 7 : P.high)) wrong.push(`${name} bar ${i}, eighth ${s}: the music box`); }
+        if (who.w) { checked++; const n = at('xylo'); if (!n || n.step !== x.s + M.shift + (who.g ? 7 : 0)) wrong.push(`${name} bar ${i}, eighth ${s}: the xylophone`); }
       });
       if (B.fig && who.i) B.fig.forEach((x, s) => {
         const t = dueOf(P, lead, i, s);
@@ -145,7 +148,7 @@ const r = await page.evaluate(async () => {
         const t = dueOf(P, lead, i, s);
         if (!x || t > seconds - 1) return;
         checked++;
-        const n = notes.find((q) => (q.voice === 'box' || q.voice === 'flute' || q.voice === 'boing') && Math.abs(q.t - t) < 0.01);
+        const n = notes.find((q) => (q.voice === 'box' || q.voice === 'flute' || q.voice === 'boing' || (who.w && q.voice === 'xylo')) && Math.abs(q.t - t) < 0.01);
         if (!n || n.step !== x.s + M.shift || (n.voice === 'boing') !== !!x.boing) wrong.push(`${name} bar ${i}, eighth ${s}: the answer`);
       });
     }
@@ -165,10 +168,17 @@ const r = await page.evaluate(async () => {
       turn: inBar(last).some((n) => n.voice === 'box') && !inBar(last).some((n) => n.voice === 'flute') && inBar(first).some((n) => n.voice === 'flute') && !inBar(first).some((n) => n.voice === 'box'),
       // (the swing: the second eighth of a beat comes late)
       swing: (flute[1].t - flute[0].t) / beat };
-    const I = await written('inside', 62), S = await written('sign', 62), D = await written('power', 8), O = await written('over', 18);
-    out.tune.checked += I.checked + S.checked + D.checked + O.checked;
-    out.tune.wrong.push(...I.wrong, ...S.wrong, ...D.wrong, ...O.wrong);
-    out.tune.parts = [W.checked, I.checked, S.checked, D.checked, O.checked];
+    const I = await written('inside', 62), S = await written('sign', 62), D = await written('power', 8), O = await written('over', 18), H = await written('hollow', 48);
+    out.tune.checked += I.checked + S.checked + D.checked + O.checked + H.checked;
+    out.tune.wrong.push(...I.wrong, ...S.wrong, ...D.wrong, ...O.wrong, ...H.wrong);
+    out.tune.parts = [W.checked, I.checked, S.checked, D.checked, O.checked, H.checked];
+    // the squirrel's: nobody plays between two eighths (it is not swung), and in its middle part the xylophone is
+    // an octave over the bassoon
+    const SC = PIECES.scamper, mid = SC.bars.findIndex((b) => b.part === 'B'), t0 = LEAD + mid * SC.bar;
+    const xy = H.notes.filter((n) => n.voice === 'xylo'), inMid = (n) => n.t >= t0 - 0.01 && n.t < t0 + 0.9 * SC.bar;
+    out.hollow = { even: (xy[1].t - xy[0].t) / (SC.bar / 8), eighth: SC.bar / 8,
+      reed: H.notes.filter((n) => n.voice === 'reed' && inMid(n)).map((n) => n.step).join(','), over: xy.filter(inMid).map((n) => n.step - 7).join(','),
+      reedElsewhere: H.notes.filter((n) => n.voice === 'reed' && (n.t < t0 - 0.01 || n.t >= t0 + 8 * SC.bar - 0.01)).length };
     const sf = S.notes.filter((n) => n.voice === 'flute');
     for (let i = 1; i < sf.length; i++) if (sf[i].t < sf[i - 1].t + sf[i - 1].dur - 0.001) out.tune.overlap++;
   }
@@ -353,6 +363,10 @@ const r = await page.evaluate(async () => {
       ['a power-up, the witch about, inside, in the dark', moodOf(world({ player: star(6), enemies: witch, place: { inside: true }, darkness: 0.9 })), 'power'],
       ['a power-up in the treasury', moodOf(world({ player: star(1), vault: {}, place: { inside: true } })), 'power'],
       ["a power-up's last moment", moodOf(world({ player: star(MUSIC.early - 0.1) })), 'outside'],
+      ["in the squirrel's hollow tree", moodOf(world({ hollowed: true })), 'hollow'],
+      ["in the squirrel's tree, whatever else there is", moodOf(world({ hollowed: true, player: star(6), enemies: witch, darkness: 0.9, bg: storm })), 'hollow'],
+      ["in the squirrel's tree, the last heart gone and a life left (the good fairy has it in a moment): it plays on", moodOf(world({ hollowed: true, player: { alive: false }, canRetry: true, fairyComes: true })), 'hollow'],
+      ["in the squirrel's tree, none left", moodOf(world({ hollowed: true, player: { alive: false }, fairyComes: true })), null],
       ['fallen in a tower without the good fairy, with a power-up, a life left: a door, it is held', moodOf(world({ player: star(6, false), canRetry: true, route: {}, fairyComes: false })), 'hold'],
       ['fallen in a tower without her, a life left', moodOf(world({ player: { alive: false }, canRetry: true, route: {}, fairyComes: false })), 'hold'],
       ['fallen in a tower, a life left (the good fairy has him in a moment): it plays on', moodOf(world({ player: { alive: false }, canRetry: true, route: {}, fairyComes: true })), 'outside'],
@@ -482,10 +496,16 @@ ok(M.sign.voices === 'bass box flute lute' && M.vault.voices === 'bass box lute'
 ok(M.inside.tune > 0 && M.inside.tune < M.outside.tune * 0.6, `the tower's tune is not lower than the forest's: ${Math.round(M.inside.tune)} and ${Math.round(M.outside.tune)} Hz in the middle`);
 ok(M.power.notes > M.storm.notes && M.over.notes < M.sign.notes, `how busy: a power-up ${M.power.notes} notes a minute (a storm ${M.storm.notes}), a round's end ${M.over.notes} (the signs ${M.sign.notes})`);
 ok(M.storm.notes > M.outside.notes, `a storm does not drive: ${M.storm.notes} notes a minute, outside ${M.outside.notes}`);
-const B = r.pieces.ballad, R = r.pieces.romp, PR = r.pieces.prowl, DA = r.pieces.dash, RC = r.pieces.recap;
+// (the squirrel's tree: the xylophone's, quicker and busier than a round outside, and no wood blocks, which the woodpecker's knock would be lost in)
+ok(M.hollow.voices === 'bass boing clap flute lute reed tamb xylo', `the squirrel's tree plays ${M.hollow.voices}`);
+ok(M.hollow.notes > M.outside.notes * 1.2, `the squirrel's tree is not busier than a round outside: ${M.hollow.notes} notes a minute, outside ${M.outside.notes}`);
+const B = r.pieces.ballad, R = r.pieces.romp, PR = r.pieces.prowl, DA = r.pieces.dash, RC = r.pieces.recap, SC = r.pieces.scamper;
+ok(SC.steps === 8 && SC.bars === 36 && SC.loop === 2 && Math.abs(SC.bar - R.bar * 0.75) < 1e-9, `the squirrel's piece: ${JSON.stringify(SC)}`);
+const HO = r.hollow;
+ok(Math.abs(HO.even - 1) < 0.02 && HO.eighth < 0.15 && HO.reed !== '' && HO.reed === HO.over && HO.reedElsewhere === 0, `the squirrel's tune: its second note ${f(HO.even, 2)} eighths after the first (an eighth is ${f(HO.eighth, 3)} s), the bassoon in its middle part ${HO.reed}, the xylophone an octave over ${HO.over}, the bassoon elsewhere ${HO.reedElsewhere} times`);
 ok(B.steps === 6 && R.steps === 8 && R.bars === 38 && B.bars === 38 && PR.bars === 38 && DA.bars === 4 && DA.loop === 0 && RC.bars === 8 && RC.bar > R.bar * 1.1, `the pieces: ${JSON.stringify(r.pieces)}`);
 const T = r.tune;
-ok(T.parts.every((n) => n > 10) && !T.wrong.length, `the tunes are not played as written: ${T.parts.join(', ')} notes looked at (outside, inside, the signs, a power-up, a round's end), wrong at ${T.wrong.slice(0, 6).join('; ')}`);
+ok(T.parts.every((n) => n > 10) && !T.wrong.length, `the tunes are not played as written: ${T.parts.join(', ')} notes looked at (outside, inside, the signs, a power-up, a round's end, the squirrel's tree), wrong at ${T.wrong.slice(0, 6).join('; ')}`);
 ok(T.overlap === 0, `${T.overlap} recorder notes sound into the next`);
 ok(T.again && T.turn, `it does not go round as it should: the same bars again ${T.again}, the players take turns ${T.turn}`);
 ok(T.swing > 0.52 && T.swing < 0.67, `the romp's first eighth is ${f(T.swing, 2)} of a beat: not swung`);
@@ -540,6 +560,6 @@ ok(G.storm.tune === 'storm' && G.storm.name === 'storm', `a round in a storm: ${
 ok(G.witch.tune === 'witch' && G.witchPlays.name === 'witch', `the witch's scissors in a round: ${JSON.stringify(G.witch)}, then ${JSON.stringify(G.witchPlays)}`);
 ok(G.power.tune === 'power' && G.powerPlays.name === 'power', `a star in a round: ${JSON.stringify(G.power)}, then ${JSON.stringify(G.powerPlays)}`);
 
-console.log(`five pieces (the ballad, the romp and the prowl ${R.bars} bars of ${f(r.bar, 2)} s, round again after ${Math.round(R.seconds)} s; the dash ${DA.bars}, the recap ${RC.bars} of ${f(RC.bar, 2)} s); ${Object.keys(M).length} moods, ${f(Math.min(...loud))} to ${f(Math.max(...loud))} RMS (the dark ${f(M.dark.rms)}), peaks up to ${f(Math.max(...Object.values(M).map((m) => m.peak)), 3)}; ${T.checked} notes of the tunes as written`);
+console.log(`six pieces (the ballad, the romp and the prowl ${R.bars} bars of ${f(r.bar, 2)} s, round again after ${Math.round(R.seconds)} s; the dash ${DA.bars}, the recap ${RC.bars} of ${f(RC.bar, 2)} s, the scamper ${SC.bars} of ${f(SC.bar, 2)} s, round again after ${Math.round(SC.seconds)} s); ${Object.keys(M).length} moods, ${f(Math.min(...loud))} to ${f(Math.max(...loud))} RMS (the dark ${f(M.dark.rms)}), peaks up to ${f(Math.max(...Object.values(M).map((m) => m.peak)), 3)}; ${T.checked} notes of the tunes as written`);
 if (fails.length) { console.log('FAILED:\n  ' + fails.join('\n  ')); process.exit(1); }
 console.log('music: all good');

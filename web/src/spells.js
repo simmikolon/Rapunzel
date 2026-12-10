@@ -214,7 +214,7 @@ export const SPELLS = {
   squirrel: {
     who: 'squirrel',   // the squirrel that has snatched him (player.js FIGURES): it runs up the inside of its tree by itself
     trick: 'acorn',    // her word turns him into an acorn (finale.js acornTop: no trick of her five)
-    min: 13000,        // as the others: 180 m as the tower's stretches lie, a little under a minute of running
+    min: 13000,        // as the others: 180 m as the tower's stretches lie, three quarters of a minute of running
     forest: true,      // cast only where trees stand all the way up it: it is one of them that is climbed, from the inside
     // The game (hollow.js Hollow): the trunk's inside is a narrow shaft, as the chimney's (chimney.js: the same width,
     // and the world's walls as there). The squirrel runs up a wall by itself, as the pogo bounces by itself, and a tap
@@ -225,14 +225,15 @@ export const SPELLS = {
       half: 192,       // from the shaft's middle to a wall (px; chimney.js CHIMNEY.half)
       at: 162,         // its body's middle is so far from the shaft's on a wall (px: 30 from the wall)
       tall: 96,        // ... and it is so high on the wall (px; player.js FIGURES.squirrel `h`)
-      speed: [300, 370],      // it runs up so fast at the hollow's foot, and so fast at its top (px/s),
+      speed: [390, 460],      // it runs up so fast at the hollow's foot, and so fast at its top (px/s; 300 and 370 until Simon had
+                              // played it: very slow at the beginning, 30 % faster there),
       start: 0.9,      // ... up to that pace in so long, from the hollow's floor (s)
       leap: 0.3,       // a leap to the other wall takes so long (s),
       air: 0.9,        // ... it keeps so much of its pace up the wall meanwhile,
       arc: 44,         // ... and is so far over its line in the middle of it (px, for the eye and for what it takes there)
       buffer: 0.14,    // a tap so long before it has landed is kept, and is the next leap (s)
       steer: 0.45,     // a side held further than this (0 to 1) is a press: a tap (not the lean, nor a sliding finger)
-      offset: 300,     // the picture has its feet so high over its lower edge (px; 520 else): what comes is seen 3 s before
+      offset: 300,     // the picture has its feet so high over its lower edge (px; 520 else): what comes is seen 2.5 s before
       foot: 70,        // it begins so high over the hollow's floor (px),
       clear: 1000,     // ... and nothing is in its way for so far from there
       gap: [430, 320], // from the top of one thing in its way to the foot of the next: so far at the hollow's foot, so far at its top (px),
@@ -247,7 +248,8 @@ export const SPELLS = {
       // a woodpecker, outside: its hole in the wall is seen from afar; it knocks when the squirrel is `near` under it,
       // `knock` s later its beak is through the wall and across a quarter of the shaft, `out` s long, then it draws
       // back for `back` s and knocks again
-      pecker: { near: 640, knock: 0.85, out: 1.5, back: 0.6, reach: 96, h: 40 },
+      // (`near`, and the owl's `sees` and `swoops`, are a quarter more since it runs faster: as long beforehand as they were)
+      pecker: { near: 800, knock: 0.85, out: 1.5, back: 0.6, reach: 96, h: 40 },
       // resin that has run down a wall: it holds whoever runs into it until `taps` taps have torn it free. The
       // woodpecker hears it struggle: it knocks at that place, and after `hold` s its beak is through the wall there
       // (a heart, and free). `reach`, `h`: how far it stands out from the wall, how high it is (px)
@@ -257,7 +259,7 @@ export const SPELLS = {
       // it, it makes for the wall the squirrel is on (across in `fly` s, if that is the other one) and waits there with
       // its wings out: the leap away from it comes after that. Asleep it stays where it is. `w`, `h`: what hurts of it
       // (px from the wall, and over its stub)
-      owl: { perches: 3, apart: 680, rest: 620, sees: 800, swoops: 480, fly: 0.4, w: 84, h: 92 },
+      owl: { perches: 3, apart: 680, rest: 620, sees: 1000, swoops: 600, fly: 0.4, w: 84, h: 92 },
       // acorns across the middle of the shaft, a row of `n`, `dx` px apart, where a leap takes them all: where a leap
       // is due, between two things on different walls; and between two on the same wall with the chance `bonus`: a
       // leap there and one back (`room`: only where there is so much room for it, px). One is taken within `r` px of
