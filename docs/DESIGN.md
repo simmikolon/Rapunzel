@@ -10078,7 +10078,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     290 px toward the end (he is 40 wide). With gaps of 300 to
     230 px and 0.5, as the hedges had them, a kid's bot lost a heart
     at every eighth; with these the kids' bots lose one at every
-    twenty-fourth thing (10 hearts in 12 flights of about 20).
+    twenty-second thing (73 hearts in 80 flights of about 20).
   - **Only where trees stand,** and at her third balcony. A table
     says which spell at which of her balconies now (`SPELLS.at`):
     the frog at her second (620 m) and her sixth (2960 m) as before,
@@ -10118,7 +10118,14 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   8 flights, all to their end, 8 hearts to brambles in them). No
   bot was bitten by a web's spider (they steer past them or tear
   free), and no run ended in a flight. So nobody gets less far, and
-  the son's spell is met by more players, 440 m lower. One baseline
+  the son's spell is met by more players, 540 m lower. The flight
+  measured alone (40 for each bot, from 560 m with three lives, the
+  son's at her second balcony): hits to 100 m 0.03 for a good bold
+  run, 0.08 for a good cautious one, 0.54 and 0.69 for the kids, all
+  of them brambles (2, 6, 30 and 43 hearts); the kids' bots flew
+  into 10 webs and tore free of all ten; lives the good fairy gave
+  back 0, 0, 2 and 2; every flight flown to its end, in 25 to 44 s.
+  One baseline
   set anew on purpose, the outside's good bold run by one life:
   median 1500 m, the report's cap (1232 m), mean 1161 m (1112 m),
   21 of 40 at the cap (13), hits to 100 m 0.60 (0.67); 25 flights,
