@@ -35,7 +35,12 @@ const open = async (context, query = '', save = null, until = null) => {
   await page.waitForFunction((m) => window.game && window.game.gfx && (m ? window.game.mode === m : true), until, { timeout: 60000 });
   return page;
 };
-const mode = async (page, m, timeout = 30000) => { await page.waitForFunction((m) => window.game.mode === m, m, { timeout }); await page.waitForTimeout(120); };      // (and the watch has seen it)
+// (... and the watch has seen it: its clock is the page's, which is behind where a frame takes long)
+const mode = async (page, m, timeout = 30000) => {
+  await page.waitForFunction((m) => window.game.mode === m, m, { timeout });
+  await page.waitForFunction((m) => !window.__modes || window.__modes[window.__modes.length - 1] === m || window.game.mode !== m, m, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(120);
+};
 const kept = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
 // A logical point of the picture as the browser's client coordinates; a tap on a zone, by its id.
 const client = (page, x, y) => page.evaluate(async ([x, y]) => { const r = window.game.canvas.getBoundingClientRect(), { H } = await import('/src/config.js'); return { x: r.left + (x / 768) * r.width, y: r.top + (y / H) * r.height }; }, [x, y]);

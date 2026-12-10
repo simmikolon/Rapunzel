@@ -1,4 +1,4 @@
-import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY } from './config.js';
+import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY, MAX_HEARTS } from './config.js';
 import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
 import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice, Wisp, Imp, Gingerbread, Snapper, Cuckoo, Broom, StarSprite } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
@@ -14,6 +14,7 @@ import { stageAt, stagePacing, STAGES } from './stages.js';
 import { layLessons, LESSONS, BOUNCE_REACH } from './lessons.js';
 import { TILE_H } from './art/tiles.js';
 import { FLOW } from './flow.js';
+import { SPELLS, spellAt } from './spells.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
 // one or two platforms picked from fixed slots: a branch on the left tree,
@@ -369,6 +370,8 @@ export class Level {
     this.rngSnap = rng;          // the snapping plants
     this.rngFlow = rng;          // the endless tower's casts and who of a row's candidates stands (flow.js)
     this.rngVisit = rng;         // which room is behind a door of the endless tower, where its door out is, whether it has a treasury (flow.js `visit`)
+    this.rngSpell = rng;         // the witch's spells: the rows of a sub-stage of their own (spells.js)
+    this.spell = null;           // the witch's spell whose sub-stage is being built and climbed: { kind, from, to, rows, i }, or null (planSpell)
     this.visit = null;           // the room he is in behind a door of the endless tower (enterVisit), or null
     this.forceVisit = null;      // dev: every door leads into this room (a key of VISITS)
     this.top = null;             // Rapunzel's balcony in the endless tower, the next one (flow.js `top`): { n: the how-manieth he reaches in this climb, i: which of the heights, due, floorY, end }; null: the tower has none
@@ -618,6 +621,7 @@ export class Level {
     this.visitLast = null;
     this.visitN = 0;
     this.top = FLOW.top && FLOW.on && !this.route ? { n: 1, i: 0, due: topDue(0), floorY: 0, end: null } : null;      // (flow.js `top`: Rapunzel's balcony, the first one)
+    this.spell = null;           // (spells.js: the witch has cast none)
     this.flowY = 0;              // the height the budget was last counted up to
     this.flowLast = null;        // the kind that stood last (not the same again if another is there)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
@@ -821,11 +825,16 @@ export class Level {
   // He has been on her balcony and is on the floor under it again (world.js passTop): the witch has made the tower
   // higher, and its rows go on from that floor (it was a rest's: no second one, and no door right above it). The
   // next top is further above this one than this one was above the last.
+  // (The witch's spell, spells.js: where one is due, the rows from that floor are its sub-stage's, up to a balcony
+  // of Rapunzel's of its own, `extra`, which stands where the sub-stage ends and is no one of the row of hers: the
+  // one after it is due where it would have been.)
   passTop(gap) {
-    const tp = this.top, F = FLOW.top, y = tp.floorY;
+    const tp = this.top, F = FLOW.top, y = tp.floorY, kind = this.spellDue(), i = tp.extra ? tp.i : tp.i + 1;
     this.endNext = null;
     this.restartFrom(y, gap);
-    this.top = { n: tp.n + 1, i: tp.i + 1, due: Math.max(topDue(tp.i + 1), y + F.gap * 0.6), floorY: 0, end: null };
+    this.spell = kind ? this.planSpell(kind, y) : null;
+    this.top = kind ? { n: tp.n + 1, i, extra: kind, due: this.spell.to, floorY: 0, end: null }
+      : { n: tp.n + 1, i, due: Math.max(topDue(i), y + F.gap * 0.6), floorY: 0, end: null };
     if (this.gates) this.nextGateY = Math.max(this.nextGateY, y + 2000);
     return this.top;
   }
@@ -836,7 +845,11 @@ export class Level {
     const tp = this.top, F = FLOW.top;
     if (!tp) return 0;
     if (tp.end && !after) return tp.end.door.y;
-    const due = tp.end ? Math.max(topDue(tp.i + 1), tp.floorY + F.gap * 0.6) : tp.due, rest = PACE_CYCLE - PACE_BREATHER;
+    if (tp.extra && !tp.end) return tp.due + F.doorGap;      // (a spell's own balcony: over its sub-stage's last floor)
+    const kind = tp.end ? this.spellDue() : null;
+    if (kind) return this.spellEnd(tp.floorY, kind) + F.doorGap;      // (a spell is cast at the one that stands: the next is its sub-stage's)
+    const i = tp.extra ? tp.i : tp.i + 1;
+    const due = tp.end ? Math.max(topDue(i), tp.floorY + F.gap * 0.6) : tp.due, rest = PACE_CYCLE - PACE_BREATHER;
     let floor = Math.floor(due / PACE_CYCLE) * PACE_CYCLE + rest;
     if (floor + PACE_BREATHER <= due) floor += PACE_CYCLE;
     return Math.max(floor, due) + F.doorGap;
@@ -844,6 +857,96 @@ export class Level {
   // What stood of the top is gone (he went through a door under it and the world cleared the rows): it is built
   // again when he is outside once more.
   clearTopEnd() { if (this.top) { this.top.end = null; this.top.floorY = 0; this.endNext = null; } }
+
+  // --- The witch's spells (spells.js) -----------------------------------------------
+  // The spell that is cast at the top that stands or is waited for: its kind, or null. None at a balcony that ends
+  // a spell's own sub-stage, and none where Lord Springalot climbs the tower himself.
+  spellDue() { const tp = this.top; return tp && !tp.extra && !this.spell && this.world.who === 'prince' ? spellAt(tp.i) : null; }
+  // Where the sub-stage of a spell ends that is cast on the floor at y: on the floor a stretch's rest begins with,
+  // `min` above y at the least. (So the tower's own rows go on from a rest up there, and its stretches, the woods of
+  // its journey and the balconies after it are where they would have been.)
+  spellEnd(y, kind) {
+    let to = Math.floor(y / PACE_CYCLE) * PACE_CYCLE + PACE_CYCLE - PACE_BREATHER;
+    while (to < y + SPELLS[kind].min) to += PACE_CYCLE;
+    return to;
+  }
+  // The sub-stage's plan, from the floor at `from`: its rows from the lowest, each { y, floor: across the width,
+  // side: a perch's (-1 left, 1 right), x: where one stands on it, about }. Every `floors`-th is a floor, counted
+  // down from the last, which is the one under Rapunzel's balcony; the perches take sides in turn.
+  planSpell(kind, from) {
+    const S = SPELLS[kind], r = this.rngSpell, to = this.spellEnd(from, kind), n = Math.max(2, Math.ceil((to - from) / S.row)), step = (to - from) / n;      // (rows `row` apart at the most)
+    const rows = [];
+    let side = r.sign();
+    for (let k = 1; k <= n; k++) {
+      const floor = (n - k) % S.floors === 0;
+      if (!floor) side = -side;
+      rows.push({ y: k === n ? to : Math.round(from + k * step + r.range(-S.jitter, S.jitter)), floor, side: floor ? 0 : side, x: floor ? 0 : side * 235 });
+    }
+    for (let k = 0; k < n - 1; k++) if (rows[k].floor) rows[k].x = rows[k + 1].side * S.pad;      // (a floor is left on the side of the perch above it)
+    return { kind, from, to, rows, i: 0 };
+  }
+  // The next row of the witch's spell's sub-stage (the son's chase: laid for a rocket; the frog's: for his tongue,
+  // with a pond's lily pads and rushes on it). A floor across the width
+  // or a long perch at a side, a rocket's hop above the last (the tongue's pull); suns from it up to the next row along the way that
+  // is flown; on a floor a heart if he is missing one; crows in the way further up. Nothing crumbles, nothing is small, no door, no power-up. The last row is the floor under
+  // Rapunzel's balcony, and the balcony is built over it as over any top's (makeRow, `endNext`).
+  makeSpellRow() {
+    const sp = this.spell, S = SPELLS[sp.kind], r = this.rngSpell, row = sp.rows[sp.i], next = sp.rows[sp.i + 1], y = row.y, tp = this.top;
+    const sky = this.place.sky && cloudAmount(y) >= 0.5, platforms = [];
+    const slots = row.floor ? floorLayout(y, this.place).split('+') : [sky ? (row.side < 0 ? 'cloudL' : 'cloudR') : row.side < 0 ? 'branchL' : 'branchR'];
+    for (const slot of slots) {
+      const opts = {};
+      let kind = slot;
+      if (slot.startsWith('cloud')) {
+        const lane = slot[5];
+        kind = 'cloud';
+        opts.phase = r.range(0, 6.28); opts.variant = r.int(0, 1); opts.size = 'wide'; opts.cloud = 'thick';
+        opts.x = lane === 'L' ? -160 + r.range(-20, 20) : lane === 'R' ? 160 + r.range(-20, 20) : r.range(-60, 60);
+      } else {
+        opts.len = 'long'; opts.lenScale = row.floor ? 1.08 : S.perch;
+        opts.variant = r.int(0, 5); opts.style = treeStyleIndexAt(y);
+        opts.tint = r.pick([null, null, '#f2ece4', '#e4ddd2', '#d8d4cc', '#e8e0d0']);
+      }
+      const p = new Platform(kind, y + (slots.length > 1 ? r.int(-12, 12) : 0), opts);
+      if (S.pond) p.pond = 1 + r.int(0, 9999);      // (the frog's: lily pads and rushes on it, world.js drawPond)
+      platforms.push(p);
+      this.world.platforms.push(p);
+    }
+    if (!row.floor) row.x = platforms[0].x;
+    this.lastSafeY = y; this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
+    this.netY = y + NET;
+    sp.i++; this.rowIndex++;
+    if (!next) {
+      // the sub-stage's end: Rapunzel's balcony over this floor, in the middle, as at any top of the endless tower
+      let gap = FLOW.top.doorGap;
+      const f = Platform.layerFactor('bower'), rest = y - FLOW.top.shown, B = STAGES.topBelow;
+      const ly = Platform.worldToLayer(y + gap, f, rest);
+      gap += Math.round((ly + B) / TILE_H) * TILE_H - B - ly;
+      for (const p of platforms) { p.under = true; p.rest = true; }
+      tp.floorY = y;
+      this.restFloor = this.stretchAt(y + gap).id; this.restFloorY = y;      // (it is that rest's floor: the tower's rows lay no second one)
+      this.nextLayout = null;
+      this.endNext = 'bower';
+      this.nextY = y + gap;
+      return;
+    }
+    this.nextY = next.y;
+    // suns along the way up to the next row
+    for (let j = 1; j <= S.suns; j++) {
+      const t = j / (S.suns + 1);
+      this.world.pickups.push(new Sun(lerp(row.x, next.x, t * t * (3 - 2 * t)), lerp(y + S.sunsAt[0], next.y + S.sunsAt[1], t) + Math.sin(t * Math.PI) * S.sunsAt[2], r));
+    }
+    if (row.floor && this.world.player.hearts < MAX_HEARTS) {
+      // a heart on the floor's other side if he is missing one (`pad`: what lies on such a floor, for whoever looks for it)
+      for (const p of platforms) p.pad = true;
+      const h = new Heart(-row.x, y + 96, this.rngHearts); h.pad = true;
+      this.world.pickups.push(h);
+    }
+    // a crow in the way (the rocket goes through it), not near the end
+    if (sp.i >= S.crowFrom && sp.i < sp.rows.length - 1 && r.chance(S.crow)) {
+      this.world.enemies.push(new Crow(r.range(-W / 2 + 80, W / 2 - 80), lerp(y, next.y, r.range(0.45, 0.65)), r.sign(), r.range(S.crowSpeed[0], S.crowSpeed[1]), 0, this.child(r)));
+    }
+  }
 
   // Is row height y in a dark stretch? And how dark is it at a height (0 to 1)?
   inDark(y) { return this.darks.some((d) => y >= d.from && y <= d.to); }
@@ -1190,6 +1293,7 @@ export class Level {
   }
 
   makeRow() {
+    if (this.spell && this.endNext !== 'bower') return this.makeSpellRow();      // (the witch's spell: its sub-stage's own rows, spells.js)
     const r = this.rng;
     const T = this.tierOf(this.nextY);
     const y = this.nextY;

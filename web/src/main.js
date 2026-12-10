@@ -336,7 +336,7 @@ class Game {
   loadSave() {
     try {
       const s = JSON.parse(platform.storage.get(STORAGE_KEY) || platform.storage.get(LEGACY_STORAGE_KEY) || '{}');
-      this.allBests = { prince: { outside: s.best || 0, inside: s.bestInside || 0, stages: s.bestStages || 0, tops: +s.tops || 0 }, lord: { outside: +(s.lord && s.lord.best) || 0, inside: +(s.lord && s.lord.bestInside) || 0, stages: +(s.lord && s.lord.bestStages) || 0, tops: +(s.lord && s.lord.tops) || 0 } };
+      this.allBests = { prince: { outside: s.best || 0, inside: s.bestInside || 0, stages: s.bestStages || 0, tops: +s.tops || 0, way: +s.way || +s.tops || 0 }, lord: { outside: +(s.lord && s.lord.best) || 0, inside: +(s.lord && s.lord.bestInside) || 0, stages: +(s.lord && s.lord.bestStages) || 0, tops: +(s.lord && s.lord.tops) || 0, way: +(s.lord && (s.lord.way || s.lord.tops)) || 0 } };
       // (what a save from before the towers chose to climb, and who, is not read: the title offers the towers and
       // the prince; nor its best height in the twenty stages, which no tower's is)
       const tw = s.tw || {}, list = (a) => (Array.isArray(a) ? a.map((v) => +v || 0) : []);
@@ -357,8 +357,8 @@ class Game {
     } catch (_) { this.allBests = { prince: { outside: 0, inside: 0, stages: 0, tops: 0 }, lord: { outside: 0, inside: 0, stages: 0, tops: 0 } }; }
   }
   save() {
-    const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined, tops: L.tops || undefined } : undefined;
-    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, tops: P.tops || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: TOWERS.menu ? (this.endlessOn ? 1 : 0) : undefined, w: this.endless.weather } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, ctl: this.asked ? 1 : undefined, learned: this.learned ? 1 : undefined, tips: (!this.learned && Object.keys(this.taught).join(',')) || undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
+    const P = this.allBests.prince, L = this.allBests.lord, lord = L.outside || L.inside || L.stages ? { best: L.outside || undefined, bestInside: L.inside || undefined, bestStages: L.stages || undefined, tops: L.tops || undefined, way: L.way || undefined } : undefined;
+    try { platform.storage.set(STORAGE_KEY, JSON.stringify({ best: P.outside, bestInside: P.inside || undefined, bestStages: P.stages || undefined, tops: P.tops || undefined, way: P.way || undefined, lord, tw: this.towers.open > 1 || this.towers.best.length ? { n: this.towers.open, b: this.towers.best, s: this.towers.stars, t: this.towers.time, u: this.towers.suns } : undefined, en: this.endlessOpen ? { on: TOWERS.menu ? (this.endlessOn ? 1 : 0) : undefined, w: this.endless.weather } : undefined, story: this.seenStory ? 1 : undefined, storyAt: this.storyAt || undefined, origin: this.seenOrigin ? 1 : undefined, ctl: this.asked ? 1 : undefined, learned: this.learned ? 1 : undefined, tips: (!this.learned && Object.keys(this.taught).join(',')) || undefined, set: this.settings.toSave() })); } catch (_) { /* ignore */ }
   }
   recordBest() {
     this.isNewBest = this.world.heightM > this.best || this.bestBeaten;
@@ -372,10 +372,12 @@ class Game {
   // He has landed on Rapunzel's balcony on the way up the endless tower (flow.js `top`): how often in one climb at
   // the most is kept beside the best height, and the towers' screen shows it. (A visit with a helper that makes
   // the round another one keeps none, as the stats count nothing then: ?at=600&reached=3.)
+  // (`way`: how many of her balconies on the way that was, for the picture's stars: one that ends a spell of the
+  // witch's, spells.js, is reached too and is none of those. A save from before the spells has the one number.)
   keepTops() {
-    const w = this.world;
-    if (w.route || !this.stats.on || w.tops <= (this.bests.tops || 0)) return;
-    this.bests.tops = w.tops; this.save();
+    const w = this.world, B = this.bests;
+    if (w.route || !this.stats.on || (w.tops <= (B.tops || 0) && w.topsWay <= (B.way || 0))) return;
+    B.tops = Math.max(B.tops || 0, w.tops); B.way = Math.max(B.way || 0, w.topsWay); this.save();
   }
 
   // The F key: the four combinations of the two effects, one after the other.
@@ -710,7 +712,8 @@ class Game {
           // he has landed on Rapunzel's balcony: the tower is climbed, its finale takes the world over
           this.topDue = false;
           // (in the endless tower it is a top on the way, flow.js `top`: the shorter scene, and the round goes on)
-          if (!this.world.route) { this.showFinale({ live: true, again: this.world.tops, gift: this.world.topGift, next: Math.round(this.world.level.topGuess(true) / 100), trick: this.dev.trick }); break; }
+          // (the witch's spell, spells.js: `spell`, one is cast at this balcony; `rescue`, this balcony ends one)
+          if (!this.world.route) { const w = this.world, tp = w.level.top; this.showFinale({ live: true, again: w.tops, gift: w.topGift, next: Math.round(w.level.topGuess(true) / 100), trick: this.dev.trick, spell: w.level.spellDue(), rescue: w.spell && tp && tp.extra ? w.spell.kind : null }); break; }
           const tower = this.world.level.stage.tower + 1, stars = this.climbed(tower);
           this.showFinale({ tower, live: true, trick: this.dev.trick, stars });
           break;

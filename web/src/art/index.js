@@ -41,6 +41,7 @@ import { buildCuckoo } from './cuckoo.js';
 import { buildBroom } from './broom.js';
 import { buildStarSprite } from './starsprite.js';
 import { buildFinale } from './finale.js';
+import { buildFrog } from './frog.js';
 import { buildXmas } from './xmas.js';
 import { buildOrigin } from './origin.js';
 
@@ -91,6 +92,7 @@ export function buildAllArt() {
     broom: buildBroom(),
     starsprite: buildStarSprite(),
     finale: buildFinale(),
+    frog: buildFrog(),
     xmas: buildXmas(),
     origin: buildOrigin(),
   };

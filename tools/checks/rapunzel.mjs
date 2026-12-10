@@ -45,6 +45,9 @@ const start = async (page) => {
     { const L = g.world.level; if (L.cutPlan) L.cutDone(); if (L.flockPlan) L.flockDone(); L.flockNext = false; L.nextCutY = L.nextFlockY = Infinity; }
     window.step = (n = 1) => { for (let i = 0; i < n; i++) g.heldUpdate.call(g, 1 / 60); };
     const [flow, finale, hud, world] = await Promise.all([import('/src/flow.js'), import('/src/finale.js'), import('/src/hud.js'), import('/src/world.js')]);
+    // (Rapunzel on the way as she is without the witch's spells, spells.js: with them every second of her balconies
+    // has another scene and a sub-stage after it, which tools/checks/spell.mjs goes through)
+    (await import('/src/spells.js')).SPELLS.on = false;
     window.M = { FLOW: flow.FLOW, AGAIN: finale.AGAIN, AGAIN_LINES: finale.AGAIN_LINES, summaryPlan: hud.summaryPlan, POP: world.POP };
     // what is on screen in words
     window.texts = () => { g.draw(); const out = []; for (const L of g.gfx.all) for (const pool of L.texts.values()) for (const t of pool.list) if (t.visible) out.push(t.text); return out; };

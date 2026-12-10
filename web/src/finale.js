@@ -10,6 +10,7 @@ import { drawWord, wordWidth } from './art/logo.js';
 import { BALCONY, RAPUNZEL_H } from './art/finale.js';
 import { FIGURES } from './player.js';
 import { PAL as C } from './palette.js';
+import { drawBubbled, SPELLS } from './spells.js';
 
 // A tower's finale (docs/plans/towers.md), told in the game's own world as
 // the opening story is (story.js), and ending where that one ends.
@@ -133,6 +134,64 @@ export const AGAIN_LINES = {
   call: ['Rescue me!', 'Not again!', 'Hurry!', 'Even higher?!', 'See you up there!', "I'll wait for you!"],
   answer: ['On my way!', 'Here I come!', 'Up I go!', 'Wait for me!', 'Higher it is!', "I'll be back!"],
 };
+// The witch's spell at a top on the way (spells.js), `son`: what its two scenes have that AGAIN's does not.
+// The cast (`spell`): her bubble does not bring the prince down again. It goes up with the tower's top and out of
+// the picture, he calling from in there; and when the tower stands Lord Springalot comes up from under the picture
+// on his rocket and comes down on the floor under where the balcony was: he is the round's own from there.
+// The rescue (`rescue`): the balcony at the chase's end, the bubble by its roof. The son lands on the balcony as
+// the prince does, looks up, his rocket takes him up to the bubble and it bursts; the prince drops onto the
+// balcony beside him and they hop for joy. All that follows is as ever, `wait` later: Rapunzel's word, the ribbon,
+// the witch; then the son says goodbye and is off on his rocket before her trick, which is the prince's again.
+export const SON = {
+  cry: [-1.0, 0.75],        // the prince calls from the bubble: from .. to (s after the tower begins to grow: before it, between the witch's two lines)
+  come: -0.3, fly: 1.2,     // the son comes into the picture (s after the tower stands), and is down on the floor so long after
+  over: 280,                // ... having flown so far over that floor (px)
+  wait: 1.7,                // the rescue: what follows it is so much later than in AGAIN
+  look: 0.3, up: 0.4,       // after his landing he looks up so long, and is up at the bubble in so long
+  drop: 0.45,               // the prince is down on the balcony so long after the bubble has burst
+  bye: [1.9, 2.8], off: 2.4,      // the son says goodbye: from .. to (s after the witch has come), and when his rocket takes him off
+  spots: { son: -24, dad: -118, rap: 96 },      // where the three of them stand on the balcony (px from its middle; she is at BALCONY.stand else)
+};
+export const SON_LINES = {
+  word: ['Up you go!', 'Float away!', 'Bubble, and UP!'],                            // the witch, to her trick
+  cry: ['Son! Help!', 'A little help?!', 'Son! The rocket!'],                           // the prince, from the bubble on its way up
+  got: ['Got you, Dad!', 'Pop!', 'There you are!'],                                  // the son, as the bubble bursts
+  hero: ['My heroes!', 'Both of you!', 'What a team!'],                              // Rapunzel, when they have landed
+  halt: ['TWO of you now?!', 'Now there are TWO?!', 'The whole family?!'],           // the witch, when she has come
+  bye: ['Bye, Dad!', 'Home for dinner!', 'Call me again!'],                          // the son, before he is off
+};
+// The witch's spell `frog`: what its two scenes have.
+// The cast (`spell`): her frog trick as ever, the frog's leap off the rail and down onto the floor under where the
+// balcony was; but when the tower stands there is no puff: her magic fizzles about him and he is a frog still,
+// Rapunzel having called down what will help. He is the round's own from there, as a frog.
+// The rescue (`rescue`): it is the frog who comes up, and he lands on the rail. He sits there, Rapunzel sees
+// him, he leaps into her arms and she kisses him on his crown: a heart, a flash, a puff, and the prince comes
+// down beside her and hops for joy. All that follows is as ever, `wait` later; the witch's trick there is never
+// the frog.
+export const FROG = {
+  back: 1.1,                // the cast: he is the round's own so long after the tower stands (s)
+  still: [0.15, 1.1],       // ... and says so, from .. to (s after it stands)
+  wait: 2.1,                // the rescue: what follows it is so much later than in AGAIN
+  sit: 0.95,                // after his landing he sits so long, and she sees him
+  oh: [0.1, 1.15],          // ... and says so, from .. to (s after his landing)
+  up: 0.32,                 // his leap into her arms takes so long
+  kiss: 0.8,                // the kiss lasts so long
+  drop: 0.3,                // the prince is down on the balcony so long after it
+  at: [-4, 26],             // where she holds him: px from where she stands (toward where he sat), and his feet so high over the floor: his crown at her lips
+  h: 104,                   // so high is he, for what he says (px)
+};
+export const FROG_LINES = {
+  word: ['And STAY a frog!', 'A frog for good!', 'Ribbit forever!'],                  // the witch, to her trick
+  call: ['A kiss will fix it!', "Come up! I'll kiss you!", 'A kiss breaks the spell!'],      // Rapunzel, on her way up
+  still: ['Ribbit?!', 'Still a frog?!', 'Rib... bit?'],                               // he, when the tower stands and nothing wears off
+  oh: ['Oh, my poor prince!', 'A frog?! Come here!', 'My prince? Is that you?'],      // Rapunzel, when she sees him
+  hero: ['My prince again!', 'Much better!', 'There you are!'],                       // ... and after the kiss
+  halt: ['WHO kissed him?!', 'Kissing is CHEATING!', 'A KISS?! Not fair!'],           // the witch, when she has come
+};
+// (which of a spell's lines belong to the scene where it is cast, and which to the one where it ends)
+const CAST_LINES = { son: { word: SON_LINES.word, cry: SON_LINES.cry }, frog: { word: FROG_LINES.word, call: FROG_LINES.call, still: FROG_LINES.still } };
+const RESCUE_LINES = { son: { got: SON_LINES.got, hero: SON_LINES.hero, halt: SON_LINES.halt, bye: SON_LINES.bye }, frog: { oh: FROG_LINES.oh, hero: FROG_LINES.hero, halt: FROG_LINES.halt } };
+const KISS = ['#ffffff', '#ffd0dc', '#ff93a8', '#ffe08a'];
 const STEAM = ['#ffffff', '#ffd9d2', '#ffb0a4'];
 const QUIET = new Proxy({}, { get: () => () => {} });      // the top's world makes no sound
 const NOBODY = new Set();
@@ -156,15 +215,24 @@ export class Finale {
   // `again`: in a round of the endless tower, the how-manieth time he reaches her in this climb (1 the first): a
   // top on the way, the shorter scene (AGAIN); `gift`: what she gave him (World.giveTop), `next`: how high the
   // witch makes the tower (m: where her balcony is due next).
-  constructor(game, { tower = 1, at = 0, hint = true, live = false, trick = '', stars = 0, again = 0, gift = null, next = 0 } = {}) {
+  // `spell`: the witch's spell is cast at this top (spells.js; 'son', 'frog'): her trick does not wear off, and
+  // somebody else climbs from here. `rescue`: this top ends one ('son': the bubble with the prince in it hangs by
+  // its roof; 'frog': it is a frog who lands on it, and she kisses him).
+  constructor(game, { tower = 1, at = 0, hint = true, live = false, trick = '', stars = 0, again = 0, gift = null, next = 0, spell = null, rescue = null } = {}) {
     this.game = game;
     this.real = game.world;
     this.live = live && !!this.real.bg.top;
     this.again = this.live && again > 0 ? again | 0 : 0;
+    this.spell = this.again && CAST_LINES[spell] ? spell : null;
+    this.rescue = this.again && !this.spell && RESCUE_LINES[rescue] && this.real.spell ? rescue : null;
     this.gift = gift;
     this.tower = Math.max(1, tower | 0);
     this.stars = this.again ? 0 : clamp(stars | 0, 0, 3);
     const route = this.real.route || STAGES, F = this.F = this.again ? { ...FINALE, ...AGAIN } : FINALE;
+    if (this.rescue) {      // (the rescue comes first: the scene's later moments are that much later)
+      const d = (this.rescue === 'frog' ? FROG : SON).wait, later = (a) => a.map((v) => v + d);
+      Object.assign(F, { hero: later(F.hero), ribbon: later(F.ribbon), witch: F.witch + d, path: F.path.map(([q, x, u]) => [q + d, x, u]), halt: later(F.halt), zap: F.zap + d, spell: later(F.spell), growSay: later(F.growSay), grow: F.grow + d });
+    }
     // (which of the scenes this is: a tower's by its tower; a top on the way by how often he had reached her before,
     // on this device as the stats count it (this landing is counted already: stats.js), and where they count
     // nothing, a visit with a helper, by how many have been shown on the visit besides. One more each time: counted
@@ -177,10 +245,19 @@ export class Finale {
     this.growPx = this.again ? AGAIN.up * H / PARALLAX_TOWER : Math.max(60, this.next - this.at) * 100;      // how far its top goes up, and (a tower's) the picture with it
     // what this tower's scene is like
     this.trick = TRICKS[trick] ? trick : ORDER[n % ORDER.length];
+    if (this.spell) this.trick = SPELLS[this.spell].trick;      // (the spell is that trick, not worn off)
+    else if (this.rescue && this.trick === SPELLS[this.rescue].trick) this.trick = ORDER[(n + 1) % ORDER.length];      // (and not the same trick again right after it)
     this.m = n % 2 ? -1 : 1;                                    // which way round the picture is: he on the left and she on the right, or the other way
+    const bub = this.rescue === 'son' ? this.real.spell : null, door = bub && this.real.level.top && this.real.level.top.end ? this.real.level.top.end.door : null;
+    const roof = door ? bub.stations[bub.stations.length - 1] : null;      // (where it hangs by her roof: world.js spellRoof)
+    if (door) this.m = roof.x < door.x ? 1 : -1;                // (the rescue: he stands on the side the bubble hangs at)
+    // (the spell's own lines, SON_LINES: the witch's word and the prince's cry where it is cast; at the rescue what
+    // Rapunzel and the witch say to the two of them, and what the son says)
+    const mine = this.spell ? CAST_LINES[this.spell] : this.rescue ? RESCUE_LINES[this.rescue] : null, own = (row) => mine && mine[row];
     this.line = this.again
-      ? (row) => { const L = AGAIN_LINES[row], set = Array.isArray(L[0]) ? L[Math.min(row === 'hero' ? this.again - 1 : this.anger, L.length - 1)] : L; return set[n % set.length]; }
+      ? (row) => { const L = own(row) || AGAIN_LINES[row], set = Array.isArray(L[0]) ? L[Math.min(row === 'hero' ? this.again - 1 : this.anger, L.length - 1)] : L; return set[n % set.length]; }
       : (row) => LINES[row][n % LINES[row].length];
+    this.word = this.spell ? this.line('word') : TRICKS[this.trick].word;      // what the witch says to her trick
     this.cut = F.grow + F.growT + F.hold;                       // when the picture closes (a top on the way: when the tower stands)
     this.t = 0;
     this.done = false;
@@ -199,7 +276,20 @@ export class Finale {
     this.hopT = 2 * F.hop / GRAVITY + 0.1;                      // a hop for joy and the moment on the floor between two
     // he, as the scene's own figure: where (u: his feet above the balcony's floor), how he holds himself, whether he is
     // behind the rail, how far he is turned, what colour is left of him, what he is ('prince', 'frog' or 'none')
-    this.prince = { x: this.x0, u: -this.from, pose: 'jumpUp', behind: false, sq: 0, rot: 0, tint: null, form: 'prince', leap: false, bubble: 0 };
+    // (`leap`, `gulp`, `kiss`, `turn`: the frog's, in the air, its throat out, its eyes shut, looking the other way)
+    this.prince = { x: this.x0, u: -this.from, pose: 'jumpUp', behind: false, sq: 0, rot: 0, tint: null, form: this.rescue === 'frog' ? 'frog' : 'prince', leap: false, bubble: 0 };
+    // (the witch's spell: his son, the scene's own figure too, `fig` whose sprites; `burn`: his rocket is lit. Where
+    // it is cast he comes at the end; at the rescue it is he who comes over the rail, and the prince is in the
+    // bubble by the roof, where the round had it, `knock`: knocking on its wall)
+    this.son = { fig: FIGURES.lord, x: this.x0, u: -this.from, pose: 'jumpUp', behind: false, sq: 0, rot: 0, tint: null, form: this.rescue === 'son' ? 'prince' : 'none', leap: false, bubble: 0, burn: false };
+    if (this.rescue === 'frog') this.fig = FIGURES.prince;      // (who he is again after the kiss)
+    if (this.rescue === 'son') {
+      this.fig = FIGURES.prince;
+      const P = this.prince, half = this.fig.h * 0.5;
+      this.hung = door ? { x: this.m * (roof.x - door.x), u: roof.y - door.y - half } : { x: -250, u: 390 - half };
+      P.x = this.hung.x; P.u = this.hung.u; P.bubble = 1; P.knock = true; P.pose = 'falling';
+      bub.hidden = true;      // (the scene shows it from here on)
+    }
     this.rap = { x: 0, dy: 0, pose: 'stand' };                  // (she stands in her door and waits)
     this.witch = { x: 0, u: 0, left: true, seen: false };
     this.hearts = [];                                           // rising between them: { x, u, t, life, s }
@@ -225,6 +315,7 @@ export class Finale {
     this.grown = false;                                         // ... and the tower's next rows are built (world.js growTop)
     this.steamT = 0;
     this.frogSat = false;
+    this.kissing = false;                                       // (the frog's rescue) she kisses him
     if (this.again) this.lanterns = this.lanterns.filter((l) => !l.big);      // (the big ones are to stand on up there: none that is only painted)
     this.build();
   }
@@ -305,7 +396,7 @@ export class Finale {
   // A top on the way: the top's scene to its end, and then he is the round's own again (a tap: the picture closes,
   // and opens on the scene's last moment).
   updateAgain(dt) {
-    const F = this.F, end = this.cut + F.back[this.trick];
+    const F = this.F, end = this.cut + (this.spell === 'son' ? SON.come + SON.fly : this.spell === 'frog' ? FROG.back : F.back[this.trick]);
     if (this.skipT != null) {
       const before = this.skipT;
       this.skipT += dt;
@@ -318,12 +409,13 @@ export class Finale {
   }
   // He is the round's own again, where the scene's figure is; the tower has grown and goes on (World.passTop).
   rejoin() {
-    const real = this.real, P = this.prince, L = this.landing();
+    const real = this.real, P = this.spell === 'son' ? this.son : this.prince, L = this.landing();      // (the witch's spell is cast: it is his son who is there, or he as a frog)
     real.cam.ox = 0; real.cam.oy = 0; real.cam.rise = 0;
     real.passTop({ x: this.m * P.x, y: Math.max(0, P.u - L.u) });
     real.player.facing = this.m;
-    if (real.say) real.say(this.line('answer'), 1.5);
-    audio.voice(this.game.who, this.line('answer'));
+    if (this.spell === 'son') audio.voice('lord', real.said ? real.said.text : '');      // (what he says as he sets out is the world's: world.js beginSpell)
+    else if (this.spell) audio.ribbit();
+    else { if (real.say) real.say(this.line('answer'), 1.5); audio.voice(this.game.who, this.line('answer')); }
     this.done = true;
   }
   // (a top on the way) Where he comes down: on the floor under the balcony, the thing of it nearest to where her
@@ -359,7 +451,9 @@ export class Finale {
     }
     // he: up over the rail, hops for joy, stands still when she comes; then her trick has him
     this.flash = null; this.bolt = null; this.gust = 0; this.cloud = 0; this.twinkle = 0;
-    if (t < this.landT) {
+    this.son.burn = false;
+    if (this.rescue && t < F.witch) this[this.rescue + 'Rescue'](t, dt);      // (the witch's spell ends here: the son, the bubble, the two of them; or the frog and her kiss)
+    else if (t < this.landT) {
       const vy = this.v0 - GRAVITY * t;
       P.u = -this.from + this.v0 * t - 0.5 * GRAVITY * t * t;
       P.x = lerp(this.x0, -BALCONY.stand, t / this.landT);
@@ -371,22 +465,26 @@ export class Finale {
       if (air < 0) { P.u = 0; P.pose = k < 0.05 ? 'bounceDown' : 'bounceUp'; P.sq = k < 0.05 ? 1 : 0.4; }
       else { P.u = F.hop * air - 0.5 * GRAVITY * air * air; P.sq = 0; P.pose = F.hop - GRAVITY * air > 350 ? 'jumpUp' : 'standing'; }
     } else if (tau < 0) { P.u = Math.max(0, P.u - 600 * dt); P.pose = 'standing'; P.sq = 0; }
+    else if (this.spell === 'son') this.sonCast(tau, dt, t - arrive);      // (the witch's spell: her bubble does not bring him back)
     else if (this.again && (this.trick === 'frog' ? tau >= 1.4 : t >= arrive - F.lead[this.trick])) {
       // (a top on the way: his way back onto the floor under the balcony)
-      P.rot = 0; P.tint = null; P.dizzy = false; P.sq = 0; P.bubble = 0; P.leap = false; P.form = 'prince'; P.behind = false;
+      P.rot = 0; P.tint = null; P.dizzy = false; P.sq = 0; P.bubble = 0; P.leap = false; P.turn = false; P.gulp = false; P.form = 'prince'; P.behind = false;
       this.landing();
       this[this.trick + 'Back'](t - arrive, dt, tau);
     } else this[this.trick + 'Top'](tau, dt);
+    if (this.rescue === 'son' && t >= F.witch) this.sonOff(t - F.witch, dt);      // (the son says goodbye and is off)
     // Rapunzel: out of her door, cheering, frightened, calling down from the rail
     const o = clamp((t - F.out[0]) / (F.out[1] - F.out[0]), 0, 1);
-    R.x = BALCONY.stand * easeOutCubic(o) - (t >= F.witch && t < F.grow ? Math.min(14, (t - F.witch) * 40) : 0);
+    R.x = (this.rescue === 'son' ? SON.spots.rap : BALCONY.stand) * easeOutCubic(o) - (t >= F.witch && t < F.grow ? Math.min(14, (t - F.witch) * 40) : 0);
+    const glad = this.rescue === 'frog' ? this.joyT : this.landT;      // (the frog's rescue: she is glad once he is himself)
     if (t < this.landT) { R.pose = 'stand'; R.dy = Math.abs(Math.sin(o * Math.PI * 2)) * 12; }
-    else if (t < F.witch - 0.6) { R.pose = 'cheer'; R.dy = Math.abs(Math.sin((t - this.landT) / this.hopT * Math.PI)) * 22; }
+    else if (t < glad) { R.pose = this.kissing ? 'kiss' : 'stand'; R.dy = 0; }
+    else if (t < F.witch - 0.6) { R.pose = 'cheer'; R.dy = Math.abs(Math.sin((t - glad) / this.hopT * Math.PI)) * 22; }
     else if (t < F.witch) { R.pose = 'stand'; R.dy = 0; }
     else if (t < F.grow + 0.4) { R.pose = 'fright'; R.dy = 0; R.x += Math.round(Math.sin(t * 38)) * 2; }
     else { R.pose = 'call'; R.dy = 0; }
     // hearts between them while they are glad
-    if (t > this.landT + 0.1 && t < F.witch - 0.3) {
+    if (t > (this.rescue ? this.joyT : this.landT + 0.1) && t < F.witch - 0.3) {
       this.heartT = (this.heartT || 0) - dt;
       if (this.heartT <= 0) { this.heartT = 0.2; this.hearts.push({ x: this.rng.range(-70, 70), u: 150 + this.rng.range(0, 60), t: 0, life: this.rng.range(1.1, 1.6), s: this.rng.range(0.7, 1.15), ph: this.rng.range(0, TAU) }); }
     }
@@ -434,18 +532,19 @@ export class Finale {
     this.say('land', this.landT, () => { audio.bounce(2); audio.heart(); });
     this.say('door', F.out[0], () => audio.creak());
     this.say('glad', this.landT + 0.35, () => audio.milestone());
-    for (let n = 1, at = this.landT + this.hopT; at < F.witch - 0.1; n++, at += this.hopT) this.say('hop' + n, at, () => audio.hop());
+    for (let n = 1, at = (this.rescue ? this.joyT : this.landT) + this.hopT; at < F.witch - 0.1; n++, at += this.hopT) this.say('hop' + n, at, () => audio.hop());
     this.say('hero', F.hero[0], () => audio.voice('rapunzel', this.line('hero')));
     this.say('cheer', F.ribbon[0], () => audio.start());
     for (let i = 0; i < this.stars; i++) this.say('star' + i, F.ribbon[0] + 0.5 + i * 0.22, () => audio.chime(i));
     this.say('witch', F.witch, () => { audio.witchWarn(); audio.witchSwoosh(); });
     this.say('gasp', F.witch + 0.25, () => audio.gasp());
     this.say('halt', F.halt[0], () => audio.voice('witch', this.line('halt')));
-    this.say('word', F.spell[0], () => audio.voice('witch', TRICKS[this.trick].word));
+    this.say('word', F.spell[0], () => audio.voice('witch', this.word));
     this.say('spell', F.growSay[0], () => { audio.spell(); audio.voice('witch', this.line('grow')); });
     this.say('grow', F.grow, () => audio.towerGrow(F.growT));
     if (this.speed > 1200 && this.skipT == null) audio.rush((this.speed - 1200) / 5000);      // (as its streaks are drawn: drawTop)
-    this.say('call', F.grow + 0.5, () => audio.voice('rapunzel', this.line('call')));
+    if (this.spell === 'son') this.say('cry', F.grow + SON.cry[0], () => audio.voice('prince', this.line('cry')));
+    else this.say('call', F.grow + 0.5, () => audio.voice('rapunzel', this.line('call')));
     this.say('stands', arrive - 0.05, () => { audio.towerStop(); if (!this.again) audio.witchWarn(); });
     if (!this.again) this.say('off', arrive + 0.3, () => audio.witchSwoosh());
     // the picture shakes with the tower's speed, and once more as it stands
@@ -462,6 +561,116 @@ export class Finale {
     this.sparks.push({ x, y: u, vx: Math.cos(a) * v, vy: Math.sin(a) * v + up, t: 0, life, c: colors[this.sparks.length % colors.length], s: size || (this.rng.range(0, 1) < 0.3 ? 12 : 8) });
   }
   burst(x, u, n, speed, life, colors, size) { for (let i = 0; i < n; i++) this.spark(x, u, speed, life * this.rng.range(0.6, 1), 0, colors, size && size * this.rng.range(0.6, 1)); }
+
+  // --- the witch's spell (spells.js), `son` ------------------------------------------
+  // A hop for joy on the balcony, `k` seconds into it (the moment on the floor first).
+  hopFor(f, k, x) {
+    const F = this.F, air = k - 0.1;
+    f.behind = true; f.x = x;
+    if (air < 0) { f.u = 0; f.pose = k < 0.05 ? 'bounceDown' : 'bounceUp'; f.sq = k < 0.05 ? 1 : 0.4; }
+    else { f.u = F.hop * air - 0.5 * GRAVITY * air * air; f.sq = 0; f.pose = F.hop - GRAVITY * air > 350 ? 'jumpUp' : 'standing'; }
+  }
+  // The son's rocket burns: its sound, and its sparks in the round's own world (where his nozzle is there).
+  sonBurns() {
+    const S = this.son, L = this.land;
+    S.burn = true; S.pose = 'boosting';
+    if (this.skipT != null) return;
+    audio.rocket(1);
+    if (L) this.real.particles.boostTrail(this.m * (S.x - S.fig.nozzleX), L.y + (S.u - L.u) + S.fig.nozzleY - 42);
+  }
+  // The spell is cast: the bubble closes round the prince and lifts him off the balcony as ever, and then it goes
+  // up with the tower's top, out of the picture. When the tower stands (`b` seconds since: before it negative)
+  // his son comes up from under the picture on his rocket, over the floor under where the balcony was, and down
+  // onto it.
+  sonCast(tau, dt, b) {
+    const P = this.prince, S = this.son, N = SON;
+    this.bubbleTop(tau, dt);
+    P.knock = tau > 1.2;
+    if (this.t >= this.F.grow) { P.u += this.rise; P.behind = false; }
+    if (b < N.come) return;
+    const L = this.landing(), k = clamp((b - N.come) / N.fly, 0, 1), up = 0.62, from = this.fy0 - H - 220, top = L.u + N.over;
+    S.form = 'prince'; S.behind = false; S.sq = 0;
+    if (k < up) { const e = easeOutCubic(k / up); S.x = L.x - 70 * (1 - e); S.u = lerp(from, top, e); this.sonBurns(); }
+    else { const f = (k - up) / (1 - up); S.x = L.x; S.u = lerp(top, L.u + 30, f * f); S.pose = f < 0.25 ? 'standing' : 'falling'; }
+    this.say('sonUp', this.cut + N.come, () => audio.whoosh());
+  }
+  // The rescue, up to the witch's coming: the son over the rail and down behind it as the prince comes; a look
+  // up; his rocket takes him up to the bubble, and it bursts; he comes down again and the prince drops out of it
+  // onto the balcony beside him; then the two of them hop for joy, one after the other.
+  sonRescue(t, dt) {
+    const P = this.prince, S = this.son, N = SON, B = this.hung, look = this.landT + N.look, pop = look + N.up, down = pop + N.drop, half = this.fig.h * 0.5;
+    this.joyT = down;
+    S.sq = 0;
+    if (t < this.landT) {
+      const vy = this.v0 - GRAVITY * t;
+      S.u = -this.from + this.v0 * t - 0.5 * GRAVITY * t * t;
+      S.x = lerp(this.x0, N.spots.son, t / this.landT);
+      S.behind = vy <= 0;
+      S.pose = vy > 350 ? 'jumpUp' : vy < -250 ? 'falling' : 'standing';
+    } else if (t < look) { S.u = 0; S.x = N.spots.son; S.behind = true; S.pose = 'standing'; }
+    else if (t < pop) {
+      const e = easeOutCubic((t - look) / N.up);
+      S.x = lerp(N.spots.son, B.x + 50, e); S.u = lerp(0, B.u - 40, e); S.behind = S.u < BALCONY.rail + 8;
+      this.landing(); this.sonBurns();
+    } else if (t < down) {
+      const k = (t - pop) / N.drop;
+      S.x = lerp(B.x + 50, N.spots.son, k); S.u = lerp(B.u - 40, 0, k * k); S.behind = S.u < BALCONY.rail + 8; S.pose = 'falling';
+    } else this.hopFor(S, (t - down + this.hopT * 0.5) % this.hopT, N.spots.son);
+    if (t < pop) { P.x = B.x + Math.sin(this.t * 1.3) * 8; P.u = B.u + Math.sin(this.t * 2.1) * 6; P.bubble = 1; P.knock = true; P.behind = false; }
+    else if (t < down) {
+      const k = (t - pop) / N.drop;
+      P.bubble = 0; P.knock = false; P.pose = 'falling';
+      P.x = lerp(B.x, N.spots.dad, k); P.u = lerp(B.u, 0, k * k); P.behind = P.u < BALCONY.rail + 8;
+    } else this.hopFor(P, (t - down) % this.hopT, N.spots.dad);
+    if (t >= pop && t < pop + 0.2) this.flash = ['#ffffff', 0.5 * (1 - (t - pop) / 0.2)];
+    this.say('look', this.landT + 0.05, () => audio.voice('lord', 'Dad!'));
+    this.say('pop', pop, () => { audio.bubblePop(); audio.milestone(); this.jolt = 5; this.burst(B.x, B.u + half, 22, 320, 0.7, PUFF, 20); });
+    this.say('got', pop + 0.1, () => audio.voice('lord', this.line('got')));
+    this.say('thud', down, () => audio.bounce(2));
+  }
+  // ... and after it (`a` seconds since she came): he stands by his father, says goodbye, and his rocket takes him
+  // up and away before her trick.
+  sonOff(a, dt) {
+    const S = this.son, N = SON;
+    if (S.form === 'none') return;
+    if (a < N.off) { S.u = Math.max(0, S.u - 600 * dt); S.x = N.spots.son; S.behind = true; S.pose = 'standing'; S.sq = 0; return; }
+    const k = a - N.off;
+    S.u = 0.5 * 7000 * k * k; S.x = N.spots.son - 900 * k * k; S.behind = S.u < BALCONY.rail + 8;
+    this.landing(); this.sonBurns();
+    if (S.u > H) S.form = 'none';
+    this.say('bye', this.F.witch + N.bye[0], () => audio.voice('lord', this.line('bye')));
+    this.say('off', this.F.witch + N.off, () => audio.whoosh());
+  }
+
+  // The frog's rescue, up to the witch's coming: he comes up as the prince does, a frog, and lands on the rail
+  // (behind it only his eyes would be seen); Rapunzel sees him; he leaps into her arms and she kisses him on his
+  // crown, a heart over them; a flash and a puff, and it is the prince who comes down beside her and hops for joy.
+  frogRescue(t, dt) {
+    const P = this.prince, N = FROG, sat = this.landT + N.sit, kiss = sat + N.up, done = kiss + N.kiss, down = done + N.drop;
+    const kx = BALCONY.stand + N.at[0], ku = N.at[1], mid = this.fig.h * 0.5;
+    this.joyT = down;
+    P.sq = 0; P.kiss = false; P.turn = false; P.gulp = false; P.leap = false; P.form = 'frog'; this.kissing = false;
+    P.behind = false;
+    if (t < this.landT) {
+      const vy = this.v0 - GRAVITY * t, u = -this.from + this.v0 * t - 0.5 * GRAVITY * t * t, on = vy <= 0 && u <= BALCONY.rail;
+      P.u = on ? BALCONY.rail : u;
+      P.x = lerp(this.x0, -BALCONY.stand, t / this.landT);
+      P.leap = !on;
+    } else if (t < sat) { const a = t - this.landT; P.u = BALCONY.rail; P.x = -BALCONY.stand; P.sq = clamp(1 - a / 0.12, 0, 1); P.gulp = a > 0.2 && a % 0.5 < 0.25; }
+    else if (t < kiss) { const k = (t - sat) / N.up; P.x = lerp(-BALCONY.stand, kx, k); P.u = lerp(BALCONY.rail, ku, k) + 4 * 50 * k * (1 - k); P.behind = k > 0.55; P.leap = true; }
+    else if (t < done) { P.x = kx; P.u = ku; P.behind = true; P.kiss = true; P.sq = 0.5 + 0.5 * Math.sin((t - kiss) * 16); this.kissing = true; }
+    else if (t < down) { const k = (t - done) / N.drop; P.form = 'prince'; P.pose = 'falling'; P.x = lerp(kx - 40, -BALCONY.stand, k); P.u = lerp(ku, 0, k * k); P.behind = true; }
+    else { P.form = 'prince'; this.hopFor(P, (t - down) % this.hopT, -BALCONY.stand); }
+    // the heart over the two of them while they kiss, and what the kiss does
+    if (t >= kiss + 0.12 && t < done && !this.kissed) { this.kissed = true; this.hearts.push({ x: this.m * kx, u: 210, t: 0, life: 1.4, s: 1.7, ph: 0 }); }
+    if (t >= done && t < done + 0.25) this.flash = ['#ffd0dc', 0.6 * (1 - (t - done) / 0.25)];
+    this.say('croak', this.landT + 0.25, () => audio.croak());
+    this.say('oh', this.landT + N.oh[0], () => audio.voice('rapunzel', this.line('oh')));
+    this.say('leap', sat, () => audio.ribbit());
+    this.say('kiss', kiss + 0.1, () => audio.kiss());
+    this.say('prince', done, () => { audio.poof(true); audio.milestone(); this.jolt = 5; this.burst(kx, ku + mid * 0.6, 22, 300, 0.7, PUFF, 24); this.burst(kx, ku + mid * 0.6, 16, 260, 0.9, KISS); });
+    this.say('thud', down, () => audio.bounce(2));
+  }
 
   // --- her tricks, at the top: `tau` seconds after she began ---------------------
   // A soap bubble closes round him and lifts him off the balcony.
@@ -500,7 +709,8 @@ export class Finale {
     P.form = 'frog'; P.x = -BALCONY.stand;
     if (tau < up) { const k = (tau - turn) / (up - turn); P.u = BALCONY.rail * k + 4 * 60 * k * (1 - k); P.leap = true; P.behind = true; }
     else if (tau < off) { P.u = BALCONY.rail; P.leap = false; P.behind = false; }
-    else { const k = tau - off; P.x -= 250 * k; P.u = BALCONY.rail + 520 * k - 0.5 * 1700 * k * k; P.leap = true; P.behind = false; }
+    else { const k = tau - off; P.x -= 250 * k; P.u = BALCONY.rail + 520 * k - 0.5 * 1700 * k * k; P.leap = true; P.turn = true; P.behind = false; }
+    P.gulp = tau >= up + 0.1 && tau < off && (tau - up) % 0.3 < 0.15;
     this.say('frog', this.F.zap + turn, () => { audio.poof(); this.burst(-BALCONY.stand, mid, 18, 260, 0.6, PUFF, 26); this.burst(-BALCONY.stand, mid, 10, 200, 0.5, GREEN); });
     this.say('croak', this.F.zap + up + 0.1, () => audio.croak());
     this.say('leap', this.F.zap + off, () => audio.ribbit());
@@ -562,13 +772,15 @@ export class Finale {
     const P = this.prince, L = this.land, k = tau - 1.4, from = L.x - 90;
     const kLand = (520 + Math.sqrt(520 * 520 + 4 * 850 * (BALCONY.rail - L.u))) / 1700;      // (when its leap is down at the floor)
     P.form = 'frog';
-    if (k < kLand) { P.x = lerp(-BALCONY.stand, from, k / kLand); P.u = BALCONY.rail + 520 * k - 850 * k * k; P.leap = true; }
-    else if (b < -1) { P.x = from; P.u = L.u; }
+    if (k < kLand) { P.x = lerp(-BALCONY.stand, from, k / kLand); P.u = BALCONY.rail + 520 * k - 850 * k * k; P.leap = true; P.turn = from < -BALCONY.stand; }
+    else if (b < -1) { P.x = from; P.u = L.u; P.gulp = k > kLand + 0.15 && (k - kLand) % 0.4 < 0.2; }
     else if (b < 0) { const n = Math.floor((b + 1) / 0.5), p = ((b + 1) % 0.5) / 0.5; P.x = from + 45 * (n + p); P.u = L.u + 4 * 70 * p * (1 - p); P.leap = p > 0.08 && p < 0.92; }
+    else if (this.spell) { P.x = L.x; P.u = L.u; P.gulp = b % 0.4 < 0.2; }      // (the witch's spell: nothing wears off, he is a frog still)
     else { P.form = 'prince'; P.pose = 'standing'; P.x = L.x; P.u = L.u; }
     this.frogSat = k >= kLand + 0.15 && b < -1.05;      // ("Ribbit!", while it sits there)
     this.say('plop', this.F.zap + 1.4 + kLand, () => { audio.croak(); this.real.particles.landingDust(this.m * from, L.y, 0.8); });
     this.say('hop', this.cut - 0.5, () => audio.ribbit());
+    if (this.spell) { this.say('fizzle', this.cut, () => { audio.croak(); this.real.particles.sparkles(this.floorX(), L.y + FROG.h * 0.5, 10, GREEN[0]); }); return; }      // (a few sparks, and that is all)
     this.say('back', this.cut, () => { audio.poof(); this.real.particles.cloudPuff(this.floorX(), L.y + this.fig.h * 0.4, 150, 14); this.real.particles.sparkles(this.floorX(), L.y + this.fig.h * 0.5, 14, FINALE.magic[0]); });
   }
   // He comes down as fast as he went up, black with soot; it wears off.
@@ -684,8 +896,18 @@ export class Finale {
   drawFigure(g, f, sx, sy) {
     if (f.form === 'none') return;
     const art = this.game.art, left = this.m < 0;
-    if (f.form === 'frog') { g.blit(art.finale.frog[f.leap ? 1 : 0], sx, sy, left ? FLIP : undefined); return; }
-    const A = art[this.fig.art], s = (left && A.left ? A.left : A.right)[f.pose] || A.right.standing, h = this.fig.h;
+    if (f.form === 'frog') {      // (art/frog.js: the round's own frog, the witch's spell; he looks right as drawn)
+      const A = art.frog, s = f.kiss ? A.kiss : A.right[f.leap ? 'jumpUp' : f.gulp ? 'bounceUp' : 'standing'], o = left !== !!f.turn ? { flip: true } : {};
+      if (f.sq) { o.sx = 1 + 0.12 * f.sq; o.sy = 1 - 0.14 * f.sq; }
+      g.blit(s, sx, sy, o);
+      return;
+    }
+    const fig = f.fig || this.fig, A = art[fig.art], h = fig.h;
+    if (f.knock && f.bubble > 0) { drawBubbled(g, art, sx, sy - h * 0.5, this.t, f.bubble); return; }      // (the witch's spell: in her bubble for good, knocking on its wall)
+    let pose = f.pose;
+    if (pose === 'boosting' && A.right.boosting2 && Math.floor(this.t * 16) % 2) pose = 'boosting2';      // (the rocket's flame, two lengths of it)
+    const s = (left && A.left ? A.left : A.right)[pose] || A.right.standing;
+    if (f.burn && fig.rocket) g.blit(art.hud.flame[Math.floor(this.t * 18) % 2], sx - this.m * fig.nozzleX, sy - (fig.nozzleY - 4), { rot: Math.PI, sy: 1.25 + 0.2 * Math.sin(this.t * 40), glow: 1 });
     const rot = f.rot * this.m, r = h * 0.5, ox = rot ? -Math.sin(rot) * r : 0, oy = rot ? Math.cos(rot) * r - r : 0;      // (he turns about his middle, as in a somersault)
     const o = {};
     if (rot) o.rot = rot;
@@ -707,6 +929,8 @@ export class Finale {
     const R = this.rap, A = this.game.art.finale, P = this.prince, m = this.m;
     g.blit(A.rapunzel[R.pose], x + m * R.x, fy - R.dy, m < 0 ? FLIP : undefined);
     if (P.behind) this.drawFigure(g, P, x + m * P.x, fy - P.u);
+    const S = this.son;
+    if (S.behind && S.form !== 'none') this.drawFigure(g, S, x + m * S.x, fy - S.u);
   }
 
   draw(g) {
@@ -752,6 +976,7 @@ export class Finale {
     }
     // he, on his way up or off the balcony (on it he is drawn with her, behind its rail): he does not go up with the tower
     if (!P.behind) this.drawFigure(g, P, cx + m * P.x, ground - P.u);
+    if (!this.son.behind && this.son.form !== 'none') this.drawFigure(g, this.son, cx + m * this.son.x, ground - this.son.u);
     if (this.twinkle > 0) { const s = 1 + 2 * (1 - this.twinkle); g.blit(art.sign.sparkle, cx + m * P.x, 60, { sx: s, sy: s, alpha: this.twinkle, glow: 1 }); }
     // hearts
     for (const h of this.hearts) {
@@ -824,11 +1049,24 @@ export class Finale {
     const rx = cx + m * this.rap.x, head = fy - RAPUNZEL_H, wx = cx + m * Wt.x, wy = fy - Wt.u;
     say(this.line('hero'), F.hero, rx + m * 150, head - 96, rx + m * 30, head - 6);
     say(this.line('halt'), F.halt, wx + m * 40 + shake, wy - 150, wx - m * 10, wy - 60);
-    say(TRICKS[this.trick].word, F.spell, wx + m * 40, wy - 150, wx - m * 10, wy - 60);
+    say(this.word, F.spell, wx + m * 40, wy - 150, wx - m * 10, wy - 60);
     say(this.line('grow'), F.growSay, wx - m * 60 + shake, wy - 150, wx - m * 10, wy - 60);
-    if (this.trick === 'frog' && P.form === 'frog') say('Ribbit?', [F.zap + 0.85, F.zap + 1.4], cx + m * (P.x - 130), ground - P.u - 150, cx + m * (P.x - 20), ground - P.u - 56);
-    if (this.again && this.frogSat) speech(g, 'Ribbit!', clamp(cx + m * (P.x + 130), 120, W - 120), ground - P.u - 150, cx + m * (P.x + 20), ground - P.u - 56, 1, 1);
-    if (head > -260) say(this.line('call'), [F.grow + 0.5, this.cut], rx + m * 130, Math.max(180, head - 96), rx + m * 30, head - 6);
+    const fh = ground - P.u - FROG.h;      // (the frog's head)
+    if (this.trick === 'frog' && P.form === 'frog' && !this.rescue) say('Ribbit?', [F.zap + 0.85, F.zap + 1.4], cx + m * (P.x - 130), fh - 96, cx + m * (P.x - 20), fh - 6);
+    if (this.again && this.frogSat) speech(g, 'Ribbit!', clamp(cx + m * (P.x + 130), 120, W - 120), fh - 96, cx + m * (P.x + 20), fh - 6, 1, 1);
+    if (this.spell === 'frog') say(this.line('still'), [arrive + FROG.still[0], arrive + FROG.still[1]], cx + m * (P.x + 150), fh - 96, cx + m * (P.x + 20), fh - 6);
+    if (this.rescue === 'frog') say(this.line('oh'), [this.landT + FROG.oh[0], this.landT + FROG.oh[1]], rx + m * 150, head - 96, rx + m * 30, head - 6);
+    if (this.spell === 'son') {
+      // (the witch's spell: it is the prince who calls, from the bubble on its way up)
+      const bx = cx + m * P.x, by = ground - P.u - this.fig.h * 0.5;      // (under the bubble: the witch's lines are above)
+      say(this.line('cry'), [F.grow + SON.cry[0], F.grow + SON.cry[1]], bx + m * 30, by + 200, bx + m * 20, by + 138);
+    } else if (head > -260) say(this.line('call'), [F.grow + 0.5, this.cut], rx + m * 130, Math.max(180, head - 96), rx + m * 30, head - 6);
+    if (this.rescue === 'son') {
+      // (and where it ends, the son: to the bubble, and to his father before he is off)
+      const S = this.son, sx = cx + m * S.x, sy = (S.behind ? fy : ground) - S.u - S.fig.h, pop = this.landT + SON.look + SON.up;
+      say(this.line('got'), [pop + 0.1, pop + 1.2], sx - m * 150, Math.max(SAFE.top + 190, sy - 90), sx - m * 30, sy - 4);
+      say(this.line('bye'), [F.witch + SON.bye[0], F.witch + SON.bye[1]], sx - m * 150, Math.max(SAFE.top + 190, sy - 90), sx - m * 30, sy - 4);
+    }
     if (this.hint && t > 1.6 && t < this.cut - 0.4 && this.skipT == null) g.text('tap to skip', W / 2, H - 44 - SAFE.bottom, 14, '#ffffff', 'center', true, { alpha: 0.75 });
   }
 
@@ -847,7 +1085,7 @@ export class Finale {
       paint(g, `TOWER ${this.tower + 1}`, W / 2, y + 62, 40);
       paint(g, `now ${this.next} m high`, W / 2, y + 112, 18);
     }
-    if (!this.popped && f.form === 'frog' && t > 0.85 && t < 1.6) { const sx = cam.sx(m * f.x), sy = cam.sy(f.y); speech(g, 'Ribbit!', clamp(sx + m * 130, 120, W - 120), sy - 150, sx + m * 20, sy - 56, clamp((t - 0.85) / 0.22, 0, 1), clamp((1.6 - t) / 0.2, 0, 1)); }
+    if (!this.popped && f.form === 'frog' && t > 0.85 && t < 1.6) { const sx = cam.sx(m * f.x), sy = cam.sy(f.y) - FROG.h; speech(g, 'Ribbit!', clamp(sx + m * 130, 120, W - 120), sy - 96, sx + m * 20, sy - 6, clamp((t - 0.85) / 0.22, 0, 1), clamp((1.6 - t) / 0.2, 0, 1)); }
     const ans = t - F.answer;
     if (ans > 0 && t < F.settle) {
       const px = cam.sx(pl.x), py = cam.sy(pl.y + pl.h), line = this.line('answer'), half = 13 * line.length + 34;

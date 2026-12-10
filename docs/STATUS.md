@@ -6,7 +6,12 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-09, `master` at "Merge element/choose-controls" (the
+As of 2026-12-10, `master` at "Merge element/spell-frog" (the witch's
+spells: now and then her trick at Rapunzel's balcony does not wear off
+and somebody else climbs a sub-stage of its own, the prince as a frog
+with his tongue up to Rapunzel's kiss, Lord Springalot after the
+bubble, two branches in one merge; before it "Merge
+element/choose-controls", the
 controls, chosen and tried: a device with a touch screen is asked once,
 at a start, how it wants to steer, in a scene where each way and the
 boost are tried; before it "Merge cleanup/title-no-endless", the
@@ -66,6 +71,11 @@ one of ten, which ends with a door out (the doors are always open); and
 Rapunzel's balcony comes on the way again and again,
 further apart each time: she fills his hearts and gives a life, the
 witch gets him off it and makes the tower higher, and he climbs on.
+At every second of them from the second on her trick does not wear
+off, and somebody else climbs a sub-stage of its own up to a balcony
+of Rapunzel's: the prince as a frog, whose boost is his tongue, up to
+her kiss, or his son Lord Springalot on his rocket after the bubble
+that floats away with the prince.
 Three lives: a fall or a last heart costs one, and the good fairy, Lady
 Sparkalot, brings him back in a bubble, time standing still until he
 boosts. The endless tower has rules of its own for flow (who is met when
@@ -93,6 +103,49 @@ game at `/play/`). The iOS shell around the same `web/` folder runs on
 Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The witch's spells: the frog and Rapunzel's kiss, the son to the
+  rescue** (`element/spell-frog` on top of `element/spell-son` on top
+  of `docs/witch-transformations`, all in one merge; decision log,
+  2026-12-09, the third and fourth entries, and 2026-12-10;
+  `web/src/spells.js`, `web/src/art/frog.js`; `tools/checks/spell.mjs`,
+  `frog.mjs`; the plan is `docs/plans/transformations.md`, of which
+  these are the first two steps): Simon's idea, from watching the
+  witch turn the prince into a frog: now and then her trick does not
+  wear off. At every second of Rapunzel's balconies on the way from
+  the second on (about 620, 1610, 2960 m) somebody else climbs from
+  there, a sub-stage laid for whoever that is, up to a balcony of
+  hers of its own, where the spell ends; her balconies on the way
+  stand where they stood. The two take turns, the frog first.
+  **The frog** (620 m, 2960 m): her frog trick stays. He is drawn
+  anew and big (34 x 36 art px, the crown on his head), leaps by
+  himself, lower than the pogo, and sits a beat on every landing; the
+  boost is his tongue, which sticks to the nearest thing above him
+  that he is under and pulls him up onto it, a charge that the
+  landing gives back; a pink ring marks where it would stick; it
+  takes the suns it touches and knocks a crow out of its way. His
+  sub-stage is about 178 m, 30 rows beyond his leap, a floor and two
+  perches in turn, lily pads and bulrushes, about five crows; its
+  weather is rolled each time (rain, the golden hour, or the tower's
+  own; never the same twice running). At its end he lands on the
+  rail, leaps into Rapunzel's arms, she kisses him, and the prince
+  climbs on, all his hearts again and no life. **The son** (1610 m):
+  her bubble does not set the prince down, it floats away up the
+  tower, and Lord Springalot comes up on his rocket and climbs after
+  it, a chase of about 90 m laid for a rocket (the tank full with
+  every landing, the bubble ahead of him a station at a time), to a
+  balcony where he pops it. Simon played the frog on the phone:
+  super, all of it positive; from it the sub-stage is twice as long
+  (it was 88 m), the weather takes turns (it rained every time), and
+  he had it merged; the kiss (no life, all hearts) and the lines stay
+  as built. By the bots as played nobody gets less far (a good
+  cautious run 2125 m before the spells, 2482 m now; a cautious kid
+  575 m, a bold kid 495 m all along); one baseline set anew each
+  time (a good bold run by one life: median 1062 m before the spells,
+  1232 m now). `?at=240&spell=frog` (or `son`) casts one at her first
+  balcony; `?spell=0` is the tower without. A mistake found on the
+  way and mended: a web could catch him knocked out, and the round
+  stood still when the good fairy took him.
 
 - **The controls, chosen and tried** (`element/choose-controls`;
   decision log, 2026-12-09, the second entry; `web/src/controls.js`,
@@ -989,7 +1042,20 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   before the tower grows, one at her gift), and two of ten on the
   branch (the lantern both times). A lantern rolled into a row under
   her balcony rises all the time, by the page's own clock between the
-  check's steps as well; not mended. The checks
+  check's steps as well; not mended. On `element/spell-son` (49 with
+  `spell.mjs`, and `identity.sh`; three rows at once) all passed but
+  `wisp.mjs` at its count and `lessons.mjs` at the ring about the
+  crow. On `element/spell-frog` (50 with `frog.mjs`, and
+  `identity.sh`; three rows at once) all passed but `wisp.mjs` at its
+  count and, once, `tips.mjs` (its round is another one every time:
+  in this one he had come down on a creature by himself before BOOST
+  was asked for, and nine of its steps went astray; alone it passed
+  two times of two). On the same branch as it was merged (the run of
+  the merge of 2026-12-10; the same 50, and `identity.sh`) all passed
+  but `wisp.mjs` at its count and `controls.mjs` at one step: after
+  DONE its watch of the modes had not seen the title yet (a slower
+  machine; the commit before failed there too). Its wait was mended,
+  and it passed three times of three after. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
@@ -1177,6 +1243,26 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   (`SNOW`, 1.12), if they should come closer or stay further back.
 - **The landing page's tower** still ends in the lawn as it did: it has
   no plinth and no gate (its lawn is a CSS strip).
+- **The witch's spells, what is left:** Simon's, said on 2026-12-10:
+  which spell comes when and how often is decided at the end, when
+  more sub-stages and characters are built (the plan has the good
+  fairy's next, `docs/plans/transformations.md`); until then the two
+  take turns at every second balcony. The lines are good for now, and
+  the variety is to be kept in what comes. His to say after playing
+  the frog as it is now: whether 178 m is the right length (one
+  number, `SPELLS.frog.min`: one stretch or two as the woods lie, 88
+  or 178 m; 135 m would end in the middle of a wave), the weather's
+  shares (`weather`: rain 0.4, the golden hour 0.25), and how the
+  frog fares in the dark wood, which the longer way leads through
+  after her second balcony. Of the son's chase he has said nothing
+  yet (whether he played it he did not say): how often, its length
+  (it is 90 m still), whether a landing that fills the tank makes it
+  too easy, the lines. Known and left: no music of their own; no
+  flies or dragonflies and no croak on a leap (the plan's); the kid
+  bots lose a life in every second chase of the son's (they run the
+  tank dry in the air) and in about one of five of the frog's sub-stages;
+  both are outside only; the art's budget is at 79.7 of 80 MB
+  (Performance, above).
 - **Ideas noted, not asked for:** a life for every 100 suns; a visible
   hint that a tap on Rapunzel tells the story again (the settings' sign has
   WATCH AGAIN); the story's three looks faded in instead of ridden to;
@@ -1185,6 +1271,51 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The frog's spell (`element/spell-frog`) was played by Simon on the
+  phone as it was first built (88 m, rain every time): super, all of
+  it positive. What was changed from that, the sub-stage twice as
+  long and its weather rolled, was measured with the bots and seen
+  here in still pictures only (the frog in rain, in the golden hour
+  and in the tower's own weather, and with the lantern in the dark
+  wood; a chart of the rows as they were and as they are); not
+  played. To look at: whether 30 rows are the right length or now
+  too many, whether the dark wood is fun as a frog (the ring and the
+  next row in the half dark), the golden hour over the lily pads.
+  Before that it was seen here
+  in still pictures of a headless browser, the world and both scenes
+  stepped by hand (her frog trick in the same frames before and
+  after; the cast moment by moment; the tongue on one row: sitting,
+  the leap, the ring, the flick, the pull, the landing; the card and
+  the HUD; the rescue: the rail, the leap, the kiss, the prince),
+  and measured with the bots; not played, not seen moving, not on a
+  phone, nothing of it heard (the tongue, the kiss, his landing's
+  plop). To look at: whether the frog reads as the prince (the
+  crown) and is sweet at the phone's size, whether his slower rhythm
+  is fun or a brake, whether it is understood at once that a tap is
+  the tongue and that one has to be under the row, whether the ring
+  is seen, whether steering under a perch at the side is easy with
+  the thumb, how the pull feels (1700 px/s, a third of a second),
+  whether the kiss is seen in its 0.8 s, and frame times in the rain
+  with the pond's pieces.
+
+- The son's chase (`element/spell-son`, merged with the frog's; it
+  comes at her fourth balcony, about 1610 m, `?at=240&spell=son`
+  shows it at her first) was seen here
+  in still pictures of a headless browser, the world and both scenes
+  stepped by hand (the bubble closing round him and going up, the son
+  coming up on his rocket, the chase's start with its card, the
+  bubble over a row and floating on, a floor, the end with the bubble
+  by her roof, the rescue moment by moment, the goodbye), and
+  measured with the bots; not played, not seen moving, not on a
+  phone, nothing of it heard (the rocket, the bubble's pop, the
+  voices). To look at: whether it is understood at once that the son
+  is played now and that the bubble is the goal, whether a hop from
+  row to row with the rocket feels good on the phone (a short hold is
+  enough; a long one flies past a row), whether the perches at the
+  sides are found, whether the bubble's lines are sweet or too many,
+  whether the scenes are too long the second time, and how the son's
+  rocket reads in the scene.
 
 - The controls' scene (`element/choose-controls`) was
   seen here in still pictures of a headless browser, the scene stepped

@@ -76,6 +76,10 @@
 //                    first rows are built before these are read); such a visit counts nothing in the stats
 //   ?rapunzel=0      the endless tower without Rapunzel's balconies on the way (flow.js `top`, which reads it itself); such
 //                    a visit counts nothing in the stats. ?at=240&reached=3: a climb in which he has reached her three times
+//   ?spell=frog      the witch's spell at every one of Rapunzel's balconies on the way (spells.js, which reads it itself): he
+//                    stays a frog and climbs with his tongue up to her kiss, ?at=240&spell=frog; ?spell=son: her bubble floats
+//                    away with the prince and Lord Springalot climbs after it; ?spell=0: the endless tower without her
+//                    spells. Such a visit counts nothing in the stats
 //   ?season=christmas  as at Christmas: the lawn and the title snowed in, and Christmas put up (art/xmas.js);
 //                    winter: the snow without the decorations; summer: neither, whatever the settings say
 //   ?tutorial=1      a first climb's hints pop up in the endless tower on this visit, all of them, whatever the device
