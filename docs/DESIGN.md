@@ -636,7 +636,7 @@ is a pool to draw from, not a promise.
   drawGreatWeb; `finale.js` `spell`, `rescue`, SON, SON_LINES;
   `element/spell-son`, built 2026-12-09, on `master` since 2026-12-10
   with the frog's as a chase of rows to hop; a flight through the
-  forest since `element/son-flight`, 2026-12-10, not merged; the plan
+  forest since `element/son-flight`, merged on 2026-12-10; the plan
   is `docs/plans/transformations.md`, of which it is the first step
   and the frame for the others). At Rapunzel's third balcony on the
   way (about 1070 m, the last one among the trees; `SPELLS.at`) the
@@ -10011,7 +10011,8 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   measured with the bots; not played, not on a phone.
 - **2026-12-10: The son's chase is a flight through the forest**
   (`element/son-flight`, on `master`'s "Merge element/spell-frog",
-  not merged; `src/spells.js` SPELLS.at, SPELLS.son.flight;
+  merged that day, the last paragraph; `src/spells.js` SPELLS.at,
+  SPELLS.son.flight;
   `src/level.js` planFlight, treesUp; `src/platforms.js` boughL,
   boughR; `src/enemies.js` GreatWeb; `src/world.js` meetBough,
   meetWeb, fairyAir; `src/art/trees.js` drawBough, drawBramble;
@@ -10151,3 +10152,10 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   nuisance, whether three taps are right for a web, whether 178 m
   is a good length, and whether it is still too easy or already too
   much with the thumb.
+  Merged into `master` on 2026-12-10 ("Merge element/son-flight"):
+  Simon, with three pictures (the same stretch among the oaks as a
+  chase and as a flight, the birches at 1100 m, each thing from
+  close up): super, merge it into `master`. Whether he had played it
+  he did not say, so the list above stands as what is his to say.
+  `master` had not moved since the branch was begun, so the run of
+  the checks on the branch is the merge's.

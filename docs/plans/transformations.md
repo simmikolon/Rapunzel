@@ -4,9 +4,9 @@ An idea, written down so that it is not lost (Simon, 2026-12-09). Its
 first two steps are built and on `master` since 2026-12-10 (the frame,
 and Lord Springalot after the bubble, `element/spell-son`; the frog and
 Rapunzel's kiss, `element/spell-frog`; "Built", below); the son's
-chase is a flight through the forest since `element/son-flight`, not
-merged (the last section); the rest is a plan, and what is decided and
-what is his to say is marked.
+chase is a flight through the forest since `element/son-flight`,
+merged that day too (the last section); the rest is a plan, and what
+is decided and what is his to say is marked.
 
 ## Simon's idea
 
@@ -331,7 +331,7 @@ it:
 
 ## Built: the son's chase as a flight through the forest (2026-12-10)
 
-`element/son-flight`, not merged (`web/src/spells.js` SPELLS.at,
+`element/son-flight`, on `master` since 2026-12-10 (`web/src/spells.js` SPELLS.at,
 SPELLS.son.flight; `level.js` planFlight; `tools/checks/spell.mjs`;
 the decision log's entry of that day has the why and the numbers).
 Simon played the chase: the son did not get from row to row, and if

@@ -6,7 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-10, `master` at "Merge element/spell-frog" (the witch's
+As of 2026-12-10, `master` at "Merge element/son-flight" (the son's
+chase is a flight through the forest: Lord Springalot on his rocket,
+its tank endless, through the trees' boughs, brambles and great webs,
+only where trees stand, at Rapunzel's third balcony; before it "Merge
+element/spell-frog", the witch's
 spells: now and then her trick at Rapunzel's balcony does not wear off
 and somebody else climbs a sub-stage of its own, the prince as a frog
 with his tongue up to Rapunzel's kiss, Lord Springalot after the
@@ -71,11 +75,12 @@ one of ten, which ends with a door out (the doors are always open); and
 Rapunzel's balcony comes on the way again and again,
 further apart each time: she fills his hearts and gives a life, the
 witch gets him off it and makes the tower higher, and he climbs on.
-At every second of them from the second on her trick does not wear
-off, and somebody else climbs a sub-stage of its own up to a balcony
-of Rapunzel's: the prince as a frog, whose boost is his tongue, up to
-her kiss, or his son Lord Springalot on his rocket after the bubble
-that floats away with the prince.
+At three of the first six her trick does not wear off, and somebody
+else climbs a sub-stage of its own up to a balcony of Rapunzel's: at
+her second and her sixth the prince as a frog, whose boost is his
+tongue, up to her kiss; at her third, the last among the trees, his
+son Lord Springalot, who flies on his rocket through the forest's
+boughs after the bubble that floats away with the prince.
 Three lives: a fall or a last heart costs one, and the good fairy, Lady
 Sparkalot, brings him back in a bubble, time standing still until he
 boosts. The endless tower has rules of its own for flow (who is met when
@@ -103,6 +108,39 @@ game at `/play/`). The iOS shell around the same `web/` folder runs on
 Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The son's flight through the forest** (`element/son-flight`;
+  decision log, 2026-12-10, the last entry; `spells.js` SPELLS.at,
+  SPELLS.son.flight; `level.js` planFlight; `platforms.js` boughL,
+  boughR; `enemies.js` GreatWeb; `tools/checks/spell.mjs`, written
+  anew): Simon played the son's chase: the son did not get from row
+  to row; if that is because every row wants the rocket, then
+  obstacles in place of the platforms, a platform only now and then,
+  the boost endless for him. Built so, with the witch's violet thorn
+  hedges at first; Simon: the thorns do not fit, as if we had had no
+  idea, rather something that grows out of the trees (thick leafy
+  boughs from left and right, great webs, boughs with thorns
+  underneath), Lord Springalot in the forest only for now, and the
+  art's 80 MB to be ignored for now. So the chase is a flight of
+  about 178 m; the tank does not run down, the rocket is tamer, with
+  the flame out he sinks; in his way every 6 m two boughs out of the
+  trunks with a gap (a bump from below at no heart, a low hop on
+  top), some with a bramble under them (a heart, from below only),
+  and now and then a great web (it holds him, three taps tear it,
+  the spider bites after 2.4 s); every sixth row a floor. He jumps
+  as high as the prince (he always did). A table says which spell
+  where (`SPELLS.at`): the frog at her second and sixth balcony, the
+  son at her third (1070 m, the last among the trees; it was her
+  fourth, 1610 m), and the son's is cast only where trees stand. The
+  good fairy's bubble waits in the air there. The art's budget is
+  100 MB for now (the start is at 86). By the bots as played nobody
+  gets less far (a good cautious run 2482 m, then 2490 m; the kids
+  575 m and 495 m both times); one baseline set anew (a good bold
+  run by one life: median 1232 m, then 1500 m, the report's cap).
+  Simon had its pictures (the same stretch as it was and as it is,
+  the birches, each thing from close up): super, merge it; whether
+  he had played it he did not say. `?at=1040&reached=2` is a climb
+  just under it, `?at=240&spell=son` casts it among the oaks.
 
 - **The witch's spells: the frog and Rapunzel's kiss, the son to the
   rescue** (`element/spell-frog` on top of `element/spell-son` on top
@@ -134,7 +172,8 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   tower, and Lord Springalot comes up on his rocket and climbs after
   it, a chase of about 90 m laid for a rocket (the tank full with
   every landing, the bubble ahead of him a station at a time), to a
-  balcony where he pops it. Simon played the frog on the phone:
+  balcony where he pops it (a flight through the forest at her third
+  balcony since, above). Simon played the frog on the phone:
   super, all of it positive; from it the sub-stage is twice as long
   (it was 88 m), the weather takes turns (it rained every time), and
   he had it merged; the kiss (no life, all hearts) and the lines stay
@@ -894,36 +933,21 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **The son's flight through the forest, not merged**
-  (`element/son-flight`, on `master` as it is; decision log,
-  2026-12-10, the last entry; `tools/checks/spell.mjs`, written
-  anew): Simon played the son's chase: the son did not get from row
-  to row; if that is because every row wants the rocket, then
-  obstacles in place of the platforms, a platform only now and then,
-  the boost endless for him. Built so, with the witch's violet thorn
-  hedges at first; Simon: the thorns do not fit, as if we had had no
-  idea, rather something that grows out of the trees (thick leafy
-  boughs from left and right, great webs, boughs with thorns
-  underneath), Lord Springalot in the forest only for now, and the
-  art's 80 MB to be ignored for now. On the branch: the chase is a
-  flight of about 178 m; the tank does not run down, the rocket is
-  tamer, with the flame out he sinks; in his way every 6 m two
-  boughs out of the trunks with a gap (a bump from below at no
-  heart, a low hop on top), some with a bramble under them (a heart,
-  from below only), and now and then a great web (it holds him,
-  three taps tear it, the spider bites after 2.4 s); every sixth row
-  a floor. He jumps as high as the prince. A table says which spell
-  where (`SPELLS.at`): the frog at her second and sixth balcony, the
-  son at her third (1070 m, the last among the trees; it was her
-  fourth, 1610 m), and the son's is cast only where trees stand. The
-  good fairy's bubble waits in the air there. The art's budget is
-  100 MB for now (the start is at 86). By the bots as played nobody
-  gets less far (a good cautious run 2482 m, then 2490 m; the kids
-  575 m and 495 m both times); one baseline set anew (a good bold
-  run by one life: median 1232 m, then 1500 m, the report's cap).
-  Seen in still pictures only, not played: his to play and to say
-  whether it is merged. `?at=1040&reached=2` is a climb just under
-  it, `?at=240&spell=son` casts it among the oaks.
+- **The son's flight, what is left:** Simon had it merged from its
+  pictures ("super"); whether he had played it he did not say. His to
+  say after playing: whether a bough reads at once as no way through
+  from below and a bramble as the worse one, whether the bump under
+  a bough is a nuisance, whether a web's three taps are right,
+  whether 178 m is a good length (`SPELLS.son.min`), and whether the
+  gaps are too easy or too narrow with the thumb (`flight.gap`, 296
+  to 240 px). Known and left: among the oaks and in the misty wood
+  the boughs are darker than among the birches and stand out less;
+  the kids' bots lose most of their hearts in it to brambles (0.5 to
+  0.7 hits to 100 m of flight; the good ones next to none); the son
+  flies only where trees stand, so nothing is his above 1100 m (what
+  would be in his way in the sky is not thought of yet); the flight
+  has no music of its own; the art's budget was raised to 100 MB on
+  purpose and the art is to be slimmed later (Performance, below).
 
 - **The controls' scene, what is left:** Simon had it merged
   without a word on what was put to him: so the place
@@ -1087,7 +1111,8 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   DONE its watch of the modes had not seen the title yet (a slower
   machine; the commit before failed there too). Its wait was mended,
   and it passed three times of three after. On
-  `element/son-flight` (not merged; the same 50, `spell.mjs` written
+  `element/son-flight` (the run of the second merge of 2026-12-10;
+  the same 50, `spell.mjs` written
   anew, and `identity.sh`) all passed but `wisp.mjs` at its count
   and, once, `rapunzel.mjs` at the lantern (alone it passed). The checks
   that build the endless tower ahead of a prince who is not there
@@ -1133,7 +1158,8 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   plain start. If a module of the game does not arrive, the splash
   stays (an empty box did before). The app's launch screen has no
   picture; the landing page and the web manifest are as they were.
-  The art's budget is at 79 of 80 MB (Performance, below).
+  The art's start is at 86 MB of a budget of 100 now (Performance,
+  below).
 
 - **The sounds, what is left:** Simon had them merged having said one
   thing of them, that the rain was loud (halved since); what else he
@@ -1241,14 +1267,16 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   figure leave storms out. To do: switch it on in `web/dev/sim.js`, teach
   the bots to hold against it, measure, and set the baselines anew on
   purpose.
-- **Performance, what is left:** the sprites' own canvases (79 MB now)
+- **Performance, what is left:** the sprites' own canvases (86 MB now)
   are given back once the atlas is packed, but are all there while the
-  game starts. `tools/checks/atlas.mjs` keeps a budget of 80 MB on that:
-  the budget is ours and used but for 1 MB (the atlas itself is 1024 x 1422
-  of a possible 4096 x 4096). Before more rooms or big art: draw the
+  game starts. `tools/checks/atlas.mjs` keeps a budget on that: 80 MB
+  until 2026-12-10, 100 MB since, raised on purpose with the boughs
+  of the son's flight (Simon: ignore the 80 MB for now, we optimise
+  later; the atlas itself is 1024 x 1557 of a possible 4096 x 4096).
+  The slimming that is owed: draw the
   sprites at art size from the start (a sixteenth; it reaches into the
-  drawing tools, the landing page and the social pictures), or raise
-  the budget on purpose. And
+  drawing tools, the landing page and the social pictures), and bring
+  the budget down again. And
   what the phone gains was not read (Xcode's memory gauge, before and
   after; a headless browser gave back 103 MB; Simon has played it on
   the iPhone Air and all was as before); a whole round's reading to
@@ -1280,8 +1308,9 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 - **The witch's spells, what is left:** Simon's, said on 2026-12-10:
   which spell comes when and how often is decided at the end, when
   more sub-stages and characters are built (the plan has the good
-  fairy's next, `docs/plans/transformations.md`); until then the two
-  take turns at every second balcony. The lines are good for now, and
+  fairy's next, `docs/plans/transformations.md`); until then a table
+  says it (`SPELLS.at`: the frog at her second and sixth balcony, the
+  son at her third). The lines are good for now, and
   the variety is to be kept in what comes. His to say after playing
   the frog as it is now: whether 178 m is the right length (one
   number, `SPELLS.frog.min`: one stretch or two as the woods lie, 88
@@ -1289,14 +1318,14 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   shares (`weather`: rain 0.4, the golden hour 0.25), and how the
   frog fares in the dark wood, which the longer way leads through
   after her second balcony. The son's chase he has played since: the son did
-  not get from row to row, and it is to be a flight (the first entry
-  here, not merged; on `master` it is the chase still, at her fourth
-  balcony, 90 m of rows to hop). Known and left: no music of their own; no
+  not get from row to row, and it is a flight now (the first entry
+  here). Known and left: no music of their own; no
   flies or dragonflies and no croak on a leap (the plan's); the kid
-  bots lose a life in every second chase of the son's (they run the
-  tank dry in the air) and in about one of five of the frog's sub-stages;
-  both are outside only; the art's budget is at 79.7 of 80 MB
-  (Performance, above).
+  bots lose a life in about one of five of the frog's sub-stages
+  (and in one of twenty of the son's flights; in every second chase
+  before, running the tank dry in the air);
+  both are outside only; the art's start is at 86 MB of a budget of
+  100 (Performance, above).
 - **Ideas noted, not asked for:** a life for every 100 suns; a visible
   hint that a tap on Rapunzel tells the story again (the settings' sign has
   WATCH AGAIN); the story's three looks faded in instead of ridden to;
@@ -1306,7 +1335,7 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
-- The son's flight (`element/son-flight`, not merged) was seen here
+- The son's flight (`element/son-flight`) was seen here
   in still pictures of a headless browser, the world stepped by hand
   (boughs among the oaks at 270 m and among the birches at 1100 m, a
   bramble, a bough's tip, a landing on a bough, a great web with him
@@ -1319,6 +1348,8 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   wait feels like flying, whether a web's three taps are right and
   "Tap to tear free!" is seen, whether the gaps are too easy or too
   narrow with the thumb, and frame times with the boughs' leaves.
+  Simon had three pictures, found them super and had it merged;
+  whether he had played it he did not say.
 
 - The frog's spell (`element/spell-frog`) was played by Simon on the
   phone as it was first built (88 m, rain every time): super, all of
@@ -1348,8 +1379,9 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   with the pond's pieces.
 
 - The son's chase (`element/spell-son`, merged with the frog's; it
-  comes at her fourth balcony, about 1610 m, `?at=240&spell=son`
-  shows it at her first) was seen here
+  came at her fourth balcony, about 1610 m; Simon played it since,
+  the son did not get from row to row, and it is the flight above
+  now, so what follows is of the scenes only) was seen here
   in still pictures of a headless browser, the world and both scenes
   stepped by hand (the bubble closing round him and going up, the son
   coming up on his rocket, the chase's start with its card, the
