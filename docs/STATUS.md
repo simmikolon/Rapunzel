@@ -1398,8 +1398,16 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 - **The witch's spells, what is left:** Simon's, said on 2026-12-10:
   which spell comes when and how often is decided at the end, when
   more sub-stages and characters are built (the good fairy's is
-  built since, the first entry on `master`; the plan has the tiny
-  prince in the chimney next, `docs/plans/transformations.md`); until
+  built since, the first entry on `master`). **Next, his choice of
+  2026-12-10: the squirrel in the hollow tree** (it runs up the bark
+  by itself, a tap is its leap to the other wall; not begun, and its
+  story, its controls and its balcony are open). It is written down
+  in the plan's last section, `docs/plans/transformations.md`, with
+  the other ideas put to him that day for more games (the chimney
+  with a fire lit under him, the witch's body swapped for his, the
+  braid as a swing with Rapunzel hauling him up, the giant, the moon
+  leap, and small tasks in the plain tower: a race against the
+  apprentice, Rapunzel's wishes, a staircase of wild geese); until
   then a table says it (`SPELLS.at`: the frog at her second and sixth
   balcony, the son at her third, the fairy at her fourth). The lines
   are good for now, and
