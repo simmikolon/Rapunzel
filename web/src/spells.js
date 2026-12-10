@@ -21,6 +21,14 @@
 // wand, which throws him up from where he is. A sub-stage with nothing to stand on, so it is the sky's as well as
 // the forest's. Up there Rapunzel tickles his nose with the end of her braid, and he is awake.
 //
+// The fourth, `squirrel`: her word makes an acorn of him, and a squirrel has him ("Mine!") and carries him home, up
+// the inside of its hollow tree (hollow.js `Hollow`: a place of its own, a narrow shaft as the chimney's is). Who is
+// played is the squirrel (player.js FIGURES: a runner): it runs up the bark by itself, and a tap is its leap to the
+// other wall. What is in its way sits on the walls, stag beetles, a woodpecker's beak, resin, at the top the owl;
+// acorns hang across the middle and are taken in a leap. Only where trees stand (`forest`). Out of the tree's top
+// it is on Rapunzel's balcony, and she trades it a real nut for him. In no climb yet: the table (`at`) does not
+// name it, `?spell=squirrel` casts it.
+//
 // What is where: `spellAt` says at which of her balconies a spell is cast, and which (level.js spellDue asks;
 // passTop begins the sub-stage's plan and makeSpellRow builds its rows); world.js beginSpell and endSpell
 // change who climbs; `Chase` is the round's live state, the bubble ahead of him if the spell has one, and the
@@ -260,8 +268,7 @@ export const SPELLS = {
       rise: 560,       // ... and the trunk's broken top is so far over the way out (px): the day falls in from there
       out: 0.3,        // the picture goes over into the day in so long (s), and comes up out of the dark as quickly
       depth: 0.86,     // the back of the hollow is a little further away than the squirrel: it goes by this much slower
-      nip: 1.3,        // nothing can hurt it for so long after a hit (s)
-      lines: ['Whee!', 'Hold on, acorn!', 'Nearly home!', 'Hup!'],      // the squirrel, now and then (`every`: at every so-manieth leap)
+      lines: ['Whee!', 'Mine, mine, mine!', 'Nearly home!', 'Hup!'],      // the squirrel, now and then (`every`: at every so-manieth leap)
       every: 9,
       ouch: ['Eek!', 'My tail!', 'Ow!'],      // ... and when it has been hit
     },
@@ -271,7 +278,7 @@ export const SPELLS = {
     // the card that says what there is to do (hud.js drawTip): gone once it has leapt twice
     card: { kind: 'leap', after: 0.6, burn: 2, wait: 9, cheer: 1.1 },
     toast: "Up the squirrel's tree!",
-    hello: ['Mine!', 'My acorn!', 'All mine!', 'Finders keepers!'],      // the squirrel, as it sets out with him
+    hello: ['Home we go!', 'Up we go, acorn!', 'Off to my nest!', 'Hold on tight!'],      // the squirrel, as it sets out with him ("Mine!" it has said in the scene, finale.js)
   },
 };
 if (typeof location !== 'undefined') {      // (read here, as flow.js reads its own: the world's first rows are built before dev.js is asked)

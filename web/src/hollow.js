@@ -137,13 +137,13 @@ class Resin extends Thing {
 // squirrel is `swoops` under it, it makes for the wall the squirrel is on (across the shaft, if that is the other
 // one) and waits there with its wings out: the leap away from it comes after that.
 class Owl extends Thing {
-  constructor(row) { super(row); this.awake = row.awake; this.state = 'sit'; this.at = row.side; this.to = row.side; this.hooted = false; this.woke = 0; }
+  constructor(row) { super(row); this.awake = row.awake; this.state = 'sit'; this.at = row.side; this.to = row.side; this.hooted = false; this.woke = 0; this.stays = false; }
   get wall() { return this.state === 'fly' || this.state === 'wait' ? this.to : this.side; }
   update(dt, hollow, pl, world) {
     const O = hollow.K.owl;
     this.t += dt;
     if (this.woke > 0) this.woke -= dt;
-    if (!this.awake || !pl.alive || pl.carried) return;
+    if (!this.awake || this.stays || !pl.alive || pl.carried) return;
     const under = this.y - pl.y;
     if (this.state === 'sit') {
       if (!this.hooted && under < O.sees) { this.hooted = true; world.audio.hoot(); }
@@ -172,7 +172,7 @@ class Owl extends Thing {
     return box;
   }
   touch(pl, hollow, world) {
-    if (!this.awake) { this.awake = true; this.hooted = true; this.state = 'sit'; this.woke = 0.8; world.audio.hoot(); }      // (woken: it stays on its stub, cross)
+    if (!this.awake) { this.awake = true; this.hooted = true; this.stays = true; this.state = 'sit'; this.woke = 0.8; world.audio.hoot(); }      // (woken: it stays on its stub, cross)
     hollow.bite(pl, world, this, this.wall);
   }
   draw(g, cam, A, hollow) {
