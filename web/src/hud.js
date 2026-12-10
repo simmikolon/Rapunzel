@@ -165,7 +165,7 @@ const rowValue = (row, t) => (row.dur > 0 ? row.n * clamp((t - row.from) / row.d
 // A first climb's hints (tips.js), as their card says them (drawTip): the word for each, how it is done by how
 // this player steers and boosts, what the card says when it has been done; where the card is and how big.
 const TIP = {
-  word: { steer: 'STEER', boost: 'BOOST', punch: 'BOOST THROUGH ENEMIES', pogo: 'BOUNCE ON ENEMIES', rocket: 'ROCKET', tongue: 'TONGUE' },      // (`rocket`, `tongue`: the witch's spell, spells.js: Lord Springalot climbs, or he as a frog)
+  word: { steer: 'STEER', boost: 'BOOST', punch: 'BOOST THROUGH ENEMIES', pogo: 'BOUNCE ON ENEMIES', rocket: 'ROCKET', tongue: 'TONGUE', catch: 'CATCH HIM' },      // (`rocket`, `tongue`, `catch`: the witch's spell, spells.js: Lord Springalot climbs, or he as a frog, or the good fairy catches him asleep)
   side: 'hold a side of the screen', swipe: 'slide your finger', tilt: 'lean your phone', keys: 'hold an arrow key',
   flame: 'tap the flame', space: 'press space', holdFlame: 'hold the flame', holdSpace: 'hold space',
   land: 'come down on top of them', done: "That's it!", go: 'tap to go on', goKey: 'space to go on',
@@ -303,7 +303,7 @@ export class HUD {
     const denied = pl.boostDenied > 0;
     const shake = denied ? (Math.floor(pl.boostDenied * 30) % 2 ? 4 : -4) : 0;
     const bx = 28, by = H - 52 - SAFE.bottom;
-    g.text(pl.fig.rocket ? 'rocket' : pl.fig.tongue ? 'tongue' : 'boost', bx, by - 64, 14, denied ? '#ff9ab8' : '#cfe8e3');
+    g.text(pl.fig.rocket ? 'rocket' : pl.fig.tongue ? 'tongue' : pl.fig.wand ? 'wand' : 'boost', bx, by - 64, 14, denied ? '#ff9ab8' : '#cfe8e3');
     for (let i = 0; i < BOOST_CHARGES; i++) {
       const part = pl.boost - i, x = bx + 20 + i * 48;
       if (part >= 0.75) {      // (the prince's charges come in halves; the lord's rocket burns them down by degrees)
@@ -430,7 +430,7 @@ export class HUD {
     if (n && c.kind === kind) { c.cheer = n.state === 'cheer'; c.tap = world.tips.tapGoes; }
     const input = this.game.input, touch = input.isTouch, steer = this.game.settings.v.steer, rocket = world.player.fig.rocket;
     const how = c.cheer ? TIP.done
-      : c.kind === 'steer' ? (!touch ? TIP.keys : steer === 'tilt' && input.tiltEnabled ? TIP.tilt : steer === 'swipe' ? TIP.swipe : TIP.side)
+      : c.kind === 'steer' || c.kind === 'catch' ? (!touch ? TIP.keys : steer === 'tilt' && input.tiltEnabled ? TIP.tilt : steer === 'swipe' ? TIP.swipe : TIP.side)      // (`catch`: the steering moves the good fairy's cushion)
         : c.kind === 'pogo' ? TIP.land : rocket ? (touch ? TIP.holdFlame : TIP.holdSpace) : touch ? TIP.flame : TIP.space;
     const title = TIP.word[c.kind], w = Math.max(TIP.w, title.length * 28 + 72, how.length * 18 + 72), x = Math.round((W - w) / 8) * 4, y = SAFE.top + TIP.y;
     const a = clamp((c.k - 0.45) * 2.4, 0, 1);

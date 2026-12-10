@@ -185,6 +185,8 @@ function drawPrince(t, o) {
     p(11, ht + 6, 1, 1, C.black); p(15, ht + 6, 1, 1, C.black);
   } else if (eyes === 'squint') {
     p(10, ht + 6, 2, 1, C.black); p(14, ht + 6, 2, 1, C.black);
+  } else if (eyes === 'shut') {                      // asleep: the lids down, a lash at each outer corner
+    p(10, ht + 6, 2, 1, C.hair); p(14, ht + 6, 2, 1, C.hair); p(9, ht + 5, 1, 1, C.hair); p(16, ht + 5, 1, 1, C.hair);
   } else if (eyes === 'x') {
     for (const ex of [10, 14]) { p(ex, ht + 5, 1, 1, C.black); p(ex + 1, ht + 6, 1, 1, C.black); p(ex, ht + 6, 1, 1, C.black); p(ex + 1, ht + 5, 1, 1, C.black); }
   } else if (eyes === 'wide') {
@@ -200,7 +202,7 @@ function drawPrince(t, o) {
 
   // --- The hobby horse in front of him, on the pogo stick's pole -------------------
   if (o.horse !== false) {
-    drawHorse(p, HX, HY, o.eyes);
+    drawHorse(p, HX, HY, o.eyes === 'shut' ? 'squint' : o.eyes);      // (asleep, the horse sleeps too)
     const top = HY + HORSE.length;                  // below its collar the pole goes down to the spring
     p(HX + 3, top, 2, springTop - top, C.pole);
     p(HX + 3, top, 1, springTop - top, C.poleHi);
@@ -228,17 +230,46 @@ export const PRINCE_POSES = {
 // spring and the legs; the three rows above it are his crown).
 export const princeHeadTop = (o) => 19 - 4 * (o.springGap ?? 2) + (o.legBend ?? 0);
 
+// The nightcap he has on while he sleeps (the witch's spell `fairy`, spells.js): pulled on under his crown as his
+// Christmas cap is (art/xmas.js), in pale blue with white stripes, and it hangs down his back, a bobble on its
+// end; on the way down (`up`) it stands up in the wind. `band`: the row of his crown's band.
+const NIGHTCAP = { hi: '#eaf5ff', base: '#a9cdf0', shade: '#6f9ad2', stripe: '#ffffff', bobble: '#ffffff', bobbleShade: '#c9d9ee' };
+function drawNightcap(t, band, up) {
+  const { p } = t, x = PRINCE_SIZE.crown, N = NIGHTCAP;
+  // between the crown's points
+  p(x + 1, band - 2, 2, 1, N.base); p(x + 4, band - 2, 3, 1, N.base); p(x + 2, band - 1, 1, 1, N.shade); p(x + 5, band - 1, 1, 1, N.shade);
+  if (up) {
+    // standing up behind him, bent back at its end
+    p(x, band - 4, 6, 2, N.base); p(x + 1, band - 4, 4, 1, N.hi); p(x + 3, band - 4, 1, 2, N.stripe);
+    p(x - 1, band - 6, 4, 2, N.base); p(x - 1, band - 6, 2, 1, N.hi); p(x + 1, band - 6, 1, 2, N.stripe);
+    p(x - 3, band - 8, 3, 2, N.base); p(x - 3, band - 8, 2, 1, N.hi); p(x - 2, band - 7, 1, 1, N.shade);
+    p(x - 5, band - 10, 3, 3, N.bobble); p(x - 4, band - 8, 2, 1, N.bobbleShade);
+    return;
+  }
+  // over his crown and down his back
+  p(x, band - 4, 7, 2, N.base); p(x + 1, band - 4, 5, 1, N.hi); p(x + 4, band - 4, 1, 2, N.stripe); p(x + 6, band - 3, 1, 1, N.shade);
+  p(x - 2, band - 3, 3, 2, N.base); p(x - 2, band - 3, 2, 1, N.hi); p(x, band - 3, 1, 2, N.stripe);
+  p(x - 3, band - 1, 2, 3, N.base); p(x - 3, band - 1, 1, 2, N.hi); p(x - 2, band + 1, 1, 1, N.stripe);
+  p(x - 4, band + 2, 2, 3, N.base); p(x - 4, band + 2, 1, 2, N.hi); p(x - 3, band + 4, 1, 1, N.shade);
+  p(x - 5, band + 5, 3, 3, N.bobble); p(x - 4, band + 7, 2, 1, N.bobbleShade);
+}
+
 // His poses, facing right only: the round draws him facing left with `flip`
 // on the draw call (`flip` here says so to player.js), as it does his son,
 // which halves what he costs. Every pose once more as a flat white shape:
 // tinted and drawn a pixel to each side behind him it is a coloured rim
 // (the star's rainbow, the cloak's shimmer). A page that draws him without
 // the renderer (the landing page, site/dev/og.html) asks for `left` too.
-export function buildPrince({ left = false } = {}) {
+// `asleep`: the same poses with his eyes shut and a nightcap on (the witch's spell `fairy`: player.js FIGURES
+// `sleeper`); `sil`: the white shapes of somebody else's set, his own awake, in place of a set of its own.
+export function buildPrince({ left = false, asleep = false, sil = null } = {}) {
   const W = PRINCE_SIZE.w, H = PRINCE_SIZE.h;
-  const mk = (o) => { const s = makeSprite(W, H, (t) => drawPrince(t, o)); return o.hurt ? tint(s, PRINCE_SIZE.hurt[0], PRINCE_SIZE.hurt[1]) : s; };
-  const right = {}, rightSil = {};
-  for (const [pose, o] of Object.entries(PRINCE_POSES)) { right[pose] = mk(o); rightSil[pose] = tint(right[pose], '#ffffff', 1); }
+  const mk = (o) => { const s = makeSprite(W, H, (t) => { drawPrince(t, o); if (asleep) drawNightcap(t, princeHeadTop(o) - 1, o.hair === 'up'); }); return o.hurt ? tint(s, PRINCE_SIZE.hurt[0], PRINCE_SIZE.hurt[1]) : s; };
+  const right = {}, rightSil = sil || {};
+  for (const [pose, o] of Object.entries(PRINCE_POSES)) {
+    right[pose] = mk(asleep ? { ...o, eyes: o.hurt ? 'x' : 'shut', mouth: o.mouth === 'grit' ? 'smile' : o.mouth } : o);
+    if (!sil) rightSil[pose] = tint(right[pose], '#ffffff', 1);
+  }
   const set = { right, rightSil, flip: true };
   if (left) { set.left = {}; for (const k of Object.keys(right)) set.left[k] = flipH(right[k]); }
   return set;

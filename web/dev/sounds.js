@@ -67,7 +67,7 @@ export const SOUNDS = [
     ['the witch: "Not so fast!"', 'voice', ['witch', 'Not so fast!'], N], ['the witch: "Grow, tower, grow!"', 'voice', ['witch', 'Grow, tower, grow!'], N], ['the witch: "Zap!"', 'voice', ['witch', 'Zap!'], N],
     ['the prince: "On my way!"', 'voice', ['prince', 'On my way!'], N], ['Lord Springalot: "Here I come!"', 'voice', ['lord', 'Here I come!'], N], ['Emma: "Daddy, look!"', 'voice', ['emma', 'Daddy, look!'], N], ['Mum: "I want to play too!"', 'voice', ['mum', 'I want to play too!'], N],
     ["Rapunzel's fright", 'gasp', [], N],
-    ["the witch's spell", 'spell'], ['a frog', 'croak'], ["the frog's tongue", 'tongue', [1], N], ['... at the air', 'tongue', [0], N], ['the frog lands', 'frogLand', [], N], ["Rapunzel's kiss", 'kiss', [], N], ['the tower grows', 'towerGrow', [2.8]], ['... and stands', 'towerStop'], ['its next rows pop up: the first', 'plop', [0, 12], N], ['... the seventh', 'plop', [6, 12], N], ['... the last', 'plop', [11, 12], N],
+    ["the witch's spell", 'spell'], ['a frog', 'croak'], ["the frog's tongue", 'tongue', [1], N], ['... at the air', 'tongue', [0], N], ['the frog lands', 'frogLand', [], N], ["Rapunzel's kiss", 'kiss', [], N], ["the fairy's cushion", 'pillow', [], N], ['he snores', 'snore', [], N], ['he yawns', 'yawn', [], N], ['the braid tickles', 'tickle', [], N], ['he sneezes', 'sneeze', [], N], ['the tower grows', 'towerGrow', [2.8]], ['... and stands', 'towerStop'], ['its next rows pop up: the first', 'plop', [0, 12], N], ['... the seventh', 'plop', [6, 12], N], ['... the last', 'plop', [11, 12], N],
   ]],
   ['The signs', [
     ['a board', 'click'], ['BACK, DONE, MENU', 'back', [], N], ['a sign comes down', 'sign', [], N], ['pause', 'pauseOn', [], N], ['on again', 'pauseOff', [], N],

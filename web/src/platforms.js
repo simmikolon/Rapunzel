@@ -35,6 +35,9 @@ export const KIND = {
   // box by size (CLOUD_SIZE); `cloud` names the behaviour (thick | wispy |
   // drift | storm). Wispy clouds use the dry flag: weak bounce, gone after one.
   cloud:   { w: 180, cx: 0, surface: 0, bounce: JUMP_VY, cloud: true },
+  // the good fairy's cushion (the witch's spell `fairy`, spells.js Catch, which moves it and draws it): she flies under the
+  // sleeping prince with it, and he comes down on it as on anything else
+  cushion: { w: 208, cx: 0, surface: 0, bounce: JUMP_VY, cushion: true },
   // Sky lanterns (sunset and night): hover with a slow bob and sway around
   // the row's height; the surface is the top of the paper. Never fragile.
   skyLantern: { w: 136, cx: 0, surface: 0, bounce: JUMP_VY, lantern: true },

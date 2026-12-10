@@ -1,4 +1,4 @@
-import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES, MAX_HEARTS } from './config.js';
+import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES, MAX_HEARTS, SAFE } from './config.js';
 import { Camera } from './camera.js';
 import { Particles } from './particles.js';
 import { Player, TONGUE } from './player.js';
@@ -36,7 +36,7 @@ import { Fairy, FAIRY } from './fairy.js';
 import { Tips, TIPS } from './tips.js';
 import { FLOW } from './flow.js';
 import { speech } from './speech.js';
-import { SPELLS, Chase } from './spells.js';
+import { SPELLS, Chase, Catch } from './spells.js';
 
 // Where the lights are out: how far the picture goes down (1 would be
 // black: a ledge must still be a shape in it), and toward which colour.
@@ -852,7 +852,9 @@ export class World {
       sp.rows.forEach((row, k) => { const next = sp.rows[k + 1]; if ((row.floor || (!k && !S.flight)) && next) stations.push({ x: away(S.flight ? sp.rows[k + 2] || next : next), y: row.y + B.over, floor: row.y }); });
       stations.push({ x: 0, y: sp.to + FLOW.top.doorGap + B.roof[1], floor: sp.to });
     }
-    this.spell = new Chase(kind, stations, new RNG(hash(sp.to + 7)));
+    // (`fairy`: the good fairy's cushion under him, which is what is steered from here, and the picture has him higher)
+    this.spell = S.catch ? new Catch(kind, new RNG(hash(sp.to + 7)), this, sp.from) : new Chase(kind, stations, new RNG(hash(sp.to + 7)));
+    if (S.catch) this.cam.offset = S.catch.offset;
     this.spell.weather = this.spellWeather(S);
     if (tp && tp.extra && tp.end) this.spellRoof(tp);
     this.toast(S.toast, SPELLS.magic, 3);
@@ -875,7 +877,7 @@ export class World {
   // from the last perch below it.
   spellRoof(tp) {
     const sp = this.level.spell, perch = sp ? [...sp.rows].reverse().find((r) => !r.floor) : null;
-    this.spell.roof(tp.end.door, perch ? -(perch.side || Math.sign(perch.x) || 1) : -1);      // (a flight's rows have no side: away from the way through the last thing then)
+    this.spell.roof(tp.end.door, perch ? -(perch.side || Math.sign(perch.x) || 1) : -1, tp.end.floorY);      // (a flight's rows have no side: away from the way through the last thing then)
   }
   // He has reached that balcony and is on the floor under it again (passTop): the spell is over, and who climbs
   // this tower is himself again.
@@ -883,11 +885,17 @@ export class World {
     const sp = this.spell;
     if (!sp) return;
     this.spell = null;
+    if (sp.end) sp.end(this);      // (the good fairy's cushion goes with her)
+    this.cam.offset = null;
     this.player.be(this.who);
     this.onSpellEnd(this.player, sp.kind);
   }
   onSpell(pl, kind, plan) {}                // the witch's spell begins (the simulator counts here)
   onSpellEnd(pl, kind) {}
+  onCatch(pl, spell) {}                     // the good fairy has caught him on her cushion (spells.js Catch), or missed him
+  onMiss(pl, spell) {}
+  // Asleep, he is turned back before the picture's edge (player.js `adrift`): a puff of her light where it happens.
+  onDriftTurn(pl, side) { this.particles.sparkles(pl.x + side * 30, pl.y + pl.h * 0.5, 6, FAIRY.light); }
   // --- things that pop into the picture (POP) ---
   // `things` have just been made. Those in the picture are not there yet: each pops up at a time of its own
   // between `from` and `to` seconds from now, by its height, from the lowest upwards, and whoever stands on a
@@ -1013,6 +1021,7 @@ export class World {
     pl.carry(to, true, -FAIRY.under);
     this.held = true;
     this.over = false; this.overT = 0;
+    if (this.spell && this.spell.cushion && !this.fairy.on) this.fairy.from(this.spell.fx, this.spell.fy);      // (she has been under her cushion all along, spells.js Catch: from there)
     this.fairy.come(this, to, this.lives);
     this.audio.fairy(); this.audio.bubble();
     if (!this.fairySaid) { this.fairySaid = true; this.toast('Lady Sparkalot to the rescue!', FAIRY.light, 2); }
@@ -1044,6 +1053,7 @@ export class World {
   fairySpot() {
     const pl = this.player, bottom = Math.max(this.cam.y, this.cam.target), floor = bottom + FAIRY.min, top = bottom + H - 20;      // (the picture's bottom edge where it is going to be: it may still be on its way up)
     const lower = (p, q) => !q || p.y < q.y - 40 || (Math.abs(p.y - q.y) <= 40 && Math.abs(p.x - pl.x) < Math.abs(q.x - pl.x));
+    if (this.spell && this.spell.cushion) return this.spell.cushion;      // (the witch's spell `fairy`: under her own cushion, wherever it is in the picture)
     let good = null, any = null;
     for (const p of this.platforms) {
       if (!p.landable || p.def.ground || p.def.bough || p.y < floor || p.y > top) continue;      // (no bough: there is no getting up through one)
@@ -1143,7 +1153,8 @@ export class World {
     const L = this.lessons, pl = this.player;
     if (this.held && !this.tips.holding) return pl.carried && pl.carried.there ? 'go' : null;      // (the good fairy waits for his boost: said to everybody)
     const tip = this.tip;
-    if (tip && (tip.kind === 'rocket' || tip.kind === 'tongue')) return tip.state === 'show' ? 'boost' : null;      // (the witch's spell: what the rocket is for, or the tongue, spells.js)
+    if (tip && (tip.kind === 'rocket' || tip.kind === 'tongue')) return tip.state === 'show' ? 'boost' : null;
+    if (tip && tip.kind === 'catch') return null;      // (the good fairy's game: its card says it all)      // (the witch's spell: what the rocket is for, or the tongue, spells.js)
     if (this.hinting) return tip ? this.tips.hint : null;      // (a first climb's hints, tips.js: the same pictures, and 'stomp')
     if (!this.teach || !L || L.done || !this.started || this.over || !pl.alive || pl.carried) return null;
     const under = (y, mark) => y < L.marks[mark] - LESSONS.slack;
@@ -1751,6 +1762,7 @@ export class World {
     if (this.hinting) this.tips.landed(p, this);
     if (p.kind === 'gate' && !p.used && this.started && !this.passage) this.enterGate(p);
     if (p.kind === 'bower' && this.started && !this.topReached) this.reachTop(p);
+    if (p.def.cushion) { if (this.spell && this.spell.caught) this.spell.caught(pl, this); return; }      // (the good fairy's: where on it says which way it throws him, spells.js)
     if (p.kind === 'chest') {
       // the first landing opens it: its suns at once, in a fountain
       if (!p.opened) {
@@ -1835,6 +1847,7 @@ export class World {
   }
 
   onPlayerJump(pl, p) {
+    if (p && p.def.cushion && this.spell && this.spell.thrown) this.spell.thrown(pl);      // (the good fairy's cushion throws him: spells.js Catch)
     if (this.showoffPending) {
       // a show-off hop: a full flip over the flight, sparkles on the way up
       this.showoffPending = false;
@@ -1847,7 +1860,7 @@ export class World {
       else { this.audio.crumble(); this.particles.crumble(p.x, p.y, p.w, true, p.style === STONE_STYLE ? INSIDE.rubble : null); }
     }
   }
-  onPlayerBoost(pl) { this.audio.boost(); this.particles.sparkles(pl.x, pl.y, 8, '#ffd04a'); }
+  onPlayerBoost(pl) { this.audio.boost(); this.particles.sparkles(pl.x, pl.y, 8, '#ffd04a'); if (this.spell && this.spell.boosted) this.spell.boosted(pl, this); }      // (asleep, it is the good fairy's wand that throws him: spells.js Catch)
   onPlayerBonk(pl, p) { this.audio.bonk(); this.particles.stars(pl.x, pl.headY); this.cam.shake(5, 0.2); }
   onPlayerStomp(pl, e) { this.audio.stomp(); if (KO[e.kind]) this.audio[KO[e.kind]](); this.stomps++; this.cam.shake(3, 0.15); }
   onBoostPunch(pl, e) {
@@ -1891,6 +1904,7 @@ export class World {
   drawPlatform(g, p) {
     if (p.kind === 'bower') return;      // (Rapunzel's balcony is the tower's top's own, background.js)
     if (p.def.bough) return this.drawBough(g, p);
+    if (p.def.cushion) return;           // (the good fairy's cushion is drawn with her: spells.js Catch)
     const A = this.art.platforms;
     let s;
     const T = this.art.trees, I = this.art.interior;
@@ -2189,7 +2203,7 @@ export class World {
     this.fairy.draw(g, cam, this.art, this.clock);      // Lady Sparkalot, whose bubble it is when a life was lost
     if (this.said) {
       const q = this.said, pl = this.player, px = cam.sx(pl.x), py = cam.sy(pl.y + pl.h), half = 13 * q.text.length + 34, side = px > W / 2 ? -1 : 1;
-      speech(g, q.text, clamp(px + side * 150, half, W - half), py - 96, px + side * 30, py - 10, clamp(q.t / 0.22, 0, 1), clamp((q.life - q.t) / 0.2, 0, 1));
+      speech(g, q.text, clamp(px + side * 150, half, W - half), Math.max(py - 96, SAFE.top + 500), px + side * 30, py - 10, clamp(q.t / 0.22, 0, 1), clamp((q.life - q.t) / 0.2, 0, 1));      // (under a toast's row: thrown up by the good fairy's cushion he is higher in the picture than else)
     }
     this.particles.draw(g, cam);
     this.bg.drawFront(g, cam, this.time);

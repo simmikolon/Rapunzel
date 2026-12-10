@@ -882,6 +882,7 @@ export class Level {
   planSpell(kind, from) {
     const S = SPELLS[kind], r = this.rngSpell, to = this.spellEnd(from, kind), n = Math.max(2, Math.ceil((to - from) / S.row)), step = (to - from) / n;      // (rows `row` apart at the most)
     if (S.flight) return { kind, from, to, rows: this.planFlight(S, from, to, n, step, r), i: 0 };
+    if (S.catch) return { kind, from, to, rows: this.planCatch(S, from, to, n, step, r), i: 0 };
     const rows = [];
     let side = r.sign();
     for (let k = 1; k <= n; k++) {
@@ -935,6 +936,27 @@ export class Level {
     }
     return rows;
   }
+  // The good fairy's game (spells.js `catch`): its rows from the lowest. Nothing in them to stand on: she flies under him
+  // with her cushion. What a row has is something to aim him at, `x`: where its suns begin, a lane that winds from
+  // row to row no further than a throw off the cushion's end takes him; in some a small cloud in the lane (`cloud`,
+  // in the sky: he bounces on it by himself), in two a heart if he is missing one (`heart`). The last row is the
+  // floor under Rapunzel's balcony, the lane in the middle there.
+  planCatch(S, from, to, n, step, r) {
+    const K = S.catch, rows = [], hearts = K.hearts.map((t) => Math.round(t * n));
+    let x = r.range(-60, 60), dir = r.sign();
+    for (let k = 1; k <= n; k++) {
+      const last = k === n;
+      if (last) x = 0;
+      else if (k === n - 1) x = clamp(x, -90, 90);      // (the row under the floor: toward the middle, where her balcony is)
+      else {
+        x += dir * r.range(K.sway[0], K.sway[1]);
+        if (Math.abs(x) > K.lane) { x = Math.sign(x) * (2 * K.lane - Math.abs(x)); dir = -dir; } else if (r.chance(K.turn)) dir = -dir;
+      }
+      rows.push({ y: last ? to : Math.round(from + k * step + r.range(-S.jitter, S.jitter)), floor: last, side: 0, x: Math.round(x), form: last ? 'floor' : 'air',
+        cloud: !last && k > K.cloudFrom && k < n - 1 && r.chance(K.cloud), heart: hearts.includes(k) });
+    }
+    return rows;
+  }
   // The next row of the witch's spell's sub-stage (the son's chase: laid for a rocket; the frog's: for his tongue,
   // with a pond's lily pads and rushes on it). A floor across the width
   // or a long perch at a side, a rocket's hop above the last (the tongue's pull); suns from it up to the next row along the way that
@@ -943,7 +965,9 @@ export class Level {
   makeSpellRow() {
     const sp = this.spell, S = SPELLS[sp.kind], r = this.rngSpell, row = sp.rows[sp.i], next = sp.rows[sp.i + 1], y = row.y, tp = this.top;
     const sky = this.place.sky && cloudAmount(y) >= 0.5, platforms = [];
-    const slots = row.floor ? floorLayout(y, this.place).split('+') : S.flight ? [] : [sky ? (row.side < 0 ? 'cloudL' : 'cloudR') : row.side < 0 ? 'branchL' : 'branchR'];
+    const slots = row.floor ? floorLayout(y, this.place).split('+') : S.flight || S.catch ? [] : [sky ? (row.side < 0 ? 'cloudL' : 'cloudR') : row.side < 0 ? 'branchL' : 'branchR'];
+    // (the good fairy's game: a small cloud in the lane, where there are clouds; he bounces on it by himself, planCatch)
+    if (row.cloud && sky) this.world.platforms.push(new Platform('cloud', y, { x: row.x, phase: r.range(0, 6.28), variant: r.int(0, 1), size: 'small', cloud: 'thick' }));
     // (the son's flight: in a row that is no floor, boughs out of the trunks or a great web in his way, planFlight)
     if (row.boughs) for (const b of row.boughs) this.world.platforms.push(new Platform(b.side < 0 ? 'boughL' : 'boughR', y, { reach: b.reach, thorny: b.thorny, style: treeStyleIndexAt(y) }));
     if (row.web) this.world.enemies.push(new GreatWeb(row.web.x, row.web.y, this.child(r)));
@@ -989,6 +1013,8 @@ export class Level {
       const t = j / (S.suns + 1);
       this.world.pickups.push(new Sun(lerp(row.x, next.x, t * t * (3 - 2 * t)), lerp(y + S.sunsAt[0], next.y + S.sunsAt[1], t) + Math.sin(t * Math.PI) * S.sunsAt[2], r));
     }
+    // (the good fairy's game: a heart in the lane if he is missing one, over the row's suns)
+    if (row.heart && this.world.player.hearts < MAX_HEARTS) this.world.pickups.push(new Heart(lerp(row.x, next.x, 0.5), lerp(y, next.y, 0.5) + 40, this.rngHearts));
     if (row.floor && this.world.player.hearts < MAX_HEARTS) {
       // a heart on the floor's other side if he is missing one (`pad`: what lies on such a floor, for whoever looks for it)
       for (const p of platforms) p.pad = true;

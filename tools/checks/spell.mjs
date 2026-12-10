@@ -4,7 +4,8 @@
 // fairyAir, spellRoof, endSpell, giveTop, climber; player.js updateRocket, prick, turnBack; finale.js `spell`,
 // `rescue`, SON, SON_LINES; hud.js; main.js keepTops; web/dev/sim.js), in the browser.
 // The rule: SPELLS.at says at which of Rapunzel's balconies on the way a spell is cast, and which: the frog at
-// her second (about 620 m), the son at her third (1070 m), none at her fourth and fifth, the frog at her sixth
+// her second (about 620 m), the son at her third (1070 m), the fairy at her fourth (1610 m; catch.mjs), none at
+// her fifth, the frog at her sixth
 // (2960 m) and at every third from there; never at the first; none with SPELLS.on false, one at every balcony
 // with `force`. And the son's only where trees stand all the way up his flight (`forest`): forced, he comes at
 // her first three balconies and at none above them. The frog has a check of its own (frog.mjs); this one is the
@@ -141,7 +142,7 @@ await start(first);
     const S = SPELLS.son;
     return { as, off, forced, table: SPELLS.at, every: SPELLS.every, order: SPELLS.order, son: { who: S.who, trick: S.trick, forest: S.forest, min: S.min, row: S.row, floors: S.floors, life: S.life, flight: S.flight }, jump: { lord: window.M.FIGURES.lord.jump, prince: window.M.FIGURES.prince.jump } };
   });
-  check('the table: no spell at her first balcony, the frog at her second, the son at her third, none at her fourth and fifth, the frog at her sixth', r.as.slice(0, 6).join() === ',frog,son,,,frog' && JSON.stringify(r.table) === JSON.stringify([null, 'frog', 'son', null, null, 'frog']), { as: r.as, table: r.table });
+  check('the table: no spell at her first balcony, the frog at her second, the son at her third, the fairy at her fourth, none at her fifth, the frog at her sixth', r.as.slice(0, 6).join() === ',frog,son,fairy,,frog' && JSON.stringify(r.table) === JSON.stringify([null, 'frog', 'son', 'fairy', null, 'frog']), { as: r.as, table: r.table });
   check('beyond the table every third of them casts one', r.every === 3 && r.as.slice(6).every((k, i) => !!k === ((i + 1) % 3 === 0)) && r.as[8] === r.order[0] && r.as[11] === r.order[1 % r.order.length], { as: r.as.slice(6), order: r.order });
   check('none with the spells off, one at every balcony when forced', r.off.every((k) => k === null) && r.forced.every((k) => k === 'son'), { off: r.off, forced: r.forced });
   check('the son\'s spell: Lord Springalot climbs, after the bubble, only where the trees stand; 130 m at the least, something every 600 px, every sixth a floor', r.son.who === 'lord' && r.son.trick === 'bubble' && r.son.forest === true && r.son.min === 13000 && r.son.row === 600 && r.son.floors === 6 && r.son.life === false, { ...r.son, flight: undefined });
@@ -206,11 +207,11 @@ const N = 6, TOP = 320000, mean = (a) => a.reduce((s, v) => s + v, 0) / Math.max
 {
   const plain = await walk(first, N, TOP, 'off'), game = await walk(first, N, TOP, 'own'), cast = await walk(first, N, TOP, 'son');
   const F = await first.evaluate(() => ({ ...window.M.SPELLS.son.flight, row: window.M.SPELLS.son.row, jitter: window.M.SPELLS.son.jitter, floors: window.M.SPELLS.son.floors, suns: window.M.SPELLS.son.suns, crowFrom: window.M.SPELLS.son.crowFrom, R: window.M.GREAT_WEB.r, trunk: -window.M.KIND.boughL.root, lens: window.M.BOUGH_LEN.map((b) => b.box) }));
-  const tag = (s) => s.tops.map((t) => (t.extra ? (t.extra === 'son' ? 's' : 'f') : t.i)).join('');
+  const tag = (s) => s.tops.map((t) => (t.extra ? (t.extra === 'son' ? 's' : t.extra === 'fairy' ? 'a' : 'f') : t.i)).join('');
   check('without the spells her balcony stands six times on the way, as it did', plain.every((s) => s.tops.length === 6 && s.tops.every((t, i) => t.i === i && !t.extra && !t.cast && !t.chase)), plain.map((s) => s.tops.map((t) => m(t.floorY))));
   // as the game has them
   const gown = game.map((s) => s.tops.filter((t) => !t.extra));
-  check('as the game has them: nine times, the six on the way and three of a spell\'s own: the frog\'s after her second, the son\'s after her third, the frog\'s after her sixth', game.every((s) => tag(s) === '01f2s345f'), game.map(tag));
+  check('as the game has them: ten times, the six on the way and four of a spell\'s own: the frog\'s after her second, the son\'s after her third, the fairy\'s after her fourth, the frog\'s after her sixth', game.every((s) => tag(s) === '01f2s3a45f'), game.map(tag));
   check('her six balconies on the way stand where they stood: each on the same rest\'s floor as without the spells',
     gown.every((o, s) => o.length === 6 && o.every((t, i) => Math.floor((t.floorY - REST) / CYCLE) === Math.floor((plain[s].tops[i].floorY - REST) / CYCLE) && Math.abs(t.floorY - plain[s].tops[i].floorY) < 800)),
     gown.map((o, s) => o.map((t, i) => t.floorY - plain[s].tops[i].floorY)));
@@ -589,7 +590,7 @@ const state = (page) => page.evaluate(() => {
   await page.evaluate(() => window.step(20));
   const z = await state(page), zTexts = await page.evaluate(() => window.texts());
   check('the round is on again and the prince climbs: nothing of the spell is left', out2 && z.mode === 'playing' && z.who === 'prince' && z.climber === 'prince' && !z.rocket && z.spell === null && z.plan === null && z.tip === null, { mode: z.mode, who: z.who, spell: z.spell, plan: z.plan });
-  check('her next balcony is the one that was due, her fourth on the way at about 1610 m; no spell is due there', z.top.i === 3 && !z.top.extra && z.due === null && z.goal > 1580 && z.goal < 1640 && zTexts.includes(`Rapunzel ${z.goal} m`), { top: z.top, due: z.due, goal: z.goal });
+  check('her next balcony is the one that was due, her fourth on the way at about 1610 m; the spell due there is the fairy\'s', z.top.i === 3 && !z.top.extra && z.due === 'fairy' && z.goal > 1580 && z.goal < 1640 && zTexts.includes(`Rapunzel ${z.goal} m`), { top: z.top, due: z.due, goal: z.goal });
   check('the counts: reached four times in this climb, and one of those was no balcony of hers on the way', z.tops === 4 && z.way === r0.way && z.way === before.way + 1, { tops: z.tops, way: [before.way, r0.way, z.way] });
   await shot(page, 'after');
   await page.close();

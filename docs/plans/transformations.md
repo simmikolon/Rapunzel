@@ -4,9 +4,11 @@ An idea, written down so that it is not lost (Simon, 2026-12-09). Its
 first two steps are built and on `master` since 2026-12-10 (the frame,
 and Lord Springalot after the bubble, `element/spell-son`; the frog and
 Rapunzel's kiss, `element/spell-frog`; "Built", below); the son's
-chase is a flight through the forest since `element/son-flight`,
-merged that day too (the last section); the rest is a plan, and what
-is decided and what is his to say is marked.
+chase is a flight through the forest since `element/son-flight`, and
+the good fairy has her game, she catches him, since
+`element/spell-fairy`, both merged that day too (the last two
+sections); the rest is a plan, and what is decided and what is his to
+say is marked.
 
 ## Simon's idea
 
@@ -218,7 +220,9 @@ Around all of them:
 3. **The tiny prince in the chimney** (`element/spell-chimney`): the
    chimney made longer and its way out to her.
 4. **The fairy's minigame**, once her looks are decided and her game
-   is chosen. Then stone and the mouse, if the first ones are fun.
+   is chosen. **Built** before the chimney, with another game than
+   the three above: she catches him (`element/spell-fairy`, below).
+   Then stone and the mouse, if the first ones are fun.
 
 ## His to say
 
@@ -367,3 +371,40 @@ on (`planFlight`: a plan of forms row by row, a way through that the
 suns and the bubble follow), the good fairy can bring him back
 without a platform (`world.js` fairyAir), a spell can be tied to a
 place (`forest`), and the table says who comes where.
+
+## Built: the fairy catches him (2026-12-10)
+
+`element/spell-fairy`, on `master` since 2026-12-10 (`web/src/spells.js`
+SPELLS.fairy, Catch; `tools/checks/catch.mjs`; the decision log's last
+two entries of that day have the why and the numbers). Simon, asked what her
+game could be and given a fourth idea beside the three above: yes,
+build "she catches him". Changed from the section above:
+
+- **The spell** is not `poof` but a word of its own, "Sleep!": the
+  prince nods off on his pogo stick and bounces on blind. He stays in
+  the picture and is what her game is about.
+- **Her game:** she flies under him with a cushion on a little cloud;
+  steering moves her, he comes down on the cushion and is thrown up
+  again, every catch higher than the last. He drifts on in his sleep
+  (so she has to keep up: a cushion that waits has lost him at the
+  next fall), and where he comes down on it adds to that: in its
+  middle on he drifts, ahead further, behind held back or turned.
+  So he is aimed through the suns' lane, past the crows.
+  A sparkle marks where he will come down. A miss is a heart and her
+  bubble; the boost is her wand. No new controls and no card to
+  learn but "CATCH HIM".
+- **Where:** Rapunzel's fourth balcony (about 1610 m), the sky: it
+  needs nothing to stand on. So the table is the frog, the son, the
+  fairy at her second, third and fourth.
+- **The end:** the last catch throws him onto her balcony; she
+  tickles his nose with the end of her braid, he sneezes and is
+  awake. All his hearts, no life, as the kiss.
+- **Her looks** are still the scene's drawing: drawing her for play
+  (wings in frames) is left.
+
+What this gives the next form: a sub-stage can be played by somebody
+who is not the one that climbs (`Catch`: the round's player goes on
+by himself, `adrift`, and steering goes to something else); the
+camera's hold on him can be a spell's own (`camera.js` offset); and a
+spell's word need not be one of her five tricks (`trick: 'sleep'`,
+`finale.js` sleepTop).

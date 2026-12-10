@@ -42,12 +42,16 @@ import { buildBroom } from './broom.js';
 import { buildStarSprite } from './starsprite.js';
 import { buildFinale } from './finale.js';
 import { buildFrog } from './frog.js';
+import { buildSleep } from './sleep.js';
 import { buildXmas } from './xmas.js';
 import { buildOrigin } from './origin.js';
 
 export function buildAllArt() {
   const prince = buildPrince();
   prince.life = buildPrinceLife();
+  // (asleep, the witch's spell `fairy`: his own poses with his eyes shut and a nightcap on; the white shapes and the life are his own)
+  const sleeper = buildPrince({ asleep: true, sil: prince.rightSil });
+  sleeper.life = prince.life;
   return {
     prince,
     lord: buildLord(),
@@ -93,6 +97,8 @@ export function buildAllArt() {
     starsprite: buildStarSprite(),
     finale: buildFinale(),
     frog: buildFrog(),
+    sleeper,
+    sleep: buildSleep(),
     xmas: buildXmas(),
     origin: buildOrigin(),
   };

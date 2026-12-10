@@ -727,6 +727,37 @@ class Synth {
     this.tone({ type: 'sine', freq: 250, to: 150, dur: 0.09, vol: 0.16 });
     this.noise({ dur: 0.04, vol: 0.05, filter: 'bandpass', freq: 900, q: 0.9 });
   }
+  // --- the witch's spell `fairy`: he is asleep, and the good fairy catches him on her cushion (spells.js Catch) ---
+  // He comes down on her cushion: a soft deep thump with a puff of air in it, and no spring (the landing's haptic
+  // as the pogo's). It is heard at every catch: quiet.
+  pillow() {
+    platform.haptic('bounce', 0.7);
+    this.tone({ type: 'sine', freq: 170, to: 95, dur: 0.12, vol: 0.17 });
+    this.noise({ dur: 0.1, vol: 0.05, filter: 'lowpass', freq: 700, to: 260, q: 0.6 });
+  }
+  // He snores: a breath drawn in, rattling and low, and let out as a small whistle.
+  snore() {
+    this.tone({ type: 'sawtooth', freq: 78, to: 104, dur: 0.42, vol: 0.06, attack: 0.08, vib: [24, 9] });
+    this.noise({ dur: 0.4, vol: 0.035, filter: 'bandpass', freq: 320, to: 520, q: 1.1, attack: 0.08 });
+    this.tone({ type: 'sine', freq: 1250, to: 930, dur: 0.34, vol: 0.035, attack: 0.05, delay: 0.5 });
+  }
+  // He yawns as her "Sleep!" takes him: a voice that rises and sinks away, long.
+  yawn() {
+    this.tone({ type: 'triangle', freq: 300, to: 520, dur: 0.26, vol: 0.07, attack: 0.05, vib: [5, 8] });
+    this.tone({ type: 'triangle', freq: 520, to: 190, dur: 0.5, vol: 0.07, attack: 0.02, delay: 0.24, vib: [5, 8] });
+  }
+  // Rapunzel tickles his nose with the end of her braid: a quick run of tiny brushes, up and down.
+  tickle() {
+    for (let i = 0; i < 6; i++) this.noise({ dur: 0.045, vol: 0.03, filter: 'bandpass', freq: i % 2 ? 3400 : 2600, q: 1.6, delay: i * 0.12 });
+    [1760, 1976, 1760, 2093].forEach((f, i) => this.tone({ type: 'sine', freq: f, dur: 0.06, vol: 0.03, delay: 0.06 + i * 0.18 }));
+  }
+  // ... and he sneezes himself awake: "a-", a breath up, and "-CHOO", a burst of air and a voice that drops.
+  sneeze() {
+    platform.haptic('hurt');
+    this.noise({ dur: 0.07, vol: 0.14, filter: 'highpass', freq: 1800, attack: 0.003 });
+    this.noise({ dur: 0.22, vol: 0.1, filter: 'bandpass', freq: 2600, to: 700, q: 0.7, delay: 0.02 });
+    this.tone({ type: 'square', freq: 620, to: 260, dur: 0.2, vol: 0.06, delay: 0.02 });
+  }
   // Rapunzel's kiss: a smack, and two bright notes after it.
   kiss() {
     this.noise({ dur: 0.03, vol: 0.09, filter: 'highpass', freq: 2600, attack: 0.002 });

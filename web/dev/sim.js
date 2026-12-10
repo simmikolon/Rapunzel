@@ -11,7 +11,7 @@ import { STAGES } from '../src/stages.js';
 import { FAIRY } from '../src/fairy.js';
 import { FLOW } from '../src/flow.js';
 import { JOURNEY } from '../src/journey.js';
-import { SPELLS } from '../src/spells.js';
+import { SPELLS, headed } from '../src/spells.js';
 
 const STEP = 1 / 120;
 
@@ -34,8 +34,14 @@ function burnFor(p, need) {
   return 1.5;
 }
 
+// The bot under the sleeper with the good fairy's cushion (Bot.catchHim; the witch's spell `fairy`): how long he is
+// in the air from a throw to the next catch (s), how far above the cushion it looks for what is in his way and what
+// there is to take (px), how fast to the side it throws him away from a crow (px/s), how near where it wants the
+// cushion a kid and a good player let it stop (px), and how far from the cushion's end it stays when it aims (px).
+const CATCHER = { air: 1.24, see: 900, dodge: 200, kid: 38, good: 12, end: 14 };
+
 class BotInput {
-  constructor() { this.axis = 0; this.usingTilt = false; this.boostQueued = 0; this.boostHeld = false; this.rocket = false; this.holdT = 0; }
+  constructor() { this.axis = 0; this.usingTilt = false; this.boostQueued = 0; this.boostHeld = false; this.rocket = false; this.holdT = 0; this.catchX = null; this.catchBand = 12; }
   consumeBoost() { const v = this.boostQueued > 0; this.boostQueued = 0; return v; }
   // Lord Springalot's rocket burns while the boost is held. Where the bot
   // means "boost now" it holds instead: for as long as it takes to be on
@@ -43,6 +49,13 @@ class BotInput {
   // of a charge at the least. Caught in a web its taps are taps, as the prince's.
   tick(dt, p) {
     this.rocket = !!p.fig.rocket;      // (whoever is played just now: the witch's spell has the son climb for a stretch, spells.js)
+    // (the witch's spell `fairy`, Bot.catchHim: the cushion on its way to where the bot wants it, let go once it is
+    // there within `catchBand`: a thumb held and lifted, no decision each time, so the input does it)
+    if (this.catchX != null) {
+      const sp = p.world.spell, c = sp && sp.cushion;
+      if (!c) this.catchX = null;
+      else { const dx = this.catchX - c.x; this.axis = Math.abs(dx) < this.catchBand ? 0 : Math.sign(dx); }
+    }
     if (!this.rocket || p.heldBy || p.world.held) return;      // (nor in the good fairy's bubble: the boost she waits for is a tap)
     if (this.boostQueued > 0) { this.boostQueued = 0; this.holdT = Math.max(this.holdT, Math.min(1.4, Math.max(0.35, (1300 - p.vy) / 2100))); }
     this.boostHeld = this.holdT > 0 || (this.hover && p.world.spell && p.vy < -90);      // (the son's flight, Bot.fly: holding his height while he waits)
@@ -144,6 +157,41 @@ class Bot {
     this.input.boostQueued = 0;
     return true;
   }
+  // The witch's spell `fairy` (spells.js Catch): the prince is asleep and bounces on by himself, and what is steered is
+  // the good fairy's cushion under him. The bot looks where he will come down (the game shows it: her sparkle) and
+  // has the cushion go there. He drifts on in his sleep, so it has to every time; under his middle he drifts on as he
+  // was, and a little to one side he flies further, slower or back: away from a crow he would fly into, toward a
+  // heart he is missing, and (the good ones) along the suns. A kid only keeps up with him and is less exact about
+  // where the cushion stops. The wand (the boost): when the cushion will not be under him in time, and, bold,
+  // through a crow straight above him on his way up.
+  catchHim(w, p) {
+    const sp = w.spell, c = sp.cushion, K = sp.K, kid = this.skill === 'kid', bold = this.policy === 'bold';
+    const m = sp.mark, land = m ? m.x : p.x, half = K.w / 2;
+    // where on the cushion he has to come down to be thrown on with `vx` to the side: so far from its middle (he drifts
+    // on the way he is going, and where he comes down adds to that; not out to its very end)
+    const way = headed(p, K), off = (vx) => clamp((vx - way * K.drift) / K.aim, -1, 1) * (half - CATCHER.end);
+    const T = CATCHER.air;
+    let vx = way * K.drift;      // (nothing to aim at: the cushion's middle, and he drifts on)
+    // a crow over where he will be thrown: away from it (the nearer side, or the way he is going)
+    const crow = w.enemies.find((e) => e.alive && !e.dead && e.hurtful && e.y > c.y + 120 && e.y < c.y + CATCHER.see && Math.abs(e.x + (e.vx || 0) * T * 0.5 - land) < this.s.dodgeRange * (bold ? 0.7 : 1.1));
+    if (crow) vx = (land >= crow.x ? 1 : -1) * CATCHER.dodge;
+    else {
+      const heart = p.hearts < MAX_HEARTS ? w.pickups.find((k) => k.alive && k.kind === 'heart' && k.y > c.y + 100 && k.y < c.y + CATCHER.see) : null;
+      const sun = kid ? null : w.pickups.filter((k) => k.alive && k.kind === 'sun' && k.y > c.y + 380 && k.y < c.y + 700).sort((a, b) => Math.abs(a.x - land) - Math.abs(b.x - land))[0];
+      const to = heart || sun;
+      if (to) vx = clamp((to.x - land) / T, -K.aim, K.aim);
+    }
+    this.input.catchX = clamp(land - off(vx), -K.lim, K.lim);
+    this.input.catchBand = kid ? CATCHER.kid : CATCHER.good;
+    this.input.boostQueued = 0;
+    if (p.boost >= 1 && p.alive && !p.carried) {
+      // the wand: he comes down and the cushion will not make it
+      if (m && p.vy < -200 && Math.abs(land - c.x) - half + 30 > 560 * Math.max(0, m.t - this.s.reaction)) this.input.boostQueued = 1;
+      // ... or, bold, a crow straight above him on his way up
+      else if (bold && p.vy > 300 && w.enemies.some((e) => e.alive && !e.dead && e.hurtful && Math.abs(e.x - p.x) < 70 && e.y - (p.y + p.h) > 40 && e.y - (p.y + p.h) < 300)) this.input.boostQueued = 1;
+    }
+    return true;
+  }
   step(dt) {
     this.timer -= dt;
     if (this.timer > 0) return;
@@ -154,6 +202,9 @@ class Bot {
     // Thrown up out of it, it comes down on what the bubble waited under (`home`), as somebody who does nothing
     // would: left to itself it is off at once after something else, and as often as not past everything.
     if (w.held) { this.input.axis = 0; this.input.boostQueued = w.fairyWaits ? 1 : 0; return; }
+    // The witch's spell `fairy`: it is the good fairy's cushion that is steered (spells.js Catch).
+    if (w.spell && w.spell.cushion) { this.home = null; if (p.alive) this.catchHim(w, p); return; }
+    this.input.catchX = null;
     if (this.home) {
       const h = this.home;
       if (!h.landable || p.y < h.y - 500) this.home = null;      // (a landing ends it too: runOne)
@@ -514,8 +565,10 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   // one took, and what it cost: hits, lives the good fairy gave back, the runs that ended in one
   stats.spells = 0; stats.spellsDone = 0; stats.spellTime = 0; stats.spellHits = 0; stats.spellFairy = 0; stats.spellM = 0;
   let spellT0 = 0;
-  stats.spellsFrog = 0; stats.spellsSon = 0;
-  world.onSpell = (pl, kind, plan) => { stats.spells++; stats[kind === 'frog' ? 'spellsFrog' : 'spellsSon']++; spellT0 = t; stats.spellM += (plan.to - plan.from) / 100; };
+  stats.spellsFrog = 0; stats.spellsSon = 0; stats.spellsFairy = 0; stats.catches = 0; stats.misses = 0;
+  world.onSpell = (pl, kind, plan) => { stats.spells++; stats[kind === 'frog' ? 'spellsFrog' : kind === 'fairy' ? 'spellsFairy' : 'spellsSon']++; spellT0 = t; stats.spellM += (plan.to - plan.from) / 100; };
+  world.onCatch = () => { stats.catches++; };
+  world.onMiss = () => { stats.misses++; };
   world.onSpellEnd = () => { stats.spellsDone++; stats.spellTime += t - spellT0; };
   { const hurt = world.onPlayerHurt; world.onPlayerHurt = (pl, src) => { if (world.spell) stats.spellHits++; hurt(pl, src); }; }
   { const fairy = world.onFairy; world.onFairy = (pl, to, cause) => { if (world.spell) stats.spellFairy++; fairy(pl, to, cause); }; }
@@ -630,7 +683,7 @@ function summarize(all, cfg) {
     restHearts: total('restHearts'), restLanterns: total('restLanterns'), restTaken: total('restTaken'),
     tops: all.map((q) => (q.tops || []).length), topAt: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => all.map((q) => (q.tops || [])[i]).filter((v) => v != null).sort((a, b) => a - b)).filter((a) => a.length).map((a) => a[Math.floor(a.length / 2)]),
     topLives: total('topLives'), topHearts: total('topHearts'),
-    spells: total('spells'), spellsFrog: total('spellsFrog'), spellsSon: total('spellsSon'), spellsDone: total('spellsDone'), spellTime: total('spellTime'), spellHits: total('spellHits'), spellFairy: total('spellFairy'), spellM: total('spellM'), endedInSpell: total('endedInSpell'), cutInSpell: total('cutInSpell'),
+    spells: total('spells'), spellsFrog: total('spellsFrog'), spellsSon: total('spellsSon'), spellsFairy: total('spellsFairy'), catches: total('catches'), misses: total('misses'), spellsDone: total('spellsDone'), spellTime: total('spellTime'), spellHits: total('spellHits'), spellFairy: total('spellFairy'), spellM: total('spellM'), endedInSpell: total('endedInSpell'), cutInSpell: total('cutInSpell'),
     rooms: total('rooms'), roomsLeft: total('roomsLeft'), roomLen: total('roomsLeft') ? Math.round(total('roomLen') / total('roomsLeft') / 100) : 0,
     roomMin: Math.round(Math.min(...all.map((q) => q.roomMin)) / 100), roomMax: Math.round(Math.max(0, ...all.map((q) => q.roomMax)) / 100),
     roomM: Math.round(total('roomM') / 100), roomHits: total('roomHits'), roomKinds: all.reduce((o, q) => { for (const k of Object.keys(q.roomKinds)) o[k] = (o[k] || 0) + q.roomKinds[k]; return o; }, {}),
@@ -714,7 +767,7 @@ export function formatReport(r) {
   if (r.tops.some((v) => v > 0)) {
     const most = Math.max(...r.tops), each = {};
     for (let k = 1; k <= most; k++) each[k] = pct(r.tops.filter((v) => v >= k).length);
-    if (r.spells) lines.push(`the witch's spells: ${r.spells} cast (${(r.spells / n).toFixed(1)} a run; the frog ${r.spellsFrog}, the son ${r.spellsSon}), ${r.spellsDone} climbed to their end (${Math.round(r.spellsDone / Math.max(1, r.spells - r.cutInSpell) * 100)}%${r.cutInSpell ? `; ${r.cutInSpell} more were cut short by the run's cap` : ''}), ${r.spellsDone ? (r.spellTime / r.spellsDone).toFixed(0) : 0} s each; in them ${(r.spellHits / Math.max(1, r.spellM) * 100).toFixed(2)} hits per 100 m, ${r.spellFairy} lives the good fairy gave back (${(r.spellFairy / r.spells).toFixed(2)} a spell), ${r.endedInSpell} runs ended in one`);
+    if (r.spells) lines.push(`the witch's spells: ${r.spells} cast (${(r.spells / n).toFixed(1)} a run; the frog ${r.spellsFrog}, the son ${r.spellsSon}${r.spellsFairy ? `, the fairy ${r.spellsFairy}: ${(r.catches / r.spellsFairy).toFixed(0)} catches and ${(r.misses / r.spellsFairy).toFixed(1)} misses each` : ''}), ${r.spellsDone} climbed to their end (${Math.round(r.spellsDone / Math.max(1, r.spells - r.cutInSpell) * 100)}%${r.cutInSpell ? `; ${r.cutInSpell} more were cut short by the run's cap` : ''}), ${r.spellsDone ? (r.spellTime / r.spellsDone).toFixed(0) : 0} s each; in them ${(r.spellHits / Math.max(1, r.spellM) * 100).toFixed(2)} hits per 100 m, ${r.spellFairy} lives the good fairy gave back (${(r.spellFairy / r.spells).toFixed(2)} a spell), ${r.endedInSpell} runs ended in one`);
     lines.push(`Rapunzel reached: ${(r.tops.reduce((a, b) => a + b, 0) / n).toFixed(1)} times a run; runs that reached her each time ${JSON.stringify(each)}, at a median of ${r.topAt.join(', ')} m; she gave ${r.topLives} lives (${(r.topLives / n).toFixed(1)} a run) and filled hearts ${r.topHearts} times`);
   }
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);

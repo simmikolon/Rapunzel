@@ -64,6 +64,9 @@ export class Fairy {
     this.line = FAIRY.lines[lives <= 1 ? FAIRY.lines.length - 1 : Math.min(FAIRY.lines.length - 2, world.retries - 1)];
     this.lineT = 0;
   }
+  // She is in the picture already, at (x, y: her feet): where she comes from then (the witch's spell `fairy`, where she has
+  // been under her cushion all along, spells.js Catch).
+  from(x, y) { this.x = x; this.y = y; this.on = true; }
   // The bubble is where it waits: she says her word.
   arrive() { if (this.phase === 'lead') { this.phase = 'wait'; this.lineT = 0; } }
   // He is off: she looks after him, and goes.
