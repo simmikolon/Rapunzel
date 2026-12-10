@@ -398,6 +398,8 @@ await first.close();
     window.frame(true, 0); let n = 0; while (pl.y < a.y + O.h + 160 && n++ < 300) window.frame(false, 0);
     r.past = { hearts: pl.hearts, state: a.state, side: R.side };
     // the one asleep: it stays; past it on the other wall for nothing, into it a heart, and it is awake
+    // (an owl under it has been passed by then: set down over it, the squirrel would be what it makes for)
+    for (const q of owls) if (q !== z && q.y < z.y) q.state = 'after';
     window.at(z.y - O.sees - 100, -z.side); pl.hearts = 3; pl.invuln = 0;
     n = 0; while (pl.y < z.y + O.h + 60 && n++ < 400) window.frame(false, 0);
     r.asleep = { hearts: pl.hearts, state: z.state, awake: z.awake };

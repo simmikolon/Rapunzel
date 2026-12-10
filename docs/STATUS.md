@@ -1403,8 +1403,11 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   more sub-stages and characters are built (the good fairy's is
   built since, the first entry on `master`). **Next, his choice of
   2026-12-10: the squirrel in the hollow tree** (it runs up the bark
-  by itself, a tap is its leap to the other wall; not begun, and its
-  story, its controls and its balcony are open). It is written down
+  by itself, a tap is its leap to the other wall; built on
+  `element/spell-squirrel`, not merged and in no climb yet:
+  `?at=240&spell=squirrel` casts it, the decision log's last entry
+  has what was decided and what is his to say; seen in still
+  pictures only, not played, nothing of it heard). It is written down
   in the plan's last section, `docs/plans/transformations.md`, with
   the other ideas put to him that day for more games (the chimney
   with a fire lit under him, the witch's body swapped for his, the
