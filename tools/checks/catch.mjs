@@ -381,10 +381,11 @@ let words;
   // the wand
   const wand = await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player, sp = w.spell;
-    let n = 0; while (!(pl.state === 'falling' && pl.vy < 0 && pl.vy > -150) && n++ < 200) window.play(1);
+    const clear = () => { const up = sp.cushion.y + 2000; if (w.platforms.some((q) => q.kind === 'cloud' && q.y < up)) w.platforms = w.platforms.filter((q) => q.kind !== 'cloud' || q.y >= up); };      // (no cloud up where the wand throws him: a landing on one gives boost back too)
+    let n = 0; while (!(pl.state === 'falling' && pl.vy < 0 && pl.vy > -150) && n++ < 200) { clear(); window.play(1); }
     const b0 = pl.boost, y0 = pl.y; window.frame(true, 0);
     const at = { cost: +(b0 - pl.boost).toFixed(2), st: pl.state, vy: Math.round(pl.vy), wand: sp.wand > 0 };
-    let top = 0; n = 0; const n0 = sp.catches; while (sp.catches === n0 && n++ < 300) { window.play(1); top = Math.max(top, pl.y - y0); }
+    let top = 0; n = 0; const n0 = sp.catches; while (sp.catches === n0 && n++ < 300) { clear(); window.play(1); top = Math.max(top, pl.y - y0); }
     return { ...at, up: Math.round(top), back: +(pl.boost - (b0 - 1)).toFixed(2) };
   });
   check('the boost is her wand: at the top of a throw it costs a charge and throws him up again, 500 px and more; the next catch gives a third of a charge back', wand.cost === 1 && wand.st === 'boosting' && wand.vy > 1400 && wand.wand && wand.up > 480 && Math.abs(wand.back - 0.34) < 0.02, wand);
@@ -420,14 +421,15 @@ let words;
   // the rest of it, to the end
   const end = await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player;
-    // (the cushion under him, and once her balcony stands he is kept at the picture's other side: adrift he could
-    // come down on it by himself, from a catch below the last)
+    // (the cushion under him, and once her balcony stands he is kept at the picture's side, 250 px from the tower's
+    // middle: adrift he could come down on it by himself, from a catch below the last; it is 264 px wide in the
+    // middle, and its ends forgive 16 px more)
     const done = () => w.level.top && w.level.top.end && w.spell.capY != null && w.spell.cushion.y >= w.spell.capY - 1;
     let n = 0;
     while (!done() && !g.scene && n++ < 60 * 120) {
       const sp = w.spell, c = sp.cushion, K = sp.K, e = w.level.top && w.level.top.end, m = sp.mark;
       w.enemies.length = 0;
-      if (m && pl.vy < 0) { const way = window.M.headed(pl, K), to = e ? (e.door.x > 0 ? -150 : 150) : m.x + way * K.drift * 1.24; c.x = m.x - Math.max(-0.9, Math.min(0.9, ((to - m.x) / 1.24 - way * K.drift) / K.aim)) * K.w / 2; }
+      if (m && pl.vy < 0) { const way = window.M.headed(pl, K), to = e ? (m.x >= e.door.x ? 250 : -250) : m.x + way * K.drift * 1.24; c.x = m.x - Math.max(-0.9, Math.min(0.9, ((to - m.x) / 1.24 - way * K.drift) / K.aim)) * K.w / 2; }
       window.frame(false, 0);
     }
     if (!done()) n = -1;

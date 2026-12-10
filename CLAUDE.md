@@ -123,7 +123,7 @@ which only copies the two folders together). The design document
   miss is a heart, her wand the boost, and at its end Rapunzel
   tickles him awake with her braid (`Catch`; `player.js`
   FIGURES.sleeper; `level.js` planCatch; `platforms.js` cushion;
-  `art/sleep.js`; on `element/spell-fairy`); `SPELLS`, `Chase`;
+  `art/sleep.js`); `SPELLS`, `Chase`;
   the rows are `level.js` planSpell and makeSpellRow, who climbs
   `world.js` beginSpell and endSpell, the two scenes `finale.js` `spell` and
   `rescue`; the plan is `docs/plans/transformations.md`).

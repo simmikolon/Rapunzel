@@ -774,7 +774,7 @@ is a pool to draw from, not a promise.
   `level.js` planCatch; `platforms.js` cushion; `camera.js` offset;
   `finale.js` SLEEP, SLEEP_LINES, sleepTop, sleepBack, fairyRescue;
   `art/sleep.js`, `art/prince.js` asleep; `element/spell-fairy`,
-  built 2026-12-10, on its branch, not on `master`; the plan's
+  built and merged on 2026-12-10; the plan's
   fairy, with a game other than the three the plan had). At
   Rapunzel's fourth balcony on the way (about 1610 m, the first above
   the trees: the sky, where the son cannot fly) the witch's word is
@@ -10225,7 +10225,8 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the checks on the branch is the merge's.
 
 - **2026-12-10: The witch's third spell: sleep, and the good fairy
-  who catches him** (`element/spell-fairy`; `src/spells.js`
+  who catches him** (`element/spell-fairy`, merged that day with the
+  entry that follows; `src/spells.js`
   SPELLS.fairy, Catch; `tools/checks/catch.mjs`). Simon, after the
   son's flight: all of it is super; now the fairy, Lady Sparkalot:
   what could her extra game be? Put to him: she catches him
@@ -10364,7 +10365,8 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   whether a miss is seen coming, and the lines.
 
 - **2026-12-10: The fairy's game played itself: he drifts on in his
-  sleep** (`element/spell-fairy`; `web/src/spells.js` SPELLS.fairy
+  sleep** (`element/spell-fairy`, merged that day, the last
+  paragraph; `web/src/spells.js` SPELLS.fairy
   `catch.drift`, `catch.still`, Catch.caught, headed, driftTo;
   `web/dev/sim.js` catchHim; `tools/checks/catch.mjs`). Simon played
   the fairy's game on the phone: one problem, the prince seems
@@ -10458,3 +10460,24 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   130 px/s is right for the thumb, whether the cushion's side is
   understood as sending him on or holding him back, and whether
   the first catch, which throws him on at once, comes too soon.
+  Merged into `master` on 2026-12-10 ("Merge element/spell-fairy"):
+  Simon, with the drift's numbers and a picture of one throw with
+  the fairy parked at the picture's edge, as it was and as it is: it
+  fits for now, merge it into `master`. Whether he had played it
+  with the drift he did not say, so the list above stands as what
+  is his to say. `master` had not moved since the branch was begun.
+  All the checks were run again on the branch for the merge (51,
+  three rows at once, and `identity.sh`: the same five times): all
+  pass but `wisp.mjs` at its count, as on `master`, once `tips.mjs`
+  (the side its STEER card points to; alone it passed three times
+  of three), and `catch.mjs` itself in two runs of four, by chance
+  and at another step each time. A small cloud up where the wand
+  throws him had held him for a bounce or two, and a landing gives
+  boost back, so the step that wants a third of a charge from the
+  next catch read a whole one; and adrift he had come down on
+  Rapunzel's balcony by himself before the check's last catch (the
+  check kept him 150 px from the tower's middle; her balcony is
+  264 px wide there and its ends forgive 16 px more). Both are the
+  check's and are mended in it (no cloud in the wand's step; he is
+  kept 250 px out): nothing of the game is changed, and
+  `catch.mjs` passed five runs of five after (65 steps each).

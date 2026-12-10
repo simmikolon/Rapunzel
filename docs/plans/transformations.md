@@ -4,9 +4,11 @@ An idea, written down so that it is not lost (Simon, 2026-12-09). Its
 first two steps are built and on `master` since 2026-12-10 (the frame,
 and Lord Springalot after the bubble, `element/spell-son`; the frog and
 Rapunzel's kiss, `element/spell-frog`; "Built", below); the son's
-chase is a flight through the forest since `element/son-flight`,
-merged that day too (the last section); the rest is a plan, and what
-is decided and what is his to say is marked.
+chase is a flight through the forest since `element/son-flight`, and
+the good fairy has her game, she catches him, since
+`element/spell-fairy`, both merged that day too (the last two
+sections); the rest is a plan, and what is decided and what is his to
+say is marked.
 
 ## Simon's idea
 
@@ -372,9 +374,9 @@ place (`forest`), and the table says who comes where.
 
 ## Built: the fairy catches him (2026-12-10)
 
-`element/spell-fairy`, on its branch, not merged (`web/src/spells.js`
+`element/spell-fairy`, on `master` since 2026-12-10 (`web/src/spells.js`
 SPELLS.fairy, Catch; `tools/checks/catch.mjs`; the decision log's last
-entry of that day has the why and the numbers). Simon, asked what her
+two entries of that day have the why and the numbers). Simon, asked what her
 game could be and given a fourth idea beside the three above: yes,
 build "she catches him". Changed from the section above:
 

@@ -6,7 +6,11 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-10, `master` at "Merge element/son-flight" (the son's
+As of 2026-12-10, `master` at "Merge element/spell-fairy" (the
+witch's third spell, sleep: the prince bounces on asleep and the
+player steers Lady Sparkalot under him with a cushion, catch after
+catch, at Rapunzel's fourth balcony, the first above the trees;
+before it "Merge element/son-flight", the son's
 chase is a flight through the forest: Lord Springalot on his rocket,
 its tank endless, through the trees' boughs, brambles and great webs,
 only where trees stand, at Rapunzel's third balcony; before it "Merge
@@ -75,12 +79,15 @@ one of ten, which ends with a door out (the doors are always open); and
 Rapunzel's balcony comes on the way again and again,
 further apart each time: she fills his hearts and gives a life, the
 witch gets him off it and makes the tower higher, and he climbs on.
-At three of the first six her trick does not wear off, and somebody
-else climbs a sub-stage of its own up to a balcony of Rapunzel's: at
-her second and her sixth the prince as a frog, whose boost is his
-tongue, up to her kiss; at her third, the last among the trees, his
-son Lord Springalot, who flies on his rocket through the forest's
-boughs after the bubble that floats away with the prince.
+At four of the first six her trick does not wear off, and a
+sub-stage of its own leads up to a balcony of Rapunzel's: at
+her second and her sixth the prince climbs it as a frog, whose boost
+is his tongue, up to her kiss; at her third, the last among the
+trees, his son Lord Springalot flies on his rocket through the
+forest's boughs after the bubble that floats away with the prince;
+at her fourth, the first above the trees, the prince bounces on
+asleep and the player steers the good fairy under him with a
+cushion, catch after catch, until Rapunzel tickles him awake.
 Three lives: a fall or a last heart costs one, and the good fairy, Lady
 Sparkalot, brings him back in a bubble, time standing still until he
 boosts. The endless tower has rules of its own for flow (who is met when
@@ -109,8 +116,54 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
 
+- **The fairy's game: sleep, and she catches him**
+  (`element/spell-fairy`; decision log, 2026-12-10, the last two
+  entries; `spells.js` SPELLS.fairy, Catch; `player.js`
+  FIGURES.sleeper; `level.js` planCatch; `finale.js` SLEEP, sleepTop,
+  sleepBack, fairyRescue; `art/sleep.js`; `tools/checks/catch.mjs`):
+  Simon, asked what Lady Sparkalot's extra game could be and given
+  "she catches him" beside the plan's ideas: yes, build it, he wants
+  to try it in the game at once. At Rapunzel's fourth balcony (about
+  1610 m, the first above the trees) the witch's word is "Sleep!":
+  the prince nods off on his pogo stick, a nightcap on, and bounces
+  on blind. The player steers Lady Sparkalot under him with a
+  cushion on a little cloud; every catch throws him up again and is
+  some 430 px higher than the last (the cushion keeps its place in
+  the picture), about 40 catches and a minute for 178 m. He drifts
+  on in his sleep, so she has to keep up with him (a cushion that
+  stays where it is has lost him at the next fall), and where he
+  comes down on the cushion adds to his drift: in its middle he
+  drifts on, ahead of it he flies further, behind it he is held back
+  or turned. So he is aimed through the suns' winding lane and past
+  the crows. A sparkle marks where he will come down. The boost is
+  her wand (a throw through a crow); a miss is a heart and her
+  bubble fetches him. Small clouds in the sky's lane hold him for a
+  bounce. Under Rapunzel's balcony the last catch throws him onto
+  it; she tickles his nose with the end of her braid, "A-CHOO!", and
+  the prince climbs on, all his hearts, no life. So a climb has the
+  frog at her second balcony, the son at her third, the fairy at her
+  fourth. The fairy is the scene's drawing still; new art is the
+  cushion, the sleeper, the z's, the braid's end (the start at 87 MB
+  of 100). Simon played it on the phone as it was first built: one
+  problem, the prince seems always to come to where the fairy is, so
+  one can sometimes simply stay at the edge. So it was: the
+  cushion's middle threw him straight up and her bubble sets him
+  over its middle, and with no steering at all he reached Rapunzel
+  in nine runs of nine. He drifts on now (130 px/s of his own way in
+  every throw, `catch.drift`): hands off, or with the fairy parked
+  anywhere, every catch is followed by a miss and the lives are gone
+  after 40 s; whoever keeps under him gets up without one. Simon,
+  with that and a picture of one throw as it was and as it is: it
+  fits for now, merge it; whether he had played it with the drift he
+  did not say. By the bots as played nobody gets less far (a good
+  cautious run 2490 m before it, 2666 m with it; the kids 575 m and
+  495 m both times); `identity.sh`: the same. `?at=1560&reached=3`
+  is a climb just under it, `?at=240&spell=fairy` casts it at her
+  first balcony.
+
 - **The son's flight through the forest** (`element/son-flight`;
-  decision log, 2026-12-10, the last entry; `spells.js` SPELLS.at,
+  decision log, 2026-12-10, "The son's chase is a flight through the
+  forest"; `spells.js` SPELLS.at,
   SPELLS.son.flight; `level.js` planFlight; `platforms.js` boughL,
   boughR; `enemies.js` GreatWeb; `tools/checks/spell.mjs`, written
   anew): Simon played the son's chase: the son did not get from row
@@ -933,61 +986,23 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
-- **The fairy's game, built, not merged** (`element/spell-fairy`;
-  decision log, 2026-12-10, the last entry; `spells.js` SPELLS.fairy,
-  Catch; `player.js` FIGURES.sleeper; `level.js` planCatch;
-  `finale.js` SLEEP, sleepTop, sleepBack, fairyRescue;
-  `art/sleep.js`; `tools/checks/catch.mjs`): Simon, asked what Lady
-  Sparkalot's extra game could be and given "she catches him" beside
-  the plan's ideas: yes, build it, he wants to try it in the game at
-  once. At Rapunzel's fourth balcony (about 1610 m, the first above
-  the trees) the witch's word is "Sleep!": the prince nods off on
-  his pogo stick, a nightcap on, and bounces on blind. The player
-  steers Lady Sparkalot under him with a cushion on a little cloud;
-  every catch throws him up again and is some 430 px higher than
-  the last (the cushion keeps its place in the picture), about 40
-  catches and a minute for 178 m. He drifts on in his sleep, so
-  she has to keep up with him (a cushion that stays where it is has
-  lost him at the next fall), and where he comes down on the
-  cushion adds to his drift: in its middle he drifts on, ahead of
-  it he flies further, behind it he is held back or turned. So he
-  is aimed through the suns' winding lane and past the crows. A
-  sparkle marks where he will
-  come down. The boost is her wand (a throw through a crow); a miss
-  is a heart and her bubble fetches him. Small clouds in the sky's
-  lane hold him for a bounce. Under Rapunzel's balcony the last
-  catch throws him onto it; she tickles his nose with the end of
-  her braid, "A-CHOO!", and the prince climbs on, all his hearts,
-  no life. So a climb has the frog at her second balcony, the son
-  at her third, the fairy at her fourth. The fairy is the scene's
-  drawing still; new art is the cushion, the sleeper, the z's, the
-  braid's end (the start at 87 MB of 100). Simon played it on the
-  phone: one problem, the prince seems always to come to where the
-  fairy is, so one can sometimes simply stay at the edge. So it
-  was: its middle threw him straight up and her bubble sets him
-  over its middle, and with no steering at all he reached
-  Rapunzel in nine runs of nine. He drifts on now (130 px/s of his
-  own way in every throw, `catch.drift`; decision log, 2026-12-10,
-  the last entry): hands off, or with the fairy parked anywhere,
-  every catch is followed by a miss and the lives are gone after
-  40 s; whoever keeps under him gets up without one. By the bots
-  as played nobody gets less far (a good cautious run 2490 m on
-  `master`, 2666 m; the kids 575 m and 495 m both times);
-  `identity.sh`: the same. `?at=1560&reached=3` is a climb just
-  under it, `?at=240&spell=fairy` casts it at her first balcony.
-  His to say after playing it again: whether keeping up with him
-  is fun or work and whether 130 px/s is right for the thumb (the
-  bots never miss: the drift, the cushion's width and the sparkle's
-  half second are guesses, `catch.drift`, `catch.w`, `catch.mark`),
-  whether it is understood without a word that the cushion's side
-  sends him on or holds him back, whether the first catch, which
-  throws him on at once, comes too soon, whether a minute is
-  right, and the lines. Known and left: the fairy is not drawn for play (two
-  beats of her wings); no music of its own; the stats do not count
-  it; forced among the trees it has no clouds; with the cushion at
-  the picture's edge the good fairy's bubble under it is cut by a
-  few pixels and her "Boost to go on!" lies over her; he blinks for
-  the first two catches, as after every scene.
+- **The fairy's game, what is left:** Simon had it merged with "it
+  fits for now", after the drift was built; whether he had played it
+  with the drift he did not say. His to say after playing it again:
+  whether keeping up with him is fun or work and whether 130 px/s is
+  right for the thumb (the bots never miss: the drift, the cushion's
+  width and the sparkle's half second are guesses, `catch.drift`,
+  `catch.w`, `catch.mark`), whether it is understood without a word
+  that the cushion's side sends him on or holds him back, whether
+  the first catch, which throws him on at once, comes too soon,
+  whether a minute is right, and the lines. Known and left: the
+  fairy is not drawn for play (two beats of her wings); no music of
+  its own; the stats do not count it; forced among the trees it has
+  no clouds; with the cushion at the picture's edge the good fairy's
+  bubble under it is cut by a few pixels and her "Boost to go on!"
+  lies over her; he blinks for the first two catches, as after every
+  scene; adrift he can come down on Rapunzel's balcony by himself
+  before the last catch (the rescue plays all the same).
 
 - **The son's flight, what is left:** Simon had it merged from its
   pictures ("super"); whether he had played it he did not say. His to
@@ -1178,7 +1193,18 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   yet through the golden door); alone both passed. After his drift
   was built there, `catch.mjs` (65 steps), `spell.mjs`, `frog.mjs`,
   `fairy.mjs`, `rapunzel.mjs` and `identity.sh` were run alone and
-  passed; the whole row was not run again. The checks
+  passed; the whole row was not run again. On the same branch for
+  its merge (the run of the third merge of 2026-12-10; the same 51,
+  and `identity.sh`) all passed but `wisp.mjs` at its count, once
+  `tips.mjs` (the side its STEER card points to; alone it passed
+  three times of three), and `catch.mjs` itself, which failed by
+  chance in two runs of four, at another step each time: a cloud up
+  where the wand throws him gave boost back besides, and adrift he
+  came down on Rapunzel's balcony by himself before the check's last
+  catch (it kept him 150 px from its middle; the balcony is 264 px
+  wide and its ends forgive 16 px more). Both are mended in the
+  check (no cloud in the wand's step, 250 px), nothing in the game;
+  five runs of five passed after. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
@@ -1222,7 +1248,7 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   plain start. If a module of the game does not arrive, the splash
   stays (an empty box did before). The app's launch screen has no
   picture; the landing page and the web manifest are as they were.
-  The art's start is at 86 MB of a budget of 100 now (Performance,
+  The art's start is at 87 MB of a budget of 100 now (Performance,
   below).
 
 - **The sounds, what is left:** Simon had them merged having said one
@@ -1331,12 +1357,12 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   figure leave storms out. To do: switch it on in `web/dev/sim.js`, teach
   the bots to hold against it, measure, and set the baselines anew on
   purpose.
-- **Performance, what is left:** the sprites' own canvases (86 MB now)
+- **Performance, what is left:** the sprites' own canvases (87 MB now)
   are given back once the atlas is packed, but are all there while the
   game starts. `tools/checks/atlas.mjs` keeps a budget on that: 80 MB
   until 2026-12-10, 100 MB since, raised on purpose with the boughs
   of the son's flight (Simon: ignore the 80 MB for now, we optimise
-  later; the atlas itself is 1024 x 1557 of a possible 4096 x 4096).
+  later; the atlas itself is 1024 x 1567 of a possible 4096 x 4096).
   The slimming that is owed: draw the
   sprites at art size from the start (a sixteenth; it reaches into the
   drawing tools, the landing page and the social pictures), and bring
@@ -1371,10 +1397,12 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   no plinth and no gate (its lawn is a CSS strip).
 - **The witch's spells, what is left:** Simon's, said on 2026-12-10:
   which spell comes when and how often is decided at the end, when
-  more sub-stages and characters are built (the plan has the good
-  fairy's next, `docs/plans/transformations.md`); until then a table
-  says it (`SPELLS.at`: the frog at her second and sixth balcony, the
-  son at her third). The lines are good for now, and
+  more sub-stages and characters are built (the good fairy's is
+  built since, the first entry on `master`; the plan has the tiny
+  prince in the chimney next, `docs/plans/transformations.md`); until
+  then a table says it (`SPELLS.at`: the frog at her second and sixth
+  balcony, the son at her third, the fairy at her fourth). The lines
+  are good for now, and
   the variety is to be kept in what comes. His to say after playing
   the frog as it is now: whether 178 m is the right length (one
   number, `SPELLS.frog.min`: one stretch or two as the woods lie, 88
@@ -1388,8 +1416,8 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   bots lose a life in about one of five of the frog's sub-stages
   (and in one of twenty of the son's flights; in every second chase
   before, running the tank dry in the air);
-  both are outside only; the art's start is at 86 MB of a budget of
-  100 (Performance, above).
+  all three are outside only; the art's start is at 87 MB of a
+  budget of 100 (Performance, above).
 - **Ideas noted, not asked for:** a life for every 100 suns; a visible
   hint that a tap on Rapunzel tells the story again (the settings' sign has
   WATCH AGAIN); the story's three looks faded in instead of ridden to;
@@ -1399,7 +1427,7 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Not tried, or only by eye
 
-- The fairy's game (`element/spell-fairy`, not merged) was seen here
+- The fairy's game (`element/spell-fairy`) was seen here
   in still pictures of a headless browser, the world and both scenes
   stepped by hand (the cast moment by moment, catches in the sky and
   among the trees, a throw to the side, the sparkle, a miss and the
@@ -1413,7 +1441,9 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   still pictures only (one throw with the fairy parked at the
   picture's edge, the same five moments as it was and as it is)
   and measured with players who do not steer and with the bots;
-  not played. To look at: whether keeping under him feels like
+  not played here. Simon had that picture and the numbers and had it
+  merged ("it fits for now"); whether he had played it with the
+  drift he did not say. To look at: whether keeping under him feels like
   catching and not like chasing, whether the first catch's throw to
   the side comes too soon, whether the
   eye finds the sparkle while he is up in the picture, whether the
