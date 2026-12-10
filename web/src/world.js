@@ -74,8 +74,8 @@ const LORD_LEFT = { flip: true }, LORD_ON_MANTEL = 112;      // (the mantel's to
 // tower is stone whatever it is); which of them rain splashes on and snow lies on (weather.js CAPPED, and the
 // landings); and the voice of an enemy sent off by a pogo or the boost, for those that say nothing themselves.
 // (How high the mount under him neighs is the figure's: player.js FIGURES, `neigh`.)
-const MATERIAL = { branchL: 'leaf', branchR: 'leaf', ribbon: 'silk', balcony: 'stone', step: 'stone', gate: 'stone', vaultFloor: 'stone', flue: 'stone', gallery: 'boards', swing: 'boards', kettle: 'metal', damper: 'metal' };
-const WEATHERED = { branchL: 1, branchR: 1, balcony: 1, swing: 1, step: 1, gate: 1 };
+const MATERIAL = { branchL: 'leaf', branchR: 'leaf', boughL: 'leaf', boughR: 'leaf', ribbon: 'silk', balcony: 'stone', step: 'stone', gate: 'stone', vaultFloor: 'stone', flue: 'stone', gallery: 'boards', swing: 'boards', kettle: 'metal', damper: 'metal' };
+const WEATHERED = { branchL: 1, branchR: 1, boughL: 1, boughR: 1, balcony: 1, swing: 1, step: 1, gate: 1 };
 const KO = { crow: 'crowOut', spider: 'spiderOut', squirrel: 'squirrelOut', bat: 'batOut', witch: 'witchOuch', scissors: 'witchOuch' };
 // Inside the tower, where nothing else is to be heard: a drop of water every so many seconds (not in the rooms
 // above the belfry, which have sounds of their own, rooms.js; not in the treasury).
@@ -496,6 +496,8 @@ export class World {
       // the treasury has a ceiling
       if (this.vault && pl.headY >= this.vault.top && pl.state !== 'bonk') { CEILING.bottom = this.vault.top; pl.bonk(CEILING); }
     }
+    // a bough is wood all through: nobody is in it (the son's flight, spells.js)
+    if (!pl.heldBy && !pl.carried && pl.alive) for (const p of this.platforms) if (p.def.bough && p.landable && right > p.left && left < p.right && pl.headY > p.bottom && pl.y < p.y) { this.meetBough(p); break; }
     if (!this.started) return;        // hopping on the lawn: nothing to collect, nothing that hurts
 
     // Enemies
@@ -526,6 +528,33 @@ export class World {
     }
   }
 
+  // A bough in his way (platforms.js boughL, boughR; spells.js, the son's flight): a limb of the tree, thick and
+  // heavy with leaves. On top of it one stands as on any branch (the landing above). Otherwise nobody is in it,
+  // the rocket's shield, the star and the cloak no more than he himself: he is turned back out of it by the
+  // nearest way. From under it down again: a bump, the leaves shake, and it costs nothing; with thorns under it
+  // (`thorny`) a heart, unless he has just lost one. Its free end forgives, as an edge does (flow.js `edge`): in
+  // it by no more than `graze` from its tip, or nearer to the tip than to its underside, he is only pushed
+  // aside past it, thorns or none. And sunk into its top from the side he is set on it.
+  meetBough(p) {
+    const pl = this.player, F = this.spell && this.spell.S.flight ? this.spell.S.flight : SPELLS.son.flight;
+    const down = pl.headY - p.bottom, up = p.y - pl.y, tip = p.tip, side = p.def.dir > 0 ? tip - pl.bodyLeft : pl.bodyRight - tip;
+    if (side <= F.graze || side <= Math.min(down, up)) {
+      pl.turnBack('aside', tip + p.def.dir * (pl.bodyW / 2 + 1), p.def.dir * F.aside, false, F.hold);
+      this.onBough(pl, p, 'tip', false);
+    } else if (down <= up) {
+      const hurt = p.thorny && pl.prick(p);
+      if (!pl.alive) return;
+      pl.turnBack('down', p.bottom - pl.h - 1, hurt ? F.knock : F.bump, hurt);
+      p.hitFromBelow();
+      this.onBough(pl, p, 'under', hurt);
+    } else { pl.y = p.y; pl.prevY = p.y; pl.vy = Math.min(pl.vy, 0); pl.land(p); }
+  }
+  onBough(pl, p, where, hurt) {
+    if (where === 'tip') { this.particles.leaves(pl.x, pl.y + pl.h * 0.5, 3); return; }
+    if (!hurt) { this.audio.bonk(); this.audio.surface('leaf'); this.cam.shake(4, 0.15); }
+    this.particles.leaves(pl.x, p.bottom, hurt ? 4 : 8);
+    this.particles.stars(pl.x, pl.headY);
+  }
   // The endless tower's guard (flow.js `guard`, enemies.js Guard): his body hurts nobody. A pogo on his helmet beats
   // him as ever and the boost knocks him out; his halberd, levelled or thrust, can be come down on like a window
   // guard's pike (a clank, and he has to gather himself); from below or from the side its thrust costs a heart.
@@ -817,7 +846,10 @@ export class World {
     if (B) {
       // (the bubble's stations: over the chase's first row, over each of its floors, and by Rapunzel's roof at the end)
       stations = [];
-      sp.rows.forEach((row, k) => { const next = sp.rows[k + 1]; if ((row.floor || !k) && next) stations.push({ x: -(next.side || 1) * B.x, y: row.y + B.over, floor: row.y }); });
+      // (in a flight: over the floor it begins on, where it is seen as he sets out, and on the side away from the way on)
+      const away = (next) => -(next.side || Math.sign(next.x) || 1) * B.x;
+      if (S.flight) stations.push({ x: away(sp.rows[1]), y: sp.from + B.first[0], floor: sp.from + B.first[1] });
+      sp.rows.forEach((row, k) => { const next = sp.rows[k + 1]; if ((row.floor || (!k && !S.flight)) && next) stations.push({ x: away(S.flight ? sp.rows[k + 2] || next : next), y: row.y + B.over, floor: row.y }); });
       stations.push({ x: 0, y: sp.to + FLOW.top.doorGap + B.roof[1], floor: sp.to });
     }
     this.spell = new Chase(kind, stations, new RNG(hash(sp.to + 7)));
@@ -843,7 +875,7 @@ export class World {
   // from the last perch below it.
   spellRoof(tp) {
     const sp = this.level.spell, perch = sp ? [...sp.rows].reverse().find((r) => !r.floor) : null;
-    this.spell.roof(tp.end.door, perch ? -perch.side : -1);
+    this.spell.roof(tp.end.door, perch ? -(perch.side || Math.sign(perch.x) || 1) : -1);      // (a flight's rows have no side: away from the way through the last thing then)
   }
   // He has reached that balcony and is on the floor under it again (passTop): the spell is over, and who climbs
   // this tower is himself again.
@@ -900,7 +932,7 @@ export class World {
   // How far a thing has popped up: 0 it is not there yet, 1 it is there (as is whatever does not pop up).
   popOf(o) { const q = this.pops; return !q || o.popAt == null ? 1 : clamp((q.t - o.popAt) / POP.time, 0, 1); }
   // The point it grows out of (world x): a branch out of its tree, a ledge out of its pillar, anything else out of its middle.
-  popX(o) { return o.kind === 'branchL' ? o.left : o.kind === 'branchR' ? o.right : o.x; }
+  popX(o) { return o.kind === 'branchL' ? o.left : o.kind === 'branchR' ? o.right : o.def && o.def.bough ? o.def.root : o.x; }
   // He says something, in a speech bubble that goes with him for `life` seconds (his answer to Rapunzel as he
   // climbs on: finale.js rejoin). For the eye only.
   say(text, life = 1.5) { this.said = { text, t: 0, life }; }
@@ -1014,11 +1046,26 @@ export class World {
     const lower = (p, q) => !q || p.y < q.y - 40 || (Math.abs(p.y - q.y) <= 40 && Math.abs(p.x - pl.x) < Math.abs(q.x - pl.x));
     let good = null, any = null;
     for (const p of this.platforms) {
-      if (!p.landable || p.def.ground || p.y < floor || p.y > top) continue;
+      if (!p.landable || p.def.ground || p.def.bough || p.y < floor || p.y > top) continue;      // (no bough: there is no getting up through one)
       if (!p.def.gate && lower(p, any)) any = p;
       if (HOLDS[p.kind] && !p.dry && !p.vx && !p.drift && p.cloud !== 'storm' && !this.standsOn(p) && lower(p, good)) good = p;
     }
-    return good || any;
+    return good || any || this.fairyAir(bottom);
+  }
+  // In the son's flight (spells.js `flight`) there is mostly nothing in the picture that he gets up through. Her
+  // bubble waits in the air then: under the way through the next thing above it (and over a thing it would be in),
+  // and his rocket, which is endless there, takes him on from it. What is given is a place and nothing to land on.
+  fairyAir(bottom) {
+    const sp = this.level.spell;
+    if (!sp || !this.spell || !this.spell.S.flight) return null;
+    let y = bottom + FAIRY.air, x = this.player.x;
+    for (const row of sp.rows) {
+      if (row.floor || row.form === 'open' || row.y <= y - FAIRY.clear[0]) continue;
+      if (row.y < y + FAIRY.clear[1]) { y = row.y + FAIRY.clear[0]; continue; }      // (the bubble would be in the boughs: over them then, and the way on is through the next thing)
+      x = row.x;
+      break;
+    }
+    return { kind: 'air', x, y: y + FAIRY.under, w: 0, boxW: 0, landable: false, def: {} };
   }
   // Whether somebody stands on a thing to land on, or right over it.
   standsOn(p) {
@@ -1205,7 +1252,7 @@ export class World {
   meetWeb(e) {
     const pl = this.player;
     if (e.torn || pl.heldBy || pl.carried || !pl.alive) return;      // (nor whoever a bubble carries, nor him knocked out: thrown into a web with his last heart gone, he hung in it when the good fairy took him, and neither let go)
-    if (pl.shielded) {
+    if (pl.shielded && !(e.great && pl.power !== 'star')) {      // (a great web between the trees holds a burning rocket too: only the star goes through)
       e.tear(this, true);
       this.suns += PUNCH_SUNS;
       this.onBoostPunch(pl, e);
@@ -1751,6 +1798,7 @@ export class World {
     this.landedIn(p);
     if (p.style === STONE_STYLE) this.particles.landingDust(pl.x, pl.y, 0.9);      // a stone ledge: dust, no leaves
     else if (p.kind === 'branchL' || p.kind === 'branchR') this.particles.leaves(pl.x, pl.y, p.dry ? 2 : 5);
+    else if (p.def.bough) this.particles.leaves(pl.x, pl.y, 9);
     else if (p.kind === 'ribbon') this.particles.petals(pl.x, pl.y, 4);
     else if (p.kind === 'swing') this.particles.landingDust(pl.x, pl.y, 0.6);
     else this.particles.landingDust(pl.x, pl.y, 1.4);
@@ -1832,8 +1880,17 @@ export class World {
 
   // (a thing that is popping up, popIn; drawn since g.mark()) As small as it is yet, out of the point it grows from.
   drawPop(g, o, k) { g.scaleSince(this.cam.sx(this.popX(o)), this.cam.sy(o.y), Math.max(0.02, easeOutBack(k, POP.over))); }
+  // A bough: its tree's own, out of the trunk's inner edge (the right tree's drawing, mirrored for the left one's);
+  // a bramble laid over its underside if it has thorns. It gives a little under him and shakes when he bumps it.
+  drawBough(g, p) {
+    const T = this.art.trees, cam = this.cam, L = p.kind === 'boughL';
+    const x = cam.sx(p.def.root), y = cam.sy(p.y) + p.squash * 8, o = { flip: L, rot: p.wobble ? p.wobble * 0.006 * (L ? -1 : 1) : 0 };
+    g.blit(T.styles[Math.min(p.style, T.styles.length - 1)].boughR[p.reach], x, y, o);
+    if (p.thorny) g.blit(T.brambleR[p.reach], x, y, o);
+  }
   drawPlatform(g, p) {
     if (p.kind === 'bower') return;      // (Rapunzel's balcony is the tower's top's own, background.js)
+    if (p.def.bough) return this.drawBough(g, p);
     const A = this.art.platforms;
     let s;
     const T = this.art.trees, I = this.art.interior;

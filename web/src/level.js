@@ -1,6 +1,6 @@
 import { W, SAFE_GAP, BEAT, LAYER_GAP_CAP, LAYER_GAP_CAP_DRY, CAMERA_PLAYER_OFFSET, CAMERA_START_Y, GRAVITY, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, PARALLAX_TOWER, POWER_FIRST, POWER_EVERY, MAX_HEARTS } from './config.js';
-import { Platform, CLOUD_SIZE, GALLERY_X, GATE_X } from './platforms.js';
-import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice, Wisp, Imp, Gingerbread, Snapper, Cuckoo, Broom, StarSprite } from './enemies.js';
+import { Platform, KIND, CLOUD_SIZE, GALLERY_X, GATE_X, BOUGH_LEN } from './platforms.js';
+import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice, Wisp, Imp, Gingerbread, Snapper, Cuckoo, Broom, StarSprite, GreatWeb, GREAT_WEB } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha, sceneY } from './altitude.js';
@@ -861,7 +861,13 @@ export class Level {
   // --- The witch's spells (spells.js) -----------------------------------------------
   // The spell that is cast at the top that stands or is waited for: its kind, or null. None at a balcony that ends
   // a spell's own sub-stage, and none where Lord Springalot climbs the tower himself.
-  spellDue() { const tp = this.top; return tp && !tp.extra && !this.spell && this.world.who === 'prince' ? spellAt(tp.i) : null; }
+  // And none of the son's where no trees stand all the way up his flight (`forest`): what is in his way there grows
+  // out of them (her balcony's own trick is played then, as at any other).
+  spellDue() {
+    const tp = this.top, kind = tp && !tp.extra && !this.spell && this.world.who === 'prince' ? spellAt(tp.i) : null;
+    return kind && SPELLS[kind].forest && !this.treesUp(tp.end ? tp.floorY : tp.due, kind) ? null : kind;
+  }
+  treesUp(y, kind) { return !this.place.inside && cloudAmount(this.spellEnd(y, kind) + 1500) <= 0; }
   // Where the sub-stage of a spell ends that is cast on the floor at y: on the floor a stretch's rest begins with,
   // `min` above y at the least. (So the tower's own rows go on from a rest up there, and its stretches, the woods of
   // its journey and the balconies after it are where they would have been.)
@@ -875,6 +881,7 @@ export class Level {
   // down from the last, which is the one under Rapunzel's balcony; the perches take sides in turn.
   planSpell(kind, from) {
     const S = SPELLS[kind], r = this.rngSpell, to = this.spellEnd(from, kind), n = Math.max(2, Math.ceil((to - from) / S.row)), step = (to - from) / n;      // (rows `row` apart at the most)
+    if (S.flight) return { kind, from, to, rows: this.planFlight(S, from, to, n, step, r), i: 0 };
     const rows = [];
     let side = r.sign();
     for (let k = 1; k <= n; k++) {
@@ -885,6 +892,49 @@ export class Level {
     for (let k = 0; k < n - 1; k++) if (rows[k].floor) rows[k].x = rows[k + 1].side * S.pad;      // (a floor is left on the side of the perch above it)
     return { kind, from, to, rows, i: 0 };
   }
+  // The son's flight (spells.js `flight`): its rows from the lowest. Every `floors`-th is a floor across the width, as
+  // in any sub-stage; the row after a floor has nothing in it (`open`); in every other something of the forest's is
+  // in his way (`form`), and `x` is where the way through it is, which the suns show:
+  //   gate   a bough out of each trunk, or out of one alone, and a gap `gap` wide between them about x: `boughs`,
+  //          each { side: -1 the left tree's | 1, reach: its length (platforms.js BOUGH_LEN), thorny: a bramble under it }
+  //   web    a great web between the trees, `web` { x, y }, and a way past it on either side (`ways`); x is the nearer
+  // A bough has five lengths, so a gap is what two of them leave between the trunks: of the pairs whose gap is as
+  // wide as wanted here, one whose way is no further to the side of the way through the last thing than can be
+  // steered on the way up (`shift`), and not straight over it either (`turn`): the way winds.
+  planFlight(S, from, to, n, step, r) {
+    const F = S.flight, rows = [], reach = F.shift * step, trunk = -KIND.boughL.root, lens = BOUGH_LEN.map((b) => b.box);
+    let x = r.range(-60, 60), open = F.open, things = 0, last = null;
+    for (let k = 1; k <= n; k++) {
+      const floor = (n - k) % S.floors === 0, t = k / n;
+      const row = { y: k === n ? to : Math.round(from + k * step + (floor ? 0 : r.range(-S.jitter, S.jitter))), floor, side: 0, x, form: floor ? 'floor' : 'open' };
+      rows.push(row);
+      if (floor) { open = F.open; continue; }
+      if (open > 0) { open--; continue; }
+      const form = things < F.easy ? 'gate' : r.weighted([['gate', F.forms.gate], ['web', t >= F.webFrom && last !== 'web' ? F.forms.web : 0]]);
+      if (form === 'gate') {
+        const want = Math.round(lerp(F.gap[0], F.gap[1], t)), fits = [];
+        for (let a = -1; a < lens.length; a++) for (let b = -1; b < lens.length; b++) {
+          const A = a < 0 ? 0 : lens[a], B = b < 0 ? 0 : lens[b], gap = 2 * trunk - A - B, c = -trunk + A + gap / 2;
+          if ((a >= 0 || b >= 0) && gap >= want && gap <= want + F.slack) fits.push({ a, b, gap, c, d: Math.abs(c - x) });
+        }
+        let pick = fits.filter((q) => q.d <= reach && q.d >= F.turn * reach);
+        if (!pick.length) pick = fits.filter((q) => q.d <= reach);
+        if (!pick.length) pick = [fits.reduce((m, q) => (q.d < m.d ? q : m))];
+        const q = r.pick(pick), thorny = things < F.easy ? 0 : lerp(F.thorny[0], F.thorny[1], t);
+        row.boughs = [[-1, q.a], [1, q.b]].filter(([, len]) => len >= 0).map(([side, len]) => ({ side, reach: len, thorny: r.chance(thorny) }));
+        row.gap = q.gap;
+        x = Math.round(q.c);
+      } else {
+        const cx = Math.round(r.range(-F.webX, F.webX)), R = GREAT_WEB.r;
+        const ways = [(-trunk + cx - R) / 2, (trunk + cx + R) / 2], near = Math.abs(ways[0] - x) <= Math.abs(ways[1] - x) ? 0 : 1;
+        x = Math.round(ways[near]);
+        row.web = { x: cx, y: row.y };
+        row.ways = ways;
+      }
+      row.form = form; row.x = x; last = form; things++;
+    }
+    return rows;
+  }
   // The next row of the witch's spell's sub-stage (the son's chase: laid for a rocket; the frog's: for his tongue,
   // with a pond's lily pads and rushes on it). A floor across the width
   // or a long perch at a side, a rocket's hop above the last (the tongue's pull); suns from it up to the next row along the way that
@@ -893,7 +943,10 @@ export class Level {
   makeSpellRow() {
     const sp = this.spell, S = SPELLS[sp.kind], r = this.rngSpell, row = sp.rows[sp.i], next = sp.rows[sp.i + 1], y = row.y, tp = this.top;
     const sky = this.place.sky && cloudAmount(y) >= 0.5, platforms = [];
-    const slots = row.floor ? floorLayout(y, this.place).split('+') : [sky ? (row.side < 0 ? 'cloudL' : 'cloudR') : row.side < 0 ? 'branchL' : 'branchR'];
+    const slots = row.floor ? floorLayout(y, this.place).split('+') : S.flight ? [] : [sky ? (row.side < 0 ? 'cloudL' : 'cloudR') : row.side < 0 ? 'branchL' : 'branchR'];
+    // (the son's flight: in a row that is no floor, boughs out of the trunks or a great web in his way, planFlight)
+    if (row.boughs) for (const b of row.boughs) this.world.platforms.push(new Platform(b.side < 0 ? 'boughL' : 'boughR', y, { reach: b.reach, thorny: b.thorny, style: treeStyleIndexAt(y) }));
+    if (row.web) this.world.enemies.push(new GreatWeb(row.web.x, row.web.y, this.child(r)));
     for (const slot of slots) {
       const opts = {};
       let kind = slot;
@@ -912,7 +965,7 @@ export class Level {
       platforms.push(p);
       this.world.platforms.push(p);
     }
-    if (!row.floor) row.x = platforms[0].x;
+    if (!row.floor && platforms.length) row.x = platforms[0].x;
     this.lastSafeY = y; this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
     this.netY = y + NET;
     sp.i++; this.rowIndex++;
@@ -939,11 +992,11 @@ export class Level {
     if (row.floor && this.world.player.hearts < MAX_HEARTS) {
       // a heart on the floor's other side if he is missing one (`pad`: what lies on such a floor, for whoever looks for it)
       for (const p of platforms) p.pad = true;
-      const h = new Heart(-row.x, y + 96, this.rngHearts); h.pad = true;
+      const h = new Heart(S.flight ? (row.x > 0 ? -S.pad : S.pad) : -row.x, y + 96, this.rngHearts); h.pad = true;
       this.world.pickups.push(h);
     }
     // a crow in the way (the rocket goes through it), not near the end
-    if (sp.i >= S.crowFrom && sp.i < sp.rows.length - 1 && r.chance(S.crow)) {
+    if (sp.i >= S.crowFrom && sp.i < sp.rows.length - 1 && row.form !== 'web' && next.form !== 'web' && r.chance(S.crow)) {      // (no web and a crow at once)
       this.world.enemies.push(new Crow(r.range(-W / 2 + 80, W / 2 - 80), lerp(y, next.y, r.range(0.45, 0.65)), r.sign(), r.range(S.crowSpeed[0], S.crowSpeed[1]), 0, this.child(r)));
     }
   }

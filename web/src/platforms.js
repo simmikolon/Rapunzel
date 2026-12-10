@@ -17,6 +17,13 @@ export const KIND = {
   // small scale (0.88 .. 1.12 for normal and long ones); `w` is the normal.
   branchL: { w: 178, cx: -195, root: -284, dir: 1, surface: 0, bounce: JUMP_VY, trunk: 'L' },
   branchR: { w: 178, cx: 195, root: 284, dir: -1, surface: 0, bounce: JUMP_VY, trunk: 'R' },
+  // A bough (spells.js, the son's flight): a thick limb heavy with leaves out of a trunk, which is in his way. On
+  // top of it one stands as on a branch, and its leaves give: a low hop (`bounce`); from below it is wood that
+  // nothing goes through (world.js meetBough: `thickness` of it, and with thorns under it, `thorny`, so much more).
+  // Its box is from its tip to beyond the picture's edge on its tree's side (`beyond` past the trunk's inner
+  // edge): nobody gets past it before the trunk, nor round the picture's edge. Its lengths are BOUGH_LEN.
+  boughL:  { w: 184, cx: -192, root: -284, dir: 1, surface: 0, bounce: 760, trunk: 'L', bough: true, thickness: 46, thorns: 20, beyond: 160 },
+  boughR:  { w: 184, cx: 192, root: 284, dir: -1, surface: 0, bounce: 760, trunk: 'R', bough: true, thickness: 46, thorns: 20, beyond: 160 },
   ribbon:  { w: 104, cx: 0, surface: 0, bounce: JUMP_VY, onBraid: true, layer: PARALLAX_TOWER },
   // Balconies on the tower itself (windows zone): on the tower layer like
   // the ribbons, at the wall's left or right edge (x = -210 / +210). The
@@ -84,6 +91,9 @@ export const BRANCH_LEN = {
   long:   { box: 282, art: 76 },
 };
 
+// A bough's lengths (art/trees.js drawBough): how far it reaches out of its trunk (px), and that in art px.
+export const BOUGH_LEN = [{ box: 88, art: 22 }, { box: 136, art: 34 }, { box: 184, art: 46 }, { box: 232, art: 58 }, { box: 280, art: 70 }];
+
 // Cloud sizes: box width in px (the sprite is the box; a cloud is soft to
 // its edge) and the sprite size in art px.
 export const CLOUD_SIZE = {
@@ -116,8 +126,11 @@ export class Platform {
     this.drift = opts.drift || null;      // drifting clouds: { amp, omega, phase } patrol around baseX
     this.vx = opts.vx || 0;               // sideways speed (storks fly, drifting clouds patrol)
     this.phase = opts.phase || 0;         // clouds: breathing phase
-    this.boxW = (this.def.root != null ? BRANCH_LEN[this.len].box : this.def.cloud ? CLOUD_SIZE[this.size].box : this.def.w) * this.lenScale;
-    this.baseX = opts.x != null ? opts.x : (this.def.root != null ? this.def.root + this.def.dir * this.boxW / 2 : this.def.cx);
+    this.reach = opts.reach || 0;         // boughs: which length (BOUGH_LEN)
+    this.thorny = !!opts.thorny;          // boughs: a bramble under it, which pricks from below
+    const bough = this.def.bough ? BOUGH_LEN[this.reach].box : 0;
+    this.boxW = bough ? bough + this.def.beyond : (this.def.root != null ? BRANCH_LEN[this.len].box : this.def.cloud ? CLOUD_SIZE[this.size].box : this.def.w) * this.lenScale;
+    this.baseX = opts.x != null ? opts.x : bough ? this.def.root + this.def.dir * (bough - this.def.beyond) / 2 : (this.def.root != null ? this.def.root + this.def.dir * this.boxW / 2 : this.def.cx);
     this.x = this.baseX;              // current center x (ribbons sway)
     this.layer = this.def.layer || 1; // parallax factor of the layer it belongs to
     this.ly = opts.ly != null ? opts.ly : y;   // height in layer coordinates
@@ -152,7 +165,8 @@ export class Platform {
   get right() { return this.x + this.boxW / 2; }
   get bounceVy() { return this.dry ? WEAK_JUMP_VY : this.def.bounce; }
   get solidBelow() { return !!this.def.solidBelow; }
-  get bottom() { return this.y - (this.def.thickness || 0); }
+  get bottom() { return this.y - (this.def.thickness || 0) - (this.thorny ? this.def.thorns : 0); }
+  get tip() { return this.def.root + this.def.dir * BOUGH_LEN[this.reach].box; }      // a bough's free end
 
   // Called by the world each frame. `braidX(ly)` gives the hair's sway offset
   // (inside the tower: the chain's, at a plain height).

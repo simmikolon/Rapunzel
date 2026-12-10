@@ -396,6 +396,54 @@ function drawWeb(t, tear) {
   for (const [x, y, n] of loose) { t.p(x, y, 1, n, SILK.shade); t.p(x, y + n, 1, 1, SILK.base); }
 }
 
+// A great web between the trees (enemies.js GreatWeb; spells.js, the son's flight): a whole orb, 56 x 56 art px,
+// its middle the sprite's. Drawn as the one under a ledge is: spokes from a hub a little off its middle out to a
+// scalloped rim, no two angles alike, three rings that sag between them, dew where threads cross and something
+// wrapped up for later; near white on the rim, lilac on the rings. Four states, torn further with each tug: a hole
+// where he hangs, a bigger one, and at last only tatters on the threads that hold it (`tear` 0 to 3).
+const GREAT_HUB = [29, 26];
+const GREAT_RIM = [[53, 24], [50, 11], [40, 3], [27, 1], [14, 5], [4, 15], [2, 29], [7, 42], [18, 52], [31, 54], [43, 49], [51, 38]];
+function drawGreatWeb(t, tear) {
+  const O = GREAT_HUB, R = GREAT_RIM, n = R.length;
+  const ang = (x, y) => { const a = Math.atan2(O[1] - y, x - O[0]); return a < 0 ? a + Math.PI * 2 : a; };
+  const spokeA = R.map((q) => ang(q[0], q[1])), spokeD = R.map((q) => Math.hypot(q[0] - O[0], q[1] - O[1]));
+  // where a pixel lies: after which spoke (they go round counter-clockwise from the first), and how far out (0 hub, 1 rim)
+  const where = (x, y) => {
+    const a = ang(x, y);
+    let s = n - 1;
+    for (let i = 0; i < n; i++) { const a0 = spokeA[i], a1 = spokeA[(i + 1) % n]; if (a0 <= a1 ? a >= a0 && a < a1 : a >= a0 || a < a1) { s = i; break; } }
+    const a0 = spokeA[s], a1 = spokeA[(s + 1) % n], span = (a1 - a0 + Math.PI * 2) % (Math.PI * 2) || 1, u = ((a - a0 + Math.PI * 2) % (Math.PI * 2)) / span;
+    return [s, Math.hypot(x - O[0], y - O[1]) / (spokeD[s] + (spokeD[(s + 1) % n] - spokeD[s]) * u)];
+  };
+  const near = (x, y, q, r) => Math.hypot(x - q[0], y - q[1]) <= r;
+  const keep = (x, y) => {
+    if (tear === 0) return true;
+    const [s, f] = where(x, y);
+    if (tear === 3) return near(x, y, R[1], 6) || near(x, y, R[5], 6) || near(x, y, R[8], 5) || near(x, y, R[11], 5) || (f > 0.86 && (s === 3 || s === 9));
+    if ((s === 6 || s === 7) && f > 0.22 && f < 0.9) return false;                 // the hole he made, low at the left
+    if (tear === 2 && (((s === 5 || s === 8) && f > 0.3) || (s === 0 && f > 0.4 && f < 0.85) || f < 0.2)) return false;
+    return true;
+  };
+  const px = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < 56 && y < 56 && keep(x, y)) t.p(x, y, 1, 1, c); };
+  const seg = (a, b, c) => pixelLine((x, y, w, h, col) => px(x, y, col), a[0], a[1], b[0], b[1], c);
+  const at = (i, f) => [O[0] + (R[i % n][0] - O[0]) * f, O[1] + (R[i % n][1] - O[1]) * f];
+  const sag = (a, b, k) => [(a[0] + b[0]) / 2 + (O[0] - (a[0] + b[0]) / 2) * k, (a[1] + b[1]) / 2 + (O[1] - (a[1] + b[1]) / 2) * k];
+  // rings first, spokes over them, the rim last
+  for (const [f, c] of [[0.3, SILK.shade], [0.54, SILK.shade], [0.78, SILK.base]]) {
+    for (let i = 0; i < n; i++) { const a = at(i, f + (i % 3 === 1 ? 0.03 : 0)), b = at(i + 1, f + ((i + 1) % 3 === 1 ? 0.03 : 0)), m = sag(a, b, 0.12); seg(a, m, c); seg(m, b, c); }
+  }
+  for (let i = 0; i < n; i++) seg(O, R[i], SILK.base);
+  for (let i = 0; i < n; i++) { const m = sag(R[i], R[(i + 1) % n], 0.12); seg(R[i], m, SILK.hi); seg(m, R[(i + 1) % n], SILK.hi); }
+  // dew where threads cross, something wrapped up, the hub
+  for (const [i, f] of [[0, 0.54], [2, 0.3], [3, 0.78], [4, 0.54], [5, 0.3], [8, 0.54], [9, 0.78], [10, 0.3], [11, 0.54], [1, 0.78]]) { const q = at(i, f); px(q[0], q[1], SILK.hi); }
+  const fly = at(2, 0.62); px(fly[0], fly[1], SILK.hi); px(fly[0] + 1, fly[1], SILK.hi); px(fly[0], fly[1] + 1, SILK.hi); px(fly[0] + 1, fly[1] + 1, SILK.shade);
+  const moth = at(10, 0.6); px(moth[0], moth[1], SILK.hi); px(moth[0] + 1, moth[1] + 1, SILK.hi); px(moth[0] + 1, moth[1], SILK.base);
+  px(O[0], O[1], SILK.hi); px(O[0] + 1, O[1], SILK.base); px(O[0], O[1] + 1, SILK.base);
+  // loose ends where it has been torn
+  const loose = [[], [[13, 33, 5], [9, 38, 3], [21, 44, 4]], [[13, 33, 4], [21, 45, 5], [40, 20, 5], [46, 26, 3], [6, 22, 6], [27, 30, 5]], [[52, 13, 7], [48, 15, 4], [5, 17, 6], [9, 16, 3], [17, 53, 2], [50, 40, 6], [27, 3, 4], [31, 50, 3]]][tear];
+  for (const [x, y, k] of loose) { t.p(x, y, 1, k, SILK.shade); t.p(x, y + k, 1, 1, SILK.base); }
+}
+
 // --- stairs ----------------------------------------------------------------------
 // A flight of four stone treads built out from the RIGHT pillar, 80 x 118
 // art px: the lowest tread is the one furthest into the room, each next one
@@ -1148,6 +1196,7 @@ export function buildInterior() {
     chandelierOut: makeSprite(30, 15, (t) => drawChandelier(t, 2), undefined, { axPx: 15 * 4, ayPx: 9 * 4 }),
     bell: makeSprite(26, 26, drawBell, undefined, { axPx: 13 * 4, ayPx: 1 * 4 }),
     web: (() => { const R = [0, 1, 2, 3].map((k) => makeSprite(30, 36, (t) => drawWeb(t, k), undefined, { axPx: 30 * 4, ayPx: 0 })); return { R, L: R.map(flipH) }; })(),
+    greatWeb: [0, 1, 2, 3].map((k) => makeSprite(56, 56, (t) => drawGreatWeb(t, k), { ax: 0.5, ay: 0.5 })),
     ghost: (() => { const R = [0, 1, 2, 3].map((f) => makeSprite(16, 20, (t) => drawGhost(t, f), { ax: 0.5, ay: 0.5 })); return { R, L: R.map(flipH) }; })(),
     ghostCandle: [0, 1].map((f) => makeSprite(5, 9, (t) => drawGhostCandle(t, f), undefined, { axPx: 2.5 * 4, ayPx: 7 * 4 })),
     stairs: (() => { const R = makeSprite(80, 118, drawStairs, undefined, { axPx: 8 * 4, ayPx: 76 * 4 }); return { R, L: flipH(R) }; })(),
