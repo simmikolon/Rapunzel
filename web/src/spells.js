@@ -161,8 +161,15 @@ export const SPELLS = {
       clear: 80,
       under: 250,      // her feet are so far under the cushion's top (px): she holds it up over her head with her wand
       lim: 292,        // its middle is no further from the picture's than this (px)
-      aim: 340,        // come down on its end he flies off sideways so fast (px/s), in its middle straight up, in between in between:
-      dead: 12,        // ... nearer its middle than this (px) it is straight up
+      drift: 130,      // he drifts on in his sleep: a throw has so much of his own way in it (px/s, the way he was going; come straight down,
+                       // toward the picture's middle), a cushion's half width and more in a throw's time, so a cushion that stays where it is
+                       // has lost him at the next fall. (A throw was straight up from the cushion's middle at first, `dead`, and her bubble
+                       // sets him over its middle: the game played itself with the fairy parked anywhere. Simon: he always comes to where
+                       // she is, one can simply stay at the edge.)
+      aim: 340,        // ... and where on the cushion he comes down adds to it: so much at its end (px/s), nothing in its middle, in between
+                       // in between; no throw is faster to the side than this. So its middle lets him drift on, the side he is going to
+                       // throws him further, and the other side holds him back or turns him (a third of the way out it is straight up).
+      still: 40,       // (slower to the side than this, px/s, he counts as come straight down)
       miss: 320,       // his feet are so far below the cushion (px): a miss. A heart, and her bubble brings him back up over the cushion
                        // (the treasury's, player.js carry); a last heart is a life as ever (world.js: the fall out of the picture)
       mark: 0.5,       // her sparkle on the cushion's height, where he will come down: seen from so long before he does (s)
@@ -288,8 +295,9 @@ export class Chase {
 // The good fairy's game as it is in a round (`fairy`): her cushion, which is what the player steers, and she under
 // it. The cushion is a thing to land on like any other (platforms.js `cushion`), so the round's own rules catch him
 // on it and bounce him; what is its own is here: steering moves it, it keeps its height in the picture (so it goes
-// up after him when he has been thrown, and every catch is higher), where on it he comes down says which way he
-// flies on, and whoever falls past it is fetched with a bubble, for a heart.
+// up after him when he has been thrown, and every catch is higher), he drifts on in his sleep and where on it he
+// comes down says how far and which way (so she has to keep up with him: a cushion that stays where it is loses
+// him), and whoever falls past it is fetched with a bubble, for a heart.
 //   floorY   the floor the spell is cast on (the cushion begins just over it)
 export class Catch extends Chase {
   constructor(kind, rng, world, floorY) {
@@ -313,12 +321,13 @@ export class Catch extends Chase {
   }
   // Rapunzel's balcony stands over the sub-stage's last floor: the cushion stays under it, so that he comes down on the balcony.
   roof(bower, side, floorY) { this.capY = floorY + 110; this.goal = bower; }
-  // He has come down on the cushion (world.js onPlayerLand): where on it says which way it throws him.
+  // He has come down on the cushion (world.js onPlayerLand): it throws him on the way he was going, and where on it he
+  // came down adds to that or takes from it (`drift`, `aim`). Never straight up from a cushion that waits for him.
   caught(pl, world) {
     const K = this.K, c = this.cushion, d = pl.x - c.x, half = K.w / 2;
     this.catches++;
     this.card.burn++;
-    this.throwVx = Math.abs(d) < K.dead ? 0 : clamp((d - Math.sign(d) * K.dead) / (half - K.dead), -1, 1) * K.aim;
+    this.throwVx = clamp(headed(pl, K) * K.drift + clamp(d / half, -1, 1) * K.aim, -K.aim, K.aim);
     // (the last catch, the cushion as high as it goes under Rapunzel's balcony: she throws him onto it, wherever on the
     // cushion he came down. Up to the top of the throw and down to the balcony's floor takes so long.)
     if (this.goal && c.y >= this.capY - 1) {
@@ -428,12 +437,21 @@ export class Catch extends Chase {
   }
 }
 // Her feet are so far under the cushion's top (px): the cushion rests on her wand's star, over her crown.
-// Where somebody adrift is after t seconds (player.js `adrift`: turned back `edge` px from the picture's edge).
+// Which way the sleeper is going as he comes down (1 or -1): the way of his sideways speed, and come straight down
+// (her bubble has set him there, or a catch held him back) toward the picture's middle.
+export function headed(pl, K) { return Math.abs(pl.vx) > K.still ? Math.sign(pl.vx) : pl.x > 0 ? -1 : 1; }
+// Where somebody adrift is after t seconds (player.js `adrift`: turned back `edge` px from the picture's edge, no
+// slower than `least` and at `back` of his speed).
 function driftTo(x, vx, t, adrift) {
   const lim = W / 2 - (adrift ? adrift.edge : 0);
-  let to = x + vx * t;
-  for (let i = 0; i < 4 && Math.abs(to) > lim; i++) to = Math.sign(to) * 2 * lim - to;
-  return clamp(to, -lim, lim);
+  for (let i = 0; i < 4 && t > 0; i++) {
+    const to = x + vx * t;
+    if (Math.abs(to) <= lim || !vx) return clamp(to, -lim, lim);
+    const side = Math.sign(to), dt = Math.max(0, (side * lim - x) / vx);
+    x = side * lim; t -= dt;
+    vx = -side * (adrift ? Math.max(adrift.least, Math.abs(vx) * adrift.back) : Math.abs(vx));
+  }
+  return clamp(x, -lim, lim);
 }
 
 // The prince in the witch's bubble, its middle at (x, y): he knocks on its wall, now on one side, now on the

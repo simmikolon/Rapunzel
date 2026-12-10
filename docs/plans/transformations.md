@@ -383,8 +383,11 @@ build "she catches him". Changed from the section above:
   the picture and is what her game is about.
 - **Her game:** she flies under him with a cushion on a little cloud;
   steering moves her, he comes down on the cushion and is thrown up
-  again, every catch higher than the last. Where he comes down on it
-  is which way he flies on: through the suns' lane, past the crows.
+  again, every catch higher than the last. He drifts on in his sleep
+  (so she has to keep up: a cushion that waits has lost him at the
+  next fall), and where he comes down on it adds to that: in its
+  middle on he drifts, ahead further, behind held back or turned.
+  So he is aimed through the suns' lane, past the crows.
   A sparkle marks where he will come down. A miss is a heart and her
   bubble; the boost is her wand. No new controls and no card to
   learn but "CATCH HIM".

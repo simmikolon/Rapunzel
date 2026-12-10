@@ -13,10 +13,14 @@
 // clouds (none in the first three rows) and the last floor; nobody but crows, none before the fourth row; suns.
 // Then stepped by hand: the scene in which it is cast (her word, he falls asleep, hops off the balcony asleep, the
 // fairy comes with her cushion and has him), and the round after it: the sleeper bounces, the cushion under him,
-// the picture higher, the HUD's word "wand", the card CATCH HIM; steering moves the cushion and not him; a catch in
-// the cushion's middle throws him straight up, off its middle to that side, the faster the further; her sparkle says
-// where he will come down; every catch is higher than the last; at the picture's edge he is turned back and never
-// comes out at the other side; a miss costs a heart and her bubble brings him back over the cushion; with his last
+// the picture higher, the HUD's word "wand", the card CATCH HIM; steering moves the cushion and not him; he drifts
+// on in his sleep: a catch in the cushion's middle and he flies on the way he was going, on the side he is going to
+// further, on the other side slower, straight up a third of the way out, and back beyond that; come straight down
+// he drifts toward the picture's middle; no throw faster than 340 px/s; her sparkle says where he will come down;
+// every catch is higher than the last; at the picture's edge he is turned back and never comes out at the other
+// side; a miss costs a heart and her bubble brings him back over the cushion; from there, and from every catch, a
+// cushion that stays where it is has lost him at the next fall: hands off, and with the fairy parked at the
+// picture's edge, every catch is followed by a miss; with his last
 // heart he falls on, a life, and the good fairy's bubble waits under the cushion; the wand costs a charge and a
 // catch gives a third back; a crow from below costs a heart, the wand's throw goes through it; a cloud he bounces on
 // by himself; at the end the cushion stops under her balcony and the last catch throws him onto it from wherever.
@@ -48,7 +52,7 @@ const start = async (page) => {
     { const L = g.world.level; if (L.cutPlan) L.cutDone(); if (L.flockPlan) L.flockDone(); L.flockNext = false; L.nextCutY = L.nextFlockY = Infinity; }
     window.step = (n = 1) => { for (let i = 0; i < n; i++) g.heldUpdate.call(g, 1 / 60); };
     const [flow, finale, spells, player, config, enemies, platforms] = await Promise.all([import('/src/flow.js'), import('/src/finale.js'), import('/src/spells.js'), import('/src/player.js'), import('/src/config.js'), import('/src/enemies.js'), import('/src/platforms.js')]);
-    window.M = { FLOW: flow.FLOW, SLEEP: finale.SLEEP, SLEEP_LINES: finale.SLEEP_LINES, SPELLS: spells.SPELLS, spellAt: spells.spellAt, FIGURES: player.FIGURES, C: config, Crow: enemies.Crow, KIND: platforms.KIND, Platform: platforms.Platform };
+    window.M = { FLOW: flow.FLOW, SLEEP: finale.SLEEP, SLEEP_LINES: finale.SLEEP_LINES, SPELLS: spells.SPELLS, spellAt: spells.spellAt, FIGURES: player.FIGURES, headed: spells.headed, C: config, Crow: enemies.Crow, KIND: platforms.KIND, Platform: platforms.Platform };
     window.toasts = []; { const w = g.world, say = w.toast; w.toast = function (text, ...more) { window.toasts.push(text); return say.call(this, text, ...more); }; }      // (what the round says, written down)
     window.turns = []; { const w = g.world, turn = w.onDriftTurn; w.onDriftTurn = function (pl, side) { window.turns.push(side); return turn.call(this, pl, side); }; }      // (where he was turned back)
     window.hurts = []; { const w = g.world, hurt = w.onPlayerHurt; w.onPlayerHurt = function (pl, src) { window.hurts.push(src && src.kind); return hurt.call(this, pl, src); }; }
@@ -98,15 +102,41 @@ const start = async (page) => {
       }
       return f ? -1 : n;
     };
-    // the next catch, he coming down `d` px to the right of the cushion's middle (the cushion set there, no steering):
-    // what the cushion gave him
-    window.land = (d) => {
+    // the next catch, he coming down `d` px to the right of the cushion's middle (the cushion set there, no steering;
+    // `ahead`: so far on the side he is going to; or a function of the way he is going and where he will come down):
+    // what the cushion gave him, and which way he was going as he came down. Nobody about and no cloud in his way.
+    window.land = (d, ahead = false) => {
       const w = g.world, pl = w.player, sp = w.spell, c = sp.cushion, n0 = sp.catches;
-      let n = 0, seen = null;
-      while (sp.catches === n0 && n++ < 400) { w.enemies.length = 0; if (sp.mark && pl.vy < 0) { c.x = sp.mark.x - d; if (sp.mark.t < 0.2 && !seen) seen = sp.mark.x; } window.frame(false, 0); }
+      let n = 0, seen = null, way = 0;
+      while (sp.catches === n0 && n++ < 400) {
+        w.enemies.length = 0;
+        if (w.platforms.some((q) => q.kind === 'cloud' && q.y < c.y + 900)) w.platforms = w.platforms.filter((q) => q.kind !== 'cloud' || q.y >= c.y + 900);      // (no cloud in his way: it would hold him for a bounce)
+        if (sp.mark && pl.vy < 0) { way = window.M.headed(pl, sp.K); c.x = sp.mark.x - (typeof d === 'function' ? d(way, sp.mark.x) : ahead ? d * way : d); if (sp.mark.t < 0.2 && !seen) seen = sp.mark.x; }
+        window.frame(false, 0);
+      }
       const at = pl.x, off = pl.x - c.x;
       n = 0; while (pl.state !== 'jumping' && n++ < 30) window.frame(false, 0);
-      return { caught: sp.catches === n0 + 1, vx: Math.round(pl.vx), off: Math.round(off), seen: seen == null ? null : Math.round(seen), at: Math.round(at), facing: pl.facing };
+      return { caught: sp.catches === n0 + 1, vx: Math.round(pl.vx), off: Math.round(off), seen: seen == null ? null : Math.round(seen), at: Math.round(at), facing: pl.facing, way };
+    };
+    // he is held back at the next catch: the throw is straight up (the cushion under him so far behind its middle that
+    // his drift is taken out of the throw). With `at`, he is thrown to about so far from the picture's middle first
+    // and held back there; without, only if he would come down near the picture's edge.
+    window.rest = (at = null) => {
+      const w = g.world, pl = w.player, sp = w.spell, K = sp.K, half = K.w / 2, T = 1.24, to = at == null ? 0 : at;
+      const next = () => (sp.mark ? sp.mark.x : pl.x + pl.vx * T);
+      for (let k = 0; k < 2 && (at == null ? Math.abs(next()) > 200 : Math.abs(next() - at) > 20); k++) window.land((way, x) => Math.max(-0.9, Math.min(0.9, ((to - x) / T - way * K.drift) / K.aim)) * half);
+      return window.land(-K.drift / K.aim * half, true);
+    };
+    // nobody steers for `frames`: the catches and the misses (his hearts filled again after each, so that it is no life)
+    window.idle = (frames) => {
+      const w = g.world, pl = w.player, sp = w.spell, c0 = sp.catches, m0 = sp.misses, list = [];
+      let c = c0, m = m0;
+      for (let n = 0; n < frames && !w.held; n++) {
+        w.enemies.length = 0; window.frame(false, 0);
+        if (sp.catches !== c) { c = sp.catches; list.push('c'); }
+        if (sp.misses !== m) { m = sp.misses; list.push('m'); pl.hearts = 3; }
+      }
+      return { catches: c - c0, misses: m - m0, list: list.join(''), cushion: Math.round(sp.cushion.x), held: !!w.held, scene: !!g.scene };
     };
   });
 };
@@ -141,7 +171,7 @@ await start(first);
   check('the sleeper is a figure of its own: the prince\'s size and jump, no rocket, adrift, the boost a wand', r.fig.art === 'sleeper' && r.fig.jump === r.prince.jump && r.fig.h === r.prince.h && r.fig.w === r.prince.w && r.fig.rocket === null && !!r.fig.adrift && r.fig.wand === true && r.fig.adrift.edge > 30 && r.fig.adrift.back > 0.5, r.fig);
   check('the cushion is a platform as wide as the spell says, and throws as the tower\'s branches do', r.kind.w === r.K.w && r.kind.cushion === true && r.kind.bounce === 1650 && r.K.w >= 180 && r.K.w <= 240, { kind: r.kind, w: r.K.w });
   check('the picture keeps him higher than else and the cushion under him: he comes down 220 px from the top of a throw, a third of its height', r.K.offset === 620 && r.K.at === 400 && r.K.offset - r.K.at < r.apex * 0.4 && r.K.start === r.K.at - 110 && r.K.under > 200, { offset: r.K.offset, at: r.K.at, apex: Math.round(r.apex), start: r.K.start });
-  check('its middle throws him straight up, its end sideways at 340 px/s; it reaches nearly to the picture\'s edge, where he is turned back', r.K.dead > 0 && r.K.dead < 20 && r.K.aim === 340 && r.K.lim + r.K.w / 2 >= r.W / 2 && r.K.lim < r.W / 2 - r.fig.adrift.edge + 10, { dead: r.K.dead, aim: r.K.aim, lim: r.K.lim, edge: r.fig.adrift.edge });
+  check('he drifts on in his sleep, 130 px/s, further in a throw\'s time than the cushion reaches; where on it he comes down adds up to 340 px/s, and no throw is straight up from its middle; it reaches nearly to the picture\'s edge, where he is turned back', r.K.drift === 130 && r.K.drift * 1.24 > r.K.w / 2 + 40 && r.K.dead === undefined && r.K.aim === 340 && r.K.still > 0 && r.K.still < r.K.drift && r.K.lim + r.K.w / 2 >= r.W / 2 && r.K.lim < r.W / 2 - r.fig.adrift.edge + 10, { drift: r.K.drift, aim: r.K.aim, still: r.K.still, lim: r.K.lim, edge: r.fig.adrift.edge });
   check('a catch gives back a third of a charge; crows from the fourth row; she has her lines', r.S.refill > 0.3 && r.S.refill < 0.4 && r.S.crowFrom === 4 && r.K.lines >= 5 && r.K.oops >= 3 && r.K.off === 'Off you go!', { refill: r.S.refill, from: r.S.crowFrom });
   check('the art: the sleeper in the prince\'s poses and sizes, with a head for the lives; the cushion 52 x 20 art px, two z\'s, the braid\'s end; the fairy is the story\'s', r.art.poses === r.art.prince && r.art.same && r.art.life && r.art.cushion.join() === '52,20' && r.art.z.join() === '4,4' && r.art.zBig.join() === '6,6' && r.art.tuft.join() === '9,21' && r.art.fairy, r.art);
 }
@@ -258,34 +288,41 @@ let words;
   const steer = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, c = w.spell.cushion, x0 = c.x, p0 = pl.x;
     let n = 0; while (pl.state !== 'jumping' && n++ < 30) window.frame(false, 0);
-    for (let i = 0; i < 18; i++) window.frame(false, 1);
-    const right = c.x - x0, pr = pl.x - p0;
-    for (let i = 0; i < 36; i++) window.frame(false, -1);
-    const left = c.x - x0, pleft = pl.x - p0;
-    return { right: Math.round(right), left: Math.round(left), prince: [Math.round(pr), Math.round(pleft)], vx: Math.round(pl.vx) };
+    const v = pl.vx, p1 = pl.x, dir = Math.sign(v) || 1;      // (the way he drifts first, and back: so the cushion is near him again)
+    for (let i = 0; i < 18; i++) window.frame(false, dir);
+    const there = (c.x - x0) * dir, pr = pl.x - p1 - v * 18 / 60;
+    for (let i = 0; i < 18; i++) window.frame(false, -dir);
+    const back = (c.x - x0) * dir, pback = pl.x - p1 - v * 36 / 60;
+    return { there: Math.round(there), back: Math.round(back), prince: [Math.round(pr), Math.round(pback)], vx: Math.round(pl.vx), was: Math.round(v), x: Math.round(p0) };
   });
-  check('steering moves the cushion, as fast as it moves the prince elsewhere, and not him', steer.right > 100 && steer.left < -60 && steer.prince[0] === 0 && steer.prince[1] === 0 && steer.vx === 0, steer);
+  check('the first catch throws him on toward the picture\'s middle, 130 px/s; steering moves the cushion, as fast as it moves the prince elsewhere, and not him: he drifts on as he was thrown', steer.there > 100 && steer.back < steer.there - 40 && Math.abs(steer.prince[0]) <= 2 && Math.abs(steer.prince[1]) <= 2 && steer.vx === steer.was && steer.was === (steer.x > 0 ? -130 : 130), steer);
   await page.evaluate(() => window.play(60, 0, 'sp.catches === 2'));
   const card = await page.evaluate(() => { window.step(8); return window.texts(); });
   check('the card says CATCH HIM and how he is steered, until he has been caught twice', card.includes('CATCH HIM') && (await state(page)).spell.catches === 2, card.filter((t) => !/ m$/.test(t)));
 
-  // where he comes down on it decides where he flies
-  const mid = await page.evaluate(() => window.land(0)), near = await page.evaluate(() => { window.land(0); return window.land(8); });
-  check('a catch in the cushion\'s middle throws him straight up; so does one a little off it', mid.caught && mid.vx === 0 && Math.abs(mid.off) <= 2 && near.caught && near.vx === 0, { mid, near });
-  const right = await page.evaluate(() => { window.land(0); return window.land(60); });
-  const fly = await page.evaluate(() => { const pl = window.game.world.player, x0 = pl.x; window.step(20); return { dx: Math.round(pl.x - x0), vx: Math.round(pl.vx) }; });
-  check('come down to the right of its middle, it throws him to the right: he flies off that way and keeps his way', right.caught && right.vx > 150 && right.vx < 200 && right.facing === 1 && fly.dx > 40 && fly.vx === right.vx, { right, fly });
-  await shot(page, 'aim');
+  // he drifts on in his sleep, and where he comes down on the cushion adds to it (one catch after another, none of
+  // them where the cushion would have to be past its reach at the picture's edge: held back 150 px right of the
+  // middle, on to the left twice, turned at 170 px left of it, on to the right, further, to the edge and back)
+  const near = (v, to, by = 6) => Math.abs(v - to) <= by;
+  const held = await page.evaluate(() => window.rest(150)), mid = await page.evaluate(() => window.land(0)), mid2 = await page.evaluate(() => window.land(0));
+  check('a catch a third of the way out on the side he comes from holds him back: straight up', held.caught && Math.abs(held.vx) <= 8 && near(held.off, -held.way * 40, 4), held);
+  check('come straight down, he is going toward the picture\'s middle; a catch in the cushion\'s middle and he drifts on that way, 130 px/s, and again', mid.caught && Math.abs(mid.off) <= 2 && mid.at > 100 && mid.way === -1 && near(mid.vx, -130) && mid2.caught && mid2.way === -1 && near(mid2.vx, -130) && mid2.at < mid.at - 120, { mid, mid2 });
+  const turn = await page.evaluate(() => window.land(-80, true));
+  check('on the side he comes from, beyond that third, it turns him: he flies back', turn.caught && turn.way === -1 && near(turn.off, 80, 4) && near(turn.vx, 132) && turn.facing === 1, turn);
   const lands = await page.evaluate(() => { const r = window.land(0); return r; });
-  check('her sparkle says where he will come down: the cushion put there has him in its middle', lands.caught && lands.seen != null && Math.abs(lands.seen - lands.at) <= 6 && Math.abs(lands.off) <= 6, lands);
-  const left = await page.evaluate(() => window.land(-60)), far = await page.evaluate(() => { window.land(0); return window.land(100); });
-  check('to the left of it, to the left; at its end as fast as it gets, 340 px/s', left.caught && left.vx < -150 && left.vx > -200 && left.facing === -1 && far.caught && far.vx > 315 && far.vx <= 340, { left, far });
+  check('her sparkle says where he will come down: the cushion put there has him in its middle', lands.caught && lands.seen != null && Math.abs(lands.seen - lands.at) <= 6 && Math.abs(lands.off) <= 6 && lands.way === 1 && near(lands.vx, 130), lands);
+  const ahead = await page.evaluate(() => window.land(40, true));
+  const fly = await page.evaluate(() => { const pl = window.game.world.player, x0 = pl.x; window.step(20); return { dx: Math.round(pl.x - x0), vx: Math.round(pl.vx) }; });
+  check('come down on the side he is going to, it throws him further that way, twice as fast 40 px out; he flies off and keeps his way', ahead.caught && ahead.way === 1 && near(ahead.vx, 261) && ahead.facing === 1 && fly.dx > 60 && fly.vx === ahead.vx, { ahead, fly });
+  await shot(page, 'aim');
+  const far = await page.evaluate(() => window.land(100, true));
+  check('turned back at the picture\'s edge he comes down going the other way; at the cushion\'s end ahead of him it is as fast as it gets, 340 px/s', far.caught && far.way === -1 && near(far.off, -100, 4) && far.vx === -340, far);
 
   // every catch is higher than the last, and the picture goes up with it
   const rise = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, sp = w.spell, c = sp.cushion, ys = [], gaps = [], tops = [];
     window.land(0);
-    for (let k = 0; k < 6; k++) { let top = 0, n = 0; const n0 = sp.catches; while (sp.catches === n0 && n++ < 300) { window.play(1); top = Math.max(top, pl.y - w.cam.y); } ys.push(Math.round(c.y)); gaps.push(Math.round(c.y - w.cam.y)); tops.push(Math.round(top)); }
+    for (let k = 0; k < 4; k++) { let top = 0, n = 0; const n0 = sp.catches; while (sp.catches === n0 && n++ < 300) { window.play(1); top = Math.max(top, pl.y - w.cam.y); } ys.push(Math.round(c.y)); gaps.push(Math.round(c.y - w.cam.y)); tops.push(Math.round(top)); }
     return { ys, gaps, tops };
   });
   check('every catch is higher than the last, by 400 px or so (twice that where a cloud had him in between); the cushion keeps 400 px over the picture\'s lower edge and he is never higher in it than 700 px or so', rise.ys.every((y, k) => !k || (y - rise.ys[k - 1] > 300 && y - rise.ys[k - 1] < 1100)) && rise.gaps.slice(1).every((v) => v >= 380 && v <= 420) && rise.tops.every((v) => v <= 720 && v >= 600), rise);
@@ -300,14 +337,14 @@ let words;
     return { turns: window.turns.slice(), far: Math.round(far), lim: W / 2 - A.edge, after, catches: n };
   });
   check('thrown to the right again and again he comes to the picture\'s edge, is turned back there and never comes out at the other side', edge.turns.length >= 1 && edge.turns[0] === 1 && edge.far <= edge.lim + 1 && edge.after && edge.after.vx < 0, edge);
-  await page.evaluate(() => { window.play(200, 0, 'Math.abs(pl.x) < 120 && pl.vx === 0'); window.land(0); });
+  await page.evaluate(() => window.rest());
 
   // a miss
   const b0 = await state(page);
   const miss = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, sp = w.spell, c = sp.cushion;
-    let n = 0; window.hurts.length = 0;
-    while (sp.misses === 0 && !w.held && n++ < 400) { w.enemies.length = 0; window.frame(false, pl.x > 0 ? -1 : 1); }
+    let n = 0; window.hurts.length = 0; const m0 = sp.misses;
+    while (sp.misses === m0 && !w.held && n++ < 400) { w.enemies.length = 0; window.frame(false, pl.x > 0 ? -1 : 1); }
     const at = { n, under: Math.round(c.y - pl.y), hearts: pl.hearts, carried: !!pl.carried, st: pl.state, held: !!w.held, hurt: window.hurts.slice(), inv: +pl.invuln.toFixed(1), lives: w.lives };
     window.step(20);
     return { at, texts: window.texts() };
@@ -317,6 +354,12 @@ let words;
   check('she says so', words.oops.some((t) => miss.texts.includes(t)), miss.texts.filter((t) => !/ m$/.test(t)));
   const back = await page.evaluate(() => { const w = window.game.world, pl = w.player, sp = w.spell, n0 = sp.catches; let n = 0, over = 0; while (sp.catches === n0 && n++ < 300) { window.play(1); if (!pl.carried && !over) over = Math.round(pl.y - sp.cushion.y); } return { n, over, catches: sp.catches - n0, misses: sp.misses, hearts: pl.hearts }; });
   check('the bubble brings him back up over the cushion and lets him go: he comes down on it', back.catches === 1 && back.over > 60 && back.over < 200 && back.misses === 1 && back.n < 200, back);
+
+  // nobody steers: he drifts off the cushion (the game played itself at first: straight up from its middle, where her bubble sets him)
+  const off1 = await page.evaluate(() => { const pl = window.game.world.player, sp = window.game.world.spell, x0 = pl.x, c0 = sp.cushion.x; const r = window.idle(240); return { ...r, from: Math.round(x0 - c0) }; });
+  check('from her bubble he drifts on, and a cushion that stays where it is has lost him at the next fall', Math.abs(off1.from) <= 3 && off1.list.startsWith('m') && off1.catches <= off1.misses, off1);
+  await page.evaluate(() => { window.game.world.player.hearts = 3; });
+  const b1 = await state(page);
 
   // the last heart: a life, and the good fairy's bubble waits under the cushion
   const last = await page.evaluate(() => {
@@ -329,7 +372,7 @@ let words;
     window.step(20);
     return { fell, waits: !!w.fairyWaits, under: Math.round(sp.cushion.y - pl.y), dx: Math.round(pl.x - sp.cushion.x), hearts: pl.hearts, who: pl.fig.art, texts: window.texts() };
   });
-  check('with his last heart he falls on, out of the picture: a life, no miss, and the good fairy brings him back', last.fell.held && last.fell.lives === -1 && last.fell.misses === 1 && !last.fell.over && last.waits && last.hearts === 3 && last.who === 'sleeper', last.fell);
+  check('with his last heart he falls on, out of the picture: a life, no miss, and the good fairy brings him back', last.fell.held && last.fell.lives === -1 && last.fell.misses === b1.spell.misses && !last.fell.over && last.waits && last.hearts === 3 && last.who === 'sleeper', last.fell);
   check('her bubble waits under the cushion, and the picture asks for the boost', last.under > 150 && last.under < 400 && Math.abs(last.dx) < 4 && last.texts.includes('Boost to go on!'), { under: last.under, dx: last.dx });
   await shot(page, 'hold');
   const go = await page.evaluate(() => { const g = window.game, w = g.world, sp = w.spell, n0 = sp.catches; g.input.boostQueued++; g.input.poll(1 / 60); window.step(1); const out = { held: !!w.held, vy: Math.round(w.player.vy), boost: w.player.boost }; const n = window.play(200, 0, `sp.catches === ${n0 + 1}`); return { ...out, n, hearts: w.player.hearts }; });
@@ -350,23 +393,22 @@ let words;
   const crow = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, sp = w.spell, out = {};
     for (const how of ['plain', 'wand']) {
-      window.land(0);      // (straight up from here)
+      window.rest();      // (straight up from here)
       pl.invuln = 0; window.hurts.length = 0;
       const e = new window.M.Crow(pl.x, pl.y + pl.h + 330, 1, 0); w.enemies.length = 0; w.enemies.push(e);
       const h0 = pl.hearts; let n = 0, pressed = false;
       while (n++ < 70 && !window.hurts.length && !e.dead) { const press = how === 'wand' && !pressed && e.y - (pl.y + pl.h) < 200; if (press) pressed = true; window.frame(press, 0); }
       out[how] = { hearts: pl.hearts - h0, hurt: window.hurts.slice(), dead: !!e.dead, vx: Math.round(pl.vx), n };
       w.enemies.length = 0; pl.invuln = 0; pl.hearts = 3;
-      window.play(240, 0, 'pl.vx === 0 && pl.state === "jumping"');
     }
     return out;
   });
-  check('a crow straight above him on his way up costs a heart and knocks him aside; with the wand he goes through it and it is the crow that falls', crow.plain.hearts === -1 && crow.plain.hurt.join() === 'crow' && !crow.plain.dead && crow.plain.vx !== 0 && crow.wand.hearts === 0 && crow.wand.hurt.length === 0 && crow.wand.dead, crow);
+  check('a crow straight above him on his way up costs a heart and knocks him aside; with the wand he goes through it and it is the crow that falls', crow.plain.hearts === -1 && crow.plain.hurt.join() === 'crow' && !crow.plain.dead && Math.abs(crow.plain.vx) > 60 && crow.wand.hearts === 0 && crow.wand.hurt.length === 0 && crow.wand.dead, crow);
 
   // a cloud
   const cloud = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, sp = w.spell;
-    window.land(0);
+    window.rest();
     const c = new window.M.Platform('cloud', pl.y + 480, { x: pl.x, phase: 0, variant: 0, size: 'small', cloud: 'thick' }); w.platforms.push(c);
     const n0 = sp.catches; let n = 0, on = null, again = false;
     while (n++ < 200) { window.play(1); if (pl.landedOn === c && pl.state !== 'jumping') on = { catches: sp.catches - n0, over: Math.round(c.y - sp.cushion.y) }; if (on && pl.state === 'jumping' && pl.y > c.y + 100) { again = true; break; } }
@@ -377,8 +419,18 @@ let words;
 
   // the rest of it, to the end
   const end = await page.evaluate(() => {
-    const w = window.game.world, pl = w.player;
-    const n = window.play(60 * 120, 0, 'w.level.top && w.level.top.end && sp.capY != null && sp.cushion.y >= sp.capY - 1');
+    const g = window.game, w = g.world, pl = w.player;
+    // (the cushion under him, and once her balcony stands he is kept at the picture's other side: adrift he could
+    // come down on it by himself, from a catch below the last)
+    const done = () => w.level.top && w.level.top.end && w.spell.capY != null && w.spell.cushion.y >= w.spell.capY - 1;
+    let n = 0;
+    while (!done() && !g.scene && n++ < 60 * 120) {
+      const sp = w.spell, c = sp.cushion, K = sp.K, e = w.level.top && w.level.top.end, m = sp.mark;
+      w.enemies.length = 0;
+      if (m && pl.vy < 0) { const way = window.M.headed(pl, K), to = e ? (e.door.x > 0 ? -150 : 150) : m.x + way * K.drift * 1.24; c.x = m.x - Math.max(-0.9, Math.min(0.9, ((to - m.x) / 1.24 - way * K.drift) / K.aim)) * K.w / 2; }
+      window.frame(false, 0);
+    }
+    if (!done()) n = -1;
     const sp = w.spell, tp = w.level.top;
     return { n, tp: tp && { i: tp.i, extra: tp.extra, floorY: tp.end && tp.end.floorY, door: tp.end && Math.round(tp.end.door.y) }, cap: sp.capY, cushion: Math.round(sp.cushion.y), to: w.level.spell.to, catches: sp.catches, hearts: pl.hearts };
   });
@@ -454,7 +506,7 @@ let words;
     let k = 0; while (!g.scene && k++ < 600) window.play(1);
     return { n, rows: clouds, on, scene: !!g.scene, rescue: g.scene && g.scene.rescue, len: to - from };
   });
-  check('among the trees no cloud stands in his way (the plan has their places, the forest none); up it and onto her balcony', end.n > 0 && end.on === 0 && end.scene && end.rescue === 'fairy' && end.len >= 13000, end);
+  check('among the trees no cloud stands in his way (the plan has their places, the forest none); up it and onto her balcony', end.on === 0 && end.scene && end.rescue === 'fairy' && end.len >= 13000, end);
   // the rescue, moment by moment
   for (const [name, t] of [['wake_asleep', 0.5], ['wake_tickle', 1.5], ['wake_breath', 2.05], ['wake_choo', 2.3], ['wake_awake', 3.2]]) { await page.evaluate((t) => { const g = window.game, s = g.scene; while (g.scene && s.t < s.landT + t) window.step(1); }, t); await shot(page, name); }
   await page.evaluate(() => { const g = window.game, s = g.scene; while (g.scene && s.t < s.F.witch + window.M.SLEEP.bye[0] + 0.5) window.step(1); });
@@ -463,6 +515,24 @@ let words;
   await page.evaluate(() => window.step(10));
   const z = await state(page);
   check('a tap skips the rescue too: the prince is on the floor again and climbs', out2.out && out2.n < 200 && z.who === 'prince' && z.spell === null && z.cushions === 0 && z.cam.offset === null && z.hearts === 3, { out2, who: z.who });
+  await page.close();
+}
+
+// --- nobody steers ---
+// (The game played itself at first: a throw was straight up from the cushion's middle, and the scene and her bubble
+// set him over its middle. Simon: he always comes to where the fairy is, one can simply stay at the edge.)
+{
+  const page = await open('at=240&spell=fairy&weather=clear');
+  await start(page);
+  await page.evaluate(() => { window.climb(); window.step(30); window.toBalcony(); window.skip(); });
+  const a = await state(page);
+  const off = await page.evaluate(() => window.idle(60 * 16));
+  check('hands off from the start, for a quarter of a minute: the first catch throws him on and the cushion has lost him at the next fall; no catch but the one her bubble sets him down for, a miss after each', a.who === 'sleeper' && !off.scene && off.list.startsWith('cm') && off.misses >= 5 && off.catches <= off.misses + 1 && !/cc/.test(off.list), off);
+  const edge = await page.evaluate(() => { for (let i = 0; i < 70; i++) { window.game.world.enemies.length = 0; window.frame(false, 1); } window.game.world.player.hearts = 3; return window.idle(60 * 16); });
+  check('nor with the fairy parked at the picture\'s edge', !edge.scene && edge.cushion === 292 && edge.misses >= 5 && edge.catches <= edge.misses + 1 && !/cc/.test(edge.list), edge);
+  await shot(page, 'parked');
+  const up = await page.evaluate(() => { const w = window.game.world, sp = w.spell, c0 = sp.catches, m0 = sp.misses; w.player.hearts = 3; window.play(60 * 12); return { catches: sp.catches - c0, misses: sp.misses - m0 }; });
+  check('and whoever keeps under him loses him no more: twelve seconds, a catch every second and a quarter', up.catches >= 8 && up.misses <= 1, up);
   await page.close();
 }
 

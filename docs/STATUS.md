@@ -944,11 +944,15 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   the trees) the witch's word is "Sleep!": the prince nods off on
   his pogo stick, a nightcap on, and bounces on blind. The player
   steers Lady Sparkalot under him with a cushion on a little cloud;
-  every catch throws him up again and is 220 px higher than the
-  last (the cushion keeps its place in the picture), about 40
-  catches and a minute for 178 m. Where he comes down on the
-  cushion is which way he flies on: so he is aimed through the suns'
-  winding lane and past the crows. A sparkle marks where he will
+  every catch throws him up again and is some 430 px higher than
+  the last (the cushion keeps its place in the picture), about 40
+  catches and a minute for 178 m. He drifts on in his sleep, so
+  she has to keep up with him (a cushion that stays where it is has
+  lost him at the next fall), and where he comes down on the
+  cushion adds to his drift: in its middle he drifts on, ahead of
+  it he flies further, behind it he is held back or turned. So he
+  is aimed through the suns' winding lane and past the crows. A
+  sparkle marks where he will
   come down. The boost is her wand (a throw through a crow); a miss
   is a heart and her bubble fetches him. Small clouds in the sky's
   lane hold him for a bounce. Under Rapunzel's balcony the last
@@ -957,17 +961,28 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   no life. So a climb has the frog at her second balcony, the son
   at her third, the fairy at her fourth. The fairy is the scene's
   drawing still; new art is the cushion, the sleeper, the z's, the
-  braid's end (the start at 87 MB of 100). By the bots as played
-  nobody gets less far (a good cautious run 2490 m, then 2647 m;
-  the kids 575 m and 495 m both times); `identity.sh`: the same.
-  `?at=1560&reached=3` is a climb just under it,
-  `?at=240&spell=fairy` casts it at her first balcony. His to say
-  after playing: whether catching is fun and how hard it is with
-  the thumb (the bots never miss: the cushion's width and the
-  sparkle's half second are guesses, `catch.w`, `catch.mark`),
-  whether aiming by where he lands is understood without a word,
-  whether a minute is right, how fast he drifts (`catch.aim`), and
-  the lines. Known and left: the fairy is not drawn for play (two
+  braid's end (the start at 87 MB of 100). Simon played it on the
+  phone: one problem, the prince seems always to come to where the
+  fairy is, so one can sometimes simply stay at the edge. So it
+  was: its middle threw him straight up and her bubble sets him
+  over its middle, and with no steering at all he reached
+  Rapunzel in nine runs of nine. He drifts on now (130 px/s of his
+  own way in every throw, `catch.drift`; decision log, 2026-12-10,
+  the last entry): hands off, or with the fairy parked anywhere,
+  every catch is followed by a miss and the lives are gone after
+  40 s; whoever keeps under him gets up without one. By the bots
+  as played nobody gets less far (a good cautious run 2490 m on
+  `master`, 2666 m; the kids 575 m and 495 m both times);
+  `identity.sh`: the same. `?at=1560&reached=3` is a climb just
+  under it, `?at=240&spell=fairy` casts it at her first balcony.
+  His to say after playing it again: whether keeping up with him
+  is fun or work and whether 130 px/s is right for the thumb (the
+  bots never miss: the drift, the cushion's width and the sparkle's
+  half second are guesses, `catch.drift`, `catch.w`, `catch.mark`),
+  whether it is understood without a word that the cushion's side
+  sends him on or holds him back, whether the first catch, which
+  throws him on at once, comes too soon, whether a minute is
+  right, and the lines. Known and left: the fairy is not drawn for play (two
   beats of her wings); no music of its own; the stats do not count
   it; forced among the trees it has no clouds; with the cushion at
   the picture's edge the good fairy's bubble under it is cut by a
@@ -1160,7 +1175,10 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   three rows at once) all passed but `wisp.mjs` at its count and,
   once each with other browsers running beside them, `spell.mjs` (no
   heart lost under a bramble) and `treasury_room.mjs` (its prince not
-  yet through the golden door); alone both passed. The checks
+  yet through the golden door); alone both passed. After his drift
+  was built there, `catch.mjs` (65 steps), `spell.mjs`, `frog.mjs`,
+  `fairy.mjs`, `rapunzel.mjs` and `identity.sh` were run alone and
+  passed; the whole row was not run again. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
@@ -1387,10 +1405,17 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   among the trees, a throw to the side, the sparkle, a miss and the
   bubble, the good fairy's hold under her own cushion, a cloud, the
   last catch, the tickle, the sneeze, the goodbye), and measured
-  with bots that never miss; not played, not seen moving, not on a
-  phone, none of its five sounds heard (the cushion's whump, a
-  snore, a yawn, the tickle, the sneeze). To look at: whether it is
-  understood at once that she is steered and not he, whether the
+  with bots that never miss; not played here, not seen moving, none
+  of its five sounds heard (the cushion's whump, a snore, a yawn,
+  the tickle, the sneeze). Simon played it on the phone as it was
+  first built and found that it played itself (above); of the rest
+  he said nothing. His drift, built after that, was seen here in
+  still pictures only (one throw with the fairy parked at the
+  picture's edge, the same five moments as it was and as it is)
+  and measured with players who do not steer and with the bots;
+  not played. To look at: whether keeping under him feels like
+  catching and not like chasing, whether the first catch's throw to
+  the side comes too soon, whether the
   eye finds the sparkle while he is up in the picture, whether the
   cushion reads as a cushion and the fairy under it at the phone's
   size, whether the catch feels soft, whether a crow from below is

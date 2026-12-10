@@ -11,7 +11,7 @@ import { STAGES } from '../src/stages.js';
 import { FAIRY } from '../src/fairy.js';
 import { FLOW } from '../src/flow.js';
 import { JOURNEY } from '../src/journey.js';
-import { SPELLS } from '../src/spells.js';
+import { SPELLS, headed } from '../src/spells.js';
 
 const STEP = 1 / 120;
 
@@ -36,9 +36,9 @@ function burnFor(p, need) {
 
 // The bot under the sleeper with the good fairy's cushion (Bot.catchHim; the witch's spell `fairy`): how long he is
 // in the air from a throw to the next catch (s), how far above the cushion it looks for what is in his way and what
-// there is to take (px), how fast to the side it throws him away from a crow (px/s), and how near where it wants the
-// cushion a kid and a good player let it stop (px).
-const CATCHER = { air: 1.24, see: 900, dodge: 200, kid: 38, good: 12 };
+// there is to take (px), how fast to the side it throws him away from a crow (px/s), how near where it wants the
+// cushion a kid and a good player let it stop (px), and how far from the cushion's end it stays when it aims (px).
+const CATCHER = { air: 1.24, see: 900, dodge: 200, kid: 38, good: 12, end: 14 };
 
 class BotInput {
   constructor() { this.axis = 0; this.usingTilt = false; this.boostQueued = 0; this.boostHeld = false; this.rocket = false; this.holdT = 0; this.catchX = null; this.catchBand = 12; }
@@ -159,17 +159,19 @@ class Bot {
   }
   // The witch's spell `fairy` (spells.js Catch): the prince is asleep and bounces on by himself, and what is steered is
   // the good fairy's cushion under him. The bot looks where he will come down (the game shows it: her sparkle) and
-  // has the cushion go there, a little to one side if he is to fly off the other way: away from a crow he would fly
-  // into, toward a heart he is missing, and (the good ones) along the suns. A kid is less exact about where the
-  // cushion stops, so he drifts more. The wand (the boost): when the cushion will not be under him in time, and, bold,
+  // has the cushion go there. He drifts on in his sleep, so it has to every time; under his middle he drifts on as he
+  // was, and a little to one side he flies further, slower or back: away from a crow he would fly into, toward a
+  // heart he is missing, and (the good ones) along the suns. A kid only keeps up with him and is less exact about
+  // where the cushion stops. The wand (the boost): when the cushion will not be under him in time, and, bold,
   // through a crow straight above him on his way up.
   catchHim(w, p) {
     const sp = w.spell, c = sp.cushion, K = sp.K, kid = this.skill === 'kid', bold = this.policy === 'bold';
     const m = sp.mark, land = m ? m.x : p.x, half = K.w / 2;
-    // where a throw with `vx` to the side would have him a throw's time on: so far from the picture's middle
-    const off = (vx) => (Math.abs(vx) < 15 ? 0 : Math.sign(vx) * (K.dead + Math.min(1, Math.abs(vx) / K.aim) * (half - K.dead)));
+    // where on the cushion he has to come down to be thrown on with `vx` to the side: so far from its middle (he drifts
+    // on the way he is going, and where he comes down adds to that; not out to its very end)
+    const way = headed(p, K), off = (vx) => clamp((vx - way * K.drift) / K.aim, -1, 1) * (half - CATCHER.end);
     const T = CATCHER.air;
-    let vx = 0;
+    let vx = way * K.drift;      // (nothing to aim at: the cushion's middle, and he drifts on)
     // a crow over where he will be thrown: away from it (the nearer side, or the way he is going)
     const crow = w.enemies.find((e) => e.alive && !e.dead && e.hurtful && e.y > c.y + 120 && e.y < c.y + CATCHER.see && Math.abs(e.x + (e.vx || 0) * T * 0.5 - land) < this.s.dodgeRange * (bold ? 0.7 : 1.1));
     if (crow) vx = (land >= crow.x ? 1 : -1) * CATCHER.dodge;
@@ -178,7 +180,6 @@ class Bot {
       const sun = kid ? null : w.pickups.filter((k) => k.alive && k.kind === 'sun' && k.y > c.y + 380 && k.y < c.y + 700).sort((a, b) => Math.abs(a.x - land) - Math.abs(b.x - land))[0];
       const to = heart || sun;
       if (to) vx = clamp((to.x - land) / T, -K.aim, K.aim);
-      else if (Math.abs(land) > 230) vx = -Math.sign(land) * 120;      // (near an edge: back toward the middle)
     }
     this.input.catchX = clamp(land - off(vx), -K.lim, K.lim);
     this.input.catchBand = kid ? CATCHER.kid : CATCHER.good;
