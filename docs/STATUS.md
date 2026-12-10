@@ -6,10 +6,15 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-10, `master` at "Merge docs/minigame-ideas" (documents
-only: the ideas for more games written into the plan, and Simon's
-choice of the next one, the squirrel in the hollow tree, which is
-not begun; before it "Merge element/spell-fairy", the
+As of 2026-12-10, `master` at "Merge element/spell-squirrel" (the
+witch's fourth spell, the acorn: a squirrel snatches the prince and
+carries him up the inside of its hollow tree, a leap from wall to
+wall at a tap; and with it Simon's order of the spells: the squirrel
+at Rapunzel's second balcony, the son at her third, the frog at her
+fourth, the fairy at her sixth; before it "Merge
+docs/minigame-ideas", documents only: the ideas for more games
+written into the plan, and Simon's choice of the next one, the
+squirrel in the hollow tree; before it "Merge element/spell-fairy", the
 witch's third spell, sleep: the prince bounces on asleep and the
 player steers Lady Sparkalot under him with a cushion, catch after
 catch, at Rapunzel's fourth balcony, the first above the trees;
@@ -84,13 +89,16 @@ further apart each time: she fills his hearts and gives a life, the
 witch gets him off it and makes the tower higher, and he climbs on.
 At four of the first six her trick does not wear off, and a
 sub-stage of its own leads up to a balcony of Rapunzel's: at
-her second and her sixth the prince climbs it as a frog, whose boost
-is his tongue, up to her kiss; at her third, the last among the
-trees, his son Lord Springalot flies on his rocket through the
-forest's boughs after the bubble that floats away with the prince;
-at her fourth, the first above the trees, the prince bounces on
-asleep and the player steers the good fairy under him with a
-cushion, catch after catch, until Rapunzel tickles him awake.
+her second the witch makes an acorn of him, and a squirrel snatches
+him and carries him up the inside of its hollow tree, a leap from
+wall to wall at a tap, until Rapunzel trades a nut for him; at her
+third, the last among the trees, his son Lord Springalot flies on
+his rocket through the forest's boughs after the bubble that floats
+away with the prince; at her fourth, the first above the trees, the
+prince climbs as a frog, whose boost is his tongue, up to her kiss;
+at her sixth, under the night sky, he bounces on asleep and the
+player steers the good fairy under him with a cushion, catch after
+catch, until Rapunzel tickles him awake.
 Three lives: a fall or a last heart costs one, and the good fairy, Lady
 Sparkalot, brings him back in a bubble, time standing still until he
 boosts. The endless tower has rules of its own for flow (who is met when
@@ -118,6 +126,60 @@ game at `/play/`). The iOS shell around the same `web/` folder runs on
 Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## On master, newest first
+
+- **The squirrel in the hollow tree, and which spell at which
+  balcony** (`element/spell-squirrel`; decision log, 2026-12-10, the
+  last four entries; `spells.js` SPELLS.squirrel, SPELLS.at;
+  `hollow.js` Hollow; `player.js` FIGURES.squirrel, updateRunner;
+  `level.js` planHollow; `finale.js` ACORN, acornTop, acornBack,
+  squirrelRescue; `art/hollow.js`; `music.js` the scamper;
+  `tools/checks/squirrel.mjs`): Simon's choice of the next game and
+  his own idea of it: the trunk a narrow shaft, the squirrel running
+  up the bark by itself, a tap its leap to the other wall. At
+  Rapunzel's second balcony (about 620 m) the witch's word is "Be an
+  ACORN!"; a squirrel snatches him ("Mine!") and runs for its tree.
+  From there the squirrel is played, inside the trunk, 178 m and
+  about 43 s: it runs up a wall by itself (390 px/s at the foot,
+  460 px/s at the top), a press is its leap to the other wall, and
+  it cannot fall. On the walls beetles, a woodpecker's hole (it
+  knocks first, then the beak), resin (it holds; three taps), and
+  near the top three owls, awake or asleep; rows of acorns are taken
+  in the leap. A hit costs a heart, the last one a life, and the
+  good fairy's bubble waits in the shaft. At the top it runs out
+  into the light, and at a balcony of Rapunzel's own she trades a
+  nut for the acorn: the prince again, all his hearts, ten suns, no
+  life. Simon played it on the branch, twice: really well done, a
+  splendid diversion. From the first play the squirrel squeaks as it
+  leaps (his daughter's idea) and the trunk's walls and back, which
+  he found a little loveless, are drawn anew as somebody's home (a
+  window with curtains, a door, a pantry, the washing, glowing
+  mushrooms, chalk drawings); from the second ("it fits so far") it
+  is 30 % faster at the foot (it was 300 and 370 px/s) and the tree
+  has a music of its own, the scamper, a galop with a xylophone, a
+  third quicker than the round's. Then, asked whether to merge and
+  where it should come: from the second balcony, the frog at the
+  fourth then, the son at the sixth, then merge. The son cannot fly
+  at her sixth (2960 m: no trees, and his flight is through their
+  boughs, so nothing would have been cast there); asked, Simon left
+  the son at her third and gave the fairy the sixth. So a climb has
+  the squirrel at her second balcony, the son at her third, the frog
+  at her fourth, the first above the trees, none at her fifth, the
+  fairy at her sixth, under the night sky, and beyond the table the
+  frog at every third (`SPELLS.at`). Nothing in the three other
+  games is changed. One thing mended on the way: where a weather
+  sets in under a sky that shows, as the frog's rain does at 1610 m,
+  the sky was black for the seconds of its fade (`weather.js` sky);
+  it goes over from the day's sky now, and its look at rest is as it
+  was. By the bots as played nobody gets less far (a good bold run
+  at the cap of 3000 m in 39 runs of 40 both times, a good cautious
+  one 2666 m, then 2695 m; a bold kid 495 m and a cautious kid 575 m
+  both times); a third of the kids' runs reach her second balcony
+  and meet the squirrel there now, every tree climbed and no life
+  lost in it. One baseline set anew (a good bold run by one life:
+  median 1500 m, the report's cap, then 1403 m; mean 1161 m, then
+  1136 m: another draw from 620 m on). New art: `art/hollow.js` (the
+  start at 89 MB of 100). `?at=600&reached=1` is a climb just under
+  it, `?at=240&spell=squirrel` casts it at her first balcony.
 
 - **The fairy's game: sleep, and she catches him**
   (`element/spell-fairy`; decision log, 2026-12-10, the last two
@@ -161,8 +223,9 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   did not say. By the bots as played nobody gets less far (a good
   cautious run 2490 m before it, 2666 m with it; the kids 575 m and
   495 m both times); `identity.sh`: the same. `?at=1560&reached=3`
-  is a climb just under it, `?at=240&spell=fairy` casts it at her
-  first balcony.
+  was a climb just under it (it comes at her sixth balcony since the
+  squirrel's merge, above: `?at=2900&reached=5`), `?at=240&spell=fairy`
+  casts it at her first balcony.
 
 - **The son's flight through the forest** (`element/son-flight`;
   decision log, 2026-12-10, "The son's chase is a flight through the
@@ -211,7 +274,8 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   there, a sub-stage laid for whoever that is, up to a balcony of
   hers of its own, where the spell ends; her balconies on the way
   stand where they stood. The two take turns, the frog first.
-  **The frog** (620 m, 2960 m): her frog trick stays. He is drawn
+  **The frog** (620 m, 2960 m; at her fourth balcony, 1610 m, since
+  the squirrel's merge, above): her frog trick stays. He is drawn
   anew and big (34 x 36 art px, the crown on his head), leaps by
   himself, lower than the pogo, and sits a beat on every landing; the
   boost is his tongue, which sticks to the nearest thing above him
@@ -989,6 +1053,30 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The squirrel's game and the order of the spells, what is left:**
+  Simon played the tree twice on the branch; the faster pace and the
+  music, built after his second play, he had as numbers and two
+  renderings, and whether he had played or heard them before the
+  merge he did not say. His to say after playing: whether the pace
+  at the foot is right now and the top not too fast for the thumb,
+  whether the owls and the woodpecker are still seen in time,
+  whether the tune is funny or a nuisance for 43 s and is heard over
+  the squeaks, whether a spell at her second balcony comes at the
+  right moment, how the frog plays above the trees (clouds for his
+  rows, the sky about him, and no dark wood on his way any more),
+  and whether the fairy's game is not too far up now: at her sixth
+  balcony, about 2960 m, where by the bots a good bold run comes in
+  36 runs of 40, a good cautious one in 12 and no kid at all (at her
+  fourth it was 40, 37 and 2). Known and left: the frog, the son
+  and the fairy have the round's music still; the stats do not
+  count the squirrel's game; beyond the table the frog comes at
+  every third balcony (her ninth), as before; and the weather's sky
+  by day is still darker than its table means (its colour stands
+  over black and not over the day's sky: the look as it always was
+  and as it was found good, kept on purpose; mixed as the table
+  says, every rainy, snowy and golden sky would be lighter, which
+  is his to see in pictures first).
+
 - **The fairy's game, what is left:** Simon had it merged with "it
   fits for now", after the drift was built; whether he had played it
   with the drift he did not say. His to say after playing it again:
@@ -1207,7 +1295,22 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   catch (it kept him 150 px from its middle; the balcony is 264 px
   wide and its ends forgive 16 px more). Both are mended in the
   check (no cloud in the wand's step, 250 px), nothing in the game;
-  five runs of five passed after. The checks
+  five runs of five passed after. On `element/spell-squirrel` for
+  its merge (the run of the fourth merge of 2026-12-10; 52 with
+  `squirrel.mjs`, and `identity.sh` with one baseline set anew;
+  three rows at once) all passed but `wisp.mjs` at its count,
+  `lessons.mjs` at the ring about the crow, and `rapunzel.mjs` at
+  the lantern above her balcony (in the row and once alone; three
+  runs of three passed after, and on `master`'s own tree it failed
+  two runs of three that evening, at the lantern and at the popping
+  up's halfway step). `catch.mjs`, which is stepped by hand at her
+  sixth balcony now, failed there by chance at first: put onto her
+  balcony from 15 m below, he came down past it in 4 tries of 93
+  (her balcony is on the tower's plane and moves in the world as
+  the picture comes up) and landed on it only out of the bounce
+  from the floor, after the check had stopped waiting; its wait is
+  five seconds now, 40 tries of 40 after, and the whole check
+  passed alone. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
@@ -1251,7 +1354,7 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   plain start. If a module of the game does not arrive, the splash
   stays (an empty box did before). The app's launch screen has no
   picture; the landing page and the web manifest are as they were.
-  The art's start is at 87 MB of a budget of 100 now (Performance,
+  The art's start is at 89 MB of a budget of 100 now (Performance,
   below).
 
 - **The sounds, what is left:** Simon had them merged having said one
@@ -1360,12 +1463,12 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   figure leave storms out. To do: switch it on in `web/dev/sim.js`, teach
   the bots to hold against it, measure, and set the baselines anew on
   purpose.
-- **Performance, what is left:** the sprites' own canvases (87 MB now)
+- **Performance, what is left:** the sprites' own canvases (89 MB now)
   are given back once the atlas is packed, but are all there while the
   game starts. `tools/checks/atlas.mjs` keeps a budget on that: 80 MB
   until 2026-12-10, 100 MB since, raised on purpose with the boughs
   of the son's flight (Simon: ignore the 80 MB for now, we optimise
-  later; the atlas itself is 1024 x 1567 of a possible 4096 x 4096).
+  later; the atlas itself is 1024 x 1612 of a possible 4096 x 4096).
   The slimming that is owed: draw the
   sprites at art size from the start (a sixteenth; it reaches into the
   drawing tools, the landing page and the social pictures), and bring
@@ -1398,46 +1501,31 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   (`SNOW`, 1.12), if they should come closer or stay further back.
 - **The landing page's tower** still ends in the lawn as it did: it has
   no plinth and no gate (its lawn is a CSS strip).
-- **The witch's spells, what is left:** Simon's, said on 2026-12-10:
-  which spell comes when and how often is decided at the end, when
-  more sub-stages and characters are built (the good fairy's is
-  built since, the first entry on `master`). **Next, his choice of
-  2026-12-10: the squirrel in the hollow tree** (it runs up the bark
-  by itself, a tap is its leap to the other wall; built on
-  `element/spell-squirrel`, not merged and in no climb yet:
-  `?at=240&spell=squirrel` casts it, the decision log's last three
-  entries have what was decided and what is his to say; Simon
-  played it on the branch: really well done, and from it the
-  squirrel squeaks as it leaps and the trunk's walls and back are
-  drawn anew, as somebody's home; that was seen here in still
-  pictures only, the squeak not heard; he played that too, it fits
-  so far, and from it the squirrel runs 30 % faster at the foot and
-  the tree has a music of its own, a quick galop with a xylophone:
-  measured, and not one note of it heard here). It is written down
-  in the plan's last section, `docs/plans/transformations.md`, with
-  the other ideas put to him that day for more games (the chimney
-  with a fire lit under him, the witch's body swapped for his, the
-  braid as a swing with Rapunzel hauling him up, the giant, the moon
-  leap, and small tasks in the plain tower: a race against the
-  apprentice, Rapunzel's wishes, a staircase of wild geese); until
-  then a table says it (`SPELLS.at`: the frog at her second and sixth
-  balcony, the son at her third, the fairy at her fourth). The lines
-  are good for now, and
-  the variety is to be kept in what comes. His to say after playing
-  the frog as it is now: whether 178 m is the right length (one
-  number, `SPELLS.frog.min`: one stretch or two as the woods lie, 88
-  or 178 m; 135 m would end in the middle of a wave), the weather's
-  shares (`weather`: rain 0.4, the golden hour 0.25), and how the
-  frog fares in the dark wood, which the longer way leads through
-  after her second balcony. The son's chase he has played since: the son did
-  not get from row to row, and it is a flight now (the first entry
-  here). Known and left: no music of their own; no
-  flies or dragonflies and no croak on a leap (the plan's); the kid
-  bots lose a life in about one of five of the frog's sub-stages
-  (and in one of twenty of the son's flights; in every second chase
-  before, running the tank dry in the air);
-  all three are outside only; the art's start is at 87 MB of a
-  budget of 100 (Performance, above).
+- **The witch's spells, what is left:** which spell comes where is
+  Simon's order of 2026-12-10 now (`SPELLS.at`: the squirrel at her
+  second balcony, the son at her third, the frog at her fourth, the
+  fairy at her sixth; the first entry on `master`); how often, and
+  what comes beyond her sixth, was not asked again (every third, the
+  frog). More games are written down in the plan's last section,
+  `docs/plans/transformations.md`, as they were put to him that day
+  (the chimney with a fire lit under him, the witch's body swapped
+  for his, the braid as a swing with Rapunzel hauling him up, the
+  giant, the moon leap, and small tasks in the plain tower: a race
+  against the apprentice, Rapunzel's wishes, a staircase of wild
+  geese); none is chosen. The lines are good for now, and the
+  variety is to be kept in what comes. His to say after playing the
+  frog as it is now: whether 178 m is the right length (one number,
+  `SPELLS.frog.min`: one stretch or two as the woods lie, 88 or
+  178 m; 135 m would end in the middle of a wave) and the weather's
+  shares (`weather`: rain 0.4, the golden hour 0.25). The son's
+  chase he has played since: the son did not get from row to row,
+  and it is a flight now (its entry on `master`). Known and left:
+  no music of their own but the squirrel's; no flies or dragonflies
+  and no croak on a leap (the plan's); the kid bots lost a life in
+  about one of five of the frog's sub-stages when it came at her
+  second balcony (at her fourth they hardly reach it) and in one of
+  twenty of the son's flights; all four are outside only; the art's
+  start is at 89 MB of a budget of 100 (Performance, above).
 - **Ideas noted, not asked for:** a life for every 100 suns; a visible
   hint that a tap on Rapunzel tells the story again (the settings' sign has
   WATCH AGAIN); the story's three looks faded in instead of ridden to;
@@ -1446,6 +1534,34 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The squirrel's game (`element/spell-squirrel`) was seen here in
+  still pictures of a headless browser, the world and both scenes
+  stepped by hand (the cast moment by moment, the tree from its
+  foot to its top with each thing on its walls, the good fairy's
+  bubble in the shaft, the rescue moment by moment; the same frames
+  of the tree before and after its walls were drawn anew, on a
+  fixed seed), and measured with the bots; not played here, not
+  seen moving, and none of its sounds heard: the squeak, the
+  woodpecker's knock, the resin, the owl, and not one note of its
+  music (two renderings were made for Simon to listen to). Simon
+  played it on the branch as it was first built and again with the
+  squeak and the new walls, and found it good both times; the
+  faster pace and the music were built after that, and whether he
+  had played or heard them before he had it merged he did not say.
+  What his order of the spells moved was seen in still pictures
+  only, too: the squirrel's spell cast at her second balcony in a
+  climb (620 m, the strings of lights about her balcony, the scene
+  and the tree's foot), the frog at 1612 m with the last crowns
+  under him, in rain (the same four moments with the sky as it was
+  and as it is), and the fairy's game at 2964 m under the night sky
+  with its lanterns. Nothing of that was played. To look at:
+  whether the squirrel's pace feels right from the first leap,
+  whether the knock and the owls' eyes are seen in time at that
+  pace, whether the tune sits under the squeaks, whether the frog's
+  rows read as well on clouds as on branches, whether the sleeper,
+  the cushion and the sparkle stand out against the night, and
+  whether the sky going grey with the frog's rain looks right now.
 
 - The fairy's game (`element/spell-fairy`) was seen here
   in still pictures of a headless browser, the world and both scenes

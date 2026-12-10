@@ -26,8 +26,7 @@
 // played is the squirrel (player.js FIGURES: a runner): it runs up the bark by itself, and a tap is its leap to the
 // other wall. What is in its way sits on the walls, stag beetles, a woodpecker's beak, resin, at the top the owl;
 // acorns hang across the middle and are taken in a leap. Only where trees stand (`forest`). Out of the tree's top
-// it is on Rapunzel's balcony, and she trades it a real nut for him. In no climb yet: the table (`at`) does not
-// name it, `?spell=squirrel` casts it.
+// it is on Rapunzel's balcony, and she trades it a real nut for him.
 //
 // What is where: `spellAt` says at which of her balconies a spell is cast, and which (level.js spellDue asks;
 // passTop begins the sub-stage's plan and makeSpellRow builds its rows); world.js beginSpell and endSpell
@@ -44,13 +43,15 @@ const FLIP = { flip: true };
 export const SPELLS = {
   on: true,            // false: the witch has no spells (?spell=0)
   force: null,         // dev: every one of Rapunzel's balconies on the way casts this one (?spell=son)
-  // Which of her balconies cast one, counted from 0, and which: the frog at her second (about 620 m), the son at her
-  // third (1070 m), which is the last one among the trees, and his flight is through their boughs; the good fairy
-  // at her fourth (1610 m, the first in the sky: her game wants nothing to stand on); none at her fifth, the frog
-  // again at her sixth (2960 m), and beyond the table every `every`-th from its last, `order` in turn. (They took
-  // turns at every second from the second at first, the son's at 1610 m, in the sky. Which comes when and how
-  // often is Simon's to say once there are more of them.)
-  at: [null, 'frog', 'son', 'fairy', null, 'frog'],
+  // Which of her balconies cast one, counted from 0, and which: the squirrel at her second (about 620 m, among the
+  // trees: it is one of them that is climbed), the son at her third (1070 m), which is the last one among the
+  // trees, and his flight is through their boughs; the frog at her fourth (1610 m, the first in the sky); none at
+  // her fifth, the good fairy at her sixth (2960 m, under the night sky: her game wants nothing to stand on), and
+  // beyond the table every `every`-th from its last, `order` in turn. (Simon's order of 2026-12-10, when the
+  // squirrel came into the climb: the squirrel from the second balcony, the frog at the fourth then, the son at
+  // the sixth; the son cannot fly up there, where no trees stand, so, asked, Simon left him where he was and gave
+  // the fairy the sixth. Until then: the frog at the second and the sixth, the son at the third, the fairy at the fourth.)
+  at: [null, 'squirrel', 'son', 'frog', null, 'fairy'],
   every: 3, order: ['frog'],
   magic: '#c9a0ff',    // the witch's colour (finale.js FINALE.magic)
   son: {

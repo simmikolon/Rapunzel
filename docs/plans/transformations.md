@@ -8,8 +8,11 @@ chase is a flight through the forest since `element/son-flight`, and
 the good fairy has her game, she catches him, since
 `element/spell-fairy`, both merged that day too (two "Built"
 sections of their own); the squirrel in the hollow tree, his choice
-of the next one, is built on `element/spell-squirrel` and not merged
-(the section before the last); the rest is a plan, and what is
+of the next one, has its game since `element/spell-squirrel`, merged
+that day as well, and with it Simon said which spell comes at which
+balcony: the squirrel at her second, the son at her third, the frog
+at her fourth, the fairy at her sixth (the section before the last);
+the rest is a plan, and what is
 decided and what is his to say is marked. The last section is the
 pool of ideas for more games as it was put to Simon on 2026-12-10.
 
@@ -235,8 +238,7 @@ Around all of them:
    Then stone and the mouse, if the first ones are fun.
 5. **The squirrel in the hollow tree** (`element/spell-squirrel`):
    Simon's choice of 2026-12-10, before the chimney. **Built**
-   (below), in no climb yet: the table does not name it, and
-   `?spell=squirrel` casts it.
+   (below), at her second balcony.
 
 ## His to say
 
@@ -375,7 +377,8 @@ of the trees. So, changed from the section above:
   balcony (620 m) and her sixth (2960 m), the son at her third
   (1070 m, the last among the trees: his flight is among the birches),
   none at her fourth and fifth. Still to be decided at the end, as
-  above.
+  above. (Decided since, with the squirrel's game: its section,
+  below.)
 - **The good fairy:** with nothing to stand on, her bubble waits in
   the air under the way through the next thing above.
 - **The goal in the picture, the scenes, the end:** as they were.
@@ -409,7 +412,8 @@ build "she catches him". Changed from the section above:
   learn but "CATCH HIM".
 - **Where:** Rapunzel's fourth balcony (about 1610 m), the sky: it
   needs nothing to stand on. So the table is the frog, the son, the
-  fairy at her second, third and fourth.
+  fairy at her second, third and fourth. (Her sixth, about 2960 m,
+  since the squirrel's game: its section, below.)
 - **The end:** the last catch throws him onto her balcony; she
   tickles his nose with the end of her braid, he sneezes and is
   awake. All his hearts, no life, as the kiss.
@@ -425,8 +429,8 @@ spell's word need not be one of her five tricks (`trick: 'sleep'`,
 
 ## Built: the squirrel in the hollow tree (2026-12-10)
 
-`element/spell-squirrel`, not merged (`web/src/spells.js`
-SPELLS.squirrel; `web/src/hollow.js` Hollow; `player.js`
+`element/spell-squirrel`, on `master` since 2026-12-10
+(`web/src/spells.js` SPELLS.squirrel, SPELLS.at; `web/src/hollow.js` Hollow; `player.js`
 FIGURES.squirrel, updateRunner; `level.js` planHollow; `finale.js`
 ACORN, ACORN_LINES, acornTop, acornBack, squirrelRescue;
 `art/hollow.js`; `web/dev/sim.js` leapUp; `tools/checks/squirrel.mjs`;
@@ -496,13 +500,11 @@ section, and how it is settled for now:
   his hearts and ten suns, no life, as the kiss. The squirrel says
   goodbye and is off with its nut; the witch scolds ("Beaten by a
   SQUIRREL?!"), the tower grows and the prince climbs on.
-- **Which balcony:** none yet. `SPELLS.at` is as it was (the frog,
-  the son, the fairy), since which spell comes when is his to decide
-  at the end; `?at=240&spell=squirrel` casts it at every balcony
-  among the trees. Recommended when he decides: her first balcony
-  (about 260 m), the only one among the trees that has no spell, if
-  a spell at the very first is not too early; else her second, with
-  the frog somewhere above.
+- **Which balcony:** her second, about 620 m (Simon's order, below;
+  as built it was in no climb, since which spell comes when was his
+  to decide at the end). `?at=600&reached=1` is a climb just under
+  it; `?at=240&spell=squirrel` casts it at every balcony among the
+  trees.
 - **The card** says LEAP with the boost's picture until it has leapt
   twice; the HUD's flames are labelled "leap" (they do not run down:
   a leap costs nothing), the lives are squirrels' heads.
@@ -527,8 +529,7 @@ and a chipped lip, the back in flutes, and over both small pieces
 that make the tree somebody's home (a window with curtains, a blue
 door, a pantry, the washing, a picture, a young squirrel in its
 hole, glowing mushrooms, a bunting, chalk drawings, eyes in a den;
-`hollow.js` WALL_BITS, FAR_BITS). Which balcony it comes at is
-still his to say.
+`hollow.js` WALL_BITS, FAR_BITS).
 
 He played that too (2026-12-10): all of it fits so far. Two more
 things, both built there: the squirrel was very slow at the
@@ -538,8 +539,48 @@ the owls' eyes reach a quarter further down, so that their warnings
 come as long beforehand as they did); and the tree had the round's
 music, where a funny, quick, squirrel-like one should play: a piece
 of its own, the scamper, a galop a third quicker than the round's
-with a xylophone (`music.js` `hollow`). The decision log's last
-entry has both.
+with a xylophone (`music.js` `hollow`). The decision log's entry
+"The squirrel is faster, and its tree has a music of its own" has
+both.
+
+**In the climb, and which spell at which balcony** (2026-12-10).
+Asked whether to merge and at which balcony the squirrel should
+come, Simon: from the second balcony, the frog at the fourth then,
+the son at the sixth, then merge into `master`. The son cannot fly
+at her sixth (about 2960 m): his flight is through the trees'
+boughs, and it is cast only where trees stand all the way up it
+(`forest`; the trees end at 1605 m), so the table would have cast
+nothing there and the son would have been out of the climb. Put to
+him so, with the choice of leaving the son where he was and giving
+the fairy the sixth, or leaving the fairy out: the son stays at her
+third, the fairy has her sixth. So the table (`SPELLS.at`) is
+
+| her balcony | about | the spell |
+| --- | --- | --- |
+| first | 260 m | none |
+| second | 620 m | the squirrel in its hollow tree |
+| third | 1070 m | the son's flight through the forest |
+| fourth | 1610 m | the frog and Rapunzel's kiss |
+| fifth | 2240 m | none |
+| sixth | 2960 m | sleep, and the good fairy catches him |
+
+and beyond it every third balcony, the frog's (`every`, `order`), as
+before. Nothing of a game is changed by its new place: the frog's
+rows above the trees are clouds with lily pads (as they were at
+2960 m), the fairy's game has the night sky about it. One thing was
+mended on the way: where a weather sets in over a sky that shows
+(the frog's rain or golden hour at 1610 m, the first balcony above
+the trees), the sky was black for the seconds of the fade
+(`weather.js` sky; the decision log has it). By the bots as played
+(three lives, doors open, to 3000 m, 40 runs; the old table and the
+new) nobody gets less far: a good bold run at the cap both times
+(39 runs of 40), a good cautious one 2666 m, then 2695 m, a bold
+kid 495 m and a cautious kid 575 m both times. A third of the kids'
+runs reach her second balcony, and there they meet the squirrel
+now, where they met the frog: 13 trees each in 40 runs, every one
+climbed, and in all their spells no life lost (with the old table
+the good fairy gave one back three times to the bold kids and twice
+to the cautious ones).
 
 What this gives the next form: a sub-stage need not be the tower at
 all (`Hollow`: a place drawn over it, with walls of its own, nothing
