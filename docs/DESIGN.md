@@ -10481,3 +10481,30 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   check's and are mended in it (no cloud in the wand's step; he is
   kept 250 px out): nothing of the game is changed, and
   `catch.mjs` passed five runs of five after (65 steps each).
+- **2026-12-10: More games after the fairy's: the ideas written
+  down, the squirrel in the hollow tree next** (`docs/minigame-ideas`;
+  `docs/plans/transformations.md`, its last section). Simon, with
+  the fairy's game merged: what other small games or tasks could
+  come in for variety (the chimney is still there; playing a
+  squirrel, perhaps inside a tree; perhaps even the witch; or
+  something else), and which ideas are there? Put to him, by one
+  measure: each game built has a verb of its own for the same two
+  inputs (the frog pulls, the son flies, the fairy catches), and a
+  new one should bring another. Of his three: the squirrel runs up
+  the bark of a hollow trunk by itself and a tap is its leap to the
+  other wall (the witch turns the prince into an acorn, and the
+  squirrel carries him up to Rapunzel); the chimney with the fire
+  lit under him (hurry); the witch's body swapped for his (a gag
+  first, a flight again as a game). Besides: Rapunzel hauls him up
+  on her braid and he swings (for the sky), the giant under whom
+  everything breaks, the moon leap, and small tasks in the plain
+  tower (a race against the apprentice, Rapunzel's wishes, a
+  staircase of wild geese). Recommended: the squirrel, then the
+  braid's swing, the wishes in between. His answer: it begins with
+  the squirrel in the tree; for now only write all of it into the
+  plan, so that the ideas are not forgotten. So nothing is built:
+  the plan has the pool, his choice, and what is open about the
+  squirrel (its story, what steering does, its balcony).
+  Merged into `master` the same day ("Merge docs/minigame-ideas"),
+  by his word, so that a new chat finds it: documents only, no check
+  run for it.

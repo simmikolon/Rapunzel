@@ -6,9 +6,11 @@ and Lord Springalot after the bubble, `element/spell-son`; the frog and
 Rapunzel's kiss, `element/spell-frog`; "Built", below); the son's
 chase is a flight through the forest since `element/son-flight`, and
 the good fairy has her game, she catches him, since
-`element/spell-fairy`, both merged that day too (the last two
-sections); the rest is a plan, and what is decided and what is his to
-say is marked.
+`element/spell-fairy`, both merged that day too (the two sections
+before the last); the rest is a plan, and what is decided and what is
+his to say is marked. The last section is the pool of ideas for more
+games as it was put to Simon on 2026-12-10, and his choice of the
+next one: the squirrel in the hollow tree.
 
 ## Simon's idea
 
@@ -180,6 +182,9 @@ still begins with a spell at a balcony and ends at Rapunzel.
   laughs, a cake ("Eat me") or a kiss on the head, and he is his size.
 - **New art:** the tiny prince (the `kid` figure drawn as him; the
   chimney's art is there).
+- **What it lacked, and an answer** (2026-12-10, the last section):
+  the witch lights the fire under him, and he has to keep ahead of
+  the smoke.
 
 ## More ideas
 
@@ -197,6 +202,10 @@ new look.
   if play says it is fun.
 - **The witch's misfire:** once, much later, her spell rebounds and she
   is the frog for the scene (Rapunzel laughs). For the scene only.
+- **More of them**, put to Simon on 2026-12-10 (the squirrel in the
+  hollow tree, the chimney with a fire under it, the witch's body, the
+  braid as a swing, the giant, the moon leap, small tasks in the plain
+  tower): the last section.
 
 Around all of them:
 
@@ -223,6 +232,9 @@ Around all of them:
    is chosen. **Built** before the chimney, with another game than
    the three above: she catches him (`element/spell-fairy`, below).
    Then stone and the mouse, if the first ones are fun.
+5. **The squirrel in the hollow tree** (`element/spell-squirrel`):
+   Simon's choice of 2026-12-10, before the chimney. Not begun (the
+   last section has what was put to him and what is open).
 
 ## His to say
 
@@ -408,3 +420,156 @@ by himself, `adrift`, and steering goes to something else); the
 camera's hold on him can be a spell's own (`camera.js` offset); and a
 spell's word need not be one of her five tricks (`trick: 'sleep'`,
 `finale.js` sleepTop).
+
+## More games: the ideas of 2026-12-10, and the squirrel next
+
+Simon, with the fairy's game merged: what other small games or tasks
+could come in, for variety? His own thoughts with it: the chimney is
+still there; playing a squirrel, perhaps inside a tree; perhaps even
+playing the witch; or something else altogether. And he asked which
+ideas there are. What was put to him is written down here so that
+none of it is lost, with a note in brackets here and there on what
+it could stand on. **His answer: the squirrel in the tree comes
+first.** Nothing else of this section is decided, and nothing of it
+is built: it is a pool to draw from.
+
+### What makes one worth building
+
+- **A verb of its own.** Every game has the same two inputs (steer,
+  and the boost's button), and each one built so far gives the thumb
+  something else to do with them: the frog **pulls** himself up (the
+  tongue), the son **flies** (hold to rise, let go to sink), the fairy
+  **catches** (the player steers what he comes down on, not him). A
+  new one is worth its work when it brings another verb and not only
+  another look.
+- **Another tension.** Care (the frog), dodging (the son), keeping up
+  (the fairy) are there. Not there yet: hurry, timing, and a romp in
+  which nothing can go wrong.
+- **Where it can stand.** The son's flight needs trees (up to 1605 m),
+  the fairy's needs nothing to stand on. The sky above the trees is
+  where variety is missing most (`STATUS.md`, the journey): of her
+  balconies up there (about 1610, 2240, 2960, 3770 m) the fairy has
+  the first and the frog's second turn the third.
+
+### Simon's three, and what could be made of each
+
+- **The squirrel in the hollow tree: run and leap. Chosen, next.**
+  The trunk's inside is a narrow shaft (the chimney's is there:
+  `chimney.js`, half as wide as the tower, walls that stop him). The
+  squirrel runs up the bark by itself, as the pogo bounces by itself;
+  a tap is its leap across to the other wall, where it runs on. What
+  is in its way sits on the walls and is leapt past: a woodpecker
+  that knocks first and then puts its beak through the bark, resin
+  that holds, beetles, and near the top the owl. Acorns hang in the
+  middle and are taken in the leap. So its verb is the leap's timing,
+  and its rhythm is another one again: nothing bounces.
+  The story put to him: the witch turns the prince into an **acorn**;
+  the squirrel, the game's own with the acorn in its paws, snatches
+  him ("Mine!") and carries him into its tree; at the top it comes
+  out by Rapunzel's balcony, and she trades it a real nut for him.
+  The creature that was in his way is the one who helps. (The other
+  way: the prince himself is the squirrel. Simon's words were "one
+  plays the squirrel then, or something like it".)
+  Open, to be settled as it is built (his where marked): the story,
+  acorn or squirrel (his); what steering does when the tap is the
+  leap (nothing, or which wall a leap makes for, or how high it
+  goes); whether the tap is the boost's button or anywhere; what a
+  hit and a miss are (a heart; whether it can fall at all, clinging
+  as it does); the way in (a knothole in the trunk beside her
+  balcony, in the scene) and out (a knothole at the height of the
+  spell's own balcony); how long (the others are about 178 m and a
+  minute); the inside's looks, which are all new art (the wood's
+  rings and grain, knotholes with daylight, mushrooms, the squirrel
+  in frames that run and leap; the art's start is at 87 MB of 100);
+  and at which of her balconies it comes. Trees stand at her first
+  three (about 260, 620, 1070 m); the frog has the second, the son
+  the third, and the first was to be met plainly once. Which spell
+  comes when is decided at the end (his word of 2026-12-10), so for
+  the build a helper is enough, as the others have one (it would be
+  `?at=240&spell=squirrel`; there is none yet).
+- **The chimney: flee.** Played as it is, the chimney had no tension
+  (and as Lord Springalot's part it was no fun, above). The answer
+  put to him: the witch shrinks him, sweeps him into the fireplace
+  and **lights the fire under him**. The smoke rises, and he has to
+  keep ahead of it with his short quick hops. He comes out of
+  Rapunzel's own fireplace, black with soot. Its verb is hurry, which
+  no game has yet. (Sparks could come up first, so that it is seen
+  coming. A cauldron that boils over in the potion room, the brew
+  rising, would be the same game in another room.)
+- **Playing the witch: the world upside down.** Her spell rebounds
+  and the two **swap bodies**. The player flies up as "the witch" on
+  her broom: her crows and guards greet her and do not bite, and
+  Rapunzel's side defends itself instead (flowerpots, doves). Below,
+  the witch curses in the prince's body on the pogo stick; at the top
+  Rapunzel knows him by his hobby horse. As
+  a gag it is the strongest of all of them. As a game it is a flight
+  again, which the son has, so it wants to come late and seldom,
+  and to live on the reversal (what bit him for 2000 m now bows).
+  It is kin to the witch's misfire above.
+
+### Four more that were put to him
+
+- **Rapunzel hauls him up: swing.** The witch ties him up as a
+  parcel; Rapunzel lets her braid down and hauls him up hand over
+  hand. He hangs on the braid's end and the player swings it as a
+  pendulum, to take suns and to keep clear of the crows. The braid
+  is the game's picture and no
+  game's rule yet, and Rapunzel does something herself for once. It
+  needs nothing to stand on, so it fits the sky. Recommended as the
+  one after the squirrel.
+- **The giant: trample.** The spell goes wrong and he is huge.
+  Branches break under him, creatures flee, nothing hurts him, but he
+  cannot stay anywhere, since what he lands on gives way. Short and
+  easy, a romp; "You don't fit on my balcony!". Cheap to build (the
+  prince drawn big, `g.scaleSince`; the tower's rows as they are).
+  It is the stone's rule (above) with a merrier face, and the tiny
+  prince's opposite.
+- **The moon leap.** A curse and no form: he is as light as a
+  feather, and climbs in long slow arcs from star to star. Next to
+  free (the feather's fall is there; stars to land on would be new)
+  and made for the night sky above 2250 m.
+- **Small tasks in the plain tower, no spell.** They cost little and
+  fill the stretches between the big pieces. A **race** against the
+  witch's apprentice to the next balcony (she is there, and bumbles
+  into trunks). **Rapunzel's wishes**: she asks him to bring
+  something up, and a hit makes him drop it (it could tumble down a
+  few metres, a magpie after it). A **staircase of wild geese** in
+  the sky, a wedge to climb by pogo from back to back (noted before,
+  `STATUS.md`, the flow's ideas).
+
+### The order recommended, and his answer
+
+1. The squirrel in the hollow tree: his own idea, a rhythm unlike
+   the others, and it belongs to the forest.
+2. Rapunzel hauls him up, for the sky.
+3. Rapunzel's wishes as a small piece in between.
+4. The chimney with its fire, the giant and the swapped bodies later.
+
+Simon: it begins with the squirrel in the tree. Of the rest he said
+nothing yet.
+
+### Thought of beside these, and not put to him
+
+Kept so that they need not be thought of twice; none is recommended
+over the ones above.
+
+- **A ghost** ("Boo!"): he floats up through branches and walls, the
+  creatures flee from him, and light is what hurts (lanterns, the
+  strings of lights, lit windows: `g.dark`, `g.lamp` are there). A
+  third game that floats, so behind the others.
+- **The witch's bubble as a ride:** he floats up in it and a tap
+  blows it along. The son's flight again.
+- **A flea:** hold to wind up, let go to leap, very far. A charged
+  jump is a verb nobody has; where a flea would live (the witch's
+  cat) is the open part.
+- **From flower to flower:** something that holds him, swings its
+  aim to and fro and throws him on a tap (the greenhouse's plants,
+  bells, the gargoyles). Timing with one button.
+- **The bells' tune** in the belfry, landed on in the right order.
+  It hangs on the sound, which many play without (as the fairy's
+  dance did).
+- **A double:** a shadow prince who mirrors his steering, both to be
+  brought up. Likely unfair on a phone, as topsy-turvy is.
+- **Rapunzel fishes:** she lowers her braid's end and the player
+  steers it to hook him. The swing above is the better use of the
+  braid.
