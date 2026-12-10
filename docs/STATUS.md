@@ -933,6 +933,47 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The fairy's game, built, not merged** (`element/spell-fairy`;
+  decision log, 2026-12-10, the last entry; `spells.js` SPELLS.fairy,
+  Catch; `player.js` FIGURES.sleeper; `level.js` planCatch;
+  `finale.js` SLEEP, sleepTop, sleepBack, fairyRescue;
+  `art/sleep.js`; `tools/checks/catch.mjs`): Simon, asked what Lady
+  Sparkalot's extra game could be and given "she catches him" beside
+  the plan's ideas: yes, build it, he wants to try it in the game at
+  once. At Rapunzel's fourth balcony (about 1610 m, the first above
+  the trees) the witch's word is "Sleep!": the prince nods off on
+  his pogo stick, a nightcap on, and bounces on blind. The player
+  steers Lady Sparkalot under him with a cushion on a little cloud;
+  every catch throws him up again and is 220 px higher than the
+  last (the cushion keeps its place in the picture), about 40
+  catches and a minute for 178 m. Where he comes down on the
+  cushion is which way he flies on: so he is aimed through the suns'
+  winding lane and past the crows. A sparkle marks where he will
+  come down. The boost is her wand (a throw through a crow); a miss
+  is a heart and her bubble fetches him. Small clouds in the sky's
+  lane hold him for a bounce. Under Rapunzel's balcony the last
+  catch throws him onto it; she tickles his nose with the end of
+  her braid, "A-CHOO!", and the prince climbs on, all his hearts,
+  no life. So a climb has the frog at her second balcony, the son
+  at her third, the fairy at her fourth. The fairy is the scene's
+  drawing still; new art is the cushion, the sleeper, the z's, the
+  braid's end (the start at 87 MB of 100). By the bots as played
+  nobody gets less far (a good cautious run 2490 m, then 2647 m;
+  the kids 575 m and 495 m both times); `identity.sh`: the same.
+  `?at=1560&reached=3` is a climb just under it,
+  `?at=240&spell=fairy` casts it at her first balcony. His to say
+  after playing: whether catching is fun and how hard it is with
+  the thumb (the bots never miss: the cushion's width and the
+  sparkle's half second are guesses, `catch.w`, `catch.mark`),
+  whether aiming by where he lands is understood without a word,
+  whether a minute is right, how fast he drifts (`catch.aim`), and
+  the lines. Known and left: the fairy is not drawn for play (two
+  beats of her wings); no music of its own; the stats do not count
+  it; forced among the trees it has no clouds; with the cushion at
+  the picture's edge the good fairy's bubble under it is cut by a
+  few pixels and her "Boost to go on!" lies over her; he blinks for
+  the first two catches, as after every scene.
+
 - **The son's flight, what is left:** Simon had it merged from its
   pictures ("super"); whether he had played it he did not say. His to
   say after playing: whether a bough reads at once as no way through
@@ -1114,7 +1155,12 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   `element/son-flight` (the run of the second merge of 2026-12-10;
   the same 50, `spell.mjs` written
   anew, and `identity.sh`) all passed but `wisp.mjs` at its count
-  and, once, `rapunzel.mjs` at the lantern (alone it passed). The checks
+  and, once, `rapunzel.mjs` at the lantern (alone it passed). On
+  `element/spell-fairy` (51 with `catch.mjs`, and `identity.sh`;
+  three rows at once) all passed but `wisp.mjs` at its count and,
+  once each with other browsers running beside them, `spell.mjs` (no
+  heart lost under a bramble) and `treasury_room.mjs` (its prince not
+  yet through the golden door); alone both passed. The checks
   that build the endless tower ahead of a prince who is not there
   (`waves.mjs`, `visits.mjs`, `cast.mjs`, `gates.mjs`, `magpie.mjs`,
   `gargoyle.mjs`, `apprentice.mjs`, `wisp.mjs`) open the game with
@@ -1334,6 +1380,22 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   scenes, a second tower, an Android shell around the same `web/`.
 
 ## Not tried, or only by eye
+
+- The fairy's game (`element/spell-fairy`, not merged) was seen here
+  in still pictures of a headless browser, the world and both scenes
+  stepped by hand (the cast moment by moment, catches in the sky and
+  among the trees, a throw to the side, the sparkle, a miss and the
+  bubble, the good fairy's hold under her own cushion, a cloud, the
+  last catch, the tickle, the sneeze, the goodbye), and measured
+  with bots that never miss; not played, not seen moving, not on a
+  phone, none of its five sounds heard (the cushion's whump, a
+  snore, a yawn, the tickle, the sneeze). To look at: whether it is
+  understood at once that she is steered and not he, whether the
+  eye finds the sparkle while he is up in the picture, whether the
+  cushion reads as a cushion and the fairy under it at the phone's
+  size, whether the catch feels soft, whether a crow from below is
+  fair, and whether Rapunzel's braid at his nose is seen in its
+  0.9 s.
 
 - The son's flight (`element/son-flight`) was seen here
   in still pictures of a headless browser, the world stepped by hand

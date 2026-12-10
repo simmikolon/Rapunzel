@@ -769,6 +769,59 @@ is a pool to draw from, not a promise.
   frog, and the report's line names the frog and the son.
   `tools/checks/frog.mjs`; the numbers in the decision log
   (2026-12-09, the fourth entry, and 2026-12-10).
+  ✅ The witch's spell, sleep, and the good fairy who catches him
+  (`src/spells.js` SPELLS.fairy, Catch; `player.js` FIGURES.sleeper;
+  `level.js` planCatch; `platforms.js` cushion; `camera.js` offset;
+  `finale.js` SLEEP, SLEEP_LINES, sleepTop, sleepBack, fairyRescue;
+  `art/sleep.js`, `art/prince.js` asleep; `element/spell-fairy`,
+  built 2026-12-10, on its branch, not on `master`; the plan's
+  fairy, with a game other than the three the plan had). At
+  Rapunzel's fourth balcony on the way (about 1610 m, the first above
+  the trees: the sky, where the son cannot fly) the witch's word is
+  "Sleep!": the prince nods off on his pogo stick, a nightcap on
+  under his crown, his eyes shut and the horse's too, and bounces
+  on in his sleep, off the balcony and down to the floor. Lady
+  Sparkalot comes with a satin cushion on a little cloud, held up
+  over her head ("I've got you!"), and from there she is who is
+  played: he is the same figure with the same jump, but nobody
+  steers him; steering moves her and the cushion under him. He
+  comes down on it and it throws him up again, and since it keeps
+  its place in the picture (400 px over its lower edge, he 620), he
+  is 220 px higher at every catch: 180 m in about 40 catches and a
+  minute. Where he comes down on it says which way he flies on: in
+  its middle straight up, toward an end to that side, up to
+  340 px/s at the end itself. So he is aimed: through the suns that
+  wind up the picture in a lane, past the crows that cross it from
+  the fourth row on (he comes down on one as ever; flown into from
+  below it is a heart). He keeps his way until the next catch, is
+  turned back before the picture's edge and never comes round the
+  other side. A sparkle on the cushion's height marks where he will
+  come down, from half a second before. The boost is her wand: a
+  throw from where he is, with the shield, through a crow; a catch
+  gives a third of a charge back. A miss (he is 320 px under the
+  cushion) is a heart, and her bubble fetches him back up over it
+  ("Oopsie!"); a last heart is a life, and the good fairy's hold is
+  hers too: the bubble waits under her own cushion until the boost.
+  In the sky small clouds stand in the lane now and then: he bounces
+  on one by himself. A heart hangs in the lane a third and two
+  thirds of the way up if he is missing one. A card says CATCH HIM
+  with the steering's picture until she has caught him twice; the
+  HUD's flames are labelled "wand". She says a word at every
+  seventh catch, he a "Zzz" now and then, and z's rise from him. At
+  the end the cushion stops under Rapunzel's balcony and the last
+  catch throws him onto it wherever he came down ("Off you go!").
+  He lands on it fast asleep ("Is he ASLEEP?!"), Rapunzel tickles
+  his nose with the end of her braid, "A-CHOO!", and he is awake
+  and the prince again: all his hearts and ten suns, no life; the
+  fairy says goodbye and is off, the witch scolds ("He was
+  SLEEPING!"), her trick there one of her five, the tower grows and
+  the prince climbs on. `?at=1560&reached=3` is a climb just under
+  that balcony; `?spell=fairy` casts it at every balcony
+  (`?at=240&spell=fairy`: among the trees, where no cloud stands in
+  it). In the simulator the bots steer the cushion, and the
+  report's line names the fairy's with its catches and misses.
+  `tools/checks/catch.mjs`; the numbers in the decision log
+  (2026-12-10, the last entry).
   🔜 open: the towers' stages; Rapunzel on the way is to be played
   (seen in still pictures only, nothing of it heard): whether a life
   each time is too much (a good bot's climb hardly ends with it),
@@ -2927,6 +2980,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The controls' scene | `CONTROLS` in `src/controls.js`: his hop on the lawn as high as there is room for under the sign, 1000 to 1300 px/s (`hop`; a round's bounce is 1650), his head kept 28 px under the sign (`headroom`: from there the picture goes up with him); a side counts as tried after 0.3 s of steering to it by more than 0.35 of full (`tried`, `axis`); the sign down in 0.6 s (`signT`), his first hop at 0.5 s (`launch`), 0.45 s out of black and 0.3 s into it; the sign 52 px under the safe area's top (`top`), seven boards high (eight with tilt's row), a way's board 208 x 132. Asked once on a device with a touch screen (`ctl` in the save). |
 | The witch's spell, the son to the rescue | `SPELLS` in `src/spells.js` (`on` false, `?spell=0` or `TUNE='{"spells":{"on":false}}'`: the tower without; `force`, `?spell=son`: one at every balcony where it can be): which spell at which of Rapunzel's balconies on the way is a table (`at`, counted from 0: `[null, 'frog', 'son', null, null, 'frog']`, at about 620, 1070 and 2960 m), beyond it every third from its last (`every`), `order` in turn; when the prince climbs. `SPELLS.son`: cast only where trees stand all the way up it (`forest`; `level.js` treesUp: no cloud up to 15 m above its end); the flight from that balcony's floor to where a stretch's rest begins, 130 m at the least (`min` 13000: about 178 m, two stretches; 6000 is one and 88 m, as the chase of rows was); something every 600 px at the most (`row`; about 575 to 600 as its length falls, ± 24, `jitter`), every sixth a floor across the width counted down from the last (`floors`); 4 suns from row to row along the way through (`suns`, `sunsAt`); a heart 200 px beside a floor's middle if he is missing one (`pad`); a crow between two rows from the third on with a chance of 0.25, 90 to 140 px/s, none by a web (`crowFrom`, `crow`, `crowSpeed`); her balcony at its end fills the hearts and gives 10 suns, no life (`life` false). `SPELLS.son.flight`: the rocket pushes him no faster than 820 px/s (`maxVy`; 1500 in the tower) and leaves him to 0.65 of gravity when he is faster (`brake`); with the flame out he falls at half of gravity and no faster than 520 px/s (`fall`, `sink`); the tank does not run down; the row after a floor has nothing in it (`open` 1); the first 4 things in his way are boughs without thorns (`easy`); the gap between two boughs 296 px at the least at the beginning and 240 px at the end, and up to 80 px more as the boughs' five lengths fall (`gap`, `slack`; `BOUGH_LEN` in `src/platforms.js`: 88, 136, 184, 232, 280 px from the trunk); the way through a thing no further to the side of the last one's than 0.42 of the distance up, and 0.3 of that at the least where the lengths allow (`shift`, `turn`); two boughs or a great web by weights of 6 and 2.5 (`forms`), no web in the first fifth, never two running, a web's middle within 70 px of the picture's (`webFrom`, `webX`); a bramble under a bough with a chance from 0.25 to 0.75 along the flight (`thorny`); turned back from under a bough he comes down at 170 px/s, pricked at 260 px/s, and at a tip, in it by no more than 26 px, he is pushed aside at 300 px/s and cannot steer against it for 0.14 s (`bump`, `knock`, `aside`, `hold`, `graze`). A bough: `boughL`, `boughR` in `src/platforms.js` (46 px thick, its bramble 20 px more, `thickness`, `thorns`; a landing on it throws him up at 760 px/s, `bounce`). The great web: `GREAT_WEB` in `src/enemies.js` (104 px from its middle as drawn, `r`; it catches his head or his chest within 84 px, `holds`; 3 taps tear it, `tugs`; held 2.4 s the spider bites, `bite`; torn, it lets him go upward at 620 px/s, `toss`). The bubble (`SPELLS.son.bubble`): 720 px over the floor he sets out from until he has been 420 px up (`first`), then 430 px over each floor (`over`), 205 px beside the middle on the side away from the way on (`x`), floats on 0.55 s after he is as high as its floor or when his head is 190 px under it (`linger`, `near`), at 820 px/s and up to 1.6 times that, and hangs 250 px beside her balcony's middle and 390 px over its floor at the end (`roof`); the card comes 1.7 s in, when his word is over, and goes when he has burned the rocket for 0.45 s, or after 7 s (`card`). The good fairy's bubble in the air: `FAIRY.clear` in `src/fairy.js` (`world.js` fairyAir). The scenes: `SON` in `src/finale.js` (the son comes into the picture 0.3 s before the tower stands and is down 1.2 s later; at the rescue he looks up for 0.3 s, is at the bubble 0.4 s later, both are down 0.45 s after it bursts, and all that follows is 1.7 s later than in `AGAIN`; he is off 2.4 s after the witch has come) |
 | The witch's spell, the frog and Rapunzel's kiss | `SPELLS.at` in `src/spells.js` (the table of who is cast at which of her balconies, the row above; `?spell=frog` or `TUNE='{"spells":{"force":"frog"}}'`: the frog at every balcony); `SPELLS.frog`: 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m, two stretches, 30 rows; 6000 is one stretch and 88 m, as it was at first); rows 600 px apart at the most (`row`; 580 to 608 as the sub-stage's length falls: his leap is 436 px), every third a floor (`floors`), the others a long perch at a side (`perch` 1.04); 4 suns from row to row, from 250 px over a row to 20 px under the next (`suns`, `sunsAt`); a landing gives back one charge (`refill` 1: what the tongue cost); a crow between two rows from the fifth on with a chance of 0.2, 80 to 120 px/s (`crowFrom`, `crow`, `crowSpeed`; about five in a sub-stage; 0.25 in the long one and 0.4 in the short one were measured as too many); lily pads on its rows (`pond`); its weather a roll as the spell is cast, rain with a chance of 0.4, the golden hour with 0.25, else the tower's own, never the same twice running in a climb (`weather`; `world.js` spellWeather); no bubble ahead (`bubble` null), no life at its end (`life` false); the card 1.7 s in, until the tongue has pulled him, or after 8 s (`card`). The frog: `FIGURES.frog` in `src/player.js` (his leap 0.82 of the pogo's speed, `jump`; he sits 0.24 s on a landing, `crouch`; 136 x 112 px in the picture) and `TONGUE` (it reaches 380 px from his mouth, `reach`, to what is 110 px or more over his feet, `min`, and no more than 170 px to a side of him, `side`; it sticks 50 px in from an end at the least, `end`; flies at 3000 px/s and pulls at 1700 px/s, `out`, `pull`; sets him down 8 px over the thing, `over`; a flick at the air is back after 0.28 s, `miss`; a shield about him for 0.25 s while it pulls, `shield`; it takes suns within 34 px of it, `lick`). The scenes: `FROG` in `src/finale.js` (the cast: he is the round's own 1.1 s after the tower stands, `back`, and says so from 0.15 to 1.1 s; the rescue: he sits on the rail for 0.95 s, `sit`, leaps into her arms in 0.32 s, `up`, the kiss lasts 0.8 s, `kiss`, the prince is down 0.3 s after it, `drop`; she holds him 4 px beside where she stands and 26 px over the floor, `at`; all that follows is 2.1 s later than in `AGAIN`, `wait`) and `FROG_LINES` (three lines each for the witch's word, Rapunzel's call, his "Ribbit?!", her "Oh!", her word for the prince and the witch's "WHO kissed him?!") |
+| The witch's spell, sleep, and the good fairy who catches him | `SPELLS.fairy` in `src/spells.js` (`?spell=fairy` or `TUNE='{"spells":{"force":"fairy"}}'`: at every balcony; in the table at her fourth, `SPELLS.at`): 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m); `catch`: the cushion 208 px wide (`w`; `KIND.cushion` in `src/platforms.js`), the picture follows the sleeper 620 px over its lower edge (`offset`; 520 else) and the cushion keeps 400 px over it (`at`), so a catch is 220 px higher than the last; the cushion begins 290 px over the floor the spell is cast on (`start`), goes up no faster than 1400 px/s and never nearer under his feet than 80 px (`rise`, `clear`), its middle no further than 292 px from the picture's (`lim`), steered as the prince is (`MOVE_SPEED` 560 px/s, tilt 820); the fairy's feet 250 px under its top (`under`); a landing off its middle throws him to that side, 340 px/s at its end, straight up within 12 px of the middle (`aim`, `dead`); a miss when his feet are 320 px under it (`miss`); her sparkle where he will come down from 0.5 s before (`mark`); her word at every seventh catch (`every`, `lines`; `oops` after a miss, `off` at the last); the suns' lane no further than 210 px from the middle, 70 to 170 px to the side from row to row, turning with a chance of 0.3 (`lane`, `sway`, `turn`); a small cloud in a row's lane with a chance of 0.22 in the sky, none in the first three rows (`cloud`, `cloudFrom`); a heart 0.34 and 0.67 of the way up if he is missing one (`hearts`); a z from him every 0.9 s (`z`). Rows 520 px apart at the most (`row`), 5 suns to a row (`suns`), a crow between two rows from the fourth on with a chance of 0.3, 70 to 120 px/s (`crowFrom`, `crow`, `crowSpeed`); a catch gives back 0.34 of a charge (`refill`); no life at its end (`life` false); the card 0.5 s in, until two catches, or after 9 s (`card`). The sleeper: `FIGURES.sleeper` in `src/player.js` (the prince's jump; `adrift`: turned back 64 px before the picture's edge with 0.85 of his way, 130 px/s at the least; `wand`). The scenes: `SLEEP` in `src/finale.js` (the cast: he nods off 0.45 s after her word and hops off the balcony 1.0 s after it, `nod`, `off`; the fairy comes into the picture from 0.5 s before the tower stands and is under him 0.55 s after, `come`, and says so from 0.45 to 1.3 s, `got`; he is the round's own 1.3 s after the tower stands, `back`, on a throw of 900 px/s from her cushion, `toss`; the rescue: he snores for 1.0 s, `snore`, her "Oh!" from 0.15 to 1.15 s, the tickle 0.9 s, `tickle`, a breath of 0.3 s before the sneeze, `choo`, "A-CHOO!" for 0.9 s, `sneeze`; the fairy glides to 290 px beside the balcony and 150 px under its floor in 0.7 s, `spot`, `glide`, says goodbye from 0.9 to 2.0 s after the witch has come and is off at 1.7 s, `bye`, `go`; all that follows is 2.4 s later than in `AGAIN`, `wait`) and `SLEEP_LINES` (three lines each for the witch's word, Rapunzel's call, the fairy's "I've got you!", Rapunzel's "Is he ASLEEP?!", her word for him awake, the witch's scolding and the fairy's goodbye). The bots: `CATCHER` in `dev/sim.js` (how far off the sparkle a kid's and a good bot's cushion may be, 38 and 12 px; a crow seen 900 px above, dodged within 200 px) |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | The endless tower's journey | `JOURNEY` in `src/journey.js` (`on` false, `?journey=0` or `TUNE='{"journey":{"on":false}}'`: the scenery by the height, as it was): twelve woods of 9000 px (`stretch`), one going over into the next in its last 1500 px (`rest`); a wood's row says its sky's height of old (`at`), trees, air, who lives in it (`mul`), who comes in with it (`debut`), weather and wall; the witch herself from 270 m (`witchFrom`); above the woods the tower of old from 265 m on (`upper.at`) at a pace that ends the trees at 1605 m (`upper.treeline`): 0.37 of a metre of old to a metre; what the rows are built of goes with the journey (`built`) |
 | The towers in the menu | `TOWERS.menu` in `src/stages.js` (false since 2026-12-08: the endless climb is the one mode, the screen behind PLAY has no switch, and a kept choice of the towers is not read; true: the switch ENDLESS / TOWERS is back and kept). `PICTURE_TOP` in `src/title.js` (1200 m: how high the endless climb's picture reaches until he has been higher) |
@@ -10159,3 +10213,142 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   he did not say, so the list above stands as what is his to say.
   `master` had not moved since the branch was begun, so the run of
   the checks on the branch is the merge's.
+
+- **2026-12-10: The witch's third spell: sleep, and the good fairy
+  who catches him** (`element/spell-fairy`; `src/spells.js`
+  SPELLS.fairy, Catch; `tools/checks/catch.mjs`). Simon, after the
+  son's flight: all of it is super; now the fairy, Lady Sparkalot:
+  what could her extra game be? Put to him: she catches him
+  (recommended), beside the plan's three (the lantern flight: flying
+  and dodging is the son's already; the wand's trail and a game of
+  tapping creatures: a finger on the picture, against "hold a
+  side"; the dance: hangs on the sound, which many play without).
+  His answer: yes, build "she catches him", he wants to try it in
+  the game at once. A free hand for the rest. What was decided:
+  - **The spell is sleep,** a sixth word of the witch's and no trick
+    of her five (the plan had `poof`): "Sleep!", and the prince nods
+    off on his pogo stick and bounces on, off the balcony. So he is
+    in the picture all the time and is what the game is about; the
+    fairy is who the family's story has her be, the one who catches.
+  - **Where:** at Rapunzel's fourth balcony (about 1610 m), where
+    nothing was since the son's went down among the trees. It needs
+    nothing to stand on, so it is the sky's, and a climb meets a new
+    figure at each of her balconies from the second: the frog, the
+    son, the fairy (`SPELLS.at`: `[null, 'frog', 'son', 'fairy',
+    null, 'frog']`). Forced (`?spell=fairy`) it is cast anywhere.
+  - **The cushion is a platform,** the one thing in the sub-stage
+    that holds him, and steering moves it as it moves the prince
+    (the same speeds, tilt too), within 292 px of the middle. He is
+    the prince's figure with the prince's jump (`FIGURES.sleeper`:
+    eyes shut, a nightcap; `adrift`: no steering reaches him). No
+    new controls, and yet another game: one looks down at where he
+    falls, not up at where to go.
+  - **The climb comes from the picture.** The camera keeps him
+    620 px over its lower edge there (520 else) and the cushion
+    keeps 400 px over it: he comes down 220 px short of the top of
+    his throw, so every catch is that much higher than the last, and
+    he is in the air for 1.4 s between two. About 40 catches and a
+    minute for the 178 m. The cushion goes up after him at 1400 px/s
+    at the most and never nearer than 80 px under his feet.
+  - **Aiming.** Where he comes down on the cushion is which way he
+    flies on: within 12 px of its middle straight up, further out to
+    that side, 340 px/s at its end. He keeps that way until the next
+    catch (nothing slows him), is turned back 64 px before the
+    picture's edge and does not come round the other side, which
+    would put him where no cushion can be in time. What to aim him
+    through: 5 suns a row along a lane that winds (70 to 170 px from
+    row to row, 210 px from the middle at the most); what to aim him
+    past: crows from the fourth row on, over one row in three or so.
+    A crow come down on is a pogo as ever; flown into from below it
+    is a heart and throws him aside, and then the catch is harder.
+  - **Seen first.** A sparkle on the cushion's height marks where he
+    will come down, for the last half second of his fall: the risk
+    put to Simon was that it gets hectic.
+  - **Her wand** is the boost as it is (a throw from where he is,
+    the shield, three charges), labelled "wand" in the HUD: for a
+    crow straight above, and for a catch that will not be made. A
+    catch gives back a third of a charge (a landing gives a half
+    elsewhere): it is for when it matters.
+  - **A miss** is when his feet are 320 px under the cushion: a
+    heart, and her bubble (the treasury's) carries him back up over
+    it, "Oopsie!". The last heart is a life as ever, and the good
+    fairy who holds time then is she herself: her bubble waits under
+    her own cushion, and she comes to it from where she was. No fall
+    out of the picture there: it is all the same rule.
+  - **In the sky** a small thick cloud stands in a row's lane now and
+    then (0.22, none in the first three rows): he bounces on it by
+    himself, and the cushion has a moment's rest. A heart hangs in
+    the lane a third and two thirds of the way up if he is missing
+    one when its row is built. Among the trees (forced) no clouds.
+  - **The end.** The cushion stops 110 px over the last floor, under
+    Rapunzel's balcony, and the catch there throws him onto the
+    balcony wherever on the cushion he came down ("Off you go!"). It
+    was not so at first: he could bounce beside the balcony for as
+    long as the player did not find the angle, and a bot's run stood
+    there until its clock ran out.
+  - **The scenes.** The cast (`sleepTop`, `sleepBack`): her word, a
+    yawn, he is asleep and hops off over the rail; Rapunzel calls
+    "Somebody catch him!" as the tower grows; when it stands he is
+    bouncing on the floor in his sleep, the fairy flies in with the
+    cushion, "I've got you!", and the round has him at the top of
+    its first throw. The rescue (`fairyRescue`): he lands on her
+    balcony and sleeps on, "Is he ASLEEP?!", she tickles his nose
+    with the end of her braid (drawn as a plait from her hand in a
+    sag to a tuft, `art/sleep.js`), he draws breath, "A-CHOO!", the
+    nightcap gone in a puff and stars, and he is awake and the
+    prince; the fairy
+    glides beside the balcony, says goodbye and is off; then the
+    witch as ever, 2.4 s later ("He was SLEEPING!"). All his hearts and ten suns, no life, as the
+    frog's kiss.
+  - **Her looks** are the scene's drawing still (`art/origin.js`,
+    two beats of her wings): the plan wanted her drawn for play
+    first. New art is the cushion on its cloud (52 x 20 art px),
+    the sleeper (the prince's poses with the eyes shut and a
+    nightcap, the horse asleep too), the z's and the braid's end:
+    the start is at 87 MB of 100 (86), the atlas 1024 x 1567.
+  - **Sounds:** the cushion's whump, a snore, a yawn, the tickle,
+    the sneeze, synthesised as all of them, on the sounds' page.
+  - **The bots** (`dev/sim.js` catchHim) put the cushion under the
+    sparkle, a kid's within 38 px and a good one's within 12, and
+    offset it to throw him away from a crow, toward a heart, and (a
+    good one) along the suns; the wand when the cushion will not be
+    there, and a bold one's for a crow straight above. They never
+    miss, so they do not say how hard catching is with a thumb.
+  Measured with the fairy's forced at every balcony (20 runs for
+  each bot, three lives, to 900 m): every sub-stage climbed to its
+  end, in 54 to 59 s and 35 to 40 catches, no miss; hits in them to
+  100 m 1.29 for a cautious kid, 0.72 for a bold kid, 0.94 for a
+  good cautious run, 0.36 for a good bold one (crows are all that
+  is in them);
+  lives the good fairy gave back a spell 0.29, 0.13, 0.10 and 0.
+  As the game is played (three lives, doors open, to 3000 m, 40
+  runs; `master`, then this): a good bold run at the cap in all 40
+  both times (hits to 100 m 0.72, then 0.68; the fairy's cast in all
+  40, 33 catches each); a good cautious one median 2490 m, then
+  2647 m (the fairy's cast in 37 runs, all to their end; her
+  balcony at its end fills his hearts 180 m after the last); a
+  cautious kid 575 m both times (he does not get to 1610 m); a bold
+  kid 495 m both times (the fairy's in 2 runs). No run ended in
+  one. `identity.sh`: the same five times (none of the baselines'
+  runs comes to a spell of the fairy's).
+  A mistake of the new check's making found on the way: `?at=1590`
+  with `reached=3` is past the height her fourth balcony is due at
+  (1570 m), so nothing is cast there; `?at=1560&reached=3` is the
+  climb just under it.
+  All the checks were run on the branch (51 with `catch.mjs`, three
+  rows at once, and `identity.sh`): all pass but `wisp.mjs` at its
+  count, as on `master`. Two failed once in that run, with other
+  browsers taking pictures beside it, and passed when run alone:
+  `spell.mjs` at the bramble's prick (no heart lost under it), and
+  `treasury_room.mjs`, whose prince was not through the golden door
+  when it looked. `atlas.mjs` and `sounds.mjs` pass (1190 sprites,
+  200 sounds).
+  Not played, not seen moving, not on a phone, nothing of it heard
+  (the five sounds): seen in still pictures of a headless browser,
+  the world and both scenes stepped by hand, and measured with
+  bots that never miss. His to say after playing: whether catching
+  is fun and how hard it is with the thumb (the cushion's width,
+  208 px; the sparkle's half second), whether aiming by where he
+  lands is understood without a word, whether a minute is the
+  right length, whether he drifts too fast or too slow (`aim`),
+  whether a miss is seen coming, and the lines.
