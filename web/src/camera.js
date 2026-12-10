@@ -18,7 +18,7 @@ export class Camera {
     this.reset();
   }
 
-  reset() { this.y = CAMERA_START_Y; this.target = CAMERA_START_Y; this.shakeT = 0; this.shakeMag = 0; this.maxY = CAMERA_START_Y; this.ox = this.oy = 0; this.room = null; this.cap = null; this.rise = 0; }
+  reset() { this.y = CAMERA_START_Y; this.target = CAMERA_START_Y; this.shakeT = 0; this.shakeMag = 0; this.maxY = CAMERA_START_Y; this.ox = this.oy = 0; this.room = null; this.cap = null; this.rise = 0; this.offset = null; }
 
   // To another height at once (back to the door he goes on from): the picture is shut while this happens.
   jumpTo(y) { this.y = y; this.target = y; this.shakeT = 0; this.ox = this.oy = 0; }
@@ -41,7 +41,7 @@ export class Camera {
   layerY(f) { return CAMERA_START_Y + (this.y - CAMERA_START_Y) * f - (f === PARALLAX_TOWER ? this.rise : 0); }
 
   follow(player, dt) {
-    const want = player.y - CAMERA_PLAYER_OFFSET;
+    const want = player.y - (this.offset || CAMERA_PLAYER_OFFSET);      // (`offset`: where somebody else has his feet in the picture, the witch's spell `fairy`: spells.js Catch)
     if (want > this.target) this.target = want;
     if (this.room && this.target > this.room.hi) this.target = Math.max(this.room.lo, this.room.hi);   // under a room's ceiling it stops
     if (this.cap != null && this.target > this.cap) this.target = this.cap;                            // and on a stage's last floor

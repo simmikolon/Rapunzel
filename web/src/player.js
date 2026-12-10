@@ -39,12 +39,19 @@ import { FLOW } from './flow.js';
 //   mouth   where it comes out of him: px from his feet, to the side he faces and up (art/frog.js, the gaping pose)
 //   lick    it takes the suns within so far of it (px; world.js lick)
 //   side    what it sticks to is no further to his side than this (px): he has to be steered under it; `end`: and so far in from that thing's end
+// `sleeper` is the prince under the witch's spell `fairy` (spells.js): asleep on his pogo stick. He bounces on as
+// ever and nobody steers him (the steering moves the good fairy's cushion under him, spells.js Catch).
+//   adrift  nobody steers him: what he has of a sideways speed he keeps, in the air and on what he lands on; `edge` px
+//           from the picture's edge he is turned back (no going out at one side and in at the other: she would have to
+//           follow), at `back` of his speed and `least` px/s at the least
+//   wand    his boost is her wand (the HUD's word for it)
 export const TONGUE = { reach: 380, min: 110, out: 3000, pull: 1700, over: 8, miss: 0.28, shield: 0.25, mouth: [12, 88], lick: 34, side: 170, end: 50 };
 const ROCKET = { accel: ROCKET_ACCEL, maxVy: ROCKET_MAX_VY, burn: ROCKET_BURN, tap: ROCKET_TAP, shield: ROCKET_SHIELD };
 export const FIGURES = {
   prince: { art: 'prince', h: PLAYER_H, bodyW: PLAYER_BODY_W, w: PLAYER_W, jump: 1, rocket: null, halo: 150, wingX: 16, wingY: 138, backX: 8, neigh: 1 },
   lord: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: 1, rocket: ROCKET, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34, neigh: 1.3 },
   frog: { art: 'frog', h: 112, bodyW: 48, w: 136, jump: 0.82, rocket: null, tongue: TONGUE, crouch: 0.24, halo: 120, wingX: 18, wingY: 78, backX: 8, neigh: 0 },
+  sleeper: { art: 'sleeper', h: PLAYER_H, bodyW: PLAYER_BODY_W, w: PLAYER_W, jump: 1, rocket: null, crouch: 0.1, adrift: { edge: 64, back: 0.85, least: 130 }, wand: true, halo: 150, wingX: 16, wingY: 138, backX: 8, neigh: 0 },
   kid: { art: 'lord', h: LORD_H, bodyW: LORD_BODY_W, w: LORD_W, jump: KID_JUMP, rocket: null, halo: 126, wingX: 13, wingY: 114, backX: 8, nozzleY: 112, nozzleX: 34, neigh: 1.3 },
 };
 
@@ -152,7 +159,8 @@ export class Player {
 
     // --- Horizontal control -------------------------------------------------
     const sits = this.fig.crouch && this.state === 'bouncing';      // (the frog on what he has landed on: he sits there, and only turns)
-    const axis = this.state === 'standing' || this.state === 'dead' || sits ? 0 : input.axis;
+    const adrift = this.fig.adrift;                                 // (asleep, spells.js `fairy`: nobody steers him)
+    const axis = this.state === 'standing' || this.state === 'dead' || sits || adrift ? 0 : input.axis;
     const top = input.usingTilt ? TILT_SPEED : MOVE_SPEED;
     const targetVx = axis * top;
     if (this.shoved > 0) {
@@ -161,11 +169,11 @@ export class Player {
       this.vx = approach(this.vx, 0, 1.5, dt);
     } else if (axis !== 0) {
       this.vx = moveToward(this.vx, targetVx, MOVE_ACCEL * dt);
-    } else {
+    } else if (!adrift) {
       this.vx = moveToward(this.vx, 0, MOVE_DECEL * dt);
     }
     if (Math.abs(this.vx) > 40) this.facing = sign(this.vx);
-    if (sits && input.axis) this.facing = sign(input.axis);
+    if (sits && input.axis && !adrift) this.facing = sign(input.axis);
 
     // --- Boost (tap), or the rocket (held) -------------------------------------
     if (this.fig.rocket) this.updateRocket(dt, input);
@@ -236,6 +244,10 @@ export class Player {
     // Screen wrap-around like the original (checkIfPlayerIsOutOfScreen); a room with walls (the chimney) stops him at them.
     const wall = this.world.walls;
     if (wall) { const lim = wall - this.bodyW / 2; if (this.x < -lim) { this.x = -lim; if (this.vx < 0) this.vx = 0; } else if (this.x > lim) { this.x = lim; if (this.vx > 0) this.vx = 0; } }
+    else if (adrift) {      // (asleep: turned back before the picture's edge)
+      const lim = W / 2 - adrift.edge;
+      if (Math.abs(this.x) > lim && this.state !== 'dead') { const side = sign(this.x); this.x = side * lim; if (this.vx * side > 0) { this.vx = -side * Math.max(adrift.least, Math.abs(this.vx) * adrift.back); this.world.onDriftTurn(this, side); } }
+    }
     else if (this.x < -W / 2) this.x += W;
     else if (this.x > W / 2) this.x -= W;
 
@@ -756,8 +768,8 @@ export class Player {
       g.rect(x1 - 10, y1 - 10, 20, 20, TONGUE_LOOK.pink, alpha); g.rect(x1 - 6, y1 - 8, 8, 4, TONGUE_LOOK.hi, alpha);
     }
     if (this.heldBy) this.heldBy.drawFront(g, cam, this);     // the threads that hold him
-    // Draw the wrap-around twin when near the screen edge (not in a room with walls).
-    if (this.world.walls) return;
+    // Draw the wrap-around twin when near the screen edge (not in a room with walls, and not one who is turned back there).
+    if (this.world.walls || F.adrift) return;
     if (this.x < -W / 2 + F.w) body(W);
     else if (this.x > W / 2 - F.w) body(-W);
   }

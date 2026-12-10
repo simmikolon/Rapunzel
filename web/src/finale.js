@@ -1,4 +1,4 @@
-import { W, H, SAFE, GRAVITY, PLAYER_H, PARALLAX_TOWER } from './config.js';
+import { W, H, SAFE, GRAVITY, PLAYER_H, PARALLAX_TOWER, JUMP_VY } from './config.js';
 import { TILE_H, TOWER_W } from './art/tiles.js';
 import { World } from './world.js';
 import { audio } from './audio.js';
@@ -188,9 +188,50 @@ export const FROG_LINES = {
   hero: ['My prince again!', 'Much better!', 'There you are!'],                       // ... and after the kiss
   halt: ['WHO kissed him?!', 'Kissing is CHEATING!', 'A KISS?! Not fair!'],           // the witch, when she has come
 };
+// The witch's spell `fairy`: what its two scenes have.
+// The cast (`spell`): her word is "Sleep!". Her stars rain on him, his eyes fall shut, a nightcap is on his head; and
+// asleep he hops on, over the rail and off the balcony, down onto the floor under it, where he bounces on in his
+// sleep. When the tower stands Lady Sparkalot comes flying with her cushion and is under him as he comes down:
+// he is the round's own from there, asleep, and she is who is played (spells.js Catch).
+// The rescue (`rescue`): he comes up asleep and lands on the balcony, snoring. Rapunzel sees it, takes the end of
+// her braid and tickles his nose with it: a sneeze, the nightcap is gone in a puff, and he is awake and hops for
+// joy. The fairy has come up beside the balcony with her cushion; she says goodbye and is off when the witch comes.
+// All that follows is as ever, `wait` later.
+export const SLEEP = {
+  nod: 0.45,              // the cast: he is asleep so long after her word (s)
+  off: 1.0,               // ... and hops off the balcony so long after it
+  hop: 700,               // ... so fast upward (px/s: over the rail)
+  back: 1.3,              // he is the round's own so long after the tower stands (s): at the top of a small hop off her cushion,
+  toss: 900,              // ... which threw him up so fast (px/s)
+  come: [-0.5, 0.55],     // the fairy comes into the picture and is under him: from .. to (s after the tower stands)
+  got: [0.45, 1.3],       // ... and says so
+  wait: 2.4,              // the rescue: what follows it is so much later than in AGAIN
+  snore: 1.0,             // after his landing he sleeps on so long, and Rapunzel sees it
+  oh: [0.15, 1.15],       // ... and says so, from .. to (s after his landing)
+  tickle: 0.9,            // she tickles his nose so long
+  choo: 0.3,              // ... and he draws breath so long before the sneeze
+  sneeze: [0.0, 0.9],     // "A-CHOO!": from .. to (s after the sneeze)
+  spot: [-290, -150],     // where the fairy waits beside the balcony: px from its middle (on his side), her feet so far over its floor
+  glide: 0.7,             // ... having come there from where the round had her in so long
+  bye: [0.9, 2.0], go: 1.7,      // she says goodbye: from .. to (s after the witch has come), and when she is off
+};
+export const SLEEP_LINES = {
+  word: ['Sleep!', 'Nighty night!', 'Sweet dreams!'],                                  // the witch, to her trick
+  call: ['Somebody catch him!', "Wake up! I'm up here!", 'Wake up! WAKE UP!'],         // Rapunzel, on her way up
+  got: ["I've got you!", 'Gotcha, sleepyhead!', 'Lady Sparkalot is here!'],            // the fairy, under him with her cushion
+  oh: ['Is he ASLEEP?!', 'Fast asleep? Now?!', 'Hello? Anybody home?'],                // Rapunzel, when she sees him
+  hero: ['Good morning!', 'Awake at last!', 'There you are!'],                         // ... and when he is awake
+  halt: ['WHO woke him up?!', 'He was SLEEPING!', 'Tickling is CHEATING!'],            // the witch, when she has come
+  bye: ['Off I go!', 'Good luck, sleepyhead!', 'Call me any time!'],         // the fairy, before she is off
+};
 // (which of a spell's lines belong to the scene where it is cast, and which to the one where it ends)
-const CAST_LINES = { son: { word: SON_LINES.word, cry: SON_LINES.cry }, frog: { word: FROG_LINES.word, call: FROG_LINES.call, still: FROG_LINES.still } };
-const RESCUE_LINES = { son: { got: SON_LINES.got, hero: SON_LINES.hero, halt: SON_LINES.halt, bye: SON_LINES.bye }, frog: { oh: FROG_LINES.oh, hero: FROG_LINES.hero, halt: FROG_LINES.halt } };
+const CAST_LINES = { son: { word: SON_LINES.word, cry: SON_LINES.cry }, frog: { word: FROG_LINES.word, call: FROG_LINES.call, still: FROG_LINES.still }, fairy: { word: SLEEP_LINES.word, call: SLEEP_LINES.call, got: SLEEP_LINES.got } };
+const RESCUE_LINES = { son: { got: SON_LINES.got, hero: SON_LINES.hero, halt: SON_LINES.halt, bye: SON_LINES.bye }, frog: { oh: FROG_LINES.oh, hero: FROG_LINES.hero, halt: FROG_LINES.halt }, fairy: { oh: SLEEP_LINES.oh, hero: SLEEP_LINES.hero, halt: SLEEP_LINES.halt, bye: SLEEP_LINES.bye } };
+// (a spell's own numbers, by its kind; when after the tower stands he is the round's own again where one is cast; and
+// the tricks whose way back down begins with a leap off the balcony, so long after her word)
+const OWN = { son: SON, frog: FROG, fairy: SLEEP };
+const LEAP = { frog: 1.4, sleep: SLEEP.off };
+const STARS = ['#eaf5ff', '#a9cdf0', '#ffffff', '#ffe9a0'];
 const KISS = ['#ffffff', '#ffd0dc', '#ff93a8', '#ffe08a'];
 const STEAM = ['#ffffff', '#ffd9d2', '#ffb0a4'];
 const QUIET = new Proxy({}, { get: () => () => {} });      // the top's world makes no sound
@@ -230,7 +271,7 @@ export class Finale {
     this.stars = this.again ? 0 : clamp(stars | 0, 0, 3);
     const route = this.real.route || STAGES, F = this.F = this.again ? { ...FINALE, ...AGAIN } : FINALE;
     if (this.rescue) {      // (the rescue comes first: the scene's later moments are that much later)
-      const d = (this.rescue === 'frog' ? FROG : SON).wait, later = (a) => a.map((v) => v + d);
+      const d = OWN[this.rescue].wait, later = (a) => a.map((v) => v + d);
       Object.assign(F, { hero: later(F.hero), ribbon: later(F.ribbon), witch: F.witch + d, path: F.path.map(([q, x, u]) => [q + d, x, u]), halt: later(F.halt), zap: F.zap + d, spell: later(F.spell), growSay: later(F.growSay), grow: F.grow + d });
     }
     // (which of the scenes this is: a tower's by its tower; a top on the way by how often he had reached her before,
@@ -283,6 +324,17 @@ export class Finale {
     // bubble by the roof, where the round had it, `knock`: knocking on its wall)
     this.son = { fig: FIGURES.lord, x: this.x0, u: -this.from, pose: 'jumpUp', behind: false, sq: 0, rot: 0, tint: null, form: this.rescue === 'son' ? 'prince' : 'none', leap: false, bubble: 0, burn: false };
     if (this.rescue === 'frog') this.fig = FIGURES.prince;      // (who he is again after the kiss)
+    // (the witch's spell `fairy`: Lady Sparkalot with her cushion, the scene's own figure too: where her feet are, which
+    // way she looks, how far her cushion is pressed in. At the rescue she comes from where the round had her.)
+    this.fay = { on: false, x: 0, u: 0, face: 1, dent: 0 };
+    if (this.rescue === 'fairy') {
+      this.fig = FIGURES.prince;
+      this.prince.fig = FIGURES.sleeper; this.prince.asleep = true;
+      const sp = this.real.spell, tp = this.real.level.top, at = tp && tp.end ? tp.end.door : null, c = sp.cushion;
+      this.fay0 = at && c ? { x: this.m * (c.x - at.x), u: c.y - SPELLS.fairy.catch.under - at.y } : { x: SLEEP.spot[0], u: SLEEP.spot[1] };
+      this.fay.on = true; this.fay.x = this.fay0.x; this.fay.u = this.fay0.u;
+      sp.hidden = true;       // (the scene shows her from here on)
+    }
     if (this.rescue === 'son') {
       this.fig = FIGURES.prince;
       const P = this.prince, half = this.fig.h * 0.5;
@@ -396,7 +448,7 @@ export class Finale {
   // A top on the way: the top's scene to its end, and then he is the round's own again (a tap: the picture closes,
   // and opens on the scene's last moment).
   updateAgain(dt) {
-    const F = this.F, end = this.cut + (this.spell === 'son' ? SON.come + SON.fly : this.spell === 'frog' ? FROG.back : F.back[this.trick]);
+    const F = this.F, end = this.cut + (this.spell === 'son' ? SON.come + SON.fly : this.spell ? OWN[this.spell].back : F.back[this.trick]);
     if (this.skipT != null) {
       const before = this.skipT;
       this.skipT += dt;
@@ -414,6 +466,7 @@ export class Finale {
     real.passTop({ x: this.m * P.x, y: Math.max(0, P.u - L.u) });
     real.player.facing = this.m;
     if (this.spell === 'son') audio.voice('lord', real.said ? real.said.text : '');      // (what he says as he sets out is the world's: world.js beginSpell)
+    else if (this.spell === 'fairy') audio.snore();
     else if (this.spell) audio.ribbit();
     else { if (real.say) real.say(this.line('answer'), 1.5); audio.voice(this.game.who, this.line('answer')); }
     this.done = true;
@@ -466,17 +519,18 @@ export class Finale {
       else { P.u = F.hop * air - 0.5 * GRAVITY * air * air; P.sq = 0; P.pose = F.hop - GRAVITY * air > 350 ? 'jumpUp' : 'standing'; }
     } else if (tau < 0) { P.u = Math.max(0, P.u - 600 * dt); P.pose = 'standing'; P.sq = 0; }
     else if (this.spell === 'son') this.sonCast(tau, dt, t - arrive);      // (the witch's spell: her bubble does not bring him back)
-    else if (this.again && (this.trick === 'frog' ? tau >= 1.4 : t >= arrive - F.lead[this.trick])) {
+    else if (this.again && (LEAP[this.trick] != null ? tau >= LEAP[this.trick] : t >= arrive - F.lead[this.trick])) {
       // (a top on the way: his way back onto the floor under the balcony)
       P.rot = 0; P.tint = null; P.dizzy = false; P.sq = 0; P.bubble = 0; P.leap = false; P.turn = false; P.gulp = false; P.form = 'prince'; P.behind = false;
       this.landing();
       this[this.trick + 'Back'](t - arrive, dt, tau);
     } else this[this.trick + 'Top'](tau, dt);
     if (this.rescue === 'son' && t >= F.witch) this.sonOff(t - F.witch, dt);      // (the son says goodbye and is off)
+    if (this.rescue === 'fairy' && t >= F.witch) this.fairyOff(t - F.witch, dt);  // (and so is the good fairy)
     // Rapunzel: out of her door, cheering, frightened, calling down from the rail
     const o = clamp((t - F.out[0]) / (F.out[1] - F.out[0]), 0, 1);
     R.x = (this.rescue === 'son' ? SON.spots.rap : BALCONY.stand) * easeOutCubic(o) - (t >= F.witch && t < F.grow ? Math.min(14, (t - F.witch) * 40) : 0);
-    const glad = this.rescue === 'frog' ? this.joyT : this.landT;      // (the frog's rescue: she is glad once he is himself)
+    const glad = this.rescue === 'frog' || this.rescue === 'fairy' ? this.joyT : this.landT;      // (the frog's rescue: she is glad once he is himself; the sleeper's: once he is awake)
     if (t < this.landT) { R.pose = 'stand'; R.dy = Math.abs(Math.sin(o * Math.PI * 2)) * 12; }
     else if (t < glad) { R.pose = this.kissing ? 'kiss' : 'stand'; R.dy = 0; }
     else if (t < F.witch - 0.6) { R.pose = 'cheer'; R.dy = Math.abs(Math.sin((t - glad) / this.hopT * Math.PI)) * 22; }
@@ -672,7 +726,67 @@ export class Finale {
     this.say('thud', down, () => audio.bounce(2));
   }
 
+  // The sleeper's rescue, up to the witch's coming: he comes up as ever, asleep, and lands behind the rail, where he
+  // sleeps on; Rapunzel sees it and tickles his nose with the end of her braid (`tickling`: how far it is out, drawTop);
+  // he draws breath, sneezes, the nightcap is gone in a puff and he is awake, and hops for joy. The fairy comes up
+  // beside the balcony meanwhile, from where the round had her.
+  fairyRescue(t, dt) {
+    const P = this.prince, N = SLEEP, Fy = this.fay, seen = this.landT + N.snore, breath = seen + N.tickle, choo = breath + N.choo;
+    this.joyT = choo + 0.25;
+    this.sneezeT = choo;
+    P.sq = 0; P.rot = 0; P.fig = FIGURES.sleeper; P.asleep = true; this.tickling = 0;
+    if (t < this.landT) {
+      const vy = this.v0 - GRAVITY * t;
+      P.u = -this.from + this.v0 * t - 0.5 * GRAVITY * t * t;
+      P.x = lerp(this.x0, -BALCONY.stand, t / this.landT);
+      P.behind = vy <= 0;
+      P.pose = vy > 350 ? 'jumpUp' : vy < -250 ? 'falling' : 'standing';
+    } else if (t < breath) {
+      // asleep on his feet: he sways, and his nose twitches when the braid is at it
+      const a = t - this.landT;
+      P.behind = true; P.x = -BALCONY.stand; P.u = 0; P.pose = 'standing'; P.sq = clamp(1 - a / 0.12, 0, 1) + 0.25 * (0.5 + 0.5 * Math.sin(a * 3.2));
+      this.tickling = clamp((t - seen) / 0.3, 0, 1);
+      if (t > seen + 0.3) P.rot = Math.sin((t - seen) * 26) * 0.03;
+    } else if (t < choo) { const k = (t - breath) / N.choo; P.behind = true; P.x = -BALCONY.stand; P.u = 0; P.pose = 'bounceUp'; P.rot = -0.22 * k; this.tickling = 1 - k; }      // (he draws breath, leaning back)
+    else if (t < this.joyT) { P.fig = null; P.asleep = false; P.behind = true; P.x = -BALCONY.stand; P.u = 60 * Math.sin((t - choo) / 0.25 * Math.PI); P.pose = 'hurt'; P.rot = 0.2 * (1 - (t - choo) / 0.25); }
+    else { P.fig = null; P.asleep = false; this.hopFor(P, (t - this.joyT) % this.hopT, -BALCONY.stand); }
+    if (t >= choo && t < choo + 0.2) this.flash = ['#ffffff', 0.55 * (1 - (t - choo) / 0.2)];
+    // the fairy: up beside the balcony, on his side
+    const k = easeInOutCubic(clamp((t - this.landT * 0.5) / N.glide, 0, 1));
+    Fy.on = true; Fy.x = lerp(this.fay0.x, N.spot[0], k); Fy.u = lerp(this.fay0.u, N.spot[1], k); Fy.face = 1; Fy.dent = 0;
+    this.say('snore', this.landT + 0.2, () => audio.snore());
+    this.say('oh', this.landT + N.oh[0], () => audio.voice('rapunzel', this.line('oh')));
+    this.say('tickle', seen + 0.1, () => audio.tickle());
+    this.say('breath', breath, () => audio.gasp());
+    this.say('choo', choo, () => { audio.sneeze(); audio.milestone(); this.jolt = 7; this.burst(-BALCONY.stand, this.fig.h * 0.8, 20, 320, 0.7, PUFF, 22); this.burst(-BALCONY.stand, this.fig.h * 0.9, 14, 280, 0.8, STARS); });
+    this.say('thud', this.joyT, () => audio.bounce(2));
+  }
+  // ... and after it (`a` seconds since the witch came): she says goodbye and is off, up and away, before her trick.
+  fairyOff(a, dt) {
+    const Fy = this.fay, N = SLEEP;
+    if (!Fy.on) return;
+    if (a >= N.go) { const k = a - N.go; Fy.x = N.spot[0] - 700 * k * k; Fy.u = N.spot[1] + 0.5 * 5200 * k * k; Fy.face = -1; if (Fy.u > H + 300) Fy.on = false; }
+    this.say('bye', this.F.witch + N.bye[0], () => audio.voice('mum', this.line('bye')));
+    this.say('away', this.F.witch + N.go, () => audio.fairy());
+  }
+
   // --- her tricks, at the top: `tau` seconds after she began ---------------------
+  // "Sleep!": her stars rain on him and his eyes fall shut, a nightcap on his head; asleep on his feet, he sways.
+  // (Only as her spell `fairy`: it is no trick of her five.) What follows is sleepBack: he hops off the balcony.
+  sleepTop(tau, dt) {
+    const P = this.prince, Wt = this.witch, N = SLEEP, mid = this.fig.h * 0.5;
+    P.behind = true; P.x = -BALCONY.stand; P.u = 0;
+    if (tau < N.nod) {
+      this.flash = [STARS[1], 0.4 * (1 - tau / N.nod)];
+      for (let n = 0; n < 3; n++) { const f = this.rng.range(0, 1); this.spark(lerp(Wt.x - 50, P.x, f), lerp(Wt.u - 10, mid, f), 70, 0.45, 0, STARS); }
+      P.pose = 'bounceUp'; P.rot = -0.1 * (tau / N.nod);      // (a great yawn)
+    } else {
+      P.fig = FIGURES.sleeper; P.asleep = true; P.pose = 'standing'; P.rot = Math.sin((tau - N.nod) * 5) * 0.06; P.sq = 0.4 + 0.3 * Math.sin((tau - N.nod) * 5);
+    }
+    this.say('yawn', this.F.zap, () => { audio.spell(); audio.yawn(); });
+    this.say('asleep', this.F.zap + N.nod, () => { audio.poof(true); this.jolt = 4; this.burst(-BALCONY.stand, this.fig.h * 0.95, 16, 240, 0.6, PUFF, 20); this.burst(-BALCONY.stand, this.fig.h, 10, 200, 0.7, STARS); });
+  }
+
   // A soap bubble closes round him and lifts him off the balcony.
   bubbleTop(tau, dt) {
     const P = this.prince, Wt = this.witch, k = clamp((tau - 0.2) / 1.3, 0, 1), e = easeInOutCubic(k), mid = this.fig.h * 0.5;
@@ -782,6 +896,42 @@ export class Finale {
     this.say('hop', this.cut - 0.5, () => audio.ribbit());
     if (this.spell) { this.say('fizzle', this.cut, () => { audio.croak(); this.real.particles.sparkles(this.floorX(), L.y + FROG.h * 0.5, 10, GREEN[0]); }); return; }      // (a few sparks, and that is all)
     this.say('back', this.cut, () => { audio.poof(); this.real.particles.cloudPuff(this.floorX(), L.y + this.fig.h * 0.4, 150, 14); this.real.particles.sparkles(this.floorX(), L.y + this.fig.h * 0.5, 14, FINALE.magic[0]); });
+  }
+  // Asleep, he hops on: over the rail and off the balcony, down onto the floor under it, where he sleeps on on his
+  // feet and then bounces as his pogo stick does. The bounces are counted back from the one that ends on the good
+  // fairy's cushion: she comes flying when the tower stands, is under him as he comes down, and it throws him up a
+  // little: at the top of that he is the round's own (the cushion is where the round's begins, spells.js `start`).
+  sleepBack(b, dt, tau) {
+    const P = this.prince, L = this.land, N = SLEEP, Fy = this.fay, G = GRAVITY, V = JUMP_VY, K = SPELLS.fairy.catch;
+    const k = tau - N.off, kLand = (N.hop + Math.sqrt(N.hop * N.hop + 2 * G * -L.u)) / G;      // (when his hop off the balcony is down at the floor)
+    const landB = this.F.zap + N.off + kLand - (this.F.grow + this.F.growT);                   // ... in seconds since the tower stood
+    const uc = L.u + K.start, up = V / G, T = 2 * up + 0.1;                                    // her cushion's top; a bounce off the floor, and the moment on it
+    const tc = N.back - N.toss / G - 0.1, dep = tc - Math.sqrt(2 * (V * V / (2 * G) - K.start) / G) - up;      // he comes down on the cushion; he left the floor for it
+    P.fig = FIGURES.sleeper; P.asleep = true; P.form = 'prince'; P.sq = 0; P.rot = 0; P.behind = false;
+    Fy.dent = 0;
+    if (k < kLand) {
+      P.x = lerp(-BALCONY.stand, L.x, k / kLand); P.u = N.hop * k - 0.5 * G * k * k;
+      P.behind = k < 0.12; P.pose = N.hop - G * k > 350 ? 'jumpUp' : N.hop - G * k < -250 ? 'falling' : 'standing';
+    } else if (b < tc) {
+      const s = b - dep, n = Math.floor(s / T), a = s - n * T, from = dep + n * T;      // (the bounce he is in began at `from`)
+      P.x = L.x;
+      if (from < landB - 0.001) { P.u = L.u; P.pose = 'standing'; P.sq = clamp(1 - (b - landB) / 0.12, 0, 1) + 0.3 * (0.5 + 0.5 * Math.sin((b - landB) * 5)); P.rot = Math.sin((b - landB) * 5) * 0.05; }      // (not yet: asleep on his feet)
+      else if (s < 0 && a >= 2 * up) { P.u = L.u; P.pose = a - 2 * up < 0.05 ? 'bounceDown' : 'bounceUp'; P.sq = 1; }
+      else { const vy = V - G * a; P.u = L.u + V * a - 0.5 * G * a * a; P.pose = vy > 350 ? 'jumpUp' : vy < -250 ? 'falling' : 'standing'; }
+    } else if (b < tc + 0.1) { P.x = L.x; P.u = uc; P.pose = b - tc < 0.05 ? 'bounceDown' : 'bounceUp'; P.sq = 1; Fy.dent = 1 - (b - tc) / 0.1; }
+    else { const a = b - tc - 0.1; P.x = L.x; P.u = uc + N.toss * a - 0.5 * G * a * a; P.pose = N.toss - G * a > 350 ? 'jumpUp' : 'standing'; }
+    // the fairy: in from the side with her cushion, and under him
+    if (b >= N.come[0]) {
+      const e = easeOutCubic(clamp((b - N.come[0]) / (N.come[1] - N.come[0]), 0, 1));
+      Fy.on = true; Fy.face = -1; Fy.x = L.x + 620 * (1 - e); Fy.u = uc - K.under + 160 * (1 - e) * (1 - e);
+      if (e < 1 && this.rng.range(0, 1) < dt * 40) this.spark(Fy.x + 30, Fy.u + 90, 50, 0.5, 0, GOLD);
+    }
+    this.say('hop', this.F.zap + N.off, () => audio.hop());
+    this.say('down', this.F.zap + N.off + kLand, () => { audio.bounce(1); this.real.particles.landingDust(this.floorX(), L.y, 1); });
+    this.say('snore', this.F.zap + N.off + kLand + 0.3, () => audio.snore());
+    this.say('fairy', this.cut + N.come[0], () => audio.fairy());
+    this.say('caught', this.cut + tc, () => audio.pillow());
+    this.say('got', this.cut + N.got[0], () => audio.voice('mum', this.line('got')));
   }
   // He comes down as fast as he went up, black with soot; it wears off.
   boltBack(b) {
@@ -923,6 +1073,16 @@ export class Finale {
       g.blit(V.bubble, sx, by, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.95, tint: '#e6d2ff', glow: 0.2 });
     }
     if (f.dizzy) for (let i = 0; i < 3; i++) { const a = this.t * 5 + i * TAU / 3; g.blit(art.sign.star, sx + Math.cos(a) * 44, sy - h - 6 + Math.sin(a) * 12, { glow: 0.5 }); }
+    // (asleep, the witch's spell `fairy`: z's rise from him)
+    if (f.asleep) for (let i = 0; i < 3; i++) { const k = (this.t * 0.75 + i / 3) % 1; g.blit(i % 2 ? art.sleep.zBig : art.sleep.z, sx + this.m * (34 + 30 * k + Math.sin(k * 9) * 6), sy - h + 6 - 90 * k, { alpha: clamp(k / 0.15, 0, 1) * clamp((1 - k) * 2.5, 0, 1) }); }
+  }
+  // The good fairy with her cushion, the scene's own figure (`fay`): her feet at (sx, sy) in the picture.
+  drawFay(g, sx, sy) {
+    const art = this.game.art, Fy = this.fay, t = this.t, bob = Math.sin(t * 3.1) * 4, face = Fy.face * this.m, beat = Math.floor(t * 7) % 2 ? 'A' : 'B', d = Fy.dent;
+    g.halo(sx, sy + bob - 84, 120, SPELLS.fairy.light, 0.2 + 0.05 * Math.sin(t * 5), { glow: 0.5 });
+    g.blit(art.origin.fairy['cast' + beat], sx, sy + bob, { flip: face < 0, glow: 0.15 });
+    g.blit(art.sign.sparkle, sx + face * 44, sy + bob - 156, { sx: 0.9 + 0.2 * Math.sin(t * 9), sy: 0.9 + 0.2 * Math.sin(t * 9), glow: 0.9 });
+    g.blit(art.sleep.cushion, sx, sy - SPELLS.fairy.catch.under + bob * 0.5 + d * 10, { sx: 1 + 0.1 * d, sy: 1 - 0.3 * d });
   }
   // Who stands on the balcony, between its slab and its rail (background.js drawTowerTop calls this).
   drawOn(g, x, fy) {
@@ -931,6 +1091,19 @@ export class Finale {
     if (P.behind) this.drawFigure(g, P, x + m * P.x, fy - P.u);
     const S = this.son;
     if (S.behind && S.form !== 'none') this.drawFigure(g, S, x + m * S.x, fy - S.u);
+    // (the sleeper's rescue: she holds the end of her braid out to him and tickles his nose with it: a length of the
+    // plait from her hand, sagging a little, its tuft at his nose, wiggling)
+    if (this.tickling > 0) {
+      const k = this.tickling, t = this.t, hx = x + m * (R.x - 30), hy = fy - 92, nx = x + m * (P.x + 72), ny = fy - P.u - this.fig.h + 68;
+      const tx = lerp(hx, nx, k) + Math.sin(t * 30) * 4 * k, ty = lerp(hy, ny, k) + Math.cos(t * 23) * 5 * k, n = 7;
+      let ax = hx, ay = hy;
+      for (let i = 1; i <= n; i++) {
+        const f = i / n, bx = lerp(hx, tx, f), by = lerp(hy, ty, f) + Math.sin(f * Math.PI) * 14 * k;
+        g.line(ax, ay + 3, bx, by + 3, C.braidShade, 10); g.line(ax, ay, bx, by, i % 2 ? C.braid : C.braidHi, 8);
+        ax = bx; ay = by;
+      }
+      g.blit(this.game.art.sleep.tuft, tx, ty, { rot: m * (Math.PI / 2 + Math.sin(t * 30) * 0.3), sx: 0.8, sy: 0.8 });
+    }
   }
 
   draw(g) {
@@ -974,6 +1147,8 @@ export class Finale {
         }
       }
     }
+    // (the witch's spell `fairy`: the good fairy with her cushion, who is not on the tower either)
+    if (this.fay.on) this.drawFay(g, cx + m * this.fay.x, ground - this.fay.u);
     // he, on his way up or off the balcony (on it he is drawn with her, behind its rail): he does not go up with the tower
     if (!P.behind) this.drawFigure(g, P, cx + m * P.x, ground - P.u);
     if (!this.son.behind && this.son.form !== 'none') this.drawFigure(g, this.son, cx + m * this.son.x, ground - this.son.u);
@@ -1056,6 +1231,15 @@ export class Finale {
     if (this.again && this.frogSat) speech(g, 'Ribbit!', clamp(cx + m * (P.x + 130), 120, W - 120), fh - 96, cx + m * (P.x + 20), fh - 6, 1, 1);
     if (this.spell === 'frog') say(this.line('still'), [arrive + FROG.still[0], arrive + FROG.still[1]], cx + m * (P.x + 150), fh - 96, cx + m * (P.x + 20), fh - 6);
     if (this.rescue === 'frog') say(this.line('oh'), [this.landT + FROG.oh[0], this.landT + FROG.oh[1]], rx + m * 150, head - 96, rx + m * 30, head - 6);
+    // (the witch's spell `fairy`: the good fairy as she has him; and where it ends Rapunzel when she sees him asleep, his sneeze, the fairy's goodbye)
+    const Fy = this.fay, fx = cx + m * Fy.x, fyy = ground - Fy.u - 170;
+    if (this.spell === 'fairy') { const text = this.line('got'); say(text, [arrive + SLEEP.got[0], arrive + SLEEP.got[1]], fx + m * (13 * text.length + 78), fyy + 60, fx + m * 50, fyy + 70); }
+    if (this.rescue === 'fairy') {
+      const px = cx + m * P.x, py = fy - P.u - this.fig.h;
+      say(this.line('oh'), [this.landT + SLEEP.oh[0], this.landT + SLEEP.oh[1]], rx + m * 150, head - 96, rx + m * 30, head - 6);
+      say('A-CHOO!', [this.sneezeT + SLEEP.sneeze[0], this.sneezeT + SLEEP.sneeze[1]], px - m * 130, py - 90, px - m * 20, py - 4);
+      if (Fy.on) say(this.line('bye'), [F.witch + SLEEP.bye[0], F.witch + SLEEP.bye[1]], fx + m * 40, Math.max(SAFE.top + 190, fyy - 90), fx + m * 20, fyy - 4);
+    }
     if (this.spell === 'son') {
       // (the witch's spell: it is the prince who calls, from the bubble on its way up)
       const bx = cx + m * P.x, by = ground - P.u - this.fig.h * 0.5;      // (under the bubble: the witch's lines are above)
