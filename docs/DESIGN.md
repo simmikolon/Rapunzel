@@ -10505,3 +10505,6 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   plan, so that the ideas are not forgotten. So nothing is built:
   the plan has the pool, his choice, and what is open about the
   squirrel (its story, what steering does, its balcony).
+  Merged into `master` the same day ("Merge docs/minigame-ideas"),
+  by his word, so that a new chat finds it: documents only, no check
+  run for it.

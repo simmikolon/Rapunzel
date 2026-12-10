@@ -6,7 +6,10 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-10, `master` at "Merge element/spell-fairy" (the
+As of 2026-12-10, `master` at "Merge docs/minigame-ideas" (documents
+only: the ideas for more games written into the plan, and Simon's
+choice of the next one, the squirrel in the hollow tree, which is
+not begun; before it "Merge element/spell-fairy", the
 witch's third spell, sleep: the prince bounces on asleep and the
 player steers Lady Sparkalot under him with a cushion, catch after
 catch, at Rapunzel's fourth balcony, the first above the trees;
