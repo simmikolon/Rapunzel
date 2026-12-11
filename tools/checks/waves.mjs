@@ -43,9 +43,10 @@ const shot = async (page, name) => { await page.waitForTimeout(200); await page.
 const plan = (page, place, N, top, { wave, gates = false, hearts = 3, heap = 0 } = {}) => page.evaluate(async ({ place, N, top, wave, gates, hearts, heap }) => {
   const { FLOW } = await import('/src/flow.js');
   const { Heart } = await import('/src/pickups.js');
-  const w = window.game.world, L = w.level, was = FLOW.wave, heapWas = FLOW.heap;
+  const { JOURNEY, budgetAt } = await import('/src/journey.js');
+  const w = window.game.world, L = w.level, was = FLOW.wave, heapWas = FLOW.heap, heapsWas = JOURNEY.heap;
   if (wave !== undefined) FLOW.wave = wave && { ...was, ...wave };
-  if (heap) FLOW.heap = heap;
+  if (heap) { FLOW.heap = heap; JOURNEY.heap = [[0, heap]]; }      // (on the journey's curve the heap is the journey's, journey.js `heap`)
   const FREE = ['magpie', 'gingerbread'], CYCLE = 9000;
   const out = { rows: [], creatures: [], floors: [], gifts: [], heartsInRows: 0, stretches: 0 };
   const make = L.makeRow;
@@ -81,7 +82,8 @@ const plan = (page, place, N, top, { wave, gates = false, hearts = 3, heap = 0 }
   out.lineEnds = (FLOW.most - FLOW.base[place]) / FLOW.per100 * 100;      // m
   out.grow = FLOW.wave ? [10000, 150000, 200000, 240000].map((y) => +L.waveGrow(y).toFixed(2)) : null;
   out.wave = FLOW.wave ? { ...FLOW.wave } : null;
-  FLOW.wave = was; FLOW.heap = heapWas; L.gates = true; L.vaults = true; w.reset(1, place);
+  out.curved = !!L.curved; out.budget = [225000, 297000, 378000, 478000].map((y) => +budgetAt(y).toFixed(1));
+  FLOW.wave = was; FLOW.heap = heapWas; JOURNEY.heap = heapsWas; L.gates = true; L.vaults = true; w.reset(1, place);
   return out;
 }, { place, N, top, wave, gates, hearts, heap });
 // Creatures to 100 m of climb in a part of every stretch (`a` to `b` px into it), between two heights.
@@ -97,14 +99,22 @@ for (const place of ['outside', 'inside']) {
   await start(page);
   const N = 10, top = 261000, inside = place === 'inside';
   const pl = await plan(page, place, N, top), old = await plan(page, place, N, top, { wave: null }), flat = await plan(page, place, N, top, { wave: { more: 0 } }), loose = await plan(page, place, N, top, { heap: 99 });
-  const low = arc(pl, N, 27000, 108000), high = arc(pl, N, 198000, 261000), was = arc(old, N, 27000, 108000), wasHigh = arc(old, N, 198000, 261000), flatHigh = arc(flat, N, 198000, 261000);
+  // (Outside the endless tower is on its journey's curve, journey.js: so few stand in its first two chapters that a
+  // stretch's one certain lead is most of them, and the arc is measured from Rapunzel's third balcony to her fifth.)
+  const lo = inside ? [27000, 108000] : [108000, 225000];
+  const low = arc(pl, N, lo[0], lo[1]), high = arc(pl, N, 198000, 261000), was = arc(old, N, lo[0], lo[1]), wasHigh = arc(old, N, 198000, 261000), flatHigh = arc(flat, N, 198000, 261000);
   // (inside a wisp stands where the lights are out, in a rest too, and a room's own in a beginning: their place's own rule)
   check(`${place}, a stretch is an arc: few in its first 15 m, most between 45 m and 67 m, fewer at its end, nobody in its rest, and as many in all as by the old rule (which was a plateau)`,
     low.beginning <= (inside ? 0.75 : 0.6) * low.all && low.peak >= 1.5 * low.all && low.peak > low.rise && low.peak > low.end && low.rest <= (inside ? 1 : 0) && Math.abs(low.all - was.all) <= 0.15 * was.all && was.beginning >= 0.8 * was.all && was.peak <= 1.4 * was.all,
-    { to100mBetween270And1080m: low, byTheOldRule: was });
-  check('above the height where the line ends the peaks are higher (than with `more` 0, and than by the old rule) and the beginnings are not',
+    { [inside ? 'to100mBetween270And1080m' : 'to100mBetween1080And2250m']: low, byTheOldRule: was });
+  if (inside) check('above the height where the line ends the peaks are higher (than with `more` 0, and than by the old rule) and the beginnings are not',
     high.peak >= 1.2 * flatHigh.peak && high.peak >= 1.6 * wasHigh.peak && high.beginning <= flatHigh.beginning + 1.5 && high.beginning <= 0.7 * wasHigh.beginning && high.rest <= (inside ? 1 : 0) && pl.grow[0] === 1 && pl.grow[2] > 1.4 && pl.grow[3] > pl.grow[2],
     { lineEndsAtM: Math.round(pl.lineEnds), peakTimesAt100_1500_2000_2400m: pl.grow, to100mBetween1980And2610m: high, withMore0: flatHigh, byTheOldRule: wasHigh });
+  // (On the journey the line does not end: how many stand is its curve's, which goes on rising beyond its last line,
+  // so the peaks are not raised by `more` on top of that; they are higher than a plateau's as they are lower down.)
+  else check('outside the journey\'s curve says how many stand, and it goes on rising beyond its last line; the peaks are not raised on top of that (`more` changes nothing) and are higher than by the old rule, the beginnings lower',
+    pl.curved && pl.grow.every((g) => g === 1) && high.peak === flatHigh.peak && high.peak >= 1.2 * wasHigh.peak && high.beginning <= 0.7 * wasHigh.beginning && high.rest <= 0 && pl.budget[0] < pl.budget[1] && pl.budget[1] < pl.budget[2] && pl.budget[2] < pl.budget[3],
+    { budgetTo100mAt2250_2970_3780_4780m: pl.budget, peakTimes: pl.grow, to100mBetween1980And2610m: high, withMore0: flatHigh, byTheOldRule: wasHigh });
   // the beginning: only the lead (and who stands by a rule of its own: a room's, the dark's), never two in a row
   const CY = 9000, begin = pl.creatures.filter((e) => e.y % CY < 1500 && e.y >= CY), astray = begin.filter((e) => e.known && !e.lead);
   const twos = pl.rows.filter((r) => r.y % CY < 1500 && pl.creatures.filter((e) => e.seed === r.seed && e.y === r.y && e.known).length >= 2).length;
@@ -118,7 +128,8 @@ for (const place of ['outside', 'inside']) {
   // no heap, all the way up: a sliding ten metres never hold more than `heap`
   const heapOf = (p) => { let most = 0; const by = {}; for (const e of p.creatures) (by[e.seed] = by[e.seed] || []).push(e.y); for (const k in by) { const ys = by[k].sort((a, b) => a - b); for (let i = 0, j = 0; i < ys.length; i++) { while (ys[i] - ys[j] >= 1000) j++; most = Math.max(most, i - j + 1); } } return most; };
   const heap = heapOf(pl), heapLoose = heapOf(loose);
-  check('no heap all the way up: no ten metres with more than five (without `heap` the high peaks have six and more)', heap <= 5 && heapLoose >= 6, { mostInTenMetres: heap, withoutTheGuard: heapLoose });
+  // (outside, on the journey's curve, the peaks up to 2600 m do not come to six by themselves: the guard is for further up)
+  check(`no heap all the way up: no ten metres with more than five (${inside ? 'without `heap` the high peaks have six and more' : 'and no more without the guard either, up to 2600 m'})`, heap <= 5 && (inside ? heapLoose >= 6 : heapLoose >= heap), { mostInTenMetres: heap, withoutTheGuard: heapLoose });
   // the rest's floor
   const perStretch = {}; for (const f of pl.floors) perStretch[f.seed + ':' + f.k] = (perStretch[f.seed + ':' + f.k] || 0) + 1;
   const kinds = {}; for (const f of pl.floors) kinds[f.kinds] = (kinds[f.kinds] || 0) + 1;
@@ -192,7 +203,9 @@ const take = (page) => page.evaluate(() => {
   check('taken, it fills the boost', t.taken && t.was.boost < 1 && t.boost === 3, t);
   await page.close();
 }
-for (const [query, name] of [['place=outside&at=700&weather=clear', 'floor_sky'], ['place=inside&at=330', 'floor_inside']]) {
+// (above the trees: they end at 2955 m on the endless tower's journey, journey.js; and begun 45 m under the rest's floor, so that
+// it comes into the picture with the hearts this step gives him, whatever met him at the start)
+for (const [query, name] of [['place=outside&at=3000&weather=clear', 'floor_sky'], ['place=inside&at=330', 'floor_inside']]) {
   const page = await open(query);
   await start(page);
   const a = await toFloor(page, name === 'floor_sky' ? 3 : 2, 3);

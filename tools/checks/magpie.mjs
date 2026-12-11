@@ -143,7 +143,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   await page.close();
 }
 {
-  const page = await open('at=1700&spawn=magpie');      // (above the trees: they end at 1605 m on the endless tower's journey, journey.js)
+  const page = await open('at=3100&spawn=magpie');      // (above the trees: they end at 2955 m on the endless tower's journey, journey.js)
   await start(page);
   await page.evaluate(() => window.__run('flee', 10));
   const gone = await page.evaluate(() => { const w = window.game.world; let lost = -1; w.onMagpieGone = (e, loot) => { lost = loot; }; window.__step(4); return { magpie: window.__state(), lost, nests: w.platforms.filter((p) => p.nest != null).length }; });
@@ -161,7 +161,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
       w.reset(seed, 'outside');
       w.level.nextFlockY = w.level.nextCutY = Infinity;      // (built ahead of a prince who is not there, their plans would never be done)
       const first = w.level.nextMagpieY;
-      w.level.generateUpTo(60000);
+      w.level.generateUpTo(110000);
       const ys = w.enemies.filter((e) => e.kind === 'magpie').map((e) => Math.round(e.arcY / 100)).sort((a, b) => a - b);
       out.push({ first: Math.round(first / 100), ys, sides: w.enemies.filter((e) => e.kind === 'magpie').map((e) => e.side) });
     }
@@ -171,8 +171,10 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     return { out, inside };
   });
   const gaps = plan.out.flatMap((o) => o.ys.slice(1).map((y, i) => y - o.ys[i]));
-  check('the endless tower outside: the first between 25 and 45 m (at the next arc), then one every 60 to 100 m, a little more often in the sunny glade and the falling leaves (journey.js: every 46 m at the least); none inside',
-    plan.out.every((o) => o.first >= 25 && o.first <= 45 && o.ys[0] >= o.first && o.ys[0] < o.first + 25 && o.ys.length >= 5 && o.ys.length <= 10) && Math.min(...gaps) >= 46 && Math.max(...gaps) < 175 && plan.inside === 0,
+  // (On the endless tower's journey nobody but crows lives in its first chapter, and she comes with the lantern wood,
+  // the second of the second chapter, at 360 m: journey.js. Her first has been due since 25 to 45 m, so it is there at once.)
+  check('the endless tower outside: none before the lantern wood (360 m), the first at its first arc, then one every 60 to 100 m, a little more often in the sunny glade and the falling leaves (journey.js: every 46 m at the least) and none in a wood that does not name her; none inside',
+    plan.out.every((o) => o.first >= 25 && o.first <= 45 && o.ys[0] >= 360 && o.ys[0] < 385 && o.ys.length >= 6 && o.ys.length <= 13) && Math.min(...gaps) >= 46 && Math.max(...gaps) < 280 && plan.inside === 0,      // (the rainy wood and the mossy giants have none: 180 m without her)
     { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)], inside: plan.inside });
   check('she comes from either side', plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)), {});
   await page.close();

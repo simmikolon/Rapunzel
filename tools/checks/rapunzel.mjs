@@ -144,10 +144,10 @@ const N = 6, TOP = 320000;
   check('due at 250, 600, 1040, 1570, 2190 and 2900 m: further apart every time', tops.every((r) => r.due === DUE[r.i] && r.n === r.i + 1), [...new Set(tops.map((r) => m(r.due)))]);
   check('each stands over the first rest\'s floor from its height on: the floor at about 255, 615, 1065, 1605, 2235, 2955 m',
     tops.every((r) => r.floorY >= r.due && r.floorY < r.due + CYCLE + 300 && r.floorY % CYCLE >= REST) && [258, 617, 1065, 1605, 2238, 2957].every((v, i) => towers.every((t) => Math.abs(m(t.tops[i].floorY) - v) <= 4)), towers[0].tops.map((r) => [m(r.floorY), r.floorY % CYCLE]));
-  // (the trees end at 1605 m on the endless tower's journey, journey.js: her first three balconies are in the forest, the fourth is where the trees end)
-  const low = tops.filter((r) => r.floorY < 149000), high = tops.filter((r) => r.floorY >= 160000);
-  check('the floor goes across the width: two long branches under the trees\' end (her first three balconies), three clouds from there on, each a place to be set down on',
-    low.length === 3 * N && high.length === 3 * N && low.every((r) => r.floor.join() === 'branchL:long:under,branchR:long:under') && high.every((r) => r.floor.length === 3 && r.floor.every((f) => /^cloud:.*:under$/.test(f)))
+  // (the trees end at 2955 m on the endless tower's journey, journey.js: her first five balconies are in the forest, the sixth is where the trees end)
+  const low = tops.filter((r) => r.floorY < 290000), high = tops.filter((r) => r.floorY >= 290000);
+  check('the floor goes across the width: two long branches under the trees\' end (her first five balconies), three clouds from there on, each a place to be set down on',
+    low.length === 5 * N && high.length === N && low.every((r) => r.floor.join() === 'branchL:long:under,branchR:long:under') && high.every((r) => r.floor.length === 3 && r.floor.every((f) => /^cloud:.*:under$/.test(f)))
       && tops.every((r) => r.span[0] <= -250 && r.span[1] >= 250), { low: low[0] && low[0].floor, high: high[0] && high[0].floor, spans: [...new Set(tops.map((r) => r.span.join('..')))].slice(0, 6) });
   check('it has no gift of its own (hers is the gift) and nobody stands on it or about her balcony', tops.every((r) => !r.gift && r.who.length === 0), { gifts: tops.filter((r) => r.gift).length, who: [...new Set(tops.flatMap((r) => r.who))] });
   check('her balcony stands over it in the middle, an easy jump above it (on the wall\'s courses, as a tower\'s), and nothing above: the tower ends there',
@@ -252,6 +252,7 @@ const N = 6, TOP = 320000;
     const w = window.game.world, L = w.level, pl = w.player;
     const cam = (y) => { w.cam.y = y; w.cam.target = y; w.cam.maxY = y; };
     w.reset(2, 'outside'); L.nextFlockY = L.nextCutY = Infinity;
+    L.skipTops(70000);      // (the journey's first door stands from 645 m: her third balcony is the first with one under it)
     for (let h = 2000; h < top && !(L.top && L.top.end); h += 500) { cam(h - 1500); L.generateUpTo(h); }
     const E = L.top.end, gate = w.platforms.filter((q) => q.kind === 'gate' && !q.gold && !q.used).sort((p, q) => q.y - p.y)[0];
     if (!gate) return { gate: false };
@@ -269,7 +270,7 @@ const N = 6, TOP = 320000;
     a.outAt = Math.round(out / 100); a.again = L.top.end ? Math.round(L.top.end.floorY / 100) : null; a.againTop = !!w.bg.top; a.n = L.top.n;
     w.reset(1, 'outside');
     return a;
-  }, { top: 60000 });
+  }, { top: 115000 });
   check('a door taken with her balcony already standing above: what stood of it is gone, the picture the room\'s, and it is built again outside, above where he comes out',
     under.gate && under.cap && under.top && under.inside && under.endGone && under.topGone && under.capGone && under.bowers === 0 && under.again > under.outAt && under.again <= under.outAt + 95 && under.againTop && under.n === 1, under);
   check('the next one is never nearer than 210 m to the last', towers.every((t) => t.tops.every((r, i) => i === 0 || r.floorY >= t.tops[i - 1].floorY + 21000)), towers[0].tops.map((r) => m(r.floorY)));

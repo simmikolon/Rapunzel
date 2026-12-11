@@ -137,11 +137,11 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
       w.level.nextFlockY = w.level.nextCutY = Infinity;      // (built ahead of a prince who is not there, their plans would never be done)
       const wall = w.bg.wallNow, cover = () => w.platforms.filter((p) => p.kind === 'balcony' || p.kind === 'gate');
       // (he is placed by where the camera will be when the prince gets there, which the level models as it builds)
-      for (let y = 2000; y <= 260000; y += 2000) w.level.generateUpTo(y);
+      for (let y = 2000; y <= 452000; y += 2000) w.level.generateUpTo(y);
       const all = w.enemies.filter((e) => e.kind === 'gargoyle');
       for (const e of all) {
         const m = (WINDOW_FIRST + e.i * WINDOW_STOREY) / 0.9 / 100;
-        if (m < 2600 && !(m >= 2140 && m < 2250) && !(m >= 800 && m < 810)) bands[m < 810 ? 'before' : m < 1080 ? 'woods' : m < 1605 ? 'birch' : m < 2140 ? 'sky' : 'night']++;      // (between 2140 and 2250 m night falls; and he sits on a course at or under his row, so the old keep's first may be a few metres below its foot)
+        if (m < 4500 && !(m >= 3700 && m < 3830) && !(m >= 1880 && m < 1890)) bands[m < 1890 ? 'before' : m < 2250 ? 'woods' : m < 2955 ? 'birch' : m < 3700 ? 'sky' : 'night']++;      // (between 3700 and 3830 m night falls; and he sits on a course at or under his row, so the old keep's first may be a few metres below its foot)
         const c = wall.edgeAt(e.i);
         if (!c || c.j % 2 !== 1 || !w.bg.edgeOpen(wall, e.i, -1, cover()) || !w.bg.edgeOpen(wall, e.i, 1, cover()) || all.some((q) => q !== e && Math.abs(q.i - e.i) < 3)) bad.push({ seed, i: e.i, c });
       }
@@ -149,14 +149,15 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     w.reset(1, 'inside'); w.level.generateUpTo(60000);
     const inside = w.enemies.filter((e) => e.kind === 'gargoyle').length;
     w.level.gates = true; w.reset(1, 'outside');
-    return { per100m: { before: +(bands.before / N / 8).toFixed(2), woods: +(bands.woods / N / 2.7).toFixed(2), birch: +(bands.birch / N / 5.25).toFixed(2), sky: +(bands.sky / N / 5.35).toFixed(2), night: +(bands.night / N / 3.5).toFixed(2) }, bad, inside };
+    return { per100m: { before: +(bands.before / N / 18.8).toFixed(2), woods: +(bands.woods / N / 3.6).toFixed(2), birch: +(bands.birch / N / 7.05).toFixed(2), sky: +(bands.sky / N / 7.45).toFixed(2), night: +(bands.night / N / 6.7).toFixed(2) }, bad, inside };
   });
   const r = plan.per100m;
   // (By night he is rolled 1.8 times as often, GARG_NIGHT; but what limits him is where he can sit, so there are
   // about as many by night as by day and not nearly twice as many. Held against that: no fewer than nine in ten.)
-  // (On the endless tower's journey, journey.js, he comes into the tower in the old keep, at 810 m, whose wall is full of
-  // gargoyles; he lives in the woods from there on, among the birches and above the trees, where night falls at 2250 m.)
-  check('none before the old keep (810 m), some in the woods from there on, among the birches and above the trees, and by night as many as by day there or more, none inside; each on a course between the wall\'s own, free at both ends, none within two storeys of another',
+  // (On the endless tower's journey, journey.js, he comes into the tower in the old keep, at 1890 m, the fourth wood of
+  // its fifth chapter, whose wall is full of gargoyles; he lives in the woods from there on, among the birches and
+  // above the trees, where night falls at 3820 m.)
+  check('none before the old keep (1890 m), some in the woods from there on, among the birches and above the trees, and by night as many as by day there or more, none inside; each on a course between the wall\'s own, free at both ends, none within two storeys of another',
     r.before === 0 && r.woods > 0 && r.birch > 0 && r.sky > 0 && r.night >= r.sky * 0.9 && plan.bad.length === 0 && plan.inside === 0, plan);
   await page.close();
 }

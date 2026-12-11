@@ -120,11 +120,11 @@ const high = await visit('season=christmas&at=520', { begin: true });
 check(high.count.swag >= 5, `above the trees the garlands go on (${JSON.stringify(high.count)})`);
 
 // --- the night sky
-// (in the endless tower night falls at about 2250 m since its woods: journey.js)
-const night = await visit('season=christmas&at=2400', { begin: true, time: 12, shot: 'night' });
+// (in the endless tower night falls at about 3820 m since its woods reach to Rapunzel's sixth balcony: journey.js)
+const night = await visit('season=christmas&at=3900', { begin: true, time: 12, shot: 'night' });
 check(night.count.sleigh === 1, `at night the sleigh is on its way across the moon (${JSON.stringify(night.count)})`);
 check(night.hasJingle && night.bells === 1, `its bells are heard once as the ride begins (${night.bells})`);
-const between = await visit('season=christmas&at=2400', { begin: true, time: 40 });
+const between = await visit('season=christmas&at=3900', { begin: true, time: 40 });
 check(!between.count.sleigh, 'between two rides the sky is empty');
 check(up.bells === 0, 'and where it is day no bells are heard');
 
@@ -147,7 +147,7 @@ const winter = await visit('season=winter', { shot: 'winter' });
 check(winter.winter && !winter.christmas && !winter.festive && own(winter.count).length === 0 && winter.kind === 'snow', `?season=winter: the snow without any of it (${JSON.stringify(winter.count)})`);
 const forest = await visit('season=winter&at=60', { begin: true });
 check(own(forest.count).length === 0, `... up the tower too (${JSON.stringify(forest.count)})`);
-const winterNight = await visit('season=winter&at=2400', { begin: true, time: 12 });
+const winterNight = await visit('season=winter&at=3900', { begin: true, time: 12 });
 check(own(winterNight.count).length === 0 && winterNight.bells === 0, '... and no sleigh at night, and no bells');
 const winterIn = await visit('season=winter&place=inside&at=150', { begin: true });
 check(own(winterIn.count).length === 0, `... and nothing inside (${JSON.stringify(winterIn.count)})`);
