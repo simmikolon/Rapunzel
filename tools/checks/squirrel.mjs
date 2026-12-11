@@ -2,8 +2,9 @@
 // level.js planHollow, makeSpellRow; player.js FIGURES.squirrel, updateRunner, leapTo; world.js beginSpell,
 // drawHollow, fairySpot, `walls`; finale.js `spell`, `rescue`, ACORN, ACORN_LINES, acornTop, acornBack,
 // squirrelRescue; art/hollow.js; hud.js; web/dev/sim.js leapUp), in the browser.
-// The table: the squirrel at her second balcony, the son at her third, the frog at her fourth, the fairy at her
-// sixth (Simon's order of 2026-12-10); forced, it is cast where trees stand and at no balcony above them. The numbers: the squirrel is a runner, 96 px high, the shaft 384
+// A table in the roll's place (a climb rolls which spell is cast where since 2026-12-11, spell.mjs; this check sets
+// the table of old, Simon's order of 2026-12-10): the squirrel at her second balcony, the son at her third, the frog
+// at her fourth, the fairy at her sixth; forced, it is cast where trees stand, her first five balconies, and not at her sixth, above them. The numbers: the squirrel is a runner, 96 px high, the shaft 384
 // px wide. The art: the squirrel on a wall, in a leap, on its haunches, the acorn he is (small and big), the nut.
 // The plan, built ahead on fixed seeds with the spell forced: at her first balcony it is cast, a balcony of its own
 // after it; the tree 130 m at the least; what sits on its walls from the lowest: stag beetles first (four that sit
@@ -28,8 +29,8 @@
 // The scene at the end: the squirrel over the rail with the acorn, Rapunzel sees the crown, holds out a nut, the
 // trade, the prince, the squirrel off with its nut; the witch's trick is one of her five. Then the prince climbs
 // again: all his hearts, no life, the picture as ever. A tap skips both scenes. ?spell=0: none. A climb as it
-// comes: none at her first balcony, the squirrel's at her second. The simulator: the bots leap up the tree, the
-// report names the squirrel, and as the game is they meet it at her second balcony. Pictures.
+// comes: none at her first balcony; by the table the squirrel's at her second. The simulator: the bots leap up the
+// tree, the report names the squirrel, and by the table they meet it at her second balcony. Pictures.
 import { launch, GAME, OUT, begin } from './lib.mjs';
 const browser = await launch();
 const errors = [];
@@ -45,9 +46,12 @@ const open = async (query, wait = 'title') => {
   return page;
 };
 // A round begun, the game's own clock stopped: the world is stepped by hand from here on (window.step).
-const start = async (page) => {
+// (Which spell is cast at which of her balconies is a climb's roll now, spell.mjs. For what is said of a table this
+// check sets the one of old, in which the squirrel's is cast at her second balcony.)
+const TABLE = [null, 'squirrel', 'son', 'frog', null, 'fairy'];
+const start = async (page, table = TABLE) => {
   await begin(page);
-  await page.evaluate(async () => {
+  await page.evaluate(async (table) => {
     const g = window.game;
     g.heldUpdate = g.update; g.update = () => {};
     { const L = g.world.level; if (L.cutPlan) L.cutDone(); if (L.flockPlan) L.flockDone(); L.flockNext = false; L.nextCutY = L.nextFlockY = Infinity; }
@@ -79,13 +83,14 @@ const start = async (page) => {
       }
       return !!(w.level.top && w.level.top.end);
     };
-    window.toBalcony = () => { const w = g.world, b = w.level.top.end.door; window.put(b.x + 40, b.y + 60, -300); let n = 0; while (!g.scene && n++ < 120) window.step(1); return !!g.scene; };
+    window.toBalcony = () => { const w = g.world, b = w.level.top.end.door; window.put(b.x + 40, b.y + 60, -300); let n = 0; while (!g.scene && n++ < 300) window.step(1); return !!g.scene; };
     // the scene on to a time of its own
     window.to = (t) => { let n = 0; while (g.scene && g.scene.t < t && n++ < 3000) window.step(1); return g.scene ? g.scene.t : null; };
     // the squirrel at a height on a wall of its tree, nothing held, the picture with it
     window.at = (y, side) => { const w = g.world, pl = w.player, sp = w.spell, R = pl.run; R.side = side; R.leap = null; R.stuck = null; R.lift = 0; R.queued = false; R.held = false; pl.x = side * sp.K.at; pl.y = y; pl.prevY = y; pl.invuln = 0; w.cam.jumpTo(y - sp.K.offset); w.said = null; };
     window.sq = () => { const w = g.world, pl = w.player, R = pl.run, sp = w.spell; return { x: Math.round(pl.x), y: Math.round(pl.y), side: R && R.side, leap: !!(R && R.leap), stuck: !!(R && R.stuck), hearts: pl.hearts, lives: w.lives, suns: w.suns, invuln: +pl.invuln.toFixed(2), state: pl.state, inside: !!(sp && sp.inside) }; };
-  });
+    spells.SPELLS.at = table;
+  }, table);
 };
 const shot = async (page, name) => { await page.evaluate(() => window.game.draw()); await page.screenshot({ path: `${OUT}/squirrel-${name}.png` }); };
 
@@ -103,7 +108,7 @@ await start(first);
       art: { run: size(A.squirrel.runA), stuck: size(A.squirrel.stuck), leap: size(A.squirrel.leap), bound: size(A.squirrel.bound), sit: size(A.squirrel.sit.none), sits: Object.keys(A.squirrel.sit).sort().join(), life: !!A.life,
         prince: size(A.prince[0]), big: size(A.big[0]), bigs: A.big.length, acorn: size(A.acorn), walnut: size(A.walnut), wall: A.wall.length, back: A.back.length, bits: Object.keys(A.bits).length, far: Object.keys(A.far).length, beetle: size(A.beetle[0]), beak: size(A.beak[0]), resin: size(A.resin[0]), owl: size(A.owl[0]), owlFly: A.owlFly.length } };
   });
-  check('the table: the squirrel at her second balcony, the son at her third, the frog at her fourth, none at her fifth, the fairy at her sixth', r.table.join() === ',squirrel,son,frog,,fairy' && r.at.indexOf('squirrel') === 1, { table: r.table, at: r.at });
+  check('by the table the check sets: the squirrel at her second balcony, the son at her third, the frog at her fourth, none at her fifth, the fairy at her sixth', r.table.join() === ',squirrel,son,frog,,fairy' && r.at.indexOf('squirrel') === 1, { table: r.table, at: r.at });
   check('?spell=squirrel casts it at every balcony where it may be', r.forced.join() === 'squirrel,squirrel,squirrel', r.forced);
   check('its numbers: the squirrel is who is played, the trick `acorn`, among the trees only, no life at its end, 130 m at the least; a shaft 384 px wide, the squirrel\'s middle 30 px from a wall', r.who === 'squirrel' && r.trick === 'acorn' && r.forest === true && r.life === false && r.min === 13000 && r.half === 192 && r.at2 === 162, r);
   check('the squirrel is a runner, 96 px high, with no rocket', r.fig.runner === true && r.fig.h === 96 && r.fig.art === 'hollow' && !r.fig.rocket, r.fig);
@@ -157,9 +162,9 @@ const N = 6, TOP = 175000;
   const S = await first.evaluate(() => { const S = window.M.SPELLS.squirrel; return { K: S.hollow, min: S.min }; });
   const K = S.K, A = K.acorns;
   const marks = cast.map((s) => s.tops.map((t) => (t.extra ? 'sq' : t.i)).join(' '));
-  check('forced, it is cast at her first three balconies, each with a balcony of the spell\'s own after it, and at none above the trees (her fourth, at about 1610 m)', marks.every((m) => m.startsWith('0 sq 1 sq 2 sq 3') && !m.slice(16).includes('sq')), marks);
+  check('forced, it is cast at her first balconies, among the trees, each with a balcony of the spell\'s own after it (walked to 1750 m: three trees climbed, the fourth begun at about 1610 m)', marks.every((m) => m === '0 sq 1 sq 2 sq 3'), marks);
   const own = cast.map((s) => s.tops.filter((t) => !t.extra)), subs = cast.flatMap((s) => s.tops.filter((t) => t.extra === 'squirrel'));
-  check('where it is cast the squirrel is who climbs from there, in its tree: the world\'s walls are the shaft\'s, the picture has it lower', own.every((o) => o.slice(0, 3).every((t) => t.cast === 'squirrel' && t.after.who === 'hollow' && t.after.spell === 'squirrel' && t.after.inside && t.after.offset === K.offset && t.after.walls === K.half)) && own.every((o) => o[3].cast == null && o[3].after.spell === null), own.map((o) => o.slice(0, 4).map((t) => [t.cast, t.after.who, t.after.walls])));
+  check('where it is cast the squirrel is who climbs from there, in its tree: the world\'s walls are the shaft\'s, the picture has it lower', own.every((o) => o.length === 4 && o.every((t) => t.cast === 'squirrel' && t.after.who === 'hollow' && t.after.spell === 'squirrel' && t.after.inside && t.after.offset === K.offset && t.after.walls === K.half)), own.map((o) => o.slice(0, 4).map((t) => [t.cast, t.after.who, t.after.walls])));
   check('the tree is 130 m at the least and 200 m at the most, to a balcony of its own, where the prince climbs on, out of it', subs.length === 3 * N && subs.every((t) => t.sub && t.sub.to - t.sub.from >= S.min && t.sub.to - t.sub.from <= 20000 && Math.abs(t.floorY - t.sub.to) < 1 && t.after.who === 'prince' && t.after.spell === null && t.after.offset === null && !t.after.walls), subs.map((t) => [Math.round((t.sub.to - t.sub.from) / 100), t.after.who, t.after.walls]));
   check('nothing of the tower\'s is in there: nothing to land on up to its last floor, nobody, and nothing to take above where the balcony stood that it was cast at', subs.every((t) => t.sub.on === 0 && t.sub.who === 0 && t.sub.picks.length === 0 && t.sub.floor > 0), subs.map((t) => [t.sub.on, t.sub.who, t.sub.picks.join(' '), t.sub.floor]));
   const things = subs.map((t) => t.sub.rows.filter((r) => ['beetle', 'pecker', 'resin', 'owl'].includes(r.form)));
@@ -520,10 +525,19 @@ await first.close();
   await page.close();
 }
 {
-  const page = await open('at=240');
+  // (above the trees, which end at her sixth balcony, no tree to climb)
+  const page = await open('at=2900&reached=5&spell=squirrel');
   await start(page);
-  const r = await page.evaluate(() => { const g = window.game, w = g.world; const ok = window.climb(); return { ok, due: w.level.spellDue(), force: window.M.SPELLS.force }; });
-  check('a climb as it comes: nothing is cast at her first balcony', r.ok && r.due == null && r.force == null, r);
+  const r = await page.evaluate(() => { const g = window.game, w = g.world; const ok = window.climb(); return { ok, i: w.level.top.i, at: Math.round(w.level.top.end.door.y / 100), due: w.level.spellDue(), force: window.M.SPELLS.force }; });
+  check('above the trees it is not cast, even asked for (?spell=squirrel at her sixth balcony, about 2960 m)', r.ok && r.i === 5 && r.due == null && r.force === 'squirrel' && r.at > 2930 && r.at < 2990, r);
+  await page.close();
+}
+{
+  // (the roll, no table)
+  const page = await open('at=240');
+  await start(page, null);
+  const r = await page.evaluate(() => { const g = window.game, w = g.world; const ok = window.climb(); return { ok, due: w.level.spellDue(), force: window.M.SPELLS.force, at: window.M.SPELLS.at }; });
+  check('a climb as it comes: nothing is cast at her first balcony', r.ok && r.due == null && r.force == null && r.at == null, r);
   await page.close();
 }
 {
@@ -537,7 +551,7 @@ await first.close();
     const sp = w.spell, pl = w.player;
     return { ok, due, at, force, scene, sc, spell: sp && sp.kind, inside: sp && sp.inside, who: pl.fig.art, foot: sp && Math.round(sp.floorY / 100), len: sp && Math.round((sp.exitY - sp.floorY) / 100), mood: window.M.moodOf(w) };
   });
-  check('... and at her second, about 620 m, the squirrel\'s spell is cast, by the table: the scene is the cast\'s, and the round after it the squirrel\'s in its tree, 130 m of it at the least, its own music', r.ok && r.due === 'squirrel' && r.force == null && r.at > 610 && r.at < 635 && r.scene && r.sc && r.sc.spell === 'squirrel' && r.sc.trick === 'acorn' && r.spell === 'squirrel' && r.inside === true && r.who === 'hollow' && r.len >= 130 && r.mood === 'hollow', r);
+  check('... and at her second, about 620 m, the squirrel\'s spell is cast, by a table (a climb rolls which, spell.mjs): the scene is the cast\'s, and the round after it the squirrel\'s in its tree, 130 m of it at the least, its own music', r.ok && r.due === 'squirrel' && r.force == null && r.at > 610 && r.at < 635 && r.scene && r.sc && r.sc.spell === 'squirrel' && r.sc.trick === 'acorn' && r.spell === 'squirrel' && r.inside === true && r.who === 'hollow' && r.len >= 130 && r.mood === 'hollow', r);
   await page.close();
 }
 
@@ -547,18 +561,18 @@ await first.close();
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
-  const sim = await page.evaluate(() => {
+  const sim = await page.evaluate((table) => {
     const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 470, seedBase: 1, startM: 200, lives: 3, tune: { spells: { force: 'squirrel' } }, ...o }); return { spells: r.spells, squirrel: r.spellsSquirrel, done: r.spellsDone, cut: r.cutInSpell, ended: r.endedInSpell, leaps: r.leaps, acorns: r.acorns, stucks: r.stucks, hits: r.spellHits, time: r.spellsDone ? Math.round(r.spellTime / r.spellsDone) : 0, line: window.formatReport(r).split('\n').find((l) => l.startsWith("the witch's spells")) }; };
     const plain = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 470, seedBase: 1, startM: 200, lives: 3 });
-    // (as the game is: from 560 m, her second balcony at about 620 m)
-    const second = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 860, seedBase: 1, startM: 560, lives: 3 });
+    // (by a table: from 560 m, her second balcony at about 620 m)
+    const second = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 860, seedBase: 1, startM: 560, lives: 3, tune: { spells: { at: table } } });
     return { played: run({}), kid: run({ skill: 'kid', policy: 'cautious' }), plain: { spells: plain.spells, squirrel: plain.spellsSquirrel },
       second: { spells: second.spells, squirrel: second.spellsSquirrel, frog: second.spellsFrog, done: second.spellsDone, ended: second.endedInSpell, at: second.topAt } };
-  });
+  }, TABLE);
   check('the simulator\'s bots are made acorns of at 260 m and leap up the tree to its top: every tree begun is climbed, in about 43 s, some 20 to 30 leaps and 40 to 70 acorns each, and the report names the squirrel', sim.played.squirrel === 6 && sim.played.done + sim.played.cut === sim.played.spells && sim.played.done >= 6 && sim.played.ended === 0 && sim.played.time > 35 && sim.played.time < 55 && sim.played.leaps / sim.played.squirrel > 15 && sim.played.leaps / sim.played.squirrel < 40 && sim.played.acorns / sim.played.squirrel > 30 && /the squirrel 6:/.test(sim.played.line || ''), sim.played);
   check('a cautious kid\'s bot gets up it too, with fewer acorns', sim.kid.squirrel > 0 && sim.kid.done + sim.kid.cut + sim.kid.ended === sim.kid.spells && sim.kid.ended === 0 && sim.kid.acorns / sim.kid.squirrel < sim.played.acorns / sim.played.squirrel, sim.kid);
   check('as the game is, nothing is cast at her first balcony: the same climbs without the spell forced cast none', sim.plain.spells === 0 && sim.plain.squirrel === 0, sim.plain);
-  check('... and the bots meet the squirrel\'s at her second: climbs from 560 m cast it there and no frog\'s, and every tree is climbed', sim.second.squirrel === 6 && sim.second.spells === 6 && !sim.second.frog && sim.second.done === 6 && sim.second.ended === 0, sim.second);
+  check('... and by a table the bots meet the squirrel\'s at her second: climbs from 560 m cast it there and no frog\'s, and every tree is climbed', sim.second.squirrel === 6 && sim.second.spells === 6 && !sim.second.frog && sim.second.done === 6 && sim.second.ended === 0, sim.second);
   await page.close();
 }
 

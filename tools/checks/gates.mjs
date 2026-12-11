@@ -5,8 +5,10 @@
 // without; opposite the landing a branch below the trees, above them (where no trunk stands) a cloud that stays
 // where it is, inside a ledge. And through one at 1700 m, both ways, in the browser: the place is the other one,
 // what was under him is its like there (a ledge a cloud out in the sky, a cloud a ledge in the tower), and coming
-// out up there it is the sky that is named. (The trees end at 1605 m since the endless tower's journey, journey.js:
-// they hand over to the clouds from about 1497 m. Coming out, the wood he is in is said, or the part of the sky.) A tower's stages have no gate but the door at their end. Pictures.
+// out up there it is the sky that is named. (The trees end at 2955 m since the endless climb's progression, journey.js:
+// they hand over to the clouds from about 2787 m, and the first door outside stands from 645 m, `doorsFrom`; so the
+// plan is built to 3300 m and the gate in the sky is stepped at 3100 m. Coming out, the wood he is in is said, or
+// the part of the sky.) A tower's stages have no gate but the door at their end. Pictures.
 // (Since 2026-12-05 a door from outside leads into a room, which has one door out, at its end: flow.js `visit`,
 // visits.mjs. Here that is the room's name said on the way in; the inside with doors all the way up is a round
 // begun inside by a helper, the tower as it was.)
@@ -47,7 +49,8 @@ const plan = (page, place, N, top) => page.evaluate(({ place, N, top }) => {
   L.vaults = true; w.reset(1, 'outside');
   return out;
 }, { place, N, top });
-const N = 6, TOP = 200000, HAND = 149700, TREES_END = 160500;      // (the trees hand over to the clouds from HAND and end at TREES_END: altitude.js cloudAmount on the journey)
+const N = 6, TOP = 330000, HAND = 278000, TREES_END = 299000;      // (the trees hand over to the clouds from HAND, and no branch stands above TREES_END: altitude.js cloudAmount on the journey)
+const FROM = { outside: 64500, inside: 12000 };      // (the first door: on the journey outside in its third chapter, journey.js `doorsFrom`; a round begun inside as it was, level.js GATE_FROM)
 {
   const page = await open('at=20&weather=clear');
   await start(page);
@@ -57,8 +60,8 @@ const N = 6, TOP = 200000, HAND = 149700, TREES_END = 160500;      // (the trees
     const first = [], last = [], gaps = [], counts = [];
     for (let s = 1; s <= N; s++) { const ys = bySeed(s); first.push(ys[0]); last.push(ys[ys.length - 1]); counts.push(ys.length); for (let i = 1; i < ys.length; i++) gaps.push(ys[i] - ys[i - 1]); }
     const high = gates.filter((g) => g.y >= 40000).length;
-    check(`${place}: the first gate from 120 m (by 170 m, or a little later where a dark stretch is in its way), and gates all the way up: some above 400 m in every tower, the last within 300 m of the top built`,
-      first.every((y) => y >= 12000 && y < 20000) && last.every((y) => y > TOP - 30000) && high >= 6 * N, { first: first.map((y) => Math.round(y / 100)), last: last.map((y) => Math.round(y / 100)), counts, above400: high });
+    check(`${place}: the first gate from ${FROM[place] / 100} m (within 50 m, or a little later where a dark stretch is in its way), and gates all the way up: some above 400 m in every tower, the last within 300 m of the top built`,
+      first.every((y) => y >= FROM[place] && y < FROM[place] + 8000) && last.every((y) => y > TOP - 30000) && high >= 6 * N, { first: first.map((y) => Math.round(y / 100)), last: last.map((y) => Math.round(y / 100)), counts, above400: high });
     check(`${place}: one after another, 100 m apart at the least and never 300 m without one`, Math.min(...gaps) >= 10000 && Math.max(...gaps) < 30000, { least: Math.round(Math.min(...gaps) / 100), most: Math.round(Math.max(...gaps) / 100) });
     const opp = (g) => g.row.filter((q) => (q.x < 0 ? 'L' : 'R') !== g.side);
     const bad = [];
@@ -122,7 +125,7 @@ const through = async (query, name) => {
     pl.frozen = true;
     window.__step(1);
     // what is now where each of them was (within 50 px: a thing on the wall is set by the camera)
-    const like = (dy) => w.platforms.filter((q) => q !== gate && Math.abs(q.y - (gate.y - dy)) < 50).map((q) => `${q.kind}${q.kind === 'cloud' ? ':' + q.cloud + ':' + q.size : q.kind.startsWith('branch') ? ':' + q.len : ''}${q.x < -60 ? ' L' : q.x > 60 ? ' R' : ' C'}`).join('|');
+    const like = (dy) => w.platforms.filter((q) => q !== gate && Math.abs(q.y - (gate.y - dy)) < 50).map((q) => `${q.kind}${q.kind === 'cloud' ? ':' + q.cloud + ':' + q.size : q.kind.startsWith('branch') ? ':' + q.len : ''}${q.kind === 'chandelier' || q.kind === 'ribbon' ? ' C' : q.x < -60 ? ' L' : q.x > 60 ? ' R' : ' C'}`).join('|');      // (what hangs on the chain or the braid is in the middle wherever its sway has it just now: up to 115 px up there)
     const above = w.platforms.filter((q) => q.y > gate.y + 100);
     return { entered, place: w.placeName, said, gateStays: w.platforms.includes(gate), hearts: pl.hearts, likes: [200, 330, 460, 590, 720].map(like), above: above.length, aboveKinds: [...new Set(above.map((q) => q.kind))].join() };
   });
@@ -131,16 +134,16 @@ const through = async (query, name) => {
   return { before, after };
 };
 {
-  const out = await through('at=1700&spawn=gate&weather=clear', 'sky_in');
-  check('outside at 1700 m: a gate, a cloud opposite its landing', !out.before.none && out.before.place === 'outside' && out.before.m >= 1700 && out.before.opposite.join() === 'cloud', out.before);
+  const out = await through('at=3100&spawn=gate&weather=clear', 'sky_in');
+  check('outside at 3100 m: a gate, a cloud opposite its landing', !out.before.none && out.before.place === 'outside' && out.before.m >= 3100 && out.before.opposite.join() === 'cloud', out.before);
   check('through it he is inside (in a room behind the door, whose name is said, and in the dark rooms that the lights are out), on the same landing, no heart lost, the tower\'s rows above him',
     out.after.entered && out.after.place === 'inside' && /^The [a-z ]+$/.test(out.after.said[0]) && out.after.said.slice(1).every((t) => t === 'The lights are out!' || t === 'Boost refilled!') && out.after.gateStays && out.after.hearts === 3 && out.after.above >= 3 && !/cloud|skyLantern|balcony|stork/.test(out.after.aboveKinds), out.after);
   check('and what was under him is its like in there: a cloud at a side a ledge on that side (a wide one a long ledge), a cloud in the middle a chandelier, a balcony a gallery, a sky lantern nothing',
     out.after.likes.join(';') === 'branchL:normal L;chandelier C;branchR:long R;gallery L;', out.after.likes);
 }
 {
-  const out = await through('place=inside&at=1700&spawn=gate', 'sky_out');
-  check('inside at 1700 m: a gate, a ledge opposite its landing', !out.before.none && out.before.place === 'inside' && out.before.m >= 1700 && /^branch[LR]$/.test(out.before.opposite.join()), out.before);
+  const out = await through('place=inside&at=3100&spawn=gate', 'sky_out');
+  check('inside at 3100 m: a gate, a ledge opposite its landing', !out.before.none && out.before.place === 'inside' && out.before.m >= 3100 && /^branch[LR]$/.test(out.before.opposite.join()), out.before);
   check('through it he is outside, above the trees ("Above the trees" is said), the sky\'s rows above him',
     out.after.entered && out.after.place === 'outside' && out.after.said.includes('Above the trees') && !out.after.said.includes('Out into the forest!') && out.after.gateStays && out.after.hearts === 3 && out.after.above >= 3 && !/branch|gallery|chandelier/.test(out.after.aboveKinds), out.after);
   check('and what was under him is its like out there, where no trunk stands to carry a branch: a ledge a cloud (a long one a wide cloud), a gallery a cloud, a chandelier a ribbon on the braid',
@@ -149,8 +152,8 @@ const through = async (query, name) => {
 // below the trees it is as it was: a branch for a ledge, the forest named
 {
   const out = await through('place=inside&at=200&spawn=gate', 'forest_out');
-  check('below the trees it is as it was: a ledge is a branch out there, a gallery a branch, and it is the wood he comes out into that is said ("The deep forest")',
-    out.after.entered && out.after.place === 'outside' && out.after.said.includes('The deep forest') && out.after.likes.join(';') === 'branchL:normal L;branchR:long R;branchL:normal L;ribbon C;', out.after);
+  check('below the trees it is as it was: a ledge is a branch out there, a gallery a branch, and it is the wood he comes out into that is said ("The bright clearing")',
+    out.after.entered && out.after.place === 'outside' && out.after.said.includes('The bright clearing') && out.after.likes.join(';') === 'branchL:normal L;branchR:long R;branchL:normal L;ribbon C;', out.after);
 }
 
 // --- a tower's stage: no gate but the door at its end ---
@@ -166,3 +169,4 @@ const through = async (query, name) => {
 await browser.close();
 console.log(errors.length ? `PAGE ERRORS: ${[...new Set(errors)].join(' | ')}` : 'no page errors');
 console.log(failed || errors.length ? `${failed} check(s) FAILED` : 'ALL OK');
+process.exit(failed || errors.length ? 1 : 0);

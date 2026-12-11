@@ -113,10 +113,11 @@ export const JOURNEY = {
   // at 700 m of old, and with a cast of three the rolls and not the budget say how many stand)], one line to a
   // balcony of Rapunzel's. Beyond the last the tier is the highest, the budget goes on rising by `beyond` with
   // every 1000 m and the rolls by `crowd`, up to `crowdMost`; `heap`: how many may stand in ten metres, from
-  // which height (flow.js `heap`).
+  // which height (flow.js `heap`). (Above the trees the sky has fewer kinds to roll than a wood, and with the
+  // rolls at 2 and 2.2 as many stood from 2200 m to 3600 m, 14 to 15 to 100 m: with these one more every 400 m.)
   curve: [[0, 0, 1, 1], [27000, 3200, 2.2, 1], [63000, 9500, 4.5, 1], [108000, 22000, 8.5, 1.1], [162000, 40000, 13, 1.3],
-    [225000, 58000, 17, 1.6], [297000, 70000, 20, 2], [378000, 70000, 23, 2.2]],
-  beyond: 2.8, crowd: 0.2, crowdMost: 3, heap: [[0, 5], [297000, 6], [460000, 7]],
+    [225000, 58000, 17, 1.6], [297000, 70000, 20, 2.6], [378000, 70000, 23, 3.2]],
+  beyond: 2.8, crowd: 0.4, crowdMost: 4.5, heap: [[0, 5], [297000, 6], [460000, 7]],
   woods: [
     // --- 1, to her first balcony: the edge of the forest. Light and open, and nobody but a few crows.
     { key: 'edge', name: 'the edge of the forest', at: 0, trees: 0, fog: 0, leaves: 0.12, canopy: 0, lights: 0,

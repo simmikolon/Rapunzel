@@ -567,6 +567,10 @@ export class Level {
     const S = this.stretchAt(y), stretch = S.id;
     if (F.wave && stretch !== this.flowStretch) { this.flowStretch = stretch; this.flowMet = false; this.flowFirst = S.room || S.k > 0; }
     if (this.flowFirst && y >= S.from + S.hush) { this.flowFirst = false; this.bank = Math.max(this.bank, 1); }
+    // (said outright, and of where a creature is, not its row: the bank alone kept those first metres empty while
+    // the budget's line ended at 16 to 100 m, and the journey's curve goes on above that; a web or a bat hangs
+    // under its ledge)
+    const hushTo = S.room ? S.from + S.hush : -Infinity;
     // (in a room nobody waits for the lead past its beginning: its arcs are too short for 30 m of that)
     const quiet = !!F.wave && (!!P.intro || (!this.flowMet && !P.breather && !S.room && y - S.from < F.wave.meetBy));
     const hold = quiet ? F.hold[0] : lerp(F.hold[0], F.hold[1], clamp(y / (this.curved ? JOURNEY.holdTop : F.holdTop), 0, 1));
@@ -593,7 +597,7 @@ export class Level {
     const gone = new Set();
     for (const c of cands) {
       // (in a stretch's quiet beginning only its lead stands: he is met alone)
-      if (this.bank >= 1 && (!heap || near.length < heap) && (quiet ? c.lead : c.cast || (full && c.e.kind !== this.flowLast))) { this.bank -= 1; this.flowLast = c.e.kind; near.push(y); if (c.lead) this.flowMet = true; }
+      if (c.e.y >= hushTo && this.bank >= 1 && (!heap || near.length < heap) && (quiet ? c.lead : c.cast || (full && c.e.kind !== this.flowLast))) { this.bank -= 1; this.flowLast = c.e.kind; near.push(y); if (c.lead) this.flowMet = true; }
       else gone.add(c.e);
     }
     if (gone.size) for (let i = es.length - 1; i >= n0; i--) if (gone.has(es[i])) es.splice(i, 1);

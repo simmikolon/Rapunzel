@@ -232,6 +232,13 @@ slower pace: the birches from 1080 m, the trees' end at 1605 m, the
 evening sky from about 1850 m, night at 2250 m. A tower's stage is
 still built at its theme's height and looks as its zone does here.
 
+And again (on `gameplay/endless-progression`, 2026-12-11; section 7,
+the endless climb's progression; `docs/plans/endless-progression.md`):
+the forest is 25 woods in five chapters, one to each climb up to one
+of Rapunzel's first five balconies, the birches above them up to her
+sixth (2957 m), and only there the sky; who is met, which power-ups
+hang and which weather comes are added a chapter at a time.
+
 1. **Forest floor, 0 to 120 m** (✅ as is): crows, spiders, ribbons and
    branches, fireflies, kept light.
 2. **Deep forest, 120 to 250 m** (in progress): ✅ squirrels on branches
@@ -994,6 +1001,74 @@ is a pool to draw from, not a promise.
   set piece of its own yet (a fallen trunk across, a hollow tree, a
   swarm of fireflies to boost through); the sky above 1605 m is as
   it was and wants the same treatment.
+- ✅ The endless climb's progression: a tower at a time
+  (`web/src/journey.js` JOURNEY `chapters`, `curve`, `powers`,
+  `storms`, `rooms`, `spare`, woodWeather; `spells.js` SPELLS.roll;
+  `level.js` spellRoll, GREATWEB, spawnGreatWeb; on
+  `gameplay/endless-progression`, built 2026-12-11, not merged; the
+  plan with its tables is `docs/plans/endless-progression.md`).
+  Simon: the endless mode begins with everything at once, the player
+  is overwhelmed and nothing new comes later. A tower, the climb up
+  to one of Rapunzel's balconies, is to add a little each: the first
+  simple, no power-up and one enemy at the most; the second with the
+  super jump and one more kind; then more with every tower. The
+  forest is the main part and is to last longer; the weather comes
+  in over the first towers, a storm late; the games in between by
+  chance, the frog's and the squirrel's always in the forest; what
+  was made for one of them (the great webs) in the plain tower too;
+  and the difficulty must never stand still. Asked how far the
+  forest reaches, he chose her sixth balcony (2957 m). So the
+  journey is 25 woods of 90 m in five chapters of 3, 4, 5, 6 and 7
+  woods, each ending at one of her balconies, the birch wood above
+  them up to her sixth, and the sky from there. Tower 1 (to 258 m:
+  the edge of the forest, the old oaks, the bright clearing) has
+  crows and nothing else: no power-up, no door, clear weather,
+  nothing short and nothing that crumbles, more rows with a branch
+  at either side. Tower 2 (to 617 m: the acorn wood, the lantern
+  wood, the deep forest, the falling leaves) adds the squirrel, the
+  magpie, the super jump (two or three of it) and the golden hour.
+  Tower 3 (to 1065 m: the misty wood, the rainy wood, the mossy
+  giants, the sunny glade, the twilight wood): the spider, the
+  witch's apprentice, the bat; the feather and the magnet; the
+  first rain, in a wood that always has it; the first door (from
+  645 m), behind it only the hall, the kitchen and the greenhouse.
+  Tower 4 (to 1605 m: the whispering wood, the bramble thicket, the
+  witch's wood, the cobweb wood, the winter wood, the high wood):
+  the wisp, the hedgehog, flocks, the witch herself (from 1260 m),
+  great webs between the trees; the star; a wood in which it always
+  snows; the other rooms but the dark ones. Tower 5 (to 2238 m: the
+  imps' wood, the watchful wall, the stormy wood, the old keep, the
+  dark wood, the autumn wood, the last oaks): the imp, the window
+  guard, the witch's scissors, the gargoyle; the cloak; the first
+  storm, a wood's own at 1800 m, and storms by their clock only
+  from 1890 m; the dark rooms. Tower 6 (to 2957 m): the birches,
+  balconies with guards and flowerpots, the trees thinning out from
+  about 2700 m and ending at 2955 m. From there the sky as it was
+  (the evening at about 3280 m, night at 3820 m), storms more
+  often, and a heart on every second rest's floor only. How hard a
+  height is has a curve of its own, one line to a balcony
+  (`curve`): by which tier of old its rows are built, how many
+  creatures stand to 100 m (1 at the lawn, 2.2 at 270 m, 4.5, 8.5,
+  13, 17, 20 at 2970 m, 23 at 3780 m, and 2.8 more with every
+  1000 m beyond), and how much likelier a creature is rolled into a
+  row (up to three times); ten metres hold five creatures, six from
+  the sky, seven from 4600 m. The games in between are rolled
+  (`SPELLS.roll`): none at her first balcony, from her second with
+  a chance of 0.7 and for certain after a balcony without one; in
+  the forest the squirrel's, the frog's and the son's out of a
+  shuffled bag, never the same twice running; in the sky the
+  fairy's, for certain at her sixth; a table in the roll's place
+  still works (`SPELLS.at`). A great web hangs beside the braid
+  over a ribbon's row now and then, in the cobweb wood most of all
+  (`?spawn=greatweb`). `tools/checks/journey.mjs`, `cast.mjs`,
+  `waves.mjs`, `spell.mjs`; the numbers in the decision log
+  (2026-12-11).
+  🔜 open: nothing of it was played (the plan counted, the bots,
+  still pictures); the bots know no wind, so the stormy wood and
+  the storms from 1890 m are unmeasured; a good bold bot still
+  reaches the simulator's cap, so nothing measures the tower above
+  3800 m; the sky has one game in between only, the fairy's; the
+  evening and the night are seen by few climbs now.
 - ✅ crow, ✅ spider, ✅ witch (dodge; deflected by a boost).
 - ✅ squirrel: sits on a healthy branch nibbling an acorn, patrols it,
   dashes at the prince when he comes within reach (chirp and "!"). Landing
@@ -3082,6 +3157,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The witch's spell, sleep, and the good fairy who catches him | `SPELLS.fairy` in `src/spells.js` (`?spell=fairy` or `TUNE='{"spells":{"force":"fairy"}}'`: at every balcony; in the table at her sixth, `SPELLS.at`): 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m); `catch`: the cushion 208 px wide (`w`; `KIND.cushion` in `src/platforms.js`), the picture follows the sleeper 620 px over its lower edge (`offset`; 520 else) and the cushion keeps 400 px over it (`at`), so he comes down 220 px short of a throw's top and a catch is some 430 px higher than the last; the cushion begins 290 px over the floor the spell is cast on (`start`), goes up no faster than 1400 px/s and never nearer under his feet than 80 px (`rise`, `clear`), its middle no further than 292 px from the picture's (`lim`), steered as the prince is (`MOVE_SPEED` 560 px/s, tilt 820); the fairy's feet 250 px under its top (`under`); he drifts on in his sleep, 130 px/s of his own way in every throw (`drift`: the way he was going, and come down slower to the side than 40 px/s, `still`, toward the picture's middle; 161 px in a throw's 1.24 s, where the cushion's end is 104 px out), and a landing off the cushion's middle adds to it, 340 px/s at its end, which no throw exceeds (`aim`): straight up 40 px out on the side he comes from, back beyond that; a miss when his feet are 320 px under it (`miss`); her sparkle where he will come down from 0.5 s before (`mark`); her word at every seventh catch (`every`, `lines`; `oops` after a miss, `off` at the last); the suns' lane no further than 210 px from the middle, 70 to 170 px to the side from row to row, turning with a chance of 0.3 (`lane`, `sway`, `turn`); a small cloud in a row's lane with a chance of 0.22 in the sky, none in the first three rows (`cloud`, `cloudFrom`); a heart 0.34 and 0.67 of the way up if he is missing one (`hearts`); a z from him every 0.9 s (`z`). Rows 520 px apart at the most (`row`), 5 suns to a row (`suns`), a crow between two rows from the fourth on with a chance of 0.3, 70 to 120 px/s (`crowFrom`, `crow`, `crowSpeed`); a catch gives back 0.34 of a charge (`refill`); no life at its end (`life` false); the card 0.5 s in, until two catches, or after 9 s (`card`). The sleeper: `FIGURES.sleeper` in `src/player.js` (the prince's jump; `adrift`: turned back 64 px before the picture's edge with 0.85 of his way, 130 px/s at the least; `wand`). The scenes: `SLEEP` in `src/finale.js` (the cast: he nods off 0.45 s after her word and hops off the balcony 1.0 s after it, `nod`, `off`; the fairy comes into the picture from 0.5 s before the tower stands and is under him 0.55 s after, `come`, and says so from 0.45 to 1.3 s, `got`; he is the round's own 1.3 s after the tower stands, `back`, on a throw of 900 px/s from her cushion, `toss`; the rescue: he snores for 1.0 s, `snore`, her "Oh!" from 0.15 to 1.15 s, the tickle 0.9 s, `tickle`, a breath of 0.3 s before the sneeze, `choo`, "A-CHOO!" for 0.9 s, `sneeze`; the fairy glides to 290 px beside the balcony and 150 px under its floor in 0.7 s, `spot`, `glide`, says goodbye from 0.9 to 2.0 s after the witch has come and is off at 1.7 s, `bye`, `go`; all that follows is 2.4 s later than in `AGAIN`, `wait`) and `SLEEP_LINES` (three lines each for the witch's word, Rapunzel's call, the fairy's "I've got you!", Rapunzel's "Is he ASLEEP?!", her word for him awake, the witch's scolding and the fairy's goodbye). The bots: `CATCHER` in `dev/sim.js` (how far off the sparkle a kid's and a good bot's cushion may be, 38 and 12 px; a crow seen 900 px above, dodged within 200 px) |
 | The witch's spell, an acorn, and the squirrel in its hollow tree | `SPELLS.squirrel` in `src/spells.js` (`?spell=squirrel` or `TUNE='{"spells":{"force":"squirrel"}}'`: at every balcony among the trees; in the table at her second, `SPELLS.at`): cast only where trees stand all the way up it (`forest`), 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m); none of its rows is built (`floors` 0, no suns, no crows). `hollow`: the shaft 192 px from its middle to a wall (`half`; `CHIMNEY.half`), the squirrel's middle 162 px from the shaft's on a wall (`at`), 96 px high (`tall`; `FIGURES.squirrel` in `src/player.js`, a `runner`); it runs up at 390 px/s at the hollow's foot and 460 px/s at its top (`speed`; 300 and 370 until Simon had played it), up to pace in 0.9 s (`start`); a leap takes 0.3 s and keeps 0.9 of its pace up (`leap`, `air`), 44 px over its line in the middle (`arc`); a press in a leap's last 0.14 s is the next leap (`buffer`); a side held further than 0.45 is a press (`steer`); the picture has its feet 300 px over its lower edge (`offset`; 520 else); it begins 70 px over the floor and nothing is in its way for 1000 px (`foot`, `clear`); from the top of one thing to the foot of the next 430 px at the foot and 320 px at the top, ± 40 (`gap`, `jitter`); the next thing on the same wall with a chance of 0.3 (`same`); the first 4 are beetles that sit still (`easy`); beetle, woodpecker, resin by weights of 5, 4, 3, never the same twice running but a beetle (`forms`), no woodpecker before 0.12 of the way up and no resin before 0.25 (`since`); a beetle walks 80 to 220 px up from its place and back at 50 to 90 px/s, and hurts 44 px from the wall, 60 px high (`beetle`); a woodpecker knocks when the squirrel is 800 px under it, its beak is through 0.85 s later, 96 px into the shaft and 40 px high, for 1.5 s, and back for 0.6 s (`pecker`); resin stands 36 px out and is 100 px high, 3 taps tear it, held 1.8 s the beak comes (`resin`); 3 owls 680 px apart, the last 620 px under the way out, one of them asleep; awake one sees the squirrel 1000 px under it, makes for its wall 600 px under it, across in 0.4 s, and hurts 84 px from the wall, 92 px over its stub (`owl`); acorns in rows of 3, 84 px apart, where a leap is due, and with a chance of 0.4 between two things on the same wall with 150 px of room, taken within 58 px, a sun each; a heart 0.36 and 0.68 of the way up if he is missing one (`acorns`); the way out 320 px under the sub-stage's last floor, the trunk's broken top 560 px over it (`top`, `rise`); the picture goes over into the day in 0.3 s (`out`); the hollow's back goes by at 0.86 of the pace (`depth`); its word at every ninth leap (`every`, `lines`; `ouch` when hit); no life at its end (`life` false); the card 0.6 s in, until two leaps, or after 9 s (`card`). The scenes: `ACORN` in `src/finale.js` (the cast: the witch speaks to the tower 0.6 s later than in `AGAIN`, `more`; he is an acorn 0.3 s after her word and on the rail 0.7 s after it, `turn`, `up`; the squirrel leaps in from 0.85 to 1.35 s, `come`, says "Mine!" from 1.4 to 2.4 s, `mine`, has him at 1.75 s and is off the rail at 2.3 s, `grab`, `off`; when the tower stands it sits for 0.95 s, `back`, runs for its tree in 0.75 s, `run`, and the picture goes dark over the last 0.4 s, `dusk`; the rescue: out of the light in 0.45 s, `dawn`; Rapunzel's "Oh!" from 0.15 to 1.25 s, her offer from 1.3 to 2.3 s, "Deal!" from 2.35 to 3.15 s, the trade at 2.55 s, the nut and the acorn 0.35 s in the air, the prince down 0.25 s later, `oh`, `swap`, `deal`, `trade`, `fly`, `drop`; the squirrel's goodbye from 0.3 to 1.3 s after the witch has come, off at 1.0 s, `bye`, `go`; all that follows is 2.9 s later than in `AGAIN`, `wait`) and `ACORN_LINES` (three lines each for the witch's word, the squirrel's "Mine!", Rapunzel's call, her "Oh!", her offer, "Deal!", her word for the prince, the witch's scolding and the squirrel's goodbye). The bots: `LEAPER` in `dev/sim.js` (a kid leaps 200 px under what is on its wall and a good bot 240 px, the thumb up to 90 and 30 px off, `near`, `slip`; a cautious one 50 px sooner; away from an owl on its wall within 330 px) |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
+| The endless climb's progression (on `gameplay/endless-progression`) | `JOURNEY` in `src/journey.js`: 25 woods in chapters of 3, 4, 5, 6 and 7 (`chapters`), each chapter ending at one of Rapunzel's balconies; `upper.treeline` 295500 px (the trees end at her sixth balcony; `upper.at` 26500, the height of old the birches begin with); `curve`, a line to a balcony, [height px, the height of old whose tier the rows are built by, creatures to 100 m, how much likelier a creature is rolled]: [0, 0, 1, 1], [27000, 3200, 2.2, 1], [63000, 9500, 4.5, 1], [108000, 22000, 8.5, 1.1], [162000, 40000, 13, 1.3], [225000, 58000, 17, 1.6], [297000, 70000, 20, 2], [378000, 70000, 23, 2.2]; beyond it 2.8 creatures more to 100 m with every 1000 m (`beyond`) and the rolls 0.2 likelier (`crowd`, up to `crowdMost` 3); `heap`, how many stand in ten metres: 5, 6 from 297000 px, 7 from 460000 px; `witchFrom` 126000; `doorsFrom` 64500; `rooms`: the gentle three up to 108000 px, the dark ones from 162000 px, ghosts and guards in a room from 108000 px, the hand in the hatch from 162000 px; `powers`, how much further apart than `POWER_EVERY` the power-ups hang: 1.5, 1.2 from 63000 px, 1 from 108000 px; `storms`: none by the clock below 189000 px, the calm between two 80 to 130 s, 50 to 100 s from 297000 px, 35 to 70 s from 378000 px; `spare`: from 297000 px a heart on every second rest's floor only; a wood's `weather` may be `snow` or `storm` now (the winter wood, the stormy wood: 1, as the rainy wood's rain). `SPELLS.roll` in `src/spells.js`: `from` 1, `chance` 0.7, `forest` the squirrel, the frog, the son, `sky` the fairy (`SPELLS.at` null is the roll; a table there, or `TUNE='{"spells":{"at":[null,"squirrel","son","frog",null,"fairy"]}}'`, is the order of old). `GREATWEB` in `src/level.js`: `share` 0.3 (times the wood's `greatweb`: 1 in the cobweb wood, 0.3 to 0.5 in four others and among the birches), over a ribbon's row with 330 px or more above it (`gap`), 40 px beside the braid (`x`), its toss 1400 px/s (`toss`) |
 | The endless tower's journey | `JOURNEY` in `src/journey.js` (`on` false, `?journey=0` or `TUNE='{"journey":{"on":false}}'`: the scenery by the height, as it was): twelve woods of 9000 px (`stretch`), one going over into the next in its last 1500 px (`rest`); a wood's row says its sky's height of old (`at`), trees, air, who lives in it (`mul`), who comes in with it (`debut`), weather and wall; the witch herself from 270 m (`witchFrom`); above the woods the tower of old from 265 m on (`upper.at`) at a pace that ends the trees at 1605 m (`upper.treeline`): 0.37 of a metre of old to a metre; what the rows are built of goes with the journey (`built`) |
 | The towers in the menu | `TOWERS.menu` in `src/stages.js` (false since 2026-12-08: the endless climb is the one mode, the screen behind PLAY has no switch, and a kept choice of the towers is not read; true: the switch ENDLESS / TOWERS is back and kept). `PICTURE_TOP` in `src/title.js` (1200 m: how high the endless climb's picture reaches until he has been higher) |
 | Sky / light keyframes | floor 0, deep forest 120, dawn at the windows 250, open sky 400, sunset 550, night 700 m |
@@ -11009,3 +11085,126 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   with the sky about him, whether the fairy's game is too far up
   for most climbs to see it, and whether the sky under a weather
   should be mixed with the day's as its table means.
+- **2026-12-11: The endless climb's progression: a tower at a time**
+  (`gameplay/endless-progression`, not merged; `web/src/journey.js`
+  `chapters`, `curve`, `powers`, `storms`, `rooms`, `spare`,
+  woodWeather, hardAt, budgetAt, crowdAt, heapAt, powerGap, stormCalm;
+  `spells.js` SPELLS.roll, spellRolled; `level.js` curved, flowRate,
+  spellDue, spellRoll, spellCast, GREATWEB, spawnGreatWeb, pickPower,
+  pickVisit; `world.js` stepStorm, giveRest; `weather.js` frontAt;
+  `dev.js` `?spawn=greatweb`; the plan with its tables is
+  `docs/plans/endless-progression.md`).
+  Simon, with a list he had written down: the endless mode begins
+  with everything at once, there is no build-up, the player is
+  overwhelmed, and nothing new comes later. A tower (the climb up to
+  one of Rapunzel's balconies) at a time: the first simple, with no
+  power-up, none or one enemy and a simple lay of branches; the
+  second slowly more, one simple power-up (the super jump), one more
+  kind of enemy, not dense, and longer; then more with every tower.
+  The games in between with no fixed order, by chance, the frog's
+  and the squirrel's always in the forest. The forest as the main
+  part, longer, built up slowly, its full state played for a long
+  time with changes. Weather over the first towers and not from the
+  start, a storm late. The difficulty never standing still. And
+  what was made for one figure (Lord Springalot's great webs) in
+  the plain tower too.
+  - **Measured first, on `master`.** As played (three lives, doors
+    open, 40 runs): a cautious kid's bot is hit 1.2 times in its
+    first 100 m and loses its first life at 138 m (median height
+    575 m), a bold kid at 153 m (495 m), a good cautious run at
+    586 m (2695 m). Built ahead on 12 seeds, the climb to her first
+    balcony has six kinds that bite, 4.4 of them to 100 m, three
+    power-ups of all five kinds, a door from 120 m, and the first
+    storm 35 to 60 s into the round whatever the height. So his
+    list is what the numbers say.
+  - **Put to him, and his choice.** A table of what each tower
+    adds, her balconies where they stand, and one question, how far
+    the forest reaches: her fifth balcony was recommended, he chose
+    her sixth (2957 m). Built with a free hand from there.
+  - **Built.** The journey is 25 woods of 90 m in five chapters (3,
+    4, 5, 6, 7 woods), a chapter to each of her first five
+    balconies, the birches above them to her sixth, the sky from
+    there (the catalogue's entry has who comes in with which
+    tower). How hard a height is has a curve of its own with a line
+    to a balcony: the tier of old by which the rows are built, the
+    creatures to 100 m, and how much likelier a creature is rolled
+    (the tiers of old end at 700 m, and with a cast of three or
+    four the rolls and not the budget said how many stand: without
+    the last column the upper chapters came out thinner than on
+    `master`). A wood has its weather, three of them for certain
+    (rain at 720 m, snow at 1440 m, a storm at 1800 m), and the
+    storms' clock is held below 1890 m. The games in between are
+    rolled, from her second balcony, a bag of three in the forest
+    and the fairy's in the sky. A great web hangs beside the braid
+    now and then, from the cobweb wood on.
+  - **By the plan, 12 seeds.** Who bites to 100 m, tower by tower:
+    1.6, 3.7, 6.5, 9.5, 12.5, 14.2, then 15.1 (to 3770 m) and 16.9
+    (to 4560 m); on `master` 4.4, 7.7, 10.2, 12.7, 13.3, 15.1. First
+    met: the crow at 92 m, the squirrel 288 m, the magpie 362 m, the
+    spider 630 m, the apprentice 737 m, the bat 810 m, the wisp
+    1082 m, the hedgehog 1170 m, a great web 1372 m, the imp 1620 m,
+    the window guard 1714 m, the gargoyle 1890 m, a balcony's guard
+    2251 m, a flowerpot 2371 m; the super jump at 271 m, the feather
+    632 m, the magnet 662 m, the star 1131 m, the cloak 1656 m.
+    Power-ups to 100 m: 0, 0.8, 1.0, 1.2, 1.1, 1.2. The spells on 40
+    seeds: none at her first balcony, one at her second in 26
+    climbs, at her third in 37, her fourth 25, her fifth 35, the
+    fairy's at her sixth in all 40.
+  - **By the bots, as played** (three lives, doors open, 40 runs,
+    to 3800 m; `master`, then the branch): a cautious kid 575 m,
+    then 1015 m, the first life lost at 138 m, then 329 m, hits in
+    the first 100 m 1.2, then 0.33; a bold kid 495 m, then 1050 m
+    (153 m, 298 m); a good cautious run 2695 m, then 3305 m (586 m,
+    1304 m), where 23 of its 40 runs end at the simulator's clock
+    and not at a last life (11 before); a good bold run at the cap
+    both times (38 runs, 39), its first life lost at 1851 m, then
+    2025 m. Hits to 100 m in bands of 400 m, a good bold run: 0.35,
+    0.48, 0.60, 0.72, 0.74, 1.05, 0.96, 0.81, 1.17, 0.86, then
+    0.12, 0.28, 0.51, 0.68, 0.66, 0.70, 0.84, 0.79, 0.99, 1.08 (a
+    band with a game in between in it reads lower). So the
+    beginning is far gentler, it rises all the way, and from her
+    sixth balcony it is as hard as it was up there. A kid's spells:
+    37 cast in 40 runs (the squirrel 17, the frog 10, the son 10),
+    all climbed, 0.08 lives lost in one. Nothing here measures the
+    tower above 3800 m (the cap, and the simulator's clock), and
+    the bots know no wind: the stormy wood and the storms from
+    1890 m are in none of it.
+  - **The baselines, set anew on purpose** (one life, no doors).
+    `outside_good` is measured to 3000 m now, the whole forest (it
+    was 1500 m, the cap that half its runs reached): median 1866 m
+    (on `master` to 3000 m: 1403 m), hits 0.48 to 100 m (0.68), 6
+    runs at the cap (3). `outside_kid`: median 329 m (133 m), 100 m
+    reached by 85 % (55 %), hits 0.91 (1.39), falls 34 of 40
+    deaths (32: the kid's bot falls, it was and is its way of
+    ending; 6 of them in the first 100 m, 17 before).
+    `outside_sky` is measured from 3000 m to 3700 m (it was 1650 m
+    to 2300 m, which is forest now): median 3402 m, hits 1.05
+    (0.91 in the sky of old). The two inside reports are the same.
+  - **The checks.** `journey.mjs` is the new table's (25 woods, the
+    chapters, the curve, power-ups, doors, great webs, the three
+    woods with a weather for certain, a picture of each wood);
+    `cast.mjs` and `waves.mjs` take the budget and the peaks from
+    the curve; `spell.mjs` has the roll's rule in the plan and in
+    the simulator; `frog.mjs`, `catch.mjs` and `squirrel.mjs` set
+    the table of old for what they step by hand; `rapunzel.mjs`
+    has five balconies in the forest; the creatures' checks whose
+    heights moved start higher (`apprentice.mjs`, `imp.mjs`,
+    `magpie.mjs`, `gargoyle.mjs`, `christmas.mjs`, `music.mjs`).
+    A mistake of the branch found by them and mended: the storm's
+    clock, held and let go where the journey has no say, read a
+    span that was not there. Two waits made longer, nothing in the
+    game: a landing on her balcony put from below can take the
+    floor's bounce first (`spell.mjs`, `frog.mjs`, `squirrel.mjs`
+    wait five seconds, as `catch.mjs` did), and the three clouds of
+    a floor in the sky reach to within 82 px of the picture's edge
+    (`catch.mjs` asked for 80).
+  Seen in still pictures of a headless browser only (every wood a
+  few metres above its foot; the same heights on `master` and on
+  the branch); not played, not seen moving, nothing heard. His to
+  say after playing: whether tower 1 is too plain for somebody who
+  climbs it again and again, the order in which things come in,
+  the three woods with a weather for certain (a storm that begins
+  and ends with a wood), how often a great web hangs and whether
+  it is a hazard or a nuisance, the games in between by chance and
+  that the sky has only the fairy's, and how fast it rises beyond
+  her sixth balcony.

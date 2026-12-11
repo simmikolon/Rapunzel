@@ -123,6 +123,7 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
   if (spawn === 'dark' && world.place.inside) world.level.nextDarkY = y + 500;          // the lights go out five metres above the start
   else if (world.level.nextDarkY < y + 2500) world.level.nextDarkY = y + 2500 + world.level.rngDark.range(0, 6000);   // not on top of the start (a dark stretch that was due below it)
   if (spawn === 'gate') world.level.nextGateY = y + 100;                               // the first row above the start is a gate's
+  else if (world.level.forceVisit) world.level.nextGateY = y + 2500;                   // ?visit=kitchen: its door a little above the start, also below the journey's first door (journey.js `doorsFrom`)
   else world.level.nextGateY = Math.max(world.level.nextGateY, y + 2500);              // not on top of the start
   const vault = /^vault(\d)?$/.exec(spawn);
   if (vault && world.place.inside) { world.level.nextVaultY = y + 100; if (vault[1]) world.level.forcePlan = +vault[1] - 1; }   // the first row above the start has a golden door
