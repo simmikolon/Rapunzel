@@ -2,7 +2,7 @@
 // pickVisit; world.js switchPlace, onVisitEnd, atVisitEnd), in the browser.
 // The plan, walked on fixed seeds from the lawn to 6000 m through every door: a door from outside leads into a
 // room and its name is said; which room, a shuffled bag says (ten of them, none again before all have been,
-// never the same twice running; below 1080 m only the gentle three, the dark rooms from 1620 m on, as the
+// never the same twice running; below 900 m only the gentle three, the dark rooms from 1440 m on, as the
 // journey's chapters say, journey.js `rooms`; the first door stands from 645 m); a room is its
 // zone and its painter's floor at whatever height it stands, and its own creature lives in it and nowhere else;
 // no door leads out on the way; it is a stretch of its own, whatever height its door stands at (its length
@@ -44,7 +44,7 @@ const start = async (page) => {
 const shot = async (page, name) => { await page.waitForTimeout(200); await page.screenshot({ path: `${OUT}/visits_${name}.png` }); };
 const m = (px) => Math.round(px / 100);
 // what is said of doors and rooms (a round that runs also says the 100 m marks and names whom he meets first)
-const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|Last life/.test(t));
+const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|Boost refilled|lives left|Last life/.test(t));
 
 // --- the plan ---
 // The endless tower from the lawn to `top` px on `N` seeds, through every door (no flocks and no braid cuts:
@@ -114,7 +114,7 @@ const walk = (page, N, top, { vaults = false } = {}) => page.evaluate(({ N, top,
 }, { N, top, vaults });
 
 const THEMES = ['hall', 'guards', 'library', 'belfry', 'dark', 'greenhouse', 'kitchen', 'parlour', 'potions', 'observatory'];
-const GENTLE = ['hall', 'kitchen', 'greenhouse'], GENTLE_TO = 108000, DARK_FROM = 162000;      // (journey.js `rooms`: which rooms the journey's chapters have behind their doors)
+const GENTLE = ['hall', 'kitchen', 'greenhouse'], GENTLE_TO = 90000, DARK_FROM = 144000;      // (journey.js `rooms`: which rooms the journey's chapters have behind their doors)
 const ZONE = { hall: 'the hall', guards: 'the guard rooms', dark: 'the guard rooms', library: 'the library', belfry: 'the belfry', greenhouse: 'the greenhouse', kitchen: 'the kitchen', parlour: 'the parlour', potions: 'the potion room', observatory: 'the observatory' };
 const NAME = { ...ZONE, dark: 'the dark rooms' };
 const FLOOR = { hall: 'hall', guards: 'guards', dark: 'guards', library: 'library', belfry: 'belfry', greenhouse: 'greenhouse', kitchen: 'kitchen', parlour: 'parlour', potions: 'potions', observatory: 'observatory' };
@@ -137,9 +137,9 @@ const N = 6, TOP = 600000;
     for (let i = 1; i < keys.length; i++) if (keys[i] === keys[i - 1]) twice.push({ seed: t.seed, i, key: keys[i] });
     for (const r of t.rooms) { if (r.from < GENTLE_TO && !GENTLE.includes(r.key)) lowBad.push({ seed: t.seed, m: m(r.from), key: r.key }); if (r.key === 'dark' && r.from < DARK_FROM) darkBad.push({ seed: t.seed, m: m(r.from) }); }
   }
-  check('the bag: every ten rooms of a tower are the ten, each once (none again before all have been), and never the same twice running',
-    bags.length >= N && bags.every((n) => n === 10) && twice.length === 0 && whole.every((r) => THEMES.includes(r.key)), { tens: bags, twice, first: towers.map((t) => t.rooms.slice(0, 4).map((r) => r.key).join(' ')) });
-  check('below 1080 m only the gentle three (hall, kitchen, greenhouse), and the dark rooms only from 1620 m on',
+  check('the bag: every ten rooms of a tower are the ten, each once (none again before all have been; nine where the dark rooms could not be yet, below 1440 m), and never the same twice running',
+    bags.length >= N && bags.every((n) => n >= 9) && twice.length === 0 && whole.every((r) => THEMES.includes(r.key)), { tens: bags, twice, first: towers.map((t) => t.rooms.slice(0, 4).map((r) => r.key).join(' ')) });
+  check('below 900 m only the gentle three (hall, kitchen, greenhouse), and the dark rooms only from 1440 m on',
     lowBad.length === 0 && darkBad.length === 0 && whole.filter((r) => r.from < GENTLE_TO).length >= N && whole.some((r) => r.key === 'dark'), { low: whole.filter((r) => r.from < GENTLE_TO).map((r) => `${m(r.from)} m ${r.key}`).slice(0, 8), lowBad, darkBad, dark: whole.filter((r) => r.key === 'dark').map((r) => m(r.from)) });
   const counts = Object.fromEntries(THEMES.map((k) => [k, whole.filter((r) => r.key === k).length]));
   check('and each of the ten comes about as often as the others', Math.min(...Object.values(counts)) >= N && Math.max(...Object.values(counts)) <= Math.min(...Object.values(counts)) + N, counts);
@@ -147,8 +147,8 @@ const N = 6, TOP = 600000;
   const wrong = whole.filter((r) => r.zones.length !== 1 || r.zones[0] !== ZONE[r.key] || r.floorKey !== FLOOR[r.key] || r.name !== NAME[r.key]);
   const high = whole.filter((r) => r.key === 'hall' && r.from > 100000).length, low = whole.filter((r) => OWN_ROOMS().includes(r.key) && r.from < GENTLE_TO).length;
   function OWN_ROOMS() { return Object.values(OWN); }
-  check('a room is its zone and its painter\'s floor wherever it stands: the hall above 1000 m, the witch\'s rooms (her kitchen, her greenhouse) below 1080 m',
-    wrong.length === 0 && high >= 1 && low >= 3, { wrong: wrong.slice(0, 4).map((r) => ({ key: r.key, zones: r.zones, floor: r.floorKey })), hallAbove1000: high, witchRoomsBelow1080: low });
+  check('a room is its zone and its painter\'s floor wherever it stands: the hall above 1000 m, the witch\'s rooms (her kitchen, her greenhouse) below 900 m',
+    wrong.length === 0 && high >= 1 && low >= 3, { wrong: wrong.slice(0, 4).map((r) => ({ key: r.key, zones: r.zones, floor: r.floorKey })), hallAbove1000: high, witchRoomsBelow900: low });
   const astray = [], met = {};
   for (const r of whole) for (const k of r.enemies) if (OWN[k]) { if (OWN[k] !== r.key) astray.push({ kind: k, in: r.key }); else met[k] = (met[k] || 0) + 1; }
   const outOwn = towers.flatMap((t) => t.outside.filter((k) => OWN[k]));
@@ -197,15 +197,15 @@ const N = 6, TOP = 600000;
   const badOut = whole.filter((r) => r.after.place !== 'outside' || r.after.visit || r.after.cap != null || r.after.next < 10000 || r.after.next > 16000 || r.after.darks !== 0);
   // (what is said on the way out: the place he comes out into, by its name on the endless tower's journey, journey.js:
   // one of its twenty-five woods up to 2250 m, the birch wood from there, and above the trees' end at 2955 m the sky)
-  const WOODS = ['The edge of the forest', 'The old oaks', 'The bright clearing', 'The acorn wood', 'The lantern wood', 'The deep forest', 'The falling leaves', 'The misty wood', 'The rainy wood', 'The mossy giants', 'The sunny glade', 'The twilight wood',
+  const WOODS = ['The edge of the forest', 'The acorn wood', 'The lantern wood', 'The deep forest', 'The falling leaves', 'The misty wood', 'The rainy wood', 'The mossy giants', 'The sunny glade', 'The twilight wood',
     'The whispering wood', 'The bramble thicket', "The witch's wood", 'The cobweb wood', 'The winter wood', 'The high wood', "The imps' wood", 'The watchful wall', 'The stormy wood', 'The old keep', 'The dark wood', 'The autumn wood', 'The last oaks'];
   const SKIES = ['Above the trees', 'The evening sky', 'The night sky'];
-  const saidOut = [...new Set(whole.map((r) => (r.doorY < 223000 ? 'low ' : r.doorY > 300000 ? 'high ' : 'between ') + r.after.said.join('|')))].sort();
+  const saidOut = [...new Set(whole.map((r) => (r.doorY < 205000 ? 'low ' : r.doorY > 282000 ? 'high ' : 'between ') + r.after.said.join('|')))].sort();
   const namedRight = (s) => (s.startsWith('low ') ? WOODS.includes(s.slice(4)) : s.startsWith('high ') ? SKIES.includes(s.slice(5)) : true);
   const gaps = whole.filter((r) => r.sinceLast != null).map((r) => r.sinceLast);
   check('through it he is outside again at that height, no room, the picture free, the next door planned 100 to 160 m above (and met there: none sooner than 100 m, none later than 200 m)',
     badOut.length === 0 && Math.min(...gaps) >= 10000 && Math.max(...gaps) <= 20000, { bad: badOut.slice(0, 4).map((r) => r.after), least: m(Math.min(...gaps)), most: m(Math.max(...gaps)) });
-  check('and the place he comes out into is said: a wood of the journey below 2230 m, the sky above the trees\' end', saidOut.every(namedRight) && saidOut.filter((s) => s.startsWith('low ')).length >= 6 && saidOut.some((s) => s.startsWith('high ')), saidOut);
+  check('and the place he comes out into is said: a wood of the journey below 2050 m, the sky above the trees\' end', saidOut.every(namedRight) && saidOut.filter((s) => s.startsWith('low ')).length >= 6 && saidOut.some((s) => s.startsWith('high ')), saidOut);
   // the dark rooms
   const darkRooms = whole.filter((r) => r.key === 'dark'), others = whole.filter((r) => r.key !== 'dark');
   // (a height far up the tower minus another: 90 m and 12 m but for the float's last digits)
@@ -308,13 +308,13 @@ const N = 6, TOP = 600000;
     let n = 0; while (!w.passage && n++ < 300) { w.update(1 / 120); w.enemies.length = 0; }
     const entered = !!w.passage;
     n = 0; while (w.passage && n++ < 600) w.update(1 / 120);
+    const under = w.platforms.filter((q) => q !== gate && q.y < gate.y - 30 && q.y > gate.y - 400).map((q) => q.kind);      // (read at once: a bow over the door may throw him up, and the picture with him)
     for (let i = 0; i < 40; i++) { w.update(1 / 120); w.enemies.length = 0; }
-    const under = w.platforms.filter((q) => q !== gate && q.y < gate.y - 30 && q.y > gate.y - 400).map((q) => q.kind);
     return { entered, place: w.placeName, visit: !!L.visit, cap: w.cam.cap, said: said.slice(), y: Math.round(pl.y - gate.y), gateStays: w.platforms.includes(gate), used: !!gate.used, under, next: Math.round((L.nextGateY - gate.y) / 100), above: w.platforms.filter((q) => q.y > gate.y + 100).length, hearts: pl.hearts, zone: L.zone(pl.y).name };
   });
   await shot(page, '5_outside_again');
   check('landing on the door\'s step takes him through: outside again at that height (the wood he comes out into is said), the picture free, the room\'s floor under him as two branches, the forest\'s rows above, the next door 100 to 160 m on',
-    e.entered && e.place === 'outside' && !e.visit && e.cap == null && e.said.some((t) => /^The (old oaks|bright clearing|acorn wood|lantern wood)$/.test(t)) && e.gateStays && e.under.join() === 'branchL,branchR' && e.above >= 3 && e.next >= 100 && e.next <= 160 && e.hearts === 3, e);
+    e.entered && e.place === 'outside' && !e.visit && e.cap == null && e.said.some((t) => /^The (acorn wood|lantern wood|deep forest)$/.test(t)) && e.gateStays && e.under.join() === 'branchL,branchR' && e.above >= 3 && e.next >= 100 && e.next <= 160 && e.hearts === 3, e);
   await page.close();
 }
 // a fall lower down in a room costs a life, as everywhere (the good fairy brings him back)
@@ -397,7 +397,7 @@ const N = 6, TOP = 600000;
 
 // --- the dark rooms, and a room above the trees ---
 {
-  const page = await open('at=3100&weather=clear&visit=dark');      // (above the trees: they end at 2955 m on the endless tower's journey)
+  const page = await open('at=3100&weather=clear&visit=dark');      // (above the trees: they end at 2775 m on the endless tower's journey)
   await start(page);
   const k = await page.evaluate(() => {
     const w = window.game.world, L = w.level, pl = w.player;

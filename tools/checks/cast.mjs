@@ -70,8 +70,8 @@ const read = (pl, N, top, place) => {
   const r = {};
   // the casts
   r.leads = debut.map((row, k) => !row.length || casts.filter((c) => c.k === k).every((c) => c.lead === row[0]));      // (a stretch nobody comes in with has a lead of those known)
-  r.sizes = [...new Set(casts.filter((c) => c.k < 3).map((c) => c.cast.length))].join() + ' then ' + [...new Set(casts.filter((c) => c.k >= 3).map((c) => c.cast.length))].join();
-  r.chapters = [[0, 3], [3, 7], [7, 99]].map(([a, b]) => [...new Set(casts.filter((c) => c.k >= a && c.k < b).map((c) => c.cast.length))].join()).join(' ');      // (by the journey's first chapters: three stretches, four, and the rest)
+  r.sizes = [...new Set(casts.filter((c) => c.k < (place === 'outside' ? 1 : 3)).map((c) => c.cast.length))].join() + ' then ' + [...new Set(casts.filter((c) => c.k >= (place === 'outside' ? 1 : 3)).map((c) => c.cast.length))].join();
+  r.chapters = [[0, 1], [1, 5], [5, 99]].map(([a, b]) => [...new Set(casts.filter((c) => c.k >= a && c.k < b).map((c) => c.cast.length))].join()).join(' ');      // (by the journey's first chapters: one stretch, four, and the rest)
   r.unknown = casts.filter((c) => c.cast.some((kind) => debutOf(kind) < 0 || debutOf(kind) > c.k)).length;
   r.sameLead = casts.filter((c) => c.k > 0 && c.cast.length > 1 && !(debut[c.k] || []).length && castAt(c.seed, c.k - 1).lead === c.lead).length;      // (where the cast is one kind alone, the journey's first chapter, it leads every time)
   // nobody before its stretch
@@ -104,16 +104,16 @@ const read = (pl, N, top, place) => {
   const page = await open('place=outside');
   const N = 12, top = 130000;
   const now = read(await plan(page, 'outside', N, top, true), N, top, 'outside'), old = read(await plan(page, 'outside', N, top, false), N, top, 'outside');
-  // (On the journey, journey.js, the first chapter's three woods have crows and nobody else, the second chapter's four
+  // (On the journey, journey.js, the first chapter's one wood has crows and nobody else, the second chapter's four
   // the squirrel beside them, and from the third chapter on there are enough for a cast of three.)
-  check('outside, a stretch has a cast: its lead is who comes into the tower there (on the journey a wood says who, journey.js), the crow alone in the first three stretches, two in the cast of the next four and three from the third chapter on, all of them known by then, and where nobody comes in no lead twice running',
+  check('outside, a stretch has a cast: its lead is who comes into the tower there (on the journey a wood says who, journey.js), the crow alone in the first stretch, two in the cast of the next four and three from the third chapter on, all of them known by then, and where nobody comes in no lead twice running',
     now.leads.every(Boolean) && now.sizes === '1 then 2,3' && now.chapters === '1 2 3' && now.unknown === 0 && now.sameLead === 0, { leads: now.leads, sizes: now.sizes, unknown: now.unknown, sameLead: now.sameLead });
   check('nobody stands before its stretch', now.early.length === 0, now.early.slice(0, 8));
   check('who stands is mostly the cast, the lead more than a third of them, and few stretches are without their lead', now.castShare >= 0.7 && now.leadOf >= 0.34 && now.noLead <= 0.2, { castShare: now.castShare, leadOf: now.leadOf, stretchesWithoutLead: now.noLead });
   const p = now.perStretch, mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
   // (the journey's curve, journey.js `curve`: one to 100 m at the lawn, two at Rapunzel's first balcony, four and a half at her second, eight and a half at her third)
-  check('how many stand rises with the height, stretch by stretch: nobody in the first (the edge of the forest), two or three to 100 m in the rest of the first chapter, about eight in the last five (from 810 m), never more than the curve\'s budget and a little, each third of the way more than the one before',
-    p.length === 14 && p[0] === 0 && p[1] >= 1.5 && p[2] <= 3.5 && mean(p.slice(9, 14)) >= 6.5 && Math.max(...p) <= 12 && mean(p.slice(0, 4)) < mean(p.slice(4, 9)) - 1 && mean(p.slice(4, 9)) < mean(p.slice(9, 14)) - 1, { toEvery100mOfAStretch: p });
+  check('how many stand rises with the height, stretch by stretch: one to 100 m at the most in the first (the edge of the forest, the first chapter), three or four at the beginning of the second, about eight in the last five (from 810 m), never more than the curve\'s budget and a little, each third of the way more than the one before',
+    p.length === 14 && p[0] <= 1.5 && p[1] >= 1.5 && p[2] <= 4 && mean(p.slice(9, 14)) >= 6.5 && Math.max(...p) <= 12 && mean(p.slice(0, 4)) < mean(p.slice(4, 9)) - 1 && mean(p.slice(4, 9)) < mean(p.slice(9, 14)) - 1, { toEvery100mOfAStretch: p });
   check('no heap: no ten metres with more than four, three in few of them and those at a stretch\'s peak, nobody in a stretch\'s rest', now.tenMetres.most <= 4 && now.tenMetres.threeAndMore <= 0.12 && now.tenMetres.ofThemAtAPeak >= 0.9 && now.inRest.length === 0, { ...now.tenMetres, inRest: now.inRest.slice(0, 6) });
   check('between 120 m and 180 m four kinds of the casts\' are met at the most (the first two stretches\' own; the witch\'s apprentice comes by her own rule)', now.castKindsFrom120.length <= 4 && now.kindsFrom120.length <= 5, now.kindsFrom120);
   check('the old rules on the same seeds (FLOW.on false): seven kinds and more from 120 m, heaps of five and more, and a step at 100 m',
@@ -269,7 +269,7 @@ const read = (pl, N, top, place) => {
     FLOW.on = true; JOURNEY.on = true; w.reset(3, 'outside');
     return { now, plain, old, journey: JOURNEY.witchFrom, from: FLOW.witchFrom, calm: FLOW.witchCalm };
   });
-  check('the witch\'s first dive is due from 1260 m, with the witch\'s wood, the third of the journey\'s fourth chapter (journey.js; from 180 m without the journey, 120 m by the old rules)', witch.now === witch.journey && witch.journey === 126000 && witch.plain === witch.from && witch.from === 18000 && witch.old === 12000, witch);
+  check('the witch\'s first dive is due from 1080 m, with the witch\'s wood, the third of the journey\'s fourth chapter (journey.js; from 180 m without the journey, 120 m by the old rules)', witch.now === witch.journey && witch.journey === 108000 && witch.plain === witch.from && witch.from === 18000 && witch.old === 12000, witch);
   await page.close();
 }
 {

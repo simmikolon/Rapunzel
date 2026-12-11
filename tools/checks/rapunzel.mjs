@@ -2,7 +2,7 @@
 // onTopEnd, atTopEnd, reachTop, giveTop, passTop; finale.js `again`, AGAIN, AGAIN_LINES; main.js; hud.js), in the
 // browser.
 // The plan, built ahead on fixed seeds from the lawn to 3200 m: her balcony stands six times on the way, over
-// floors at about 255, 615, 1065, 1605, 2235 and 2955 m, each the first rest's floor from the height it is due
+// floors at about 78, 437, 887, 1427, 2057 and 2777 m, each the first rest's floor from the height it is due
 // at (further apart every time); the floor goes across the width (two long branches under the trees' end, three
 // clouds above), has no gift of its own and nobody on it; her balcony stands over it in the middle, within a
 // boost's reach, with no row above it; no door stands from 15 m under the due height on; the picture stays
@@ -133,7 +133,7 @@ const walk = (page, N, top) => page.evaluate(({ N, top }) => {
   return out;
 }, { N, top });
 
-const DUE = [0, 1, 2, 3, 4, 5].map((i) => 25000 + i * 35000 + 9000 * i * (i - 1) / 2);      // FLOW.top: first, gap, more (250, 600, 1040, 1570, 2190, 2900 m)
+const DUE = [0, 1, 2, 3, 4, 5].map((i) => 6500 + i * 36000 + 9000 * i * (i - 1) / 2);      // JOURNEY.top over FLOW.top: first, gap, more (65, 425, 875, 1415, 2045, 2765 m)
 const N = 6, TOP = 320000;
 {
   const page = await open('at=20&weather=clear');
@@ -141,11 +141,11 @@ const N = 6, TOP = 320000;
   const towers = await walk(page, N, TOP);
   const tops = towers.flatMap((t) => t.tops);
   check('from the lawn to 3200 m her balcony stands six times on the way, on every seed', towers.every((t) => t.tops.length === 6), towers.map((t) => t.tops.length));
-  check('due at 250, 600, 1040, 1570, 2190 and 2900 m: further apart every time', tops.every((r) => r.due === DUE[r.i] && r.n === r.i + 1), [...new Set(tops.map((r) => m(r.due)))]);
-  check('each stands over the first rest\'s floor from its height on: the floor at about 255, 615, 1065, 1605, 2235, 2955 m',
-    tops.every((r) => r.floorY >= r.due && r.floorY < r.due + CYCLE + 300 && r.floorY % CYCLE >= REST) && [258, 617, 1065, 1605, 2238, 2957].every((v, i) => towers.every((t) => Math.abs(m(t.tops[i].floorY) - v) <= 4)), towers[0].tops.map((r) => [m(r.floorY), r.floorY % CYCLE]));
-  // (the trees end at 2955 m on the endless tower's journey, journey.js: her first five balconies are in the forest, the sixth is where the trees end)
-  const low = tops.filter((r) => r.floorY < 290000), high = tops.filter((r) => r.floorY >= 290000);
+  check('due at 65, 425, 875, 1415, 2045 and 2765 m: further apart every time', tops.every((r) => r.due === DUE[r.i] && r.n === r.i + 1), [...new Set(tops.map((r) => m(r.due)))]);
+  check('each stands over the first rest\'s floor from its height on: the floor at about 78, 437, 887, 1427, 2057, 2777 m',
+    tops.every((r) => r.floorY >= r.due && r.floorY < r.due + CYCLE + 300 && r.floorY % CYCLE >= REST) && [78, 437, 887, 1427, 2057, 2777].every((v, i) => towers.every((t) => Math.abs(m(t.tops[i].floorY) - v) <= 4)), towers[0].tops.map((r) => [m(r.floorY), r.floorY % CYCLE]));
+  // (the trees end at 2775 m on the endless tower's journey, journey.js: her first five balconies are in the forest, the sixth is where the trees end)
+  const low = tops.filter((r) => r.floorY < 272000), high = tops.filter((r) => r.floorY >= 272000);
   check('the floor goes across the width: two long branches under the trees\' end (her first five balconies), three clouds from there on, each a place to be set down on',
     low.length === 5 * N && high.length === N && low.every((r) => r.floor.join() === 'branchL:long:under,branchR:long:under') && high.every((r) => r.floor.length === 3 && r.floor.every((f) => /^cloud:.*:under$/.test(f)))
       && tops.every((r) => r.span[0] <= -250 && r.span[1] >= 250), { low: low[0] && low[0].floor, high: high[0] && high[0].floor, spans: [...new Set(tops.map((r) => r.span.join('..')))].slice(0, 6) });
@@ -175,7 +175,7 @@ const N = 6, TOP = 320000;
     FLOW.wave = wave; w.reset(1, 'outside');
     return out;
   }, { top: 60000 });
-  check('`top` null is the tower as it was: no balcony on the way, a rest\'s floor with its gift at 255 m, nothing said of her',
+  check('`top` null is the tower as it was: no balcony on the way, a rest\'s floor with its gift at 75 m, nothing said of her',
     none.off.plan === null && none.off.goal === 0 && none.off.bowers === 0 && none.off.under === 0 && none.off.gifts >= 2 && none.off.cap === null && !none.off.top, none.off);
   check('the tower without its waves has her all the same: over a floor made for her in the first rest from her height on',
     !!none.flat && none.flat.floorY >= none.flat.due && none.flat.floorY < none.flat.due + 9000 && none.flat.phase >= REST && none.flat.floor.length >= 2 && none.flat.above === 0, none.flat);
@@ -279,10 +279,10 @@ const N = 6, TOP = 320000;
 
 // --- stepped by hand: up to her, the scene, and on ---
 {
-  const page = await open('at=240&weather=clear');
+  const page = await open('at=60&weather=clear');
   await start(page);
   const before = await page.evaluate(() => { const w = window.game.world; return { goal: w.topGoalM, texts: window.texts().filter((t) => /Rapunzel/.test(t)), plan: w.level.top && { n: w.level.top.n, due: w.level.top.due }, lives: w.lives, cap: w.cam.cap }; });
-  check('a climb begun under her first height: the HUD says how high she is', before.goal >= 255 && before.goal <= 265 && before.texts.join() === `Rapunzel ${before.goal} m` && before.plan.n === 1 && before.lives === 3, before);
+  check('a climb begun under her first height: the HUD says how high she is', before.goal >= 75 && before.goal <= 85 && before.texts.join() === `Rapunzel ${before.goal} m` && before.plan.n === 1 && before.lives === 3, before);
   const up = await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player, said = [];
     const toast = w.toast.bind(w); w.toast = (t, c, l) => { said.push(t); toast(t, c, l); };
@@ -413,7 +413,7 @@ const N = 6, TOP = 320000;
     end.t > 8 && end.t < 12 && end.mode === 'playing' && !end.scene && !end.frozen && end.y >= 0 && end.y < 500 && end.invuln >= 1.9 && end.lives === 4 && end.hearts === 3, { t: end.t, mode: end.mode, scene: end.scene, frozen: end.frozen, y: end.y, invuln: end.invuln, lives: end.lives, hearts: end.hearts });
   check('her balcony has gone up with the tower: no top in the picture, the picture free, rows above', !end.top && end.cap === null && !end.bower && end.rows > 3, { top: end.top, cap: end.cap, bower: end.bower, rows: end.rows });
   check('the next height is planned and said, in a toast and on the HUD, and he answers her in a bubble',
-    end.next.n === 2 && end.next.due === 60000 && !end.next.end && end.goal > 600 && end.goal < 640 && end.toasts.join() === `Rapunzel: ${end.goal} m now!` && end.texts.includes(`Rapunzel ${end.goal} m`) && end.answer, { next: end.next, toasts: end.toasts, texts: end.texts, said: end.said });
+    end.next.n === 2 && end.next.due === 42500 && !end.next.end && end.goal > 425 && end.goal < 450 && end.toasts.join() === `Rapunzel: ${end.goal} m now!` && end.texts.includes(`Rapunzel ${end.goal} m`) && end.answer, { next: end.next, toasts: end.toasts, texts: end.texts, said: end.said });
   check('he comes down on the floor and climbs on, the picture with him', end.later.alive && !end.later.over && end.later.on === true && end.later.mode === 'playing' && end.climbed > 300, { later: end.later, climbed: end.climbed });
 
   // --- six times in a climb: her tricks in turn, the witch angrier, other lines, lives up to five ---
@@ -510,7 +510,7 @@ const N = 6, TOP = 320000;
 
 // --- a tap skips ---
 {
-  const page = await open('at=240&weather=clear&reached=3&trick=shove');
+  const page = await open('at=60&weather=clear&reached=3&trick=shove');
   await start(page);
   const r = await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player, L = w.level;
@@ -538,7 +538,7 @@ const N = 6, TOP = 320000;
 }
 // (and a tap while the things are popping up: they are all there when the picture has closed)
 {
-  const page = await open('at=240&weather=clear&trick=bubble');
+  const page = await open('at=60&weather=clear&trick=bubble');
   await start(page);
   const r = await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player, L = w.level;
@@ -565,7 +565,7 @@ const N = 6, TOP = 320000;
 
 // --- a climb of one life ---
 {
-  const page = await open('at=240&weather=clear&lives=1&trick=frog');
+  const page = await open('at=60&weather=clear&lives=1&trick=frog');
   await start(page);
   const r = await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player;
@@ -624,8 +624,8 @@ const N = 6, TOP = 320000;
     const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 700, seedBase: 1, ...o }); return { tops: r.tops, at: r.topAt, lives: r.topLives, hearts: r.topHearts, text: (window.formatReport(r).split('\n').find((l) => /^Rapunzel reached/.test(l)) || '').slice(0, 60) }; };
     return { played: run({ lives: 3 }), one: run({}), off: run({ lives: 3, tune: { flow: { top: null } } }) };
   });
-  check('the simulator\'s bots reach her and climb on: at about 260 m and 620 m, a life each time with three lives',
-    sim.played.tops.every((n) => n >= 1) && sim.played.at[0] >= 255 && sim.played.at[0] <= 265 && (sim.played.at[1] == null || (sim.played.at[1] >= 615 && sim.played.at[1] <= 625)) && sim.played.lives >= 6 && /^Rapunzel reached/.test(sim.played.text), sim.played);
+  check('the simulator\'s bots reach her and climb on: at about 80 m and 440 m, a life each time with three lives',
+    sim.played.tops.every((n) => n >= 1) && sim.played.at[0] >= 75 && sim.played.at[0] <= 85 && (sim.played.at[1] == null || (sim.played.at[1] >= 432 && sim.played.at[1] <= 445)) && sim.played.lives >= 6 && /^Rapunzel reached/.test(sim.played.text), sim.played);
   check('by one life, as the baselines are measured, she gives no life', sim.one.tops.some((n) => n >= 1) && sim.one.lives === 0, sim.one);
   check('`top` null: the tower without her, as it was', sim.off.tops.every((n) => n === 0) && sim.off.text === '', sim.off);
   await page.close();

@@ -88,7 +88,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   await page.close();
 }
 {
-  const page = await open('at=3100&spawn=apprentice');      // (the endless tower's trees end at 2955 m, Rapunzel's sixth balcony: journey.js)
+  const page = await open('at=3100&spawn=apprentice');      // (the endless tower's trees end at 2775 m, Rapunzel's sixth balcony: journey.js)
   await start(page);
   const sky = await page.evaluate(() => { window.__run('fly', 3); const e = window.__a; let t = 0, turned = 0, dir = e.dir, far = 0, states = new Set(); while (e.alive && t < 20) { window.__step(1 / 120); t += 1 / 120; states.add(e.state); far = Math.max(far, Math.abs(e.x)); if (e.dir !== dir) { turned++; dir = e.dir; } } return { alive: e.alive, turned, far: Math.round(far), states: [...states], t: +t.toFixed(1) }; });
   check('above the trees she bumps into nothing: across, and gone', !sky.alive && sky.turned === 0 && sky.far > 480 && !sky.states.includes('dazed') && sky.t < 7, sky);
@@ -99,7 +99,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
 // On the endless tower's journey (journey.js) nobody but crows lives in its first chapter and nobody of the witch's
 // in its second: she comes with the rainy wood, the second of the third chapter, at 720 m, after its quiet beginning
 // (flow.js `wave`), and is rarer where a wood gives her a smaller share (0.4 to 1). The trees she flies into end at
-// 2955 m, Rapunzel's sixth balcony. `journey=0` is the tower by its height, as it was.
+// 2775 m, Rapunzel's sixth balcony. `journey=0` is the tower by its height, as it was.
 const planOf = async (query, upTo) => {
   const page = await open(query);
   const plan = await page.evaluate((upTo) => {
@@ -124,8 +124,8 @@ const planOf = async (query, upTo) => {
 {
   const plan = await planOf('place=outside&rapunzel=0', 320000);
   const gaps = plan.out.flatMap((o) => o.ys.slice(1).map((y, i) => y - o.ys[i]));
-  check('the endless tower outside: none in its first two chapters, the first with the rainy wood (after its quiet beginning, at 735 to 760 m), then one every 80 to 130 m by the wood\'s share of her and fewer higher up; none inside; from either side; trunks to fly into as long as there are trees (to 2850 m at the least), none above them (from 2955 m)',
-    plan.journey && plan.out.every((o) => o.first >= 60 && o.first <= 90 && o.ys[0] >= 735 && o.ys[0] < 760 && o.ys.length >= 10 && o.ys.length <= 26 && o.bonk.every((m) => m < 2955) && o.free.every((m) => m > 2850) && o.bonk.length >= 8) && plan.out.some((o) => o.free.length > 0)
+  check('the endless tower outside: none in its first two chapters, the first with the rainy wood (after its quiet beginning, at 555 to 580 m), then one every 80 to 130 m by the wood\'s share of her and fewer higher up; none inside; from either side; trunks to fly into as long as there are trees (to 2670 m at the least), none above them (from 2775 m)',
+    plan.journey && plan.out.every((o) => o.first >= 60 && o.first <= 90 && o.ys[0] >= 555 && o.ys[0] < 580 && o.ys.length >= 10 && o.ys.length <= 26 && o.bonk.every((m) => m < 2775) && o.free.every((m) => m > 2670) && o.bonk.length >= 8) && plan.out.some((o) => o.free.length > 0)
       && Math.min(...gaps) >= 80 && Math.max(...gaps) < 400 && plan.inside === 0 && plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)),
     { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), free: plan.out.map((o) => o.free.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)], inside: plan.inside });
 }

@@ -172,9 +172,9 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   });
   const gaps = plan.out.flatMap((o) => o.ys.slice(1).map((y, i) => y - o.ys[i]));
   // (On the endless tower's journey nobody but crows lives in its first chapter, and she comes with the lantern wood,
-  // the second of the second chapter, at 360 m: journey.js. Her first has been due since 25 to 45 m, so it is there at once.)
-  check('the endless tower outside: none before the lantern wood (360 m), the first at its first arc, then one every 60 to 100 m, a little more often in the sunny glade and the falling leaves (journey.js: every 46 m at the least) and none in a wood that does not name her; none inside',
-    plan.out.every((o) => o.first >= 25 && o.first <= 45 && o.ys[0] >= 360 && o.ys[0] < 385 && o.ys.length >= 6 && o.ys.length <= 13) && Math.min(...gaps) >= 46 && Math.max(...gaps) < 280 && plan.inside === 0,      // (the rainy wood and the mossy giants have none: 180 m without her)
+  // the second of the second chapter, at 180 m: journey.js. Her first has been due since 25 to 45 m, so it is there at once.)
+  check('the endless tower outside: none before the lantern wood (180 m), the first at its first arc, then one every 60 to 100 m, a little more often in the sunny glade and the falling leaves (journey.js: every 46 m at the least) and none in a wood that does not name her; none inside',
+    plan.out.every((o) => o.first >= 25 && o.first <= 45 && o.ys[0] >= 180 && o.ys[0] < 205 && o.ys.length >= 6 && o.ys.length <= 13) && Math.min(...gaps) >= 46 && Math.max(...gaps) < 280 && plan.inside === 0,      // (the rainy wood and the mossy giants have none: 180 m without her)
     { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)], inside: plan.inside });
   check('she comes from either side', plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)), {});
   await page.close();

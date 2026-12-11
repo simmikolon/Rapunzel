@@ -105,7 +105,7 @@ check('with ?who=lord it is the lord on the lawn: smaller, the same jump, a rock
 await page.screenshot({ path: `${OUT}/rocket_0title.png` });
 await page.close();
 
-page = await open('who=lord&at=60');
+page = await open('who=lord&at=60&rapunzel=0');
 await start(page);
 const plain = await page.evaluate(() => window.__hop(3, 0, 0, true));
 check('a hop without it is the prince\'s hop', plain.apex > 630 && plain.apex < 665 && plain.burnt === 0, plain);
@@ -129,7 +129,7 @@ await page.screenshot({ path: `${OUT}/rocket_1burning.png` });
 await page.close();
 
 // --- the prince, as he was
-page = await open('at=60');
+page = await open('at=60&rapunzel=0');      // (no balcony of Rapunzel's in the flight's way: her first is at 77 m)
 await start(page);
 const prince = await page.evaluate(() => ({ who: window.game.world.player.who, held: window.__hop(3, 0.5, 0.79, true), tap: window.__tap(3) }));
 check('the prince\'s boost is the tap it was, and holding does nothing for him', prince.who === 'prince' && prince.held.burnt === 0 && prince.held.used === 0 && prince.tap.first.state === 'boosting' && prince.tap.first.left === 2 && prince.tap.first.vy > 1400, prince);
