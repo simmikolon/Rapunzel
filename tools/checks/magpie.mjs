@@ -17,7 +17,7 @@ const open = async (query) => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&rapunzel=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&rapunzel=0&doors=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
   await page.waitForTimeout(400);
   return page;
@@ -143,7 +143,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   await page.close();
 }
 {
-  const page = await open('at=3100&spawn=magpie');      // (above the trees: they end at 2955 m on the endless tower's journey, journey.js)
+  const page = await open('at=3600&spawn=magpie');      // (above the trees: they end at 3405 m on the endless tower's journey, journey.js)
   await start(page);
   await page.evaluate(() => window.__run('flee', 10));
   const gone = await page.evaluate(() => { const w = window.game.world; let lost = -1; w.onMagpieGone = (e, loot) => { lost = loot; }; window.__step(4); return { magpie: window.__state(), lost, nests: w.platforms.filter((p) => p.nest != null).length }; });
@@ -174,7 +174,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   // (On the endless tower's journey nobody but crows lives in its first chapter, and she comes with the lantern wood,
   // the second of the second chapter, at 180 m: journey.js. Her first has been due since 25 to 45 m, so it is there at once.)
   check('the endless tower outside: none before the lantern wood (180 m), the first at its first arc, then one every 60 to 100 m, a little more often in the sunny glade and the falling leaves (journey.js: every 46 m at the least) and none in a wood that does not name her; none inside',
-    plan.out.every((o) => o.first >= 25 && o.first <= 45 && o.ys[0] >= 180 && o.ys[0] < 205 && o.ys.length >= 6 && o.ys.length <= 13) && Math.min(...gaps) >= 46 && Math.max(...gaps) < 280 && plan.inside === 0,      // (the rainy wood and the mossy giants have none: 180 m without her)
+    plan.out.every((o) => o.first >= 25 && o.first <= 45 && o.ys[0] >= 180 && o.ys[0] < 205 && o.ys.length >= 6 && o.ys.length <= 13) && Math.min(...gaps) >= 46 && Math.max(...gaps) < 310 && plan.inside === 0,      // (the mossy giants have none, and without the doors that have to be gone through the room's stretch before them is that wood once more: 180 m without her, and her next turn up to 100 m on)
     { first: plan.out.map((o) => o.first), ys: plan.out.map((o) => o.ys.join(' ')), gaps: [Math.min(...gaps), Math.max(...gaps)], inside: plan.inside });
   check('she comes from either side', plan.out.some((o) => o.sides.includes(-1)) && plan.out.some((o) => o.sides.includes(1)), {});
   await page.close();

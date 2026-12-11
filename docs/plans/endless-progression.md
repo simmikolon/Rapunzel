@@ -242,3 +242,29 @@ this one: a cautious kid 575 m, 1011 m, 1235 m; a bold kid 495 m, 1050 m,
 Not tried: nothing of this round was played or heard; the pictures of
 the first round (the same heights on `master` and on the branch) are of
 the tower with its first tower at 258 m.
+
+## Third round, the same day (2026-12-11): doors that have to be gone through, the wall by the chapter
+
+Simon played the second round: better, still a jumble. The woods should end as the rooms do: from tower 3 on he
+has to go through a door (one in tower 3, two in tower 4, three in tower 5 and so on), another theme behind each,
+the rooms of a fixed length. And, with his yes to the proposal: the tower's textures and ornaments and the strings
+of lights should come in later, not all at the start. The decision log's entry of that name has all of it; in short:
+
+| tower | stretches | what they are |
+|---|---|---|
+| 1 | 1 | the edge of the forest |
+| 2 | 4 | acorns, lanterns, deep forest, falling leaves |
+| 3 | 7 | spell, spell, mist, **room**, mossy giants, bramble thicket, sunny glade |
+| 4 | 8 | spell, spell, whispers, **room**, dark wood, **room**, winter, high wood |
+| 5 | 9 | spell, spell, imps, **room**, watchful wall, **room**, stormy wood, **room**, old keep |
+| 6 | 9 | spell, spell, birches with three rooms |
+| 7 on | 10, 11, ... | the sky, three rooms each |
+
+The numbers to play with: `JOURNEY.chapters` (how long a tower is), the ROOM rows in `JOURNEY.woods` (which
+stretch is a room), `doors.upper` (above the woods); a room is as long as its stretch. The wall:
+a wood's `wall` in the same table (`skin`, `growth`, `hung`, `course`, `edge`, `mark`; what it does not name it has
+not).
+
+Her balconies: about 77, 437, 1067, 1787, 2597, 3407 m. Bots as played: a cautious kid 916 m (1235 m in the second
+round), a bold kid 989 m (1281 m), a good cautious run 3246 m (3096 m).
+

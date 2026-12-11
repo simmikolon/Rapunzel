@@ -23,7 +23,7 @@ const open = async (query) => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&rapunzel=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&rapunzel=0&doors=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
   await page.waitForTimeout(400);
   return page;
@@ -205,7 +205,7 @@ const take = (page) => page.evaluate(() => {
 }
 // (above the trees: they end at 2955 m on the endless tower's journey, journey.js; and begun 45 m under the rest's floor, so that
 // it comes into the picture with the hearts this step gives him, whatever met him at the start)
-for (const [query, name] of [['place=outside&at=3000&weather=clear', 'floor_sky'], ['place=inside&at=330', 'floor_inside']]) {
+for (const [query, name] of [['place=outside&at=3600&weather=clear', 'floor_sky'], ['place=inside&at=330', 'floor_inside']]) {
   const page = await open(query);
   await start(page);
   const a = await toFloor(page, name === 'floor_sky' ? 3 : 2, 3);

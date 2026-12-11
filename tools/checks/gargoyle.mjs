@@ -17,7 +17,7 @@ const open = async (query) => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&rapunzel=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&rapunzel=0&doors=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
   await page.waitForTimeout(400);
   return page;
@@ -141,7 +141,7 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
       const all = w.enemies.filter((e) => e.kind === 'gargoyle');
       for (const e of all) {
         const m = (WINDOW_FIRST + e.i * WINDOW_STOREY) / 0.9 / 100;
-        if (m < 4500 && !(m >= 3520 && m < 3650) && !(m >= 1700 && m < 1710)) bands[m < 1710 ? 'before' : m < 2070 ? 'woods' : m < 2775 ? 'birch' : m < 3520 ? 'sky' : 'night']++;      // (between 3520 and 3650 m night falls; and he sits on a course at or under his row, so the old keep's first may be a few metres below its foot)
+        if (m < 4500 && !(m >= 3810 && m < 3900) && !(m >= 2420 && m < 2430)) bands[m < 2430 ? 'before' : m < 2610 ? 'woods' : m < 3405 ? 'birch' : m < 3810 ? 'sky' : 'night']++;      // (between 3810 and 3900 m night falls; and he sits on a course at or under his row, so the old keep's first may be a few metres below its foot)
         const c = wall.edgeAt(e.i);
         if (!c || c.j % 2 !== 1 || !w.bg.edgeOpen(wall, e.i, -1, cover()) || !w.bg.edgeOpen(wall, e.i, 1, cover()) || all.some((q) => q !== e && Math.abs(q.i - e.i) < 3)) bad.push({ seed, i: e.i, c });
       }
@@ -149,15 +149,15 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
     w.reset(1, 'inside'); w.level.generateUpTo(60000);
     const inside = w.enemies.filter((e) => e.kind === 'gargoyle').length;
     w.level.gates = true; w.reset(1, 'outside');
-    return { per100m: { before: +(bands.before / N / 18.8).toFixed(2), woods: +(bands.woods / N / 3.6).toFixed(2), birch: +(bands.birch / N / 7.05).toFixed(2), sky: +(bands.sky / N / 7.45).toFixed(2), night: +(bands.night / N / 6.7).toFixed(2) }, bad, inside };
+    return { per100m: { before: +(bands.before / N / 24.2).toFixed(2), woods: +(bands.woods / N / 1.8).toFixed(2), birch: +(bands.birch / N / 7.95).toFixed(2), sky: +(bands.sky / N / 4.05).toFixed(2), night: +(bands.night / N / 6).toFixed(2) }, bad, inside };
   });
   const r = plan.per100m;
   // (By night he is rolled 1.8 times as often, GARG_NIGHT; but what limits him is where he can sit, so there are
   // about as many by night as by day and not nearly twice as many. Held against that: no fewer than nine in ten.)
-  // (On the endless tower's journey, journey.js, he comes into the tower in the old keep, at 1710 m, the fourth wood of
-  // its fifth chapter, whose wall is full of gargoyles; he lives in the woods from there on, among the birches and
-  // above the trees, where night falls at 3820 m.)
-  check('none before the old keep (1710 m), some in the woods from there on, among the birches and above the trees, and by night as many as by day there or more, none inside; each on a course between the wall\'s own, free at both ends, none within two storeys of another',
+  // (On the endless tower's journey, journey.js, he comes into the tower in the old keep, the last wood of its fifth
+  // chapter (2520 m; without the doors that have to be gone through, as this plan is built, in the stretch before too, 2430 m), whose wall is full of gargoyles; he lives in the woods from there on, among the birches and
+  // above the trees, where night falls at 3900 m.)
+  check('none before the old keep (2430 m), some in the woods from there on, among the birches and above the trees, and by night as many as by day there or more, none inside; each on a course between the wall\'s own, free at both ends, none within two storeys of another',
     r.before === 0 && r.woods > 0 && r.birch > 0 && r.sky > 0 && r.night >= r.sky * 0.9 && plan.bad.length === 0 && plan.inside === 0, plan);
   await page.close();
 }

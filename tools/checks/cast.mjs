@@ -23,7 +23,7 @@ const open = async (query) => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&rapunzel=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&rapunzel=0&doors=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
   await page.waitForTimeout(400);
   return page;
@@ -106,8 +106,8 @@ const read = (pl, N, top, place) => {
   const now = read(await plan(page, 'outside', N, top, true), N, top, 'outside'), old = read(await plan(page, 'outside', N, top, false), N, top, 'outside');
   // (On the journey, journey.js, the first chapter's one wood has crows and nobody else, the second chapter's four
   // the squirrel beside them, and from the third chapter on there are enough for a cast of three.)
-  check('outside, a stretch has a cast: its lead is who comes into the tower there (on the journey a wood says who, journey.js), the crow alone in the first stretch, two in the cast of the next four and three from the third chapter on, all of them known by then, and where nobody comes in no lead twice running',
-    now.leads.every(Boolean) && now.sizes === '1 then 2,3' && now.chapters === '1 2 3' && now.unknown === 0 && now.sameLead === 0, { leads: now.leads, sizes: now.sizes, unknown: now.unknown, sameLead: now.sameLead });
+  check('outside, a stretch has a cast: its lead is who comes into the tower there (on the journey a wood says who, journey.js), the crow alone in the first stretch, two in the cast of the next four and three from the third chapter on (two in its first two woods, the backdrop of the spell, where nobody new lives), all of them known by then, and where nobody comes in no lead twice running',
+    now.leads.every(Boolean) && now.sizes === '1 then 2,3' && /^1 2 (2,)?3$/.test(now.chapters) && now.unknown === 0 && now.sameLead === 0, { leads: now.leads, sizes: now.sizes, chapters: now.chapters, unknown: now.unknown, sameLead: now.sameLead });
   check('nobody stands before its stretch', now.early.length === 0, now.early.slice(0, 8));
   check('who stands is mostly the cast, the lead more than a third of them, and few stretches are without their lead', now.castShare >= 0.7 && now.leadOf >= 0.34 && now.noLead <= 0.2, { castShare: now.castShare, leadOf: now.leadOf, stretchesWithoutLead: now.noLead });
   const p = now.perStretch, mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
@@ -269,7 +269,7 @@ const read = (pl, N, top, place) => {
     FLOW.on = true; JOURNEY.on = true; w.reset(3, 'outside');
     return { now, plain, old, journey: JOURNEY.witchFrom, from: FLOW.witchFrom, calm: FLOW.witchCalm };
   });
-  check('the witch\'s first dive is due from 1080 m, with the witch\'s wood, the third of the journey\'s fourth chapter (journey.js; from 180 m without the journey, 120 m by the old rules)', witch.now === witch.journey && witch.journey === 108000 && witch.plain === witch.from && witch.from === 18000 && witch.old === 12000, witch);
+  check('the witch\'s first dive is due from 1620 m, with the winter wood, in the journey\'s fourth chapter (journey.js; from 180 m without the journey, 120 m by the old rules)', witch.now === witch.journey && witch.journey === 162000 && witch.plain === witch.from && witch.from === 18000 && witch.old === 12000, witch);
   await page.close();
 }
 {

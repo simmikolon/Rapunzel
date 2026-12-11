@@ -209,7 +209,7 @@ export class World {
     this.woodDepth = WOOD.depth;
     if (WOOD.endless) { const r = new RNG(seed == null ? undefined : hash(seed + 14)), from = r.range(WOOD.from[0], WOOD.from[1]); this.woodSpan = { from, to: from + r.range(WOOD.len[0], WOOD.len[1]) }; }
     // (the journey's dark wood, journey.js: the climb of the stretch that is it, and only as dark as it says)
-    if (this.journey) { const k = JOURNEY.woods.findIndex((w) => w.dark), L = JOURNEY.stretch; if (k >= 0) { this.woodSpan = { from: k * L + WOOD.span[0], to: (k + 1) * L - JOURNEY.rest - WOOD.span[1] }; this.woodDepth = JOURNEY.woods[k].dark; } }
+    if (this.journey) { const k = JOURNEY.woods.findIndex((w) => w.dark && !(w.again && this.level.planned)), L = JOURNEY.stretch; if (k >= 0) { this.woodSpan = { from: k * L + WOOD.span[0], to: (k + 1) * L - JOURNEY.rest - WOOD.span[1] }; this.woodDepth = JOURNEY.woods[k].dark; } }
     this.setWood();
     if (this.journey && this.bg.wood) this.bg.wood.said = true;      // (its name is said as every wood's is)
     // the weather (weather.js): its fronts in the endless tower and its gusts come from the round's seed
@@ -617,7 +617,7 @@ export class World {
     gate.used = true;
     this.passage = { gate, t: 0, switched: false };
     this.player.frozen = true;
-    if (gate.gold && !gate.chimney) this.audio.goldDoor(); else if (gate.exit || gate.leave) this.audio.stageDoor(); else this.audio.gate();
+    if (gate.gold && !gate.chimney) this.audio.goldDoor(); else if (gate.exit || gate.leave || gate.must) this.audio.stageDoor(); else this.audio.gate();
   }
   updatePassage(dt) {
     const ps = this.passage, pl = this.player;
@@ -677,7 +677,7 @@ export class World {
     // out again; the picture, which had stayed with the room's last floor, goes on with him.
     const into = this.flow && !!FLOW.visit && !this.place.inside && !this.place.vault, out = !!gate.leave;
     this.setPlace(this.place.other);
-    if (out) this.cam.cap = null;
+    if (out || gate.must) this.cam.cap = null;
     if (!this.route && this.level.top && this.level.top.end) { this.level.clearTopEnd(); this.clearTop(); this.cam.cap = null; }      // (a door under Rapunzel's balcony: what stood of the tower's top is gone with the rows)
     const top = gate.y + 60;
     this.platforms = this.platforms.map((p) => (p === gate || p.kind === 'ground' ? p : p.y > top || !p.landable ? null : this.twin(p))).filter(Boolean);
@@ -700,7 +700,8 @@ export class World {
   // The level has built a room's end (flow.js `visit`): the picture stops with its last floor, as at a stage's.
   onVisitEnd(vis) { this.cam.cap = vis.end.floorY - FLOW.visit.shown; }
   // He is on a room's last floor or over it: who drops out of the picture there is carried back up (rescue).
-  get atVisitEnd() { const v = this.level.visit; return !!v && !!v.end && this.place.inside && !this.vault && this.player.maxY >= v.end.floorY; }
+  // (And at a door outside that has to be gone through, journey.js `doors`.)
+  get atVisitEnd() { const v = this.place.inside ? this.level.visit : this.level.must; return !!v && !!v.end && !this.vault && this.player.maxY >= v.end.floorY; }
   // The level has built the endless tower's top (flow.js `top`): the picture stops with the floor under Rapunzel's
   // balcony, as at a tower's; the wall ends above it, and she stands in her door and waits. Who drops out of the
   // picture there is carried back up.
@@ -1730,7 +1731,7 @@ export class World {
     const tp = this.route ? null : this.level.top;
     if (tp && tp.end && !tp.end.said && !this.place.inside && pl.maxY > tp.end.floorY - 700) { tp.end.said = true; this.toast('To Rapunzel!', '#fff2a8', 2); this.audio.hint(); }
     // (and so does the end of a room behind a door of the endless tower: flow.js `visit`)
-    const vis = this.place.inside ? this.level.visit : null;
+    const vis = this.place.inside ? this.level.visit : this.level.must;
     if (vis && vis.end && !vis.end.said && pl.maxY > vis.end.floorY - 700) { vis.end.said = true; this.toast('To the door!', '#fff2a8', 2); this.audio.hint(); }
     // Inside the tower a new floor says its name (in stages the stage has said it).
     if (this.place.inside && !this.route) {
@@ -1973,7 +1974,7 @@ export class World {
     }
     const cam = this.cam;
     // a stage's door shines until he has gone through: it is the way on
-    if ((p.exit || p.leave) && !p.used) g.halo(cam.sx(p.x), cam.sy(p.y) - 96, 190, '#ffe9a0', 0.34 + 0.12 * Math.sin(this.time * 4), { glow: 0.8 });
+    if ((p.exit || p.leave || p.must) && !p.used) g.halo(cam.sx(p.x), cam.sy(p.y) - 96, 190, '#ffe9a0', 0.34 + 0.12 * Math.sin(this.time * 4), { glow: 0.8 });
     const dip = p.kind === 'balcony' || p.kind === 'step' || p.kind === 'gate' || p.kind === 'chest' ? 0 : p.kind === 'gallery' ? p.squash * 4 : p.squash * 10;   // stone does not give, a wooden landing hardly
     if (p.kind === 'stork') { opts.sy = 1 - p.squash * 0.15; opts.rot = (p.vx > 0 ? 1 : -1) * p.squash * 0.08; }
     else if (p.kind === 'skyLantern') {

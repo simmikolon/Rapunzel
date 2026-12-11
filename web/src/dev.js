@@ -139,6 +139,7 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
   world.level.nextY = y - 200; world.level.lastSafeY = y - 200;
   world.level.modelCam = world.cam.y;
   world.level.flowY = y - 200; world.level.bank = 0;      // (the endless tower's budget, flow.js: counted from the start)
+  world.level.planMust(y - 200);                           // (nor a door that had to be gone through below it)
   world.level.skipTops(y - 200);                           // (and Rapunzel's balcony: not where it was due below the start)
   world.nextWitchY = Math.max(world.nextWitchY, y + 3000);
   world.nextStorkY = Math.max(world.nextStorkY, y + 400);

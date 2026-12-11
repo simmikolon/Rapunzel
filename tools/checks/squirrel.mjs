@@ -40,7 +40,7 @@ const open = async (query, wait = 'title') => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&${query}`);
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&doors=0&${query}`);
   await page.waitForFunction((mode) => window.game && window.game.gfx && window.game.mode === mode, wait, { timeout: 60000 });
   await page.waitForTimeout(400);
   return page;
@@ -156,13 +156,13 @@ const walk = (page, N, top) => page.evaluate(({ N, top }) => {
   return out;
 }, { N, top });
 
-const N = 6, TOP = 175000;
+const N = 6, TOP = 200000;
 {
   const cast = await walk(first, N, TOP);
   const S = await first.evaluate(() => { const S = window.M.SPELLS.squirrel; return { K: S.hollow, min: S.min }; });
   const K = S.K, A = K.acorns;
   const marks = cast.map((s) => s.tops.map((t) => (t.extra ? 'sq' : t.i)).join(' '));
-  check('forced, it is cast at her first balconies, among the trees, each with a balcony of the spell\'s own after it (walked to 1750 m: four trees, the fourth cast at about 1430 m)', marks.every((m) => m === '0 sq 1 sq 2 sq 3 sq'), marks);
+  check('forced, it is cast at her first balconies, among the trees, each with a balcony of the spell\'s own after it (walked to 2000 m: four trees, the fourth cast at about 1790 m)', marks.every((m) => m === '0 sq 1 sq 2 sq 3 sq'), marks);
   const own = cast.map((s) => s.tops.filter((t) => !t.extra)), subs = cast.flatMap((s) => s.tops.filter((t) => t.extra === 'squirrel'));
   check('where it is cast the squirrel is who climbs from there, in its tree: the world\'s walls are the shaft\'s, the picture has it lower', own.every((o) => o.length === 4 && o.every((t) => t.cast === 'squirrel' && t.after.who === 'hollow' && t.after.spell === 'squirrel' && t.after.inside && t.after.offset === K.offset && t.after.walls === K.half)), own.map((o) => o.slice(0, 4).map((t) => [t.cast, t.after.who, t.after.walls])));
   check('the tree is 130 m at the least and 200 m at the most, to a balcony of its own, where the prince climbs on, out of it', subs.length === 4 * N && subs.every((t) => t.sub && t.sub.to - t.sub.from >= S.min && t.sub.to - t.sub.from <= 20000 && Math.abs(t.floorY - t.sub.to) < 1 && t.after.who === 'prince' && t.after.spell === null && t.after.offset === null && !t.after.walls), subs.map((t) => [Math.round((t.sub.to - t.sub.from) / 100), t.after.who, t.after.walls]));
@@ -526,10 +526,10 @@ await first.close();
 }
 {
   // (above the trees, which end at her sixth balcony, no tree to climb)
-  const page = await open('at=2760&reached=5&spell=squirrel');
+  const page = await open('at=3390&reached=5&spell=squirrel');
   await start(page);
   const r = await page.evaluate(() => { const g = window.game, w = g.world; const ok = window.climb(); return { ok, i: w.level.top.i, at: Math.round(w.level.top.end.door.y / 100), due: w.level.spellDue(), force: window.M.SPELLS.force }; });
-  check('above the trees it is not cast, even asked for (?spell=squirrel at her sixth balcony, about 2780 m)', r.ok && r.i === 5 && r.due == null && r.force === 'squirrel' && r.at > 2760 && r.at < 2800, r);
+  check('above the trees it is not cast, even asked for (?spell=squirrel at her sixth balcony, about 3410 m)', r.ok && r.i === 5 && r.due == null && r.force === 'squirrel' && r.at > 3390 && r.at < 3430, r);
   await page.close();
 }
 {

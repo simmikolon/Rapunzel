@@ -48,41 +48,41 @@ const start = async (page) => {
 
 // --- the table ---
 {
-  const page = await open('story=0&place=outside');      // (with her balconies: `rapunzel=0`, which the plans built ahead want, takes their heights away)
+  const page = await open('story=0&place=outside');      // (with her balconies: `rapunzel=0&doors=0`, which the plans built ahead want, takes their heights away)
   const t = await page.evaluate(async () => {
     const { JOURNEY, debutTable } = await import('/src/journey.js');
     const { FLOW } = await import('/src/flow.js');
     const { topDue } = await import('/src/level.js');
-    const W = JOURNEY.woods, L = JOURNEY.stretch;
+    const W = JOURNEY.woods, L = JOURNEY.stretch, REAL = W.filter((w) => !w.again);      // (`again`: a room's stretch, which is the wood after it once more for the tower without doors)
     const old = [...new Set(FLOW.debut.outside.flat())].sort(), now = debutTable().flat();
     const early = [], absent = [];
-    W.forEach((w, i) => { for (const k of w.debut || []) { if (!(w.mul[k] === undefined || w.mul[k] > 0)) absent.push(`${k} in ${w.key}`); for (let j = 0; j < i; j++) if (W[j].mul[k] !== 0) early.push(`${k} in ${W[j].key}`); } });
+    REAL.forEach((w, i) => { for (const k of w.debut || []) { if (!(w.mul[k] === undefined || w.mul[k] > 0)) absent.push(`${k} in ${w.key}`); for (let j = 0; j < i; j++) if (REAL[j].mul[k] !== 0) early.push(`${k} in ${REAL[j].key}`); } });
     // what a chapter's woods name: who lives there, which power-ups, what weather, and the rows' looks
     const POWERS = ['spring', 'feather', 'magnet', 'star', 'cloak'], WHO = ['crow', 'spider', 'squirrel', 'bat', 'hedgehog', 'wisp', 'imp', 'grabber', 'gargoyle', 'guard', 'pot', 'apprentice', 'magpie', 'scissors', 'flock', 'greatweb', 'balcony'];
     let k0 = 0;
     const chapters = JOURNEY.chapters.map((n) => { const ws = W.slice(k0, k0 + n); k0 += n; const named = (list) => list.filter((k) => ws.some((w) => w.mul[k] > 0));
       return { n, who: named(WHO), powers: named(POWERS), weather: [...new Set(ws.flatMap((w) => Object.keys(w.weather || {})))].sort(), short: ws.every((w) => w.mul.short === 0), dry: ws.every((w) => w.mul.dry === 0), stub: ws.every((w) => w.mul.stub === 0) }; });
     const { hardAt, budgetAt, crowdAt, heapAt, powerGap, stormCalm } = await import('/src/journey.js');
-    const ys = [0, 7700, 43700, 88700, 142800, 205700, 277700, 359000, 452000, 582000];
+    const ys = [0, 7700, 43700, 106700, 178700, 259700, 340700, 422000, 520000, 650000];
     const curve = { hard: ys.map((y) => Math.round(hardAt(y))), budget: ys.map((y) => +budgetAt(y).toFixed(2)), crowd: ys.map((y) => +crowdAt(y).toFixed(2)), heap: ys.map(heapAt), power: [0, 30000, 70000, 120000].map(powerGap),
-      storm: [0, 100000, 170000, 172000, 300000, 400000].map((y) => stormCalm(y)) };
-    return { n: W.length, keys: new Set(W.map((w) => w.key)).size, names: new Set(W.map((w) => w.name)).size, stretch: L, rest: JOURNEY.rest,
-      tops: [0, 1, 2, 3, 4, 5].map((i) => Math.floor(topDue(i) / L)), ends: JOURNEY.chapters.map(((sum) => (n) => (sum += n) - 1)(0)), treeline: JOURNEY.upper.treeline, old, now: [...now].sort(), twice: now.length - new Set(now).size, early, absent,
-      quiet: W.filter((w) => !(w.debut || []).length).map((w) => w.key), witch: JOURNEY.witchFrom, doors: JOURNEY.doorsFrom, chapters, curve, stormy: W.findIndex((w) => (w.weather || {}).storm) * L };
+      storm: [0, 100000, 240000, 244000, 350000, 430000].map((y) => stormCalm(y)) };
+    return { n: W.length, real: REAL.length, keys: new Set(W.map((w) => w.key)).size, names: new Set(W.map((w) => w.name)).size, stretch: L, rest: JOURNEY.rest,
+      tops: [0, 1, 2, 3, 4, 5].map((i) => Math.floor(topDue(i) / L)), ends: JOURNEY.chapters.map(((sum) => (n) => (sum += n) - 1)(0)), treeline: JOURNEY.upper.treeline, old, now: [...new Set(now)].sort(), twice: REAL.flatMap((w) => w.debut || []).length - new Set(REAL.flatMap((w) => w.debut || [])).size, early, absent,
+      quiet: REAL.filter((w) => !(w.debut || []).length).map((w) => w.key), witch: JOURNEY.witchFrom, doors: JOURNEY.doorsFrom, chapters, curve, stormy: W.findIndex((w) => (w.weather || {}).storm && !w.again) * L };
   });
-  check('twenty-three woods, a key and a name each, one to a stretch of 90 m with a rest of 15 m',
-    t.n === 23 && t.keys === 23 && t.names === 23 && t.stretch === 9000 && t.rest === 1500, { n: t.n, stretch: t.stretch, rest: t.rest });
-  check('five chapters of one, four, five, six and seven woods that end at Rapunzel\'s first five balconies (each in the rest of its last wood), and the trees end at her sixth, 2775 m',
-    t.chapters.map((c) => c.n).join() === '1,4,5,6,7' && t.tops.slice(0, 5).join() === t.ends.join() && t.tops.join() === '0,4,9,15,22,30' && t.treeline === 30 * 9000 + 7500, { tops: t.tops, ends: t.ends, treeline: t.treeline });
-  check('everybody who comes into the endless tower comes in with one wood (the guard and the flowerpot with the birches above them), lives in none before it and does live in that one; nine woods bring somebody new; the witch herself from 1080 m, with her wood, and the first door from 105 m',
-    t.old.join() === t.now.join() && t.twice === 0 && t.early.length === 0 && t.absent.length === 0 && t.n - t.quiet.length === 9 && t.witch === 108000 && t.doors === 10500, { kinds: t.now, early: t.early, absent: t.absent, quiet: t.quiet });
+  check('twenty-three woods, a key and a name each, one to a stretch of 90 m with a rest of 15 m, and six stretches more that are rooms (in the table the wood after each once more)',
+    t.n === 29 && t.real === 23 && t.keys === 29 && t.names === 23 && t.stretch === 9000 && t.rest === 1500, { n: t.n, stretch: t.stretch, rest: t.rest });
+  check('chapters of one, four, seven, eight and nine stretches that end at Rapunzel\'s first five balconies (each in the rest of its last wood), nine more of birches, and the trees end at her sixth, 3405 m',
+    t.chapters.map((c) => c.n).join() === '1,4,7,8,9,9' && t.tops.join() === t.ends.join() && t.tops.join() === '0,4,11,19,28,37' && t.treeline === 37 * 9000 + 7500, { tops: t.tops, ends: t.ends, treeline: t.treeline });
+  check('everybody who comes into the endless tower comes in with one wood (the guard and the flowerpot with the birches above them), lives in none before it and does live in that one; nine woods bring somebody new; the witch herself from 1620 m, with the winter wood',
+    t.old.join() === t.now.join() && t.twice === 0 && t.early.length === 0 && t.absent.length === 0 && t.real - t.quiet.length === 9 && t.witch === 162000, { kinds: t.now, early: t.early, absent: t.absent, quiet: t.quiet });
   const C = t.chapters;
   check('the first chapter: crows and nobody else, no power-up, no weather, nothing short, no stub and nothing that crumbles',
     C[0].who.join() === 'crow' && C[0].powers.length === 0 && C[0].weather.length === 0 && C[0].short && C[0].dry && C[0].stub, C[0]);
   check('the second: the squirrel and the magpie beside the crow, the super jump alone, the golden hour and no rain',
     C[1].who.join() === 'crow,squirrel,magpie' && C[1].powers.join() === 'spring' && C[1].weather.join() === 'golden' && C[1].stub, C[1]);
-  check('the third: the spider, the bat and the witch\'s apprentice, the feather and the magnet, rain; the fourth: the hedgehog, the wisp, the flock and great webs, the star, snow; the fifth: the imp, the window guard, the gargoyle and her scissors, the cloak, a storm; no balcony in any wood',
-    C[2].who.join() === 'crow,spider,squirrel,bat,apprentice,magpie' && C[2].powers.join() === 'spring,feather,magnet' && C[2].weather.join() === 'golden,rain'
+  check('the third: the spider, the bat, the hedgehog and the witch\'s apprentice, the feather and the magnet, rain; the fourth: the wisp, the flock and great webs, the star, snow; the fifth: the imp, the window guard, the gargoyle and her scissors, the cloak, a storm; no balcony in any wood',
+    C[2].who.join() === 'crow,spider,squirrel,bat,hedgehog,apprentice,magpie' && C[2].powers.join() === 'spring,feather,magnet' && C[2].weather.join() === 'golden,rain'
       && C[3].who.join() === 'crow,spider,squirrel,bat,hedgehog,wisp,apprentice,magpie,flock,greatweb' && C[3].powers.join() === 'spring,feather,magnet,star' && C[3].weather.join() === 'golden,rain,snow'
       && C[4].who.join() === 'crow,spider,squirrel,bat,hedgehog,wisp,imp,grabber,gargoyle,apprentice,magpie,scissors,flock,greatweb' && C[4].powers.join() === 'spring,feather,magnet,star,cloak' && C[4].weather.join() === 'golden,rain,storm',
     C.slice(2).map((c) => ({ who: c.who.join(), powers: c.powers.join(), weather: c.weather.join() })));
@@ -90,8 +90,8 @@ const start = async (page) => {
   check('the curve, at the lawn, her seven balconies on the way and beyond: the tier of old a height is built by rises to 700 m at her sixth, how many stand to 100 m rises all the way and on (1 at the lawn, about 2, 4.5, 8.5, 13, 17, 20, 23), a creature is rolled likelier from her third on, six in ten metres from her sixth',
     rising(V.hard) && V.hard[0] === 0 && V.hard[1] > 2500 && V.hard[1] < 3500 && V.hard[6] > 69000 && V.hard[7] === 70000 && strictly(V.budget) && V.budget[0] === 1 && Math.abs(V.budget[1] - 2.2) < 0.2 && Math.abs(V.budget[2] - 4.5) < 0.3 && Math.abs(V.budget[6] - 20) < 0.3
       && rising(V.crowd) && V.crowd[0] === 1 && V.crowd[2] === 1 && V.crowd[9] > V.crowd[7] && V.crowd[9] <= 4.5 && rising(V.heap) && V.heap[0] === 5 && V.heap[7] === 6, V);
-  check('power-ups hang further apart low down (half as far again under her second balcony), and no storm comes by the clock before the stormy wood is climbed (it is at 1620 m, the clock goes from 1710 m): from there the calm between two is 80 to 130 s, shorter above the trees and under the night sky',
-    V.power.join() === '1.5,1.5,1.2,1' && t.stormy === 162000 && V.storm[0] === null && V.storm[1] === null && V.storm[2] === null && V.storm[3].join() === '80,130' && V.storm[4].join() === '50,100' && V.storm[5].join() === '35,70', { power: V.power, storm: V.storm, stormyWoodAt: t.stormy });
+  check('power-ups hang further apart low down (half as far again under her second balcony), and no storm comes by the clock before the stormy wood is climbed (it is at 2340 m, the clock goes from 2430 m): from there the calm between two is 80 to 130 s, shorter above the trees and under the night sky',
+    V.power.join() === '1.5,1.5,1.2,1' && t.stormy === 234000 && V.storm[0] === null && V.storm[1] === null && V.storm[2] === null && V.storm[3].join() === '80,130' && V.storm[4].join() === '50,100' && V.storm[5].join() === '35,70', { power: V.power, storm: V.storm, stormyWoodAt: t.stormy });
 
   // --- the scene ---
   const s = await page.evaluate(async () => {
@@ -105,12 +105,12 @@ const start = async (page) => {
     // nothing jumps: every amount in steps of half a metre, from the lawn to above the night's beginning
     const keys = ['fog', 'leaves', 'canopy', 'lights', 'forest', 'night', 'clouds'];
     let jump = 0, where = '', oldJump = 0, last = amounts(0);
-    for (let y = 50; y <= 400000; y += 50) { const a = amounts(y); for (const k of keys) { const d = Math.abs(a[k] - last[k]); if (d > jump) { jump = d; where = `${k} at ${y / 100} m`; } } oldJump = Math.max(oldJump, Math.abs(a.old - last.old)); last = a; }
+    for (let y = 50; y <= 460000; y += 50) { const a = amounts(y); for (const k of keys) { const d = Math.abs(a[k] - last[k]); if (d > jump) { jump = d; where = `${k} at ${y / 100} m`; } } oldJump = Math.max(oldJump, Math.abs(a.old - last.old)); last = a; }
     // within a wood's climb nothing changes at all
     let still = true;
     for (let k = 0; k < JOURNEY.woods.length; k++) { const a = amounts(k * L + 100), b = amounts(k * L + L - JOURNEY.rest - 100); for (const q of keys) if (a[q] !== b[q]) still = false; }
-    const upper = { birch: nameAt(207500), treeline: A.treeline(), oldAtTreeline: Math.round(A.sceneY(277500)), cloudsBelow: A.cloudAmount(260000), cloudsAbove: A.cloudAmount(278500),
-      nightAt3700: +A.nightAlpha(352000).toFixed(2), nightAt3840: +A.nightAlpha(366000).toFixed(2), names: [262000, 282000, 322000, 372000].map((y) => nameAt(y)), world: Math.round(SCENE.world(46000)) };
+    const upper = { birch: nameAt(261500), treeline: A.treeline(), oldAtTreeline: Math.round(A.sceneY(340500)), cloudsBelow: A.cloudAmount(320000), cloudsAbove: A.cloudAmount(341500),
+      nightAt3780: +A.nightAlpha(378000).toFixed(2), nightAt3920: +A.nightAlpha(392000).toFixed(2), names: [325000, 345000, 365000, 395000].map((y) => nameAt(y)), world: Math.round(SCENE.world(46000)) };
     A.setScene(null);
     const plain = { treeline: A.treeline(), leavesAtStart: A.leafAmount(200), fogDeep: A.fogAmount(18000), night: A.nightAlpha(70000), old: A.sceneY(12345) };
     return { at, start, jump: +jump.toFixed(3), where, oldJump: Math.round(oldJump), still, upper, plain };
@@ -122,9 +122,9 @@ const start = async (page) => {
     { deep: s.at.deep, mist: s.at.mist, glade: s.at.glade });
   check('nothing jumps on the way up (no amount by more than 0.1 in half a metre, the sky\'s height of old by no more than 15 m), and within a wood\'s climb nothing changes',
     s.jump < 0.1 && s.oldJump <= 1500 && s.still, { jump: s.jump, where: s.where, oldJump: s.oldJump, still: s.still });
-  check('above the woods the tower of old at a slower pace: the birch wood from 2070 m, the trees\' end at 2775 m (no cloud below 2600 m), then above the trees, the evening sky, and night at 3660 m, not yet at 3520 m',
-    s.upper.birch === 'the birch wood' && s.upper.treeline === 277500 && s.upper.oldAtTreeline === 46000 && s.upper.world === 277500 && s.upper.cloudsBelow === 0 && s.upper.cloudsAbove === 1
-      && s.upper.nightAt3700 < 0.5 && s.upper.nightAt3840 === 1 && s.upper.names.join() === 'the birch wood,above the trees,the evening sky,the night sky', s.upper);
+  check('above the woods the tower of old at a slower pace: the birch wood from 2610 m, the trees\' end at 3405 m (no cloud below 3200 m), then above the trees at twice that pace, the evening sky, and night at 3920 m, not yet at 3780 m',
+    s.upper.birch === 'the birch wood' && s.upper.treeline === 340500 && s.upper.oldAtTreeline === 46000 && s.upper.world === 340500 && s.upper.cloudsBelow === 0 && s.upper.cloudsAbove === 1
+      && s.upper.nightAt3780 < 0.5 && s.upper.nightAt3920 === 1 && s.upper.names.join() === 'the birch wood,above the trees,the evening sky,the night sky', s.upper);
   check('with no scene a height is what it was: the trees end at 460 m, no leaf at the start, fog in the deep forest, night at 700 m',
     s.plain.treeline === 46000 && s.plain.leavesAtStart === 0 && s.plain.fogDeep > 0.9 && s.plain.night === 1 && s.plain.old === 12345, s.plain);
   await page.close();
@@ -142,21 +142,21 @@ const start = async (page) => {
     return r;
   };
   const on = await read('story=0&place=outside'), off = await read('story=0&place=outside&journey=0'), old = await read('story=0&place=outside&flow=0'), stage = await read('story=0&stages=1&stage=2'), inside = await read('story=0&place=inside'), story = await read('story=1', 'story');
-  check('a round of the endless tower is the journey (the witch due from 1080 m); ?journey=0 is the tower by its height (the witch from 180 m), ?flow=0 the tower as it was (120 m)',
-    on.journey && on.scene && on.witch === 108000 && !off.journey && !off.scene && off.flow && off.witch === 18000 && !old.journey && !old.flow && old.witch === 12000, { on, off, old });
+  check('a round of the endless tower is the journey (the witch due from 1620 m); ?journey=0 is the tower by its height (the witch from 180 m), ?flow=0 the tower as it was (120 m)',
+    on.journey && on.scene && on.witch === 162000 && !off.journey && !off.scene && off.flow && off.witch === 18000 && !old.journey && !old.flow && old.witch === 12000, { on, off, old });
   check('a tower\'s stage has none (its trees end at 460 m), nor has the opening story\'s tower; a round begun inside has it for when he comes out',
     !stage.journey && !stage.scene && stage.route && stage.treeline === 46000 && !story.journey && !story.scene && story.plain && inside.journey, { stage, story, inside });
 }
 
 // --- the plan ---
-const JOURNEY_WEBS = ['cobwebs', 'high', 'imps', 'keep', 'last'];      // (the woods that name great webs, journey.js `greatweb`)
+const JOURNEY_WEBS = ['cobwebs', 'high', 'oaks', 'imps', 'keep', 'keep2'];      // (the woods that name great webs, journey.js `greatweb`)
 {
-  const page = await open('story=0&place=outside&rapunzel=0');
+  const page = await open('story=0&place=outside&rapunzel=0&doors=0');
   const plan = await page.evaluate(async () => {
     const { JOURNEY, woodAt } = await import('/src/journey.js');
     const { WINDOW_FIRST, WINDOW_STOREY } = await import('/src/windows.js');
     const { PARALLAX_TOWER } = await import('/src/config.js');
-    const w = window.game.world, L = w.level, S = JOURNEY.stretch, N = 8, TOP = 310000, NW = JOURNEY.woods.length;
+    const w = window.game.world, L = w.level, S = JOURNEY.stretch, N = 8, TOP = 365000, NW = JOURNEY.woods.length;
     // Where somebody is, in the prince's plane. A window guard and a gargoyle are kept by their place on the wall
     // (its layer): the height they are seen at, which is up to 5 m above their row for the one (his window) and
     // up to a storey below it for the other (his course), so they have a wider edge.
@@ -181,7 +181,7 @@ const JOURNEY_WEBS = ['cobwebs', 'high', 'imps', 'keep', 'last'];      // (the w
         if (y < from[e.kind] * S - EDGE) early.push(`${e.kind} at ${Math.round(y / 100)} m`);
         const ph = y - i * S, wood = woodAt(y);
         if (wood && ph > EDGE && ph < S - EDGE && wood.mul[e.kind] === 0) foreign.push(`${e.kind} in ${wood.key}`);
-        if (i === from[e.kind] || (from[e.kind] === NW && i <= NW + 1)) inDebut[e.kind]++;      // (those two want a balcony to stand on: in the birches' first two stretches)
+        if (i === from[e.kind] || (from[e.kind] === NW && i <= NW + 3)) inDebut[e.kind]++;      // (those two come in with the birches' third stretch, after the witch's spell's two, and want a balcony to stand on: there or in the next)
       }
       for (const e of w.enemies) if (e.great) { const below = w.platforms.filter((p) => p.kind === 'ribbon' && p.y < e.y && e.y - p.y < 400); webs.push({ m: Math.round(e.y / 100), wood: (woodAt(e.y) || { key: 'birch' }).key, x: Math.round(e.x), ribbon: below.length > 0, toss: e.tossVy }); }
       for (const q of w.pickups) if (q.kind === 'power') powers.push({ m: Math.round(q.y / 100), power: q.power });
@@ -194,24 +194,24 @@ const JOURNEY_WEBS = ['cobwebs', 'high', 'imps', 'keep', 'last'];      // (the w
     L.gates = true;
     for (let seed = 1; seed <= 24; seed++) { w.reset(seed, 'outside'); gates.push(Math.round(L.nextGateY / 100)); }      // (the first door: where it is due)
     w.reset(1, 'outside');
-    const wooded = balconies.filter((m) => m < 2070);
+    const wooded = balconies.filter((m) => m < 2610);
     return { early, foreign: [...new Set(foreign)], inDebut, perWood: perWood.map((n) => +(n / N).toFixed(1)), witch, powers, webs, gates: [Math.min(...gates), Math.max(...gates)],
-      balconies: { n: balconies.length, low: wooded.length, birch: balconies.filter((m) => m >= 2070 && m < 2775).length, birchFrom: Math.min(...balconies), high: balconies.filter((m) => m >= 2780).length },
+      balconies: { n: balconies.length, low: wooded.length, birch: balconies.filter((m) => m >= 2610 && m < 3405).length, birchFrom: Math.min(...balconies), high: balconies.filter((m) => m >= 3410).length },
       clouds: { n: clouds.length, lowest: Math.min(...clouds) }, branches: { highest: Math.max(...branches) } };
   });
-  check('built ahead on eight seeds to 3100 m: nobody stands below the wood he comes in with, and nobody in a wood that does not name him',
+  check('built ahead on eight seeds to 3650 m, the tower without its doors, every stretch a wood: nobody stands below the wood he comes in with, and nobody in a wood that does not name him',
     plan.early.length === 0 && plan.foreign.length === 0, { early: plan.early.slice(0, 8), foreign: plan.foreign });
-  // (who bites, to a wood, on average: by the chapters of three, four, five, six and seven woods)
-  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, PW = plan.perWood, byChapter = [[0, 1], [1, 5], [5, 10], [10, 16], [16, 23]].map(([a, b]) => +mean(PW.slice(a, b)).toFixed(1));
+  // (who bites, to a stretch, on average: by the chapters of one, four, seven, eight and nine)
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, PW = plan.perWood, byChapter = [[0, 1], [1, 5], [5, 12], [12, 20], [20, 29]].map(([a, b]) => +mean(PW.slice(a, b)).toFixed(1));
   check('everybody is met in the wood he comes in with; the first wood has one at the most, every other one somebody, and a chapter\'s woods have more than the chapter\'s before (about 1, 3, 6, 8 and 11 to a wood)',
     Object.values(plan.inDebut).every((n) => n > 0) && PW[0] <= 1.5 && PW.slice(1).every((n) => n >= 1) && byChapter.every((v, i) => i === 0 || v > byChapter[i - 1] + 1) && byChapter[0] <= 2 && byChapter[4] >= 9, { inDebut: plan.inDebut, perWood: PW, byChapter });
   const under = (m) => plan.powers.filter((q) => q.m < m);
-  check('no power-up under her first balcony (77 m), under her second (436 m) only the super jump, two to four of them a climb; the feather and the magnet under her third, the star under her fourth, the cloak not before 1440 m',
-    under(77).length === 0 && under(436).every((q) => q.power === 'spring') && under(436).length >= 2 * 8 && under(436).length <= 4 * 8 && ['feather', 'magnet'].every((k) => plan.powers.some((q) => q.power === k && q.m < 887)) && !under(887).some((q) => q.power === 'star' || q.power === 'cloak')
-      && plan.powers.some((q) => q.power === 'star' && q.m < 1428) && !under(1440).some((q) => q.power === 'cloak') && plan.powers.some((q) => q.power === 'cloak'),
+  check('no power-up under her first balcony (77 m), under her second (436 m) only the super jump, two to four of them a climb; the feather and the magnet under her third (1067 m), the star under her fourth (1787 m), the cloak not before 1800 m',
+    under(77).length === 0 && under(436).every((q) => q.power === 'spring') && under(436).length >= 2 * 8 && under(436).length <= 4 * 8 && ['feather', 'magnet'].every((k) => plan.powers.some((q) => q.power === k && q.m < 1067)) && !under(1067).some((q) => q.power === 'star' || q.power === 'cloak')
+      && plan.powers.some((q) => q.power === 'star' && q.m < 1787) && !under(1800).some((q) => q.power === 'cloak') && plan.powers.some((q) => q.power === 'cloak'),
     { first: Object.fromEntries(['spring', 'feather', 'magnet', 'star', 'cloak'].map((k) => [k, Math.min(...plan.powers.filter((q) => q.power === k).map((q) => q.m))])), underHerSecond: under(436).length / 8 });
-  check('balconies only among the birches (from 2070 m) and above the trees, none in a wood; no cloud below 2600 m, no branch above 2810 m; the first door is due between 105 and 155 m',
-    plan.balconies.low === 0 && plan.balconies.birch > 0 && plan.balconies.high > 0 && plan.clouds.n > 0 && plan.clouds.lowest >= 2600 && plan.branches.highest <= 2810 && plan.gates[0] >= 105 && plan.gates[1] <= 155,
+  check('balconies only among the birches (from 2610 m) and above the trees, none in a wood; no cloud below 3200 m, no branch above 3440 m; without the doors that have to be gone through the first door is due between 105 and 155 m',
+    plan.balconies.low === 0 && plan.balconies.birch > 0 && plan.balconies.high > 0 && plan.clouds.n > 0 && plan.clouds.lowest >= 3200 && plan.branches.highest <= 3440 && plan.gates[0] >= 105 && plan.gates[1] <= 155,
     { balconies: plan.balconies, clouds: plan.clouds, branches: plan.branches, firstDoorDue: plan.gates });
   const webWoods = [...new Set(plan.webs.map((q) => q.wood))];
   check('great webs in the prince\'s way from the cobweb wood on (1170 m): only in a wood that names them and among the birches, two a climb in the cobweb wood at the least, each over a ribbon and about the picture\'s middle, and torn it throws him up as a bounce would',
@@ -222,7 +222,7 @@ const JOURNEY_WEBS = ['cobwebs', 'high', 'imps', 'keep', 'last'];      // (the w
 
 // --- the weather ---
 {
-  const page = await open('story=0&place=outside&rapunzel=0');
+  const page = await open('story=0&place=outside&rapunzel=0&doors=0');
   const r = await page.evaluate(async () => {
     const { frontAt } = await import('/src/weather.js');
     const { JOURNEY, SCENE } = await import('/src/journey.js');
@@ -250,13 +250,13 @@ const JOURNEY_WEBS = ['cobwebs', 'high', 'imps', 'keep', 'last'];      // (the w
       && wood('rain').rain === 1 && wood('winter').snow === 1 && wood('keep').rain > 0.5 && r.upper.rain > 0 && r.upper.snow === 0 && near(r.plainRain, 0.22),
     { weather: r.weather.map((w) => `${w.key} ${w.rain}/${w.golden}/${w.snow}`).join(', '), upper: r.upper, plainRain: r.plainRain });
   check('the stormy wood, and no other, has a storm of its own: rain at its foot, the storm in its middle, every time',
-    wood('storm').storm === 1 && wood('storm').footRain === 1 && wood('storm').footStorm === 0 && r.weather.every((w) => w.key === 'storm' || (w.storm === 0 && w.footStorm === 0)), { storm: wood('storm') });
+    wood('storm').storm === 1 && wood('storm').footRain === 1 && wood('storm').footStorm === 0 && r.weather.every((w) => w.key === 'storm' || w.key === 'storm2' || (w.storm === 0 && w.footStorm === 0)), { storm: wood('storm') });
   await page.close();
 }
 {
   // --- the wall ---
   // As the round's own plan has it: what it is built of and what grows on it where he passes a wood.
-  const page = await open('story=0&place=outside&rapunzel=0');
+  const page = await open('story=0&place=outside&rapunzel=0&doors=0');
   const wall = await page.evaluate(async () => {
     const { JOURNEY } = await import('/src/journey.js');
     const { TILE_H } = await import('/src/art/tiles.js');
@@ -267,7 +267,7 @@ const JOURNEY_WEBS = ['cobwebs', 'high', 'imps', 'keep', 'last'];      // (the w
     for (let seed = 1; seed <= 80; seed++) {
       w.reset(seed, 'outside');
       const plan = w.bg.plan;
-      plan.planUpTo(Math.ceil(228000 * par / TILE_H));
+      plan.planUpTo(Math.ceil(262000 * par / TILE_H));
       for (const s of plan.sections) {
         const y = (s.from * TILE_H) / par, wood = JOURNEY.woods[Math.floor(y / S)];
         if (!wood) continue;
@@ -282,8 +282,8 @@ const JOURNEY_WEBS = ['cobwebs', 'high', 'imps', 'keep', 'last'];      // (the w
     return { par, skins, growths, ok: JOURNEY.woods.filter((q) => q.wall).every((q) => allowed(q.key, 'skin', skins[q.key]) && allowed(q.key, 'growth', growths[q.key])),
       sections: JOURNEY.woods.map((q) => Object.values(skins[q.key]).reduce((a, b) => a + b, 0) + Object.values(growths[q.key]).reduce((a, b) => a + b, 0)) };
   });
-  check('a wood\'s wall is built of what it names (80 seeds, 93 of 100 sections whose foot is in it at the least: timber in the glade, slates in the lantern wood and in the witch\'s wood, worn stone and moss in the misty wood, the dark wood and the old keep), and every wood that names a wall has sections of its own',
-    wall.ok && wall.sections.every((n) => n > 20) && (wall.skins.witch.slate || 0) > 0 && (wall.skins.glade.timber || 0) > 0 && (wall.skins.lanterns.slate || 0) > 0 && (wall.skins.keep.worn || 0) > 0 && !wall.skins.keep.timber && !wall.skins.keep.slate && !wall.skins.deep.slate && (wall.growths.mist.moss || 0) > 0,
+  check('a wood\'s wall is built of what it names (80 seeds, 93 of 100 sections whose foot is in it at the least: timber in the high wood, slates in the witch\'s wood, worn stone and moss in the misty wood, the dark wood and the old keep, old stone alone in the first chapter; doors.mjs has what comes in when), and every wood has sections of its own',
+    wall.ok && wall.sections.every((n) => n > 20) && (wall.skins.witch.slate || 0) > 0 && (wall.skins.high.timber || 0) > 0 && (wall.skins.keep.worn || 0) > 0 && !wall.skins.keep.timber && !wall.skins.keep.slate && !wall.skins.deep.slate && (wall.growths.mist.moss || 0) > 0 && Object.keys(wall.skins.edge).join() === 'stone' && Object.keys(wall.growths.edge).length === 0,
     { skins: wall.skins, growths: wall.growths, sections: wall.sections, par: wall.par });
   await page.close();
 }
@@ -315,11 +315,11 @@ const JOURNEY_WEBS = ['cobwebs', 'high', 'imps', 'keep', 'last'];      // (the w
   await start(page);
   const r = await page.evaluate(async () => {
     const { JOURNEY } = await import('/src/journey.js');
-    const w = window.game.world, k = JOURNEY.woods.findIndex((q) => q.dark), S = JOURNEY.stretch;
+    const w = window.game.world, k = JOURNEY.woods.findIndex((q) => q.dark && !q.again), S = JOURNEY.stretch;
     return { at: Math.round(w.player.y / 100), k, span: w.woodSpan, depth: w.woodDepth, from: k * S, climbEnds: (k + 1) * S - JOURNEY.rest, name: w.woodName };
   });
-  check('?wood=dark starts at the dark wood\'s foot (1804 m); its dark is the wood\'s climb, begun 7 m in and over 5 m before its rest, and half as deep as the dark wood of old (0.5 for 0.84)',
-    r.at >= 1800 && r.at <= 1810 && r.span && r.span.from === r.from + 700 && r.span.to === r.climbEnds - 500 && r.depth === 0.5 && r.name === 'the dark wood', r);
+  check('?wood=dark starts at the dark wood\'s foot (1444 m); its dark is the wood\'s climb, begun 7 m in and over 5 m before its rest, and half as deep as the dark wood of old (0.5 for 0.84)',
+    r.at >= 1440 && r.at <= 1450 && r.span && r.span.from === r.from + 700 && r.span.to === r.climbEnds - 500 && r.depth === 0.5 && r.name === 'the dark wood', r);
   const off = await open('story=0&at=724&journey=0');
   await start(off);
   const o = await off.evaluate(() => ({ span: window.game.world.woodSpan, depth: window.game.world.woodDepth }));
@@ -329,9 +329,9 @@ const JOURNEY_WEBS = ['cobwebs', 'high', 'imps', 'keep', 'last'];      // (the w
 
 // --- pictures: every wood a few metres above its foot ---
 if (!process.env.NOSHOTS) {
-  const keys = ['edge', 'oaks', 'clearing', 'acorns', 'lanterns', 'deep', 'leaves', 'mist', 'rain', 'giants', 'glade', 'twilight', 'whispers', 'thicket', 'witch', 'cobwebs', 'winter', 'high', 'imps', 'watch', 'storm', 'keep', 'dark', 'autumn', 'last'];
+  const keys = ['edge', 'acorns', 'lanterns', 'deep', 'leaves', 'rain', 'twilight', 'mist', 'giants', 'thicket', 'glade', 'witch', 'cobwebs', 'whispers', 'dark', 'winter', 'high', 'autumn', 'oaks', 'imps', 'watch', 'storm', 'keep'];
   for (const [i, key] of keys.entries()) {
-    const page = await open(`story=0&wood=${key}&at=${i * 90 + 30}`);
+    const page = await open(`story=0&wood=${key}`);
     await page.keyboard.press('Space');
     await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 15000 });
     await page.waitForTimeout(2500);

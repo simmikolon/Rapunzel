@@ -1,8 +1,8 @@
 // Rapunzel in the endless tower (web/src/flow.js `top`; level.js topDue, topPlan, passTop, topGuess; world.js
 // onTopEnd, atTopEnd, reachTop, giveTop, passTop; finale.js `again`, AGAIN, AGAIN_LINES; main.js; hud.js), in the
 // browser.
-// The plan, built ahead on fixed seeds from the lawn to 3200 m: her balcony stands six times on the way, over
-// floors at about 78, 437, 887, 1427, 2057 and 2777 m, each the first rest's floor from the height it is due
+// The plan, built ahead on fixed seeds from the lawn to 3500 m: her balcony stands six times on the way, over
+// floors at about 78, 437, 1067, 1787, 2597 and 3407 m, each the first rest's floor from the height it is due
 // at (further apart every time); the floor goes across the width (two long branches under the trees' end, three
 // clouds above), has no gift of its own and nobody on it; her balcony stands over it in the middle, within a
 // boost's reach, with no row above it; no door stands from 15 m under the due height on; the picture stays
@@ -29,7 +29,7 @@ const open = async (query, wait = 'title') => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&${query}`);
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&doors=0&${query}`);
   await page.waitForFunction((mode) => window.game && window.game.gfx && window.game.mode === mode, wait, { timeout: 60000 });
   await page.waitForTimeout(400);
   return page;
@@ -133,17 +133,17 @@ const walk = (page, N, top) => page.evaluate(({ N, top }) => {
   return out;
 }, { N, top });
 
-const DUE = [0, 1, 2, 3, 4, 5].map((i) => 6500 + i * 36000 + 9000 * i * (i - 1) / 2);      // JOURNEY.top over FLOW.top: first, gap, more (65, 425, 875, 1415, 2045, 2765 m)
-const N = 6, TOP = 320000;
+const DUE = [6500, 42500, 105500, 177500, 258500, 339500];      // journey.js topAt: 25 m under the end of a chapter of 1, 4, 7, 8, 9 and 9 stretches (65, 425, 1055, 1775, 2585, 3395 m)
+const N = 6, TOP = 350000;
 {
   const page = await open('at=20&weather=clear');
   await start(page);
   const towers = await walk(page, N, TOP);
   const tops = towers.flatMap((t) => t.tops);
-  check('from the lawn to 3200 m her balcony stands six times on the way, on every seed', towers.every((t) => t.tops.length === 6), towers.map((t) => t.tops.length));
-  check('due at 65, 425, 875, 1415, 2045 and 2765 m: further apart every time', tops.every((r) => r.due === DUE[r.i] && r.n === r.i + 1), [...new Set(tops.map((r) => m(r.due)))]);
-  check('each stands over the first rest\'s floor from its height on: the floor at about 78, 437, 887, 1427, 2057, 2777 m',
-    tops.every((r) => r.floorY >= r.due && r.floorY < r.due + CYCLE + 300 && r.floorY % CYCLE >= REST) && [78, 437, 887, 1427, 2057, 2777].every((v, i) => towers.every((t) => Math.abs(m(t.tops[i].floorY) - v) <= 4)), towers[0].tops.map((r) => [m(r.floorY), r.floorY % CYCLE]));
+  check('from the lawn to 3500 m her balcony stands six times on the way, on every seed', towers.every((t) => t.tops.length === 6), towers.map((t) => t.tops.length));
+  check('due at 65, 425, 1055, 1775, 2585 and 3395 m: further apart every time', tops.every((r) => r.due === DUE[r.i] && r.n === r.i + 1), [...new Set(tops.map((r) => m(r.due)))]);
+  check('each stands over the first rest\'s floor from its height on: the floor at about 78, 437, 1067, 1787, 2597, 3407 m',
+    tops.every((r) => r.floorY >= r.due && r.floorY < r.due + CYCLE + 300 && r.floorY % CYCLE >= REST) && [78, 437, 1067, 1787, 2597, 3407].every((v, i) => towers.every((t) => Math.abs(m(t.tops[i].floorY) - v) <= 4)), towers[0].tops.map((r) => [m(r.floorY), r.floorY % CYCLE]));
   // (the trees end at 2775 m on the endless tower's journey, journey.js: her first five balconies are in the forest, the sixth is where the trees end)
   const low = tops.filter((r) => r.floorY < 272000), high = tops.filter((r) => r.floorY >= 272000);
   check('the floor goes across the width: two long branches under the trees\' end (her first five balconies), three clouds from there on, each a place to be set down on',
@@ -238,7 +238,7 @@ const N = 6, TOP = 320000;
     return out;
   }, { N: 4, top: TOP });
   const tops = towers.flatMap((t) => t.tops), rooms = towers.flatMap((t) => t.rooms);
-  check('through every door on the way she still stands five times or more by 3200 m, outside every time, over a rest\'s floor at or above her height, nothing above',
+  check('through every door on the way she still stands five times or more by 3500 m, outside every time, over a rest\'s floor at or above her height, nothing above',
     towers.every((t) => t.tops.length >= 5) && tops.every((r) => !r.inside && r.floorY >= r.due && r.phase >= REST && r.above === 0 && r.cap && r.top),
     { tops: towers.map((t) => t.tops.map((r) => m(r.floorY))), rooms: towers.map((t) => t.rooms.length) });
   check('in a room nothing of her stands, whatever her height: no balcony, no floor of hers, the picture the room\'s', rooms.length > 20 && rooms.every((r) => r.inside && !r.noEnd && r.endGone && r.topGone && r.bowers === 0 && r.under === 0 && !r.topInside && r.outside),

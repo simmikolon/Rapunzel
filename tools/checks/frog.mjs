@@ -3,13 +3,13 @@
 // makeSpellRow; finale.js `spell`, `rescue`, FROG, FROG_LINES, frogRescue; art/frog.js; hud.js; web/dev/sim.js),
 // in the browser. The frame of the spells (the rule, her balconies where they stood, the counts) is spell.mjs's.
 // A table in the roll's place (a climb rolls which spell is cast where, spell.mjs; this check sets the table of
-// old): the frog at her fourth balcony (at about 1430 m, among the trees since the forest reaches up to her
+// old): the frog at her fourth balcony (at about 1790 m, among the trees since the forest reaches up to her
 // sixth; the squirrel at her second, the son at her third, the fairy at her sixth), and the one in turn beyond
 // the table; who climbs is
 // the frog, a figure of its own with a leap lower than the pogo's bounce, a crouch on every landing and a
 // tongue for the boost; its rows are beyond his leap and within his tongue's reach.
 // The art: the frog is bigger than he was (34 x 36 art px), with poses, a face for the kiss and a head for the lives.
-// The plan, built ahead on fixed seeds from the lawn to 3200 m in the game's own order: the frog's sub-stage
+// The plan, built ahead on fixed seeds from the lawn to 3700 m in the game's own order: the frog's sub-stage
 // after her fourth balcony, the son's after the third. In a frog's: rows beyond his leap, none
 // further apart than the table says, each within the tongue's reach from a leap off the one below and to be
 // stuck to from somewhere on it; every third a floor, the others a perch at a side; lily pads on all of them
@@ -37,7 +37,7 @@ const open = async (query, wait = 'title') => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&${query}`);
+  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&doors=0&${query}`);
   await page.waitForFunction((mode) => window.game && window.game.gfx && window.game.mode === mode, wait, { timeout: 60000 });
   await page.waitForTimeout(400);
   return page;
@@ -205,12 +205,12 @@ const walk = (page, N, top) => page.evaluate(({ N, top }) => {
   return out;
 }, { N, top });
 
-const N = 6, TOP = 320000;
+const N = 6, TOP = 370000;
 {
   const T = await first.evaluate(() => ({ ...window.M.TONGUE, row: window.M.SPELLS.frog.row, jitter: window.M.SPELLS.frog.jitter, leap: (window.M.JUMP_VY * window.M.FIGURES.frog.jump) ** 2 / (2 * window.M.GRAVITY), per: window.M.SPELLS.frog.suns, from: window.M.SPELLS.frog.crowFrom }));
   const cast = await walk(first, N, TOP);
   const own = cast.map((s) => s.tops.filter((t) => !t.extra)), extra = cast.map((s) => s.tops.filter((t) => t.extra));
-  check('her balcony stands ten times on the way to 3200 m: her six and four of a spell\'s own', cast.every((s) => s.tops.map((t) => (t.extra ? 'x' : t.i)).join('') === '01x2x3x45x'), cast.map((s) => s.tops.map((t) => (t.extra ? 'x' : t.i)).join('')));
+  check('her balcony stands ten times on the way to 3700 m: her six and four of a spell\'s own', cast.every((s) => s.tops.map((t) => (t.extra ? 'x' : t.i)).join('') === '01x2x3x45x'), cast.map((s) => s.tops.map((t) => (t.extra ? 'x' : t.i)).join('')));
   check('the frog\'s is cast at her fourth, the squirrel\'s at her second, the son\'s at her third, the fairy\'s at her sixth', own.every((o) => o.map((t) => t.cast || '-').join() === '-,squirrel,son,frog,-,fairy') && extra.every((x) => x.map((t) => t.extra).join() === 'squirrel,son,frog,fairy'), { cast: own[0].map((t) => t.cast), extra: extra[0].map((t) => t.extra) });
   check('after it the frog climbs, with no bubble ahead of him; after the son\'s, Lord Springalot with his', own.every((o) => o[3].after.who === 'frog' && o[3].after.spell === 'frog' && o[3].after.stations === null && o[1].after.spell === 'squirrel' && o[2].after.who === 'lord' && Array.isArray(o[2].after.stations)),
     own[0].map((t) => t.after.who));
@@ -247,7 +247,7 @@ let words;
 {
   // (under her fourth balcony, having reached her three times: the table casts the frog's here; the weather as
   // it comes)
-  const page = await open('at=1410&reached=3');
+  const page = await open('at=1770&reached=3');
   await start(page);
   await page.evaluate(() => { window.M.SPELLS.frog.weather = { rain: 1 }; });      // (the roll set: rain this time)
   words = await page.evaluate(() => ({ ...window.M.FROG_LINES, toast: window.M.SPELLS.frog.toast, hello: window.M.SPELLS.frog.hello }));
@@ -447,7 +447,7 @@ let words;
   const z = await state(page), zTexts = await page.evaluate(() => window.texts());
   check('the round is on again and the prince climbs, all his hearts and no life more: nothing of the spell is left, and the HUD says "boost" again', rest.out && z.mode === 'playing' && z.who === 'prince' && z.climber === 'prince' && !z.tongue && z.spell === null && z.plan === null && z.tip === null && z.hearts === 3 && z.lives === livesEnd && zTexts.includes('boost') && !zTexts.includes('tongue'),
     { mode: z.mode, who: z.who, spell: z.spell, plan: z.plan, hearts: z.hearts, lives: [livesEnd, z.lives] });
-  check('her next balcony is the one that was due, her fifth on the way at about 2060 m; no spell is due there', z.top.i === 4 && !z.top.extra && z.due == null && z.goal > 2030 && z.goal < 2090 && zTexts.includes(`Rapunzel ${z.goal} m`), { top: z.top, due: z.due, goal: z.goal });
+  check('her next balcony is the one that was due, her fifth on the way at about 2600 m; no spell is due there', z.top.i === 4 && !z.top.extra && z.due == null && z.goal > 2570 && z.goal < 2630 && zTexts.includes(`Rapunzel ${z.goal} m`), { top: z.top, due: z.due, goal: z.goal });
   check('the counts: reached five times in this climb, one of them her balcony on the way since the start', z.tops === 5 && z.way === 1, { tops: z.tops, way: z.way });
   await shot(page, 'after');
   await page.close();
@@ -524,10 +524,10 @@ let words;
   await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate((table) => {
-    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 1850, seedBase: 1, startM: 1410, lives: 3, tune: { spells: { at: table } }, ...o }); return { spells: r.spells, frog: r.spellsFrog, son: r.spellsSon, done: r.spellsDone, ended: r.endedInSpell, at: r.topAt, clock: r.causes && r.causes.clock || 0, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 110) }; };
+    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 2210, seedBase: 1, startM: 1770, lives: 3, tune: { spells: { at: table } }, ...o }); return { spells: r.spells, frog: r.spellsFrog, son: r.spellsSon, done: r.spellsDone, ended: r.endedInSpell, at: r.topAt, clock: r.causes && r.causes.clock || 0, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 110) }; };
     return { played: run({}), kid: run({ skill: 'kid', policy: 'cautious' }) };
   }, TABLE);
-  check('the simulator\'s bots are made a frog at 1430 m (by the table) and climb the sub-stage with the tongue: to its balcony at about 1610 m, and the report names the frog', sim.played.spells >= 5 && sim.played.frog === sim.played.spells && sim.played.son === 0 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && /the frog \d+, the son 0/.test(sim.played.text) && sim.played.at.some((h) => h >= 1595 && h <= 1625), sim.played);
+  check('the simulator\'s bots are made a frog at 1790 m (by the table) and climb the sub-stage with the tongue: to its balcony at about 1970 m, and the report names the frog', sim.played.spells >= 5 && sim.played.frog === sim.played.spells && sim.played.son === 0 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && /the frog \d+, the son 0/.test(sim.played.text) && sim.played.at.some((h) => h >= 1955 && h <= 1985), sim.played);
   check('a cautious kid\'s bot gets up it too, and no run stands still', sim.kid.spells === 0 || (sim.kid.done >= sim.kid.spells - 1 && sim.kid.clock === 0), sim.kid);
   await page.close();
 }

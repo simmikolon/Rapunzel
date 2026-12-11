@@ -37,7 +37,7 @@ const state = (page) => page.evaluate((SAVE) => {
   g.hud.layout(g.mode);
   const texts = []; for (const L of g.gfx.all) for (const pool of L.texts.values()) for (const t of pool.list) if (t.visible) texts.push(t.text);
   return { mode: g.mode, staged: g.staged, climb: g.climb, open: g.endlessOpen, on: g.endlessOn, direct: g.direct, set: { ...g.endless }, place: w.placeName, route: !!w.route, weather: w.forceWeather || null, now: w.weatherKind(),
-    gates: w.level.gates, gate: isFinite(w.level.nextGateY), best: g.best, h: w.heightM, kept: (JSON.parse(localStorage.getItem(SAVE) || '{}').en) || null, tw: (JSON.parse(localStorage.getItem(SAVE) || '{}').tw) || null, zones: g.input.buttonZones.map((z) => z.id), texts };
+    gates: w.level.gates, gate: isFinite(w.level.nextGateY) || !!w.level.must, best: g.best, h: w.heightM, kept: (JSON.parse(localStorage.getItem(SAVE) || '{}').en) || null, tw: (JSON.parse(localStorage.getItem(SAVE) || '{}').tw) || null, zones: g.input.buttonZones.map((z) => z.id), texts };
 }, SAVE);
 const tap = async (page, id) => {
   const at = await page.evaluate((id) => { const g = window.game; g.hud.layout(g.mode); const z = g.input.buttonZones.find((q) => q.id === id); if (!z) return null; const r = g.canvas.getBoundingClientRect(), k = r.width / 768; return [r.left + (z.x + z.w / 2) * k, r.top + (z.y + z.h / 2) * k]; }, id);

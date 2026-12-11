@@ -11270,3 +11270,105 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   cuts the climb up too much, the fairy's every time in the sky,
   whether the games' rise is felt and fair (the son's gaps most of
   all), and whether the two woods are missed.
+- **2026-12-11: Doors that have to be gone through, and a wall that
+  comes in a chapter at a time** (`gameplay/endless-progression`, not
+  merged; `web/src/journey.js` `chapters`, `doors`, ROOM, BARE,
+  roomStretch, topAt, `upper.sky`; `level.js` planMust, enterVisit,
+  makeRow; `world.js` atVisitEnd; `towerwall.js` Runs, Landmarks;
+  `tools/checks/doors.mjs`). Simon played the second round: clearly
+  better, still a jumble. His idea: the rooms end, one leaves them by
+  a door; the woods should too. No door in towers 1 and 2, one in
+  tower 3, two in tower 4, three in tower 5 and so on, another theme
+  behind each, the rooms of a fixed length; so there is more variety
+  and the player is made to use the doors. Put to him as: a room
+  takes a wood's place, 90 m, and counts as height; four woods in
+  each of towers 3, 4 and 5 beside their rooms; three rooms a tower
+  from there; no door by chance any more. He agreed, and the numbers
+  are to be played with. So: **a stretch is a wood or a room.** In
+  the woods' table a stretch marked ROOM is a room (8; 15 and 17; 23,
+  25 and 27); above the woods `doors.upper` names a chapter's (its
+  fourth, sixth and eighth stretch). The door stands over the rest's
+  floor of the stretch before, as a room's own way out does: a floor
+  across the width with its gift, the door over it, nothing above,
+  the picture kept until he is through, "To the door!", a fall there
+  a ride back up. The room is one arc and ends where its stretch's
+  rest begins, so he comes out into that rest and the next wood
+  begins. Which room, the bag says as before (the gentle three below
+  1080 m, the dark rooms from 1800 m); a golden door in a room is
+  still a choice. No other door leads in (`?doors=0`: the journey
+  without them, every stretch a wood, doors by chance from 105 m; the
+  simulator's baselines, which run without gates, are that tower).
+  **What it took: the chapters are longer.** A spell is cast at every
+  balcony from her second and its sub-stage is two stretches, so of
+  the third chapter's five woods two were never climbed; nobody was
+  met there, the spider's debut among them. A chapter from the third
+  on is now: the spell's two stretches (their woods are its backdrop,
+  and nobody new lives in them), then four woods with the rooms
+  between them, a room never a chapter's last stretch, where her
+  balcony stands. `chapters` 1, 4, 7, 8, 9 and 9 (the birches), one
+  more with every balcony above; her balconies at about 77, 437,
+  1067, 1787, 2597 and 3407 m (`topUnder`, 25 m under a chapter's
+  end; `JOURNEY.top` is gone), the birches from 2610 m, the trees'
+  end at 3405 m. Above the trees the tower of old goes twice as fast
+  as among the birches (`upper.sky`), or night would have come at
+  4380 m: the evening at about 3590 m, night at about 3900 m. The 23
+  woods in their new order: the edge; the acorn wood, the lantern
+  wood, the deep forest, the falling leaves; rain and twilight (the
+  spell's), mist (the spider), room, the mossy giants (the bat), the
+  bramble thicket (the hedgehog), the sunny glade; the witch's wood
+  and the cobweb wood (the spell's), the whispering wood (the wisp),
+  room, the dark wood, room, the winter wood (the witch herself, from
+  1620 m, and the flock), the high wood (great webs); the autumn wood
+  and the old oaks (the spell's; "the last oaks" until now), the
+  imps' wood, room, the watchful wall (the window guard, her
+  scissors), room, the stormy wood (2340 m; storms by the clock from
+  2430 m), room, the old keep (the gargoyle). The curve's lines are at
+  the new balconies.
+  **The wall** (Simon, with his yes to the doors: every texture of
+  the tower is there from the start, moss, roses, roses with moss;
+  they should come later, and so should the strings of lights and the
+  other ornaments, so that it does not look the same all the way up).
+  A wood's wall is bare but for what it names (`BARE`; a part set to
+  `false` is none of it, and a wood can name its landmarks, `mark`).
+  Chapter 1: plain wall and old stone, nothing on it. 2: ivy, then
+  lanterns on the wall and the strings of lights between the trees
+  (the lantern wood; the acorn wood had lights), then moss. 3: the
+  crumbling wall, torches, briar roses, banners. 4: niches, slates,
+  timber, the masons' site, wisteria, the first friezes. 5:
+  gargoyles, arcades, the clock and the gallery. Above the woods all
+  of it, the oriel and the stair turret in the sky as before. Before,
+  the first wood rolled from everything (timber and wisteria at
+  20 m, a frieze, a clock), and every wood had what its height of old
+  hung on it.
+  Bots as played (3 lives, 40 runs, to 3800 m; the second round, then
+  this): a cautious kid median 1235 m, then 916 m; a bold kid 1281 m,
+  then 989 m; a good cautious run 3096 m, then 3246 m; a good bold
+  one at the cap both times. The kids get less far because tower 3
+  is 630 m where it was 450 m: 85 % of a cautious kid's runs reach
+  her second balcony's spell's end and 15 % her third balcony (their
+  falls are between 700 m and 1000 m, the bat's and the hedgehog's
+  woods). A good cautious run is in rooms for 23 % of its climb, 7.9
+  rooms a run, each 90 m (85 to 94 m), hit 1.17 times to 100 m in
+  them and 1.33 outside. The three outside baselines set anew (one
+  life, no gates: a good bold run to 3000 m median 1781 m, then
+  2310 m, hits 0.54, then 0.52; a cautious kid 202 m, then 159 m,
+  hits 1.05, then 1.09; the sky now measured from 3600 m to 4300 m,
+  median 3851 m, hits 1.16); the inside's two are the same. The checks: `doors.mjs`
+  is new; those that build the tower ahead open it with `doors=0` (a
+  plan ends at a door that has to be gone through); seventeen had
+  their heights brought into line. All 53 run, three at a time: all
+  pass but `wisp.mjs` at its count, as on `master`; `catch.mjs` and
+  `gates.mjs` failed one step each in that run and passed alone. Seen here in still pictures only
+  (the same frame at 25, 150 and 330 m before and after; the first
+  door at 712 m); not played, nothing heard. Open, his to say after
+  playing: whether a door that stops the climb is welcome or a brake,
+  whether 90 m of room is right, whether tower 3 is too long now and
+  a game after every balcony too much beside the rooms (a spell is
+  180 m of a tower, the rooms 90 to 270 m), the order in which the
+  wall's things come, and whether the first tower's plain wall is
+  too bare. Known and left: the six woods under a room are not seen
+  (their stretch is the wood after it once more, for the tower
+  without doors); a room's door looks like any door; rooms come from
+  tower 3 now, not from tower 2 as he asked in the second round (his
+  own table of this round).
+

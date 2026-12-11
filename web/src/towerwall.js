@@ -152,15 +152,18 @@ function lay(track, kind, from, tiles, n) {
   return from + tiles.length;
 }
 
+const NONE = { gap: [1, 1], w: {} };      // a wood that has none of a part: looked at again a storey further up
 // One part that goes by storeys (`spec`: STOREYS.hung or .edge), rolled by the stream `r`: its cell at a storey, or null.
 class Runs {
   constructor(r, spec, scene = null, part = null) { this.r = r; this.spec = spec; this.scene = scene; this.part = part; this.cells = []; this.planned = 0; this.count = {}; this.last = null; }
   // the band a storey is in: { gap, w } (a wood's own for this part, where the journey's wood has one)
-  band(i) { const y = storeyY(i), own = this.scene && this.scene.wall(y); return (own && own[this.part]) || bandOf(this.spec.by, y, this.scene); }
+  // (`false` in a wood: none of this part there, journey.js BARE)
+  band(i) { const y = storeyY(i), own = this.scene && this.scene.wall(y); return own && own[this.part] === false ? NONE : (own && own[this.part]) || bandOf(this.spec.by, y, this.scene); }
   at(i) {
     if (i < 0) return null;
     while (this.planned <= i) {
       const r = this.r, from = Math.max(FIRST_STOREY, this.planned + r.int(...this.band(this.planned).gap));
+      if (this.band(from) === NONE) { this.planned = from + 1; continue; }
       const w = this.band(from).w, table = Object.entries(w).filter(([kind]) => kind !== this.last || Object.keys(w).length < 2);
       const kind = r.weighted(table), n = this.count[kind] || 0, len = r.int(this.spec.run[0], this.spec.run[1]);
       this.count[kind] = n + 1; this.last = kind;
@@ -177,8 +180,12 @@ class Landmarks {
   at(i) {
     if (i < 0) return null;
     while (this.planned <= i) {
-      const r = this.r, from = this.planned + r.int(...bandOf(LANDMARKS, storeyY(this.planned), this.scene).gap);
-      const kind = r.weighted(Object.entries(bandOf(LANDMARKS, storeyY(from), this.scene).w)), side = r.chance(0.5) ? 'L' : 'R';
+      // (a wood's own landmarks, `mark`, or none of them, `false`: journey.js)
+      const band = (i) => { const y = storeyY(i), own = this.scene && this.scene.wall(y); return own && own.mark === false ? NONE : (own && own.mark) || bandOf(LANDMARKS, y, this.scene); };
+      if (band(this.planned) === NONE) { this.planned++; continue; }
+      const r = this.r, from = this.planned + r.int(...band(this.planned).gap);
+      if (band(from) === NONE) { this.planned = from + 1; continue; }
+      const kind = r.weighted(Object.entries(band(from).w)), side = r.chance(0.5) ? 'L' : 'R';
       const n = kind === 'turret' ? r.int(TURRET_LEN[0], TURRET_LEN[1]) : 1;      // (a turret is so many storeys, `j` of `n` each)
       for (let j = 0; j < n; j++) this.cells[from + j] = { kind, side, j, n };
       this.planned = from + n;
