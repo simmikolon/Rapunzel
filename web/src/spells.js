@@ -58,9 +58,23 @@ export const SPELLS = {
   // The roll (level.js spellDue, spellRoll): none before her balcony number `from` (from 0); from there one is cast
   // with the chance `chance`, and for certain at the balcony after one that had none. Which: where trees stand all
   // the way up it, the next out of a shuffled bag of `forest`, none again before all have been; in the sky `sky`,
-  // which the first balcony up there casts for certain.
-  roll: { from: 1, chance: 0.7, forest: ['squirrel', 'frog', 'son'], sky: ['fairy'] },
+  // which the first balcony up there casts for certain. (Simon, 2026-12-11, having played it: one after every
+  // scene with the witch from the second balcony on, every time, for the variety: `chance` was 0.7.)
+  roll: { from: 1, chance: 1, forest: ['squirrel', 'frog', 'son'], sky: ['fairy'] },
   magic: '#c9a0ff',    // the witch's colour (finale.js FINALE.magic)
+  // Harder the higher it is cast (Simon, 2026-12-11: within the mini-games the difficulty rises too, the further
+  // up one gets). What each has at hardness 1, its numbers above being hardness 0; in between and beyond, up to
+  // `most`, along the line through the two (level.js passTop, spellHarden). Among the trees the hardness is
+  // `step` more with every balcony after her second; the fairy's, which begins in the sky, `again` more each
+  // time it has been cast in the climb. Only in a climb that rolls its spells: a table or a visit's wish is each
+  // game as it is first met.
+  harder: {
+    step: 0.25, again: 0.4, most: 1.5,
+    frog: { crow: 0.4, crowSpeed: [110, 160], crowFrom: 3 },
+    son: { crow: 0.4, 'flight.gap': [256, 208], 'flight.thorny': [0.45, 0.9], 'flight.easy': 2, 'flight.forms.web': 4 },
+    fairy: { crow: 0.5, 'catch.drift': 180, 'catch.cloud': 0.12 },
+    squirrel: { 'hollow.speed': [440, 520], 'hollow.gap': [370, 280], 'hollow.easy': 2 },
+  },
   son: {
     who: 'lord',       // who climbs (player.js FIGURES)
     trick: 'bubble',   // the trick of hers it follows from (finale.js TRICKS)
@@ -557,4 +571,23 @@ export function drawBubbled(g, art, x, y, t, k = 1) {
   g.blit(V.bubbleFill, x, y, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.2, tint: SPELLS.magic });
   g.blit(V.bubble, x, y, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.95, tint: '#e6d2ff', glow: 0.2 });
   if (knock && beat) g.blit(art.sign.sparkle, x + (left ? -1 : 1) * 118, y - 20, { alpha: 0.9, glow: 0.6 });
+}
+
+// A spell's numbers at a hardness (SPELLS.harder): set in SPELLS itself, from what they were when the game
+// started, so that whoever reads them (the plan, the player, the world) has the same. 0 is the game as first met.
+const BASE = {};
+const walk = (o, path) => { const ks = path.split('.'), last = ks.pop(); for (const k of ks) o = o[k]; return [o, last]; };
+export function spellHarden(kind, h) {
+  const H = SPELLS.harder, T = H && H[kind];
+  if (!T) return 0;
+  h = Math.max(0, Math.min(H.most, h));
+  const base = BASE[kind] || (BASE[kind] = {});
+  for (const path of Object.keys(T)) {
+    const [o, k] = walk(SPELLS[kind], path);
+    if (!(path in base)) base[path] = Array.isArray(o[k]) ? o[k].slice() : o[k];
+    const a = base[path], b = T[path], whole = Number.isInteger(a) && Number.isInteger(b);
+    const at = (x, y) => { const v = x + (y - x) * h; return whole ? Math.max(1, Math.round(v)) : v; };
+    o[k] = Array.isArray(a) ? a.map((x, i) => at(x, b[i])) : at(a, b);
+  }
+  return h;
 }

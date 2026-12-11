@@ -91,22 +91,27 @@ export const JOURNEY = {
   on: true,
   stretch: 9000,      // a wood is this long (level.js PACE_CYCLE) ...
   rest: 1500,         // ... and goes over into the next in its last part, the stretch's rest
-  chapters: [3, 4, 5, 6, 7],      // how many woods the climb to each of Rapunzel's balconies is (flow.js `top`: her balcony stands in the rest of a chapter's last wood); the sixth is the birch wood, `upper`
-  witchFrom: 126000,  // the witch herself comes from here: the third wood of the fourth chapter (below it, from the third chapter on, her apprentice)
-  doorsFrom: 64500,   // the first door into the tower stands from here on (level.js GATE_FROM was 120 m): the third chapter
+  chapters: [1, 4, 5, 6, 7],      // how many woods the climb to each of Rapunzel's balconies is (flow.js `top`: her balcony stands in the rest of a chapter's last wood); the sixth is the birch wood, `upper`
+  // (Simon, 2026-12-11, having played it: the first tower far too long. It was three woods, 258 m: the edge of the
+  // forest, the old oaks, the bright clearing. It is the first alone, and every height below is 180 m lower for it.)
+  // Her balconies on the journey (flow.js `top`, level.js topDue): 10 m under a chapter's end each.
+  top: { first: 6500, gap: 36000, more: 9000 },
+  witchFrom: 108000,  // the witch herself comes from here: the third wood of the fourth chapter (below it, from the third chapter on, her apprentice)
+  doorsFrom: 10500,   // the first door into the tower stands from here on (level.js GATE_FROM was 120 m): the second chapter
+                      // (the third, 645 m, until Simon played it on 2026-12-11: rooms from the second tower on)
   // the rooms behind the doors (flow.js `visit`): only the gentle ones up to `gentleTo`, the dark rooms from
   // `darkFrom`, and who of the inside's own is in a room from which height (who is not named: from the first door)
-  rooms: { gentle: ['hall', 'kitchen', 'greenhouse'], gentleTo: 108000, darkFrom: 162000, from: { ghost: 108000, guard: 108000, grabber: 162000 } },
+  rooms: { gentle: ['hall', 'kitchen', 'greenhouse'], gentleTo: 90000, darkFrom: 144000, from: { ghost: 90000, guard: 90000, grabber: 144000 } },
   // the power-ups (level.js): how much further apart than POWER_EVERY they hang, from which height (the second
   // chapter has two or three super jumps, not four)
-  powers: [[0, 1.5], [63000, 1.2], [108000, 1]],
+  powers: [[0, 1.5], [45000, 1.2], [90000, 1]],
   // a storm by its clock (weather.js STORM_CLOCK, world.js stepStorm): none below `from` (the stormy wood has the
   // first, by itself), and how long the calm between two is from which height (s)
-  storms: { from: 189000, calm: [[189000, [80, 130]], [297000, [50, 100]], [378000, [35, 70]]] },
+  storms: { from: 171000, calm: [[171000, [80, 130]], [279000, [50, 100]], [360000, [35, 70]]] },
   // a rest's gift (flow.js `wave`: a heart if he is missing one): from `from` a heart lies only on every `every`-th
   // rest's floor, a lantern on the others. The sky, from Rapunzel's sixth balcony: it must not stand still up there.
-  spare: { from: 297000, every: 2 },
-  holdTop: 162000,    // what the budget can save up is at its most from here (flow.js `hold`: 600 m as the tower was)
+  spare: { from: 279000, every: 2 },
+  holdTop: 144000,    // what the budget can save up is at its most from here (flow.js `hold`: 600 m as the tower was)
   // How hard a height is (level.js tierOf, flowAdmit): [height px, the height of old whose tier its rows are built
   // by and its creatures are as keen as (level.js TIERS), creatures to 100 m of climb (flow.js: the budget's
   // line), how much likelier than by its tier a creature is rolled into a row (level.js chanceOf: the tiers end
@@ -115,19 +120,13 @@ export const JOURNEY = {
   // every 1000 m and the rolls by `crowd`, up to `crowdMost`; `heap`: how many may stand in ten metres, from
   // which height (flow.js `heap`). (Above the trees the sky has fewer kinds to roll than a wood, and with the
   // rolls at 2 and 2.2 as many stood from 2200 m to 3600 m, 14 to 15 to 100 m: with these one more every 400 m.)
-  curve: [[0, 0, 1, 1], [27000, 3200, 2.2, 1], [63000, 9500, 4.5, 1], [108000, 22000, 8.5, 1.1], [162000, 40000, 13, 1.3],
-    [225000, 58000, 17, 1.6], [297000, 70000, 20, 2.6], [378000, 70000, 23, 3.2]],
-  beyond: 2.8, crowd: 0.4, crowdMost: 4.5, heap: [[0, 5], [297000, 6], [460000, 7]],
+  curve: [[0, 0, 1, 1], [9000, 3200, 2.2, 1], [45000, 9500, 4.5, 1], [90000, 22000, 8.5, 1.1], [144000, 40000, 13, 1.3],
+    [207000, 58000, 17, 1.6], [279000, 70000, 20, 2.6], [360000, 70000, 23, 3.2]],
+  beyond: 2.8, crowd: 0.4, crowdMost: 4.5, heap: [[0, 5], [279000, 6], [442000, 7]],
   woods: [
     // --- 1, to her first balcony: the edge of the forest. Light and open, and nobody but a few crows.
     { key: 'edge', name: 'the edge of the forest', at: 0, trees: 0, fog: 0, leaves: 0.12, canopy: 0, lights: 0,
       mul: { ...NONE, ...PLAIN, crow: 1 }, debut: ['crow'], weather: {} },
-    { key: 'oaks', name: 'the old oaks', at: 4000, trees: 0, fog: 0, leaves: 0.3, canopy: 0.2, lights: 0,
-      mul: { ...NONE, ...PLAIN, crow: 1 }, weather: {},
-      wall: { skin: { plain: 6, timber: 3, stone: 1 }, growth: { none: 3, ivy: 5, wisteria: 3 } } },
-    { key: 'clearing', name: 'the bright clearing', at: 22000, trees: 0, fog: 0, leaves: 0.25, canopy: 0, lights: 0, shafts: 1.2, life: 1,
-      mul: { ...NONE, ...PLAIN, crow: 1 }, weather: {},
-      wall: { skin: { plain: 5, timber: 4 }, growth: { none: 2, briar: 4, wisteria: 4 }, hung: { gap: [3, 6], w: { banners: 3, niches: 1 } } } },
     // --- 2, to her second: the old forest. The squirrel and the magpie, the super jump; the canopy closes, lights and leaves.
     { key: 'acorns', name: 'the acorn wood', at: 6000, trees: 0, fog: 0, leaves: 0.6, canopy: 0.45, lights: 0.4,
       mul: { ...NONE, ...P2, dry: 0, crow: 0.6, squirrel: 1 }, debut: ['squirrel'], weather: {},
@@ -208,7 +207,7 @@ export const JOURNEY = {
   // `zone`: who lives among the birches, up to the height of old `zoneTo` (above it the tower's zones of old say,
   // level.js ZONES): all who have come in so far, and on balconies between the wall and the trees the guard and the
   // flowerpot, who come into the tower here (`debut`: by the stretch, from the first above the woods).
-  upper: { at: 26500, treeline: 295500, names: [[0, 'the birch wood'], [46600, 'above the trees'], [55000, 'the evening sky'], [70000, 'the night sky']],
+  upper: { at: 26500, treeline: 277500, names: [[0, 'the birch wood'], [46600, 'above the trees'], [55000, 'the evening sky'], [70000, 'the night sky']],
     zoneTo: 40000, debut: [['guard', 'pot']],
     zone: { name: 'the birch wood', mul: { crow: 0.45, spider: 0.4, squirrel: 0.35, bat: 0.4, hedgehog: 0.7, imp: 0.8, wisp: 0.4, grabber: 0.7, gargoyle: 0.5, apprentice: 0.5, scissors: 1, magpie: 0.7, flock: 1, balcony: 0.6, guard: 0.6, pot: 0.8, greatweb: 0.3, storm: 0, cloak: 1.4, feather: 0.8 } } },
 };

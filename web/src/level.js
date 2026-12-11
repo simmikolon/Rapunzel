@@ -14,7 +14,7 @@ import { stageAt, stagePacing, STAGES } from './stages.js';
 import { layLessons, LESSONS, BOUNCE_REACH } from './lessons.js';
 import { TILE_H } from './art/tiles.js';
 import { FLOW } from './flow.js';
-import { SPELLS, spellAt, spellRolled } from './spells.js';
+import { SPELLS, spellAt, spellRolled, spellHarden } from './spells.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
 // one or two platforms picked from fixed slots: a branch on the left tree,
@@ -132,7 +132,7 @@ export function pacingAt(y) {
 // units (the budget divides by PACE_MEAN): over a whole stretch it is PACE_MEAN x `level` on average, as the
 // old rise's was, so that below the line's end a stretch has as many creatures as before, in another order.
 // Rapunzel in the endless tower (flow.js `top`): from which height her balcony is due the i-th time (0 the first).
-export const topDue = (i) => { const F = FLOW.top; return F.first + i * F.gap + F.more * i * (i - 1) / 2; };
+export const topDue = (i) => { const F = JOURNEY.on && JOURNEY.top ? { ...FLOW.top, ...JOURNEY.top } : FLOW.top; return F.first + i * F.gap + F.more * i * (i - 1) / 2; };
 const waveMean = (V) => { const end = PACE_CYCLE - PACE_BREATHER; return (V.intro * V.calm + (V.peakAt - V.intro) * (V.calm + 1) / 2 + (end - V.peakAt) * (1 + V.tail) / 2) / PACE_CYCLE; };
 export function wavePacing(y, grow = 1, room = null) {
   const V = FLOW.wave, A = room ? room.arc : null, end = A ? A.climb : PACE_CYCLE - PACE_BREATHER;
@@ -867,6 +867,9 @@ export class Level {
     const tp = this.top, F = FLOW.top, y = tp.floorY, kind = this.spellDue(), i = tp.extra ? tp.i : tp.i + 1;
     this.endNext = null;
     this.restartFrom(y, gap);
+    // (harder the higher it is cast, spells.js `harder`: in a climb that rolls them)
+    if (kind) { const H = SPELLS.harder, sky = SPELLS.roll.sky.includes(kind) && !SPELLS.roll.forest.includes(kind);
+      this.spellHard = spellHarden(kind, H && spellRolled() ? (sky ? H.again * this.spells.nSky : H.step * Math.max(0, tp.i - 1)) : 0); }
     this.spell = kind ? this.planSpell(kind, y) : null;
     if (kind) this.spellCast(kind);
     this.top = kind ? { n: tp.n + 1, i, extra: kind, due: this.spell.to, floorY: 0, end: null }
