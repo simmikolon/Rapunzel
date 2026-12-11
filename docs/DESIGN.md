@@ -11208,3 +11208,65 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   it is a hazard or a nuisance, the games in between by chance and
   that the sky has only the fairy's, and how fast it rises beyond
   her sixth balcony.
+- **2026-12-11: A first tower of 90 m, rooms from the second, a game
+  after every balcony, and the games get harder**
+  (`gameplay/endless-progression`, not merged; `web/src/journey.js`
+  `chapters`, `top`, `doorsFrom`, `curve`; `spells.js` SPELLS.roll,
+  SPELLS.harder, spellHarden; `level.js` topDue, passTop, flowAdmit).
+  Simon played the branch the same day. The first tower is still far
+  too long and must be shorter; the rooms were not talked about and
+  should come from the second tower on; a mini-game after every scene
+  with the witch, not after the first tower but from the second every
+  time, in turn or by chance; and within the mini-games the difficulty
+  should rise too, the higher one gets. Asked how long the first tower
+  should be (about 90 m, about 180 m, or another length), he chose
+  about 90 m. So: **the first chapter is one wood**, the edge of the
+  forest. The old oaks and the bright clearing are out (23 woods), and
+  every height of the entry above is 180 m lower: Rapunzel's balconies
+  at about 77, 436, 887, 1428, 2057 and 2776 m (`JOURNEY.top`, which
+  stands in for `FLOW.top` on the journey: 10 m under a chapter's end
+  each), the witch from 1080 m, the first storm's wood at 1620 m, the
+  birches from 2070 m, the trees' end at 2775 m, night at about
+  3640 m. **The first door stands from 105 m** (`doorsFrom`; 645 m
+  before), the gentle rooms alone below 900 m, the dark rooms from
+  1440 m; a bag of ten rooms may have nine where the dark rooms cannot
+  be yet. **A spell at every balcony from her second** (`roll.chance`
+  1; 0.7 before); the forest's bag and the fairy in the sky as they
+  were, so above the trees it is the fairy's every time. **Harder the
+  higher** (`SPELLS.harder`): each game has numbers for hardness 1,
+  its own being 0, and the line through the two is followed up to 1.5;
+  among the trees a quarter with every balcony after her second, the
+  fairy's 0.4 more each time it is cast in a climb. The frog: more and
+  faster crows, sooner (0.2 to 0.4 a row, 80 to 120 px/s to 110 to
+  160). The son: narrower gaps (296 to 240 px becomes 256 to 208),
+  more brambles, more webs, crows, two easy boughs for four. The
+  squirrel: faster (390 to 460 px/s becomes 440 to 520), things closer
+  together, two easy beetles for four. The fairy: his drift 130 to
+  180 px/s, more crows, fewer clouds. A table or a visit's wish
+  (`?spell=`) is each game as first met. Two more things from the
+  measuring: above the trees as many stood from 2200 m to 3600 m (14
+  to 15 to 100 m), since the sky has fewer kinds to roll than a wood
+  and the rolls, not the budget, say how many stand there; the curve
+  rolls more now (2.6 at her sixth balcony, 3.2 at her seventh, 0.4
+  more to 1000 m, 4.5 at the most), and one more stands every 400 m.
+  And a room's first 5 m are kept empty by where a creature is, not
+  its row (a web or a bat hangs under its ledge). Bots as played
+  (3 lives, 40 runs, to 3800 m; `master`, the branch before this, and
+  with it): a cautious kid median 575 m, 1011 m, 1235 m; a bold kid
+  495 m, 1050 m, 1281 m; a good cautious run 2695 m, 3294 m, 3096 m; a
+  good bold one at the cap. A kid's first life is lost at a median of
+  165 m (329 m before: the second tower begins at 90 m; 138 m on
+  `master`), and hits to 100 m are 0.4 in the first 100 m and 1.35 in
+  the second for a cautious kid. The three outside baselines set anew
+  (one life: a good bold run to 3000 m median 1866 m, then 1781 m,
+  hits 0.48, then 0.54; a cautious kid 329 m, then 202 m, hits 0.91,
+  then 1.05; the sky from 3000 m, hits 1.05, then 0.87: it begins
+  180 m lower, and 3000 m is further into it); the inside's two are
+  the same. Thirteen checks brought into line with the heights
+  (journey, rapunzel, gates, visits, cast, apprentice, gargoyle,
+  magpie, rocket, spell, frog, catch, squirrel). Nothing of it was
+  played or heard here. Open, his to say after playing: whether 90 m
+  is right for the first tower, whether a game after every balcony
+  cuts the climb up too much, the fairy's every time in the sky,
+  whether the games' rise is felt and fair (the son's gaps most of
+  all), and whether the two woods are missed.

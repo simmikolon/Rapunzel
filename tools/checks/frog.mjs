@@ -3,7 +3,7 @@
 // makeSpellRow; finale.js `spell`, `rescue`, FROG, FROG_LINES, frogRescue; art/frog.js; hud.js; web/dev/sim.js),
 // in the browser. The frame of the spells (the rule, her balconies where they stood, the counts) is spell.mjs's.
 // A table in the roll's place (a climb rolls which spell is cast where, spell.mjs; this check sets the table of
-// old): the frog at her fourth balcony (at about 1610 m, among the trees since the forest reaches up to her
+// old): the frog at her fourth balcony (at about 1430 m, among the trees since the forest reaches up to her
 // sixth; the squirrel at her second, the son at her third, the fairy at her sixth), and the one in turn beyond
 // the table; who climbs is
 // the frog, a figure of its own with a leap lower than the pogo's bounce, a crouch on every landing and a
@@ -247,7 +247,7 @@ let words;
 {
   // (under her fourth balcony, having reached her three times: the table casts the frog's here; the weather as
   // it comes)
-  const page = await open('at=1560&reached=3');
+  const page = await open('at=1410&reached=3');
   await start(page);
   await page.evaluate(() => { window.M.SPELLS.frog.weather = { rain: 1 }; });      // (the roll set: rain this time)
   words = await page.evaluate(() => ({ ...window.M.FROG_LINES, toast: window.M.SPELLS.frog.toast, hello: window.M.SPELLS.frog.hello }));
@@ -447,7 +447,7 @@ let words;
   const z = await state(page), zTexts = await page.evaluate(() => window.texts());
   check('the round is on again and the prince climbs, all his hearts and no life more: nothing of the spell is left, and the HUD says "boost" again', rest.out && z.mode === 'playing' && z.who === 'prince' && z.climber === 'prince' && !z.tongue && z.spell === null && z.plan === null && z.tip === null && z.hearts === 3 && z.lives === livesEnd && zTexts.includes('boost') && !zTexts.includes('tongue'),
     { mode: z.mode, who: z.who, spell: z.spell, plan: z.plan, hearts: z.hearts, lives: [livesEnd, z.lives] });
-  check('her next balcony is the one that was due, her fifth on the way at about 2240 m; no spell is due there', z.top.i === 4 && !z.top.extra && z.due == null && z.goal > 2200 && z.goal < 2280 && zTexts.includes(`Rapunzel ${z.goal} m`), { top: z.top, due: z.due, goal: z.goal });
+  check('her next balcony is the one that was due, her fifth on the way at about 2060 m; no spell is due there', z.top.i === 4 && !z.top.extra && z.due == null && z.goal > 2030 && z.goal < 2090 && zTexts.includes(`Rapunzel ${z.goal} m`), { top: z.top, due: z.due, goal: z.goal });
   check('the counts: reached five times in this climb, one of them her balcony on the way since the start', z.tops === 5 && z.way === 1, { tops: z.tops, way: z.way });
   await shot(page, 'after');
   await page.close();
@@ -455,7 +455,7 @@ let words;
 
 // --- a tap that skips, the first balcony forced, the player's weather ---
 {
-  const page = await open('at=240&weather=clear&spell=frog');
+  const page = await open('at=60&weather=clear&spell=frog');
   await start(page);
   await page.evaluate(() => { window.climb(); window.step(30); });
   const due = await state(page);
@@ -478,7 +478,7 @@ let words;
 
 // --- the sub-stage's weather ---
 {
-  const page = await open('at=240&spell=frog');
+  const page = await open('at=60&spell=frog');
   await start(page);
   // the roll, as the world makes it, on 600 seeds: the first of a climb, and six in a row
   const roll = await page.evaluate(() => {
@@ -524,10 +524,10 @@ let words;
   await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate((table) => {
-    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 1850, seedBase: 1, startM: 1560, lives: 3, tune: { spells: { at: table } }, ...o }); return { spells: r.spells, frog: r.spellsFrog, son: r.spellsSon, done: r.spellsDone, ended: r.endedInSpell, at: r.topAt, clock: r.causes && r.causes.clock || 0, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 110) }; };
+    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 1850, seedBase: 1, startM: 1410, lives: 3, tune: { spells: { at: table } }, ...o }); return { spells: r.spells, frog: r.spellsFrog, son: r.spellsSon, done: r.spellsDone, ended: r.endedInSpell, at: r.topAt, clock: r.causes && r.causes.clock || 0, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 110) }; };
     return { played: run({}), kid: run({ skill: 'kid', policy: 'cautious' }) };
   }, TABLE);
-  check('the simulator\'s bots are made a frog at 1610 m (by the table) and climb the sub-stage with the tongue: to its balcony at about 1790 m, and the report names the frog', sim.played.spells >= 5 && sim.played.frog === sim.played.spells && sim.played.son === 0 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && /the frog \d+, the son 0/.test(sim.played.text) && sim.played.at.some((h) => h >= 1775 && h <= 1805), sim.played);
+  check('the simulator\'s bots are made a frog at 1430 m (by the table) and climb the sub-stage with the tongue: to its balcony at about 1610 m, and the report names the frog', sim.played.spells >= 5 && sim.played.frog === sim.played.spells && sim.played.son === 0 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && /the frog \d+, the son 0/.test(sim.played.text) && sim.played.at.some((h) => h >= 1595 && h <= 1625), sim.played);
   check('a cautious kid\'s bot gets up it too, and no run stands still', sim.kid.spells === 0 || (sim.kid.done >= sim.kid.spells - 1 && sim.kid.clock === 0), sim.kid);
   await page.close();
 }

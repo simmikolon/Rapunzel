@@ -4,7 +4,7 @@
 // fairyAir, spellRoof, endSpell, giveTop, climber; player.js updateRocket, prick, turnBack; finale.js `spell`,
 // `rescue`, SON, SON_LINES; hud.js; main.js keepTops; web/dev/sim.js), in the browser.
 // The rule: a climb rolls its spells (SPELLS.roll; level.js spellRoll): none at her first balcony; from her
-// second one is cast with a chance of 0.7, and for certain at the balcony after one that had none. Which: where
+// second one is cast every time (`chance` 1; it was 0.7, and for certain at the balcony after one that had none). Which: where
 // trees stand all the way up it (her first five balconies, the forest reaches up to her sixth), the next out
 // of a shuffled bag of three, the squirrel (squirrel.mjs), the frog (frog.mjs) and the son, none again before
 // all three have been and never the same twice running; in the sky the fairy's (catch.mjs), which the first
@@ -150,8 +150,8 @@ await start(first);
     const S = SPELLS.son;
     return { own, rolledT, rolledOff, rolledF, as, off, forced, table, every: SPELLS.every, order: SPELLS.order, son: { who: S.who, trick: S.trick, forest: S.forest, min: S.min, row: S.row, floors: S.floors, life: S.life, flight: S.flight }, jump: { lord: window.M.FIGURES.lord.jump, prince: window.M.FIGURES.prince.jump } };
   }, TABLE);
-  check('a climb rolls its spells: no table; none before her second balcony, then with a chance of 0.7; in the forest a bag of the squirrel, the frog and the son, in the sky the fairy',
-    r.own.at === null && r.own.rolled === true && r.own.as.every((k) => k === null) && r.own.roll.from === 1 && r.own.roll.chance === 0.7 && r.own.roll.forest.slice().sort().join() === 'frog,son,squirrel' && r.own.roll.sky.join() === 'fairy', r.own);
+  check('a climb rolls its spells: no table; none before her second balcony, then at every one; in the forest a bag of the squirrel, the frog and the son, in the sky the fairy',
+    r.own.at === null && r.own.rolled === true && r.own.as.every((k) => k === null) && r.own.roll.from === 1 && r.own.roll.chance === 1 && r.own.roll.forest.slice().sort().join() === 'frog,son,squirrel' && r.own.roll.sky.join() === 'fairy', r.own);
   check('no roll with a table, with the spells off or with one forced', r.rolledT === false && r.rolledOff === false && r.rolledF === false, [r.rolledT, r.rolledOff, r.rolledF]);
   check('a table in place of the roll: no spell at her first balcony, the squirrel at her second, the son at her third, the frog at her fourth, none at her fifth, the fairy at her sixth', r.as.slice(0, 6).join() === ',squirrel,son,frog,,fairy', { as: r.as, table: r.table });
   check('beyond a table every third of them casts one', r.every === 3 && r.as.slice(6).every((k, i) => !!k === ((i + 1) % 3 === 0)) && r.as[8] === r.order[0] && r.as[11] === r.order[1 % r.order.length], { as: r.as.slice(6), order: r.order });
@@ -231,7 +231,7 @@ const N = 6, TOP = 320000, mean = (a) => a.reduce((s, v) => s + v, 0) / Math.max
   check('in the forest, up to her fifth balcony, the squirrel\'s, the frog\'s and the son\'s out of a shuffled bag: none again before all three have been, never the same twice running, another order from climb to climb',
     woods.every((k) => new Set(k.slice(0, 3)).size === Math.min(3, k.length) && k.every((v, i) => !i || v !== k[i - 1]) && k.every((v) => ['squirrel', 'frog', 'son'].includes(v))) && new Set(woods.map((k) => k.join())).size > 1 && new Set(woods.map((k) => k[0])).size > 1,
     woods.map((k) => k.map((v) => v[0]).join('')));
-  check('about three of four of those balconies cast one (0.7, and for certain after one without)', casts > 0.6 * 4 * N && casts < 4 * N, { casts, of: 4 * N });
+  check('every one of those balconies casts one', casts === 4 * N, { casts, of: 4 * N });
   check('her sixth balcony, the first in the sky, casts the fairy\'s for certain; no spell of the forest up there', kinds.every((k) => k[5] === 'fairy') && gown.every((o) => !o[5].trees && o.slice(0, 5).every((t) => t.trees)), gown[0].map((t) => [m(t.floorY), t.trees ? 'trees' : 'sky']));
   check('her six balconies on the way stand where they stood: each on the same rest\'s floor as without the spells',
     gown.every((o, s) => o.length === 6 && o.every((t, i) => Math.floor((t.floorY - REST) / CYCLE) === Math.floor((plain[s].tops[i].floorY - REST) / CYCLE) && Math.abs(t.floorY - plain[s].tops[i].floorY) < 800)),
@@ -305,7 +305,7 @@ const state = (page) => page.evaluate(() => {
 });
 {
   // (under her third balcony, having reached her twice; a table in the roll's place casts the son's here)
-  const page = await open('at=1040&weather=clear&reached=2');
+  const page = await open('at=870&weather=clear&reached=2');
   await start(page, TABLE);
   await page.evaluate(() => { window.climb(); window.step(30); });
   const before = await state(page);
@@ -613,7 +613,7 @@ const state = (page) => page.evaluate(() => {
   await page.evaluate(() => window.step(20));
   const z = await state(page), zTexts = await page.evaluate(() => window.texts());
   check('the round is on again and the prince climbs: nothing of the spell is left', out2 && z.mode === 'playing' && z.who === 'prince' && z.climber === 'prince' && !z.rocket && z.spell === null && z.plan === null && z.tip === null, { mode: z.mode, who: z.who, spell: z.spell, plan: z.plan });
-  check('her next balcony is the one that was due, her fourth on the way at about 1610 m; the spell due there is the frog\'s', z.top.i === 3 && !z.top.extra && z.due === 'frog' && z.goal > 1580 && z.goal < 1640 && zTexts.includes(`Rapunzel ${z.goal} m`), { top: z.top, due: z.due, goal: z.goal });
+  check('her next balcony is the one that was due, her fourth on the way at about 1430 m; the spell due there is the frog\'s', z.top.i === 3 && !z.top.extra && z.due === 'frog' && z.goal > 1410 && z.goal < 1445 && zTexts.includes(`Rapunzel ${z.goal} m`), { top: z.top, due: z.due, goal: z.goal });
   check('the counts: reached four times in this climb, and one of those was no balcony of hers on the way', z.tops === 4 && z.way === r0.way && z.way === before.way + 1, { tops: z.tops, way: [before.way, r0.way, z.way] });
   await shot(page, 'after');
   await page.close();
@@ -621,7 +621,7 @@ const state = (page) => page.evaluate(() => {
 
 // --- a heart on a floor, a tap that skips, the first balcony forced ---
 {
-  const page = await open('at=240&weather=clear&spell=son');
+  const page = await open('at=60&weather=clear&spell=son');
   await start(page);
   await page.evaluate(() => { window.climb(); window.step(30); });
   const due = await state(page);
@@ -660,7 +660,7 @@ const state = (page) => page.evaluate(() => {
 
 // --- who has none ---
 {
-  const page = await open('at=1040&weather=clear&reached=2&spell=0');
+  const page = await open('at=870&weather=clear&reached=2&spell=0');
   await start(page, TABLE);
   await page.evaluate(() => { window.climb(); window.step(30); });
   const due = await state(page);
@@ -672,7 +672,7 @@ const state = (page) => page.evaluate(() => {
   await page.close();
 }
 {
-  const page = await open('at=2900&weather=clear&reached=5&spell=son');
+  const page = await open('at=2760&weather=clear&reached=5&spell=son');
   await start(page);
   await page.evaluate(() => { window.climb(); window.step(30); });
   const due = await state(page);
@@ -684,7 +684,7 @@ const state = (page) => page.evaluate(() => {
   await page.close();
 }
 {
-  const page = await open('at=1040&weather=clear&reached=2&who=lord');
+  const page = await open('at=870&weather=clear&reached=2&who=lord');
   await start(page, TABLE);
   await page.evaluate(() => { window.climb(); window.step(30); });
   const due = await state(page);
@@ -692,7 +692,7 @@ const state = (page) => page.evaluate(() => {
   await page.close();
 }
 {
-  const page = await open('place=outside&at=1040&flow=0');
+  const page = await open('place=outside&at=870&flow=0');
   await start(page);
   const off = await state(page);
   check('?flow=0, the tower as it was, has no balcony on the way and so no spell', off.top === null && off.due === null && off.spell === null, { top: off.top, due: off.due });
@@ -713,12 +713,12 @@ const state = (page) => page.evaluate(() => {
   await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate((table) => {
-    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 1300, seedBase: 1, startM: 1000, lives: 3, tune: { spells: { at: table } }, ...o }); return { spells: r.spells, kinds: { squirrel: r.spellsSquirrel, frog: r.spellsFrog, son: r.spellsSon, fairy: r.spellsFairy }, done: r.spellsDone, cut: r.cutInSpell, fairy: r.spellFairy, ended: r.endedInSpell, tops: r.tops, at: r.topAt, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 110) }; };
-    return { played: run({}), kid: run({ skill: 'kid', policy: 'cautious' }), off: run({ tune: { spells: { on: false } } }), lord: run({ who: 'lord' }), rolled: run({ runs: 8, startM: 300, tune: null }) };
+    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 1300, seedBase: 1, startM: 830, lives: 3, tune: { spells: { at: table } }, ...o }); return { spells: r.spells, kinds: { squirrel: r.spellsSquirrel, frog: r.spellsFrog, son: r.spellsSon, fairy: r.spellsFairy }, done: r.spellsDone, cut: r.cutInSpell, fairy: r.spellFairy, ended: r.endedInSpell, tops: r.tops, at: r.topAt, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 110) }; };
+    return { played: run({}), kid: run({ skill: 'kid', policy: 'cautious' }), off: run({ tune: { spells: { on: false } } }), lord: run({ who: 'lord' }), rolled: run({ runs: 8, startM: 120, tune: null }) };
   }, TABLE);
   check('as played the simulator rolls them: from 300 m to 1300 m, past her second and third balcony, most runs meet one or two, of more than one kind, and none is the fairy\'s',
     sim.rolled.spells >= 8 && sim.rolled.spells <= 16 && sim.rolled.done + sim.rolled.cut >= sim.rolled.spells - 1 && sim.rolled.done >= sim.rolled.spells / 2 && Object.values(sim.rolled.kinds).filter((n) => n > 0).length >= 2 && !sim.rolled.kinds.fairy, sim.rolled);
-  check('by a table the simulator\'s bots are put under the spell at 1070 m and fly it as the son: to its balcony at about 1250 m', sim.played.spells >= 5 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && /^the witch's spells: \d+ cast/.test(sim.played.text) && /the son \d/.test(sim.played.text) && sim.played.at.some((h) => h >= 1240 && h <= 1256), sim.played);
+  check('by a table the simulator\'s bots are put under the spell at 890 m and fly it as the son: to its balcony at about 1070 m', sim.played.spells >= 5 && sim.played.done >= sim.played.spells - 1 && sim.played.ended <= 1 && /^the witch's spells: \d+ cast/.test(sim.played.text) && /the son \d/.test(sim.played.text) && sim.played.at.some((h) => h >= 1060 && h <= 1076), sim.played);
   check('a kid\'s bot flies it too (a flight begun after a room on the way may be cut short by this run\'s cap)', sim.kid.spells >= 3 && sim.kid.done + sim.kid.cut >= sim.kid.spells - 1 && sim.kid.done >= 3, sim.kid);
   check('`spells: { on: false }`: the tower without them, and the report says nothing of them', sim.off.spells === 0 && sim.off.text === '', sim.off);
   check('a bot that climbs as Lord Springalot is under none', sim.lord.spells === 0, sim.lord);

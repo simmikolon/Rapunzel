@@ -95,7 +95,7 @@ const start = async (page, table = TABLE) => {
 const shot = async (page, name) => { await page.evaluate(() => window.game.draw()); await page.screenshot({ path: `${OUT}/squirrel-${name}.png` }); };
 
 // --- the table, the numbers, the art ---
-const first = await open('at=240&spell=squirrel');
+const first = await open('at=60&spell=squirrel');
 await start(first);
 {
   const r = await first.evaluate(() => {
@@ -162,10 +162,10 @@ const N = 6, TOP = 175000;
   const S = await first.evaluate(() => { const S = window.M.SPELLS.squirrel; return { K: S.hollow, min: S.min }; });
   const K = S.K, A = K.acorns;
   const marks = cast.map((s) => s.tops.map((t) => (t.extra ? 'sq' : t.i)).join(' '));
-  check('forced, it is cast at her first balconies, among the trees, each with a balcony of the spell\'s own after it (walked to 1750 m: three trees climbed, the fourth begun at about 1610 m)', marks.every((m) => m === '0 sq 1 sq 2 sq 3'), marks);
+  check('forced, it is cast at her first balconies, among the trees, each with a balcony of the spell\'s own after it (walked to 1750 m: four trees, the fourth cast at about 1430 m)', marks.every((m) => m === '0 sq 1 sq 2 sq 3 sq'), marks);
   const own = cast.map((s) => s.tops.filter((t) => !t.extra)), subs = cast.flatMap((s) => s.tops.filter((t) => t.extra === 'squirrel'));
   check('where it is cast the squirrel is who climbs from there, in its tree: the world\'s walls are the shaft\'s, the picture has it lower', own.every((o) => o.length === 4 && o.every((t) => t.cast === 'squirrel' && t.after.who === 'hollow' && t.after.spell === 'squirrel' && t.after.inside && t.after.offset === K.offset && t.after.walls === K.half)), own.map((o) => o.slice(0, 4).map((t) => [t.cast, t.after.who, t.after.walls])));
-  check('the tree is 130 m at the least and 200 m at the most, to a balcony of its own, where the prince climbs on, out of it', subs.length === 3 * N && subs.every((t) => t.sub && t.sub.to - t.sub.from >= S.min && t.sub.to - t.sub.from <= 20000 && Math.abs(t.floorY - t.sub.to) < 1 && t.after.who === 'prince' && t.after.spell === null && t.after.offset === null && !t.after.walls), subs.map((t) => [Math.round((t.sub.to - t.sub.from) / 100), t.after.who, t.after.walls]));
+  check('the tree is 130 m at the least and 200 m at the most, to a balcony of its own, where the prince climbs on, out of it', subs.length === 4 * N && subs.every((t) => t.sub && t.sub.to - t.sub.from >= S.min && t.sub.to - t.sub.from <= 20000 && Math.abs(t.floorY - t.sub.to) < 1 && t.after.who === 'prince' && t.after.spell === null && t.after.offset === null && !t.after.walls), subs.map((t) => [Math.round((t.sub.to - t.sub.from) / 100), t.after.who, t.after.walls]));
   check('nothing of the tower\'s is in there: nothing to land on up to its last floor, nobody, and nothing to take above where the balcony stood that it was cast at', subs.every((t) => t.sub.on === 0 && t.sub.who === 0 && t.sub.picks.length === 0 && t.sub.floor > 0), subs.map((t) => [t.sub.on, t.sub.who, t.sub.picks.join(' '), t.sub.floor]));
   const things = subs.map((t) => t.sub.rows.filter((r) => ['beetle', 'pecker', 'resin', 'owl'].includes(r.form)));
   const frac = (t, y) => (y - t.sub.from) / (t.sub.to - K.top - t.sub.from);
@@ -194,7 +194,7 @@ await first.close();
 
 // --- the scene in which it is cast, and the tree ---
 {
-  const page = await open('at=240&spell=squirrel');
+  const page = await open('at=60&spell=squirrel');
   await start(page);
   const up = await page.evaluate(() => { const ok = window.climb(); const w = window.game.world; return { ok, lives: w.lives, due: w.level.spellDue(), scene: ok && window.toBalcony() }; });
   const sc = await page.evaluate(() => { const s = window.game.scene, A = window.M.ACORN; return s && { spell: s.spell, rescue: s.rescue, trick: s.trick, word: s.word, words: window.M.ACORN_LINES.word, zap: s.F.zap, grow: s.F.grow, cut: s.cut, more: A.more, back: A.back }; });
@@ -488,7 +488,7 @@ await first.close();
   const s8 = await see(R.witch + 2.6); await shot(page, 'rescue-8-witch');
   check('... and is off the rail with its nut before her trick; the witch says what she thinks of it', !s8.on && s8.form === 'prince', s8);
   const end = await page.evaluate(() => { const g = window.game; let n = 0; while (g.scene && n++ < 1500) window.step(1); window.step(3); const w = g.world, pl = w.player; return { mode: g.mode, scene: !!g.scene, tune: window.M.moodOf(w), who: pl.fig.art, run: !!pl.run, spell: w.spell, offset: w.cam.offset, walls: w.walls, hearts: pl.hearts, lives: w.lives, tops: w.tops, y: Math.round(pl.y / 100) }; });
-  check('then the prince climbs on from the floor under that balcony, about 180 m higher: himself, all his hearts, no life more, the picture and the world as ever', end.mode === 'playing' && !end.scene && end.who === 'prince' && !end.run && end.spell === null && end.offset === null && !end.walls && end.hearts === 3 && end.lives === j.lives - 1 && end.tops === 2 && end.y > 420 && end.y < 470, { end, lives: j.lives });
+  check('then the prince climbs on from the floor under that balcony, about 180 m higher: himself, all his hearts, no life more, the picture and the world as ever', end.mode === 'playing' && !end.scene && end.who === 'prince' && !end.run && end.spell === null && end.offset === null && !end.walls && end.hearts === 3 && end.lives === j.lives - 1 && end.tops === 2 && end.y > 240 && end.y < 290, { end, lives: j.lives });
   check('... and the music\'s mood is the tower\'s again', end.tune === 'outside', end.tune);
   await shot(page, 'after');
   await page.close();
@@ -496,7 +496,7 @@ await first.close();
 
 // --- a tap skips both scenes; ?spell=0 ---
 {
-  const page = await open('at=240&spell=squirrel');
+  const page = await open('at=60&spell=squirrel');
   await start(page);
   const r = await page.evaluate(() => {
     const g = window.game, w = g.world;
@@ -518,7 +518,7 @@ await first.close();
   await page.close();
 }
 {
-  const page = await open('at=240&spell=0');
+  const page = await open('at=60&spell=0');
   await start(page);
   const r = await page.evaluate(() => { const g = window.game, w = g.world; const ok = window.climb(); const due = w.level.spellDue(); window.toBalcony(); const s = g.scene; const sc = s && { spell: s.spell, rescue: s.rescue }; let n = 0; s.skip(); while (g.scene && n++ < 200) window.step(1); return { ok, due, sc, spell: w.spell, who: w.player.fig.art }; });
   check('?spell=0: nothing is cast at her balcony, and the prince climbs on', r.ok && r.due == null && r.sc && !r.sc.spell && !r.sc.rescue && r.spell === null && r.who === 'prince', r);
@@ -526,23 +526,23 @@ await first.close();
 }
 {
   // (above the trees, which end at her sixth balcony, no tree to climb)
-  const page = await open('at=2900&reached=5&spell=squirrel');
+  const page = await open('at=2760&reached=5&spell=squirrel');
   await start(page);
   const r = await page.evaluate(() => { const g = window.game, w = g.world; const ok = window.climb(); return { ok, i: w.level.top.i, at: Math.round(w.level.top.end.door.y / 100), due: w.level.spellDue(), force: window.M.SPELLS.force }; });
-  check('above the trees it is not cast, even asked for (?spell=squirrel at her sixth balcony, about 2960 m)', r.ok && r.i === 5 && r.due == null && r.force === 'squirrel' && r.at > 2930 && r.at < 2990, r);
+  check('above the trees it is not cast, even asked for (?spell=squirrel at her sixth balcony, about 2780 m)', r.ok && r.i === 5 && r.due == null && r.force === 'squirrel' && r.at > 2760 && r.at < 2800, r);
   await page.close();
 }
 {
   // (the roll, no table)
-  const page = await open('at=240');
+  const page = await open('at=60');
   await start(page, null);
   const r = await page.evaluate(() => { const g = window.game, w = g.world; const ok = window.climb(); return { ok, due: w.level.spellDue(), force: window.M.SPELLS.force, at: window.M.SPELLS.at }; });
   check('a climb as it comes: nothing is cast at her first balcony', r.ok && r.due == null && r.force == null && r.at == null, r);
   await page.close();
 }
 {
-  // (her second balcony, about 620 m, in the falling leaves' wood: trees stand all the way up the tree's 180 m)
-  const page = await open('at=600&reached=1');
+  // (her second balcony, about 440 m, in the falling leaves' wood: trees stand all the way up the tree's 180 m)
+  const page = await open('at=420&reached=1');
   await start(page);
   const r = await page.evaluate(() => {
     const g = window.game, w = g.world; const ok = window.climb(); const due = w.level.spellDue(), at = Math.round(w.level.top.end.door.y / 100), force = window.M.SPELLS.force;
@@ -551,7 +551,7 @@ await first.close();
     const sp = w.spell, pl = w.player;
     return { ok, due, at, force, scene, sc, spell: sp && sp.kind, inside: sp && sp.inside, who: pl.fig.art, foot: sp && Math.round(sp.floorY / 100), len: sp && Math.round((sp.exitY - sp.floorY) / 100), mood: window.M.moodOf(w) };
   });
-  check('... and at her second, about 620 m, the squirrel\'s spell is cast, by a table (a climb rolls which, spell.mjs): the scene is the cast\'s, and the round after it the squirrel\'s in its tree, 130 m of it at the least, its own music', r.ok && r.due === 'squirrel' && r.force == null && r.at > 610 && r.at < 635 && r.scene && r.sc && r.sc.spell === 'squirrel' && r.sc.trick === 'acorn' && r.spell === 'squirrel' && r.inside === true && r.who === 'hollow' && r.len >= 130 && r.mood === 'hollow', r);
+  check('... and at her second, about 440 m, the squirrel\'s spell is cast, by a table (a climb rolls which, spell.mjs): the scene is the cast\'s, and the round after it the squirrel\'s in its tree, 130 m of it at the least, its own music', r.ok && r.due === 'squirrel' && r.force == null && r.at > 430 && r.at < 445 && r.scene && r.sc && r.sc.spell === 'squirrel' && r.sc.trick === 'acorn' && r.spell === 'squirrel' && r.inside === true && r.who === 'hollow' && r.len >= 130 && r.mood === 'hollow', r);
   await page.close();
 }
 
@@ -562,17 +562,17 @@ await first.close();
   await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate((table) => {
-    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 470, seedBase: 1, startM: 200, lives: 3, tune: { spells: { force: 'squirrel' } }, ...o }); return { spells: r.spells, squirrel: r.spellsSquirrel, done: r.spellsDone, cut: r.cutInSpell, ended: r.endedInSpell, leaps: r.leaps, acorns: r.acorns, stucks: r.stucks, hits: r.spellHits, time: r.spellsDone ? Math.round(r.spellTime / r.spellsDone) : 0, line: window.formatReport(r).split('\n').find((l) => l.startsWith("the witch's spells")) }; };
-    const plain = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 470, seedBase: 1, startM: 200, lives: 3 });
-    // (by a table: from 560 m, her second balcony at about 620 m)
-    const second = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 860, seedBase: 1, startM: 560, lives: 3, tune: { spells: { at: table } } });
+    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 290, seedBase: 1, startM: 40, lives: 3, tune: { spells: { force: 'squirrel' } }, ...o }); return { spells: r.spells, squirrel: r.spellsSquirrel, done: r.spellsDone, cut: r.cutInSpell, ended: r.endedInSpell, leaps: r.leaps, acorns: r.acorns, stucks: r.stucks, hits: r.spellHits, time: r.spellsDone ? Math.round(r.spellTime / r.spellsDone) : 0, line: window.formatReport(r).split('\n').find((l) => l.startsWith("the witch's spells")) }; };
+    const plain = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 290, seedBase: 1, startM: 40, lives: 3 });
+    // (by a table: from 400 m, her second balcony at about 440 m)
+    const second = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 650, seedBase: 1, startM: 400, lives: 3, tune: { spells: { at: table } } });
     return { played: run({}), kid: run({ skill: 'kid', policy: 'cautious' }), plain: { spells: plain.spells, squirrel: plain.spellsSquirrel },
       second: { spells: second.spells, squirrel: second.spellsSquirrel, frog: second.spellsFrog, done: second.spellsDone, ended: second.endedInSpell, at: second.topAt } };
   }, TABLE);
-  check('the simulator\'s bots are made acorns of at 260 m and leap up the tree to its top: every tree begun is climbed, in about 43 s, some 20 to 30 leaps and 40 to 70 acorns each, and the report names the squirrel', sim.played.squirrel === 6 && sim.played.done + sim.played.cut === sim.played.spells && sim.played.done >= 6 && sim.played.ended === 0 && sim.played.time > 35 && sim.played.time < 55 && sim.played.leaps / sim.played.squirrel > 15 && sim.played.leaps / sim.played.squirrel < 40 && sim.played.acorns / sim.played.squirrel > 30 && /the squirrel 6:/.test(sim.played.line || ''), sim.played);
+  check('the simulator\'s bots are made acorns of at 80 m and leap up the tree to its top: every tree begun is climbed, in about 43 s, some 20 to 30 leaps and 40 to 70 acorns each, and the report names the squirrel', sim.played.squirrel === 6 && sim.played.done + sim.played.cut === sim.played.spells && sim.played.done >= 6 && sim.played.ended === 0 && sim.played.time > 35 && sim.played.time < 55 && sim.played.leaps / sim.played.squirrel > 15 && sim.played.leaps / sim.played.squirrel < 40 && sim.played.acorns / sim.played.squirrel > 30 && /the squirrel 6:/.test(sim.played.line || ''), sim.played);
   check('a cautious kid\'s bot gets up it too, with fewer acorns', sim.kid.squirrel > 0 && sim.kid.done + sim.kid.cut + sim.kid.ended === sim.kid.spells && sim.kid.ended === 0 && sim.kid.acorns / sim.kid.squirrel < sim.played.acorns / sim.played.squirrel, sim.kid);
   check('as the game is, nothing is cast at her first balcony: the same climbs without the spell forced cast none', sim.plain.spells === 0 && sim.plain.squirrel === 0, sim.plain);
-  check('... and by a table the bots meet the squirrel\'s at her second: climbs from 560 m cast it there and no frog\'s, and every tree is climbed', sim.second.squirrel === 6 && sim.second.spells === 6 && !sim.second.frog && sim.second.done === 6 && sim.second.ended === 0, sim.second);
+  check('... and by a table the bots meet the squirrel\'s at her second: climbs from 400 m cast it there and no frog\'s, and every tree is climbed', sim.second.squirrel === 6 && sim.second.spells === 6 && !sim.second.frog && sim.second.done === 6 && sim.second.ended === 0, sim.second);
   await page.close();
 }
 

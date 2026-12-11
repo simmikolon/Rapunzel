@@ -216,3 +216,29 @@ headless browser were taken (every wood a few metres above its foot;
 the same heights on `master` and on the branch). The winter wood's snow
 and the stormy wood's storm were seen in such pictures only; a storm's
 gusts push the prince in the game alone, not the bots.
+
+## Second round, the same day (2026-12-11)
+
+Simon played the branch and asked for four things more; they are built,
+and where this page's heights and numbers above differ, these hold (the
+decision log has the whole entry, `docs/DESIGN.md` section 12, the last).
+
+- The first tower is one wood, about 90 m (his choice on a card: 90 m,
+  180 m or another length). The old oaks and the bright clearing are out:
+  23 woods, and every height above is 180 m lower. Rapunzel's balconies
+  at about 77, 436, 887, 1428, 2057 and 2776 m; the trees end at 2775 m.
+- Rooms from the second tower on: the first door from 105 m.
+- A mini-game after every scene with the witch from her second balcony
+  on (`SPELLS.roll.chance` 1). Above the trees that is the fairy's every
+  time: the other three need trees.
+- The mini-games get harder the higher they are cast (`SPELLS.harder`).
+- Above the trees the number of creatures goes on rising (the curve's
+  rolls), where it stood still from 2200 m to 3600 m.
+
+Bots as played (3 lives, 40 runs, to 3800 m), `master`, the first round,
+this one: a cautious kid 575 m, 1011 m, 1235 m; a bold kid 495 m, 1050 m,
+1281 m; a good cautious run 2695 m, 3294 m, 3096 m.
+
+Not tried: nothing of this round was played or heard; the pictures of
+the first round (the same heights on `master` and on the branch) are of
+the tower with its first tower at 258 m.

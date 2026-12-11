@@ -6,7 +6,7 @@
 #   tools/checks/identity.sh [sim url]        (needs tools/serve.py running)
 # outside_*: the outside without gates, 40 runs each (a good bold run to
 # 3000 m, which is the whole forest: the endless tower's trees end at
-# Rapunzel's sixth balcony, 2955 m, web/src/journey.js; a cautious kid to
+# Rapunzel's sixth balcony, 2775 m, web/src/journey.js; a cautious kid to
 # 1500 m; and the sky from 3000 m to 3700 m). inside_*: the inside without gates
 # and without treasuries, 120 runs each (a good bold run, a bold kid).
 # All of them by one life (how far a life gets): the game's endless climb
