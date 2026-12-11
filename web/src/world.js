@@ -4,7 +4,7 @@ import { Particles } from './particles.js';
 import { Player, TONGUE } from './player.js';
 import { Platform, fallDist, GALLERY_X } from './platforms.js';
 import { cloudAmount, setScene, treeline } from './altitude.js';
-import { JOURNEY, SCENE, nameAt } from './journey.js';
+import { JOURNEY, SCENE, nameAt, stormCalm } from './journey.js';
 import { Updraft } from './updraft.js';
 import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
@@ -165,6 +165,8 @@ export class World {
     this.level.rngFlow = new RNG(seed == null ? undefined : hash(seed + 26));
     this.level.rngVisit = new RNG(seed == null ? undefined : hash(seed + 27));
     this.level.rngSpell = new RNG(seed == null ? undefined : hash(seed + 28));
+    this.level.rngCast = new RNG(seed == null ? undefined : hash(seed + 29));
+    this.level.rngWeb = new RNG(seed == null ? undefined : hash(seed + 30));
     this.spell = null;            // the witch's spell he climbs under, as somebody else (spells.js: the chase, beginSpell), or null
     this.spellSky = null;         // the weather his last sub-stage with a weather of its own had in this climb (spellWeather)
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
@@ -300,6 +302,7 @@ export class World {
     const own = frontAt(this.weatherSeed || 0, this.cam.y, this.winter, this.journey), c = this.stormClock;
     if (this.spell && this.spell.weather !== 'own' && own !== 'snow' && own !== 'blizzard') return this.spell.weather;      // (the witch's spell: a sub-stage with a weather of its own, the frog's rain or his golden hour; spellWeather)
     if (c && c.phase === 'storm' && !this.spell) return own === 'snow' ? 'blizzard' : 'storm';      // (a storm holds off while the witch's spell is on: its sub-stage is flown, spells.js)
+    if (own === 'storm' && this.spell) return 'rain';      // (and so does a wood's own, journey.js)
     return c && c.phase !== 'calm' ? this.afterStorm(own) : own;
   }
   // After a storm the sun comes out: the golden hour, where the weather would be clear and it is not night.
@@ -307,13 +310,19 @@ export class World {
   // The endless tower's storm keeps its own time (weather.js STORM_CLOCK): so long calm, then a storm draws up,
   // stays a while and passes, and the sun is out for a bit. From the round's start, whatever he does: it can be
   // waited out. (In stages the storm belongs to the stage instead, by how far he has climbed in it.)
+  // (On the journey none comes by the clock below a height, journey.js `storms`: a storm is far harder than what
+  // is met low down, and the first one is a wood's own, where it is seen drawing up. The clock's calm begins once
+  // he is above that height, and is longer the lower he is. ?storm=8 is a storm after 8 s wherever he is.)
   stepStorm(dt) {
     if (this.route || !this.started || this.over) return;
-    const c = this.stormClock;
+    const c = this.stormClock, calm = this.journey && this.stormFirst == null ? stormCalm(this.player.maxY) : undefined;
+    if (c.phase === 'calm' && calm === null) { c.t = 0; c.held = true; return; }
+    if (c.held) { const span = calm || STORM_CLOCK.calm; c.held = false; c.t = 0; c.dur = this.rngStorm.range(span[0], span[1]); }      // (released: the calm begins now; `calm` is not said where the journey is not, inside by a round's start, or with ?storm=)
     c.t += dt;
     if (c.t < c.dur) return;
     c.phase = c.phase === 'calm' ? 'storm' : c.phase === 'storm' ? 'after' : 'calm';
-    c.dur = this.rngStorm.range(STORM_CLOCK[c.phase][0], STORM_CLOCK[c.phase][1]);
+    const span = c.phase === 'calm' && calm ? calm : STORM_CLOCK[c.phase];
+    c.dur = this.rngStorm.range(span[0], span[1]);
     c.t = 0;
   }
   // Whether the lawn is snowed in: by the date (weather.js SEASON.byDate, off for now), or at Christmas as the player
@@ -1508,7 +1517,7 @@ export class World {
     const G = this.level.gifts;
     while (G.length && G[0].y + 96 < this.cam.top) {
       const g = G.shift(), r = this.level.rngHearts;
-      const k = this.player.hearts < MAX_HEARTS ? new Heart(g.x, g.y + 96, r) : new Lantern(g.x, g.y + 100, r);
+      const k = this.player.hearts < MAX_HEARTS && !g.spare ? new Heart(g.x, g.y + 96, r) : new Lantern(g.x, g.y + 100, r);      // (`spare`: a rest far up the journey that has no heart, level.js)
       if (k.kind === 'lantern') k.vy = 0;
       else this.level.rowsSinceHeart = 0;
       k.rest = true;

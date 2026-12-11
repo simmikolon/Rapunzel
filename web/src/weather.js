@@ -151,7 +151,9 @@ const mod = (v, m) => ((v % m) + m) % m;
 // height is like (rain in the forest and above the trees, the golden hour
 // most of all toward sunset, snow at night). The first band is always
 // clear, or in winter snowed in. Storms are not in the fronts: they keep
-// their own time (STORM_CLOCK).
+// their own time (STORM_CLOCK). (On the endless tower's journey a wood says
+// its own weather, one of them a storm, and no storm comes by the clock
+// below the height the journey says: journey.js `weather`, `storms`.)
 // The endless tower's storms: so many seconds of calm (the first stretch
 // of a round, and every one after), then a storm draws up, stays so long
 // and passes, and for so long after it the sun is out (the golden hour,
@@ -164,7 +166,7 @@ const FRONT = 9000;
 export function frontAt(seed, y, winter, journey = false) {
   const k = Math.floor(y / FRONT);
   if (k < 1) return winter ? 'snow' : 'clear';
-  const r = hash(seed + k * 101) % 100, at = (k + 0.5) * FRONT, own = journey ? woodWeather(at, r) : null;
+  const r = hash(seed + k * 101) % 100, at = (k + 0.5) * FRONT, own = journey ? woodWeather(y, r) : null;      // (a wood's own, by the height itself: one has a storm that draws up and passes within it)
   if (own) return own;
   const mid = journey ? sceneY(at) : at;
   if (mid < 42000) return r < 22 ? 'rain' : r < 34 ? 'golden' : 'clear';

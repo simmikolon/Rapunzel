@@ -28,6 +28,8 @@
 //   ?spawn=flock     with ?at: a flock of starlings a dozen metres above the start
 //   ?spawn=magpie    (outside) an arc of suns a bounce above the prince and a magpie who is after it (enemies.js Magpie)
 //   ?spawn=hedgehog  (outside) a hedgehog on the next healthy branch above the prince that has room for him (enemies.js Hedgehog)
+//   ?spawn=greatweb  (outside) a great web over the prince, in the braid's way (enemies.js GreatWeb, level.js GREATWEB; on the
+//                    endless tower's journey they hang from the cobweb wood on: ?wood=cobwebs)
 //   ?spawn=gargoyle  (outside) a living gargoyle at the end of the next free string course above the prince (enemies.js Gargoyle);
 //                    with &wall=gargoyles he sits among the wall's own
 //   ?spawn=apprentice  (outside) the witch's apprentice crosses the picture a few metres above the prince (enemies.js Apprentice)
@@ -238,6 +240,7 @@ export function spawnNear(world, element) {
     if (!cat) { const b = new Platform('branchR', p.y + 430, { style: STONE_STYLE }); world.platforms.push(b); cat = world.level.spawnCat([b]); }
     if (cat) cat.rest = 0;
   }
+  if (element === 'greatweb' && !world.place.inside) world.level.spawnGreatWeb(p.y + 520);
   if (element === 'web') {
     // under the first ledge above that can carry one; a ledge is made if none is in view
     let web = null;

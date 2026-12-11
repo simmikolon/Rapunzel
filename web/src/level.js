@@ -4,7 +4,7 @@ import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web,
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha, sceneY } from './altitude.js';
-import { JOURNEY, SCENE, woodAt, debutTable } from './journey.js';
+import { JOURNEY, woodAt, debutTable, hardAt, budgetAt, crowdAt, heapAt, powerGap, upperZone } from './journey.js';
 import { windowsBetween, WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
 import { hatchesBetween, pillarTile, hasDoor, HATCH, PLAIN } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
@@ -14,7 +14,7 @@ import { stageAt, stagePacing, STAGES } from './stages.js';
 import { layLessons, LESSONS, BOUNCE_REACH } from './lessons.js';
 import { TILE_H } from './art/tiles.js';
 import { FLOW } from './flow.js';
-import { SPELLS, spellAt } from './spells.js';
+import { SPELLS, spellAt, spellRolled } from './spells.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
 // one or two platforms picked from fixed slots: a branch on the left tree,
@@ -267,6 +267,15 @@ const WISP_SHARE = 0.3, WISP_DARK = 0.22;
 // 1 above it, none on the forest floor and none inside), rolled on a stream of his own; and he needs a seat: a
 // healthy branch that is long enough to land beside him, or a balcony, with nobody on it.
 const IMP_SHARE = 0.4;
+// A great web between the trees (enemies.js GreatWeb): the son's flight has them, and on the endless tower's journey
+// a wood can have them in the prince's way too (journey.js `greatweb`; Simon, 2026-12-11: what was made for one
+// of the games is to be met in the tower as well). It hangs over a ribbon, halfway up to the next row and about
+// the picture's middle, `x` px from it at the most, so the braid's lane is what it bars and the branches at the
+// sides are the way round; only where the next row is `gap` px up at the least, so that it hangs clear of both
+// rows. `share` is its chance over such a row, times the pacing and the wood's multiplier. It holds him as the
+// tower's small ones do, three taps tear it, and torn it throws him up as a bounce would (`toss`, px/s: he goes
+// on from there and does not drop back; the son's lets go at 620). The budget pays for it.
+export const GREATWEB = { share: 0.3, gap: 330, x: 40, toss: 1400 };
 
 // The gingerbread man (enemies.js Gingerbread): the kitchen's own, and only there (the endless tower's kitchen, a
 // stage whose room is the kitchen, ?room=kitchen). A row of the kitchen has one with GINGER_SHARE if it has a
@@ -307,7 +316,7 @@ function aimGap(R, lo, hi, r) {
   return r.range(lo, hi);
 }
 
-const SKY_TIER = ['cloudSmall', 'cloudWide', 'drift', 'storm', 'updraft'], BUILT_TIER = ['dry', 'short', 'stub'];
+const SKY_TIER = ['cloudSmall', 'cloudWide', 'drift', 'storm', 'updraft'];
 function tierAt(y) {
   // Linear interpolation between tier rows so difficulty ramps smoothly.
   let i = 0;
@@ -371,6 +380,8 @@ export class Level {
     this.rngFlow = rng;          // the endless tower's casts and who of a row's candidates stands (flow.js)
     this.rngVisit = rng;         // which room is behind a door of the endless tower, where its door out is, whether it has a treasury (flow.js `visit`)
     this.rngSpell = rng;         // the witch's spells: the rows of a sub-stage of their own (spells.js)
+    this.rngCast = rng;          // ... and which of them is cast at which of Rapunzel's balconies (spellRoll)
+    this.rngWeb = rng;           // the great webs between the trees of the endless tower's journey (GREATWEB)
     this.spell = null;           // the witch's spell whose sub-stage is being built and climbed: { kind, from, to, rows, i }, or null (planSpell)
     this.visit = null;           // the room he is in behind a door of the endless tower (enterVisit), or null
     this.forceVisit = null;      // dev: every door leads into this room (a key of VISITS)
@@ -406,17 +417,27 @@ export class Level {
     if (this.visit && this.place.inside && !this.place.vault) return this.visit.zone;
     // (the endless tower's journey, journey.js: outside a wood says who lives in it, and above the woods the bands
     // of old do, at the height of old that the tower is at there)
-    if (this.journey) { const w = woodAt(y); return w ? w.zone : zoneAt(sceneY(y), this.zones); }
+    // (and among the birches above them theirs, journey.js `upper`)
+    if (this.journey) { const w = woodAt(y); return w ? w.zone : upperZone(y) || zoneAt(sceneY(y), this.zones); }
     return zoneAt(y, this.zones);
   }
-  // Is the height one of the journey's woods (and not the tower above them)?
-  wooded(y) { return this.journey && !!woodAt(y); }
+  // May a balcony stand at height y between the wall and a tree? On the endless tower's journey wherever trees
+  // stand (a wood, the birches: who lives there says whether one does, journey.js); else only above the trees.
+  wooded(y) { return this.journey && cloudAmount(y) <= 0; }
+  // Is the height built by the journey's curve (journey.js `curve`: how hard a height is goes by the chapter, not by
+  // the height itself)? Outside on the journey, and in a room behind one of its doors.
+  get curved() { return !!this.world.journey && (this.place.name === 'outside' || (!!this.visit && this.place.inside && !this.place.vault)); }
   // Is the height a wood of the journey here (journey.js)? Outside in the endless tower, where its world says so.
   get journey() { return !!this.world.journey && this.place.name === 'outside'; }
   // Who comes into the tower in which stretch, here (flow.js `debut`; on the journey the woods say).
   get debut() { return this.journey ? debutTable() : FLOW.debut[this.place.name]; }
   // An element's zone multiplier at height y in this place (1 when the zone does not name it).
-  zoneMul(y, element) { const m = this.zone(y).mul[element]; return m == null ? 1 : m; }
+  // (In a room behind a door of the journey some of the inside's own are there only from a chapter on: journey.js `rooms`.)
+  zoneMul(y, element) {
+    if (this.visit && this.curved) { const from = JOURNEY.rooms.from[element]; if (from != null && y < from) return 0; }
+    const m = this.zone(y).mul[element];
+    return m == null ? 1 : m;
+  }
 
   // --- the endless tower's flow (flow.js) --------------------------------------
   // Is this tower built by flow.js? The endless one is; the towers keep their rules.
@@ -471,6 +492,9 @@ export class Level {
   sixthAt(y) { const S = this.stretchAt(y), ph = y - S.from; return ph >= S.climb ? 5 : clamp(Math.floor(ph / S.climb * 5), 0, 4); }
   // Where the budget's line begins here: the place's, and in a room behind a door the outside's (flow.js `visit.base`).
   get flowBase() { const B = FLOW.visit; return this.visit && B && B.base != null && this.place.inside ? B.base : FLOW.base[this.place.name] || 0; }
+  // The budget's line at height y: creatures to 100 m of climb. On the journey its curve says (journey.js), which
+  // goes on rising; else the line of old, from the place's foot up to the most there are.
+  flowRate(y) { return this.curved ? budgetAt(y) : Math.min(FLOW.most, this.flowBase + FLOW.per100 * y / 10000); }
   // The cast of the stretch a height is in: { lead, cast } (the lead is the cast's first; one beside it in the
   // first stretches, two from FLOW.supportFrom on). Whoever comes into the tower in this stretch (FLOW.debut)
   // is its lead, and those who come with it are in its cast; the places left go to those known from the
@@ -516,6 +540,7 @@ export class Level {
   // stretch. More candidates do not make more creatures (the budget says how many stand), they make the cast
   // the ones who do.
   chanceOf(y, kind, base) {
+    if (this.curved) base *= crowdAt(y);      // (the endless tower's curve: likelier further up, journey.js `curve`)
     if (!this.flow) return base * this.zoneMul(y, kind);
     const rank = this.rankOf(y, kind);
     if (rank == null || rank === 0) return base * this.zoneMul(y, kind);
@@ -535,7 +560,7 @@ export class Level {
   // heart costs nothing.
   flowAdmit(y, n0, P, storms) {
     const F = FLOW, es = this.world.enemies, r = this.rngFlow;
-    const rate = Math.min(F.most, this.flowBase + F.per100 * y / 10000);
+    const rate = this.flowRate(y), heap = this.curved ? heapAt(y) : F.heap;
     // (a stretch's quiet beginning, flow.js `wave`: one in a row at the most, and the stretch's first is certain)
     // (and until one of them has stood, up to `meetBy` px into the stretch, nobody else does: its lead is met first)
     // (a room behind a door has its own stretches, from its door: nobody in its first `hush` px, then its first for certain)
@@ -544,7 +569,7 @@ export class Level {
     if (this.flowFirst && y >= S.from + S.hush) { this.flowFirst = false; this.bank = Math.max(this.bank, 1); }
     // (in a room nobody waits for the lead past its beginning: its arcs are too short for 30 m of that)
     const quiet = !!F.wave && (!!P.intro || (!this.flowMet && !P.breather && !S.room && y - S.from < F.wave.meetBy));
-    const hold = quiet ? F.hold[0] : lerp(F.hold[0], F.hold[1], clamp(y / F.holdTop, 0, 1));
+    const hold = quiet ? F.hold[0] : lerp(F.hold[0], F.hold[1], clamp(y / (this.curved ? JOURNEY.holdTop : F.holdTop), 0, 1));
     this.bank = Math.min(hold, this.bank + rate * Math.max(0, y - this.flowY) / 10000 * P.enemy / PACE_MEAN);
     this.flowY = y;
     const full = this.bank >= hold - 0.02;
@@ -568,7 +593,7 @@ export class Level {
     const gone = new Set();
     for (const c of cands) {
       // (in a stretch's quiet beginning only its lead stands: he is met alone)
-      if (this.bank >= 1 && (!F.heap || near.length < F.heap) && (quiet ? c.lead : c.cast || (full && c.e.kind !== this.flowLast))) { this.bank -= 1; this.flowLast = c.e.kind; near.push(y); if (c.lead) this.flowMet = true; }
+      if (this.bank >= 1 && (!heap || near.length < heap) && (quiet ? c.lead : c.cast || (full && c.e.kind !== this.flowLast))) { this.bank -= 1; this.flowLast = c.e.kind; near.push(y); if (c.lead) this.flowMet = true; }
       else gone.add(c.e);
     }
     if (gone.size) for (let i = es.length - 1; i >= n0; i--) if (gone.has(es[i])) es.splice(i, 1);
@@ -600,7 +625,7 @@ export class Level {
     this.nextFlockY = FLOCK_FROM + this.rngFauna.range(0, 8000);   // the first between 160 and 240 m
     this.darks = [];
     this.nextDarkY = this.place.inside ? DARK_FROM + this.rngDark.range(0, 6000) : Infinity;   // the first dark stretch between 150 and 210 m
-    this.nextGateY = this.gates ? GATE_FROM + this.rngGates.range(0, 5000) : Infinity;   // the first gate between 120 and 170 m
+    this.nextGateY = this.gates ? (this.journey ? JOURNEY.doorsFrom : GATE_FROM) + this.rngGates.range(0, 5000) : Infinity;   // the first gate between 120 and 170 m (on the journey: in its third chapter, journey.js `doorsFrom`)
     this.nextVaultY = this.vaults && this.place.inside ? this.rngVault.range(VAULT_FIRST[0], VAULT_FIRST[1]) : Infinity;   // the first golden door between 40 and 70 m
     this.nextMagpieY = this.place.magpies ? this.rngMagpie.range(MAGPIE_FIRST[0], MAGPIE_FIRST[1]) : Infinity;   // the first magpie between 25 and 45 m
     this.nextApprenticeY = this.place.witch ? this.rngApprentice.range(APPRENTICE_FIRST[0], APPRENTICE_FIRST[1]) : Infinity;   // the first apprentice between 60 and 90 m
@@ -622,6 +647,7 @@ export class Level {
     this.visitN = 0;
     this.top = FLOW.top && FLOW.on && !this.route ? { n: 1, i: 0, due: topDue(0), floorY: 0, end: null } : null;      // (flow.js `top`: Rapunzel's balcony, the first one)
     this.spell = null;           // (spells.js: the witch has cast none)
+    this.spells = { cast: [], forest: [], nForest: 0, nSky: 0 };      // (... and what a climb rolls of them, spellRoll: whether one is cast at her balcony i, the forest's bags laid end to end, how many of each have been cast)
     this.flowY = 0;              // the height the budget was last counted up to
     this.flowLast = null;        // the kind that stood last (not the same again if another is there)
     this.nextPowerY = this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
@@ -638,10 +664,13 @@ export class Level {
   // there says what the sky is like: its clouds, their drift, its storm clouds and updraughts come in as they did.)
   tierOf(y) {
     const st = this.stage, T = tierAt(st ? st.base + (y - st.y0) : y);
-    if (this.journey) {
-      const S = tierAt(sceneY(y)); for (const k of SKY_TIER) T[k] = S[k];
-      // (and what the rows are built of gets harder along the journey, not in the first 265 m: journey.js `built`)
-      if (JOURNEY.built) { const B = tierAt(SCENE.built(y)); for (const k of BUILT_TIER) T[k] = B[k]; }
+    // (On the journey how hard a height is goes by its chapter, journey.js `curve`: the tier of a height of old; a
+    // room behind one of its doors is as hard as the height its door stands at.)
+    if (this.curved) {
+      const C = tierAt(hardAt(y));
+      if (!this.journey) return C;
+      const S = tierAt(sceneY(y)); for (const k of SKY_TIER) C[k] = S[k];
+      return C;
     }
     return T;
   }
@@ -796,7 +825,9 @@ export class Level {
   pickVisit(y) {
     const F = FLOW.visit, r = this.rngVisit;
     if (this.forceVisit && VISITS[this.forceVisit]) return this.forceVisit;
-    const may = (k) => !!VISITS[k] && (y >= F.gentleTo || F.gentle.includes(k)) && (!VISITS[k].dark || y >= F.darkFrom);
+    // (on the journey its chapters say which rooms: journey.js `rooms`)
+    const J = this.world.journey ? JOURNEY.rooms : F;
+    const may = (k) => !!VISITS[k] && (y >= J.gentleTo || J.gentle.includes(k)) && (!VISITS[k].dark || y >= J.darkFrom);
     if (!this.visitBag.length) {
       const bag = F.themes.filter((k) => VISITS[k]);
       for (let i = bag.length - 1; i > 0; i--) { const j = r.int(0, i), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
@@ -833,6 +864,7 @@ export class Level {
     this.endNext = null;
     this.restartFrom(y, gap);
     this.spell = kind ? this.planSpell(kind, y) : null;
+    if (kind) this.spellCast(kind);
     this.top = kind ? { n: tp.n + 1, i, extra: kind, due: this.spell.to, floorY: 0, end: null }
       : { n: tp.n + 1, i, due: Math.max(topDue(i), y + F.gap * 0.6), floorY: 0, end: null };
     if (this.gates) this.nextGateY = Math.max(this.nextGateY, y + 2000);
@@ -863,10 +895,34 @@ export class Level {
   // a spell's own sub-stage, and none where Lord Springalot climbs the tower himself.
   // And none of the son's where no trees stand all the way up his flight (`forest`): what is in his way there grows
   // out of them (her balcony's own trick is played then, as at any other).
+  // (In a climb as it comes it is rolled, spellRoll; a table or a visit's wish is asked of spells.js spellAt.)
   spellDue() {
-    const tp = this.top, kind = tp && !tp.extra && !this.spell && this.world.who === 'prince' ? spellAt(tp.i) : null;
-    return kind && SPELLS[kind].forest && !this.treesUp(tp.end ? tp.floorY : tp.due, kind) ? null : kind;
+    const tp = this.top;
+    if (!tp || tp.extra || this.spell || this.world.who !== 'prince') return null;
+    const y = tp.end ? tp.floorY : tp.due;
+    if (spellRolled()) return this.spellRoll(tp.i, y);
+    const kind = spellAt(tp.i);
+    return kind && SPELLS[kind].forest && !this.treesUp(y, kind) ? null : kind;
   }
+  // The roll (spells.js `roll`): the spell at her balcony number `i`, whose floor is at y, or null. Whether one is
+  // cast there is rolled balcony by balcony from the lowest, so it is the same whenever it is asked; which one is
+  // the next of the forest's bag where trees stand all the way up it, else the sky's, and the bags move on when one
+  // has been cast (passTop: spellCast).
+  spellRoll(i, y) {
+    const R = SPELLS.roll, B = this.spells, r = this.rngCast;
+    while (B.cast.length <= i) { const k = B.cast.length; B.cast.push(k >= R.from && (k > R.from && !B.cast[k - 1] ? true : r.chance(R.chance))); }
+    while (B.forest.length <= B.nForest) {      // (a bag more: shuffled, and never the same twice running)
+      const bag = R.forest.slice();
+      for (let k = bag.length - 1; k > 0; k--) { const j = r.int(0, k), t = bag[k]; bag[k] = bag[j]; bag[j] = t; }
+      if (bag.length > 1 && bag[0] === B.forest[B.forest.length - 1]) bag.push(bag.shift());
+      B.forest.push(...bag);
+    }
+    const kind = B.forest[B.nForest];
+    if (kind && this.treesUp(y, kind)) return B.cast[i] ? kind : null;
+    if (i < R.from || !R.sky.length) return null;
+    return B.nSky === 0 || B.cast[i] ? R.sky[B.nSky % R.sky.length] : null;      // (the first balcony in the sky casts hers for certain)
+  }
+  spellCast(kind) { const R = SPELLS.roll, B = this.spells; if (!spellRolled()) return; if (R.sky.includes(kind) && !R.forest.includes(kind)) B.nSky++; else B.nForest++; }
   treesUp(y, kind) { return !this.place.inside && cloudAmount(this.spellEnd(y, kind) + 1500) <= 0; }
   // Where the sub-stage of a spell ends that is cast on the floor at y: on the floor a stretch's rest begins with,
   // `min` above y at the least. (So the tower's own rows go on from a rest up there, and its stretches, the woods of
@@ -1096,15 +1152,18 @@ export class Level {
   }
 
   // Which power-up for a row at height y with pacing P; null when none fits.
+  // (Where a place knows one kind only, the endless tower's second chapter, journey.js, it is that one again.)
   pickPower(y, P) {
     const items = [];
+    let again = 0;
     for (const kind of Object.keys(POWER_WEIGHT)) {
-      let w = kind === this.lastPower ? 0 : POWER_WEIGHT[kind] * this.zoneMul(y, kind);
+      let w = POWER_WEIGHT[kind] * this.zoneMul(y, kind);
       if (kind === 'star' || kind === 'cloak') w *= y < POWER_CALM ? 0 : P.enemy;
       if (kind === 'magnet') w *= P.sun;
+      if (kind === this.lastPower) { again = w; continue; }
       if (w > 0) items.push([kind, w]);
     }
-    return items.length ? this.rngPower.weighted(items) : null;
+    return items.length ? this.rngPower.weighted(items) : again > 0 && this.curved ? this.lastPower : null;
   }
 
   // Is row height y inside the planned cut's stretch?
@@ -1150,6 +1209,13 @@ export class Level {
   }
 
   // A hedgehog on a healthy branch of this row that is long enough to land beside him (the long one first).
+  // A great web in the prince's way, its middle at height y (GREATWEB).
+  spawnGreatWeb(y) {
+    const rw = this.rngWeb, web = new GreatWeb(Math.round(rw.range(-GREATWEB.x, GREATWEB.x)), Math.round(y), this.child(rw));
+    web.toss = GREATWEB.toss;
+    this.world.enemies.push(web);
+    return web;
+  }
   // One thing per branch: none where a squirrel lives or a bat hangs.
   spawnHedgehog(platforms) {
     const rh = this.rngHog;
@@ -1303,6 +1369,7 @@ export class Level {
   // How much higher a stretch's peak is than where the budget's line ends (flow.js `wave`: `more` with every
   // 1000 m above that height, 1 + `moreTop` at the most; the same all through a stretch).
   waveGrow(y) {
+    if (this.curved) return 1;      // (on the journey the budget's line itself goes on rising, journey.js `beyond`)
     const F = FLOW, V = F.wave, top = (F.most - this.flowBase) / F.per100 * 10000, v = this.arcOf();
     return 1 + clamp(V.more * ((v ? v.from : Math.floor(y / PACE_CYCLE) * PACE_CYCLE) - top) / 100000, 0, V.moreTop);
   }
@@ -1353,7 +1420,7 @@ export class Level {
       ['balconyL+cloudR', b * T.double * 0.5], ['cloudL+balconyR', b * T.double * 0.5], ['balconyL+balconyR', b * T.double * 0.4],
     ] : [
       ['branchL', 1.0], ['branchR', 1.0], ['ribbon', 1.1],
-      ['branchL+ribbon', T.double * 0.7], ['branchR+ribbon', T.double * 0.7], ['branchL+branchR', T.double * 0.6],
+      ['branchL+ribbon', T.double * 0.7], ['branchR+ribbon', T.double * 0.7], ['branchL+branchR', T.double * 0.6 * this.zoneMul(y, 'double')],      // (a row with a branch at either side: likelier where a zone says so, the endless tower's first woods, journey.js)
       ['bow', T.bow],
       ['balconyL', b], ['balconyR', b], ['balconyL+branchR', b * T.double * 0.5], ['branchL+balconyR', b * T.double * 0.5],
     ];
@@ -1566,7 +1633,7 @@ export class Level {
         // wispy follows the dry-branch rules; a cloud drifts or is wispy, not
         // both; a storm cloud is thick, not small and never alone in its row
         if (solid) { /* a floor: thick, where it is */ }
-        else if (canBeDry && opts.size !== 'small' && r.chance(T.dry * P.dry)) opts.dry = true;
+        else if (canBeDry && opts.size !== 'small' && r.chance(T.dry * P.dry * this.zoneMul(y, 'dry'))) opts.dry = true;
         else if (!gateRow && opts.size !== 'wide' && r.chance(T.drift * (P.breather ? 0.6 : 1))) {
           // patrol around the lane centre; the swing keeps the cloud fully on screen
           opts.cloud = 'drift';
@@ -1582,7 +1649,7 @@ export class Level {
         opts.x = opts.side === 'L' ? -210 : 210;
         // stone, wooden, flowered, ivy; the dilapidated one is fragile
         opts.variant = r.weighted([[0, 3], [1, 3], [2, 2], [3, 2]]);
-        if (canBeDry && r.chance(T.dry * P.dry)) { opts.dry = true; opts.variant = 4; }
+        if (canBeDry && r.chance(T.dry * P.dry * this.zoneMul(y, 'dry'))) { opts.dry = true; opts.variant = 4; }
       }
       if (slot === 'chandelier' && dark) opts.unlit = true;                                    // its candles are out until he lands on it
       if (slot === 'bell' && this.zone(y).name === 'the library') kind = 'tome';      // the library's spring is a chained book
@@ -1610,7 +1677,7 @@ export class Level {
         const len = solid ? 'long' : this.pickLen(T, P, y, kinds);   // a floor: two long branches that meet
         opts.len = len;
         if (len === 'normal' || len === 'long') {          // stubs and short branches are never dry
-          if (canBeDry && r.chance(T.dry * P.dry)) opts.dry = true;
+          if (canBeDry && r.chance(T.dry * P.dry * this.zoneMul(y, 'dry'))) opts.dry = true;
           opts.lenScale = solid ? 1.08 : r.range(0.88, 1.12);
         }
         opts.variant = len === 'stub' ? r.int(0, 1) : r.int(0, 5);
@@ -1653,7 +1720,9 @@ export class Level {
     if (restRow) {
       this.restFloor = stretch; this.restFloorY = y;
       for (const p of platforms) p.rest = true;
-      if (!topRow) this.gifts.push({ x: this.rngHearts.sign() * this.rngHearts.range(V.gift[0], V.gift[1]), y });
+      // (far up the journey a heart lies only on every so-manieth rest, journey.js `spare`: the others have a lantern, whatever he is missing)
+      const spare = this.curved && !this.place.inside && y >= JOURNEY.spare.from && Math.floor(y / PACE_CYCLE) % JOURNEY.spare.every !== 0;
+      if (!topRow) this.gifts.push({ x: this.rngHearts.sign() * this.rngHearts.range(V.gift[0], V.gift[1]), y, spare });
     }
     if (topRow) for (const p of platforms) p.under = true;      // (the floor under her balcony: where he is set down again, world.js passTop)
 
@@ -1785,10 +1854,14 @@ export class Level {
 
     // The imp (outside only), after those who had their seats before him.
     if (!this.place.inside && this.rngImp.chance(this.chanceOf(y, 'imp', T.squirrel * IMP_SHARE * P.enemy))) this.spawnImp(platforms);
+    // A great web between the trees, where a wood of the journey has them (GREATWEB).
+    if (this.curved && !this.place.inside && !solid && !endRow && !outRow && !topRow && !P.breather && !P.intro && !this.flockPlan && kinds.includes('ribbon') && gap >= GREATWEB.gap
+      && cloudAmount(y + gap) <= 0 && this.rngWeb.chance(this.chanceOf(y, 'greatweb', GREATWEB.share * P.enemy))) this.spawnGreatWeb(y + gap * 0.5);
     // The endless tower's budget says who of them stands (flow.js).
     if (this.flow) {
       this.flowAdmit(y, n0, P, platforms.filter((p) => p.cloud === 'storm').length);
-      const own = !FLOW.heap || this.flowNear.length < FLOW.heap ? this.residents(y, platforms, solid, P) : 0;      // (a room's own too: not onto a heap)
+      const heap = this.curved ? heapAt(y) : FLOW.heap;
+      const own = !heap || this.flowNear.length < heap ? this.residents(y, platforms, solid, P) : 0;      // (a room's own too: not onto a heap)
       for (let i = 0; i < own; i++) this.flowNear.push(y);
       this.bank = Math.max(-1, this.bank - own);
     }
@@ -1842,7 +1915,7 @@ export class Level {
       if (kind) {
         this.world.pickups.push(new PowerUp(kind, rp.range(-190, 190), y + gap * 0.5, rp));
         this.lastPower = kind;
-        this.nextPowerY = y + rp.range(POWER_EVERY[0], POWER_EVERY[1]);
+        this.nextPowerY = y + rp.range(POWER_EVERY[0], POWER_EVERY[1]) * (this.curved ? powerGap(y) : 1);
       }
     }
 

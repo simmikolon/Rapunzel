@@ -596,9 +596,9 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onRetry = (pl, st, cause) => { const k = st.n + 1; stats.retries++; stats.retriesByStage[k] = (stats.retriesByStage[k] || 0) + 1; stats.retryCauses[cause] = (stats.retryCauses[cause] || 0) + 1; };
   // with lives: how often the good fairy brought him back, after what, at what height, over what her bubble
   // waited; and how often a life she had brought was lost again within 3 s of the bubble's bursting
-  stats.fairy = 0; stats.fairyCauses = {}; stats.fairyAt = []; stats.fairyOn = {}; stats.fairyAgain = 0;
+  stats.fairy = 0; stats.fairyCauses = {}; stats.fairyAt = []; stats.fairyLog = []; stats.fairyOn = {}; stats.fairyAgain = 0;
   let letGoAt = -9;
-  world.onFairy = (pl, to, cause) => { bot.home = to; stats.fairy++; stats.fairyCauses[cause] = (stats.fairyCauses[cause] || 0) + 1; stats.fairyAt.push(world.climbM); stats.fairyOn[to.kind] = (stats.fairyOn[to.kind] || 0) + 1; };
+  world.onFairy = (pl, to, cause) => { bot.home = to; stats.fairy++; stats.fairyCauses[cause] = (stats.fairyCauses[cause] || 0) + 1; stats.fairyAt.push(world.climbM); stats.fairyLog.push([world.climbM, cause]); stats.fairyOn[to.kind] = (stats.fairyOn[to.kind] || 0) + 1; };
   { const end = world.onCarryEnd.bind(world); world.onCarryEnd = (pl) => { if (world.fairy.busy) letGoAt = t; end(pl); }; }
   { const land = world.onPlayerLand.bind(world); world.onPlayerLand = (pl, q) => { bot.home = null; land(pl, q); }; }      // (down again after her bubble: it plays on)
   { const die = world.onPlayerDie.bind(world); world.onPlayerDie = (pl, cause) => { if (t - letGoAt < 3) stats.fairyAgain++; die(pl, cause); }; }
@@ -750,7 +750,7 @@ function summarize(all, cfg) {
     fairy: total('fairy'), fairyAgain: total('fairyAgain'), fairyCauses: sumOf(all, 'fairyCauses'), fairyOn: sumOf(all, 'fairyOn'),
     fairyGain: fairyGain(all),
     ...stageSummary(all),
-    runsDetail: all.map((s) => ({ seed: s.seed, h: s.height, cause: s.cause, t: Math.round(s.time) })),
+    runsDetail: all.map((s) => ({ seed: s.seed, h: s.height, cause: s.cause, t: Math.round(s.time), lost: s.fairyLog || [] })),      // (`lost`: where each life went that the good fairy gave back, and how: [m, cause])
   };
 }
 

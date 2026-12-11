@@ -51,8 +51,15 @@ export const SPELLS = {
   // squirrel came into the climb: the squirrel from the second balcony, the frog at the fourth then, the son at
   // the sixth; the son cannot fly up there, where no trees stand, so, asked, Simon left him where he was and gave
   // the fairy the sixth. Until then: the frog at the second and the sixth, the son at the third, the fairy at the fourth.)
-  at: [null, 'squirrel', 'son', 'frog', null, 'fairy'],
+  // (Simon, 2026-12-11: no fixed order. The frog and the squirrel always in the forest, and they come now and then,
+  // by chance. So a climb rolls them, `roll`, and the table is for a visit that asks for one: `at` null is the roll.)
+  at: null,            // a table of old: [null, 'squirrel', 'son', 'frog', null, 'fairy'] (the simulator's TUNE sets one)
   every: 3, order: ['frog'],
+  // The roll (level.js spellDue, spellRoll): none before her balcony number `from` (from 0); from there one is cast
+  // with the chance `chance`, and for certain at the balcony after one that had none. Which: where trees stand all
+  // the way up it, the next out of a shuffled bag of `forest`, none again before all have been; in the sky `sky`,
+  // which the first balcony up there casts for certain.
+  roll: { from: 1, chance: 0.7, forest: ['squirrel', 'frog', 'son'], sky: ['fairy'] },
   magic: '#c9a0ff',    // the witch's colour (finale.js FINALE.magic)
   son: {
     who: 'lord',       // who climbs (player.js FIGURES)
@@ -290,11 +297,15 @@ if (typeof location !== 'undefined') {      // (read here, as flow.js reads its 
   else if (m && SPELLS[m[1]] && SPELLS[m[1]].who) SPELLS.force = m[1];
 }
 
-// The spell that is cast at Rapunzel's balcony number `i` on the way (from 0), or null.
-// (Whether it is cast there is the level's to say: the son's only among the trees, level.js spellDue.)
+// Is it rolled in a climb which spell is cast where (`roll`), or does a table or a visit say (`at`, `force`)?
+export const spellRolled = () => SPELLS.on && !SPELLS.force && !SPELLS.at && !!SPELLS.roll;
+// The spell that is cast at Rapunzel's balcony number `i` on the way (from 0) by the table, or null.
+// (Whether it is cast there is the level's to say: the son's only among the trees, level.js spellDue; and in a
+// climb as it comes the level rolls it, spellRoll.)
 export const spellAt = (i) => {
   if (!SPELLS.on) return null;
   if (SPELLS.force) return SPELLS.force;
+  if (!SPELLS.at) return null;
   const A = SPELLS.at, k = i - (A.length - 1);
   return i < A.length ? A[i] || null : k % SPELLS.every === 0 ? SPELLS.order[(k / SPELLS.every - 1) % SPELLS.order.length] : null;
 };

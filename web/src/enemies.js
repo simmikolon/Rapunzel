@@ -2475,7 +2475,7 @@ export class GreatWeb extends Enemy {
   get stompable() { return false; }
   get hubX() { return this.x + (this.turned ? -1 : 1) * GREAT_WEB.seat[0] * GREAT_WEB.r; }
   get hubY() { return this.y + GREAT_WEB.seat[1] * GREAT_WEB.r; }
-  get tossVy() { return GREAT_WEB.toss; }
+  get tossVy() { return this.toss || GREAT_WEB.toss; }      // (`toss`: one in the prince's way throws him higher, level.js GREATWEB)
   inside(x, y) { return Math.hypot(x - this.x, y - this.y) < GREAT_WEB.holds; }
   // His head or his chest in the threads.
   hits(r) { const x = r.x + r.w / 2; return !this.torn && (this.inside(x, r.y + r.h - 24) || this.inside(x, r.y + r.h * 0.62)); }
