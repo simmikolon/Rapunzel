@@ -254,7 +254,7 @@ let words;
   const page = await open('at=2900&reached=5&weather=clear');
   await start(page);
   words = await page.evaluate(() => ({ ...window.M.SLEEP_LINES, toast: window.M.SPELLS.fairy.toast, hello: window.M.SPELLS.fairy.hello, lines: window.M.SPELLS.fairy.catch.lines, oops: window.M.SPELLS.fairy.catch.oops, off: window.M.SPELLS.fairy.catch.off }));
-  await page.evaluate(() => { window.climb(); window.step(30); });
+  await page.evaluate(() => { window.climb(); window.step(30); window.game.world.lives = 2; window.game.world.player.hearts = 3; /* (a life lost on the way and all his hearts, so that hers is one more: three at the most, world.js giveTop) */ });
   const before = await state(page);
   check('under her sixth balcony the prince climbs, and the fairy\'s spell is due there', before.who === 'prince' && before.climber === 'prince' && before.due === 'fairy' && before.top.i === 5 && !before.top.extra && before.spell === null && before.cushions === 0 && before.cam.offset === null, { who: before.who, due: before.due, top: before.top });
   const landed = await page.evaluate(() => window.toBalcony());

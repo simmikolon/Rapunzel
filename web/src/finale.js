@@ -1388,10 +1388,12 @@ export class Finale {
       drawWord(g, set, word, W / 2, y + h / 2 + set.body / 2 - 2, { glow: 0.3 });
       const sub = clamp((t - Rb[0] - 0.3) / 0.2, 0, 1) * (1 - out);
       g.text(this.again ? (this.again > 1 ? `reached ${this.again} times! ${this.at} m` : `reached at ${this.at} m!`) : 'climbed!', W / 2, y + h + 34, 24, C.gold, 'center', true, { alpha: sub });
-      // (a top on the way: what she gives him, in the stars' place: his hearts, and a life more or suns)
+      // (a top on the way: what she gives him, in the stars' place: his hearts, and a life more or suns; his hearts
+      // alone, in the middle, when one was missing as he landed: World.giveTop `only`)
       if (this.again && this.gift) {
         const G = this.gift, p = clamp((t - Rb[0] - 0.55) / 0.2, 0, 1), s = easeOutBack(p), gy = y + h + 84, who = art[this.fig.art];
-        if (p > 0) {
+        if (p > 0 && G.only) for (let i = 0; i < 3; i++) g.blit(art.creatures.heart, W / 2 - 44 + i * 44, gy, { sx: 0.8 * s, sy: 0.8 * s, alpha: 1 - out, glow: 0.5 });
+        else if (p > 0) {
           for (let i = 0; i < 3; i++) g.blit(art.creatures.heart, W / 2 - 150 + i * 44, gy, { sx: 0.8 * s, sy: 0.8 * s, alpha: 1 - out, glow: 0.5 });
           g.text('+', W / 2 + 4, gy + 10, 28, '#ffffff', 'center', true, { alpha: p * (1 - out) });
           if (G.life && who.life) { const k = (who.lifeScale || 0.5) * 1.3; g.blit(who.life, W / 2 + 70, gy + 22, { sx: k * s, sy: k * s, alpha: 1 - out }); g.text(`${G.life} life`, W / 2 + 104, gy + 10, 24, '#ffd0dc', 'left', true, { alpha: p * (1 - out) }); }

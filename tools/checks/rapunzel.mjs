@@ -8,7 +8,8 @@
 // boost's reach, with no row above it; no door stands from 15 m under the due height on; the picture stays
 // with the floor; and once he has been up there the rows go on from that floor, the next top is planned, no
 // door right above. Then the world stepped by hand: the HUD's line says how high she is; "To Rapunzel!"; a
-// fall under her balcony is a ride back up; the landing fills his hearts and gives a life, and the scene begins
+// fall under her balcony is a ride back up; the landing with a heart missing fills his hearts and gives nothing
+// more, and the scene begins
 // (the shorter one, the round's own world behind it); what is said and shown; the picture does not move while
 // the tower's top goes up out of it, and its next rows are built as it begins to: what of them is in the picture
 // is not there at once but pops up, one thing after another from the floor upwards, a plop for each, all of it
@@ -16,7 +17,8 @@
 // smaller as a whole); then the round is on again: he is on the floor, her balcony gone, the
 // picture free, the next height said. Six times in one climb: the witch angrier each time, other lines each
 // time, her five tricks in turn (each to its end, and he on the floor after it, on branches and on clouds);
-// lives up to five and suns beyond; a tap skips, and nothing pops then; a climb of one life gets suns and no life; a door under a
+// at most three lives: a life only for one who lands with all his hearts and has lost one, suns for one with
+// three lives and all his hearts, his hearts and nothing more for one with a heart missing; a tap skips, and nothing pops then; a climb of one life gets suns and no life; a door under a
 // balcony that stands; the round's summary has a row for her. And who has other rules: `top` null (the tower
 // as it was), the tower without its waves (a top still), ?flow=0, a tower's stage, a round begun inside; the
 // simulator. Pictures.
@@ -323,14 +325,14 @@ const N = 6, TOP = 320000;
       lines: s && ['hero', 'halt', 'grow', 'call', 'answer'].map((r) => s.line(r)), first: s && ['hero', 'halt', 'grow'].map((r) => window.M.AGAIN_LINES[r][0].includes(s.line(r))) };
   });
   check('landing on her balcony begins the scene, the shorter one, and the round waits', land.scene && land.mode === 'scene' && land.again === 1 && land.frozen && land.enemies === 0 && land.total > 8 && land.total < 12, { mode: land.mode, again: land.again, trick: land.trick, total: land.total });
-  check('she fills his hearts and his boost and gives him a life', land.hearts === 3 && land.boost === 3 && land.lives === 4 && land.suns === 7 && land.tops === 1
-    && land.gift && land.gift.n === 1 && land.gift.life === 1 && land.gift.suns === 0 && land.gift.hearts === true, { hearts: land.hearts, boost: land.boost, lives: land.lives, gift: land.gift });
+  check('he landed with a heart missing: she fills his hearts and his boost, and gives nothing more (no life, no suns)', land.hearts === 3 && land.boost === 3 && land.lives === 3 && land.suns === 7 && land.tops === 1
+    && land.gift && land.gift.n === 1 && land.gift.life === 0 && land.gift.suns === 0 && land.gift.hearts === true && land.gift.only === true, { hearts: land.hearts, boost: land.boost, lives: land.lives, gift: land.gift });
   check('the first time: she greets him, the witch is not angry yet, and what they say is the first time\'s', land.anger === 0 && land.first.every(Boolean) && land.at === m(up.doorY) && land.next > land.at + 300 && land.next < land.at + 420, { lines: land.lines, at: land.at, next: land.next });
   // the scene's moments
   const to = (t) => page.evaluate((t) => { const g = window.game, s = g.scene, w = g.world; while (s.t < t && !s.done) s.update(1 / 60); return { t: +s.t.toFixed(2), done: s.done, rise: Math.round(s.rise), cam: w.cam.y, mode: g.mode, ly: w.bg.top && Math.round(w.bg.top.ly), texts: window.texts() }; }, t);
   const t1 = await to(2.4);
   await shot(page, '2_reached');
-  check('the ribbon says where he reached her and what she gives', t1.texts.includes(`reached at ${land.at} m!`) && t1.texts.includes('1 life') && t1.texts.includes(land.lines[0]) && t1.rise === 0, t1.texts);
+  check('the ribbon says where he reached her, and under it her hearts alone (no life, no suns)', t1.texts.includes(`reached at ${land.at} m!`) && !t1.texts.some((t) => /life|suns/.test(t)) && !t1.texts.includes('+') && t1.texts.includes(land.lines[0]) && t1.rise === 0, t1.texts);
   const t2 = await to(5.3);
   await shot(page, '3_witch');
   check('the witch has come and says her line', t2.texts.includes(land.lines[1]) && t2.rise === 0, t2.texts);
@@ -409,13 +411,15 @@ const N = 6, TOP = 320000;
   });
   await shot(page, '5_on');
   check('the scene ends after about ten seconds and the round is on again: he is over the floor, the round\'s own, nothing can touch him for a moment',
-    end.t > 8 && end.t < 12 && end.mode === 'playing' && !end.scene && !end.frozen && end.y >= 0 && end.y < 500 && end.invuln >= 1.9 && end.lives === 4 && end.hearts === 3, { t: end.t, mode: end.mode, scene: end.scene, frozen: end.frozen, y: end.y, invuln: end.invuln, lives: end.lives, hearts: end.hearts });
+    end.t > 8 && end.t < 12 && end.mode === 'playing' && !end.scene && !end.frozen && end.y >= 0 && end.y < 500 && end.invuln >= 1.9 && end.lives === 3 && end.hearts === 3, { t: end.t, mode: end.mode, scene: end.scene, frozen: end.frozen, y: end.y, invuln: end.invuln, lives: end.lives, hearts: end.hearts });
   check('her balcony has gone up with the tower: no top in the picture, the picture free, rows above', !end.top && end.cap === null && !end.bower && end.rows > 3, { top: end.top, cap: end.cap, bower: end.bower, rows: end.rows });
   check('the next height is planned and said, in a toast and on the HUD, and he answers her in a bubble',
     end.next.n === 2 && end.next.due === 60000 && !end.next.end && end.goal > 600 && end.goal < 640 && end.toasts.join() === `Rapunzel: ${end.goal} m now!` && end.texts.includes(`Rapunzel ${end.goal} m`) && end.answer, { next: end.next, toasts: end.toasts, texts: end.texts, said: end.said });
   check('he comes down on the floor and climbs on, the picture with him', end.later.alive && !end.later.over && end.later.on === true && end.later.mode === 'playing' && end.climbed > 300, { later: end.later, climbed: end.climbed });
 
-  // --- six times in a climb: her tricks in turn, the witch angrier, other lines, lives up to five ---
+  // --- six times in a climb: her tricks in turn, the witch angrier, other lines, and what she gives by his hearts and
+  // lives as he lands (hearts, lives): a life lost and all hearts, a life; three and all hearts, suns; a heart
+  // missing, nothing more; a life lost and all hearts, a life; three and all hearts, suns ---
   const more = await page.evaluate(() => {
     const g = window.game, w = g.world, pl = w.player, L = w.level, out = [];
     for (let k = 2; k <= 6; k++) {
@@ -425,12 +429,13 @@ const N = 6, TOP = 320000;
       if (!stands) { out.push({ k, stands, lines: [], y: Math.round(pl.y), plan: L.top && [L.top.n, L.top.due] }); break; }
       const E = L.top.end, kinds = w.platforms.filter((p) => p.under).map((p) => p.kind);
       window.toFloor(30);
+      const set = [null, null, [3, 2], [3, 3], [2, 2], [3, 1], [3, 3]][k];
+      pl.hearts = set[0]; w.lives = set[1];
       const lives = w.lives, suns = w.suns;
-      pl.hearts = 2;
       const scene = window.toBalcony(), s = g.scene;
       if (!s) { out.push({ k, stands, scene, lines: [], y: Math.round(pl.y), carried: !!pl.carried }); break; }
       const r = { k, floor: Math.round(E.floorY / 100), kinds: [...new Set(kinds)].join(), again: s.again, trick: s.trick, anger: s.anger, hint: s.hint, lines: ['hero', 'halt', 'grow', 'call', 'answer'].map((row) => s.line(row)),
-        life: w.lives - lives, suns: w.suns - suns, lives: w.lives, hearts: pl.hearts, gift: w.topGift && [w.topGift.life, w.topGift.suns] };
+        life: w.lives - lives, suns: w.suns - suns, lives: w.lives, hearts: pl.hearts, gift: w.topGift && [w.topGift.life, w.topGift.suns], only: w.topGift && w.topGift.only };
       // the witch's line, and how angry she looks
       while (s.t < 2.4 && !s.done) s.update(1 / 60);
       const shown = window.texts();
@@ -461,8 +466,9 @@ const N = 6, TOP = 320000;
   check('angry she is red, shakes and steams (none of it the first time)', A.anger.tint[0] === 0 && A.anger.shake[0] === 0 && A.anger.steam[0] === 0 && A.anger.marks[0] === 0
     && [1, 2, 3, 4].every((i) => A.anger.tint[i] > A.anger.tint[i - 1] && A.anger.steam[i] > A.anger.steam[i - 1] && A.anger.marks[i] >= A.anger.marks[i - 1]), A.anger);
   check('the ribbon counts: "reached 2 times!" and so on, with the height', more.every((r) => new RegExp(`^reached ${r.k} times! \\d+ m$`).test(r.ribbon) && Math.abs(+r.ribbon.split(' ')[3] - r.floor - 3) <= 2), more.map((r) => r.ribbon));
-  check('a life each time up to five, then ten suns; his hearts filled every time', more.map((r) => r.lives).join() === '5,5,5,5,5' && more.map((r) => r.life).join() === '1,0,0,0,0' && more.map((r) => r.gift.join(':')).join() === '1:0,0:10,0:10,0:10,0:10'
-    && more.every((r) => r.hearts === 3) && more.map((r) => r.gave).join('|') === '1 life|10 suns|10 suns|10 suns|10 suns', more.map((r) => [r.lives, r.life, r.suns, r.gave]));
+  check('a life only with all hearts and a life lost, never more than three; suns with three and all hearts; a heart missing, her hearts alone; his hearts filled every time',
+    more.map((r) => r.lives).join() === '3,3,2,2,3' && more.map((r) => r.life).join() === '1,0,0,1,0' && more.map((r) => r.gift.join(':')).join() === '1:0,0:10,0:0,1:0,0:10'
+    && more.map((r) => !!r.only).join() === 'false,false,true,false,false' && more.every((r) => r.hearts === 3) && more.map((r) => r.gave).join('|') === '1 life|10 suns||1 life|10 suns', more.map((r) => [r.lives, r.life, r.suns, r.only, r.gave]));
   check('"tap to skip" is offered from the second one seen', more.every((r) => r.hint && r.skip), more.map((r) => [r.hint, r.skip]));
   await shot(page, '6_sixth');
   // --- the stats, and a plain round ---
@@ -531,7 +537,7 @@ const N = 6, TOP = 320000;
     return a;
   });
   check('?reached=3 is a climb in which he has reached her three times: the fourth, the witch as angry, the trick asked for', r.tops === 3 && r.again === 4 && r.anger === 3 && r.trick === 'shove', { tops: r.tops, again: r.again, anger: r.anger, trick: r.trick, halt: r.halt });
-  check('a tap skips to the scene\'s end: the round is on within two seconds, he on the floor, the tower grown', r.frames < 120 && r.mode === 'playing' && !r.top && r.cap === null && r.alive && r.on === true && r.lives === 4 && r.next.join() === '1,false', r);
+  check('a tap skips to the scene\'s end: the round is on within two seconds, he on the floor, the tower grown', r.frames < 120 && r.mode === 'playing' && !r.top && r.cap === null && r.alive && r.on === true && r.lives === 3 && r.next.join() === '1,false', r);
   check('skipped before the tower grew, nothing pops up: the picture opens on all of it', r.popped === 0, r.popped);
   await page.close();
 }
@@ -620,12 +626,13 @@ const N = 6, TOP = 320000;
   await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate(() => {
-    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 700, seedBase: 1, ...o }); return { tops: r.tops, at: r.topAt, lives: r.topLives, hearts: r.topHearts, text: (window.formatReport(r).split('\n').find((l) => /^Rapunzel reached/.test(l)) || '').slice(0, 60) }; };
+    const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 700, seedBase: 1, ...o }); return { tops: r.tops, at: r.topAt, lives: r.topLives, hearts: r.topHearts, only: r.topOnly, suns: r.topSuns, text: (window.formatReport(r).split('\n').find((l) => /^Rapunzel reached/.test(l)) || '').slice(0, 60) }; };
     return { played: run({ lives: 3 }), one: run({}), off: run({ lives: 3, tune: { flow: { top: null } } }) };
   });
-  check('the simulator\'s bots reach her and climb on: at about 260 m and 620 m, a life each time with three lives',
-    sim.played.tops.every((n) => n >= 1) && sim.played.at[0] >= 255 && sim.played.at[0] <= 265 && (sim.played.at[1] == null || (sim.played.at[1] >= 615 && sim.played.at[1] <= 625)) && sim.played.lives >= 6 && /^Rapunzel reached/.test(sim.played.text), sim.played);
-  check('by one life, as the baselines are measured, she gives no life', sim.one.tops.some((n) => n >= 1) && sim.one.lives === 0, sim.one);
+  check('the simulator\'s bots reach her and climb on: at about 260 m and 620 m; with three lives each landing a life, suns or her hearts alone',
+    sim.played.tops.every((n) => n >= 1) && sim.played.at[0] >= 255 && sim.played.at[0] <= 265 && (sim.played.at[1] == null || (sim.played.at[1] >= 615 && sim.played.at[1] <= 625))
+      && sim.played.lives + sim.played.only + sim.played.suns === sim.played.tops.reduce((a, b) => a + b, 0) && sim.played.only <= sim.played.hearts && /^Rapunzel reached/.test(sim.played.text), sim.played);
+  check('by one life, as the baselines are measured, she gives no life, and suns each time, a heart missing or not', sim.one.tops.some((n) => n >= 1) && sim.one.lives === 0 && sim.one.only === 0 && sim.one.suns === sim.one.tops.reduce((a, b) => a + b, 0), sim.one);
   check('`top` null: the tower without her, as it was', sim.off.tops.every((n) => n === 0) && sim.off.text === '', sim.off);
   await page.close();
 }

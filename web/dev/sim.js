@@ -605,10 +605,10 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   // towers: he lands on Rapunzel's balcony, and (no scene here) is at the next tower's foot at once
   // (in the endless tower her balcony is a top on the way, flow.js `top`: the witch makes the tower higher at
   // once, and he is on the floor under it and climbs on; counted: at which heights, and what she gave)
-  stats.towers = 0; stats.tops = []; stats.topLives = 0; stats.topHearts = 0;
+  stats.towers = 0; stats.tops = []; stats.topLives = 0; stats.topHearts = 0; stats.topOnly = 0; stats.topSuns = 0;
   let topDue = false;
   world.onTop = () => { topDue = true; };
-  world.onTopGift = (pl, gift) => { stats.tops.push(Math.round(gift.y / 100)); stats.topLives += gift.life; if (gift.hearts) stats.topHearts++; };
+  world.onTopGift = (pl, gift) => { stats.tops.push(Math.round(gift.y / 100)); stats.topLives += gift.life; if (gift.hearts) stats.topHearts++; if (gift.only) stats.topOnly++; if (gift.suns) stats.topSuns++; };
   // the witch's spells (spells.js): how many were cast, how many of their sub-stages were climbed to the end, how long
   // one took, and what it cost: hits, lives the good fairy gave back, the runs that ended in one
   stats.spells = 0; stats.spellsDone = 0; stats.spellTime = 0; stats.spellHits = 0; stats.spellFairy = 0; stats.spellM = 0;
@@ -733,7 +733,7 @@ function summarize(all, cfg) {
     hitsIntro: all.reduce((o, q) => { for (const k of Object.keys(q.hitsIntro)) o[k] = (o[k] || 0) + q.hitsIntro[k]; return o; }, {}), hitsRest: all.reduce((o, q) => { for (const k of Object.keys(q.hitsRest)) o[k] = (o[k] || 0) + q.hitsRest[k]; return o; }, {}),
     restHearts: total('restHearts'), restLanterns: total('restLanterns'), restTaken: total('restTaken'),
     tops: all.map((q) => (q.tops || []).length), topAt: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => all.map((q) => (q.tops || [])[i]).filter((v) => v != null).sort((a, b) => a - b)).filter((a) => a.length).map((a) => a[Math.floor(a.length / 2)]),
-    topLives: total('topLives'), topHearts: total('topHearts'),
+    topLives: total('topLives'), topHearts: total('topHearts'), topOnly: total('topOnly'), topSuns: total('topSuns'),
     spells: total('spells'), spellsFrog: total('spellsFrog'), spellsSon: total('spellsSon'), spellsFairy: total('spellsFairy'), catches: total('catches'), misses: total('misses'), spellsSquirrel: total('spellsSquirrel'), leaps: total('leaps'), acorns: total('acorns'), stucks: total('stucks'), spellsDone: total('spellsDone'), spellTime: total('spellTime'), spellHits: total('spellHits'), spellFairy: total('spellFairy'), spellM: total('spellM'), endedInSpell: total('endedInSpell'), cutInSpell: total('cutInSpell'),
     rooms: total('rooms'), roomsLeft: total('roomsLeft'), roomLen: total('roomsLeft') ? Math.round(total('roomLen') / total('roomsLeft') / 100) : 0,
     roomMin: Math.round(Math.min(...all.map((q) => q.roomMin)) / 100), roomMax: Math.round(Math.max(0, ...all.map((q) => q.roomMax)) / 100),
@@ -820,6 +820,8 @@ export function formatReport(r) {
     for (let k = 1; k <= most; k++) each[k] = pct(r.tops.filter((v) => v >= k).length);
     if (r.spells) lines.push(`the witch's spells: ${r.spells} cast (${(r.spells / n).toFixed(1)} a run; the frog ${r.spellsFrog}, the son ${r.spellsSon}${r.spellsFairy ? `, the fairy ${r.spellsFairy}: ${(r.catches / r.spellsFairy).toFixed(0)} catches and ${(r.misses / r.spellsFairy).toFixed(1)} misses each` : ''}${r.spellsSquirrel ? `, the squirrel ${r.spellsSquirrel}: ${(r.leaps / r.spellsSquirrel).toFixed(0)} leaps, ${(r.acorns / r.spellsSquirrel).toFixed(0)} acorns and ${(r.stucks / r.spellsSquirrel).toFixed(1)} times in resin each` : ''}), ${r.spellsDone} climbed to their end (${Math.round(r.spellsDone / Math.max(1, r.spells - r.cutInSpell) * 100)}%${r.cutInSpell ? `; ${r.cutInSpell} more were cut short by the run's cap` : ''}), ${r.spellsDone ? (r.spellTime / r.spellsDone).toFixed(0) : 0} s each; in them ${(r.spellHits / Math.max(1, r.spellM) * 100).toFixed(2)} hits per 100 m, ${r.spellFairy} lives the good fairy gave back (${(r.spellFairy / r.spells).toFixed(2)} a spell), ${r.endedInSpell} runs ended in one`);
     lines.push(`Rapunzel reached: ${(r.tops.reduce((a, b) => a + b, 0) / n).toFixed(1)} times a run; runs that reached her each time ${JSON.stringify(each)}, at a median of ${r.topAt.join(', ')} m; she gave ${r.topLives} lives (${(r.topLives / n).toFixed(1)} a run) and filled hearts ${r.topHearts} times`);
+    // (what she gave, landing by landing, where she has lives to give: not in a climb of one life, so not in the baselines)
+    if (r.topLives || r.topOnly) lines.push(`her gifts: a life ${r.topLives} times, hearts only ${r.topOnly} times (a heart was missing as he landed: flow.js FLOW.top \`full\`), suns ${r.topSuns} times (three lives and full hearts, or a spell's balcony)`);
   }
   if (r.darks) lines.push(`dark stretches entered: ${r.darks}`);
   if (r.cuckooSprings || r.hits.cuckoo) lines.push(`cuckoos: pecked him ${r.hits.cuckoo || 0} times, a springboard ${r.cuckooSprings} times`);

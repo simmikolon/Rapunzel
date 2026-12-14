@@ -771,7 +771,9 @@ export class World {
   }
   onTop(pl, stage) {}
   // What Rapunzel gives him in the endless tower: all his hearts, the boost full, and a life more (FLOW.top `life`,
-  // up to `lives`; who has those gets suns). `topGift` says what it was to whoever shows it.
+  // up to `lives`; who has those gets suns). With `full` the life and the suns are only for a prince who landed
+  // with all his hearts: a heart missing, and she fills his hearts and nothing more (`only`). `topGift` says what
+  // it was to whoever shows it.
   giveTop() {
     const F = FLOW.top, pl = this.player, missing = pl.hearts < MAX_HEARTS;
     this.tops++;
@@ -780,9 +782,12 @@ export class World {
     // (a climb of one life is a climb without the good fairy, ?lives=1 and the simulator's measure: none to give there)
     // (and the balcony a spell of the witch's ends at, spells.js, gives one only if its table says so)
     const tp = this.level.top, own = tp && tp.extra && !SPELLS[tp.extra].life;
-    const life = isFinite(this.lives) && this.endlessLives > 1 && !own ? Math.max(0, Math.min(F.life, F.lives - this.lives)) : 0, suns = life ? 0 : F.suns;
+    // (`full`: a heart missing as he landed, and she gives no more than the hearts; not where no life is given at
+    // all, a climb of one life and a spell's balcony: suns there, as before)
+    const gives = isFinite(this.lives) && this.endlessLives > 1 && !own, only = gives && F.full && missing;
+    const life = gives && !only ? Math.max(0, Math.min(F.life, F.lives - this.lives)) : 0, suns = life || only ? 0 : F.suns;
     this.lives += life; this.suns += suns;
-    this.topGift = { n: this.tops, life, suns, hearts: missing, y: this.level.topGuess() };      // (`y`: how high her balcony stands)
+    this.topGift = { n: this.tops, life, suns, hearts: missing, only, y: this.level.topGuess() };      // (`y`: how high her balcony stands)
     this.toasts.length = 0;      // (what was said on the way up is over)
     this.onTopGift(pl, this.topGift);
   }

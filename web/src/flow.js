@@ -192,11 +192,13 @@ export const FLOW = {
   // above it under the roof, so it is the only way on, and the picture stops with that floor as at a stage's end
   // (`shown`, `doorGap`); `late`: this far under it nothing long is begun and no door stands. He lands on it: all
   // his hearts and the boost full, `life` lives more (up to `lives`; who has those, or climbs with one life and
-  // so without the good fairy, gets `suns` suns), and the
+  // so without the good fairy, gets `suns` suns; `full`: the life and the suns only for one who landed with all
+  // his hearts, a heart missing and she fills his hearts and gives nothing more; false: a life each time, as it
+  // was: a climb gathered six lives and went on and on), and the
   // witch, angrier each time, gets him off it and makes the tower grow, up out of the picture (finale.js, `again`);
   // he is set down on the floor under it and climbs on from the height he had (world.js reachTop, passTop).
   // `shield`: seconds nothing touches him then. null: the tower has no top, as it was
-  top: { first: 25000, gap: 35000, more: 9000, shown: 110, doorGap: 270, late: 1500, life: 1, lives: 5, suns: 10, shield: 2 },
+  top: { first: 25000, gap: 35000, more: 9000, shown: 110, doorGap: 270, late: 1500, life: 1, lives: 3, full: true, suns: 10, shield: 2 },
 };
 
 // ?flow=0 (read here and not with the other helpers in dev.js: the world's first rows are built before those are read)
