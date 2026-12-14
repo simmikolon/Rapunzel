@@ -11026,3 +11026,18 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   moss on the wall; a first climb does not always tell all four hints.
   How long a good climb should last he answers after the lives and
   the fall line are built and measured. Nothing in the game changed.
+- **2026-12-14: The handoff slimmed** (`docs/slim-handoff`, documents
+  only). Claude Code warned that `CLAUDE.md`, `docs/STATUS.md` and
+  `docs/ART.md`, loaded into every session, came to 180,500 characters,
+  over its limit of 150,000 (STATUS 125,000, CLAUDE 49,300). Simon: do
+  it. `docs/STATUS.md` is a page again (12,500): what the game is, the
+  next step (the plan for 1.0), a line or two for each merge, the open
+  points and what was not tried in short; its old text word for word
+  in `docs/STATUS-archive.md`, which is not loaded. `CLAUDE.md` is
+  20,300: the dev helpers and the simulator's arguments word for word
+  in `docs/HELPERS.md`, the checks' descriptions left to
+  `tools/checks/README.md`, which had them already; the helpers used
+  most and the commands stay. A rule in `CLAUDE.md` keeps it so:
+  STATUS under about 15,000, a merge adds a line or two, the story of
+  a change goes into this log. Together 39,100 characters. Nothing in
+  the game changed.

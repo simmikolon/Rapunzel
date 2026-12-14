@@ -21,7 +21,7 @@ through on a phone.
 
 ## A. Before a go-live (blockers)
 
-1. **Play the new games through on the iPhone.** By `docs/STATUS.md`
+1. **Play the new games through on the iPhone.** By `docs/STATUS-archive.md`
    the squirrel's faster pace and its music, the fairy's game with his
    drift, the son's flight and the frog above the trees were seen in
    still pictures only. One whole climb from the lawn to beyond 3000 m
@@ -40,7 +40,7 @@ through on a phone.
    11 / SE 2) or the deployment target raised (iOS 17 or 18). Frame
    times over a long round besides: the lantern wood, a storm,
    Christmas. The slimming owed to the atlas (Performance in
-   `docs/STATUS.md`) belongs here if an older phone shows it.
+   `docs/STATUS-archive.md`) belongs here if an older phone shows it.
 4. **A good climb hardly ends.** A good bold bot reaches the cap of
    3000 m in 39 runs of 40; to 6000 m, 19 of 20 still climb at 4000 m.
    At about 4 m/s a climb to 3000 m is some 13 minutes, the scenes and
@@ -53,7 +53,7 @@ through on a phone.
    the budget growing on). Simon's to say how long a good climb should
    last.
 5. **Thin above 1600 m.** The sky above the trees is short on variety
-   (`docs/STATUS.md`, the journey), and beyond her sixth balcony only
+   (`docs/STATUS-archive.md`, the journey), and beyond her sixth balcony only
    the frog comes, at every third (`SPELLS.at`). A good player sees
    repetition after a quarter of an hour. At the least: the four games
    in turn beyond her sixth balcony. More: set pieces of the sky's own
@@ -103,7 +103,7 @@ through on a phone.
     life already, and stay so. The HUD shows at most three heads
     then. To measure with the simulator before and after (a good bold
     run and a cautious kid, three lives, to 3000 m): it is the life
-    that made the climb longer (`docs/STATUS.md`, Rapunzel on the way),
+    that made the climb longer (`docs/STATUS-archive.md`, Rapunzel on the way),
     so good climbs will be much shorter. The scene's ribbon says what
     she gave: a line for "hearts only".
 11. **Platforms below the picture still hold him** (Simon,
