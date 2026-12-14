@@ -1060,7 +1060,11 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   hardly ends, thin above 1600 m, suns with no use, a long first
   minute, leftovers for the developer, known faults), what a finished
   app wants (Game Center, German, unlocks, gaps in the hints), Simon's
-  decisions, and an order of branches. Nothing chosen yet.
+  decisions, and an order of branches. Decided: 0.99 EUR once, nothing
+  to buy in it; the towers out of 1.0; the suns only to collect. His
+  points added: three lives at most and a life from Rapunzel only for
+  full hearts, the fall line under the picture, what grows on the
+  wall, the hints not all told.
 
 - **The squirrel's game and the order of the spells, what is left:**
   Simon played the tree twice on the branch; the faster pace and the
