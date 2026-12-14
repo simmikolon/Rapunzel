@@ -191,7 +191,8 @@ await first.close();
 {
   const page = await open('at=240&spell=squirrel');
   await start(page);
-  const up = await page.evaluate(() => { const ok = window.climb(); const w = window.game.world; return { ok, lives: w.lives, due: w.level.spellDue(), scene: ok && window.toBalcony() }; });
+  const up = await page.evaluate(() => { const ok = window.climb(); const w = window.game.world; w.lives = 2; w.player.hearts = 3;      // (a life lost on the way and all his hearts, so that hers is one more: three at the most, world.js giveTop)
+    return { ok, lives: w.lives, due: w.level.spellDue(), scene: ok && window.toBalcony() }; });
   const sc = await page.evaluate(() => { const s = window.game.scene, A = window.M.ACORN; return s && { spell: s.spell, rescue: s.rescue, trick: s.trick, word: s.word, words: window.M.ACORN_LINES.word, zap: s.F.zap, grow: s.F.grow, cut: s.cut, more: A.more, back: A.back }; });
   check('at her first balcony (about 260 m) the squirrel\'s spell is cast: the scene is the cast\'s, the trick `acorn`, the witch\'s word her own, and the tower grows 0.6 s later than else', up.ok && up.due === 'squirrel' && up.scene && sc && sc.spell === 'squirrel' && !sc.rescue && sc.trick === 'acorn' && sc.words.includes(sc.word) && Math.abs(sc.grow - 8.7) < 0.01, { up, sc });
   const zap = sc.zap, cut = sc.cut;

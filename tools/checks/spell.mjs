@@ -284,7 +284,7 @@ const state = (page) => page.evaluate(() => {
   // (under her third balcony, having reached her twice: the game's own rule casts the son's here)
   const page = await open('at=1040&weather=clear&reached=2');
   await start(page);
-  await page.evaluate(() => { window.climb(); window.step(30); });
+  await page.evaluate(() => { window.climb(); window.step(30); window.game.world.lives = 2; window.game.world.player.hearts = 3; /* (a life lost on the way and all his hearts, so that hers is one more: three at the most, world.js giveTop) */ });
   const before = await state(page);
   check('under her third balcony the prince climbs, and the son\'s spell is due there', before.who === 'prince' && before.climber === 'prince' && before.due === 'son' && before.top.i === 2 && !before.top.extra && before.spell === null, { who: before.who, due: before.due, top: before.top });
   await shot(page, 'balcony');
@@ -657,7 +657,7 @@ const state = (page) => page.evaluate(() => {
   const s = await state(page);
   await page.evaluate(() => window.sceneOut());
   const a = await state(page);
-  check('above the trees he does not come, even asked for (?spell=son at her fourth balcony, 1610 m): no boughs up there', due.top.i === 3 && due.due === null && s.scene && !s.scene.spell && a.who === 'prince' && a.spell === null && a.plan === null, { due: due.due, top: due.top, who: a.who });
+  check('above the trees he does not come, even asked for (?spell=son at her fourth balcony, 1610 m): no boughs up there', due.top.i === 3 && due.due === null && s.scene && !s.scene.spell && a.who === 'prince' && a.spell === null && a.plan === null, { due: due.due, top: due.top, scene: s.scene, who: a.who, spell: a.spell, plan: a.plan });
   await page.close();
 }
 {

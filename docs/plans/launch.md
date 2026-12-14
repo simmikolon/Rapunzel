@@ -90,7 +90,7 @@ through on a phone.
      about the crow. Either mended or each marked as known in the
      checks' README.
 
-10. **At most three lives, and a life from Rapunzel only for full
+10. ~~**At most three lives, and a life from Rapunzel only for full
     hearts** (Simon, 2026-12-14). Now each of her balconies on the way
     gives a life, up to five (`flow.js` FLOW.top: `life` 1, `lives`
     5; who has five gets `suns`, 10), so a climb gathers six lives and
@@ -105,7 +105,9 @@ through on a phone.
     run and a cautious kid, three lives, to 3000 m): it is the life
     that made the climb longer (`docs/STATUS-archive.md`, Rapunzel on the way),
     so good climbs will be much shorter. The scene's ribbon says what
-    she gave: a line for "hearts only".
+    she gave: a line for "hearts only".~~ Done on
+    `gameplay/three-lives` (her hearts alone in the gift row; the
+    numbers in the decision log, 2026-12-14).
 11. **Platforms below the picture still hold him** (Simon,
     2026-12-14). He falls only once his head is 10 px under the
     picture's bottom edge (`world.js`, `pl.headY < this.cam.y - 10`),
@@ -197,7 +199,7 @@ A branch each, as always:
 
 1. `release/first-minute`: the opening story once, PLAY straight into
    the climb, the keys and `web/dev` out of a release build.
-2. `gameplay/three-lives`: at most three lives, a life from Rapunzel
+2. ~~`gameplay/three-lives`~~ (done): at most three lives, a life from Rapunzel
    only for full hearts (A10); measured with the simulator.
 3. `gameplay/fall-line`: a fall as soon as he is out of the picture
    (A11); measured.

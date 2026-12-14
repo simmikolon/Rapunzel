@@ -88,7 +88,8 @@ which only copies the two folders together). The design document
   from outside leads into one of ten rooms, each a stretch of its own
   that ends with a door out, Rapunzel's balcony on the way, `FLOW.top`:
   a top again and again, further apart each time, where she fills his
-  hearts and gives a life and the witch makes the tower higher,
+  hearts (a life too if he landed with all three, never more than
+  three lives) and the witch makes the tower higher,
   the crow's patrol and the window guard's stance, the witch's aim
   and the guard's halberd, the word the guards say in a speech bubble,
   the bat's drop, what can be come

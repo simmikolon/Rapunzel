@@ -245,7 +245,7 @@ let words;
   await start(page);
   await page.evaluate(() => { window.M.SPELLS.frog.weather = { rain: 1 }; });      // (the roll set: rain this time)
   words = await page.evaluate(() => ({ ...window.M.FROG_LINES, toast: window.M.SPELLS.frog.toast, hello: window.M.SPELLS.frog.hello }));
-  await page.evaluate(() => { window.climb(); window.step(30); });
+  await page.evaluate(() => { window.climb(); window.step(30); window.game.world.lives = 2; window.game.world.player.hearts = 3; /* (a life lost on the way and all his hearts, so that hers is one more: three at the most, world.js giveTop) */ });
   const before = await state(page);
   check('under her fourth balcony the prince climbs, and the frog\'s spell is due there', before.who === 'prince' && before.climber === 'prince' && before.due === 'frog' && before.top.i === 3 && !before.top.extra && before.spell === null, { who: before.who, due: before.due, top: before.top });
   const landed = await page.evaluate(() => window.toBalcony());
