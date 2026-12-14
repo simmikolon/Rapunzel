@@ -214,6 +214,9 @@ which only copies the two folders together). The design document
   Pictures for social media (Instagram profile pictures, from the game's
   own sprites): `node tools/social.mjs` saves the canvases of
   `site/dev/social.html` to `docs/social/instagram/` (needs `--site 8002`).
+  The Game Center achievements' images, the same way: `node
+  tools/achievements.mjs` saves `web/dev/achievements.html` to
+  `docs/gamecenter/achievements/`.
 - Dev helpers (all of them, word for word: `docs/HELPERS.md`; the
   code is `web/src/dev.js`): `?at=150` starts at 150 m (no ride down,
   no countdown); `?spawn=<kind>` puts a creature, power-up, weather or

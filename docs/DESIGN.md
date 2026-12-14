@@ -11181,3 +11181,23 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   `flow.mjs`, `stats.mjs` pass; `gamecenter.mjs` stands in for the
   shell. Swift not compiled (Linux); the project file edited by hand,
   to be regenerated with `xcodegen generate` on the Mac.
+- **2026-12-14: The achievements' images** (`element/game-center`).
+  Simon asked for them to be made from the sprites. Fifteen medals,
+  1024 x 1024 (`web/dev/achievements.html`, saved by
+  `tools/achievements.mjs` to `docs/gamecenter/achievements/`, named by
+  the achievement's ID): drawn at 512 logical px, 4 to an art pixel as
+  in the game, and doubled, so every art pixel is a square of 8. Game
+  Center shows them in a circle, so each is a golden ring on the art
+  grid (the braid's ramp, lit at the upper left) round a little scene
+  of the game's own sprites, the night beyond it; a number on the
+  title's pink ribbon over the ring where it has one (100 m to 3000 m,
+  3x, x3, 100), without the ribbon's drop shadow, which on a medal
+  reads as a box. The heights climb through the tower's skies: the
+  lawn by the tower's foot, the wood (a trunk each side, a branch), the
+  braid at dawn, the clouds, the stars. Rapunzel on her balcony with
+  him, and with three hearts; the squirrel with the acorn in its
+  hollow tree; Lord Springalot under the bubble; the frog's kiss; the
+  good fairy under him asleep on the cushion; three crows knocked out
+  in a row; a ring of suns; the lawn with what he beat; twelve kinds
+  on the stats' shelves. Flattened to RGB, as App Store Connect wants
+  them. Nothing in the game changed.

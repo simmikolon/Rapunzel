@@ -33,8 +33,12 @@ too), the number the screen behind PLAY shows.
 ### Achievements
 
 Not hidden, not to be earned more than once. Points: 785 of the 1000 a
-game may have, so there is room for more later. Each needs an image
-(512 x 512 or 1024 x 1024 PNG): not made yet (see Open).
+game may have, so there is room for more later. Each needs an image:
+`docs/gamecenter/achievements/<ID>.png`, 1024 x 1024, RGB without alpha
+(made from the game's sprites by `node tools/achievements.mjs`, from
+`web/dev/achievements.html`; `overview.png` beside them shows all
+fifteen in Game Center's circle). Each is a medal, a golden ring round
+a little scene and its number on a pink ribbon where it has one.
 
 | ID | Name (en / de) | Description, earned (en) | Points | Counts |
 |---|---|---|---|---|
@@ -66,7 +70,8 @@ gingerbread man, in the kitchen, is the rare one; caught, he counts).
 ## What Simon does
 
 1. App Store Connect: create the two leaderboards and the fifteen
-   achievements with the IDs above (an image each for the achievements).
+   achievements with the IDs above (for each achievement its image from
+   `docs/gamecenter/achievements/`, the file named by its ID).
    Game Center is on for every App ID already; nothing to tick in the
    developer portal. The app's Game Center page has to be added to the
    version when it is submitted.
@@ -83,9 +88,8 @@ gingerbread man, in the kitchen, is the rare one; caught, he counts).
 
 ## Open
 
-- The achievements' images: none yet. Could be rendered from the game's
-  sprites the way `tools/social.mjs` does the Instagram pictures (the
-  prince on the lawn, the squirrel with the acorn, the frog, ...).
+- The achievements' images are made (2026-12-14); seen only here, at
+  their size and in a circle, not yet in Game Center on the phone.
 - Never compiled: Swift cannot be built here. `GameCenter.swift` uses
   only the completion-handler APIs of GameKit (iOS 14 and later).
 - Lord Springalot's heights go to the same board as the prince's (he is
