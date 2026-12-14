@@ -6,7 +6,10 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-10, `master` at "Merge element/spell-squirrel" (the
+As of 2026-12-14, `master` at "Merge docs/launch-readiness"
+(documents only: the way to 1.0 in the App Store, `docs/plans/launch.md`,
+a handoff for every branch on it; Open, its first entry; before it
+"Merge element/spell-squirrel" (the
 witch's fourth spell, the acorn: a squirrel snatches the prince and
 carries him up the inside of its hollow tree, a leap from wall to
 wall at a tap; and with it Simon's order of the spells: the squirrel
@@ -69,7 +72,7 @@ moss, branches and leaves worn and organic, "Merge
 element/organic-bricks-lawn", the tower's bricks, the lawn, the tower's
 foot and the pillars inside, and "Merge cleanup/swing-xmas-endless", the
 plank swing out, Christmas by the settings, the endless climb open from
-the start).
+the start)).
 
 ## The game
 
