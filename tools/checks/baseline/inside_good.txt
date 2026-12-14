@@ -12,7 +12,7 @@ suns 45202, climb speed 4.08 m/s
 flocks 407: burst through 324 times, turned back 45 times, falls at a flock 0
 chains: two in a row 290 times, three 42 times, the longest 5
 landings an edge forgave: 835
-out of sight (under the picture's bottom edge): 3 landings held him (0 more than 24 px under it, 0 more than half his height), 10 platforms passed through
+out of sight (under the picture's bottom edge): 3 landings held him (0 more than 24 px under it, 0 more than half his height), 10 platforms passed through; 7 of them the one he had bounced off last
 hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 90, 113, 167, 218, 161, 28; in the beginning by {"cat":13,"wisp":18,"ghost":5,"guard":26,"snapper":3,"bat":13,"starsprite":1,"cuckoo":2,"grabber":9}, in the rest by {"bat":7,"wisp":15,"grabber":1,"ghost":3,"snapper":1,"cat":1}
 rests: 1632 floors, a heart on 583, a lantern on 1049; taken 1216
 wisps: woke 1256 times, burnt him 79 times, put out 284

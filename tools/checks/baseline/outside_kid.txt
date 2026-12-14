@@ -12,7 +12,7 @@ suns 1416, climb speed 3.54 m/s
 flocks 0: burst through 0 times, turned back 0 times, falls at a flock 0
 chains: two in a row 2 times, three 0 times, the longest 2
 landings an edge forgave: 55
-out of sight (under the picture's bottom edge): 0 landings held him (0 more than 24 px under it, 0 more than half his height), 18 platforms passed through
+out of sight (under the picture's bottom edge): 0 landings held him (0 more than 24 px under it, 0 more than half his height), 18 platforms passed through; 15 of them the one he had bounced off last
 hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 8, 6, 8, 19, 15, 0; in the beginning by {"squirrel":8}, in the rest by {}
 rests: 31 floors, a heart on 17, a lantern on 14; taken 24
 magpies 56: took 129 suns; caught 8 times (42 suns back), 24 nests, gone with 0

@@ -12,7 +12,7 @@ suns 6843, climb speed 4.63 m/s
 flocks 60: burst through 47 times, turned back 8 times, falls at a flock 0
 chains: two in a row 141 times, three 48 times, the longest 6
 landings an edge forgave: 65
-out of sight (under the picture's bottom edge): 0 landings held him (0 more than 24 px under it, 0 more than half his height), 6 platforms passed through
+out of sight (under the picture's bottom edge): 0 landings held him (0 more than 24 px under it, 0 more than half his height), 6 platforms passed through; 0 of them the one he had bounced off last
 hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 10, 28, 47, 44, 33, 4; in the beginning by {"guard":3,"grabber":3,"crow":1,"flask":2,"pot":1}, in the rest by {"crow":1,"gargoyle":1,"grabber":2}
 rests: 134 floors, a heart on 80, a lantern on 54; taken 100
 magpies 226: took 501 suns; caught 37 times (168 suns back), 0 nests, gone with 315
