@@ -212,3 +212,317 @@ A branch each, as always:
 8. `element/german`: the German version.
 9. A week on devices: TestFlight for family and friends, one older
    iPhone at least; then 1.0.
+
+## Handoffs, a branch each
+
+What a session needs to take a branch up without asking first: start it
+from `master` once this plan is merged there. Each block says what is
+decided, what is Simon's to answer first (ask him before building, in
+one message, with a recommendation), where it lies, what to measure
+and check, when it is done, and a prompt to start the session with.
+
+### For every branch
+
+- Read `CLAUDE.md`, `docs/STATUS.md` and this plan; then only the
+  section of `docs/DESIGN.md` that is needed.
+- Open the branch under the name given here, from `master`. Start both
+  servers (`python3 tools/serve.py`, `python3 tools/serve.py --site
+  8002`).
+- A change to how the game plays is measured with the simulator before
+  and after, on the same seeds, and the numbers go into the commit
+  message and the decision log. `tools/checks/identity.sh` must stay
+  the same for a change that is only for the eye; where it does not, a
+  baseline is set anew on purpose and said so.
+- Show Simon pictures: the same frame before and after, enlarged where
+  it matters. Say plainly what was only seen in still pictures and what
+  he should try on the phone.
+- Before a merge is asked for: the whole row of checks
+  (`tools/checks/README.md`), with the known failures of
+  `docs/STATUS.md` named as such.
+- Done means, besides what the block says: a line in `docs/DESIGN.md`
+  (the decision log, and the catalogue's status mark if an element is
+  touched), the point here struck through with its branch, and the
+  commit pushed. No merge into `master` without Simon's word; a merge
+  commit; `docs/STATUS.md` brought up to date with the merge.
+
+### 1. `release/first-minute` (A7, A8)
+
+- **Goal:** from the app's icon to the first bounce quickly, and
+  nothing of the developer's left in a release build.
+- **Decided:** the towers stay out of reach (C). The scene of how it
+  began stays at a device's first start, the controls' scene stays
+  once on a touch screen.
+- **Simon first:** (a) the opening story in the app: once, as in a
+  browser, or once a day? Recommended: once (`story.js`
+  STORY.again.app from 0 to Infinity; INTRO on the settings' sign
+  tells it again). (b) Does PLAY begin the climb at once, the weather
+  going to the settings' sign and the screen behind PLAY gone?
+  Recommended: yes; his best and her balconies stay on the title. (c)
+  The keys T, C, O, I: gone in the app only, or in a browser too
+  (they help him try things on the live site)? Recommended: in the
+  app's release only (`window.__native` without `debug`).
+- **Where:** `web/src/main.js` (the modes `title`, `towers`; how a
+  start is begun, `tellStory`, `tellOrigin`, `askControls`),
+  `web/src/title.js` (drawTowers, drawEndless), `web/src/settings.js`
+  (a WEATHER row), `web/src/input.js` (the keys), `web/src/platform.js`
+  (`isNative`, the debug flag), `ios/project.yml` (`web/dev` left out
+  of a release: a folder reference cannot leave out a subfolder, so a
+  script phase after the copy that removes `web/dev` from a Release
+  build; it needs `xcodegen generate` and Xcode, so on Simon's Mac or
+  written here and tried by him), `ios/Version.xcconfig` (stays at
+  0.1.0 until 1.0 is uploaded).
+- **Checks:** `flow.mjs`, `endless.mjs`, `story.mjs`, `origin.mjs`,
+  `controls.mjs`, `splash.mjs`, `settings.mjs`, `tips.mjs`,
+  `stats.mjs`; `identity.sh` the same (nothing in a round changes).
+  Every check that starts a round goes by `begin(page)`
+  (`tools/checks/lib.mjs`, PLAY and CLIMB): it changes with (b).
+- **Pictures:** a first start and a second start in a phone's window,
+  step by step, as it was and as it is, with the time to the first
+  bounce for each.
+- **Done when:** the answers of (a) to (c) are built, the checks pass,
+  and Simon has the steps of a first and a second start in pictures.
+  The script phase for `web/dev` is either tried on his Mac or marked
+  as not tried.
+- **Prompt:** "Build point 1 of the handoffs in `docs/plans/launch.md`
+  (`release/first-minute`). Ask me the three questions there first."
+
+### 2. `gameplay/three-lives` (A10)
+
+- **Goal:** at most three lives in the endless climb; Rapunzel gives a
+  life only to a prince who lands on her balcony with all three
+  hearts, otherwise she fills his hearts.
+- **Decided:** all of it (Simon, 2026-12-14). With three lives and full
+  hearts he gets her suns, as now (`FLOW.top.suns`, 10). The spells'
+  rescues stay as they are (all hearts, no life).
+- **Simon first:** nothing. What the scene's ribbon says when she gave
+  hearts only (now it shows the hearts and "1 life" or the suns): put
+  the pictures to him afterwards.
+- **Where:** `web/src/flow.js` FLOW.top (`lives` 5 to 3; a switch for
+  the rule, so that the old one can be measured: e.g. `full: true`),
+  `web/src/world.js` giveTop (it knows `missing`, whether a heart was
+  missing as he landed: the life only when none was),
+  `web/src/finale.js` the gift's row (about line 1391), the HUD's heads
+  (`hud.js`, they follow `world.lives`). The good fairy's lives
+  (`fairy.js`, `?lives=`) are not touched: `?lives=5` still sets five
+  for a visit.
+- **Measure:** three lives to 3000 m, 40 runs each, before and after:
+  `node tools/analyze.mjs http://localhost:8000/dev/sim.html 40 good
+  bold 3000 1 0 outside on on off prince 3`, the same with `good
+  cautious`, `kid cautious`, `kid bold`; and a good bold run to 6000 m
+  (cap 6000), to see where a good climb ends now. Report: median
+  height, runs at the cap, lives given by her, hearts-only landings.
+  The baselines are by one life (no life from her there): they should
+  stay the same; say so if they do not.
+- **Checks:** `rapunzel.mjs` (it expects lives up to five and suns
+  beyond: to be written for the new rule, a landing with a heart
+  missing and one with all three), `fairy.mjs`, `spell.mjs`,
+  `frog.mjs`, `catch.mjs`, `squirrel.mjs`, `stats.mjs`,
+  `identity.sh`.
+- **Pictures:** her scene's gift with a life and with hearts only; the
+  HUD with three heads.
+- **Done when:** built, measured, the checks pass. Then Simon answers
+  how long a good climb should last (point 4).
+- **Prompt:** "Build point 2 of the handoffs in `docs/plans/launch.md`
+  (`gameplay/three-lives`)."
+
+### 3. `gameplay/fall-line` (A11)
+
+- **Goal:** what is out of the picture does not hold him. He falls as
+  soon as he is out of sight below its bottom edge.
+- **Decided:** the platforms under the picture are no help any more
+  (Simon, 2026-12-14).
+- **Simon first:** whether the towers' stages get the same rule
+  (recommended: yes, one rule; they are out of the menu, `stages.mjs`
+  and `lessons.mjs` show what it does to them). The lip under the edge
+  is the session's to choose and show (a few px, so that a landing at
+  the very edge does not read as a fall); a number, `FALL_LIP` or the
+  like in `config.js` or `FLOW`.
+- **Where:** `web/src/world.js` about line 420 (`pl.headY < this.cam.y
+  - 10`; the prince is 232 px tall, `PLAYER_H`), what may hold him: the
+  landing loop (around line 490), `cull` (things kept to 320 px under
+  the edge), `FLOW.edge` (the edge that forgives), the good fairy's
+  places (`fairySpot`, they are inside the picture already), the
+  places where a fall is a ride back up and not a life (a room's end,
+  her balcony's floor, a stage's last floor, the treasury, the
+  lessons: `atStageEnd`, `atVisitEnd`, `atTopEnd`, `vault`,
+  `inLessons`), the frog, the sleeper and the squirrel (each falls by
+  its own rule: look at each). The camera's own rule (it does not come
+  down) stays. The simulator uses the same world: its bots fall more.
+- **Measure:** the four runs of point 2, before and after; the
+  baselines by one life will change (more falls): set anew on purpose,
+  with the numbers. A count of how often a landing happened out of
+  sight before (the simulator's report can say it in one line).
+- **Checks:** `edge.mjs`, `fairy.mjs`, `visits.mjs`, `rapunzel.mjs`,
+  `stages.mjs`, `lessons.mjs`, `treasury_room.mjs`, `spell.mjs`,
+  `frog.mjs`, `catch.mjs`, `squirrel.mjs`, `identity.sh` (baselines
+  anew).
+- **Pictures:** a film of frames of the same fall before (he lands out
+  of sight and comes back) and after (he falls).
+- **Done when:** built, measured, baselines set anew, the checks pass.
+- **Prompt:** "Build point 3 of the handoffs in `docs/plans/launch.md`
+  (`gameplay/fall-line`). Ask me the question there first."
+
+### 4. `gameplay/late-climb` (A4, A5)
+
+- **Goal:** a good climb ends at some point, and what comes late is not
+  the same thing again and again.
+- **Decided:** to be measured after points 2 and 3 first.
+- **Simon first, with the numbers of 2 and 3 in hand:** how long a good
+  climb should last (minutes, or metres: at about 4 m/s, 3000 m are
+  some 13 minutes and the scenes on top). Put the median and the share
+  of runs at the cap to him, good and cautious, and recommend.
+- **Where:** `web/src/flow.js` (`FLOW.wave.more`, `moreTop`,
+  `FLOW.most`: the budget stops growing at 1130 m; a rest's gift,
+  `wave.gift`, `wave.floor`: a heart at every rest), `web/src/spells.js`
+  SPELLS.at (beyond her sixth balcony: the frog at every third; the
+  four games in turn there).
+- **Measure:** a good bold and a good cautious run to 6000 m, three
+  lives, before and after; the kids to 3000 m (they must not get less
+  far than now: they hardly reach 1000 m).
+- **Checks:** `waves.mjs`, `cast.mjs`, `rapunzel.mjs`, `spell.mjs`,
+  `identity.sh`.
+- **Done when:** Simon's length is met by the numbers, the kids'
+  climbs are as before, the four games come in turn.
+- **Prompt:** "Build point 4 of the handoffs in `docs/plans/launch.md`
+  (`gameplay/late-climb`). Show me the numbers first and ask me how
+  long a good climb should last."
+
+### 5. `element/hints-complete` (B4)
+
+- **Goal:** a first climb tells all four cards, and early.
+- **Decided:** the cards stay as they are (words, pictures, time
+  standing still for the last three); what changes is that their
+  moments are laid on purpose in a first climb that has not been
+  taught.
+- **Simon first:** whether a card for the pogo rule's wider sense
+  ("everybody but the hedgehog") or for chains is wanted too.
+  Recommended: no new card for 1.0.
+- **Where:** `web/src/tips.js` (TIPS, when each is asked),
+  `web/src/level.js` (the rows: a creature laid right above him at
+  the top of a bounce for BOOST THROUGH ENEMIES, about 40 to 70 m; one
+  laid under his fall for BOUNCE ON ENEMIES, about 70 to 110 m; only
+  when the climb is a taught one's first and the card is still due),
+  `web/src/main.js` (`taught`, who is told). The flow's budget and a
+  stretch's cast (`flow.js`) must not be upset by them: they are
+  laid in place of a roll, not on top of one.
+- **Measure:** the beginner's bot in the game (`tips.mjs` has it): all
+  four passed in 25 of 40 climbs before; aim for 38 or more, and by
+  what height.
+- **Checks:** `tips.mjs`, `cast.mjs`, `waves.mjs`, `identity.sh` the
+  same (the simulator is a taught device).
+- **Pictures:** each card's moment in a phone's window.
+- **Done when:** the aim is met and the checks pass.
+- **Prompt:** "Build point 5 of the handoffs in `docs/plans/launch.md`
+  (`element/hints-complete`). Ask me the question there first."
+
+### 6. `element/wall-growth` (A12)
+
+- **Goal:** ivy, briar roses and wisteria are seen on a climb, not moss
+  nearly everywhere.
+- **Decided:** to be counted first, then shared out.
+- **Simon first:** nothing before the count; after it, the chart and
+  the pictures, and a proposal of the new shares for him to say yes to.
+- **Where:** `web/src/journey.js` (each wood's `wall.growth`: moss
+  high in five woods, briar in three, wisteria in two),
+  `web/src/towerwall.js` (RECIPES above the woods, PAIRS, `LOOPS`),
+  `web/src/art/tower.js` and `art/cladding.js` (how each reads).
+  `tools/checks/journey.mjs` reads the wall through `page.evaluate`
+  (around its line 200): the way to count. A script for counting goes
+  to the scratch directory; a check of it may stay, if it is worth
+  keeping (`journey.mjs` could count the shares).
+- **Measure:** the share of each growth by height on ten fixed seeds,
+  0 to 3000 m, before and after (a chart).
+- **Checks:** `journey.mjs`, `atlas.mjs` if art changes; `identity.sh`
+  the same (only for the eye).
+- **Pictures:** each kind at the phone's size beside the others; the
+  same height before and after.
+- **Done when:** Simon has said yes to the shares, and the check
+  passes.
+- **Prompt:** "Build point 6 of the handoffs in `docs/plans/launch.md`
+  (`element/wall-growth`). Count first and show me."
+
+### 7. `element/game-center` (B1)
+
+- **Goal:** a leaderboard and achievements in Game Center; the best
+  kept beyond a phone.
+- **Decided:** nothing yet. It is native work: Swift and Xcode, so a
+  session on Simon's Mac (Claude Code in the terminal or the desktop
+  app), not in the cloud. The web side can be written anywhere.
+- **Simon first:** (a) which leaderboards: recommended two, best
+  height and Rapunzel in one climb. (b) Which achievements:
+  recommended 10 to 15 from what the stats count already (her first
+  balcony, each of the four spells' games ended, 1000 m, 2000 m,
+  3000 m, a chain of three, every kind of creature beaten once, 100
+  suns in a climb, ...); a list to say yes to. (c) He creates them in
+  App Store Connect (the session writes down the IDs to use) and turns
+  on the Game Center capability for the App ID.
+- **Where:** `web/src/platform.js` (two new calls, e.g.
+  `gc.score { board, value }`, `gc.achieve { id }`; nothing in a
+  browser), `web/src/stats.js` and `main.js` (where a round ends and
+  what is counted: the hooks are there), `ios/App/NativeBridge.swift`
+  (the messages), a new `ios/App/GameCenter.swift` (GameKit:
+  `GKLocalPlayer.local.authenticateHandler` at launch, without a
+  sign-in sheet over the game; `GKLeaderboard.submitScore`,
+  `GKAchievement.report`), `ios/project.yml` (the capability, the
+  entitlement; `xcodegen generate`). A board to open Game Center from
+  the title or the stats' screen. `docs/PORTING.md` gets the two
+  messages.
+- **Checks:** `stats.mjs`, `flow.mjs` (a browser is unchanged);
+  `identity.sh` the same. On the Mac: a build, the Sandbox account,
+  a score and an achievement seen in Game Center.
+- **Done when:** a score and an achievement arrive in the sandbox from
+  the phone, and a browser behaves byte for byte as before.
+- **Prompt (on the Mac):** "Build point 7 of the handoffs in
+  `docs/plans/launch.md` (`element/game-center`). Ask me the three
+  questions there first."
+
+### 8. `element/german` (B2)
+
+- **Goal:** the game in German on a German device, in English
+  elsewhere.
+- **Decided:** nothing yet.
+- **Simon first:** (a) by the device's language, or a setting, or
+  both? Recommended: the device's language, and a LANGUAGE row on the
+  settings' sign. (b) The names stay English (Sir Bouncealot, Lord
+  Springalot, Lady Sparkalot), Rapunzel is Rapunzel: recommended yes.
+  (c) Who reads the German lines over (tone, a child's ear): Simon, or
+  the family. (d) The App Store page in German too (needs the same
+  words).
+- **Where:** every line said or written: about 120 lines in
+  `finale.js`, `world.js`, `spells.js`, `origin.js`, `story.js`,
+  `powerups.js`, `places.js`, `fairy.js`, `hud.js`, `tips.js`,
+  `controls.js`, `journey.js` (the woods' names), `speech.js`, the
+  signs (`title.js`, `settings.js`, `stats.js`, `hud.js`: PLAY, CLIMB,
+  SETTINGS, ...). One table per language (`web/src/words.js` or the
+  like) and a function that looks a line up; the lines leave the code
+  for it. Letters: the letter sheets hold ASCII only
+  (`gfx/renderer.js` ALL): Ä, Ö, Ü, ß added (the font, Press Start 2P,
+  has them); the gold headings are drawn from a table of their own
+  (`art/logo.js` GLYPHS): the umlauts drawn for it, on the grid.
+  German words are longer: every sign and board looked at
+  (`sign.js` signOf makes a sign as high as its rows, not as wide as
+  its words). Performance: no text whose words change outside the
+  game's font (CLAUDE.md, Conventions).
+- **Steps:** first the frame (the table, the lookup, the letters) with
+  English as it is, `identity.sh` and every check the same; then
+  German line by line, area by area, pictures of each sign and scene
+  in German.
+- **Checks:** all of them in English (nothing may change), then the
+  ones with words (`story.mjs`, `origin.mjs`, `tips.mjs`,
+  `controls.mjs`, `settings.mjs`, `stats.mjs`, `rapunzel.mjs`,
+  `spell.mjs`) in German too, by a `?lang=de` helper; `atlas.mjs` for
+  the new letters.
+- **Done when:** every line has its German, every sign and scene seen
+  in German in pictures, Simon (or whom he named) has read them over.
+- **Prompt:** "Build point 8 of the handoffs in `docs/plans/launch.md`
+  (`element/german`). Ask me the four questions there first, then
+  build the frame with English only."
+
+### 9. A week on devices
+
+Simon's, with the session's help where asked: a TestFlight build from
+`master` (`tools/ios_upload.sh`, the build number bumped), family and
+friends as testers, one older iPhone at least (A3: memory, frame times
+over a long round, the reload after the web process died). Then the
+store's page (C), the version 1.0 (`ios/Version.xcconfig`
+MARKETING_VERSION), and the upload for review.
