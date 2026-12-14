@@ -47,10 +47,11 @@ through on a phone.
    the spells' sub-stages on top. A heart on every rest's floor, a life
    at every balcony of Rapunzel's (up to five) and a budget that stops
    growing at 1130 m (`FLOW.most`) keep him going. A score game wants a
-   climb to tip at some point. Proposed: from about 2000 m clearly
-   harder (rests that give a heart only now and then, lives from her up
-   to three, the budget growing on), measured with the simulator before
-   and after. Simon's to say how long a good climb should last.
+   climb to tip at some point. The first step is Simon's own rule for
+   the lives (A10); after it, measured again, perhaps from about
+   2000 m harder besides (rests that give a heart only now and then,
+   the budget growing on). Simon's to say how long a good climb should
+   last.
 5. **Thin above 1600 m.** The sky above the trees is short on variety
    (`docs/STATUS.md`, the journey), and beyond her sixth balcony only
    the frog comes, at every third (`SPELLS.at`). A good player sees
@@ -58,9 +59,9 @@ through on a phone.
    in turn beyond her sixth balcony. More: set pieces of the sky's own
    (the wild geese, already noted).
 6. **Suns with no use.** They are collected and counted and buy
-   nothing (the store, roadmap phase 6, is not built). For 1.0 a small
-   use is enough: a life for every 100 suns (noted under "Ideas") or an
-   unlock (below, B3). Simon's to choose.
+   nothing (the store, roadmap phase 6, is not built). Decided (Simon,
+   2026-12-14): for 1.0 they are only there to be collected, as now; a
+   use can come later. Nothing to build for 1.0.
 7. **The first minute is long.** A first start: the splash (1.8 s),
    how it began (45 s, a tap skips), the controls' scene, the title,
    PLAY, the screen behind PLAY with its one choice, CLIMB. And the app
@@ -89,6 +90,47 @@ through on a phone.
      about the crow. Either mended or each marked as known in the
      checks' README.
 
+10. **At most three lives, and a life from Rapunzel only for full
+    hearts** (Simon, 2026-12-14). Now each of her balconies on the way
+    gives a life, up to five (`flow.js` FLOW.top: `life` 1, `lives`
+    5; who has five gets `suns`, 10), so a climb gathers six lives and
+    goes on and on. His rule: never more than three lives; and she
+    gives a life only if he lands on her balcony with all three
+    hearts, otherwise she fills his hearts and nothing more. So
+    `lives` 3, and the life made to hang on the hearts he had when he
+    landed (`world.js` reachTop). With three lives and full hearts he
+    gets the suns, as now. The spells' rescues give all hearts and no
+    life already, and stay so. The HUD shows at most three heads
+    then. To measure with the simulator before and after (a good bold
+    run and a cautious kid, three lives, to 3000 m): it is the life
+    that made the climb longer (`docs/STATUS.md`, Rapunzel on the way),
+    so good climbs will be much shorter. The scene's ribbon says what
+    she gave: a line for "hearts only".
+11. **Platforms below the picture still hold him** (Simon,
+    2026-12-14). He falls only once his head is 10 px under the
+    picture's bottom edge (`world.js`, `pl.headY < this.cam.y - 10`),
+    and the prince is 232 px tall: his feet can be some 240 px under
+    the edge, out of sight, and still land on a branch there (what is
+    under the picture is kept to 320 px below it, `cull`) and bounce
+    back up. Simon saw about 50 px; it is up to 2.4 m, and it can be
+    used to cheat. Proposed: a fall as soon as his feet are under the
+    edge on the way down (or nothing under the edge holds him), the
+    edge that forgives (`FLOW.edge`) and the good fairy's places
+    looked at with it. A tiny lip, a few px, may stay so that a
+    landing at the very edge does not look like a fall. Measured with
+    the simulator: more falls, most for the cautious kid.
+12. **What grows on the wall: moss nearly everywhere?** (Simon,
+    2026-12-14: he sees mostly moss, the ivy, briar roses and
+    wisteria hardly or not at all.) By the tables, the journey's
+    twelve woods each have a wall of their own (`journey.js`, `wall`):
+    moss is weighted high in five of them (the old oaks, the deep
+    forest, the keep and others), briar in three, wisteria in two; above
+    the woods the heights' recipes (`towerwall.js` RECIPES) are more
+    even. Not counted yet what is laid in a climb. To do: count the
+    growth over a climb on fixed seeds (a chart by height), look at
+    each kind at the phone's size (ivy and moss may read alike, the
+    roses be too small), then share it out more evenly.
+
 ## B. For a finished app
 
 1. **Game Center.** A leaderboard (best height; Rapunzel in one
@@ -104,9 +146,19 @@ through on a phone.
    own per language.
 3. **Unlocks.** Lord Springalot is out of a player's reach (`?who=` or
    the key C only). Simon wanted the characters unlocked once the
-   game's shape is settled; that is now, and it can be the suns' use.
-4. **Gaps in the hints.** Nothing teaches the pogo rule (everybody but
-   the hedgehog can be come down on), chains or dodging.
+   game's shape is settled; not for 1.0 (the suns stay a thing to
+   collect, A6), a candidate for later.
+4. **The hints are often not all told.** Simon (2026-12-14) has seen
+   it: a first climb does not always get all four cards. They come
+   only when the moment comes by itself (`tips.js`): by a beginner's
+   bot in 40 climbs, BOOST THROUGH ENEMIES was asked in 24 and BOUNCE
+   ON ENEMIES in 9 (in 27 he had come down on one by himself), all
+   four passed in 25. A climb that ends early leaves the rest to the
+   next. Proposed: in a first climb that has not been taught, the
+   moment laid on purpose within the first 100 m or so (a creature
+   right above him at the top of a bounce, one under his fall a little
+   later). Besides, nothing teaches the pogo rule (everybody but the
+   hedgehog can be come down on), chains or dodging.
 5. **Small things.** The four spells' games are not counted in the
    stats; the stats cannot be set back; the frog, the son and the fairy
    have no music of their own; the simulator does not know the wind, so
@@ -145,11 +197,18 @@ A branch each, as always:
 
 1. `release/first-minute`: the opening story once, PLAY straight into
    the climb, the keys and `web/dev` out of a release build.
-2. `gameplay/late-climb`: harder from about 2000 m, the four games in
-   turn beyond her sixth balcony; measured with the simulator.
-3. `element/sun-purpose`: a use for the suns (a life for 100 suns, or
-   Lord Springalot to unlock).
-4. `element/game-center`: a leaderboard and achievements.
-5. `element/german`: the German version.
-6. A week on devices: TestFlight for family and friends, one older
+2. `gameplay/three-lives`: at most three lives, a life from Rapunzel
+   only for full hearts (A10); measured with the simulator.
+3. `gameplay/fall-line`: a fall as soon as he is out of the picture
+   (A11); measured.
+4. `gameplay/late-climb`: measured after the two above; harder from
+   about 2000 m if a good climb still hardly ends, the four games in
+   turn beyond her sixth balcony.
+5. `element/hints-complete`: a first climb that tells all four cards
+   (B4).
+6. `element/wall-growth`: what grows on the wall counted and shared
+   out (A12).
+7. `element/game-center`: a leaderboard and achievements.
+8. `element/german`: the German version.
+9. A week on devices: TestFlight for family and friends, one older
    iPhone at least; then 1.0.
