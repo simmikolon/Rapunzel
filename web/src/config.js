@@ -110,6 +110,11 @@ export const BOOST_COOLDOWN = 0.18;
 export const CAMERA_PLAYER_OFFSET = 520;  // player's foot height above view bottom
 export const CAMERA_SMOOTH = 10;          // exponential follow rate (per second)
 export const CAMERA_START_Y = -100;       // view bottom at the start (shows the lawn)
+// What is out of the picture does not hold him (world.js unseen): something to land on whose top is more than `lip`
+// px under the picture's bottom edge, an enemy to come down on with his feet down there, an updraft there. The lip
+// (6 art px, the tip of his pogo stick) keeps a landing at the very edge a landing. `on: false` is the old game,
+// where what lay up to his height under the edge still caught him (TUNE '{"fall":{"on":false}}' in the simulator).
+export const FALL_LINE = { on: true, lip: 24 };
 
 // Parallax factors relative to the prince's plane (1.0). Like the original
 // SpriteKit layers: the tower with its windows and Rapunzel's hair (and the

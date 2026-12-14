@@ -1,4 +1,4 @@
-import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES, MAX_HEARTS, SAFE } from './config.js';
+import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, FALL_LINE, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES, MAX_HEARTS, SAFE } from './config.js';
 import { Camera } from './camera.js';
 import { Particles } from './particles.js';
 import { Player, TONGUE } from './player.js';
@@ -469,10 +469,13 @@ export class World {
 
     // Platforms: one-way surfaces, plus plank swings that are solid from below.
     if (pl.vy <= 0 && pl.state !== 'bouncing' && !pl.heldBy) {
-      let best = null;
+      let best = null, gone = null;
       for (const p of this.platforms) {
         if (!p.landable) continue;
-        if (pl.prevY >= p.y && pl.y <= p.y && xOverlap(p)) { if (!best || p.y > best.y) best = p; }
+        if (pl.prevY >= p.y && pl.y <= p.y && xOverlap(p)) {
+          if (this.unseen(p.y)) { gone = p; continue; }      // (out of the picture: it does not hold him, FALL_LINE)
+          if (!best || p.y > best.y) best = p;
+        }
       }
       // In the endless tower an edge forgives (flow.js `edge`): past the end of something by a hand's breadth, with
       // nothing under him that he is over, he lands on its end all the same.
@@ -480,7 +483,7 @@ export class World {
       if (!best && reach > 0) {
         let gap = reach;
         for (const p of this.platforms) {
-          if (!p.landable || !(pl.prevY >= p.y && pl.y <= p.y)) continue;
+          if (!p.landable || !(pl.prevY >= p.y && pl.y <= p.y) || this.unseen(p.y)) continue;
           const d = Math.max(p.left - right, left - p.right);
           if (d < gap || (d === gap && best && p.y > best.y)) { gap = d; best = p; }
         }
@@ -490,7 +493,8 @@ export class World {
           this.onEdge(pl, best, gap);
         }
       }
-      if (best) pl.land(best);
+      if (best) { if (best.y < this.cam.y) this.onUnseen(pl, best, true); pl.land(best); }
+      else if (gone) this.onUnseen(pl, gone, false);
     } else if (pl.vy > 0) {
       for (const p of this.platforms) {
         if (!p.solidBelow || !p.landable) continue;
@@ -501,13 +505,14 @@ export class World {
       if (this.vault && pl.headY >= this.vault.top && pl.state !== 'bonk') { CEILING.bottom = this.vault.top; pl.bonk(CEILING); }
     }
     // a bough is wood all through: nobody is in it (the son's flight, spells.js)
-    if (!pl.heldBy && !pl.carried && pl.alive) for (const p of this.platforms) if (p.def.bough && p.landable && right > p.left && left < p.right && pl.headY > p.bottom && pl.y < p.y) { this.meetBough(p); break; }
+    if (!pl.heldBy && !pl.carried && pl.alive) for (const p of this.platforms) if (p.def.bough && p.landable && !this.unseen(p.y) && right > p.left && left < p.right && pl.headY > p.bottom && pl.y < p.y) { this.meetBough(p); break; }
     if (!this.started) return;        // hopping on the lawn: nothing to collect, nothing that hurts
 
     // Enemies
     const r = pl.rect;
+    const sunk = pl.vy < 0 && this.unseen(pl.y);      // (coming down with his feet out of the picture: nobody there is come down on, FALL_LINE)
     for (const e of this.enemies) {
-      if (!e.alive || e.dead || !overlaps(r, e.rect) || (e.hits && !e.hits(r))) continue;
+      if (sunk || !e.alive || e.dead || !overlaps(r, e.rect) || (e.hits && !e.hits(r))) continue;
       if (e.kind === 'lightning') { if (e.hurtful && !pl.shielded) pl.hit(e); continue; }
       if (e.kind === 'flock') { this.meetFlock(e); continue; }
       if (e.kind === 'web') { this.meetWeb(e); continue; }
@@ -1495,6 +1500,11 @@ export class World {
   }
   onChain(pl, n) {}
   onEdge(pl, p, gap) {}      // (an edge has forgiven: collide)
+  // What is out of the picture does not hold him (config.js FALL_LINE): a height more than the lip under the picture's
+  // bottom edge, where he no longer lands, comes down on nobody and no updraft lifts him. The camera never comes down,
+  // so what he falls to there is gone for good: the fall out of the picture (update) follows.
+  unseen(y) { return FALL_LINE.on && y < this.cam.y - FALL_LINE.lip; }
+  onUnseen(pl, p, held) {}      // (a landing out of sight: held, with the rule off; or passed through, with it on; for the simulator)
 
   // A stretch's rest or its quiet beginning at this height (the endless tower's wave: the witch keeps out of both).
   quietAt(y) { const P = this.level.pacingAt(y); return !!(P.breather || P.intro); }

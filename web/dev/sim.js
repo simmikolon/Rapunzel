@@ -4,7 +4,7 @@ import { buildAllArt } from '../src/art/index.js';
 import { World } from '../src/world.js';
 import { FIGURES } from '../src/player.js';
 import { IMP } from '../src/enemies.js';
-import { GRAVITY, JUMP_VY, W, PX_PER_METER, MAX_HEARTS, BOOST_CHARGES } from '../src/config.js';
+import { GRAVITY, JUMP_VY, W, PX_PER_METER, MAX_HEARTS, BOOST_CHARGES, FALL_LINE, PLAYER_H } from '../src/config.js';
 import { RNG, clamp } from '../src/util.js';
 import { startAt } from '../src/dev.js';
 import { STAGES } from '../src/stages.js';
@@ -516,7 +516,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   if (startM) startAt(world, startM);
   world.start();
   const bot = new Bot(world, input, skill, policy, new RNG(seed * 7919 + 13));
-  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, chains: 0, chains3: 0, chainMost: 0, edges: 0, hitsByPhase: [0, 0, 0, 0, 0, 0], hitsIntro: {}, hitsRest: {}, restHearts: 0, restLanterns: 0, restTaken: 0, rooms: 0, roomsLeft: 0, roomLen: 0, roomMin: Infinity, roomMax: 0, roomM: 0, roomHits: 0, roomKinds: {}, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0, flasks: 0, impDown: 0, gingerFright: 0, gingerCaught: 0, snapSprings: 0, cuckooSprings: 0, broomShoves: 0, broomDowns: 0, fellAfterBroom: 0, lastBroom: -9, starDusts: 0 };
+  const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, chains: 0, chains3: 0, chainMost: 0, edges: 0, unseenHeld: 0, unseenLip: 0, unseenDeep: 0, unseenPassed: 0, hitsByPhase: [0, 0, 0, 0, 0, 0], hitsIntro: {}, hitsRest: {}, restHearts: 0, restLanterns: 0, restTaken: 0, rooms: 0, roomsLeft: 0, roomLen: 0, roomMin: Infinity, roomMax: 0, roomM: 0, roomHits: 0, roomKinds: {}, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0, flasks: 0, impDown: 0, gingerFright: 0, gingerCaught: 0, snapSprings: 0, cuckooSprings: 0, broomShoves: 0, broomDowns: 0, fellAfterBroom: 0, lastBroom: -9, starDusts: 0 };
   const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
   world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; { const ph = world.level.arcOf() ? world.level.sixthAt(pl.y) : Math.min(5, Math.floor((((pl.y % 9000) + 9000) % 9000) / 1500));      // (a room behind a door has its own stretches)
@@ -530,6 +530,8 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onPlayerStomp = (pl, e) => { stats.stomps++; origStomp(pl, e); };
   world.onChain = (pl, n) => { if (n === 2) stats.chains++; else if (n === 3) stats.chains3++; if (n > stats.chainMost) stats.chainMost = n; };      // (the endless tower's chains, flow.js: two in a row with no landing between, three, the longest)
   world.onEdge = () => { stats.edges++; };      // (a landing an edge forgave, flow.js `edge`)
+  // landings out of sight (config.js FALL_LINE): with the rule off, held under the picture's bottom edge (by how much); with it on, passed through
+  world.onUnseen = (pl, p, held) => { if (!held) { stats.unseenPassed++; return; } const d = world.cam.y - p.y; stats.unseenHeld++; if (d > FALL_LINE.lip) stats.unseenLip++; if (d > PLAYER_H / 2) stats.unseenDeep++; };
   if (world.onBoostPunch) { const o = world.onBoostPunch.bind(world); world.onBoostPunch = (pl, e) => { stats.punches++; o(pl, e); }; }
   world.onPowerStart = (pl, kind) => { stats.powers[kind] = (stats.powers[kind] || 0) + 1; };
   const origPass = world.onFlockPass.bind(world), origTurn = world.onFlockTurn.bind(world);
@@ -669,9 +671,9 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
 // row: 560 } }` for the frog's sub-stage, `spells: { squirrel: { hollow: { leap: 0.35 } } }` for the squirrel's
 // tree (spells.js SPELLS). The report names them.
 export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500, seedBase = 1, startM = 0, place = 'outside', gates = true, vaults = true, stages = false, lives = null, who = 'prince', tune = null } = {}) {
-  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY }, wasFlow = { ...FLOW }, wasJourney = { ...JOURNEY }, wasSpells = { ...SPELLS, son: { ...SPELLS.son }, frog: { ...SPELLS.frog }, squirrel: { ...SPELLS.squirrel } };
+  const fig = FIGURES[who], was = tune && { ...fig, rocket: fig.rocket && { ...fig.rocket } }, wasFairy = { ...FAIRY }, wasFall = { ...FALL_LINE }, wasFlow = { ...FLOW }, wasJourney = { ...JOURNEY }, wasSpells = { ...SPELLS, son: { ...SPELLS.son }, frog: { ...SPELLS.frog }, squirrel: { ...SPELLS.squirrel } };
   KEEN = !!tune && tune.doors === 'all';
-  if (tune) { const { rocket, fairy, flow, journey, spells, doors, ...rest } = tune; Object.assign(fig, rest); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); if (journey) Object.assign(JOURNEY, journey); if (spells) { const { son, frog, squirrel, ...o } = spells; Object.assign(SPELLS, o); if (squirrel) { const { hollow, ...q } = squirrel, Hw = SPELLS.squirrel.hollow; Object.assign(SPELLS.squirrel, q); if (hollow) SPELLS.squirrel.hollow = { ...Hw, ...hollow }; } if (son) { const { flight, ...sr } = son, F = SPELLS.son.flight; Object.assign(SPELLS.son, sr); if (flight) SPELLS.son.flight = { ...F, ...flight, forms: { ...F.forms, ...flight.forms } }; } if (frog) Object.assign(SPELLS.frog, frog); } }
+  if (tune) { const { rocket, fairy, flow, journey, spells, doors, fall, ...rest } = tune; Object.assign(fig, rest); if (fall) Object.assign(FALL_LINE, fall); if (rocket && fig.rocket) Object.assign(fig.rocket, rocket); if (fairy) Object.assign(FAIRY, fairy); if (flow) Object.assign(FLOW, flow); if (journey) Object.assign(JOURNEY, journey); if (spells) { const { son, frog, squirrel, ...o } = spells; Object.assign(SPELLS, o); if (squirrel) { const { hollow, ...q } = squirrel, Hw = SPELLS.squirrel.hollow; Object.assign(SPELLS.squirrel, q); if (hollow) SPELLS.squirrel.hollow = { ...Hw, ...hollow }; } if (son) { const { flight, ...sr } = son, F = SPELLS.son.flight; Object.assign(SPELLS.son, sr); if (flight) SPELLS.son.flight = { ...F, ...flight, forms: { ...F.forms, ...flight.forms } }; } if (frog) Object.assign(SPELLS.frog, frog); } }
   const all = [];
   for (let i = 0; i < runs; i++) all.push(runOne({ seed: seedBase + i, skill, policy, cap, startM, place, gates, vaults, stages, lives, who }));
   // the place is named in the report only when it is not the outside, so the outside's reports read as they always did
@@ -682,7 +684,7 @@ export function runSims({ runs = 30, skill = 'good', policy = 'bold', cap = 1500
   else if (lives != null && lives !== 1) cfg.lives = lives;      // (named only when it is not the one life the tower is measured by)
   if (who !== 'prince') cfg.who = who;      // (named only when it is not the prince, so his reports read as they always did)
   KEEN = false;
-  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); Object.assign(FLOW, wasFlow); Object.assign(JOURNEY, wasJourney); Object.assign(SPELLS.son, wasSpells.son); Object.assign(SPELLS.frog, wasSpells.frog); Object.assign(SPELLS.squirrel, wasSpells.squirrel); Object.assign(SPELLS, { ...wasSpells, son: SPELLS.son, frog: SPELLS.frog, squirrel: SPELLS.squirrel }); }
+  if (tune) { cfg.tune = tune; const { rocket, ...rest } = was; Object.assign(fig, rest); if (rocket) Object.assign(fig.rocket, rocket); Object.assign(FAIRY, wasFairy); Object.assign(FALL_LINE, wasFall); Object.assign(FLOW, wasFlow); Object.assign(JOURNEY, wasJourney); Object.assign(SPELLS.son, wasSpells.son); Object.assign(SPELLS.frog, wasSpells.frog); Object.assign(SPELLS.squirrel, wasSpells.squirrel); Object.assign(SPELLS, { ...wasSpells, son: SPELLS.son, frog: SPELLS.frog, squirrel: SPELLS.squirrel }); }
   return summarize(all, cfg);
 }
 
@@ -728,7 +730,7 @@ function summarize(all, cfg) {
     starDusts: total('starDusts'),
     vaultTime: total('vaults') ? +(total('vaultTime') / total('vaults')).toFixed(1) : 0, vaultMaxTime: +Math.max(0, ...all.map((s) => s.vaultMaxTime)).toFixed(1), endedInVault: total('endedInVault'),
     webCatch: total('webCatch'), webFree: total('webFree'), webBite: total('webBite'), webPunch: total('webPunch'),
-    edges: total('edges'),
+    edges: total('edges'), unseenHeld: total('unseenHeld'), unseenLip: total('unseenLip'), unseenDeep: total('unseenDeep'), unseenPassed: total('unseenPassed'),
     hitsByPhase: [0, 1, 2, 3, 4, 5].map((i) => all.reduce((a, q) => a + q.hitsByPhase[i], 0)), wave: !!(FLOW.on && FLOW.wave && !cfg.stages),
     hitsIntro: all.reduce((o, q) => { for (const k of Object.keys(q.hitsIntro)) o[k] = (o[k] || 0) + q.hitsIntro[k]; return o; }, {}), hitsRest: all.reduce((o, q) => { for (const k of Object.keys(q.hitsRest)) o[k] = (o[k] || 0) + q.hitsRest[k]; return o; }, {}),
     restHearts: total('restHearts'), restLanterns: total('restLanterns'), restTaken: total('restTaken'),
@@ -800,6 +802,7 @@ export function formatReport(r) {
   lines.push(`flocks ${r.flocks}: burst through ${r.flockPass} times, turned back ${r.flockTurn} times, falls at a flock ${r.fellAtFlock}`);
   if (r.chains) lines.push(`chains: two in a row ${r.chains} times, three ${r.chains3} times, the longest ${r.chainMost}`);
   if (r.edges) lines.push(`landings an edge forgave: ${r.edges}`);
+  if (r.unseenHeld || r.unseenPassed) lines.push(`out of sight (under the picture's bottom edge): ${r.unseenHeld} landings held him (${r.unseenLip} more than ${FALL_LINE.lip} px under it, ${r.unseenDeep} more than half his height), ${r.unseenPassed} platforms passed through`);
   if (r.wave) lines.push(`hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): ${r.hitsByPhase.join(', ')}; in the beginning by ${JSON.stringify(r.hitsIntro)}, in the rest by ${JSON.stringify(r.hitsRest)}`);
   if (r.restHearts + r.restLanterns) lines.push(`rests: ${r.restHearts + r.restLanterns} floors, a heart on ${r.restHearts}, a lantern on ${r.restLanterns}; taken ${r.restTaken}`);
   if (r.magpies) lines.push(`magpies ${r.magpies}: took ${r.magpieTook} suns; caught ${r.magpieCaught} times (${r.magpieBack} suns back), ${r.magpieNests} nests, gone with ${r.magpieLost}`);

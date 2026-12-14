@@ -240,3 +240,8 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   they come in a wave, most at its peak and nearly none in its rest:
   the report says where in a stretch they fell, and what the rests
   gave; `TUNE='{"flow":{"wave":null}}'` is the stretch as it was.)
+  `TUNE='{"fall":{"on":false}}'` is the fall line as it was: what lay
+  under the picture's bottom edge still held him until his head was
+  out of it (`config.js` FALL_LINE; `{"fall":{"lip":48}}` another
+  lip). The report counts the landings out of sight: held, by the old
+  rule, and how deep; passed through, by the new.
