@@ -3031,6 +3031,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Sliding finger | where it is set down is the middle; 8 px do nothing, full speed 110 px to either side, past that the middle comes along; a touch under 0.22 s that moved under 14 px is a boost, and so is a second finger |
 | Effects | glow: bloom gain 0.5 (was 1.25); scan lines: depth 0.22, mask 0.06, no curvature; both off unless chosen |
 | Hearts / invulnerability after a hit | 3 / 1.6 s |
+| The fall line | `FALL_LINE` in `src/config.js`: nothing more than 24 px under the picture's bottom edge holds him (`lip`): no landing there, no creature come down on, no updraft (`on` false, `TUNE='{"fall":{"on":false}}'`: what lay under the edge held him until his head was 10 px out of the picture, as it was); the endless tower and the towers' stages alike |
 | Row gaps (tier 0 → 5) | 0.75–1.0 → 1.3–1.9 beats (beat = 300 px) |
 | Safe gap guarantee | 520 px between non-crumbling platforms |
 | Tier altitudes | 0, 35, 100, 220, 400, 700 m (interpolated) |
@@ -11087,3 +11088,56 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   hers is still one more. `spell.mjs` fails by chance at times, on
   `master`'s code as well (2 of 8 runs there with this check: after
   the landing no scene, or a timeout while loading), passing alone.
+- **2026-12-14: What is out of the picture does not hold him**
+  (`gameplay/fall-line`, A11 of `docs/plans/launch.md`). He fell only
+  once his head was 10 px under the picture's bottom edge, and he is
+  232 px tall: what lay up to some 240 px under the edge, out of
+  sight, still caught him, and he came back up. Simon (decided): what
+  is under the picture is no help any more. Now nothing more than a
+  lip under the edge holds him (`config.js` FALL_LINE, `lip` 24 px,
+  6 art px, the tip of his pogo stick, so that a landing at the very
+  edge is still a landing): no platform to land on, not the edge that
+  forgives, no creature to come down on (his feet down there on the
+  way down), no updraft, not a bough of the son's flight
+  (`world.js` unseen, collide; `updraft.js`). The death itself stays
+  where it was (his head 10 px out of the picture): he is seen
+  falling out, and the good fairy comes. The camera's rule (it does
+  not come down) stays; the places where a fall is a ride back up (a
+  room's end, her balcony's floor, a stage's last floor, the
+  treasury, the lessons) keep it, the picture held with their floor
+  in it; the good fairy's places are inside the picture already; the
+  frog's tongue reaches only upward, the fairy's cushion keeps 400 px
+  over the edge, the squirrel does not fall. Simon was asked whether
+  the towers' stages get the same rule; with no other word the
+  recommendation stands: one rule for both (out of the menu, and
+  `fallline.mjs` shows a stage with it). Measured on the same seeds,
+  three lives to 3000 m, 40 runs each, by the old rule and the new:
+  good bold median 3000 m both, the good fairy 2.8 and 3.3 times a
+  run, falls 60 and 80 (34 landings out of sight held him before, 30
+  of them more than 24 px under the edge, 20 more than half his
+  height); good cautious 2695 m both, falls 4 and 10 (11 held);
+  kid cautious 575 and 393 m, 500 m reached by 57 and 30 %, falls 55
+  and 78 % of the lives lost (106 held, 74 deeper than half his
+  height); kid bold 495 and 469 m (mean 687 and 539), 800 m by 33
+  and 20 %, falls 74 and 93 % (104 held). Only 2 or 3 landings a
+  set fall within the lip: it changes the picture, not the numbers.
+  So the edge was a crutch for the beginners: the cautious kid lost a
+  third of his height, the good players nearly nothing. The
+  baselines (one life) set anew on purpose: outside good 1403 to
+  1323 m median, falls 45 to 52 % of deaths; outside kid 133 to 106 m;
+  the sky 2300 to 2143 m; inside good 1500 m both; inside kid 149 to
+  96 m (103 landings held before, 81 deeper than half his height). By
+  the old rule (`{"fall":{"on":false}}`) all five reports are the old
+  baselines line for line (the report's new line, the landings out of
+  sight, aside). The report counts them now: held, and how deep, by
+  the old rule; passed through, by the new; and how many of them were
+  the very thing he had bounced off last. Found on the way, and open
+  (Simon's to decide): a bounce is 648 px and the picture keeps his
+  feet 520 px over its bottom edge at the top of one
+  (`CAMERA_PLAYER_OFFSET`), so a bounce in place takes what he
+  bounced off some 110 to 128 px out of the picture, and coming back
+  down on it is now a fall. Of the cautious kid's 106 landings out of
+  sight, 56 were on what he had just left (42 of the 67 he now falls
+  through). `spell.mjs` (the son waits on his floor, bouncing, for
+  the bubble) and `tips.mjs` (BOOST waits for the top of a bounce,
+  hands off) fail on the branch for it and pass on `master`.

@@ -29,7 +29,7 @@ export class Updraft {
     const pl = world.player;
     const gust = 1 + 0.35 * (world.bg.atmo.gustEnv ? world.bg.atmo.gustEnv() : 0);
     if (this.rest > 0) this.rest -= dt;
-    const inside = this.rest <= 0 && pl.alive && pl.state !== 'standing' && pl.state !== 'bouncing' && this.contains(pl);
+    const inside = this.rest <= 0 && pl.alive && pl.state !== 'standing' && pl.state !== 'bouncing' && this.contains(pl) && !(pl.vy < 0 && world.unseen(pl.y));      // (not with his feet out of the picture on the way down: world.js unseen)
     if (inside) {
       if (!this.inside) world.onUpdraftEnter(pl, this);
       pl.vy = Math.min(TOP_SPEED * Math.min(1.15, gust), pl.vy + (LIFT + GRAVITY) * dt);

@@ -201,8 +201,8 @@ A branch each, as always:
    the climb, the keys and `web/dev` out of a release build.
 2. ~~`gameplay/three-lives`~~ (done): at most three lives, a life from Rapunzel
    only for full hearts (A10); measured with the simulator.
-3. `gameplay/fall-line`: a fall as soon as he is out of the picture
-   (A11); measured.
+3. ~~`gameplay/fall-line`: a fall as soon as he is out of the picture
+   (A11); measured.~~ Built on `gameplay/fall-line` (2026-12-14).
 4. `gameplay/late-climb`: measured after the two above; harder from
    about 2000 m if a good climb still hardly ends, the four games in
    turn beyond her sixth balcony.
@@ -327,7 +327,7 @@ and check, when it is done, and a prompt to start the session with.
 - **Prompt:** "Build point 2 of the handoffs in `docs/plans/launch.md`
   (`gameplay/three-lives`)."
 
-### 3. `gameplay/fall-line` (A11)
+### 3. ~~`gameplay/fall-line` (A11)~~ built, 2026-12-14
 
 - **Goal:** what is out of the picture does not hold him. He falls as
   soon as he is out of sight below its bottom edge.
