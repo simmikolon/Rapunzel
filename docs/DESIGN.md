@@ -11084,4 +11084,14 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the old rule (`{"fall":{"on":false}}`) all five reports are the old
   baselines line for line (the report's new line, the landings out of
   sight, aside). The report counts them now: held, and how deep, by
-  the old rule; passed through, by the new.
+  the old rule; passed through, by the new; and how many of them were
+  the very thing he had bounced off last. Found on the way, and open
+  (Simon's to decide): a bounce is 648 px and the picture keeps his
+  feet 520 px over its bottom edge at the top of one
+  (`CAMERA_PLAYER_OFFSET`), so a bounce in place takes what he
+  bounced off some 110 to 128 px out of the picture, and coming back
+  down on it is now a fall. Of the cautious kid's 106 landings out of
+  sight, 56 were on what he had just left (42 of the 67 he now falls
+  through). `spell.mjs` (the son waits on his floor, bouncing, for
+  the bubble) and `tips.mjs` (BOOST waits for the top of a bounce,
+  hands off) fail on the branch for it and pass on `master`.

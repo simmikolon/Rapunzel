@@ -104,10 +104,10 @@ const endless = async (fn, arg) => { const page = await open('at=150&spawn=squir
 
 // --- the film: the same fall in a round as it is, by both rules ---
 // A round at 150 m; the picture pinned with a branch 90 px under its bottom edge (his feet out of sight on it, his
-// head in the picture), nothing between him and it; he comes down onto it from 700 px over it, by the old rule and
+// head in the picture), nothing between him and it; he comes down onto it from 500 px over it, by the old rule and
 // then, set back to the same place, by the new. A frame every 0.07 s. (Once the good fairy has him the picture is
 // let go: she brings him back as ever.)
-const FRAMES = 14;
+const FRAMES = 16;
 {
   const page = await open('at=150&lives=3');
   await page.evaluate(async () => {
@@ -125,7 +125,7 @@ const FRAMES = 14;
     window.__set = (on) => {
       FALL_LINE.on = on;
       w.enemies.length = 0; w.cam.offset = null;
-      pl.frozen = false; pl.landedOn = null; pl.x = x; pl.y = pf.y + 700; pl.prevY = pl.y; pl.vx = 0; pl.vy = 0; pl.setState('falling');
+      pl.frozen = false; pl.landedOn = null; pl.x = x; pl.y = pf.y + 500; pl.prevY = pl.y; pl.vx = 0; pl.vy = 0; pl.setState('falling');
       window.__pin();
     };
     window.__step = (t) => { for (let i = 0; i < Math.round(t * 120); i++) { w.update(1 / 120); window.__pin(); } return { y: Math.round(pl.y - pf.y), alive: pl.alive, carried: !!pl.carried }; };
