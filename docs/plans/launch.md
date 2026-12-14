@@ -120,7 +120,11 @@ through on a phone.
 - **How it is paid for.** Proposed for 1.0: paid once, or free with
   nothing in it; no in-app purchases and no ads, so no store code and
   the privacy label stays "no data collected".
-- **The towers.** Out of 1.0, the code kept as it is.
+- **The towers.** Decided (Simon, 2026-12-14): out of 1.0, as they
+  are now, the code kept as it is; only the key T is to go from a
+  release build (A8). They have the old rules and their tuning was put
+  off; they may come back in an update as a second mode, with the
+  endless tower's rules and tuned anew.
 - **Age rating.** 4+, and not the Kids category (its rules are
   stricter and it brings nothing here).
 - **The store's page** (not the game, but required): a privacy policy
