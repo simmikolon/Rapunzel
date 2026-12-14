@@ -11,9 +11,8 @@ it stood until 2026-12-14, with every merge told at length, is
 into `master`: two or three lines under "On master", and the "Open"
 points moved.
 
-As of 2026-12-14, `master` at "Merge docs/slim-handoff" (documents
-only: this page cut down to a page, its old text in
-`docs/STATUS-archive.md`, the dev helpers in `docs/HELPERS.md`).
+As of 2026-12-14, `master` at "Merge gameplay/fall-line" (after
+"Merge gameplay/three-lives": steps 2 and 3 of the way to 1.0).
 
 ## The game
 
@@ -77,9 +76,8 @@ measure and check, when it is done, a prompt to start with). Decided
 (2026-12-14): paid once at 0.99 EUR, no in-app purchases, no ads, no
 paywall; the towers stay out of 1.0, their code kept; the suns are
 only to be collected. The order: `release/first-minute`,
-`gameplay/three-lives` (at most three lives, a life from Rapunzel only
-for full hearts), `gameplay/fall-line` (what is under the picture no
-longer holds him), `gameplay/late-climb` (how long a good climb lasts:
+~~`gameplay/three-lives`~~ and ~~`gameplay/fall-line`~~ (merged,
+2026-12-14), `gameplay/late-climb` (how long a good climb lasts:
 Simon answers with the numbers of the two before), `element/hints-complete`,
 `element/wall-growth`, `element/game-center` (on Simon's Mac),
 `element/german`, then a week on devices and TestFlight.
@@ -89,6 +87,16 @@ Simon answers with the numbers of the two before), `element/hints-complete`,
 One line each; the whole entry is in `docs/STATUS-archive.md` and the
 decision log under its date.
 
+- **What is out of the picture does not hold him** (2026-12-14,
+  `gameplay/fall-line`, A11): only a lip of 24 px under the picture's
+  edge still holds him (`config.js` FALL_LINE); the baselines set anew
+  (outside good 1403 to 1323 m median). Open: a bounce in place now
+  takes what he left out of the picture, so coming back down on it is
+  a fall (Simon's to decide; `spell.mjs` and `tips.mjs` fail for it).
+- **At most three lives, a life from Rapunzel only for full hearts**
+  (2026-12-14, `gameplay/three-lives`, A10): `FLOW.top.lives` 3,
+  `full`; with a heart missing she fills his hearts and nothing more.
+  Good bold at the cap 39 then 28 of 40 runs to 3000 m.
 - **Docs: the way to 1.0, and this page slimmed** (2026-12-14;
   `docs/launch-readiness`, `docs/slim-handoff`).
 - **The squirrel in the hollow tree, and which spell at which balcony**
@@ -160,8 +168,9 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   drift; the son's flight; the frog above the trees; the controls'
   scene's words and place; the hints (time standing still three
   times, the cards' words); the rooms (inhabited enough, length);
-  Rapunzel on the way (a life each time is to change, A10 of the
-  plan); the waves (a heart at every rest).
+  Rapunzel on the way (a life only for full hearts now: is it clear
+  on the phone why there was none?); the fall line (beginners fall
+  much more: the cautious kid 575 to 393 m); the waves (a heart at every rest).
 - **Known and left:** the frog, the son and the fairy have no music
   of their own; the stats do not count the four spells' games;
   beyond her sixth balcony only the frog, at every third; the sky
@@ -177,6 +186,11 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   budget raised to 100 MB on purpose (`atlas.mjs`); to slim (draw at
   art size from the start); only the iPhone Air was played and
   measured.
+- **The fall line's bounce in place** (`gameplay/fall-line`, open):
+  a bounce (648 px) lifts the picture past what he bounced off
+  (`CAMERA_PLAYER_OFFSET` 520 px), so coming back down on it is a
+  fall now; the son waiting on his floor for the bubble falls through
+  it (`spell.mjs`), and `tips.mjs` fails at BOOST. Simon's to decide.
 - **Checks that fail without a fault being known:** `wisp.mjs` at its
   count (every run); `lessons.mjs` at the ring about the crow (often);
   `magpie.mjs` by her nest (now and then); `rapunzel.mjs` at a lantern
