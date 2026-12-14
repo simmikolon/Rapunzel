@@ -117,9 +117,14 @@ through on a phone.
 
 ## C. Simon's to decide
 
-- **How it is paid for.** Proposed for 1.0: paid once, or free with
-  nothing in it; no in-app purchases and no ads, so no store code and
-  the privacy label stays "no data collected".
+- **How it is paid for.** Decided (Simon, 2026-12-14): paid once,
+  0.99 EUR (price tier 1); no in-app purchases, no ads, no paywall. So
+  there is no store code in the game, the privacy label stays "no data
+  collected", and the suns are a use in the game only (A6), never
+  bought. In App Store Connect it wants the Paid Applications
+  Agreement, tax and bank details signed before the app can be put on
+  sale. The roadmap's phase 6 (suns as a currency, upgrades,
+  cosmetics) is then a matter of the game alone, not of the store.
 - **The towers.** Decided (Simon, 2026-12-14): out of 1.0, as they
   are now, the code kept as it is; only the key T is to go from a
   release build (A8). They have the old rules and their tuning was put
