@@ -6,7 +6,10 @@ why of everything is in `docs/DESIGN.md` (the catalogue of elements in
 section 7, the numbers in section 10, the decision log in section 12,
 newest last). Bring this page up to date with every merge into `master`.
 
-As of 2026-12-10, `master` at "Merge element/spell-squirrel" (the
+As of 2026-12-14, `master` at "Merge docs/launch-readiness"
+(documents only: the way to 1.0 in the App Store, `docs/plans/launch.md`,
+a handoff for every branch on it; Open, its first entry; before it
+"Merge element/spell-squirrel" (the
 witch's fourth spell, the acorn: a squirrel snatches the prince and
 carries him up the inside of its hollow tree, a leap from wall to
 wall at a tap; and with it Simon's order of the spells: the squirrel
@@ -69,7 +72,7 @@ moss, branches and leaves worn and organic, "Merge
 element/organic-bricks-lawn", the tower's bricks, the lawn, the tower's
 foot and the pillars inside, and "Merge cleanup/swing-xmas-endless", the
 plank swing out, Christmas by the settings, the endless climb open from
-the start).
+the start)).
 
 ## The game
 
@@ -1052,6 +1055,19 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
   own wall or room, weather and length; the towers are rows of them.
 
 ## Open
+
+- **The way to 1.0 in the App Store** (`docs/launch-readiness`,
+  `docs/plans/launch.md`, 2026-12-14; documents only): what is left
+  before a go-live, the game first: blockers (the new games played
+  through on the phone, sound heard, older phones, a good climb that
+  hardly ends, thin above 1600 m, suns with no use, a long first
+  minute, leftovers for the developer, known faults), what a finished
+  app wants (Game Center, German, unlocks, gaps in the hints), Simon's
+  decisions, and an order of branches. Decided: 0.99 EUR once, nothing
+  to buy in it; the towers out of 1.0; the suns only to collect. His
+  points added: three lives at most and a life from Rapunzel only for
+  full hearts, the fall line under the picture, what grows on the
+  wall, the hints not all told.
 
 - **The squirrel's game and the order of the spells, what is left:**
   Simon played the tree twice on the branch; the faster pace and the

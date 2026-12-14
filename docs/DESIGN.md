@@ -11009,3 +11009,20 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   with the sky about him, whether the fairy's game is too far up
   for most climbs to see it, and whether the sky under a weather
   should be mixed with the day's as its table means.
+- **2026-12-14: The way to 1.0 in the App Store** (`docs/launch-readiness`,
+  documents only; `docs/plans/launch.md`). Simon asked what is left
+  before a go-live and a final app in the store, the game first. The
+  plan lists the blockers, what a finished app wants and an order of
+  branches, each with a handoff (goal, what is decided, his questions
+  first, where, what to measure and check, when it is done, a
+  prompt). Decided on the way: paid once at 0.99 EUR, no in-app
+  purchases, no ads, no paywall; the towers stay out of 1.0, their
+  code kept; the suns are only to be collected for 1.0. His own points
+  added: at most three lives, and a life from Rapunzel only for a
+  prince who lands with all three hearts, otherwise she fills his
+  hearts (now a life at every balcony, up to five); what is under the
+  picture still holds him (he falls only once his head is out of it,
+  so his feet can land up to some 2.4 m out of sight); he sees mostly
+  moss on the wall; a first climb does not always tell all four hints.
+  How long a good climb should last he answers after the lives and
+  the fall line are built and measured. Nothing in the game changed.
