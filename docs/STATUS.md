@@ -1053,6 +1053,15 @@ Simon's iPhone Air from the checkout; nothing is on TestFlight yet.
 
 ## Open
 
+- **The way to 1.0 in the App Store** (`docs/launch-readiness`,
+  `docs/plans/launch.md`, 2026-12-14; documents only): what is left
+  before a go-live, the game first: blockers (the new games played
+  through on the phone, sound heard, older phones, a good climb that
+  hardly ends, thin above 1600 m, suns with no use, a long first
+  minute, leftovers for the developer, known faults), what a finished
+  app wants (Game Center, German, unlocks, gaps in the hints), Simon's
+  decisions, and an order of branches. Nothing chosen yet.
+
 - **The squirrel's game and the order of the spells, what is left:**
   Simon played the tree twice on the branch; the faster pace and the
   music, built after his second play, he had as numbers and two
