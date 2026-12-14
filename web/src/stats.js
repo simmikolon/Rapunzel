@@ -13,7 +13,9 @@ import { drawWord } from './art/logo.js';
 // them, the times he reached Rapunzel (a tower's top, and every landing on her balcony on the way up the endless
 // tower, flow.js `top`); the suns, hearts and lanterns collected and the power-ups by kind; the
 // enemies beaten by kind (stomped, or knocked away with the boost); the hearts lost by what took them, the lives
-// lost (every time he fell or lost his last heart) and how many of those were falls.
+// lost (every time he fell or lost his last heart) and how many of those were falls. Beside them, not on the
+// screen: the witch's spells' games ended by kind (world.js endSpell), and the most in one climb (`most`: the
+// longest chain, the suns), which Game Center's achievements are worked out from (gamecenter.js).
 //
 // The counting hangs on the world's hooks, as the simulator's does (web/dev/sim.js): the world knows nothing of
 // it, and a world nobody watches (the simulator's, the story's, a finale's own) counts nothing. A visit with a
@@ -24,7 +26,7 @@ import { drawWord } from './art/logo.js';
 // kept there). Written when something is over, never in a frame: a door, a life, a pause, the round's end.
 export const STATS_KEY = STORAGE_KEY + '.stats';
 const COUNTS = ['rounds', 'm', 'time', 'bounces', 'boosts', 'doors', 'vaults', 'chests', 'tops', 'suns', 'hearts', 'lanterns', 'lives', 'falls'];
-const TABLES = ['powers', 'beaten', 'hits'];
+const TABLES = ['powers', 'beaten', 'hits', 'spells', 'most'];
 const blank = () => { const v = {}; for (const k of COUNTS) v[k] = 0; for (const k of TABLES) v[k] = {}; return v; };
 // What an enemy counts as: the scissors are the witch's, the hand out of a window is a guard's, the spider sits in
 // its web, and inside the tower a flock is one of bats.
@@ -58,6 +60,8 @@ export class Stats {
   }
   add(key, n = 1) { if (this.on && n > 0) { this.v[key] += n; this.dirty = true; } }
   of(table, kind, n = 1) { if (this.on) { const T = this.v[table]; T[kind] = (T[kind] || 0) + n; this.dirty = true; } }
+  // The most of something in one climb (`most`: chain, suns), kept when it is more than before.
+  best(kind, n) { if (this.on && n > (this.v.most[kind] || 0)) { this.v.most[kind] = n; this.dirty = true; } }
   sum(table) { let n = 0; const T = this.v[table]; for (const k in T) n += T[k]; return n; }
   // What took the most hearts, or null.
   get worst() { let best = null; const T = this.v.hits; for (const k in T) if (k !== 'other' && (!best || T[k] > T[best])) best = k; return best; }
@@ -79,6 +83,8 @@ export class Stats {
     before('onTop', () => { this.add('tops'); this.keep(world); });
     before('onRetry', () => this.keep(world));
     before('onFairy', () => this.keep(world));
+    before('onSpellEnd', (pl, kind) => { this.of('spells', kind); this.keep(world); });
+    before('onChain', (pl, n) => this.best('chain', n));
   }
   // A round is live (main.js beginPlaying; the next tower of the same round is no new one).
   begin(world) {
@@ -93,6 +99,7 @@ export class Stats {
     if (!k) return;
     if (world.climbM > k.m) { this.add('m', world.climbM - k.m); k.m = world.climbM; }
     if (world.suns > k.suns) { this.add('suns', world.suns - k.suns); k.suns = world.suns; }
+    this.best('suns', world.suns);
   }
   keep(world) { this.sync(world); this.save(); }
   // The world is built anew: the round that was is over.
@@ -100,7 +107,7 @@ export class Stats {
   tick(dt) { if (this.on && this.mark) { this.v.time += dt; this.dirty = true; } }
 
   // ---------------------------------------------------------------- the screen
-  zones() { return [statsLayout().back]; }
+  zones() { const L = statsLayout(); return this.game.gc && this.game.gc.available ? [L.back, L.gc] : [L.back]; }
   draw(g, t, o = {}) { drawStats(g, this.game, this, t, o); }
 }
 
@@ -114,7 +121,9 @@ export function statsLayout() {
   const spare = Math.max(0, inner - (R.head + R.climb + R.got + R.beat + R.lost)), pad = Math.floor(spare / 4);
   const S = signOf([['head', R.head], ['climb', R.climb + pad], ['got', R.got + pad], ['beat', R.beat + pad], ['lost', R.lost + spare - 3 * pad]], { y: top });
   const at = (name) => S.at[name].y + Math.floor((S.at[name].h - R[name]) / 2);      // (a block is centred in its row)
-  return { sign: S, head: S.at.head, climb: at('climb'), got: at('got'), beat: at('beat'), lost: at('lost'), back: { id: 'back', x: S.x + 36, y: S.at.head.y + 14, w: 132, h: 52 } };
+  // (BACK at the head's left; at its right, in the app, Game Center's button: a cup, gamecenter.js)
+  return { sign: S, head: S.at.head, climb: at('climb'), got: at('got'), beat: at('beat'), lost: at('lost'), back: { id: 'back', x: S.x + 36, y: S.at.head.y + 14, w: 132, h: 52 },
+    gc: { id: 'gc', x: S.x + S.w - 36 - 72, y: S.at.head.y + 14, w: 72, h: 52 } };
 }
 
 const SHADOW = { tint: '#4a3524', alpha: 0.5 };      // never collected, never beaten
@@ -127,7 +136,7 @@ const NAMES = { squirrel: 'squirrels', crow: 'crows', magpie: 'magpies', hedgeho
 // What stands on the shelves, in the order he meets them: the forest's and the sky's, then the tower's and its
 // rooms', then the witch's own following with herself. Eight small ones to a shelf, and the last shelf for the
 // big ones, the widest at its ends: a fourth shelf would be more than a 9:16 screen's sign holds.
-const SHELVES = [['squirrel', 'crow', 'magpie', 'spider', 'bat', 'hedgehog', 'wisp', 'flock'], ['guard', 'pot', 'cat', 'ghost', 'gargoyle', 'snapper', 'gingerbread', 'cuckoo'], ['apprentice', 'broom', 'starsprite', 'imp', 'witch']];
+export const SHELVES = [['squirrel', 'crow', 'magpie', 'spider', 'bat', 'hedgehog', 'wisp', 'flock'], ['guard', 'pot', 'cat', 'ghost', 'gargoyle', 'snapper', 'gingerbread', 'cuckoo'], ['apprentice', 'broom', 'starsprite', 'imp', 'witch']];
 const SHELF_Y = [124, 274, 480];      // (under the board's top; the last one has the witch's height above it)
 const SHELF = { top: '#f1d3a8', front: C.plank, under: C.plankDark };
 const figure = (art, kind) => {
@@ -138,6 +147,18 @@ const figure = (art, kind) => {
 // A sprite by its box, whatever its anchor: its middle at (cx, cy), or standing on y.
 const centred = (g, s, cx, cy, o) => g.blit(s, cx - s.w / 2 + s.ax, cy - s.h / 2 + s.ay, o);
 const standing = (g, s, cx, y, o) => g.blit(s, cx - s.w / 2 + s.ax, y - s.h + s.ay, o);
+// Game Center's button: a little golden cup (the braid's gold), lit on its rim and its left, a handle each side,
+// on a foot.
+function cup(g, x, y, a) {
+  const r = (cx, cy, w, h, c) => g.rect(x + cx * 4, y + cy * 4, w * 4, h * 4, c, a);
+  r(-4, -5, 8, 1, C.braidHi);                                                     // the rim
+  r(-4, -4, 8, 3, C.braid); r(-3, -4, 1, 3, C.braidHi); r(3, -4, 1, 3, C.braidShade);      // the bowl, lit on its left
+  r(-3, -1, 6, 1, C.braidShade); r(-2, 0, 4, 1, C.braidShade);                    // narrowing to the stem
+  r(-6, -4, 2, 1, C.braidDark); r(-6, -3, 1, 1, C.braidDark); r(-5, -2, 1, 1, C.braidDark);   // the handles
+  r(4, -4, 2, 1, C.braidDark); r(5, -3, 1, 1, C.braidDark); r(4, -2, 1, 1, C.braidDark);
+  r(-1, 1, 2, 1, C.braidDark);                                                    // the stem
+  r(-3, 2, 6, 1, C.braid); r(-3, 3, 6, 1, C.braidDark);                           // the foot
+}
 // One of the screen's boards, with or without a name at its top.
 function board(g, y, h, name) {
   drawPlankTag(g, X0, y + 8, WIDE, h - 16, { nails: false, rim: C.goldDark });
@@ -154,6 +175,7 @@ export function drawStats(g, game, stats, t, o = {}) {
   if (dy <= -(S.y + S.h + 24)) return;
   drawSign(g, art, S.x, Y(S.y), S.w, S.h);
   tagButton(g, dy ? { ...L.back, y: L.back.y + dy } : L.back, 'BACK', { size: 14, nails: false });
+  if (game.gc && game.gc.available) tagButton(g, dy ? { ...L.gc, y: L.gc.y + dy } : L.gc, '', { nails: false, icon: cup });
   drawWord(g, gold, 'STATS', W / 2, Y(L.head.mid) + gold.body / 2 - 2, { glow: 0.3 });
 
   // the climbing, in numbers

@@ -11,6 +11,7 @@
 		29574C64836140D791BE19B8 /* TiltSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BAC138AF1A86A0CAF2DD11B /* TiltSource.swift */; };
 		749CD4387ED91BA9FEF617E9 /* NativeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9A55B21624F343CC1CAD4D /* NativeBridge.swift */; };
 		7DD7A645298BA5CA44A54E72 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DD7406D31F5BCE1AF2F0201E /* PrivacyInfo.xcprivacy */; };
+		6A1E0C3B9F2D4E5A8B7C1D21 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A1E0C3B9F2D4E5A8B7C1D20 /* GameCenter.swift */; };
 		83D11FAF4CAD4B847A354896 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C76E71903895EA4E81538BB /* Haptics.swift */; };
 		8515D03B13F872F70A0C464D /* GameSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DB3BA03C1841A219A2F9219 /* GameSchemeHandler.swift */; };
 		8BB4491D5D68535BD64B0035 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 353E2C904116154DD076DDE2 /* SceneDelegate.swift */; };
@@ -21,6 +22,8 @@
 
 /* Begin PBXFileReference section */
 		0B9A080D9B2F429544044C6A /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; name = web; path = ../web; sourceTree = SOURCE_ROOT; };
+		6A1E0C3B9F2D4E5A8B7C1D20 /* GameCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
+		6A1E0C3B9F2D4E5A8B7C1D22 /* SirBouncealot.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SirBouncealot.entitlements; sourceTree = "<group>"; };
 		1C76E71903895EA4E81538BB /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		353E2C904116154DD076DDE2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		379BB9D0F0E3EDE0C524C728 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -57,12 +60,14 @@
 			children = (
 				379BB9D0F0E3EDE0C524C728 /* AppDelegate.swift */,
 				BD4401B1DE505C407055B998 /* Assets.xcassets */,
+				6A1E0C3B9F2D4E5A8B7C1D20 /* GameCenter.swift */,
 				9DB3BA03C1841A219A2F9219 /* GameSchemeHandler.swift */,
 				7A31FDC98EA85C6A5CE4D0B7 /* GameViewController.swift */,
 				1C76E71903895EA4E81538BB /* Haptics.swift */,
 				FA9A55B21624F343CC1CAD4D /* NativeBridge.swift */,
 				DD7406D31F5BCE1AF2F0201E /* PrivacyInfo.xcprivacy */,
 				353E2C904116154DD076DDE2 /* SceneDelegate.swift */,
+				6A1E0C3B9F2D4E5A8B7C1D22 /* SirBouncealot.entitlements */,
 				8BAC138AF1A86A0CAF2DD11B /* TiltSource.swift */,
 			);
 			path = App;
@@ -159,6 +164,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				03612BD3A7C40838961F0DB0 /* AppDelegate.swift in Sources */,
+				6A1E0C3B9F2D4E5A8B7C1D21 /* GameCenter.swift in Sources */,
 				8515D03B13F872F70A0C464D /* GameSchemeHandler.swift in Sources */,
 				919C99E3B18590DB4E53141B /* GameViewController.swift in Sources */,
 				83D11FAF4CAD4B847A354896 /* Haptics.swift in Sources */,
@@ -175,6 +181,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/SirBouncealot.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -196,6 +203,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/SirBouncealot.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;

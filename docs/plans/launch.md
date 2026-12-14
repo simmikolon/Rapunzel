@@ -447,6 +447,11 @@ and check, when it is done, and a prompt to start the session with.
 
 - **Goal:** a leaderboard and achievements in Game Center; the best
   kept beyond a phone.
+- **Built** (2026-12-14, on the branch, not merged): the web side, the
+  Swift side and a check, with the recommended answers to (a) and (b);
+  the IDs, names and what Simon does are in `docs/plans/game-center.md`.
+  Left: (c) in App Store Connect, `xcodegen generate` and a build on
+  the Mac, the sandbox test, the achievements' images.
 - **Decided:** nothing yet. It is native work: Swift and Xcode, so a
   session on Simon's Mac (Claude Code in the terminal or the desktop
   app), not in the cloud. The web side can be written anywhere.

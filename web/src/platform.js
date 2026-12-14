@@ -11,6 +11,7 @@ const post = (msg) => { const h = handler(); if (h) { try { h.postMessage(msg); 
 
 let onTilt = null;
 let onPause = null;
+let onGC = null;
 
 export const platform = {
   get isNative() { return !!handler(); },
@@ -64,11 +65,26 @@ export const platform = {
   // call, the app switcher, the lock screen); visibilitychange does not
   // cover those in a WKWebView.
   onPause(fn) { onPause = fn; },
+
+  // Game Center (ios/App/GameCenter.swift; which boards and achievements: gamecenter.js). The shell signs the
+  // player in at launch without a sheet over the game and says how that went through window.__nativeGC(state):
+  // { available, signedIn, best: { <board>: his score on it } }. A score goes to a board, an achievement goes as
+  // a percent (100: earned); the shell drops what comes while he is not signed in, and the page sends it all
+  // again once he is. `open` shows Game Center (or its sign-in, if he is not signed in). In a browser there is
+  // no Game Center: `state` is null and nothing is sent.
+  gc: {
+    get state() { const s = state(); return (handler() && s && s.gc) || null; },
+    score(board, value) { post({ type: 'gc.score', board, value: Math.max(0, Math.floor(value)) }); },
+    achieve(id, percent) { post({ type: 'gc.achieve', id, percent: Math.max(0, Math.min(100, Math.floor(percent))) }); },
+    open() { post({ type: 'gc.open' }); },
+    onChange(fn) { onGC = fn; },
+  },
 };
 
 if (typeof window !== 'undefined') {
   window.__nativeTilt = (gammaDeg) => { if (onTilt) onTilt(gammaDeg); };
   window.__nativePause = () => { if (onPause) onPause(); };
+  window.__nativeGC = (gc) => { const s = state(); if (s) s.gc = gc; if (onGC) onGC(gc); };
   if (platform.isNative) {
     // Page errors reach the Xcode console; the Web Inspector is only wired in Debug builds.
     window.addEventListener('error', (e) => post({ type: 'log', message: String(e.message) }));

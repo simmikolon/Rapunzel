@@ -2804,6 +2804,12 @@ false bow on the braid that is a moth and flies up.
 - 💡 alternative braids and changing hair colors (also store cosmetics).
 
 **Store and meta progression**
+- ✅ Game Center, in the app (`web/src/gamecenter.js`,
+  `ios/App/GameCenter.swift`; `element/game-center`, on its branch):
+  two leaderboards (best height, Rapunzel in one climb) and fifteen
+  achievements worked out from what is kept; his best height from the
+  board on a new phone; a golden cup on the stats' screen opens it.
+  The IDs: `docs/plans/game-center.md`. Decision log, 2026-12-14.
 - 💡 suns as persistent currency, bought between towers or from the title.
 - 💡 upgrades: fourth heart, fourth boost charge, longer shield, longer
   power-ups or a wider sun magnet, stronger springs, a helmet variant of
@@ -11141,3 +11147,37 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   through). `spell.mjs` (the son waits on his floor, bouncing, for
   the bubble) and `tips.mjs` (BOOST waits for the top of a bounce,
   hands off) fail on the branch for it and pass on `master`.
+- **2026-12-14: Game Center** (`element/game-center`; point 7 of
+  `docs/plans/launch.md`, `docs/plans/game-center.md`). Simon asked
+  for it to be built; his three questions were answered with the
+  plan's recommendations, to be changed before anything is created in
+  App Store Connect. Two leaderboards, `bouncealot.height` (the
+  round's height in metres) and `bouncealot.rapunzel` (how often he
+  reached her in one climb), and fifteen achievements: 100, 500, 1000,
+  2000 and 3000 m; her balcony once and three times in a climb; each
+  of the four spells' games ended; a chain of three; 100 suns in a
+  climb; 100 enemies beaten; every kind on the stats' shelves beaten
+  (21; 12 good bold climbs to 3000 m beat 20 kinds between them, the
+  gingerbread man the one not met). Everything is worked out from what
+  is kept (the best heights and tops in the save, the stats), so what
+  was done before Game Center, or while he was not signed in, arrives
+  with the next sign-in; the stats keep two things more for it, the
+  spells' games ended by kind and the most in one climb (the chain, the
+  suns), not shown on their screen. What is short is sent as a percent.
+  When: a round's end (the boards), her balcony, the good fairy, a
+  spell's game, a chain of three, an enemy beaten; in a round two
+  numbers are compared each frame (the height and the suns against the
+  next achievement's), so a banner comes as it is earned. As the stats,
+  a visit with a helper sends nothing from its round, nor does a
+  tower's stage. The shell signs in at launch and keeps the sign-in
+  sheet instead of putting it over the game: it comes with a tap on
+  the cup, which is at the right of the stats' screen's head (the
+  braid's gold, in the app only, while there is Game Center); signed
+  in, the cup opens Game Center's dashboard. With the sign-in the
+  shell sends his scores on the boards, and a best height above the
+  device's is taken (a new phone); it leaves out what Game Center has
+  of the achievements, so a banner is only for what is new. In a
+  browser nothing changed: `identity.sh` the same five reports,
+  `flow.mjs`, `stats.mjs` pass; `gamecenter.mjs` stands in for the
+  shell. Swift not compiled (Linux); the project file edited by hand,
+  to be regenerated with `xcodegen generate` on the Mac.
