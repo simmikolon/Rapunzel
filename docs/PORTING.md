@@ -19,20 +19,30 @@ The bridge contract (`platform.js` on one side, `ios/App/NativeBridge.swift`
 on the other):
 
 - Before the first script of every load the shell injects
-  `window.__native = { platform, storage, tilt: { available }, safe, debug }`:
+  `window.__native = { platform, storage, tilt: { available }, safe, gc, debug }`:
   the saved values as strings under their localStorage keys, whether
-  CoreMotion exists, the safe-area insets in CSS px.
+  CoreMotion exists, the safe-area insets in CSS px, Game Center's state as
+  it stood at the load (below).
 - Page to shell, `window.webkit.messageHandlers.native.postMessage({ type, ... })`:
   `storage.set { key, value }`, `haptic { kind, strength? }`, `tilt.start`,
   `tilt.stop`, `log { message }`. Haptic kinds are game events (`bounce`,
   `soft`, `spring`, `boost`, `bonk`, `clank`, `stomp`, `hurt`, `over`); the
   shell owns the patterns (`ios/App/Haptics.swift`, Core Haptics), `strength`
-  0..1 scales one.
+  0..1 scales one. Game Center (`ios/App/GameCenter.swift`; what is sent
+  when is `web/src/gamecenter.js`, the IDs `docs/plans/game-center.md`):
+  `gc.score { board, value }` a score on a leaderboard, `gc.achieve { id,
+  percent }` an achievement's progress (100 earned), `gc.open` its
+  dashboard, or its sign-in sheet while he is not signed in. Dropped while
+  he is not signed in; the shell leaves out achievements Game Center has
+  already.
 - Shell to page: `window.__nativeTilt(leanDeg)` while tilt is on (CoreMotion,
   60 Hz: the dip of the screen's right edge below its left in degrees, right
   edge down positive, the angle `input.js` leanDegrees works out in a
   browser), `window.__nativePause()`
-  when the app resigns active.
+  when the app resigns active, `window.__nativeGC({ available, signedIn,
+  best })` when Game Center's state changes (after the sign-in at launch:
+  `best` is his score on each leaderboard, by ID; the same object is put
+  into `window.__native.gc` for a page that has not booted yet).
 
 What the shell changes in the game's behaviour: the silent-WAV trick that
 lifts Safari's audio session to "playback" is skipped, so the ring/silent

@@ -33,6 +33,11 @@ targets:
         name: web
         type: folder
         buildPhase: resources
+    # Game Center (App/GameCenter.swift): the entitlement; GameKit is linked by its import.
+    entitlements:
+      path: App/SirBouncealot.entitlements
+      properties:
+        com.apple.developer.game-center: true
     info:
       path: App/Info.plist
       properties:

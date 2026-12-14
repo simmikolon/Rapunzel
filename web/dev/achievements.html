@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sir Bouncealot · Game Center achievements</title>
+  <!--
+    The images of the fifteen Game Center achievements (web/src/gamecenter.js; the IDs and names are
+    docs/plans/game-center.md), 1024 x 1024, put together from the game's own sprites as the social media
+    pictures are (site/dev/social.html): every picture is drawn on a canvas of 512 x 512 logical px (4 to an art
+    pixel, as in the game) through a renderer's rect, blit and text, then doubled, so every art pixel stays a
+    square. Game Center shows them in a circle: each is a medal, a golden ring round a little scene, its number
+    on a ribbon where it has one.
+    To make them again after the art changed: `python3 tools/serve.py`, then `node tools/achievements.mjs` (it
+    saves every canvas of this page to docs/gamecenter/achievements/). Or open /dev/achievements.html.
+  -->
+  <style>
+    @font-face { font-family: "Press Start 2P"; src: url("/fonts/press-start-2p-latin.woff2") format("woff2"); }
+    html, body { margin: 0; background: #222; color: #ddd; font: 10px "Press Start 2P", monospace; }
+    figure { display: inline-block; margin: 10px; }
+    canvas { display: block; width: 256px; height: 256px; image-rendering: pixelated; }
+    canvas.wide { width: auto; height: auto; image-rendering: auto; }
+    figcaption { padding: 6px 0; }
+  </style>
+</head>
+<body>
+  <script type="module">
+    const { buildAllArt } = await import('/src/art/index.js');
+    const { PAL: C } = await import('/src/palette.js');
+    const { skyAt } = await import('/src/background.js');
+    const { mixHex } = await import('/src/util.js');
+    const sign = await import('/src/sign.js');
+    const art = buildAllArt();
+    await document.fonts.load('32px "Press Start 2P"');
+
+    const L = 512, SIZE = 1024, A = 4, MID = L / 2;
+    const pictures = [];
+    function picture(id, title, draw) {
+      const small = document.createElement('canvas');
+      small.width = small.height = L;
+      const ctx = small.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const g = {
+        rect(x, y, w, h, color, a = 1) { ctx.globalAlpha = a; ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); ctx.globalAlpha = 1; },
+        blit(s, x, y, o = {}) {
+          const k = o.s || 1;
+          ctx.globalAlpha = o.alpha != null ? o.alpha : 1;
+          if (o.flip) { ctx.save(); ctx.translate(Math.round(x), 0); ctx.scale(-1, 1); ctx.drawImage(s.canvas, Math.round(-s.ax * k), Math.round(y - s.ay * k), s.w * k, s.h * k); ctx.restore(); }
+          else ctx.drawImage(s.canvas, Math.round(x - s.ax * k), Math.round(y - s.ay * k), s.w * k, s.h * k);
+          ctx.globalAlpha = 1;
+        },
+        // the game's font: its pixel is size / 8, so 32 is one art pixel to a letter's pixel
+        text(str, x, y, size, color, align = 'center', _b, o = {}) {
+          ctx.font = `${size}px "Press Start 2P"`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+          const p = o.paint || { fill: color };
+          if (p.stroke) { ctx.lineJoin = 'miter'; ctx.strokeStyle = p.stroke; ctx.lineWidth = (p.width || 2) * 2; ctx.strokeText(str, Math.round(x), Math.round(y)); }
+          ctx.fillStyle = p.fill; ctx.fillText(str, Math.round(x), Math.round(y));
+        },
+      };
+      const label = draw(g, ctx);      // (a scene returns the number for its ribbon, which lies over the ring)
+      medal(g);
+      if (label) ribbon(g, label);
+      const big = document.createElement('canvas');
+      big.width = big.height = SIZE;
+      big.dataset.name = id; big.dataset.title = title;
+      const b = big.getContext('2d');
+      b.imageSmoothingEnabled = false;
+      b.drawImage(small, 0, 0, SIZE, SIZE);
+      pictures.push(big);
+    }
+
+    // ------------------------------------------------------------------ the pieces
+    // Where a sprite's picture is on its canvas: { x0, y0, x1, y1 } of what is not transparent.
+    function bbox(s) {
+      const d = s.canvas.getContext('2d').getImageData(0, 0, s.w, s.h).data;
+      let x0 = s.w, y0 = s.h, x1 = 0, y1 = 0;
+      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (d[(y * s.w + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      return { x0, y0, x1: x1 + 1, y1: y1 + 1 };
+    }
+    // A sprite with what is drawn of it standing on y (its middle at x), at k times its size.
+    const stand = (g, s, x, y, o = {}) => { const bb = bbox(s), k = o.s || 1, mid = o.flip ? s.w - (bb.x0 + bb.x1) / 2 : (bb.x0 + bb.x1) / 2; g.blit(s, x + (o.flip ? -(s.ax * k) + mid * k : s.ax * k - mid * k) , y + s.ay * k - bb.y1 * k, o); };
+    // ... and its middle at (x, y)
+    const centre = (g, s, x, y, o = {}) => { const bb = bbox(s), k = o.s || 1; stand(g, s, x, y + ((bb.y1 - bb.y0) * k) / 2, o); };
+    // The sky at a height of the tower of old (background.js SKY), in flat bands on the art grid.
+    function sky(g, worldY) {
+      // (skyAt gives '#rrggbb' or, between two of its heights, 'rgb(r,g,b)': both made hex for mixHex)
+      const hex = (c) => c[0] === '#' ? c : '#' + c.match(/\d+/g).map((v) => (+v).toString(16).padStart(2, '0')).join('');
+      const { top, bot } = skyAt(worldY), bands = 8;
+      for (let i = 0; i < bands; i++) g.rect(0, (i * L) / bands, L, L / bands + 1, mixHex(hex(top), hex(bot), i / (bands - 1)));
+    }
+    // Stars, as few pixels: a seeded handful
+    function stars(g, n, seed = 7) {
+      let s = seed;
+      const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < n; i++) {
+        const x = Math.floor(rnd() * 128) * A, y = Math.floor(rnd() * 90) * A, big = rnd() < 0.25;
+        g.rect(x, y, A, A, big ? C.gold : '#c8d0ff', big ? 1 : 0.7);
+        if (big) { g.rect(x - A, y, A, A, C.gold, 0.5); g.rect(x + A, y, A, A, C.gold, 0.5); g.rect(x, y - A, A, A, C.gold, 0.5); g.rect(x, y + A, A, A, C.gold, 0.5); }
+      }
+    }
+    // The tower's wall and Rapunzel's braid, set back (`veil`) so that what stands in front reads first.
+    function wall(g, x, veil) {
+      for (let k = 0, y = L + 40; y > -192; k++, y -= 192) g.blit(art.tiles.tower[[0, 2, 0, 1, 0][k % 5]], x, y);
+      g.rect(0, 0, L, L, '#14242b', veil);
+    }
+    const braid = (g, x) => { for (let y = -40; y < L + 40; y += 40) g.blit(art.tiles.braid, x, y); };
+    // The lawn: grass with a lit edge in tufts.
+    function lawn(g, y) {
+      g.rect(0, y, L, L - y, C.grass);
+      g.rect(0, y + 24, L, L - y - 24, C.grassDark);
+      for (let x = 0; x < L; x += A) { const t = (x * 7) % 23 < 9 ? A : 0; g.rect(x, y - t, A, A + t, C.grassLight); }
+    }
+    // The number on a ribbon over the medal's lower part.
+    function ribbon(g, str) {
+      const w = 48 + str.length * 32 + 96, h = 64, x = MID - w / 2, y = 380;
+      // (without its drop shadow, which is a box as wide as its tails: on a medal it reads as one)
+      sign.drawRibbon({ rect: (rx, ry, rw, rh, c, a) => { if (c !== '#000') g.rect(rx, ry, rw, rh, c, a); } }, x, y, w, h);
+      g.text(str, MID + 2, y + h / 2 - 2, 32, '#fff', 'center', false, { paint: { fill: '#fff6e0', stroke: C.ribbonDark, width: 2 } });
+    }
+    // The medal: a golden ring on the art grid round the scene (the braid's gold, lit at the upper left, shaded
+    // at the lower right, a dark line inside and out), and nothing but the night beyond it.
+    function medal(g) {
+      const n = L / A, c = (n - 1) / 2;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const d = Math.hypot(x - c, y - c), lit = x + y < n - 14, shade = x + y > n + 14;
+        if (d > 63.2) g.rect(x * A, y * A, A, A, C.night);
+        else if (d > 62.2) g.rect(x * A, y * A, A, A, C.braidDark);
+        else if (d > 57.6) g.rect(x * A, y * A, A, A, d > 61.2 && !lit ? C.braidShade : lit ? C.braidHi : shade ? C.braidShade : C.braid);
+        else if (d > 56.6) g.rect(x * A, y * A, A, A, C.braidDark);
+      }
+    }
+    const P = art.prince.right, cr = art.creatures;
+
+    // ------------------------------------------------------------------ the heights
+    picture('bouncealot.height_100', 'Off the Lawn', (g) => {
+      sky(g, 0);
+      wall(g, 400, 0.45);
+      lawn(g, 372);
+      g.blit(cr.sun[0], 150, 150); g.blit(cr.sun[1], 380, 200);
+      stand(g, P.jumpUp, MID - 16, 330);
+      return '100 m';
+    });
+    // (the forest: a trunk at each side, the left one's branch reaching in, as the tower's trees stand in the game)
+    picture('bouncealot.height_500', 'Into the Woods', (g) => {
+      sky(g, 6000);
+      const T = art.trees.styles[0];
+      for (let y = L + 40, k = 0; y > -200; y -= 192, k++) { g.blit(T.trunkL[k % 4], -8, y); g.blit(T.trunkL[(k + 2) % 4], L + 8, y, { flip: true }); }
+      g.blit(T.branchR.long[1], 92, 344, { flip: true });
+      g.blit(T.branchR.normal[2], L - 92, 190);
+      stand(g, P.bounceUp, 210, 344);
+      g.blit(cr.sun[0], 330, 270); g.blit(cr.sun[1], 250, 120);
+      return '500 m';
+    });
+    picture('bouncealot.height_1000', 'A Thousand Metres', (g) => {
+      sky(g, 30000);
+      g.blit(art.clouds.wispy.wide[1], 380, 300, { alpha: 0.5 });
+      wall(g, 40, 0.35);
+      braid(g, 170);
+      stand(g, P.boosting, 300, 330);
+      g.blit(cr.sun[0], 300, 110); g.blit(cr.sun[1], 400, 170); g.blit(cr.sun[0], 420, 260);
+      return '1000 m';
+    });
+    picture('bouncealot.height_2000', 'Above the Trees', (g) => {
+      sky(g, 40000);
+      g.blit(art.clouds.wispy.wide[0], 120, 130, { alpha: 0.7 });
+      g.blit(art.clouds.thick.normal[1], 420, 210, { alpha: 0.8 });
+      g.blit(art.clouds.thick.wide[0], MID, 352);
+      stand(g, P.jumpUp, MID, 318);
+      return '2000 m';
+    });
+    picture('bouncealot.height_3000', 'Among the Stars', (g) => {
+      sky(g, 70000);
+      stars(g, 60);
+      g.blit(art.powerups.star[0], 140, 150); g.blit(art.powerups.star[1], 390, 120);
+      g.blit(art.clouds.storm.normal[0], MID, 350, { alpha: 0.9 });
+      stand(g, P.jumpUp, MID, 320);
+      return '3000 m';
+    });
+
+    // ------------------------------------------------------------------ Rapunzel
+    const R = art.finale.rapunzel;
+    function balcony(g, worldY) {
+      sky(g, worldY);
+      wall(g, MID, 0.35);
+      g.blit(art.finale.slab, MID, 352);
+    }
+    picture('bouncealot.rapunzel_1', 'Hello, Rapunzel', (g) => {
+      balcony(g, 55000);
+      stand(g, R.cheer, MID - 60, 356);
+      stand(g, P.standing, MID + 70, 356, { flip: true });
+      g.blit(art.finale.rail, MID, 372);
+      g.blit(cr.heart, MID + 6, 120);
+    });
+    picture('bouncealot.rapunzel_3', 'Again and Again', (g) => {
+      balcony(g, 55000);
+      stand(g, R.call, MID, 356);
+      g.blit(art.finale.rail, MID, 372);
+      g.blit(cr.heart, MID - 90, 130); g.blit(cr.heart, MID, 100); g.blit(cr.heart, MID + 90, 130);
+      return '3x';
+    });
+
+    // ------------------------------------------------------------------ the witch's spells
+    picture('bouncealot.spell_squirrel', 'Traded for a Nut', (g) => {
+      for (let y = -64; y < L + 128; y += 128) { g.blit(art.hollow.back[0], 0, y); g.blit(art.hollow.back[1], 384, y); }
+      g.rect(0, 0, L, L, '#1a120c', 0.25);
+      g.blit(art.hollow.bits.lamp, 120, 150); g.blit(art.hollow.bits.fungi, 410, 300);
+      centre(g, art.hollow.squirrel.sit.prince, MID, 270, { s: 2 });
+      g.blit(art.hollow.walnut, 140, 330, { s: 2 });
+    });
+    picture('bouncealot.spell_son', 'Lord Springalot to the Rescue', (g) => {
+      sky(g, 25000);
+      stars(g, 18, 3);
+      g.blit(art.powerups.bubble, 360, 160);
+      centre(g, art.prince.life, 360, 160);
+      stand(g, art.lord.right.boosting2, MID - 60, 380);
+      g.blit(cr.sun[0], 140, 140);
+    });
+    picture('bouncealot.spell_frog', 'The Frog Prince', (g) => {
+      balcony(g, 40000);
+      stand(g, R.kiss, MID - 52, 356);
+      stand(g, art.frog.kiss, MID + 58, 356, { flip: true });
+      g.blit(art.finale.rail, MID, 372);
+      g.blit(cr.heart, MID + 2, 140);
+    });
+    picture('bouncealot.spell_fairy', 'Sweet Dreams', (g) => {
+      sky(g, 70000);
+      stars(g, 50, 11);
+      g.blit(art.sleep.cushion, MID + 40, 392);
+      stand(g, art.sleeper.right.bounceDown, MID + 40, 368);
+      centre(g, art.origin.fairy.flyA, 130, 300);
+      g.blit(art.sleep.zBig, 380, 120); g.blit(art.sleep.z, 410, 92);
+    });
+
+    // ------------------------------------------------------------------ the rest
+    picture('bouncealot.chain_3', 'Chain of Three', (g) => {
+      sky(g, 40000);
+      centre(g, cr.crowR[2], 140, 360); centre(g, cr.crowR[2], 230, 300); centre(g, cr.crowR[2], 320, 240);
+      g.blit(cr.sun[0], 185, 250); g.blit(cr.sun[1], 275, 190);
+      stand(g, P.bounceDown, 330, 228);
+      return 'x3';
+    });
+    picture('bouncealot.suns_100', 'Sunny Side Up', (g) => {
+      sky(g, 25000);
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; g.blit(cr.sun[i % 2], MID + Math.cos(a) * 150, 230 + Math.sin(a) * 140); }
+      centre(g, cr.sun[0], MID, 230, { s: 3 });
+      return '100';
+    });
+    picture('bouncealot.beaten_100', 'Pest Control', (g) => {
+      sky(g, 0);
+      wall(g, MID, 0.5);
+      lawn(g, 360);
+      stand(g, cr.crowR[2], 150, 364); stand(g, cr.squirrelR[3], 370, 364);
+      stand(g, cr.crowR[2], 280, 364);
+      stand(g, P.jumpUp, MID - 10, 300);
+      return '100';
+    });
+    picture('bouncealot.beaten_every', 'Know Your Foes', (g) => {
+      g.rect(0, 0, L, L, C.plank);
+      for (let y = 0; y < L; y += 48) { g.rect(0, y, L, 4, C.plankDark, 0.6); g.rect(0, y + 4, L, 4, C.plankHi, 0.35); }
+      const shelves = [
+        [130, [cr.squirrelR[0], cr.crowR[0], cr.spider[0], cr.bat[0]]],
+        [250, [art.hedgehog.R[0], art.magpie.R[3], art.wisp[2], art.imp.R[0]]],
+        [400, [art.cat.R[0], art.apprentice.R[0], art.gingerbread.R[0], cr.witchR[0]]],
+      ];
+      for (const [y, row] of shelves) {
+        g.rect(60, y, L - 120, 4, '#f1d3a8'); g.rect(60, y + 4, L - 120, 8, C.plankDark); g.rect(64, y + 12, L - 128, 4, C.barkShadow, 0.5);
+        row.forEach((s, i) => stand(g, s, 110 + i * 97, y));
+      }
+    });
+
+    // ------------------------------------------------------------------ the page
+    for (const p of pictures) {
+      const f = document.createElement('figure'), cap = document.createElement('figcaption');
+      cap.textContent = p.dataset.title;
+      f.append(p, cap);
+      document.body.append(f);
+    }
+    // An overview: each in Game Center's circle, at the size of its list and of a banner.
+    const sheet = document.createElement('canvas'), CW = 230, cols = 5, rows = Math.ceil(pictures.length / cols);
+    sheet.width = cols * CW + 20; sheet.height = rows * 270 + 20;
+    sheet.className = 'wide'; sheet.dataset.name = 'overview';
+    const sc = sheet.getContext('2d');
+    sc.fillStyle = '#f2f2f7'; sc.fillRect(0, 0, sheet.width, sheet.height);
+    sc.imageSmoothingQuality = 'high';
+    pictures.forEach((p, i) => {
+      const cx = 10 + (i % cols) * CW + CW / 2, y = 20 + Math.floor(i / cols) * 270;
+      for (const [d, dy, dx] of [[170, 0, -20], [44, 126, 92]]) {
+        sc.save(); sc.beginPath(); sc.arc(cx + dx, y + dy + d / 2, d / 2, 0, Math.PI * 2); sc.clip();
+        sc.drawImage(p, cx + dx - d / 2, y + dy, d, d); sc.restore();
+      }
+      sc.fillStyle = '#222'; sc.font = '9px "Press Start 2P"'; sc.textAlign = 'center';
+      sc.fillText(p.dataset.title.length > 22 ? p.dataset.title.slice(0, 21) + '.' : p.dataset.title, cx, y + 200);
+    });
+    document.body.append(sheet);
+    window.__achievements = true;
+  </script>
+</body>
+</html>

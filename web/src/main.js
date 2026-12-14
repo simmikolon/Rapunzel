@@ -10,6 +10,7 @@ import { clamp, easeOutBack, easeInOutCubic, easeOutCubic } from './util.js';
 import { createRenderer, PRESETS } from './gfx/renderer.js';
 import { Settings } from './settings.js';
 import { Stats, statsLayout } from './stats.js';
+import { GameCenter } from './gamecenter.js';
 import { devParams, startAt, startStage, startTower, spawnNear, forceLen, devLabel } from './dev.js';
 import { platform } from './platform.js';
 import { PLACES } from './places.js';
@@ -47,6 +48,7 @@ class Game {
     this.hud = new HUD(this);
     this.world = new World(this);
     this.stats = new Stats(this);      // what was done in all the rounds, counted and kept; and its screen (stats.js)
+    this.gc = new GameCenter(this);    // the leaderboards and achievements, in the app (gamecenter.js; nothing in a browser)
     // intro -> title -> towers -> countdown -> playing -> paused | gameover; MENU leads back to 'towers', the
     // screen behind PLAY: a sign as high as the screen with nothing of the game behind it, where every round is
     // begun (title.js drawTowers: the endless climb's, or, on a visit that asks for the towers, theirs, which
@@ -169,6 +171,8 @@ class Game {
     this.stats.forVisit(this.dev);
     this.stats.load();
     this.stats.watch(this.world);
+    this.gc.watch(this.world);
+    this.gc.start();      // (signed in to Game Center: what is kept is sent, and his best from its boards taken)
     if (this.staged || !this.direct || this.round.place !== this.world.placeName || this.round.who !== this.world.who) this.resetWorld();      // (the endless climb as it was set up, too)
     // ?fx=off|bloom|lines|full forces the effects for this visit; otherwise they are the player's settings.
     const param = new URLSearchParams(location.search).get('fx');
@@ -363,6 +367,7 @@ class Game {
   recordBest() {
     this.isNewBest = this.world.heightM > this.best || this.bestBeaten;
     if (this.world.heightM > this.best) { this.best = this.world.heightM; this.save(); }
+    this.gc.end();      // (Game Center: the round's scores, and what it has earned)
   }
   // In stages a round can go on for a long time: the best height is kept at every door and every time he goes on from one.
   keepBest() {
@@ -694,6 +699,7 @@ class Game {
         // the stats' screen: the world behind it stands still and is not drawn. BACK (or Esc) is the title again
         input.consumeBoost(); input.consumeGo(); input.consumeStep(); input.consumePlace(); input.consumeWho();
         if (input.consumePause() || input.consumeButton('back')) { this.setMode('title'); audio.back(); }
+        else if (input.consumeButton('gc')) { platform.gc.open(); audio.click(); }      // (Game Center, in the app: stats.js)
         input.consumeTap();
         break;
       }
@@ -708,6 +714,7 @@ class Game {
         if (input.consumePause() || input.consumeButton('pause')) { this.setMode('paused'); audio.pauseOn(); break; }
         this.stepWorld(dt);
         this.stats.tick(dt);
+        this.gc.tick(this.world);
         if (this.topDue) {
           // he has landed on Rapunzel's balcony: the tower is climbed, its finale takes the world over
           this.topDue = false;
