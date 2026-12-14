@@ -11,8 +11,9 @@ it stood until 2026-12-14, with every merge told at length, is
 into `master`: two or three lines under "On master", and the "Open"
 points moved.
 
-As of 2026-12-14, `master` at "Merge gameplay/fall-line" (after
-"Merge gameplay/three-lives": steps 2 and 3 of the way to 1.0).
+As of 2026-12-14, `master` at "Merge element/game-center" (step 7 of
+the way to 1.0, its web and Swift side; after "Merge
+gameplay/fall-line" and "Merge gameplay/three-lives").
 
 ## The game
 
@@ -79,7 +80,9 @@ only to be collected. The order: `release/first-minute`,
 ~~`gameplay/three-lives`~~ and ~~`gameplay/fall-line`~~ (merged,
 2026-12-14), `gameplay/late-climb` (how long a good climb lasts:
 Simon answers with the numbers of the two before), `element/hints-complete`,
-`element/wall-growth`, `element/game-center` (on Simon's Mac),
+`element/wall-growth`, ~~`element/game-center`~~ (merged, 2026-12-14;
+left on Simon's Mac: App Store Connect, `xcodegen generate`, a build,
+the sandbox, `docs/plans/game-center.md`),
 `element/german`, then a week on devices and TestFlight.
 
 ## On master, newest first
@@ -87,6 +90,13 @@ Simon answers with the numbers of the two before), `element/hints-complete`,
 One line each; the whole entry is in `docs/STATUS-archive.md` and the
 decision log under its date.
 
+- **Game Center** (2026-12-14, `element/game-center`, B1): two
+  leaderboards and fifteen achievements, worked out from the save and
+  the stats (`gamecenter.js`; the shell `ios/App/GameCenter.swift`;
+  bridge `gc.score`, `gc.achieve`, `gc.open`), a golden cup on the
+  stats' screen in the app; the IDs, names and images
+  (`docs/gamecenter/achievements/`, `tools/achievements.mjs`) in
+  `docs/plans/game-center.md`. A browser unchanged (`identity.sh`).
 - **What is out of the picture does not hold him** (2026-12-14,
   `gameplay/fall-line`, A11): only a lip of 24 px under the picture's
   edge still holds him (`config.js` FALL_LINE); the baselines set anew
@@ -172,7 +182,8 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   on the phone why there was none?); the fall line (beginners fall
   much more: the cautious kid 575 to 393 m); the waves (a heart at every rest).
 - **Known and left:** the frog, the son and the fairy have no music
-  of their own; the stats do not count the four spells' games;
+  of their own; the stats count the four spells' games and the most
+  in a climb (for Game Center) but do not show them;
   beyond her sixth balcony only the frog, at every third; the sky
   above 1605 m short on variety; the son only where trees stand; the
   weather's sky by day darker than its table means (kept on
@@ -226,6 +237,9 @@ in `docs/STATUS-archive.md`, "Not tried, or only by eye". In short:
   first steps, the weather and the settings.
 - Never heard here: every sound and every note of music; Simon has
   heard renderings and some of it in the game.
+- Never compiled, never on a device: Game Center (Swift written on
+  Linux, the project file edited by hand: `xcodegen generate` first;
+  the sign-in kept off the game, the cup, the banners over the HUD).
 - Never on a device: tilt in the controls' scene (the browser's
   prompt on an iPhone); "sound in silent mode" against another app's
   music; the stats kept after the app is closed; frame times with
