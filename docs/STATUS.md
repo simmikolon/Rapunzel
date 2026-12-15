@@ -11,9 +11,10 @@ it stood until 2026-12-14, with every merge told at length, is
 into `master`: two or three lines under "On master", and the "Open"
 points moved.
 
-As of 2026-12-14, `master` at "Merge element/game-center" (step 7 of
-the way to 1.0, its web and Swift side; after "Merge
-gameplay/fall-line" and "Merge gameplay/three-lives").
+As of 2026-12-15, `master` at "Merge gameplay/imp-flask" (after
+"Merge element/hints-complete" and "Merge gameplay/late-climb", merged
+together for Simon to play them at once; before them "Merge
+element/game-center").
 
 ## The game
 
@@ -78,8 +79,8 @@ measure and check, when it is done, a prompt to start with). Decided
 paywall; the towers stay out of 1.0, their code kept; the suns are
 only to be collected. The order: `release/first-minute`,
 ~~`gameplay/three-lives`~~ and ~~`gameplay/fall-line`~~ (merged,
-2026-12-14), `gameplay/late-climb` (how long a good climb lasts:
-Simon answers with the numbers of the two before), `element/hints-complete`,
+2026-12-14), ~~`gameplay/late-climb`~~ and ~~`element/hints-complete`~~
+(merged, 2026-12-15; a good climb about 3000 m, Simon's choice),
 `element/wall-growth`, ~~`element/game-center`~~ (merged, 2026-12-14;
 left on Simon's Mac: App Store Connect, `xcodegen generate`, a build,
 the sandbox, `docs/plans/game-center.md`),
@@ -89,6 +90,25 @@ the sandbox, `docs/plans/game-center.md`),
 
 One line each; the whole entry is in `docs/STATUS-archive.md` and the
 decision log under its date.
+
+- **The imp's flask hits only on its way down** (2026-12-15,
+  `gameplay/imp-flask`): `IMP.armed` 0.18 to 0.6 s, dull until then,
+  glowing after; most hits had been the prince bouncing up into a
+  flask passing over him. Good bold bots 30 % to 18 % of flasks hit.
+- **A first climb tells all its cards, and FALLING? BOOST!**
+  (2026-12-15, `element/hints-complete`, B4): a fifth card at the
+  first fall with a charge and nothing under him; a crow and a
+  squirrel laid while BOOST THROUGH and BOUNCE ON are due (`TIPS.lay`,
+  `level.js` layTip). All four told in 36 to 37 of 40 first climbs of
+  the beginner's bot (21 before). `?tutorial=1`.
+- **The late climb: the boost scarce, chains of heads pay it back**
+  (2026-12-15, `gameplay/late-climb`): a landing's charge 0.5 to
+  500 m, 0.3 at 3000 m, 0.15 at 4000 m (`FLOW.refill`); a pogo 0.5,
+  from the second link 1 more, the third link fills the boost ("Chain
+  x3 Boost full!"), a boost-punch pays nothing back (`FLOW.chain`);
+  beyond her sixth balcony a game at each, the frog's and the fairy's
+  in turn (`SPELLS`). Good bold median 3402 to about 2950 m, the kids
+  as before.
 
 - **Game Center** (2026-12-14, `element/game-center`, B1): two
   leaderboards and fifteen achievements, worked out from the save and
@@ -147,20 +167,10 @@ decision log under its date.
 - **The good fairy and the lives** (2026-12-04,
   `element/fairy-rescue`): three lives in the endless climb too, time
   standing still until he boosts.
-- **The music** (2026-12-03/04, `element/music`): six scores played
-  note by note, a mood by where he is and what happens.
-- **The first tower's lessons** (2026-12-03, `element/tutorial`).
-- **The splash; how it began** (2026-12-03, `element/splash`,
-  `element/how-it-began`).
-- **The sounds gone through** (2026-12-03, `element/sound-effects`).
-- **The ribbons as a safety net** every 8 m (2026-12-02,
-  `element/ribbon-net`).
-- **The prince and his hobby horse** (2026-12-02,
-  `element/prince-hobbyhorse`, `element/hobbyhorse-leftovers`).
-- **Old stone, grass and bark** worn, not ruled (2026-12-02, five
-  `element/organic-*` branches).
-- **The game tidied up** (2026-12-02, `cleanup/swing-xmas-endless`):
-  no swing, Christmas by the settings.
+- Before that, 2026-12-02 to 04 (in `docs/STATUS-archive.md`): the
+  music, the first tower's lessons, the splash and how it began, the
+  sounds gone through, the ribbons as a safety net, the prince's hobby
+  horse, old stone, grass and bark worn, the game tidied up.
 - Before that (in `docs/STATUS-archive.md`): eleven new enemies,
   Christmas, the towers and their finale, the title and the towers'
   screen, the stats, the rooms above the belfry, the tower's wall, the
@@ -174,6 +184,10 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
 `docs/STATUS-archive.md`, "Open", under the same name.
 
 - **Not played since built**, Simon's to say after playing: the
+  scarce boost above 500 m and the chain's "Boost full!" (the bots did
+  not turn to heads: is it worth going for?); the fall card's moment
+  and the laid crow and squirrel (pushed on him?); the flask's glow as
+  it turns, and bouncing up through it unhurt; the
   squirrel's faster pace and its music; the fairy's game with the
   drift; the son's flight; the frog above the trees; the controls'
   scene's words and place; the hints (time standing still three
@@ -202,6 +216,8 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   (`CAMERA_PLAYER_OFFSET` 520 px), so coming back down on it is a
   fall now; the son waiting on his floor for the bubble falls through
   it (`spell.mjs`), and `tips.mjs` fails at BOOST. Simon's to decide.
+- **`tips.mjs` "asked for three times in vain"** fails since the fall
+  line (on `master` before these merges too, with two more).
 - **Checks that fail without a fault being known:** `wisp.mjs` at its
   count (every run); `lessons.mjs` at the ring about the crow (often);
   `magpie.mjs` by her nest (now and then); `rapunzel.mjs` at a lantern

@@ -1278,8 +1278,9 @@ is a pool to draw from, not a promise.
   second less at the top tiers). So one flask at a time, and one who
   keeps moving is never where it comes down. At one who is right by
   him (within 1.5 m) he does not throw: he hugs his flask and waits;
-  and a flask is nothing for the first moment after it leaves his
-  hand. A flask costs a heart;
+  and a flask is harmless on its way up: it can hit only from 0.6 s
+  after it leaves his hand, when it is coming down, and glows from
+  then on (2026-12-15). A flask costs a heart;
   the boost's shield bursts it for nothing (no suns: an imp has as
   many as he likes); under the cloak it goes through him, and the imp
   sees nobody. The flask is all his danger: he himself is nothing to
@@ -6555,7 +6556,8 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
     to where imps sit). So he costs a good player a little; and more
     than a quarter of his flasks still hit the bots, who step aside by
     reckoning and not by eye. Whether that is so for a player who
-    watches the arc is to be found out by playing.
+    watches the arc is to be found out by playing. (Measured again on
+    2026-12-15, below: most hits were not where it came down.)
   - Seen in still pictures of a headless browser only (the world
     stepped by hand); his sounds are written without a way to hear
     them.
@@ -11304,3 +11306,39 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the phone (with `?tutorial=1`): whether the card comes early
   enough, whether "FALLING? BOOST!" is clear, and the crow and the
   squirrel laid for the other two.
+- **2026-12-15: The imp's flask hits only on its way down**
+  (`gameplay/imp-flask`). Simon asked to look at the flask: aim where
+  he is, or a longer wind-up. It already aims where he is at the
+  throw. A trace of the flasks that hit the good bold bots (40 runs, 3
+  lives, to 1500 m) found 27 of 99 throws hitting, every one within a
+  second of the throw (median 0.54 s), half of them while the flask was
+  still rising, the flask at his head (about 2 m above his feet) and he
+  going sideways fast: he bounced up into it as it passed over him,
+  not where it came down, which is what is telegraphed. A longer
+  wind-up (0.8 s: 28 %) and a slower, higher arc (1.35 s: 28 %)
+  changed nothing; hitting only while it falls, 21 %; only from 0.6 s
+  after the throw, 16 %, the gargoyle's rate (14 %); from 0.8 s,
+  10 %. Decided: `IMP.armed` 0.18 to 0.6 s (a throw at a prince under
+  the imp is at the top of its arc at about half a second), and the
+  flask is dull until then and glows once it can hit, so the eye sees
+  when it becomes a danger. One who stays where he was is hit as
+  before (`imp.mjs`, a new line: one who bounces up through it on its
+  way up is not). The game as played (40 runs, 3 lives): good bold
+  48 of 161 flasks hit, now 30 of 163 (18 %), median 3402 to 3604 m
+  (the flask was a small share of all hits), hits per 100 m at 400 to
+  500 m 0.68 and 0.78 to 0.57 and 0.68; a cautious kid unchanged
+  (328 m, 1 flask of 18 hit; he hardly gets to where imps sit). The
+  baselines `outside_good` (39 of 115 flasks hit, now 14 of 112;
+  median 1323 to 1500 m, the cap) and `outside_sky` set anew; the
+  others the same. Not merged with `gameplay/late-climb`, which sets
+  the same baselines anew: whichever is merged second sets them again.
+  Not played: whether a player sees the flask glow as it turns, and
+  whether bouncing through it unhurt reads as a fault.
+- **2026-12-15: The three merged together** (`gameplay/late-climb`,
+  `element/hints-complete`, `gameplay/imp-flask`), Simon wanting to
+  play them at once. Measured together (40 runs, 3 lives): good bold
+  median 2932 m, 5 at the clock, 19 of 143 flasks hit (13 %); a
+  cautious kid 328 m as before. Baselines `outside_good` (median
+  1397 m, 16 of 115 flasks hit) and `outside_sky` (2123 m) set anew
+  for the three together; `inside_good` as late-climb set it, the
+  kids' the same.
