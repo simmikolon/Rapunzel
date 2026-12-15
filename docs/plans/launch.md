@@ -214,6 +214,12 @@ A branch each, as always:
    creatures for two of them laid while they are due, all four told in
    36 to 37 first climbs of 40 by a beginner's bot (21 before), and a
    fifth card, FALLING? BOOST!
+5a. `gameplay/slow-build` (not in the plan; Simon, 2026-12-15, after
+   playing): the game builds up slowly again, a quiet prologue of
+   270 m to her first balcony in every climb (nobody, no power-up, one
+   wall), the journey moved up by it, the power-ups one at a time; a
+   good bold climb's median about 2950 to 3300 m. The decision log
+   under its date.
 6. `element/wall-growth`: what grows on the wall counted and shared
    out (A12).
 7. `element/game-center`: a leaderboard and achievements.

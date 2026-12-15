@@ -47,6 +47,18 @@
 // height's own measure the forest's later woods had the branches of the old
 // tower's hardest forest all the way, and the bots fell from them twice as
 // often as they had from the clouds that used to be there.)
+// The prologue (Simon, 2026-12-15: the game builds up slowly; it must not
+// spend all it has from the first second). Under the woods, from the lawn
+// to Rapunzel's first balcony (`prologue` px, three stretches), a climb is
+// quiet in every round: nobody lives there, nothing is given but suns and
+// the rests' hearts, no door, no weather, one look and one wall that does
+// not change (`PROLOGUE`, its own row). The woods begin above it, and with
+// them all that grows with the height begins as it began at the lawn: the
+// flow's budget, what the rows are built of, the boost's refill, the first
+// power-up, magpie, door, flock, storm, the witch (`fromLawn`). Her
+// balconies: the prologue's first, then the ones of before moved up by it
+// (level.js topDue). Only a round begun outside (`setLawn`); 0 or
+// `?prologue=0`: the woods from the lawn, as before.
 // The towers' stages know none of this (a stage is built at its theme's
 // height, stages.js), nor does the tower with `?flow=0`; `?journey=0` is
 // the endless tower with its scenery by the height, as it was.
@@ -54,6 +66,8 @@ import { smoothstep, lerp } from './util.js';
 
 // Nobody but the crow and the spider is at home in a wood unless it says so.
 const NOBODY = { squirrel: 0, bat: 0, hedgehog: 0, wisp: 0, imp: 0, grabber: 0, gargoyle: 0, balcony: 0, guard: 0, pot: 0, scissors: 0, flock: 0, apprentice: 0 };
+// The prologue: nobody at all, no power-up, nothing that comes by itself (journey.js head).
+const QUIET = { ...NOBODY, crow: 0, spider: 0, magpie: 0, web: 0, star: 0, cloak: 0, spring: 0, feather: 0, magnet: 0, stub: 0 };
 
 export const JOURNEY = {
   on: true,
@@ -61,6 +75,11 @@ export const JOURNEY = {
   rest: 1500,         // ... and goes over into the next in its last part, the stretch's rest
   witchFrom: 27000,   // the witch herself comes from here: once he has been to Rapunzel (below it, her apprentice)
   built: true,        // what the rows are built of goes with the journey (SCENE.built); false: by the height itself
+  prologue: 27000,    // the quiet climb under the woods, to Rapunzel's first balcony (px; 0: none, as before)
+  // ... and what it is: the edge of the forest's light, few leaves, one wall that is not rolled (`fixed`: a skin
+  // and a growth; nothing hung on it, no course, no gargoyle, no landmark: towerwall.js `bare`)
+  quiet: { key: 'prologue', name: "Rapunzel's tower", at: 0, trees: 0, fog: 0, leaves: 0.12, canopy: 0, lights: 0,
+    mul: QUIET, weather: {}, wall: { fixed: { skin: null, growth: 'ivy' }, bare: true } },
   woods: [
     // --- to her first balcony: the edge of the forest. Light, open, and who lives here is learnt one at a time.
     { key: 'edge', name: 'the edge of the forest', at: 0, trees: 0, fog: 0, leaves: 0.22, canopy: 0, lights: 0,
@@ -124,17 +143,26 @@ export const JOURNEY = {
 // rows before dev.js has read its helpers, as with flow.js).
 try { const q = new URLSearchParams(globalThis.location ? globalThis.location.search : ''); if (q.get('journey') === '0') JOURNEY.on = false; } catch (e) { /* no page: a worker, a test */ }
 
-const TREELINE_OLD = 46000;      // (altitude.js TREELINE_Y: where the trees ended, and end in a tower's stage)
-const WOODS = JOURNEY.woods, U = JOURNEY.upper, UPPER = { upper: true, at: U.at };
-for (const w of WOODS) w.zone = { name: w.name, mul: w.mul, wood: w.key };
-const upperFrom = () => WOODS.length * JOURNEY.stretch;
-const pace = () => (TREELINE_OLD - U.at) / (U.treeline - upperFrom());
+try { const q = new URLSearchParams(globalThis.location ? globalThis.location.search : ''); if (q.get('prologue') === '0') JOURNEY.prologue = 0; } catch (e) { /* no page */ }
 
-// The wood at height y, or null above the woods.
-export function woodAt(y) { const k = Math.max(0, Math.floor(y / JOURNEY.stretch)); return k < WOODS.length ? WOODS[k] : null; }
+const TREELINE_OLD = 46000;      // (altitude.js TREELINE_Y: where the trees ended, and end in a tower's stage)
+const WOODS = JOURNEY.woods, U = JOURNEY.upper, UPPER = { upper: true, at: U.at }, Q = JOURNEY.quiet;
+for (const w of [...WOODS, Q]) w.zone = { name: w.name, mul: w.mul, wood: w.key };
+// The prologue of this round (px): JOURNEY.prologue in a round of the journey begun outside (world.js reset), else 0.
+let lawn = 0;
+export function setLawn(on) { lawn = on && JOURNEY.on ? JOURNEY.prologue || 0 : 0; }
+export const lawnAt = () => lawn;
+// The climb from where the woods begin: what grows with the height grows with this (0 in the prologue).
+export const fromLawn = (y) => (lawn ? Math.max(0, y - lawn) : y);
+const upperFrom = () => lawn + WOODS.length * JOURNEY.stretch;
+const pace = () => (TREELINE_OLD - U.at) / (U.treeline + lawn - upperFrom());
+
+// The wood at height y (the prologue's row under the woods), or null above the woods.
+export function woodAt(y) { if (y < lawn) return Q; const k = Math.max(0, Math.floor((y - lawn) / JOURNEY.stretch)); return k < WOODS.length ? WOODS[k] : null; }
+export const inPrologue = (y) => y < lawn;
 export const woodOf = (key) => WOODS.find((w) => w.key === key) || null;
 // Where a wood begins (px), by its key; -1: no such wood.
-export const woodFrom = (key) => { const k = WOODS.findIndex((w) => w.key === key); return k < 0 ? -1 : k * JOURNEY.stretch; };
+export const woodFrom = (key) => { const k = WOODS.findIndex((w) => w.key === key); return k < 0 ? -1 : lawn + k * JOURNEY.stretch; };
 // What the place at height y is called: the wood's name, and above the woods the part of the upper tower.
 export function nameAt(y) {
   const w = woodAt(y);
@@ -149,9 +177,13 @@ export function nameAt(y) {
 // (Made once: the woods' table is read when the game loads. The simulator's TUNE can set the journey's numbers,
 // `on`, `built`, `witchFrom`, not its woods.)
 let debutRows = null;
+// (The prologue's stretches come first, with nobody.)
+let debutLawn = -1;
 export function debutTable() {
-  if (debutRows) return debutRows;
-  return (debutRows = WOODS.map((w) => w.debut || []));
+  if (debutRows && debutLawn === lawn) return debutRows;
+  debutLawn = lawn;
+  const quiet = Array.from({ length: Math.round(lawn / JOURNEY.stretch) }, () => []);
+  return (debutRows = [...quiet, ...WOODS.map((w) => w.debut || [])]);
 }
 // The weather a wood has by itself at height y (weather.js frontAt): 'rain', 'golden' or 'clear', by the roll
 // `r` (0 to 99); null above the woods, where the weather is the upper tower's.
@@ -166,6 +198,9 @@ export function woodWeather(y, r) {
 const rec = { a: null, b: null, t: 0, ya: 0, yb: 0 };
 function read(y) {
   const L = JOURNEY.stretch, N = WOODS.length;
+  // (the prologue is one look all the way, and goes over into the first wood in its last rest)
+  if (y < lawn) { const b = WOODS[0], ph = y - (lawn - L); rec.a = Q; rec.b = b; rec.ya = Q.at; rec.yb = b.at; rec.t = ph <= L - JOURNEY.rest ? 0 : smoothstep((ph - (L - JOURNEY.rest)) / JOURNEY.rest); return rec; }
+  y -= lawn;
   if (y >= N * L) { rec.a = rec.b = UPPER; rec.t = 0; rec.ya = rec.yb = U.at + (y - N * L) * pace(); return rec; }
   const k = Math.max(0, Math.floor(y / L)), ph = y - k * L, a = WOODS[k], b = k + 1 < N ? WOODS[k + 1] : UPPER;
   rec.a = a; rec.b = b; rec.ya = a.at; rec.yb = b.at;
@@ -189,10 +224,12 @@ export const SCENE = {
     return { a: r.a.trees, b: r.t <= 0 ? r.a.trees : b ? (b.t < 0.5 ? b.a : b.b) : r.b.trees, t: r.t };
   },
   // the height of old whose rows the rows at y are built as (level.js tierOf: short branches, stubs, crumbling ones)
-  built(y) { const top = upperFrom(); return y >= top ? this.y(y) : Math.max(0, y) * U.at / top; },
+  built(y) { const top = upperFrom(); return y >= top ? this.y(y) : Math.max(0, y - lawn) * U.at / (top - lawn); },
   // where the trees end (px), and the height at which the upper tower is at a height of old
-  get treeline() { return U.treeline; },
+  get treeline() { return U.treeline + lawn; },
   world(c) { return upperFrom() + (c - U.at) / pace(); },
   // a wood's own wall at height y (towerwall.js), or null
   wall(y) { const w = woodAt(y); return (w && w.wall) || null; },
+  // is the wall bare at height y (the prologue's: nothing hung on it, no landmark)?
+  bare(y) { const w = woodAt(y); return !!(w && w.wall && w.wall.bare); },
 };

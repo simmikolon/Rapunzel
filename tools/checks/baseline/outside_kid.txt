@@ -1,20 +1,19 @@
 config: {"runs":40,"skill":"kid","policy":"cautious","cap":1500,"startM":0,"gates":false}
-height: median 106 m, mean 107 m, max 274 m
-reached: 100 m 50%, 200 m 10%, 300 m 0%, 500 m 0%, 800 m 0%
-deaths: {"fell":33,"caught":7}  falls: 82% of deaths, by band {"0":19,"100":11,"200":3}
-hits per 100 m: 1.31  by enemy: {"crow":29,"apprentice":4,"squirrel":15,"bat":5,"spider":3}
-hits per 100 m by band: {"0":1.14,"100":1.44,"200":3.75}
-hits by band and enemy: {"0":{"crow":27,"squirrel":8},"100":{"apprentice":4,"squirrel":7,"crow":1,"spider":3},"200":{"bat":5,"crow":1}}
-hearts 19, lanterns 135, boosts 110, stomps 21, boost-punches 9, witch events 0
+height: median 124 m, mean 164 m, max 497 m
+reached: 100 m 57%, 200 m 33%, 300 m 18%, 500 m 0%, 800 m 0%
+deaths: {"fell":39,"caught":1}  falls: 97% of deaths, by band {"0":17,"100":10,"200":6,"300":4,"400":2}
+hits per 100 m: 0.15  by enemy: {"crow":5,"squirrel":4,"spider":1}
+hits per 100 m by band: {"0":0,"100":0,"200":0.29,"300":0.62,"400":2.27}
+hits by band and enemy: {"200":{"crow":3},"300":{"crow":1,"squirrel":2},"400":{"squirrel":2,"crow":1,"spider":1}}
+hearts 3, lanterns 25, boosts 115, stomps 9, boost-punches 2, witch events 0
 scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"magnet":14,"spring":14,"feather":15,"star":3,"cloak":2} of 68 passed, active 33% of the time; deaths by running power-up {"none":28,"magnet":4,"star":2,"feather":2,"spring":3,"cloak":1}
-suns 1416, climb speed 3.54 m/s
+power-ups: {"spring":6,"feather":4,"magnet":1} of 14 passed, active 5% of the time; deaths by running power-up {"none":38,"spring":2}
+suns 1949, climb speed 3.87 m/s
 flocks 0: burst through 0 times, turned back 0 times, falls at a flock 0
-chains: two in a row 2 times, three 0 times, the longest 2
-landings an edge forgave: 55
-out of sight (under the picture's bottom edge): 0 landings held him (0 more than 24 px under it, 0 more than half his height), 18 platforms passed through; 15 of them the one he had bounced off last
-hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 8, 6, 8, 19, 15, 0; in the beginning by {"squirrel":8}, in the rest by {}
-rests: 31 floors, a heart on 17, a lantern on 14; taken 24
-magpies 56: took 129 suns; caught 8 times (42 suns back), 24 nests, gone with 0
-the witch's apprentice: came 20 times, hit 4 times, sent tumbling 3
-Rapunzel reached: 0.0 times a run; runs that reached her each time {"1":"3%"}, at a median of 257 m; she gave 0 lives (0.0 a run) and filled hearts 1 times
+chains: two in a row 1 times, three 0 times, the longest 2
+landings an edge forgave: 85
+out of sight (under the picture's bottom edge): 0 landings held him (0 more than 24 px under it, 0 more than half his height), 20 platforms passed through; 18 of them the one he had bounced off last
+hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 5, 0, 1, 3, 1, 0; in the beginning by {"crow":3,"squirrel":2}, in the rest by {}
+rests: 8 floors, a heart on 5, a lantern on 3; taken 4
+magpies 4: took 9 suns; caught 1 times (4 suns back), 2 nests, gone with 0
+Rapunzel reached: 0.3 times a run; runs that reached her each time {"1":"25%"}, at a median of 257 m; she gave 0 lives (0.0 a run) and filled hearts 0 times
