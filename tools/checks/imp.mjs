@@ -3,7 +3,8 @@
 // winds up (a "!", it is said), and lobs one of the witch's potion flasks in an arc to where the prince is at that
 // moment: it comes down there within a second and bursts. A prince who has stayed is hit (a heart), one who has
 // moved is not; the boost's shield bursts it for nothing; under the cloak the imp sees nobody. He throws one at
-// a time, and needs some seconds for the next. He himself is nothing to touch; a pogo on his cap knocks him off
+// a time, and needs some seconds for the next. On its way up it is harmless (one who bounces up through it is
+// not hit), on its way down it hits. He himself is nothing to touch; a pogo on his cap knocks him off
 // his seat, and so does the boost (three suns). Above the trees he sits on a balcony's rail. And the rule: none on
 // the forest floor, some in the deep forest, more above it, none inside; always alone on a healthy branch that
 // is long enough or on a sound balcony. Pictures.
@@ -85,6 +86,23 @@ const shot = async (page, name) => { await page.waitForTimeout(160); await page.
   await shot(page, '3_flask');
   const burst = await page.evaluate(() => { const f = window.__flasks()[0]; window.__step(0.9); return { gone: !f || !f.alive, hearts: window.game.world.player.hearts }; });
   check('one who has moved is not hit: it bursts where he was, and there is only ever one in the air', moved.hearts[0] === moved.hearts[1] && moved.alive && moved.one === 1 && burst.gone && burst.hearts === moved.hearts[1], { moved, burst });
+  // on its way up it is harmless (and dull): one who bounces up through it is not hit; once armed it is (and glows)
+  const up = await page.evaluate(async () => {
+    const { IMP } = await import('/src/enemies.js');
+    const w = window.game.world, pl = w.player, e = window.__i;
+    e.rest = 0; e.state = 'sit'; window.__at(e.dir * 220, 60);
+    let t = 0; while (!window.__flasks().length && t < 6) { window.__step(1 / 120); t += 1 / 120; }
+    const f = window.__flasks()[0], hearts = pl.hearts;
+    window.__free(); pl.invuln = 0;
+    const on = () => { pl.x = f.x; pl.y = f.y - 60; pl.vy = 400; pl.prevY = pl.y - 3; w.update(1 / 120); w.enemies = w.enemies.filter((q) => q === e || q.kind === 'flask'); };
+    while (f.alive && f.t < IMP.armed - 0.02) on();
+    const through = { alive: f.alive, hearts: pl.hearts, rising: f.vy > 0 || f.t < 0.5 };
+    let n = 0; while (f.alive && n++ < 60) on();
+    const r = { armed: IMP.armed, through, hearts: [hearts, pl.hearts], burst: !f.alive };
+    pl.invuln = 0; window.__at(e.dir * 620, 60); window.__step(0.1);
+    return r;
+  });
+  check('on its way up the flask is harmless: one who bounces up through it is not hit; on its way down it hits', up.through.alive && up.through.hearts === up.hearts[0] && up.burst && up.hearts[1] === up.hearts[0] - 1, up);
   // the boost's shield bursts it for nothing
   const shield = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, e = window.__i;

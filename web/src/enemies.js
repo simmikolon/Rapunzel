@@ -2002,7 +2002,7 @@ export class Wisp extends Enemy {
 // he himself is nothing to touch. A pogo on his cap or the boost knocks him
 // off his seat for good. Under the cloak he sees nobody. He goes with what
 // he sits on.
-export const IMP = { sees: 360, below: 260, above: 420, near: 150, wind: 0.55, flight: 1.15, rest: [3.4, 4.6], gravity: 1600, armed: 0.18, in: 34, rail: [52, 72], w: 44, h: 52 };
+export const IMP = { sees: 360, below: 260, above: 420, near: 150, wind: 0.55, flight: 1.15, rest: [3.4, 4.6], gravity: 1600, armed: 0.6, in: 34, rail: [52, 72], w: 44, h: 52 };
 export class Imp extends Enemy {
   constructor(platform, keen = 0, rng = new RNG()) {
     // on a branch at the trunk's end of it; on a balcony on the outer end of its rail, where a flowerpot stands elsewhere
@@ -2074,7 +2074,13 @@ export class Imp extends Enemy {
 // One of the witch's potion flasks, thrown by an imp: it turns over in the
 // air along its arc and bursts in a puff where it comes down (`floor`: the
 // height it is gone at, a little under where it was aimed) or on whom it
-// meets, once it is clear of the hand that threw it (IMP.armed seconds).
+// meets, once it is on its way down (IMP.armed seconds: a throw at a prince
+// under the imp is at the top of its arc at about half a second). On its way
+// up it is harmless, and dull; it glows once it can hit. Until 2026-12-15 it
+// was armed at 0.18 s, and 27 % of the flasks thrown at the good bots hit,
+// nearly all of them as he bounced up into one passing over him half a
+// second after the throw, not where it came down: now 16 %, as the
+// gargoyle's (docs/DESIGN.md, 2026-12-15).
 // It costs a heart; the boost's shield bursts it for nothing (no
 // suns: an imp has as many as he likes). Under the cloak it goes through
 // him. Nothing to land on.
@@ -2102,7 +2108,7 @@ export class Flask extends Enemy {
   }
   stomped(world) { this.burst(world); }
   onHit(world) { this.burst(world); }
-  draw(g, cam, art) { g.blit(art.imp.flask, cam.sx(this.x), cam.sy(this.y), { rot: this.spin, glow: 0.4 }); }
+  draw(g, cam, art) { g.blit(art.imp.flask, cam.sx(this.x), cam.sy(this.y), { rot: this.spin, glow: this.t > IMP.armed ? 0.4 : 0 }); }
 }
 
 // The gingerbread man (inside, in the kitchen): he runs away, as the one in
