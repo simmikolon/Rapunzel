@@ -191,9 +191,13 @@ export const FLOW = {
   // to 2000 m, where the forest's levels end, and 0.15 from 3000 m. The levels below cost a good climb next to
   // nothing, so it came 700 m further, 3100 to 3850 m; with this the bold good bot's median is back near 3500 m.
   // On the tower's journey the boost is not his in the first level at all: world.js hasBoost.)
-  refill: [[200000, 0.25], [300000, 0.15]],
+  // (And Simon, 2026-12-15, having played that: a landing gives back nothing at all. With a quarter at every
+  // landing the boost was there all the time, and that made the climb easy. The boost is what is collected: a
+  // lantern fills it, Rapunzel does at her balcony, the good fairy when she brings him back, and a head pays
+  // as before, `chain`. [[200000, 0.25], [300000, 0.15]] was the number before.)
+  refill: 0,
   // the boost's charges a round of the endless tower begins with (Simon, 2026-12-15: none; the boost is earned on
-  // the way, a landing at a time, a head, a lantern). null: config.js BOOST_CHARGES, full, as it was; the towers'
+  // the way, a lantern, a head; no longer a landing at a time, `refill`). null: config.js BOOST_CHARGES, full, as it was; the towers'
   // stages keep that, and the good fairy, Rapunzel and the witch's games fill it as before
   startBoost: 0,
   // an edge that forgives (world.js collide): coming down past the end of something to land on by no more than

@@ -180,7 +180,6 @@ export class World {
     this.said = null;             // what he says just now, in a bubble over him: { text, t, life } (say)
     this.retries = 0;             // how often he has lost a life this round and gone on (the good fairy has brought him back, or he went on from a door)
     this.fairy.reset();
-    this.stoodOn = null;          // what he bounced off last (collide; FALL_LINE.last)
     this.held = false;            // time stands still: the good fairy has him, or a hint waits for him (updateHeld)
     this.tips.reset(this.taught);
     this.fairySaid = false;       // this round has said who she is
@@ -476,7 +475,7 @@ export class World {
       for (const p of this.platforms) {
         if (!p.landable) continue;
         if (pl.prevY >= p.y && pl.y <= p.y && xOverlap(p)) {
-          if (this.gone(p)) { gone = p; continue; }      // (out of the picture: it does not hold him, FALL_LINE)
+          if (this.unseen(p.y)) { gone = p; continue; }      // (out of the picture: it does not hold him, FALL_LINE)
           if (!best || p.y > best.y) best = p;
         }
       }
@@ -486,7 +485,7 @@ export class World {
       if (!best && reach > 0) {
         let gap = reach;
         for (const p of this.platforms) {
-          if (!p.landable || !(pl.prevY >= p.y && pl.y <= p.y) || this.gone(p)) continue;
+          if (!p.landable || !(pl.prevY >= p.y && pl.y <= p.y) || this.unseen(p.y)) continue;
           const d = Math.max(p.left - right, left - p.right);
           if (d < gap || (d === gap && best && p.y > best.y)) { gap = d; best = p; }
         }
@@ -496,7 +495,7 @@ export class World {
           this.onEdge(pl, best, gap);
         }
       }
-      if (best) { if (best.y < this.cam.y) this.onUnseen(pl, best, true); this.stoodOn = best; pl.land(best); }
+      if (best) { if (best.y < this.cam.y) this.onUnseen(pl, best, true); pl.land(best); }
       else if (gone) this.onUnseen(pl, gone, false);
     } else if (pl.vy > 0) {
       for (const p of this.platforms) {
@@ -1525,9 +1524,6 @@ export class World {
   // bottom edge, where he no longer lands, comes down on nobody and no updraft lifts him. The camera never comes down,
   // so what he falls to there is gone for good: the fall out of the picture (update) follows.
   unseen(y) { return FALL_LINE.on && y < this.cam.y - FALL_LINE.lip; }
-  // Something to land on that is out of the picture: but what he bounced off last holds him again, a little
-  // further under the edge (FALL_LINE.last: a bounce in place takes it out of the picture by 128 px).
-  gone(p) { return this.unseen(p.y) && !(p === this.stoodOn && p.y >= this.cam.y - FALL_LINE.last); }
   onUnseen(pl, p, held) {}      // (a landing out of sight: held, with the rule off; or passed through, with it on; for the simulator)
 
   // A stretch's rest or its quiet beginning at this height (the endless tower's wave: the witch keeps out of both).

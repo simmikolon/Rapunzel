@@ -110,15 +110,15 @@ export const BOOST_COOLDOWN = 0.18;
 export const CAMERA_PLAYER_OFFSET = 520;  // player's foot height above view bottom
 export const CAMERA_SMOOTH = 10;          // exponential follow rate (per second)
 export const CAMERA_START_Y = -100;       // view bottom at the start (shows the lawn)
-// What is out of the picture does not hold him (world.js unseen): something to land on whose top is more than `lip`
-// px under the picture's bottom edge, an enemy to come down on with his feet down there, an updraft there. The lip
-// (6 art px, the tip of his pogo stick) keeps a landing at the very edge a landing. `on: false` is the old game,
-// where what lay up to his height under the edge still caught him (TUNE '{"fall":{"on":false}}' in the simulator).
-// `last`: what he bounced off last still holds him this far under the edge (px). A bounce in place lifts the picture
-// past what he bounced off (a jump is 648 px, his feet are kept 520 px above the edge: 128 px), so coming straight
-// back down on it was a fall: most of a beginner's falls were that one (51 of 80 platforms passed through in 40
-// climbs of the beginner's bot). The thing he just stood on is still there for him; everything else under the edge is gone.
-export const FALL_LINE = { on: true, lip: 24, last: 170 };
+// What is out of the picture does not hold him (world.js unseen): something to land on whose top is under the
+// picture's bottom edge, an enemy to come down on with his feet down there, an updraft there. `on: false` is the
+// old game, where what lay up to his height under the edge still caught him (TUNE '{"fall":{"on":false}}' in the
+// simulator). `lip`: px under the edge that still hold him. None (Simon, 2026-12-15, having played it: "as soon
+// as a platform is out of the picture it cannot be landed on, even with only his foot out of it: that is the
+// game"); 24, the tip of his pogo stick, until then. For an afternoon what he had bounced off last held him up
+// to 170 px under the edge (`last`: a bounce in place lifts the picture 128 px past it): Simon was caught by
+// it out of the picture, and it is gone.
+export const FALL_LINE = { on: true, lip: 0 };
 
 // Parallax factors relative to the prince's plane (1.0). Like the original
 // SpriteKit layers: the tower with its windows and Rapunzel's hair (and the
