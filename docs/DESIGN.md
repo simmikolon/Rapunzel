@@ -11569,7 +11569,21 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   *Checks:* `tools/checks/levels.mjs` (new, in `prologue.mjs`'s
   place) holds the table to what it promises, the wall included, and
   begins once as the app does (the story told first); the five
-  baselines set anew (`outside_sky` now from 2450 m). The element
-  checks written against the old layout were run once and not
-  brought up to date (README). Seen in still pictures only; the
-  scene at her first balcony too. Not played, not heard.
+  baselines set anew (`outside_sky` now from 2450 m).
+  *A first climb's cards* (`tools/firstclimb.mjs`, new: the
+  simulator's beginner as a device that has not been taught, 40
+  climbs of 150 s; `master` in brackets): STEER at once; BOOST asked
+  in all 40 as he leaves her first balcony, at 83 m and 23 s (at
+  28 m and 6 s, with nobody to use it on for another 240 m); BOOST
+  THROUGH ENEMIES at about 100 m, with the crow (271 m); FALLING?
+  BOOST! at about 115 m (73 m); BOUNCE ON ENEMIES at about 273 m,
+  with the squirrel (303 m). The four passed in 36 of 40 cautious
+  and 39 of 40 bold first climbs (32 of 40), her first balcony
+  reached in all 40 at 23 s (33 of 40 at 66 s); no card ever waited
+  longer than the bot's own half second.
+  *The element checks of the climb as it was* are run once on the
+  branch and, where one fails, on `master` beside it: the comparison
+  is not through as this is written; its result goes into the
+  checks' README.
+  Seen in still pictures only; the scene at her first balcony too.
+  Not played, not heard.

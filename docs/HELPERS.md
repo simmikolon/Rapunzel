@@ -231,6 +231,15 @@ what is built whoever plays. `TUNE='{"journey":{"from":{"witch":
 108000}},"flow":{"refill":0.25},"fall":{"last":0}}'` before it tries
 other numbers (`JOURNEY`, its `from`, `FLOW`, `FALL_LINE`).
 
+`node tools/firstclimb.mjs [runs] [skill] [policy] [seconds]` is the
+same for a first climb's hints (`web/src/tips.js`): the simulator's
+bot climbs as a device that has not been taught and presses when a
+card waits. Card by card it says in how many climbs it was asked and
+passed, when and how high, when her first balcony was reached, and
+the longest a card ever waited (a round that stands for good shows
+there). `40 kid cautious 150` is a beginner's first two and a half
+minutes.
+
 ## The simulator's arguments
 
 `node tools/analyze.mjs http://localhost:8000/dev/sim.html 40 good bold`
