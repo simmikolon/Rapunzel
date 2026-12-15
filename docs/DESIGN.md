@@ -11591,3 +11591,43 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   was found among them.
   Seen in still pictures only; the scene at her first balcony too.
   Not played, not heard.
+- **2026-12-15: No boost from a landing, and nothing out of the
+  picture holds him** (on `claude/youthful-faraday-7vrbc1`; Simon,
+  having played the table of levels on his phone, and made as he
+  said it, not tuned with the simulator). *The boost:* a landing gave
+  back a quarter of a charge and lanterns filled it besides, so it
+  was there all the time and the climb was easy. A landing gives
+  nothing back now (`FLOW.refill` 0). The boost is what is
+  collected: a lantern fills all three charges (one row in ten or
+  so, more in a rest), Rapunzel fills it at her balcony, the good
+  fairy when she brings him back, and a head pays as before
+  (`FLOW.chain`: half a charge, more from the second link, full at
+  the third). The chain's pay was kept on purpose: it is earned on
+  a creature, not by bouncing; one number if it is to go. The
+  witch's games keep their own rules (`SPELLS`), the towers' stages
+  theirs, and the controls' scene fills the boost at every landing
+  on its lawn, to try it again. *The fall line:* in the afternoon's
+  work on this branch what he had bounced off last still held him
+  up to 170 px under the picture's edge (`FALL_LINE.last`: a bounce
+  in place lifts the picture past what he left, and most of a
+  beginner's falls were that one). Simon was caught by it out of
+  the picture and wants none of it: "as soon as a platform is out
+  of the picture it cannot be landed on, even with only his foot
+  out of it: that is the game". The rule is gone, and the lip of
+  24 px under the edge that `master` had (the tip of his pogo
+  stick) is 0 (`FALL_LINE.lip`): a thing holds him while its top is
+  in the picture, and not a pixel longer. A bounce in place climbs
+  the picture a little every time, and at about the fifth the
+  branch is under the edge and he falls through it. Seen once in a
+  begun round at 150 m, stepped by hand; not played here.
+  *For the record*, measured after the push and not tuned by
+  (40 runs, three lives; before the two changes in brackets): the
+  cautious kid's median 765 m (862 m), no life lost in level 1 (1.45
+  free falls a climb), her first balcony in 100 %, her second in
+  88 % (93 %), her third in 73 % (85 %), first life lost at 225 m;
+  the good bold bot 3032 m in 11.7 minutes (3683 m in 13.8), its
+  first life lost at 1472 m (2028 m); a first climb's four cards
+  passed in 35 of 40 (36). By one life, the baselines set anew:
+  outside good 1183 m (1500 m, the cap), outside kid 225 m (215 m),
+  the sky 2848 m (2933 m), inside good 1309 m, inside kid 143 m
+  (188 m). The good climb is back at the 3000 m Simon chose.

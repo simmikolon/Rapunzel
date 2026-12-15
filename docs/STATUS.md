@@ -25,7 +25,8 @@ builds up level by level, a level ending at Rapunzel's balcony
 (`web/src/journey.js`, one table): the first, the lawn to 75 m, is
 the steering's (nobody, suns only, bare bricks, bare trunks, no
 boost, and a fall costs no life); on her first balcony she gives
-the boost, and from there every stretch of 90 m brings one new
+the boost (a landing gives none back: lanterns fill it, she does,
+the good fairy, and a head pays), and from there every stretch of 90 m brings one new
 creature and one new thing (the crow, the spider, the squirrel, the
 magpie, the bat, a door, the wisp, the hedgehog and the witch, the
 imp, the flock, the window guard, the gargoyle, the guard), the
@@ -100,28 +101,28 @@ decision log under its date.
   `journey.js` `JOURNEY.woods` and `from` say what comes when, for
   the eye and for the play; the prologue's offset is gone. Level 1
   cannot be lost and has no boost (`world.js` freeFall, hasBoost);
-  what he bounced off last holds him again (`FALL_LINE.last`); the
-  witch's games at her third, sixth, ninth and eleventh balcony; the
-  boost scarce from 2000 m. Measured with `tools/census.mjs` (new),
-  three lives: the cautious kid 421 to 862 m, no life lost in
-  level 1, 93 % at her second balcony; the good bold bot about 3100
-  to 3683 m. `tools/checks/levels.mjs` holds the table; baselines
-  set anew. Seen in still pictures only.
+  the witch's games at her third, sixth, ninth and eleventh balcony.
+  Then Simon played it, and two rules are his word: a landing gives
+  no boost (`FLOW.refill` 0: a lantern, Rapunzel, the good fairy and
+  a head give it), and nothing out of the picture holds him, not by
+  a pixel (`FALL_LINE.lip` 0). Measured after them (`tools/census.mjs`,
+  new, three lives): the cautious kid 765 m (421 on `master`), no
+  life lost in level 1, 88 % at her second balcony; the good bold
+  bot 3032 m in 12 minutes. `tools/checks/levels.mjs` holds the
+  table; baselines set anew.
 - **The quiet start kept in the app** (2026-12-15,
-  `fix/quiet-start-after-story`): a value kept for the whole game
-  was set by whichever world was built last. Check the app's path,
-  the story told (`?story=1`), not only `?story=0`.
+  `fix/quiet-start-after-story`): check the app's path, the story
+  told (`?story=1`), not only `?story=0`.
 - **The boost a quarter a landing, empty at the start** (2026-12-15,
   `gameplay/boost-quarter`): `FLOW.refill` 0.25, `FLOW.startBoost` 0.
   And the build's line at the title's foot (`web/src/build.js`,
   `tools/stamp_build.sh`, called by `ios_run.sh`).
 - **The game builds up slowly** (2026-12-15, `gameplay/slow-build`):
-  nothing up to her first balcony at 270 m, then everything in three
-  stretches: what the branch above replaces.
+  nothing up to her first balcony at 270 m, then everything at once:
+  what the branch above replaces.
 - **The imp's flask hits only on its way down** (2026-12-15,
   `gameplay/imp-flask`): `IMP.armed` 0.18 to 0.6 s, dull until then,
-  glowing after; most hits had been the prince bouncing up into a
-  flask passing over him. Good bold bots 30 % to 18 % of flasks hit.
+  glowing after.
 - **A first climb tells all its cards, and FALLING? BOOST!**
   (2026-12-15, `element/hints-complete`, B4): a fifth card at the
   first fall with a charge and nothing under him; a crow and a
@@ -144,7 +145,6 @@ decision log under its date.
 - **At most three lives, a life from Rapunzel only for full hearts**
   (2026-12-14, `gameplay/three-lives`, A10): `FLOW.top.lives` 3,
   `full`; with a heart missing she fills his hearts and nothing more.
-  Good bold at the cap 39 then 28 of 40 runs to 3000 m.
 - 2026-12-10 to 14 (in `docs/STATUS-archive.md`): the way to 1.0
   planned, the squirrel's hollow tree, the fairy's catch, the son's
   flight.
@@ -172,10 +172,10 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   1 short enough and is "no boost yet" clear; the scene at her first
   balcony (three flames, "The boost is yours!"); is one new thing a
   stretch the right pace or too slow for him; the wall and the trunks
-  bare at first; a good climb now about 3700 m and 14 minutes (one
-  number, `FLOW.refill`); the games further apart. His other faults
-  of the afternoon are not yet named: ask him. Do not call the
-  start "prologue" to him.
+  bare at first; the games further apart; with no boost from a
+  landing, are there lanterns enough, and should a head still pay
+  (`FLOW.chain`). His other faults of the afternoon are not yet
+  named: ask him. Do not call the start "prologue" to him.
 - **Not played since built**, Simon's to say after playing: the
   chain's "Boost full!" (the bots did not turn to heads: is it worth
   going for?); the fall card's moment
@@ -204,9 +204,10 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   budget raised to 100 MB on purpose (`atlas.mjs`); to slim (draw at
   art size from the start); only the iPhone Air was played and
   measured.
-- **The fall line's bounce in place**: on `master` coming back down
-  on what he bounced off is a fall; the branch above lets it hold
-  him (`FALL_LINE.last`). Simon's to say whether that feels right.
+- **The fall line is Simon's rule** (2026-12-15, played): what is
+  out of the picture holds nobody, the thing he just left included;
+  do not soften it again (a mercy for it was built and taken out the
+  same day).
 - **The element checks are of the climb as it was** (heights, the
   prologue): run once on the branch beside `master`, not brought up
   to date; `tools/checks/README.md` says which fail for what.

@@ -228,7 +228,7 @@ where the first life was lost, and what is off against its targets
 (the head of the file has them). `30 kid cautious 2000 3` is a
 beginner, `40 good bold 5000 3` a good player, `12 good bold 2000 inf`
 what is built whoever plays. `TUNE='{"journey":{"from":{"witch":
-108000}},"flow":{"refill":0.25},"fall":{"last":0}}'` before it tries
+108000}},"flow":{"refill":0.25},"fall":{"lip":24}}'` before it tries
 other numbers (`JOURNEY`, its `from`, `FLOW`, `FALL_LINE`).
 
 `node tools/firstclimb.mjs [runs] [skill] [policy] [seconds]` is the
@@ -260,8 +260,8 @@ minutes.
   life lost, as they were; `TUNE='{"flow":{"on":false}}'` is the endless
   tower without its casts and its budget, as it was,
   `TUNE='{"journey":{"on":false}}'` the endless tower with its scenery
-  and its creatures by the height, as it was; `TUNE='{"fall":{"last":0}}'` the fall
-  line without its mercy (what he bounced off last does not hold him under the picture's edge); `TUNE='{"flow":{"startBoost":null,"refill":[[50000,0.5],[300000,0.3],[400000,0.15]]}}'` the boost as it was before the quarter (full at the start, half a charge a landing to 500 m); `TUNE='{"spells":{"on":false}}'`
+  and its creatures by the height, as it was; `TUNE='{"flow":{"refill":0.25}}'` the boost a quarter of a charge
+  a landing, as it was until a landing gave nothing back (2026-12-15); `TUNE='{"flow":{"startBoost":null,"refill":[[50000,0.5],[300000,0.3],[400000,0.15]]}}'` the boost as it was before the quarter (full at the start, half a charge a landing to 500 m); `TUNE='{"spells":{"on":false}}'`
   the endless tower without the witch's spells, `{"spells":{"force":"frog"}}`
   (or `"son"`, `"fairy"`, `"squirrel"`) one at every balcony, `{"spells":{"at":[null,"son","son"]}}` the son
   at her second and third balcony (the report has a line for them); the bots go through
@@ -280,8 +280,8 @@ minutes.
   gave; `TUNE='{"flow":{"wave":null}}'` is the stretch as it was.)
   `TUNE='{"fall":{"on":false}}'` is the fall line as it was: what lay
   under the picture's bottom edge still held him until his head was
-  out of it (`config.js` FALL_LINE; `{"fall":{"lip":48}}` another
-  lip). The report counts the landings out of sight: held, by the old
+  out of it (`config.js` FALL_LINE; `{"fall":{"lip":24}}` the lip
+  under the edge that still held him until 2026-12-15, none now). The report counts the landings out of sight: held, by the old
   rule, and how deep; passed through, by the new.
 
 ## Which build this is

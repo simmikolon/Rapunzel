@@ -95,8 +95,12 @@ worktree of `master`, its server on another port, `GAME_URL=`):
   `wisp` (its count), `music` (the scissors' mood), and parts of
   `tips`, `spell`, `rocket` and `waves`.
 - **Fail for a rule changed on purpose:** `flow` (a death in the first
-  90 m ends no round any more: level 1 cannot be lost) and `fallline`
-  (what he bounced off last holds him again, `FALL_LINE.last`).
+  90 m ends no round any more: level 1 cannot be lost). `fallline`
+  failed for a rule that is gone again (what he bounced off last held
+  him, `FALL_LINE.last`); since then the lip under the edge is 0 and a
+  landing gives no boost (Simon, the same day), which the checks that
+  count a landing's charge or land at the very edge do not know yet:
+  not run again.
 - **Fail for the heights alone** (a creature's stretch, a balcony's
   height, which spell at which balcony, where the trees end and night
   falls): `apprentice`, `cast`, `catch`, `christmas` (night at
