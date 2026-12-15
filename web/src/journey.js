@@ -150,7 +150,11 @@ const WOODS = JOURNEY.woods, U = JOURNEY.upper, UPPER = { upper: true, at: U.at 
 for (const w of [...WOODS, Q]) w.zone = { name: w.name, mul: w.mul, wood: w.key };
 // The prologue of this round (px): JOURNEY.prologue in a round of the journey begun outside (world.js reset), else 0.
 let lawn = 0;
-export function setLawn(on) { lawn = on && JOURNEY.on ? JOURNEY.prologue || 0 : 0; }
+export function setLawn(on) { lawn = on && JOURNEY.on ? JOURNEY.prologue || 0 : 0; return lawn; }
+// (a world's own reading, set again at its every step and frame, world.js: another world, the opening story's or a
+// finale's, built in between, sets its own, none. Until 2026-12-15 it was set only at a round's reset, and in the
+// app, which tells the story at every start, the story's world had taken the prologue away from the round.)
+export function useLawn(px) { lawn = px || 0; }
 export const lawnAt = () => lawn;
 // The climb from where the woods begin: what grows with the height grows with this (0 in the prologue).
 export const fromLawn = (y) => (lawn ? Math.max(0, y - lawn) : y);

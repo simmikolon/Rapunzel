@@ -8,7 +8,7 @@
 // 1840 m (the ones of before moved up by it), the trees' end at the one after the forest, and each of the witch's
 // games one balcony later (none at the first two). With ?prologue=0 all as it was. And a picture of the prologue
 // and of the first wood.
-import { launch, GAME, OUT } from './lib.mjs';
+import { launch, begin, GAME, OUT } from './lib.mjs';
 const browser = await launch();
 const errors = [];
 let failed = 0;
@@ -97,6 +97,36 @@ const open = async (query) => {
     return { lawn: lawnAt(), wood: (woodAt(5000) || {}).key, tops: [0, 1, 2].map((i) => Math.round(topDue(i) / 100)), spell: spellAt(1) };
   });
   check('?prologue=0: the woods from the lawn, her balconies and the games where they were', t.lawn === 0 && t.wood === 'edge' && t.tops.join() === '250,600,1040' && t.spell === 'squirrel', t);
+  await page.close();
+}
+// As the app starts (it tells the opening story at every start, story.js STORY.again): the story's own world is
+// built first and sets its own reading of a height; the round must keep its quiet start all the same (until
+// 2026-12-15 the story's world took it away, journey.js useLawn). The story is skipped, PLAY and CLIMB, a few
+// seconds of the round, and what is laid below 270 m is looked at as the round lays it.
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${GAME}/?splash=0&fx=off&music=0`);
+  await page.evaluate(() => localStorage.setItem('bouncealot.web.v1', JSON.stringify({ origin: 1, story: 1, storyAt: Date.now(), ctl: 1, learned: 1 })));
+  await page.goto(`${GAME}/?story=1&fx=off&music=0`);
+  await page.waitForFunction(() => window.game && window.game.gfx && window.game.mode === 'intro', null, { timeout: 60000 });
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 40 && (await page.evaluate(() => window.game.mode)) !== 'title'; i++) { await page.mouse.click(195, 420); await page.waitForTimeout(500); }
+  const told = await page.evaluate(() => window.game.mode === 'title');
+  await page.waitForTimeout(400);
+  await begin(page, 40000);
+  await page.waitForTimeout(2500);
+  const r = await page.evaluate(async () => {
+    const w = window.game.world;
+    const { lawnAt } = await import('/src/journey.js');
+    w.update(1 / 120);      // (the round's own step: its reading is its own again, whatever else was built)
+    w.level.generateUpTo(27000 + 2000);
+    const low = {};
+    for (const e of w.enemies) if (e.y < 27000) low[e.kind] = (low[e.kind] || 0) + 1;
+    for (const k of w.pickups) if (k.y < 27000 && k.kind !== 'sun' && k.kind !== 'heart') { const n = k.kind === 'power' ? 'power:' + k.power : k.kind; low[n] = (low[n] || 0) + 1; }
+    return { lawn: lawnAt(), low };
+  });
+  check('as the app starts, the opening story told first: the round still has its quiet start, nobody and no power-up below 270 m', told && r.lawn === 27000 && Object.keys(r.low).length === 0, { told, ...r });
   await page.close();
 }
 // pictures: in the prologue, and in the first wood

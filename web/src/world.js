@@ -4,7 +4,7 @@ import { Particles } from './particles.js';
 import { Player, TONGUE } from './player.js';
 import { Platform, fallDist, GALLERY_X } from './platforms.js';
 import { cloudAmount, setScene, treeline } from './altitude.js';
-import { JOURNEY, SCENE, nameAt, setLawn, lawnAt, inPrologue } from './journey.js';
+import { JOURNEY, SCENE, nameAt, setLawn, useLawn, lawnAt, inPrologue } from './journey.js';
 import { Updraft } from './updraft.js';
 import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
@@ -131,7 +131,7 @@ export class World {
     this.place = placeOf(place);
     this.level.place = this.place;
     this.bg.setPlace(this.place);
-    setLawn(this.journey && this.place.name === 'outside');      // (the journey's quiet prologue, journey.js: in a round begun outside)
+    this.lawn = setLawn(this.journey && this.place.name === 'outside');      // (the journey's quiet prologue, journey.js: in a round begun outside; this world's own, set again at its every step and frame, as the scene is)
     setScene(this.scene);      // what a height is to the eye in this round (altitude.js): the endless tower's journey, or the height itself
     // Streams from one seed: the level geometry, the hearts (their timing
     // depends on the prince's state), the events (the witch), the
@@ -371,6 +371,7 @@ export class World {
   // ------------------------------------------------------------------ update
   update(dt) {
     setScene(this.scene);      // (this world's reading of a height: another world may have set its own since, altitude.js)
+    useLawn(this.lawn);        // (and its prologue, journey.js: the same)
     this.clock += dt;
     if (this.held) { this.updateHeld(dt); return; }      // the good fairy has him: time stands still
     this.time += dt;
@@ -2237,7 +2238,7 @@ export class World {
   // `g` is the renderer facade (gfx/renderer.js); everything is drawn in
   // screen coordinates, back to front, into the layer named by g.layer().
   draw(g) {
-    setScene(this.scene);
+    setScene(this.scene); useLawn(this.lawn);
     const cam = this.cam;
     if (this.hollowed) return this.drawHollow(g);      // (in the squirrel's tree: nothing of the tower is seen)
     g.layer('bg');

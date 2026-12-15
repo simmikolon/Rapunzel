@@ -11450,3 +11450,21 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   `build_site.sh`; `serve.py` answers for it from the checkout). The
   iOS scripts also touch `web/`, so that Xcode copies the folder
   reference again. Whether 1.0 keeps the line is for the release.
+- **2026-12-15: The quiet start kept in the app** (`fix/quiet-start-after-story`,
+  on `gameplay/boost-quarter`). Simon played the slow build on his
+  phone, the build line showing the right branch, and met everything
+  at once from the start: creatures, power-ups, lanterns. The fault:
+  the quiet start's height (`journey.js` lawn) was one value for the
+  whole game, set only when a round was reset; every other world (the
+  opening story's, how it began, the controls' scene, a finale) set its
+  own, none, when it was built. The app tells the opening story at
+  every start (`STORY.again.app` 0), after the round's world is built,
+  so in the app the round had no quiet start; a browser tells it once,
+  and every check opened the game with `?story=0`, so it was never
+  seen here. Now each world keeps its own and sets it again at its
+  every step and frame, as it does its scene (`useLawn`, `world.js`
+  update and draw). Reproduced in the browser with `?story=1`: below
+  270 m 3 spiders, 4 squirrels, 3 bats and 4 lanterns before, none
+  after; `prologue.mjs` has the app's start as a case of its own.
+  Lesson: a change to a round is checked on the path the app takes at
+  a start (the story told), not only by a helper's URL.
