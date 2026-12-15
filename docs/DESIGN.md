@@ -11581,9 +11581,13 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   and 39 of 40 bold first climbs (32 of 40), her first balcony
   reached in all 40 at 23 s (33 of 40 at 66 s); no card ever waited
   longer than the bot's own half second.
-  *The element checks of the climb as it was* are run once on the
-  branch and, where one fails, on `master` beside it: the comparison
-  is not through as this is written; its result goes into the
-  checks' README.
+  *The element checks of the climb as it was* were run once on the
+  branch and, where one failed, on `master` beside it (README, "As
+  of the table of levels"): 30 pass; `chain`, `gargoyle`, `wisp` and
+  `music` fail on `master` just the same; `flow` and `fallline` fail
+  for the two rules changed on purpose (level 1 cannot be lost, what
+  he bounced off last holds him); seventeen fail for the heights
+  alone and were not brought up to date. No fault of the branch's
+  was found among them.
   Seen in still pictures only; the scene at her first balcony too.
   Not played, not heard.

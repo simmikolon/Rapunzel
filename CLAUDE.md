@@ -275,7 +275,8 @@ which only copies the two folders together). The design document
   reached, and what is off against its targets (one new creature to a
   stretch, no step in the creatures' number, a first level nobody
   loses, a beginner at her second balcony, a good climb about
-  3500 m).
+  3500 m). A first climb's cards the same way: `node
+  tools/firstclimb.mjs 40 kid cautious 150`.
 - Checks before a push: `tools/checks/` (its README says what each one
   goes through, one row each). `tools/checks/identity.sh` runs the
   simulator on fixed seeds against the reports in

@@ -208,8 +208,8 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   on what he bounced off is a fall; the branch above lets it hold
   him (`FALL_LINE.last`). Simon's to say whether that feels right.
 - **The element checks are of the climb as it was** (heights, the
-  prologue): run once on the branch, not brought up to date;
-  `tools/checks/README.md` says which fail for that.
+  prologue): run once on the branch beside `master`, not brought up
+  to date; `tools/checks/README.md` says which fail for what.
 - **Checks that fail without a fault being known:** `wisp.mjs` at its
   count (every run); `lessons.mjs` at the ring about the crow (often);
   `magpie.mjs` by her nest (now and then); `rapunzel.mjs` at a lantern

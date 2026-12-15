@@ -74,3 +74,40 @@ see `CLAUDE.md`). A seed replays exactly, so two builds are compared on
 the same seeds; where a change sends runs down other paths (a door in the
 hall, say), one set of 120 runs is not enough and three sets (seed bases
 1, 1001 and 2001) are.
+
+## As of the table of levels (2026-12-15)
+
+The endless climb is built from one table of levels now
+(`web/src/journey.js`), and most element checks were written against
+the climb as it was: its heights, who stood where, the prologue. They
+were not brought up to date. Every check was run once on the branch
+and, where one failed, on `master` beside it (the same check from a
+worktree of `master`, its server on another port, `GAME_URL=`):
+
+- **Pass** (30): `atlas`, `bat`, `broom`, `chimney`, `cuckoo`, `edge`,
+  `endless`, `fairy`, `finale`, `gamecenter`, `gingerbread`, `guard`,
+  `hedgehog`, `lessons`, `origin`, `pogo`, `rooms`, `settings`, `snow`,
+  `sounds`, `splash`, `stages`, `starsprite`, `stats`, `story`,
+  `towers`, the three `treasury_*`, `witch`; and `levels` and
+  `identity.sh`, which are of the table.
+- **Fail on `master` just the same** (not of the table): `chain` (four
+  points, the chain's charges since the late climb), `gargoyle`,
+  `wisp` (its count), `music` (the scissors' mood), and parts of
+  `tips`, `spell`, `rocket` and `waves`.
+- **Fail for a rule changed on purpose:** `flow` (a death in the first
+  90 m ends no round any more: level 1 cannot be lost) and `fallline`
+  (what he bounced off last holds him again, `FALL_LINE.last`).
+- **Fail for the heights alone** (a creature's stretch, a balcony's
+  height, which spell at which balcony, where the trees end and night
+  falls): `apprentice`, `cast`, `catch`, `christmas` (night at
+  2400 m), `frog`, `gates`, `imp`, `journey`, `magpie`, `rapunzel`,
+  `rocket` (`?at=60` is under her first balcony now), `snapper` (5.4 to
+  100 m of its room, 5 allowed), `spell`, `squirrel`, `tips` (BOOST is
+  asked at her first balcony, not on the lawn), `visits`, `waves`.
+- `controls` failed once under load (tilt refused) and passes alone.
+
+Bring one up to date when its element is touched; until then
+`levels.mjs`, `tools/census.mjs` and `tools/firstclimb.mjs` are the
+measure of the climb. Run them two at a time at the most: a headless
+browser with software WebGL takes two cores, and fifty at once time
+out at the page's load.
