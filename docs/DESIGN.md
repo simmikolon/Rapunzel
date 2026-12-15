@@ -11256,3 +11256,51 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the flames with part of a charge; to try on the phone: whether the
   boost feels short above 1000 m, whether a chain's "Boost full!" is
   seen and worth going for, and where a good climb ends now.
+- **2026-12-15: A first climb tells all its cards, and a fifth:
+  FALLING? BOOST!** (`element/hints-complete`, point 5 of
+  `docs/plans/launch.md`, B4). Simon chose both (2026-12-15), after the
+  endless climb was measured: the beginner's bot lost its lives with
+  two or three charges in hand (of 64 lives lost, 53 had two or three
+  charges 1.5 s before, 16 had boosted in the 2 s before), and no card
+  said that a boost saves a fall. Now FALLING? BOOST! comes once BOOST
+  is passed, as he falls (500 px/s or more) with a charge to
+  spend and nothing under him in the picture to land on, within 60 px
+  of his body to either side, a creature to come down on counted:
+  time stands still while his feet are still 330 px over the
+  picture's lower edge at the most, the hand on the flame's button,
+  and his press is the boost that saves him; a boost of his own in a
+  fall is it (`TIPS.fall`, `tips.js` falling). It does not wait for
+  the last card's gap (a fall is over by then). A device that has
+  passed the four is not told it (it has learned): Simon sees it with
+  `?tutorial=1`, or in the app's debug build with `-gameQuery
+  "tutorial=1"`. And the moments of BOOST THROUGH ENEMIES and BOUNCE
+  ON ENEMIES are laid while each is due (`level.js` layTip,
+  `TIPS.lay`): every 4.5 m up to 300 m, outside and not in a room or a
+  spell, a slow crow (150 px/s) flying to and fro over a row once
+  BOOST is passed, a squirrel on a branch once BOOST THROUGH ENEMIES
+  is; where the budget has let somebody stand in that row, the lesson
+  stands in its place (the last of them), else the budget pays for it
+  as for a room's own. A spider under the branch nearest the middle
+  was tried first: 32 of 40. The simulator is no taught device, so its
+  rows are as they were (`identity.sh` the same five). Measured with a
+  beginner's bot in the game (it steers to the nearest thing in a
+  bounce's reach and boosts only when a card or the good fairy asks;
+  40 first climbs, 150 s at the most, `?tutorial=1`), before and
+  after: all four passed in 21 and 36 to 37 of 40, at a median of
+  42.6 and 33 s, 146 and 114 to 124 m; BOOST THROUGH ENEMIES asked in
+  25 and 37, BOUNCE ON ENEMIES done in 36 and 37 to 38 (asked in 12
+  and 18 to 20: he comes down on one by himself first); FALLING?
+  BOOST! asked in 32 to 36, at a median of 27 s and 101 m; all five in
+  33 to 36. The climbs' heights in those 150 s: mean 225 and 211 to
+  217 m, 18 and 14 to 19 of the 40 ended before. The climbs that miss
+  one are the bot's: STEER passed late (at 110 m in one), a room
+  behind a door, three lives lost by 122 m. `tips.mjs` has the card
+  (three points: it comes and time stands still, its card and
+  nothing moving, the press that saves him); it fails, as on
+  `master`, at "asked for three times in vain" (he falls out of the
+  picture first since the fall line) and now and then at BOOST (he
+  falls out before it, by chance, on `master` as well). Seen in a
+  still picture: the card over a fall, in a phone's window. To try on
+  the phone (with `?tutorial=1`): whether the card comes early
+  enough, whether "FALLING? BOOST!" is clear, and the crow and the
+  squirrel laid for the other two.

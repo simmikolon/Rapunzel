@@ -165,7 +165,7 @@ const rowValue = (row, t) => (row.dur > 0 ? row.n * clamp((t - row.from) / row.d
 // A first climb's hints (tips.js), as their card says them (drawTip): the word for each, how it is done by how
 // this player steers and boosts, what the card says when it has been done; where the card is and how big.
 const TIP = {
-  word: { steer: 'STEER', boost: 'BOOST', punch: 'BOOST THROUGH ENEMIES', pogo: 'BOUNCE ON ENEMIES', rocket: 'ROCKET', tongue: 'TONGUE', catch: 'CATCH HIM', leap: 'LEAP' },      // (`rocket`, `tongue`, `catch`, `leap`: the witch's spell, spells.js: Lord Springalot climbs, or he as a frog, or the good fairy catches him asleep, or the squirrel runs up its tree with him)
+  word: { steer: 'STEER', boost: 'BOOST', fall: 'FALLING? BOOST!', punch: 'BOOST THROUGH ENEMIES', pogo: 'BOUNCE ON ENEMIES', rocket: 'ROCKET', tongue: 'TONGUE', catch: 'CATCH HIM', leap: 'LEAP' },      // (`rocket`, `tongue`, `catch`, `leap`: the witch's spell, spells.js: Lord Springalot climbs, or he as a frog, or the good fairy catches him asleep, or the squirrel runs up its tree with him)
   side: 'hold a side of the screen', swipe: 'slide your finger', tilt: 'lean your phone', keys: 'hold an arrow key',
   flame: 'tap the flame', space: 'press space', holdFlame: 'hold the flame', holdSpace: 'hold space', anywhere: 'tap to leap across',
   land: 'come down on top of them', done: "That's it!", go: 'tap to go on', goKey: 'space to go on',

@@ -15,6 +15,7 @@ import { layLessons, LESSONS, BOUNCE_REACH } from './lessons.js';
 import { TILE_H } from './art/tiles.js';
 import { FLOW } from './flow.js';
 import { SPELLS, spellAt } from './spells.js';
+import { TIPS } from './tips.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
 // one or two platforms picked from fixed slots: a branch on the left tree,
@@ -608,6 +609,7 @@ export class Level {
     this.lastSnapRow = -9;       // row index of the last snapping plant
     this.lastPower = null;       // the kind of the last power-up (never twice in a row)
     this.casts = new Map();      // the endless tower's stretches so far and their casts (castOf)
+    this.tipNext = 0;            // a first climb's lesson is laid in no row under this (layTip)
     this.bank = 0;               // its budget: what is saved up for creatures (flowAdmit; one costs 1)
     this.flowStretch = -1;       // the stretch the budget was last counted in (a new one: its lead's first is certain)
     this.flowMet = false;        // whether that stretch's lead has stood yet (until then nobody else does)
@@ -1396,6 +1398,25 @@ export class Level {
     return 'normal';
   }
 
+  // A first climb's hints (tips.js `lay`): while BOOST THROUGH ENEMIES is due (BOOST passed), a slow crow flies to
+  // and fro over a row now and then, which comes over him at the top of a bounce; while BOUNCE ON ENEMIES is due
+  // (BOOST THROUGH ENEMIES passed or asked), a squirrel runs on one, which he comes down on. Outside, below `top`;
+  // in a row where the budget has let somebody stand, in that one's place (the last of them), else paid for out of
+  // the budget as a room's own are (makeRow). Returns what it costs the budget (0 or 1). Nobody is taught in the
+  // simulator: its rows are as they were.
+  layTip(y, gap, platforms, n0) {
+    const w = this.world, L = TIPS.lay;
+    if (!w.hinting || this.place.inside || this.visit || this.spell || y > L.top || y < this.tipNext) return 0;
+    const done = w.tips.done || {}, asked = w.tips.asked;
+    const due = !done.boost ? null : !done.punch ? 'punch' : !done.pogo ? 'pogo' : null;
+    if (!due) return 0;
+    const stood = w.enemies.length > n0 ? w.enemies.pop() : null;      // (the last the budget let stand: the lesson stands in its place)
+    if (due === 'punch') { const r = this.child(); w.enemies.push(new Crow(r.range(-160, 160), y + gap * 0.55, r.sign(), L.crow, 0, r)); }
+    else if (!this.spawnSquirrel(platforms)) { if (stood) w.enemies.push(stood); return 0; }
+    this.tipNext = y + L.every;
+    return stood ? 0 : 1;
+  }
+
   // A squirrel on a healthy branch of this row, somewhere along it. Only
   // normal and long branches have room for a patrol; long ones first.
   spawnSquirrel(platforms) {
@@ -1788,7 +1809,7 @@ export class Level {
     // The endless tower's budget says who of them stands (flow.js).
     if (this.flow) {
       this.flowAdmit(y, n0, P, platforms.filter((p) => p.cloud === 'storm').length);
-      const own = !FLOW.heap || this.flowNear.length < FLOW.heap ? this.residents(y, platforms, solid, P) : 0;      // (a room's own too: not onto a heap)
+      const own = (!FLOW.heap || this.flowNear.length < FLOW.heap ? this.residents(y, platforms, solid, P) : 0) + this.layTip(y, gap, platforms, n0);      // (a room's own too: not onto a heap; and a first climb's lesson, tips.js)
       for (let i = 0; i < own; i++) this.flowNear.push(y);
       this.bank = Math.max(-1, this.bank - own);
     }
