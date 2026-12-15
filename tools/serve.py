@@ -13,8 +13,23 @@ with `Cache-Control: no-store`.
 """
 import functools
 import http.server
+import json
 import os
+import subprocess
 import sys
+
+WEB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web'))
+
+
+def local_build():
+    def git(*a):
+        try:
+            return subprocess.run(['git', *a], cwd=WEB, capture_output=True, text=True, timeout=5).stdout.strip()
+        except Exception:
+            return ''
+    dirty = any(l and not l.endswith('web/build.json') for l in git('status', '--porcelain', '--', '.').splitlines())
+    return {'branch': git('rev-parse', '--abbrev-ref', 'HEAD') or '?', 'commit': git('rev-parse', '--short=7', 'HEAD') or '?',
+            'dirty': dirty, 'version': '', 'number': '', 'built': 'local'}
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -36,6 +51,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 finally:
                     self.directory = saved
         return super().translate_path(path)
+
+    def do_GET(self):
+        # which build this is (web/src/build.js shows it on the title): a stamped web/build.json if there is
+        # one, else the checkout as it is now, said to be local
+        bare = self.path.split('?', 1)[0]
+        if bare in ('/build.json', '/play/build.json') and not os.path.exists(os.path.join(WEB, 'build.json')):
+            body = json.dumps(local_build()).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
 
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store')

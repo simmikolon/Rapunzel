@@ -12,6 +12,10 @@
 set -e
 cd "$(dirname "$0")/.."
 DEVICE="${1:-Simmi}"
+# which build this is, shown on the title (web/src/build.js); and web/ touched, so that Xcode copies the
+# folder again (it is a folder reference: a change deep inside it alone is not always seen)
+sh tools/stamp_build.sh web/build.json app
+touch web
 [ $# -gt 0 ] && shift
 xcodebuild -project ios/SirBouncealot.xcodeproj -scheme SirBouncealot -configuration Debug \
   -destination "platform=iOS,name=$DEVICE" -derivedDataPath ios/DerivedData \

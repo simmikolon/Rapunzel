@@ -59,6 +59,16 @@ newer), pick the iPhone and press Run. Either way the project references
 `../web` as a folder, so the checkout you have is what runs on the phone:
 switch branches, run again.
 
+Which build is on the phone is written small at the foot of the title:
+the branch, the commit (a `+` after it: with changes not committed), the
+build number and when it was built (`web/src/build.js`, from
+`web/build.json`, which `tools/stamp_build.sh` writes and git ignores).
+`tools/ios_run.sh` and `tools/ios_upload.sh` write it and touch `web/`,
+so that Xcode copies the folder again (a folder reference: a change
+deep inside it alone is not always copied). With Xcode's Run, write it
+first: `sh tools/stamp_build.sh web/build.json app`; a line that names
+the wrong branch, or an old time, is a stale copy.
+
 From the command line (Simulator):
 
 ```sh

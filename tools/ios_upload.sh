@@ -39,6 +39,8 @@ BUILD=$(sed -n 's/^CURRENT_PROJECT_VERSION *= *//p' ios/Version.xcconfig)
 ARCHIVE="$HOME/Library/Developer/Xcode/Archives/$(date +%Y-%m-%d)/SirBouncealot $VERSION ($BUILD) $(date +%H.%M).xcarchive"
 EXPORT="ios/build/$VERSION-$BUILD"
 OPTIONS=ios/ExportOptions.plist
+sh tools/stamp_build.sh web/build.json app      # (shown on the title, web/src/build.js)
+touch web
 echo "Sir Bouncealot $VERSION ($BUILD) from $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD)"
 
 xcodebuild -project ios/SirBouncealot.xcodeproj -scheme SirBouncealot -configuration Release \

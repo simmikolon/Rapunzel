@@ -6,6 +6,9 @@ ios/**/*.xcuserstate
 ios/DerivedData/
 ios/build/
 
+# Which build this is (tools/stamp_build.sh), written when the app or the site is built
+web/build.json
+
 # The deployed site, put together by tools/build_site.sh
 dist/
 

@@ -344,6 +344,7 @@ export class World {
     this.phase = 'play'; this.count = 0; this.countT = 0;
     this.showoff = null; this.showoffPending = false; this.player.flip = 0;
     this.player.maxY = this.player.y;    // the hops on the lawn were not a climb
+    if (this.flow && FLOW.startBoost != null) { this.player.boost = FLOW.startBoost; this.tips.boostWas = null; }      // (and gave no boost: the endless tower begins with it as flow.js says; the hints are not to take it for a boost of his)
     this.player.launch();
     this.audio.start();
     this.audio.neigh(this.player.fig.neigh, 0.3);

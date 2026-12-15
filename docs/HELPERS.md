@@ -228,7 +228,7 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   tower without its casts and its budget, as it was,
   `TUNE='{"journey":{"on":false}}'` the endless tower with its scenery
   and its creatures by the height, as it was; `TUNE='{"journey":{"prologue":0}}'` the
-  endless tower without its quiet prologue (the woods from the lawn); `TUNE='{"spells":{"on":false}}'`
+  endless tower without its quiet prologue (the woods from the lawn); `TUNE='{"flow":{"startBoost":null,"refill":[[50000,0.5],[300000,0.3],[400000,0.15]]}}'` the boost as it was before the quarter (full at the start, half a charge a landing to 500 m); `TUNE='{"spells":{"on":false}}'`
   the endless tower without the witch's spells, `{"spells":{"force":"frog"}}`
   (or `"son"`, `"fairy"`, `"squirrel"`) one at every balcony, `{"spells":{"at":[null,"son","son"]}}` the son
   at her second and third balcony (the report has a line for them); the bots go through
@@ -250,3 +250,14 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   out of it (`config.js` FALL_LINE; `{"fall":{"lip":48}}` another
   lip). The report counts the landings out of sight: held, by the old
   rule, and how deep; passed through, by the new.
+
+## Which build this is
+
+The title's foot says which build runs (`web/src/build.js`): the
+branch, the commit (`+`: with changes in `web/` not committed), the
+app's build number and when it was built. `tools/stamp_build.sh`
+writes `web/build.json` (not committed); `tools/ios_run.sh`,
+`tools/ios_upload.sh` (with `app`: the build number) and
+`tools/build_site.sh` (into `dist/play/`, the branch and commit from
+Vercel's variables) call it; `tools/serve.py` answers for it from the
+checkout, said to be `local`. Without the file the line is not drawn.

@@ -198,7 +198,8 @@ through on a phone.
 A branch each, as always:
 
 1. `release/first-minute`: the opening story once, PLAY straight into
-   the climb, the keys and `web/dev` out of a release build.
+   the climb, the keys and `web/dev` out of a release build (and the
+   build's line at the title's foot, `web/src/build.js`, kept or not).
 2. ~~`gameplay/three-lives`~~ (done): at most three lives, a life from Rapunzel
    only for full hearts (A10); measured with the simulator.
 3. ~~`gameplay/fall-line`: a fall as soon as he is out of the picture
