@@ -8,7 +8,7 @@ import {
 } from './config.js';
 import { approach, clamp, lerp, moveToward, sign, easeInOutCubic, TAU } from './util.js';
 import { rainbow, POWER_FX } from './powerups.js';
-import { FLOW } from './flow.js';
+import { FLOW, refillAt } from './flow.js';
 
 // Who is played. The prince and Lord Springalot climb the same tower with
 // the same jump; what differs is the master ability: the prince's boost is
@@ -620,7 +620,7 @@ export class Player {
     this.sx = 1.3; this.sy = 0.7;
     this.combo = platform.kind === 'ground' ? 0 : this.combo + 1;
     this.chain = 0;
-    this.boost = clamp(this.boost + (this.world.spell ? this.world.spell.S.refill : BOOST_REFILL_PER_LANDING), 0, BOOST_CHARGES);      // (under the witch's spell as the spell says: the son's tank is full with every landing, spells.js)
+    this.boost = clamp(this.boost + (this.world.spell ? this.world.spell.S.refill : this.world.flow && FLOW.refill != null ? refillAt(this.y) : BOOST_REFILL_PER_LANDING), 0, BOOST_CHARGES);      // (under the witch's spell as the spell says: the son's tank is full with every landing, spells.js; in the endless tower as flow.js says)
     this.world.onPlayerLand(this, platform);
   }
 

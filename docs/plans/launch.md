@@ -203,9 +203,12 @@ A branch each, as always:
    only for full hearts (A10); measured with the simulator.
 3. ~~`gameplay/fall-line`: a fall as soon as he is out of the picture
    (A11); measured.~~ Built on `gameplay/fall-line` (2026-12-14).
-4. `gameplay/late-climb`: measured after the two above; harder from
+4. ~~`gameplay/late-climb`: measured after the two above; harder from
    about 2000 m if a good climb still hardly ends, the four games in
-   turn beyond her sixth balcony.
+   turn beyond her sixth balcony.~~ Built on `gameplay/late-climb`
+   (2026-12-15): the boost scarcer from 500 m, chains of heads pay it
+   back, a good bold climb's median 3402 to about 2950 m (Simon's
+   3000 m); the frog and the fairy in turn beyond her sixth.
 5. `element/hints-complete`: a first climb that tells all four cards
    (B4).
 6. `element/wall-growth`: what grows on the wall counted and shared
@@ -364,7 +367,7 @@ and check, when it is done, and a prompt to start the session with.
 - **Prompt:** "Build point 3 of the handoffs in `docs/plans/launch.md`
   (`gameplay/fall-line`). Ask me the question there first."
 
-### 4. `gameplay/late-climb` (A4, A5)
+### 4. ~~`gameplay/late-climb` (A4, A5)~~ built, 2026-12-15
 
 - **Goal:** a good climb ends at some point, and what comes late is not
   the same thing again and again.

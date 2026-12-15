@@ -170,8 +170,20 @@ export const FLOW = {
   // besides (a pogo's and a boost's alike), a sun for every link after the first, `suns` at the most, a rising
   // note, and the pogo throws him higher: `vy` px/s off the first, the second, the third and every further one
   // (1500 as it was off any; a landing's jump is 1650). A creature is a link once (a flock's backs and a broom that
-  // gets up again are no well of boost and suns). null: no chains, a pogo as it was
-  chain: { boost: 0.5, more: 0.5, suns: 3, vy: [1500, 1650, 1800] },
+  // gets up again are no well of boost and suns). Only a head pays (`heads`; Simon's choice, 2026-12-15, with the
+  // boost made scarce, `refill`): `more` comes with a link come down on and not with one boosted through, and the
+  // `fill`th link come down on fills the boost (0: never; `heads` false: a boost through pays `more` as well, as it
+  // was). null: no chains, a pogo as it was
+  chain: { boost: 0.5, more: 1, fill: 3, heads: true, suns: 3, vy: [1500, 1650, 1800] },
+  // the boost a landing gives back in the endless tower (Simon's choice, 2026-12-15): measured (the bots, three lives),
+  // all three charges were there 70 % of the time, the good one's and the beginner's alike, so the boost through
+  // was the answer to everybody: the bold good climb went twice as far as the cautious one, with half the hits, and
+  // ended only at the simulator's 15 minutes in a quarter of the runs. Less of it at a landing ends a good climb at
+  // some point and leaves a beginner's as it was; heads pay it back (`chain`). null: config.js
+  // BOOST_REFILL_PER_LANDING (half a charge), as it was; the towers' stages keep that. A number, or [px, charge]
+  // points with straight lines between them: half a charge up to 500 m (a beginner's climb, which hardly gets past
+  // it, as it was), less and less from there; past the last point its charge
+  refill: [[50000, 0.5], [300000, 0.3], [400000, 0.15]],
   // an edge that forgives (world.js collide): coming down past the end of something to land on by no more than
   // `reach` px, he lands on its end all the same (set onto it, with a puff of dust). 0: he lands only where his
   // body is over it, as it was
@@ -200,6 +212,15 @@ export const FLOW = {
   // `shield`: seconds nothing touches him then. null: the tower has no top, as it was
   top: { first: 25000, gap: 35000, more: 9000, shown: 110, doorGap: 270, late: 1500, life: 1, lives: 3, full: true, suns: 10, shield: 2 },
 };
+
+// What a landing gives back of the boost at height y in the endless tower (`refill`), or null where config.js says.
+export function refillAt(y) {
+  const r = FLOW.refill;
+  if (r == null || typeof r === 'number') return r;
+  if (y <= r[0][0]) return r[0][1];
+  for (let i = 1; i < r.length; i++) if (y < r[i][0]) { const [y0, a] = r[i - 1], [y1, b] = r[i]; return a + (b - a) * (y - y0) / (y1 - y0); }
+  return r[r.length - 1][1];
+}
 
 // ?flow=0 (read here and not with the other helpers in dev.js: the world's first rows are built before those are read)
 if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) FLOW.on = false;
