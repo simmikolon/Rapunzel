@@ -55,7 +55,7 @@ export const TIPS = {
   fall: { hold: true, vy: -500, low: 330, wide: 60 },            // px/s he falls at the least; px of the picture under his feet still (he is asked here, while he is well in it); px beside his body a thing to land on still counts as under him (he steers)
   who: { crow: 1, spider: 1, squirrel: 1 },                      // whose meeting is a lesson (the others have rules of their own, and a bat on its way is too quick to promise)
   // the creatures laid for them in a first climb (level.js layTip): one every `every` px while the card is due, up
-  // to `top` px (Simon, 2026-12-15: a first climb tells all the cards; by a beginner's bot in 40 first climbs, as
+  // to `top` px above the journey's prologue, where the crow and the spider come in (journey.js; Simon, 2026-12-15: a first climb tells all the cards; by a beginner's bot in 40 first climbs, as
   // the moments came by themselves, BOOST THROUGH ENEMIES was asked in 25 and BOUNCE ON ENEMIES in 12); `crow`: the
   // pace of the crow laid for the boost through, px/s (130 to 190 on the lawn)
   lay: { every: 450, top: 30000, crow: 150 },

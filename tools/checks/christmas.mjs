@@ -20,7 +20,7 @@ const errors = [];
 async function visit(query, { begin = false, shot = null, time = null } = {}) {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2 });
   page.on('pageerror', (e) => errors.push(`${query}: ${e.message}`));
-  await page.goto(`${GAME}/?fx=off&story=0&${query}`);
+  await page.goto(`${GAME}/?fx=off&story=0&prologue=0&${query}`);
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
   if (begin) { await page.keyboard.press('Space'); await page.waitForFunction(() => window.game.mode === 'playing', null, { timeout: 15000 }); }
   await page.waitForTimeout(600);

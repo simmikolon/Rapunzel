@@ -96,11 +96,15 @@ which only copies the two folders together). The design document
   down on and what a hit does to his jump, chains, an edge that
   forgives, `FLOW`; the towers' stages keep the old rules); `journey.js`
   what a height of the endless tower is to the eye and who lives there
-  (twelve woods of 90 m before the sky, each a row of a table: its sky
+  (a quiet prologue from the lawn to Rapunzel's first balcony, 270 m,
+  in every climb: nobody, no power-up, no lantern, no door, no
+  weather, one wall; above it every height-rule counts from its end,
+  `fromLawn`, and the power-ups come one at a time, `level.js`
+  POWER_FROM; then twelve woods of 90 m before the sky, each a row of a table: its sky
   and light, trees, fog, leaves, lights, who lives in it and who comes
   into the tower with it, its weather, its wall; one goes over into the
   next in a stretch's rest and its name is said; above them the tower of
-  old at a slower pace, the trees' end at 1605 m; `JOURNEY`, `SCENE`,
+  old at a slower pace, the trees' end at 1875 m; `JOURNEY`, `SCENE`,
   which `altitude.js` reads a height through, setScene; a tower's stage
   knows none of it); `player.js` (who is played: the prince with his
   boost, Lord Springalot with his rocket; `FIGURES`), `chimney.js` (a hidden
@@ -114,7 +118,8 @@ which only copies the two folders together). The design document
   trick does not wear off and somebody else climbs a sub-stage of its
   own up to a balcony of hers; which at which balcony is `SPELLS.at`:
   the squirrel at her second, the son at her third, the frog at her
-  fourth, the fairy at her sixth;
+  fourth, the fairy at her sixth, counted above the prologue (one
+  balcony later each in a climb: `spellAt`);
   `frog`, he stays a frog, whose boost is his tongue, which pulls him
   up to the next row, a sub-stage of 180 m laid for it with lily
   pads, its weather rolled each time (rain, the golden hour, or the
@@ -226,7 +231,8 @@ which only copies the two folders together). The design document
   `?spawn=star`, `?at=150&spawn=gate`); `?place=inside|outside`,
   `?room=kitchen`, `?visit=kitchen`, `?wood=mist`; `?at=240` is under
   Rapunzel's first balcony on the way (`&reached=3`, `&trick=frog`),
-  `?at=600&reached=1` under her second (the squirrel's spell),
+  `?at=850&reached=2` under her third (the squirrel's spell),
+  `?prologue=0` the endless tower without its prologue,
   `?spell=frog|son|fairy|squirrel|0`, `?rapunzel=0`; `?weather=`,
   `?season=christmas`, `?storm=8`; `?flow=0`, `?journey=0` the endless
   tower as it was; `?lives=1|5|inf`; `?who=lord`; `?dev=1` altitude,

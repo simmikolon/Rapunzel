@@ -33,6 +33,7 @@
 // change who climbs; `Chase` is the round's live state, the bubble ahead of him if the spell has one, and the
 // card that says what the boost is now (`Catch`: the fairy's cushion, which is played); finale.js shows the cast
 // and the rescue (`spell`, `rescue`).
+import { lawnAt } from './journey.js';
 import { W, H, SAFE, PLAYER_H, GRAVITY, JUMP_VY, MOVE_SPEED, MOVE_ACCEL, MOVE_DECEL, TILT_SPEED, INVULNERABLE_TIME } from './config.js';
 import { clamp, easeOutBack, moveToward } from './util.js';
 import { speech } from './speech.js';
@@ -298,6 +299,8 @@ if (typeof location !== 'undefined') {      // (read here, as flow.js reads its 
 export const spellAt = (i) => {
   if (!SPELLS.on) return null;
   if (SPELLS.force) return SPELLS.force;
+  // (under the journey's prologue her first balcony is its own, and each game stays at its place in the story: one later)
+  if (lawnAt()) { if (i === 0) return null; i -= 1; }
   const A = SPELLS.at, k = i - (A.length - 1);
   return i < A.length ? A[i] || null : k % SPELLS.every === 0 ? SPELLS.order[(k / SPELLS.every - 1) % SPELLS.order.length] : null;
 };

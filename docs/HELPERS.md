@@ -48,8 +48,8 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   `level.js` VISITS, `flow.js` `visit`: the door at about 150 m leads into
   it, and it ends with a door out 80 to 170 m higher);
   `?at=240` starts the endless tower under Rapunzel's first balcony on
-  the way (at about 260 m; the next ones at about 620, 1070, 1610 m:
-  `?at=600`, `?at=1040`), `&reached=3` is a climb in which he has
+  the way (at about 260 m, the prologue's end; the next ones at about
+  530, 890, 1335, 1875 m: `?at=510`, `?at=850`, `?at=1290`), `&reached=3` is a climb in which he has
   reached her three times already (the witch as angry), `&trick=frog`
   her trick (`flow.js` `top`, `finale.js` `again`); `?rapunzel=0` is
   the endless tower without her balconies on the way (to compare, and
@@ -59,11 +59,15 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   to Rapunzel's kiss), `?at=240&spell=son` the other one (her bubble
   floats away with the prince, Lord Springalot flies after it through
   the trees' boughs; only where trees stand, so at none of her
-  balconies above 1100 m); in a climb the squirrel comes at her
-  second balcony (`?at=600&reached=1`), the son at her third
-  (`?at=1040&reached=2`), among the birches, the frog at her fourth
-  (`?at=1560&reached=3`), the first above the trees, the fairy at
-  her sixth (`?at=2900&reached=5`), under the night sky;
+  balconies above 1370 m); in a climb the squirrel comes at her
+  third balcony (`?at=850&reached=2`), the son at her fourth
+  (`?at=1290&reached=3`), among the birches, the frog at her fifth
+  (`?at=1820&reached=4`), the first above the trees, the fairy at
+  her seventh (`?at=3150&reached=6`), under the night sky (since
+  2026-12-15, the prologue: one balcony later each);
+  `?prologue=0` is the endless tower without its quiet prologue: the
+  woods from the lawn, her balconies and the games where they were
+  (`web/src/journey.js` `prologue`);
   `?at=240&spell=fairy` casts the third one at every balcony (the
   prince asleep, Lady Sparkalot under him with her cushion);
   `?at=240&spell=squirrel` the fourth (the prince an acorn, the
@@ -223,7 +227,8 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   life lost, as they were; `TUNE='{"flow":{"on":false}}'` is the endless
   tower without its casts and its budget, as it was,
   `TUNE='{"journey":{"on":false}}'` the endless tower with its scenery
-  and its creatures by the height, as it was; `TUNE='{"spells":{"on":false}}'`
+  and its creatures by the height, as it was; `TUNE='{"journey":{"prologue":0}}'` the
+  endless tower without its quiet prologue (the woods from the lawn); `TUNE='{"spells":{"on":false}}'`
   the endless tower without the witch's spells, `{"spells":{"force":"frog"}}`
   (or `"son"`, `"fairy"`, `"squirrel"`) one at every balcony, `{"spells":{"at":[null,"son","son"]}}` the son
   at her second and third balcony (the report has a line for them); the bots go through

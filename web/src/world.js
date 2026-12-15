@@ -4,7 +4,7 @@ import { Particles } from './particles.js';
 import { Player, TONGUE } from './player.js';
 import { Platform, fallDist, GALLERY_X } from './platforms.js';
 import { cloudAmount, setScene, treeline } from './altitude.js';
-import { JOURNEY, SCENE, nameAt } from './journey.js';
+import { JOURNEY, SCENE, nameAt, setLawn, lawnAt, inPrologue } from './journey.js';
 import { Updraft } from './updraft.js';
 import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
@@ -131,6 +131,7 @@ export class World {
     this.place = placeOf(place);
     this.level.place = this.place;
     this.bg.setPlace(this.place);
+    setLawn(this.journey && this.place.name === 'outside');      // (the journey's quiet prologue, journey.js: in a round begun outside)
     setScene(this.scene);      // what a height is to the eye in this round (altitude.js): the endless tower's journey, or the height itself
     // Streams from one seed: the level geometry, the hearts (their timing
     // depends on the prince's state), the events (the witch), the
@@ -207,7 +208,7 @@ export class World {
     this.woodDepth = WOOD.depth;
     if (WOOD.endless) { const r = new RNG(seed == null ? undefined : hash(seed + 14)), from = r.range(WOOD.from[0], WOOD.from[1]); this.woodSpan = { from, to: from + r.range(WOOD.len[0], WOOD.len[1]) }; }
     // (the journey's dark wood, journey.js: the climb of the stretch that is it, and only as dark as it says)
-    if (this.journey) { const k = JOURNEY.woods.findIndex((w) => w.dark), L = JOURNEY.stretch; if (k >= 0) { this.woodSpan = { from: k * L + WOOD.span[0], to: (k + 1) * L - JOURNEY.rest - WOOD.span[1] }; this.woodDepth = JOURNEY.woods[k].dark; } }
+    if (this.journey) { const k = JOURNEY.woods.findIndex((w) => w.dark), L = JOURNEY.stretch; if (k >= 0) { this.woodSpan = { from: lawnAt() + k * L + WOOD.span[0], to: lawnAt() + (k + 1) * L - JOURNEY.rest - WOOD.span[1] }; this.woodDepth = JOURNEY.woods[k].dark; } }
     this.setWood();
     if (this.journey && this.bg.wood) this.bg.wood.said = true;      // (its name is said as every wood's is)
     // the weather (weather.js): its fronts in the endless tower and its gusts come from the round's seed
@@ -221,7 +222,7 @@ export class World {
     this.bg.weather.want(this.weatherKind(), true);
     this.suns = 0;
     this.stomps = 0;
-    this.nextWitchY = this.journey ? JOURNEY.witchFrom : this.flow ? FLOW.witchFrom : 12000;      // (the endless tower: a stretch later, flow.js; on its journey after Rapunzel's first balcony, journey.js)
+    this.nextWitchY = this.journey ? lawnAt() + JOURNEY.witchFrom : this.flow ? FLOW.witchFrom : 12000;      // (the endless tower: a stretch later, flow.js; on its journey after Rapunzel's first balcony, journey.js)
     this.nextStorkY = treeline() + 1000;      // storks cross the sky every 1200 to 2000 px of climb
     this.woodName = null;         // the wood he is in on the endless tower's journey (events() says its name when it changes)
     this.nextMilestone = 100;
@@ -309,6 +310,7 @@ export class World {
   // waited out. (In stages the storm belongs to the stage instead, by how far he has climbed in it.)
   stepStorm(dt) {
     if (this.route || !this.started || this.over) return;
+    if (inPrologue(this.player.maxY)) return;      // (the journey's prologue has no storm: its clock begins above it)
     const c = this.stormClock;
     c.t += dt;
     if (c.t < c.dur) return;
@@ -1527,6 +1529,8 @@ export class World {
     const G = this.level.gifts;
     while (G.length && G[0].y + 96 < this.cam.top) {
       const g = G.shift(), r = this.level.rngHearts;
+      // (in the journey's prologue nothing is given but a missing heart: no lantern, journey.js)
+      if (this.player.hearts >= MAX_HEARTS && inPrologue(g.y)) continue;
       const k = this.player.hearts < MAX_HEARTS ? new Heart(g.x, g.y + 96, r) : new Lantern(g.x, g.y + 100, r);
       if (k.kind === 'lantern') k.vy = 0;
       else this.level.rowsSinceHeart = 0;
