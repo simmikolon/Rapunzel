@@ -11359,3 +11359,58 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   1397 m, 16 of 115 flasks hit) and `outside_sky` (2123 m) set anew
   for the three together; `inside_good` as late-climb set it, the
   kids' the same.
+- **2026-12-15: The game builds up slowly: a prologue**
+  (`gameplay/slow-build`). Simon, having played: at first the climb
+  to her first balcony was easy and quiet (the old first tower: no
+  power-ups, no creatures, one wall that never changed, 200 to 250 m),
+  and the game built up from there; now everything comes at once
+  ("das Spiel muss sich langsam aufbauen ... sonst haben wir nachher
+  kein Material mehr, was wir zeigen können"). Nothing was lost in a
+  merge: the towers left the menu on 2026-12-08, and the journey's
+  woods began at the lawn, crow and spider from the start, power-ups
+  from 15 m, a magpie at 25 to 45 m, a door from 120 m, a storm after
+  35 to 60 s, the wall rolled anew in every section. Decided (Simon,
+  2026-12-15): a prologue in every climb, and the whole journey moved
+  up by it, no wood dropped. The rule: `JOURNEY.prologue` 27000 px
+  (270 m, three stretches) and `JOURNEY.quiet`, its own row under the
+  woods ("Rapunzel's tower": the forest's edge, no trees, nobody comes
+  in, no weather, one wall `fixed`, plain stone with ivy and nothing on
+  it, `bare`, towerwall.js roll and the Runs and Landmarks keep off
+  it). In it: no creature, no witch, no power-up, no lantern (a rest's
+  gift a heart if one is missing, else nothing), no door, no storm;
+  the platforms, the suns, the ribbons, the cards STEER, BOOST and
+  FALLING? BOOST!, and her first balcony at its end (250 m). Above
+  it every height-rule of the endless tower counts from 270 m as it
+  counted from the lawn (`fromLawn`: the budget's line, the tiers, the
+  refill ramp, the rooms, the visit's may; the magpie's, the
+  apprentice's, the gates', the flocks' and scissors' first; the storm
+  clock waits for the prologue's end; `TIPS.lay` above it). New after
+  it, one thing at a time: the power-ups come in one by one, a wood
+  each (`level.js` POWER_FROM: spring at once, feather 90 m, magnet
+  180 m, star 270 m, cloak 360 m after the prologue), the magpie a
+  wood later and the apprentice two (`PRO_LATER`) than they did. Her
+  balconies: the prologue's (250 m) and then the old ones moved up,
+  520, 870, 1310, 1840 m (`topDue`); the trees end at 1875 m; each
+  witch's game stays at its place in the story, one balcony later
+  (`spellAt`: the squirrel at her third, the son at her fourth, the
+  frog at her fifth, the fairy at her seventh). The screen behind
+  PLAY shows to 1400 m (`PICTURE_TOP`). `?prologue=0` and the TUNE
+  `{"journey":{"prologue":0}}` give the tower as it was; the towers'
+  stages, the inside start, `?journey=0` and `?flow=0` have none.
+  Measured (40 runs, 3 lives, master after this morning's three
+  merges against the branch): good bold median 2932 to 3315 m (7 at
+  the clock), good cautious about 1950 to 2295 m, a cautious kid 328
+  to 502 m, a bold kid 415 to 558 m; the bots play every game (40
+  squirrels, 40 sons, 39 frogs, 19 fairies). The good bold median is
+  at the line the plan drew (about 3300 m): a steeper refill above the
+  forest or a larger budget there is proposed, not built. Baselines
+  `outside_good` (median 1397 to 1500 m, the cap), `outside_kid`
+  (106 to 124 m) and `outside_sky` (2123 to 2300 m) set anew; the
+  inside ones the same. A new check `prologue.mjs`; the checks of an
+  element laid out on the old heights (journey, rapunzel, cast, waves,
+  the four games, the apprentice, the gates, the imp, the magpie, the
+  pogo, the visits, Christmas) open the game with `?prologue=0`. Game
+  Center's "reached Rapunzel" counts the prologue's balcony too; the
+  achievements are left as they are. Not played: how quiet the
+  prologue feels on the phone, whether 270 m goes by quickly enough,
+  and whether the power-ups one at a time read as a build-up.

@@ -38,7 +38,7 @@ const open = async (query, wait = 'title') => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&${query}`);
+  await page.goto(`${GAME}/?prologue=0&fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&${query}`);
   await page.waitForFunction((mode) => window.game && window.game.gfx && window.game.mode === mode, wait, { timeout: 60000 });
   await page.waitForTimeout(400);
   return page;
@@ -480,7 +480,7 @@ let words;
   const z = await state(page);
   const zTexts = await page.evaluate(() => { window.step(20); return window.texts(); });
   check('then the prince climbs again: all his hearts, no life more, no cushion, the picture as ever, the boost a boost', !z.scene && z.who === 'prince' && z.climber === 'prince' && z.spell === null && z.plan === null && z.cushions === 0 && z.cam.offset === null && z.hearts === 3 && z.lives === home.lives0 && z.gift && z.gift.life === 0 && zTexts.includes('boost') && !zTexts.includes('wand'), { who: z.who, hearts: z.hearts, lives: z.lives, gift: z.gift, cam: z.cam });
-  check('her next balcony is the one that was due, her seventh on the way; no spell is due there', z.top.i === 6 && !z.top.extra && z.due === null && z.tops === 7, { top: z.top, due: z.due, tops: z.tops });
+  check('her next balcony is the one that was due, her seventh on the way; the frog\'s game is due there (beyond her sixth one at each, the frog and the fairy in turn)', z.top.i === 6 && !z.top.extra && z.due === 'frog' && z.tops === 7, { top: z.top, due: z.due, tops: z.tops });
   await page.close();
 }
 
@@ -559,7 +559,7 @@ let words;
 {
   const page = await browser.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${GAME}/dev/sim.html`, { waitUntil: 'load' });
+  await page.goto(`${GAME}/dev/sim.html?prologue=0`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate(() => {
     const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 3200, seedBase: 1, startM: 2880, lives: 3, ...o }); return { spells: r.spells, fairy: r.spellsFairy, frog: r.spellsFrog, son: r.spellsSon, done: r.spellsDone, ended: r.endedInSpell, catches: r.catches, misses: r.misses, at: r.topAt, clock: r.causes && r.causes.clock || 0, text: (window.formatReport(r).split('\n').find((l) => /^the witch's spells/.test(l)) || '').slice(0, 140) }; };
