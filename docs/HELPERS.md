@@ -47,9 +47,11 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   tower (`hall|guards|library|belfry|dark|greenhouse|kitchen|parlour|potions|observatory`;
   `level.js` VISITS, `flow.js` `visit`: the door at about 150 m leads into
   it, and it ends with a door out 80 to 170 m higher);
-  `?at=240` starts the endless tower under Rapunzel's first balcony on
-  the way (at about 260 m, the prologue's end; the next ones at about
-  530, 890, 1335, 1875 m: `?at=510`, `?at=850`, `?at=1290`), `&reached=3` is a climb in which he has
+  `?at=60` starts the endless tower under Rapunzel's first balcony on
+  the way (at about 80 m, the first level's end, where she gives the
+  boost; the next ones at about 260, 440, 890, 1160, 1430, 1880 m, a
+  level's end each, `web/src/journey.js`: `?at=240`, `?at=420`,
+  `?at=870`), `&reached=3` is a climb in which he has
   reached her three times already (the witch as angry), `&trick=frog`
   her trick (`flow.js` `top`, `finale.js` `again`); `?rapunzel=0` is
   the endless tower without her balconies on the way (to compare, and
@@ -59,15 +61,18 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   to Rapunzel's kiss), `?at=240&spell=son` the other one (her bubble
   floats away with the prince, Lord Springalot flies after it through
   the trees' boughs; only where trees stand, so at none of her
-  balconies above 1370 m); in a climb the squirrel comes at her
-  third balcony (`?at=850&reached=2`), the son at her fourth
-  (`?at=1290&reached=3`), among the birches, the frog at her fifth
-  (`?at=1820&reached=4`), the first above the trees, the fairy at
-  her seventh (`?at=3150&reached=6`), under the night sky (since
-  2026-12-15, the prologue: one balcony later each);
-  `?prologue=0` is the endless tower without its quiet prologue: the
-  woods from the lawn, her balconies and the games where they were
-  (`web/src/journey.js` `prologue`);
+  balconies above the trees, 2415 m); in a climb the squirrel comes
+  at her third balcony (`?at=420`), the son at her sixth
+  (`?at=1410`), deep in the forest, the frog at her ninth
+  (`?at=2490`), the first above the trees, the fairy at her
+  eleventh (`?at=3840`), under the night sky (since 2026-12-15,
+  the climb as a table of levels: two levels without a game between
+  two games; a start at a height knows which of her balconies is
+  next, `&reached=` is only how angry the witch is);
+  `?level=3` starts at the foot of that level of the climb (the
+  stretch above the balcony before it; `web/src/journey.js`, the
+  rows' `lv`: 2 at 90 m, 3 at 270 m, 4 at 630 m, 5 at 900 m, 6 at
+  1170 m, 7 at 1620 m);
   `?at=240&spell=fairy` casts the third one at every balcony (the
   prince asleep, Lady Sparkalot under him with her cushion);
   `?at=240&spell=squirrel` the fourth (the prince an acorn, the
@@ -81,10 +86,10 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   leaves, the prince carries a lantern; `world.js` WOOD, `art/darkwood.js`).
   The endless tower's journey (`web/src/journey.js`): `?wood=mist` starts
   at that wood's foot
-  (`edge|oaks|deep|mist|glade|lanterns|leaves|watch|dark|keep|balconies|high`,
-  from 0 m in steps of 90 m; `&at=` another height), `?at=1100` among
-  the birches, `?at=1700` above the trees, `?at=2400` under the night
-  sky; `?journey=0` is the endless tower with its scenery by the height,
+  (`foot|edge|ivy|oaks|lights|deep|deep2|mist|glade|lanterns|leaves|watch|dark|keep|balconies|high|high2`,
+  a row of the table each, 90 m; `&at=` another height), `?at=2000`
+  among the birches, `?at=2500` above the trees, `?at=3100` under the
+  night sky; `?journey=0` is the endless tower with its scenery by the height,
   as it was (the trees' end at 460 m, night at 700 m), to compare.
   `?weather=rain|storm|snow|blizzard|golden|clear` sets the weather outside for a
   visit (`web/src/weather.js`), `?season=christmas|winter|summer` whether the lawn
@@ -207,6 +212,25 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   `sign|outside|sky|vault|storm|witch|dark|power|over|hollow`) a round in that mood
   wherever he is; MUSIC on the settings' sign is the player's switch.
 
+## The census
+
+`node tools/census.mjs [runs] [skill] [policy] [cap m] [lives|inf] [seedBase]`
+is the measure of the endless climb (the game needs to be served,
+`python3 tools/serve.py`): the bots climb, and it says stretch by
+stretch (90 m, a row of `web/src/journey.js`) which level and wood it
+is, how many runs got there, the seconds, the metres climbed outside
+(not in a room or a witch's game), the creatures to 100 m of those
+(and what the table says), hits, lives lost and free falls; `NEW:`
+who and what is there for the first time; who, what he stands on, what
+he gets, who hit him. Then her balconies (how many runs reached each,
+at what height, after how many seconds), the median height and time,
+where the first life was lost, and what is off against its targets
+(the head of the file has them). `30 kid cautious 2000 3` is a
+beginner, `40 good bold 5000 3` a good player, `12 good bold 2000 inf`
+what is built whoever plays. `TUNE='{"journey":{"from":{"witch":
+108000}},"flow":{"refill":0.25},"fall":{"last":0}}'` before it tries
+other numbers (`JOURNEY`, its `from`, `FLOW`, `FALL_LINE`).
+
 ## The simulator's arguments
 
 `node tools/analyze.mjs http://localhost:8000/dev/sim.html 40 good bold`
@@ -227,8 +251,8 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   life lost, as they were; `TUNE='{"flow":{"on":false}}'` is the endless
   tower without its casts and its budget, as it was,
   `TUNE='{"journey":{"on":false}}'` the endless tower with its scenery
-  and its creatures by the height, as it was; `TUNE='{"journey":{"prologue":0}}'` the
-  endless tower without its quiet prologue (the woods from the lawn); `TUNE='{"flow":{"startBoost":null,"refill":[[50000,0.5],[300000,0.3],[400000,0.15]]}}'` the boost as it was before the quarter (full at the start, half a charge a landing to 500 m); `TUNE='{"spells":{"on":false}}'`
+  and its creatures by the height, as it was; `TUNE='{"fall":{"last":0}}'` the fall
+  line without its mercy (what he bounced off last does not hold him under the picture's edge); `TUNE='{"flow":{"startBoost":null,"refill":[[50000,0.5],[300000,0.3],[400000,0.15]]}}'` the boost as it was before the quarter (full at the start, half a charge a landing to 500 m); `TUNE='{"spells":{"on":false}}'`
   the endless tower without the witch's spells, `{"spells":{"force":"frog"}}`
   (or `"son"`, `"fairy"`, `"squirrel"`) one at every balcony, `{"spells":{"at":[null,"son","son"]}}` the son
   at her second and third balcony (the report has a line for them); the bots go through

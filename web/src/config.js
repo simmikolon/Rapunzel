@@ -114,7 +114,11 @@ export const CAMERA_START_Y = -100;       // view bottom at the start (shows the
 // px under the picture's bottom edge, an enemy to come down on with his feet down there, an updraft there. The lip
 // (6 art px, the tip of his pogo stick) keeps a landing at the very edge a landing. `on: false` is the old game,
 // where what lay up to his height under the edge still caught him (TUNE '{"fall":{"on":false}}' in the simulator).
-export const FALL_LINE = { on: true, lip: 24 };
+// `last`: what he bounced off last still holds him this far under the edge (px). A bounce in place lifts the picture
+// past what he bounced off (a jump is 648 px, his feet are kept 520 px above the edge: 128 px), so coming straight
+// back down on it was a fall: most of a beginner's falls were that one (51 of 80 platforms passed through in 40
+// climbs of the beginner's bot). The thing he just stood on is still there for him; everything else under the edge is gone.
+export const FALL_LINE = { on: true, lip: 24, last: 170 };
 
 // Parallax factors relative to the prince's plane (1.0). Like the original
 // SpriteKit layers: the tower with its windows and Rapunzel's hair (and the

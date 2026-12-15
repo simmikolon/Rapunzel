@@ -283,7 +283,7 @@ function drawEndless(g, game, t, L, Y, zone) {
 // way, a gold star beside those he has reached. The weather chosen lies
 // over the sky and falls through it. A gold mark is at his best height. `K` as the chart's, `y0` its top.
 const WOOD_GREEN = [['#2c5a2a', '#4f8a3c'], ['#1c4a40', '#2f7a5c']];      // the leaves of the endless picture's two trees: an oak wood's, a mossy wood's
-const PICTURE_TOP = 1400;      // (m) how high the picture reaches, unless he has been higher: the prologue and the woods' three chapters, her first four balconies (journey.js)
+const PICTURE_TOP = 1500;      // (m) how high the picture reaches, unless he has been higher: the climb's first six levels, her balconies up to the son's (journey.js)
 const STAR_DARK = '#5a4a3c';    // a star he has not got (the chart's too)
 const BALCONY_UP = 10;         // (m) her balcony's floor is about this far above where it is due (the next rest's floor)
 // The height of old that the endless tower is at, at a height (px): on its journey a height is a wood (journey.js).

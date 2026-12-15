@@ -95,18 +95,24 @@ which only copies the two folders together). The design document
   the bat's drop, what can be come
   down on and what a hit does to his jump, chains, an edge that
   forgives, `FLOW`; the towers' stages keep the old rules); `journey.js`
-  what a height of the endless tower is to the eye and who lives there
-  (a quiet prologue from the lawn to Rapunzel's first balcony, 270 m,
-  in every climb: nobody, no power-up, no lantern, no door, no
-  weather, one wall; above it every height-rule counts from its end,
-  `fromLawn`, and the power-ups come one at a time, `level.js`
-  POWER_FROM; then twelve woods of 90 m before the sky, each a row of a table: its sky
-  and light, trees, fog, leaves, lights, who lives in it and who comes
-  into the tower with it, its weather, its wall; one goes over into the
-  next in a stretch's rest and its name is said; above them the tower of
-  old at a slower pace, the trees' end at 1875 m; `JOURNEY`, `SCENE`,
-  which `altitude.js` reads a height through, setScene; a tower's stage
-  knows none of it); `player.js` (who is played: the prince with his
+  the climb as ONE TABLE OF LEVELS, which everything that builds up
+  reads (`JOURNEY.woods`: a row is a stretch of 90 m, a level is one
+  to three of them and ends at Rapunzel's balcony, seven levels in
+  the forest up to 1875 m; a row says its level, its sky and light,
+  trees and how much grows on them, fog, leaves, lights, how many
+  creatures to 100 m, how hard its rows are built, who lives in it,
+  the ONE creature that comes into the tower with it, its weather,
+  and its wall: skins, growths, what hangs on it; `JOURNEY.from`:
+  from which stretch on a thing is there at all, the boost, each
+  power-up, short and crumbling branches, the door, the witch, a
+  storm. Level 1, the lawn to her first balcony at 75 m, is the
+  steering's: nobody, bare bricks, bare trunks, no boost (she gives
+  it there, `world.js` hasBoost), and a fall costs no life,
+  freeFall. Above the table the tower of old at a slower pace, the
+  trees' end at 2415 m; `SCENE`, which `altitude.js` reads a height
+  through, setScene; a tower's stage knows none of it. A change to
+  what comes when is a change to this table, measured with
+  `tools/census.mjs`); `player.js` (who is played: the prince with his
   boost, Lord Springalot with his rocket; `FIGURES`), `chimney.js` (a hidden
   room), `enemies.js`,
   `platforms.js`, `pickups.js`, `powerups.js`; `fairy.js` the good fairy
@@ -117,9 +123,8 @@ which only copies the two folders together). The design document
   `spells.js` the witch's spells (at Rapunzel's balcony on the way her
   trick does not wear off and somebody else climbs a sub-stage of its
   own up to a balcony of hers; which at which balcony is `SPELLS.at`:
-  the squirrel at her second, the son at her third, the frog at her
-  fourth, the fairy at her sixth, counted above the prologue (one
-  balcony later each in a climb: `spellAt`);
+  the squirrel at her third (435 m), the son at her sixth (1425 m),
+  the frog at her ninth (2505 m), the fairy at her eleventh;
   `frog`, he stays a frog, whose boost is his tongue, which pulls him
   up to the next row, a sub-stage of 180 m laid for it with lily
   pads, its weather rolled each time (rain, the golden hour, or the
@@ -229,10 +234,10 @@ which only copies the two folders together). The design document
   no countdown); `?spawn=<kind>` puts a creature, power-up, weather or
   set piece near the start (`?at=150&spawn=hedgehog`,
   `?spawn=star`, `?at=150&spawn=gate`); `?place=inside|outside`,
-  `?room=kitchen`, `?visit=kitchen`, `?wood=mist`; `?at=240` is under
-  Rapunzel's first balcony on the way (`&reached=3`, `&trick=frog`),
-  `?at=850&reached=2` under her third (the squirrel's spell),
-  `?prologue=0` the endless tower without its prologue,
+  `?room=kitchen`, `?visit=kitchen`, `?wood=mist`, `?level=3` (that
+  level's foot); `?at=60` is under Rapunzel's first balcony on the
+  way (`&reached=3`, `&trick=frog`), `?at=420` under her third (the
+  squirrel's spell),
   `?spell=frog|son|fairy|squirrel|0`, `?rapunzel=0`; `?weather=`,
   `?season=christmas`, `?storm=8`; `?flow=0`, `?journey=0` the endless
   tower as it was; `?lives=1|5|inf`; `?who=lord`; `?dev=1` altitude,
@@ -263,15 +268,23 @@ which only copies the two folders together). The design document
   before it tries other numbers or switches a rule off
   (`{"flow":{"on":false}}`, `{"spells":{"on":false}}`,
   `{"doors":"all"}`, ...): every argument and switch is in
-  `docs/HELPERS.md`. Target for a good bold run: 0.8 to 1.5 hits per
-  100 m in every zone, median height not collapsing, falls not above
-  half the deaths (the endless tower begins under that on purpose:
-  `FLOW.per100`, `web/src/flow.js`).
+  `docs/HELPERS.md`. The measure of the endless climb is the census:
+  `node tools/census.mjs 40 good bold 5000 3` (also `kid cautious
+  2000 3`) says stretch by stretch who is new, how many creatures
+  there are to 100 m, hits, lives lost, when her balconies are
+  reached, and what is off against its targets (one new creature to a
+  stretch, no step in the creatures' number, a first level nobody
+  loses, a beginner at her second balcony, a good climb about
+  3500 m).
 - Checks before a push: `tools/checks/` (its README says what each one
   goes through, one row each). `tools/checks/identity.sh` runs the
   simulator on fixed seeds against the reports in
   `tools/checks/baseline/`: a change that is only for the eye must leave
-  them exactly as they are. `shots.mjs outside 20,180,420` takes
+  them exactly as they are. `levels.mjs` holds the table of levels to
+  what it promises. Most element checks were written against the
+  climb as it was before the levels (heights, `?prologue=0`) and
+  fail for that alone: bring one up to date when its element is
+  touched. `shots.mjs outside 20,180,420` takes
   pictures at heights. After any change to the art, `atlas.mjs`: every
   sprite on the art grid, and the art within its budget (it says where
   the size goes). A new check gets its row in the README, not here.

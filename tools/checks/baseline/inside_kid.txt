@@ -1,21 +1,22 @@
 config: {"runs":120,"skill":"kid","policy":"bold","cap":1500,"startM":0,"place":"inside","gates":false,"vaults":false}
-height: median 54 m, mean 92 m, max 625 m
-reached: 100 m 33%, 200 m 14%, 300 m 6%, 500 m 1%, 800 m 0%
-deaths: {"fell":118,"caught":2}  falls: 98% of deaths, by band {"0":80,"100":21,"200":10,"300":5,"400":1,"600":1}
-hits per 100 m: 0.5  by enemy: {"guard":27,"wisp":13,"bat":7,"ghost":4,"cat":1,"grabber":3}
-hits per 100 m by band: {"0":0.21,"100":1.12,"200":0.94,"300":0.33,"400":0,"500":0,"600":0}
-hits by band and enemy: {"0":{"bat":5,"guard":9},"100":{"guard":18,"wisp":7,"ghost":3,"grabber":3},"200":{"wisp":6,"bat":1,"cat":1,"ghost":1},"300":{"bat":1}}
-hearts 28, lanterns 314, boosts 319, stomps 50, boost-punches 43, witch events 0
+height: median 188 m, mean 239 m, max 859 m
+reached: 100 m 79%, 200 m 45%, 300 m 28%, 500 m 9%, 800 m 1%
+deaths: {"fell":116,"caught":4}  falls: 97% of deaths, by band {"0":25,"100":39,"200":20,"300":15,"400":8,"500":6,"600":3}
+hits per 100 m: 0.38  by enemy: {"guard":39,"wisp":50,"cat":7,"bat":2,"grabber":1,"snapper":7,"ghost":4}
+hits per 100 m by band: {"0":0.22,"100":0.46,"200":0.38,"300":0.34,"400":0.76,"500":1.01,"600":0.95,"700":0,"800":5.08}
+hits by band and enemy: {"0":{"guard":26},"100":{"guard":6,"wisp":24,"ghost":3},"200":{"wisp":12,"guard":3,"cat":2},"300":{"bat":2,"guard":2,"cat":1,"wisp":3},"400":{"cat":2,"wisp":8,"guard":1,"grabber":1,"ghost":1},"500":{"guard":1,"snapper":5,"wisp":2},"600":{"snapper":2},"800":{"wisp":1,"cat":2}}
+hearts 48, lanterns 494, boosts 409, stomps 56, boost-punches 38, witch events 0
 scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"magnet":40,"feather":34,"cloak":5,"spring":30,"star":7} of 180 passed, active 34% of the time; deaths by running power-up {"none":96,"magnet":10,"spring":9,"feather":2,"star":2,"cloak":1}
-suns 4169, climb speed 3.57 m/s
-flocks 15: burst through 9 times, turned back 13 times, falls at a flock 1
-chains: two in a row 2 times, three 0 times, the longest 2
-landings an edge forgave: 214
-out of sight (under the picture's bottom edge): 0 landings held him (0 more than 24 px under it, 0 more than half his height), 67 platforms passed through; 32 of them the one he had bounced off last
-hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 18, 4, 8, 15, 7, 3; in the beginning by {"guard":9,"wisp":5,"bat":1,"cat":1,"ghost":2}, in the rest by {"ghost":1,"wisp":1,"guard":1}
-rests: 91 floors, a heart on 30, a lantern on 61; taken 65
-wisps: woke 39 times, burnt him 13 times, put out 9
-snappers: bit him 0 times, bounced on 2 times
-dark stretches entered: 25
-webs: caught 4 times (torn free 4, bitten 0), boosted through 0
+power-ups: {"spring":46,"feather":22} of 117 passed, active 8% of the time; deaths by running power-up {"none":110,"spring":9,"feather":1}
+suns 8577, climb speed 3.84 m/s
+flocks 0: burst through 0 times, turned back 0 times, falls at a flock 0
+chains: two in a row 3 times, three 0 times, the longest 2
+landings an edge forgave: 442
+out of sight (under the picture's bottom edge): 118 landings held him (117 more than 24 px under it, 117 more than half his height), 64 platforms passed through; 119 of them the one he had bounced off last
+hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 52, 13, 13, 10, 10, 12; in the beginning by {"guard":30,"wisp":13,"cat":5,"ghost":3,"snapper":1}, in the rest by {"bat":1,"wisp":9,"guard":2}
+rests: 168 floors, a heart on 56, a lantern on 112; taken 97
+wisps: woke 244 times, burnt him 50 times, put out 27
+gingerbread men: took fright 5 times, caught 0
+snappers: bit him 7 times, bounced on 8 times
+dark stretches entered: 87
+webs: caught 7 times (torn free 7, bitten 0), boosted through 4

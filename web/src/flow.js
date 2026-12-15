@@ -93,7 +93,9 @@ export const FLOW = {
   // `heap`: with so many standing in the last ten metres nobody more does (a room's own neither): a peak high
   // up has two in a row, and not three such rows running (below the line's end no ten metres have more than
   // four anyway; 0: no guard).
-  hold: [1.25, 2.2], holdTop: 60000, heap: 5,
+  // (On the tower's journey, journey.js, the line is its table's, a number to a stretch, and what can be saved up
+  // goes by the line: the least where it is at `holdLine`'s first or under it, the most at its second.)
+  hold: [1.25, 2.2], holdTop: 60000, holdLine: [3, 10], heap: 5,
   // rooms behind the doors (level.js enterVisit, pickVisit, makeRow; world.js switchPlace, onVisitEnd). Whoever
   // comes in by a door from outside is in a room: one of `themes` (level.js VISITS says what each is), drawn from
   // a shuffled bag, so that none comes again before all have been (below `gentleTo` px only the `gentle` ones;
@@ -185,7 +187,11 @@ export const FLOW = {
   // it, as it was), less and less from there; past the last point its charge
   // (Then Simon, 2026-12-15, before playing it: a quarter of a charge from the start, `refill` 0.25 up to 3000 m and
   // as it was beyond, down to 0.15 at 4000 m; and a round begins with the boost empty, `startBoost`.)
-  refill: [[300000, 0.25], [400000, 0.15]],
+  // (And with the climb as a table of levels, journey.js, 2026-12-15: scarce a thousand metres sooner, 0.25 up
+  // to 2000 m, where the forest's levels end, and 0.15 from 3000 m. The levels below cost a good climb next to
+  // nothing, so it came 700 m further, 3100 to 3850 m; with this the bold good bot's median is back near 3500 m.
+  // On the tower's journey the boost is not his in the first level at all: world.js hasBoost.)
+  refill: [[200000, 0.25], [300000, 0.15]],
   // the boost's charges a round of the endless tower begins with (Simon, 2026-12-15: none; the boost is earned on
   // the way, a landing at a time, a head, a lantern). null: config.js BOOST_CHARGES, full, as it was; the towers'
   // stages keep that, and the good fairy, Rapunzel and the witch's games fill it as before

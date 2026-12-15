@@ -33,6 +33,10 @@ export const deepForestAmount = via('canopy', deep0);
 export const fogAmount = via('fog', deep0);
 export const leafAmount = via('leaves', deep0);
 export const lightsAmount = via('lights', deep0);
+// How much is on the trees' trunks (moss, fungus, burls, the vines that climb them, the lianas that hang from them):
+// all of it by the height of old; a wood of the endless tower's journey says less (journey.js `dress`: bare trunks
+// first, the forest dressed with the climb).
+export const dressAmount = via('dress', () => 1);
 // Sunlight through the canopy: forest floor and deep forest, gone above the trees.
 export const shaftAmount = via('shafts', (y) => 1 - smoothstep(invLerp(24000, 34000, y)));
 // Forest life (butterflies, birds): floor and deep forest.

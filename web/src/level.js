@@ -4,7 +4,7 @@ import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web,
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha, sceneY } from './altitude.js';
-import { JOURNEY, SCENE, woodAt, debutTable, lawnAt, fromLawn, inPrologue } from './journey.js';
+import { JOURNEY, woodAt, debutTable, topAt, lineAt, lineTop, hardAt, since, debutAt } from './journey.js';
 import { windowsBetween, WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
 import { hatchesBetween, pillarTile, hasDoor, HATCH, PLAIN } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
@@ -133,10 +133,11 @@ export function pacingAt(y) {
 // units (the budget divides by PACE_MEAN): over a whole stretch it is PACE_MEAN x `level` on average, as the
 // old rise's was, so that below the line's end a stretch has as many creatures as before, in another order.
 // Rapunzel in the endless tower (flow.js `top`): from which height her balcony is due the i-th time (0 the first).
-// (Under the journey's prologue, journey.js: her first balcony is at its end, the prologue's, and the ones that came
-// after it are those of before moved up by the prologue: 250, then 870, 1310, 1840, 2460, 3170, 3970 m.)
+// (On the tower's journey its table says where: each level ends at one, journey.js topAt. 75, 255, 435, 885 m ...)
 const topOld = (i) => { const F = FLOW.top; return F.first + i * F.gap + F.more * i * (i - 1) / 2; };
-export const topDue = (i) => (lawnAt() && i > 0 ? lawnAt() + topOld(i - 1) : topOld(i));
+export const topDue = (i) => (JOURNEY.on ? topAt(i) : topOld(i));
+// ... and the one after a balcony whose floor is at y: where it is due, and not in the very rest above that floor.
+const topAfter = (i, y) => Math.max(topDue(i), y + (JOURNEY.on ? PACE_CYCLE * 0.66 : FLOW.top.gap * 0.6));
 const waveMean = (V) => { const end = PACE_CYCLE - PACE_BREATHER; return (V.intro * V.calm + (V.peakAt - V.intro) * (V.calm + 1) / 2 + (end - V.peakAt) * (1 + V.tail) / 2) / PACE_CYCLE; };
 export function wavePacing(y, grow = 1, room = null) {
   const V = FLOW.wave, A = room ? room.arc : null, end = A ? A.climb : PACE_CYCLE - PACE_BREATHER;
@@ -147,7 +148,7 @@ export function wavePacing(y, grow = 1, room = null) {
   // the budget against the peak's below the line's end: `calm` in the beginning, `grow` at the peak, `tail` at the rest's door
   const s = phase < intro ? calm : phase < peakAt ? lerp(calm, grow, (phase - intro) / (peakAt - intro)) : lerp(grow, V.tail, (phase - peakAt) / (end - peakAt));
   const hard = lerp(V.dry[0], V.dry[1], Math.min(1, (s - calm) / (1 - calm)));      // what crumbles and what is short goes with it (and no further than the peak below the line's end: higher up it is creatures that are more, not falls)
-  const firstStretch = y >= lawnAt() && y < lawnAt() + PACE_CYCLE;      // (the tower's first stretch: the first above the prologue)
+  const firstStretch = !JOURNEY.on && y < PACE_CYCLE;      // (the tower's first stretch; on its journey the table says how many each stretch has, journey.js `n`)
   return { breather: false, intro: phase < intro, late: phase >= peakAt, enemy: PACE_MEAN * V.level * (A ? 1 : firstStretch ? V.first : 1) * s / (A ? A.mean : waveMean(V)), dry: hard, short: hard, long: 1, gap: 1, sun: 1, lantern: 1 };
 }
 
@@ -163,12 +164,7 @@ export function wavePacing(y, grow = 1, room = null) {
 // (clouds are where falls happen; lightning does not care about the cloak).
 const POWER_WEIGHT = { magnet: 1.0, spring: 1.0, feather: 0.8, star: 1.0, cloak: 0.9 };
 const POWER_CALM = 3000;        // below this height no star and no cloak
-// Above the journey's prologue (journey.js) the power-ups come in one by one, so many px above its end each: the
-// spring in the first wood, the feather in the second, the magnet in the third, the star from Rapunzel's second
-// balcony on, the cloak in the fifth wood (Simon, 2026-12-15: the game builds up slowly).
-export const POWER_FROM = { spring: 0, feather: 9000, magnet: 18000, star: 27000, cloak: 36000 };
-// ... and so do the magpie and the witch's apprentice: px later than they come at the lawn (MAGPIE_FIRST, APPRENTICE_FIRST)
-const PRO_LATER = { magpie: 9000, apprentice: 18000 };
+// (On the tower's journey the power-ups come in one at a time, each from its stretch on: journey.js `from`.)
 
 // The flock of starlings (enemies.js Flock): a set piece the generator
 // builds. From FLOCK_FROM on, every FLOCK_EVERY of climb, never in a
@@ -318,7 +314,12 @@ function aimGap(R, lo, hi, r) {
   return r.range(lo, hi);
 }
 
-const SKY_TIER = ['cloudSmall', 'cloudWide', 'drift', 'storm', 'updraft'], BUILT_TIER = ['dry', 'short', 'stub'];
+const SKY_TIER = ['cloudSmall', 'cloudWide', 'drift', 'storm', 'updraft'];
+// On the endless tower's journey (journey.js) its table says who lives where and what comes in when, not the tiers:
+// a creature's chance is the forest's of old at the least wherever a row has it at home (HOME_Y: the height those
+// are taken from; the budget says how many stand), and what a row is built of is there from its stretch on (LATER).
+const HOME_KEYS = ['crow', 'spider', 'squirrel', 'bat', 'grabber', 'guard', 'pot', 'balcony'], HOME_Y = 22000, LATER = ['short', 'dry', 'stub', 'bow'];
+let HOME = null;
 function tierAt(y) {
   // Linear interpolation between tier rows so difficulty ramps smoothly.
   let i = 0;
@@ -492,7 +493,7 @@ export class Level {
     let c = this.casts.get(key);
     if (c) return c;
     const table = this.debut || [], r = this.rngFlow;
-    const at = this.stretchHome(y), size = 1 + (k - Math.round(lawnAt() / PACE_CYCLE) < FLOW.supportFrom ? FLOW.support[0] : FLOW.support[1]);
+    const at = this.stretchHome(y), size = 1 + (k < (this.world.journey ? JOURNEY.support : FLOW.supportFrom) ? FLOW.support[0] : FLOW.support[1]);
     // (a room behind a door: all of the inside's who live in it, and nobody comes into the tower there)
     const known = (S.room ? table.flat() : table.slice(0, k).flat()).filter((kind) => this.livesAt(kind, at) > 0);
     const before = this.casts.get(this.place.name + ':' + (S.room ? S.prev : k - 1));
@@ -546,7 +547,8 @@ export class Level {
   // heart costs nothing.
   flowAdmit(y, n0, P, storms) {
     const F = FLOW, es = this.world.enemies, r = this.rngFlow;
-    const rate = Math.min(F.most, this.flowBase + F.per100 * fromLawn(y) / 10000);
+    // (on the tower's journey the line is its table's, journey.js `n`, outside and in a room behind a door)
+    const J = !!this.world.journey, rate = J ? lineAt(y, F.most) : Math.min(F.most, this.flowBase + F.per100 * y / 10000);
     // (a stretch's quiet beginning, flow.js `wave`: one in a row at the most, and the stretch's first is certain)
     // (and until one of them has stood, up to `meetBy` px into the stretch, nobody else does: its lead is met first)
     // (a room behind a door has its own stretches, from its door: nobody in its first `hush` px, then its first for certain)
@@ -555,7 +557,7 @@ export class Level {
     if (this.flowFirst && y >= S.from + S.hush) { this.flowFirst = false; this.bank = Math.max(this.bank, 1); }
     // (in a room nobody waits for the lead past its beginning: its arcs are too short for 30 m of that)
     const quiet = !!F.wave && (!!P.intro || (!this.flowMet && !P.breather && !S.room && y - S.from < F.wave.meetBy));
-    const hold = quiet ? F.hold[0] : lerp(F.hold[0], F.hold[1], clamp(fromLawn(y) / F.holdTop, 0, 1));
+    const hold = quiet ? F.hold[0] : lerp(F.hold[0], F.hold[1], J ? clamp(invLerp(F.holdLine[0], F.holdLine[1], rate), 0, 1) : clamp(y / F.holdTop, 0, 1));
     this.bank = Math.min(hold, this.bank + rate * Math.max(0, y - this.flowY) / 10000 * P.enemy / PACE_MEAN);
     this.flowY = y;
     const full = this.bank >= hold - 0.02;
@@ -604,19 +606,18 @@ export class Level {
     this.lastStubRow = -9;       // row index of the last stub branch
     this.updraftLane = null;     // lane with an updraft below the next row (no storm there)
     this.lastBalconyRow = -9;    // row index of the last balcony row
-    const P = lawnAt();          // (the journey's prologue, journey.js: what is planned from the lawn is planned from its end)
-    this.nextCutY = P + CUT_FROM;    // the next braid cut is planned at the first row from here
+    const F = this.world.journey ? JOURNEY.from : null;      // (on the tower's journey a thing is planned from its stretch on, journey.js `from`)
+    this.nextCutY = F ? F.cut : CUT_FROM;    // the next braid cut is planned at the first row from here
     this.cutPlan = null;         // { from, yc, until, fired }: the stretch kept free of braid-only rows
     this.flockPlan = null;       // { from, to, y, fired }: the two floors and the height the birds fly at
     this.flockNext = false;      // the next row is a flock's upper floor
-    this.nextFlockY = P + FLOCK_FROM + this.rngFauna.range(0, 8000);   // the first between 160 and 240 m
+    this.nextFlockY = F ? F.flock + this.rngFauna.range(0, 4000) : FLOCK_FROM + this.rngFauna.range(0, 8000);   // the first between 160 and 240 m
     this.darks = [];
     this.nextDarkY = this.place.inside ? DARK_FROM + this.rngDark.range(0, 6000) : Infinity;   // the first dark stretch between 150 and 210 m
-    this.nextGateY = this.gates ? P + GATE_FROM + this.rngGates.range(0, 5000) : Infinity;   // the first gate between 120 and 170 m
+    this.nextGateY = this.gates ? (F ? F.gate + this.rngGates.range(500, 4000) : GATE_FROM + this.rngGates.range(0, 5000)) : Infinity;   // the first gate between 120 and 170 m
     this.nextVaultY = this.vaults && this.place.inside ? this.rngVault.range(VAULT_FIRST[0], VAULT_FIRST[1]) : Infinity;   // the first golden door between 40 and 70 m
-    // (above the prologue one new thing at a time: the magpie in the second wood, the apprentice in the third, PRO_LATER)
-    this.nextMagpieY = this.place.magpies ? P + (P ? PRO_LATER.magpie : 0) + this.rngMagpie.range(MAGPIE_FIRST[0], MAGPIE_FIRST[1]) : Infinity;   // the first magpie between 25 and 45 m
-    this.nextApprenticeY = this.place.witch ? P + (P ? PRO_LATER.apprentice : 0) + this.rngApprentice.range(APPRENTICE_FIRST[0], APPRENTICE_FIRST[1]) : Infinity;   // the first apprentice between 60 and 90 m
+    this.nextMagpieY = this.place.magpies ? (F ? F.magpie + this.rngMagpie.range(500, 2500) : this.rngMagpie.range(MAGPIE_FIRST[0], MAGPIE_FIRST[1])) : Infinity;   // the first magpie between 25 and 45 m
+    this.nextApprenticeY = this.place.witch ? (F ? F.apprentice + this.rngApprentice.range(1500, 4500) : this.rngApprentice.range(APPRENTICE_FIRST[0], APPRENTICE_FIRST[1])) : Infinity;   // the first apprentice between 60 and 90 m
     this.lastGingerRow = -9;     // row index of the last gingerbread man
     this.lastSnapRow = -9;       // row index of the last snapping plant
     this.lastPower = null;       // the kind of the last power-up (never twice in a row)
@@ -638,7 +639,7 @@ export class Level {
     this.spell = null;           // (spells.js: the witch has cast none)
     this.flowY = 0;              // the height the budget was last counted up to
     this.flowLast = null;        // the kind that stood last (not the same again if another is there)
-    this.nextPowerY = lawnAt() + this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
+    this.nextPowerY = F ? F.spring + this.rngPower.range(1000, 3000) : this.rngPower.range(POWER_FIRST[0], POWER_FIRST[1]);   // the next power-up waits above the first row from here
     this.stage = this.route ? { ...stageAt(this.route, 0), base: 0, y0: 0 } : null;
     this.endNext = null;
     if (this.stage) this.beginStage();
@@ -651,11 +652,14 @@ export class Level {
   // (On the endless tower's journey the height says how hard a row is, and the height of old that the tower is at
   // there says what the sky is like: its clouds, their drift, its storm clouds and updraughts come in as they did.)
   tierOf(y) {
-    const st = this.stage, T = tierAt(st ? st.base + (y - st.y0) : fromLawn(y));      // (the journey's prologue is the lawn's, and the tower grows from its end)
-    if (this.journey) {
-      const S = tierAt(sceneY(y)); for (const k of SKY_TIER) T[k] = S[k];
-      // (and what the rows are built of gets harder along the journey, not in the first 265 m: journey.js `built`)
-      if (JOURNEY.built) { const B = tierAt(SCENE.built(y)); for (const k of BUILT_TIER) T[k] = B[k]; }
+    // (on the endless tower's journey its table says how hard a row is, journey.js `hard`: outside, and in a room
+    // behind a door at that height)
+    const st = this.stage, J = !st && !!this.world.journey, T = tierAt(st ? st.base + (y - st.y0) : J ? hardAt(y) : y);
+    if (J) {
+      if (!HOME) HOME = tierAt(HOME_Y);
+      for (const k of HOME_KEYS) T[k] = Math.max(T[k], HOME[k]);
+      const F = JOURNEY.from; for (const k of LATER) if (y < F[k]) T[k] = 0;
+      if (this.journey) { const S = tierAt(sceneY(y)); for (const k of SKY_TIER) T[k] = S[k]; }
     }
     return T;
   }
@@ -733,8 +737,9 @@ export class Level {
     this.cutPlan = null; this.nextCutY = Math.max(this.nextCutY, y + 4000);
     this.flockPlan = null; this.flockNext = false; this.nextFlockY = Math.max(this.nextFlockY, y + 4000);
     this.nextPowerY = Math.max(this.nextPowerY, y + 600);
-    this.nextMagpieY = this.place.magpies ? Math.max(this.nextMagpieY === Infinity ? 0 : this.nextMagpieY, y + this.rngMagpie.range(1500, 3500)) : Infinity;      // (he came out at a gate: she has her turn again)
-    this.nextApprenticeY = this.place.witch ? Math.max(this.nextApprenticeY === Infinity ? 0 : this.nextApprenticeY, y + this.rngApprentice.range(2500, 5000)) : Infinity;      // (he came out at a gate: she has her turn again)
+    const J = this.world.journey ? JOURNEY.from : null;      // (on the tower's journey not under the height they come in at)
+    this.nextMagpieY = this.place.magpies ? Math.max(this.nextMagpieY === Infinity ? (J ? J.magpie : 0) : this.nextMagpieY, y + this.rngMagpie.range(1500, 3500)) : Infinity;      // (he came out at a gate: she has her turn again)
+    this.nextApprenticeY = this.place.witch ? Math.max(this.nextApprenticeY === Infinity ? (J ? J.apprentice + 1500 : 0) : this.nextApprenticeY, y + this.rngApprentice.range(2500, 5000)) : Infinity;      // (he came out at a gate: she has her turn again)
     if (this.visit) return;      // (a room behind a door has its own dark and its own treasury, or none: enterVisit)
     if (this.place.inside && this.nextDarkY === Infinity) this.nextDarkY = y + this.rngDark.range(3000, 9000);   // he came in at a gate: the dark has its turn too
     // and the treasury: a door some way up for one who came in at a gate, none right behind one
@@ -810,7 +815,8 @@ export class Level {
   pickVisit(y) {
     const F = FLOW.visit, r = this.rngVisit;
     if (this.forceVisit && VISITS[this.forceVisit]) return this.forceVisit;
-    const may = (k) => !!VISITS[k] && (fromLawn(y) >= F.gentleTo || F.gentle.includes(k)) && (!VISITS[k].dark || fromLawn(y) >= F.darkFrom);
+    const J = this.world.journey, gentleTo = J ? JOURNEY.from.rooms : F.gentleTo, darkFrom = J ? JOURNEY.from.darkRooms : F.darkFrom;
+    const may = (k) => !!VISITS[k] && (y >= gentleTo || F.gentle.includes(k)) && (!VISITS[k].dark || y >= darkFrom);
     if (!this.visitBag.length) {
       const bag = F.themes.filter((k) => VISITS[k]);
       for (let i = bag.length - 1; i > 0; i--) { const j = r.int(0, i), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
@@ -848,7 +854,7 @@ export class Level {
     this.restartFrom(y, gap);
     this.spell = kind ? this.planSpell(kind, y) : null;
     this.top = kind ? { n: tp.n + 1, i, extra: kind, due: this.spell.to, floorY: 0, end: null }
-      : { n: tp.n + 1, i, due: Math.max(topDue(i), y + F.gap * 0.6), floorY: 0, end: null };
+      : { n: tp.n + 1, i, due: topAfter(i, y), floorY: 0, end: null };
     if (this.gates) this.nextGateY = Math.max(this.nextGateY, y + 2000);
     return this.top;
   }
@@ -863,7 +869,7 @@ export class Level {
     const kind = tp.end ? this.spellDue() : null;
     if (kind) return this.spellEnd(tp.floorY, kind) + F.doorGap;      // (a spell is cast at the one that stands: the next is its sub-stage's)
     const i = tp.extra ? tp.i : tp.i + 1;
-    const due = tp.end ? Math.max(topDue(i), tp.floorY + F.gap * 0.6) : tp.due, rest = PACE_CYCLE - PACE_BREATHER;
+    const due = tp.end ? topAfter(i, tp.floorY) : tp.due, rest = PACE_CYCLE - PACE_BREATHER;
     let floor = Math.floor(due / PACE_CYCLE) * PACE_CYCLE + rest;
     if (floor + PACE_BREATHER <= due) floor += PACE_CYCLE;
     return Math.max(floor, due) + F.doorGap;
@@ -1115,7 +1121,7 @@ export class Level {
     for (const kind of Object.keys(POWER_WEIGHT)) {
       let w = kind === this.lastPower ? 0 : POWER_WEIGHT[kind] * this.zoneMul(y, kind);
       if (kind === 'star' || kind === 'cloak') w *= y < POWER_CALM ? 0 : P.enemy;
-      if (lawnAt() && (inPrologue(y) || fromLawn(y) < POWER_FROM[kind])) w = 0;      // (above the journey's prologue the kinds come in one by one)
+      if (this.world.journey && !since(kind, y)) w = 0;      // (on the tower's journey the kinds come in one by one, journey.js `from`)
       if (kind === 'magnet') w *= P.sun;
       if (w > 0) items.push([kind, w]);
     }
@@ -1318,8 +1324,8 @@ export class Level {
   // How much higher a stretch's peak is than where the budget's line ends (flow.js `wave`: `more` with every
   // 1000 m above that height, 1 + `moreTop` at the most; the same all through a stretch).
   waveGrow(y) {
-    const F = FLOW, V = F.wave, top = (F.most - this.flowBase) / F.per100 * 10000, v = this.arcOf();
-    return 1 + clamp(V.more * (fromLawn(v ? v.from : Math.floor(y / PACE_CYCLE) * PACE_CYCLE) - top) / 100000, 0, V.moreTop);
+    const F = FLOW, V = F.wave, top = this.world.journey ? lineTop(F.most) : (F.most - this.flowBase) / F.per100 * 10000, v = this.arcOf();
+    return 1 + clamp(V.more * ((v ? v.from : Math.floor(y / PACE_CYCLE) * PACE_CYCLE) - top) / 100000, 0, V.moreTop);
   }
 
   generateUpTo(yTop) {
@@ -1419,10 +1425,12 @@ export class Level {
   // simulator: its rows are as they were.
   layTip(y, gap, platforms, n0) {
     const w = this.world, L = TIPS.lay;
-    if (!w.hinting || this.place.inside || this.visit || this.spell || inPrologue(y) || fromLawn(y) > L.top || y < this.tipNext) return 0;      // (above the journey's prologue, where the crow and the spider come in)
+    const y0 = w.journey ? JOURNEY.from.boost : 0;      // (on the tower's journey from where the boost is his: above her first balcony, where the crow and the spider come in)
+    if (!w.hinting || this.place.inside || this.visit || this.spell || y < y0 || y - y0 > L.top || y < this.tipNext) return 0;
     const done = w.tips.done || {}, asked = w.tips.asked;
     const due = !done.boost ? null : !done.punch ? 'punch' : !done.pogo ? 'pogo' : null;
-    if (!due) return 0;
+    // (the squirrel for the bounce is laid where the squirrels live, not before: the lesson comes with the creature)
+    if (!due || (due === 'pogo' && w.journey && y < debutAt('squirrel'))) return 0;
     const stood = w.enemies.length > n0 ? w.enemies.pop() : null;      // (the last the budget let stand: the lesson stands in its place)
     if (due === 'punch') { const r = this.child(); w.enemies.push(new Crow(r.range(-160, 160), y + gap * 0.55, r.sign(), L.crow, 0, r)); }
     else if (!this.spawnSquirrel(platforms)) { if (stood) w.enemies.push(stood); return 0; }
@@ -1853,7 +1861,7 @@ export class Level {
     }
     // A lantern likes a long branch: a little likelier there, and it sits on it.
     const longBranch = platforms.find((p) => p.len === 'long' && !p.dry);
-    if (r.chance(T.lantern * P.lantern * (longBranch ? 1.6 : 1)) && !inPrologue(y)) {      // (none in the journey's prologue)
+    if (r.chance(T.lantern * P.lantern * (longBranch ? 1.6 : 1)) && (!this.world.journey || since('lantern', y))) {      // (none before the boost is his, journey.js)
       this.world.pickups.push(new Lantern(longBranch ? longBranch.x + longBranch.def.dir * 60 : r.range(-W / 2 + 100, W / 2 - 100), y + 80, r));
     }
     // Hearts: a chance once one is missing, and a pity timer that guarantees

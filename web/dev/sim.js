@@ -601,7 +601,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   // waited; and how often a life she had brought was lost again within 3 s of the bubble's bursting
   stats.fairy = 0; stats.fairyCauses = {}; stats.fairyAt = []; stats.fairyOn = {}; stats.fairyAgain = 0;
   let letGoAt = -9;
-  world.onFairy = (pl, to, cause) => { bot.home = to; stats.fairy++; stats.fairyCauses[cause] = (stats.fairyCauses[cause] || 0) + 1; stats.fairyAt.push(world.climbM); stats.fairyOn[to.kind] = (stats.fairyOn[to.kind] || 0) + 1; };
+  world.onFairy = (pl, to, cause, free) => { bot.home = to; if (free) { stats.freeFalls = (stats.freeFalls || 0) + 1; return; } stats.fairy++; stats.fairyCauses[cause] = (stats.fairyCauses[cause] || 0) + 1; stats.fairyAt.push(world.climbM); stats.fairyOn[to.kind] = (stats.fairyOn[to.kind] || 0) + 1; };
   { const end = world.onCarryEnd.bind(world); world.onCarryEnd = (pl) => { if (world.fairy.busy) letGoAt = t; end(pl); }; }
   { const land = world.onPlayerLand.bind(world); world.onPlayerLand = (pl, q) => { bot.home = null; land(pl, q); }; }      // (down again after her bubble: it plays on)
   { const die = world.onPlayerDie.bind(world); world.onPlayerDie = (pl, cause) => { if (t - letGoAt < 3) stats.fairyAgain++; die(pl, cause); }; }
@@ -624,7 +624,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onMiss = () => { stats.misses++; };
   world.onSpellEnd = () => { stats.spellsDone++; stats.spellTime += t - spellT0; };
   { const hurt = world.onPlayerHurt; world.onPlayerHurt = (pl, src) => { if (world.spell) stats.spellHits++; hurt(pl, src); }; }
-  { const fairy = world.onFairy; world.onFairy = (pl, to, cause) => { if (world.spell) stats.spellFairy++; fairy(pl, to, cause); }; }
+  { const fairy = world.onFairy; world.onFairy = (pl, to, cause, free) => { if (world.spell) stats.spellFairy++; fairy(pl, to, cause, free); }; }
   while (!world.over && t < maxTime && world.climbM < cap) {
     bot.step(STEP);
     input.tick(STEP, world.player);

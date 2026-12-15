@@ -11468,3 +11468,108 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   after; `prologue.mjs` has the app's start as a case of its own.
   Lesson: a change to a round is checked on the path the app takes at
   a start (the story told), not only by a helper's URL.
+- **2026-12-15: The climb as one table of levels** (on
+  `claude/youthful-faraday-7vrbc1`, not merged). Simon, having played
+  the slow build: the first level is done and suddenly a hundred
+  enemies come, every texture, everything; the balance is off from
+  front to back. He wants the game to build up slowly and not only in
+  how hard it is: a harmless, short start (nobody, no boost, no
+  power-up) that is soon at Rapunzel's balcony, the forest built up
+  for the eye and then varied so that it lasts, not every texture of
+  the wall at once, not all the material in the level after her
+  second balcony. A free hand, the markdown files not binding, the
+  old checks not the measure: "set your own".
+  *Measured first* (a new tool, `tools/census.mjs`: the bots climb and
+  it says stretch by stretch who is new, how many creatures there are
+  to 100 m of climb outside, hits, lives lost, her balconies). The
+  game as it was: nothing at all for 270 m and a minute; then within
+  three stretches the crow, the spider, the squirrel, the bat, the
+  magpie, a door, three power-ups, lanterns and the wall's whole
+  wardrobe (0, 0, 0, then 3.3, 4.3, 5.4, 6.4, 8.0 creatures to
+  100 m); behind her second balcony the witch, her apprentice, the
+  wisp, the hedgehog, the imp and the flock within 180 m. And the
+  quiet start was where a beginner lost most: the cautious kid's bot
+  lost 1.8 of its 3 lives in those 270 m, by falling, with no boost
+  to catch it; 70 % of its climbs got to her first balcony; its
+  first life went at 45 to 51 m, its median was 421 m.
+  *Built:* `web/src/journey.js` is one table, `JOURNEY.woods`, that
+  everything which builds up reads; the prologue's offset (`lawn`,
+  `fromLawn`, `POWER_FROM`, `?prologue=0`) is gone. A row is a stretch
+  of 90 m; a LEVEL is one to three rows and ends at Rapunzel's
+  balcony (75, 255, 435, 885, 1155, 1425, 1875 m; above the table
+  further apart, 2145, 2505, 3135, 3855 m). A row says its level,
+  sky, trees and how much grows on them (`dress`, new:
+  `altitude.js` dressAmount; `background.js` trunk overlays, vines,
+  lianas), fog, leaves, lights, the budget's creatures to 100 m
+  (`n`: `flow.js` flowAdmit reads the table's line, not a slope by the
+  height), how hard its rows are built (`hard`, a height of old for
+  `level.js` TIERS), who lives in it, the ONE creature that comes
+  into the tower with it, its weather, and its wall (`fixed` or the
+  weights of its skins and growths, and what hangs on it, runs under
+  its courses, stands out at its edges, its landmarks, each a band or
+  `false`: `towerwall.js` `without`). `JOURNEY.from` says from which
+  stretch on a thing is there at all. As built: level 1 (the lawn to
+  75 m) nobody, suns only, bare bricks, bare trunks; level 2 the crow
+  with the boost, lanterns and ivy, then the spider with the spring;
+  level 3 the squirrel with short branches and stone, then the magpie
+  with the feather, wisteria, banners and strings of lights; at her
+  third balcony the squirrel's game; level 4 the bat among mossy
+  giants, then the first door and crumbling branches, then the wisp
+  in the mist with the magnet; level 5 the hedgehog and the witch's
+  dive, the imp with the star, the flock with stubs; level 6 the
+  window guard and the apprentice, the dark wood, the gargoyle and
+  the scissors, and the son's flight at its balcony; level 7 the
+  guard and the pot on balconies, storms; the trees' end at 2415 m
+  (was 1875 m), the frog at her ninth balcony, the fairy at her
+  eleventh (`SPELLS.at`: two levels without a game between two
+  games; they were at her second, third, fourth and sixth, three
+  games within 800 m).
+  *The first level cannot be lost, and the boost is a gift:* under
+  90 m a fall costs no life (`world.js` freeFall, retry: the good
+  fairy brings him back, "Try again!"); the boost is not his there
+  (`hasBoost`: a landing fills none, the HUD shows none, only the
+  button while her bubble waits), and on her first balcony Rapunzel
+  gives it (`giveTop`, `topGift.boost`: three flames beside the hearts
+  in the scene, "The boost is yours!"). The cards follow: STEER in
+  level 1, BOOST and FALLING? BOOST! with the first charge, BOOST
+  THROUGH with the crow, BOUNCE ON where the squirrels live (the
+  squirrel laid for it not before their stretch, `level.js` layTip).
+  *What he bounced off last holds him again* (`config.js`
+  FALL_LINE.last 170 px, `world.js` gone): a bounce in place lifts
+  the picture 128 px past what he bounced off, and coming straight
+  back down on it was a fall; 51 of the 80 platforms a beginner's bot
+  passed through in 40 climbs were that one. This was the open point
+  of `gameplay/fall-line`; everything else under the edge is gone as
+  before. By itself it is worth little to a good bot (4080 to 4289 m
+  at one setting, 30 runs: within the noise); it is the beginner's.
+  *Found on the way:* behind a room's door the apprentice's and the
+  magpie's next turn were counted from nothing (`restartFrom`), so
+  she came 300 m before her stretch; rows of the table without a
+  `course` took the height's default and showed arches two levels
+  early.
+  *Measured after* (40 runs each, three lives): the creatures to
+  100 m by stretch 0, 1.3, 2.0, 3.6, 3.6, (game), 4.5, 5.4, 5.1,
+  6.6, 7.1, 8.4, 9.3, 9.8, 9.8, (game), 8.4, 10.7, 11.3, then 12 to
+  16 above 1900 m; no stretch with more than two creatures never met
+  before (the witch's dive and the hedgehog share one). The cautious
+  kid: no life lost in level 1 (one free fall a climb), her first
+  balcony in 100 % of climbs after 23 s, her second in 93 %, her
+  third in 85 %, median 862 m (421 m), first life lost at 215 m
+  (51 m); the bold kid 793 m. The good cautious bot 2844 m (2295 m).
+  The good bold bot's median 3683 m in 13.8 minutes (about 3100 m),
+  its first life lost at 2028 m (1650 m): the levels up to 1900 m
+  cost a good climb next to nothing. To hold that against Simon's
+  "a good climb about 3000 m" the boost is scarce a thousand metres
+  sooner (`FLOW.refill` 0.25 to 2000 m, 0.15 from 3000 m; without it
+  3850 m), her balconies above the forest are further apart, and the
+  rows' hardness comes to the top tier at 2400 m. More creatures or
+  harder rows in levels 5 to 7 did not move a good bot at all (3934,
+  4448, 3741 m at three settings): what ends a good climb is the
+  boost. Whether 3700 m is too far is Simon's to say; one number.
+  *Checks:* `tools/checks/levels.mjs` (new, in `prologue.mjs`'s
+  place) holds the table to what it promises, the wall included, and
+  begins once as the app does (the story told first); the five
+  baselines set anew (`outside_sky` now from 2450 m). The element
+  checks written against the old layout were run once and not
+  brought up to date (README). Seen in still pictures only; the
+  scene at her first balcony too. Not played, not heard.

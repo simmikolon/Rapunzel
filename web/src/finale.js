@@ -1396,7 +1396,8 @@ export class Finale {
         else if (p > 0) {
           for (let i = 0; i < 3; i++) g.blit(art.creatures.heart, W / 2 - 150 + i * 44, gy, { sx: 0.8 * s, sy: 0.8 * s, alpha: 1 - out, glow: 0.5 });
           g.text('+', W / 2 + 4, gy + 10, 28, '#ffffff', 'center', true, { alpha: p * (1 - out) });
-          if (G.life && who.life) { const k = (who.lifeScale || 0.5) * 1.3; g.blit(who.life, W / 2 + 70, gy + 22, { sx: k * s, sy: k * s, alpha: 1 - out }); g.text(`${G.life} life`, W / 2 + 104, gy + 10, 24, '#ffd0dc', 'left', true, { alpha: p * (1 - out) }); }
+          if (G.boost) { for (let i = 0; i < 3; i++) g.blit(art.hud.flame[Math.floor(t * 5 + i * 0.7) % 2], W / 2 + 56 + i * 44, gy + 40, { sx: s, sy: s, alpha: 1 - out, glow: 0.6 }); }      // (her first balcony: the boost, world.js giveTop)
+          else if (G.life && who.life) { const k = (who.lifeScale || 0.5) * 1.3; g.blit(who.life, W / 2 + 70, gy + 22, { sx: k * s, sy: k * s, alpha: 1 - out }); g.text(`${G.life} life`, W / 2 + 104, gy + 10, 24, '#ffd0dc', 'left', true, { alpha: p * (1 - out) }); }
           else g.text(`${G.suns} suns`, W / 2 + 40, gy + 10, 24, C.gold, 'left', true, { alpha: p * (1 - out) });
         }
       }
