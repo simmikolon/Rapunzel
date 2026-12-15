@@ -2,7 +2,7 @@
 // the choice is kept, and each has his own best heights. With ?who=lord he stands on the title's lawn and climbs the tower
 // with the prince's jump; the boost held down burns the rocket for as long as it is held, on the boost's charges
 // (a charge in half a second, and a charge burnt from rest lifts him some 9 m);
-// let go, it is out; a tap is a short burn; with nothing in the tank nothing burns; a landing brings half a charge
+// let go, it is out; a tap is a short burn; with nothing in the tank nothing burns; a landing brings a quarter of a charge (the endless tower's, flow.js refill)
 // back; while it burns he knocks away what he touches. And the prince's boost is the tap it was. Pictures.
 import { launch, GAME, OUT } from './lib.mjs';
 const browser = await launch();
@@ -112,7 +112,7 @@ check('a hop without it is the prince\'s hop', plain.apex > 630 && plain.apex < 
 const half = await page.evaluate(() => window.__hop(3, 0.5, 0.79));      // held for half a second from the top of the hop
 check('held for half a second at the top of a hop it burns one charge, lifts him some 9 m, and he is shielded', Math.abs(half.burnt - 0.5) < 0.03 && Math.abs(half.used - 1) < 0.06 && half.apex > plain.apex + 800 && half.apex < plain.apex + 1000 && half.shielded && half.pose === 'boosting', half);
 const empty = await page.evaluate(() => window.__hop(0, 0.5, 0.79, true));
-check('with nothing in the tank nothing burns, and the landing brings half a charge', empty.burnt === 0 && Math.abs(empty.apex - plain.apex) < 12 && empty.after === 0.5, empty);
+check('with nothing in the tank nothing burns, and the landing brings what a landing brings there (the endless tower: a quarter of a charge, flow.js refill)', empty.burnt === 0 && Math.abs(empty.apex - plain.apex) < 12 && empty.after === 0.25, empty);
 const tap = await page.evaluate(() => window.__tap(3));
 check('a tap is a short burn', tap.burnt > 0.1 && tap.burnt < 0.2 && tap.left > 2.6, tap);
 const full = await page.evaluate(() => window.__hop(3, 9, 0.79));

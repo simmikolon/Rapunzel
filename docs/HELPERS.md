@@ -228,7 +228,7 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   tower without its casts and its budget, as it was,
   `TUNE='{"journey":{"on":false}}'` the endless tower with its scenery
   and its creatures by the height, as it was; `TUNE='{"journey":{"prologue":0}}'` the
-  endless tower without its quiet prologue (the woods from the lawn); `TUNE='{"spells":{"on":false}}'`
+  endless tower without its quiet prologue (the woods from the lawn); `TUNE='{"flow":{"startBoost":null,"refill":[[50000,0.5],[300000,0.3],[400000,0.15]]}}'` the boost as it was before the quarter (full at the start, half a charge a landing to 500 m); `TUNE='{"spells":{"on":false}}'`
   the endless tower without the witch's spells, `{"spells":{"force":"frog"}}`
   (or `"son"`, `"fairy"`, `"squirrel"`) one at every balcony, `{"spells":{"at":[null,"son","son"]}}` the son
   at her second and third balcony (the report has a line for them); the bots go through

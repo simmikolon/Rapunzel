@@ -183,7 +183,13 @@ export const FLOW = {
   // BOOST_REFILL_PER_LANDING (half a charge), as it was; the towers' stages keep that. A number, or [px, charge]
   // points with straight lines between them: half a charge up to 500 m (a beginner's climb, which hardly gets past
   // it, as it was), less and less from there; past the last point its charge
-  refill: [[50000, 0.5], [300000, 0.3], [400000, 0.15]],
+  // (Then Simon, 2026-12-15, before playing it: a quarter of a charge from the start, `refill` 0.25 up to 3000 m and
+  // as it was beyond, down to 0.15 at 4000 m; and a round begins with the boost empty, `startBoost`.)
+  refill: [[300000, 0.25], [400000, 0.15]],
+  // the boost's charges a round of the endless tower begins with (Simon, 2026-12-15: none; the boost is earned on
+  // the way, a landing at a time, a head, a lantern). null: config.js BOOST_CHARGES, full, as it was; the towers'
+  // stages keep that, and the good fairy, Rapunzel and the witch's games fill it as before
+  startBoost: 0,
   // an edge that forgives (world.js collide): coming down past the end of something to land on by no more than
   // `reach` px, he lands on its end all the same (set onto it, with a puff of dust). 0: he lands only where his
   // body is over it, as it was

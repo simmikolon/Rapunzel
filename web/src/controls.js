@@ -1,4 +1,4 @@
-import { W, H, SAFE, GRAVITY, CAMERA_START_Y, TILT_FEEL } from './config.js';
+import { W, H, SAFE, GRAVITY, CAMERA_START_Y, TILT_FEEL, BOOST_CHARGES } from './config.js';
 import { TILE_H } from './art/tiles.js';
 import { World } from './world.js';
 import { audio } from './audio.js';
@@ -71,6 +71,7 @@ export class Controls {
     show.season = 'summer';
     show.plain = true;
     show.reset(2014, 'outside');
+    show.player.boost = BOOST_CHARGES;      // (the boost to try is full here, whatever a round begins with, flow.js startBoost)
     show.bg.setWood(null);
     show.platforms = show.platforms.filter((p) => p.kind === 'ground');
     show.enemies.length = 0; show.pickups.length = 0; show.fields.length = 0;

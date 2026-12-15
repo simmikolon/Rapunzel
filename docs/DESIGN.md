@@ -3049,7 +3049,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Gravity / bounce velocity | 2100 px/s² / 1650 px/s (~648 px bounce) |
 | Dry branch / bow spring bounce | 1550 (~572 px) / 2650 (~1670 px) |
 | The net (a ribbon, inside a chandelier) | every 800 px of climb (`NET`), the rows aimed at it; none rolled in between |
-| Boost | +1500 px/s, 3 charges, 0.5 charge per landing, 0.5 s shield, 3 suns per punch |
+| Boost | +1500 px/s, 3 charges, 0.5 charge per landing (the towers; the endless tower `FLOW.refill`: 0.25 to 3000 m, 0.15 at 4000 m, and a round begins with none, `FLOW.startBoost`), 0.5 s shield, 3 suns per punch |
 | Horizontal speed (keys, a held side / tilt, a sliding finger) | 560 / 820 px/s |
 | Tilt | the dip of the screen's right edge below its left; 2° do nothing, full speed at 22° (the setting SENSITIVITY: low 22°, mid 16°, high 12°) |
 | Sliding finger | where it is set down is the middle; 8 px do nothing, full speed 110 px to either side, past that the middle comes along; a touch under 0.22 s that moved under 14 px is a boost, and so is a second finger |
@@ -11414,3 +11414,29 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   achievements are left as they are. Not played: how quiet the
   prologue feels on the phone, whether 270 m goes by quickly enough,
   and whether the power-ups one at a time read as a build-up.
+- **2026-12-15: A quarter of a charge a landing, and the boost empty at
+  the start** (`gameplay/boost-quarter`, on `gameplay/slow-build`).
+  Simon, before playing the slow build: "mach es ... auf 0.25 und
+  start mit zero boost". `FLOW.refill` 0.25 a landing up to 3000 m,
+  down to 0.15 at 4000 m as before (it was 0.5 to 500 m, 0.3 at
+  3000 m); `FLOW.startBoost` 0: a round of the endless tower begins
+  with three empty flames, set at GO (`world.js` start: the title's
+  own hops on the lawn had filled it; the hints are not to take the
+  emptying for a boost of his). The good fairy, Rapunzel, a lantern,
+  a chain's third head and the witch's games fill it as before; the
+  controls' scene keeps it full to try; the towers keep theirs. The
+  BOOST card waits for a full flame, so it comes at the fourth
+  landing. Measured (40 runs, 3 lives, against the slow build): good
+  bold median 3315 to 3123 m, good cautious 2295 m as it was (mean
+  2112 to 2081 m), a cautious kid 502 to 421 m and a bold kid 558 to
+  421 m (above master's 328 and 415 m still), reaching her first
+  balcony in 65 % of runs (83 %); the kid's first life lost at a
+  median of 51 m (124 m): a fall in the first metres with no charge
+  to save it. All five baselines set anew (one life: outside good
+  median 1500 to 1328 m, kid 124 to 51 m, sky 2300 to 1958 m, inside
+  good 1500 to 1321 m, inside kid 96 to 54 m). `rocket.mjs` brought to
+  the quarter; `squirrel.mjs` lets one of its six trees be cut at the
+  simulator's cap (a slower climb, the next balcony's tree begun
+  under it). `tips.mjs` fails more often again (10 to 18, by chance;
+  3 on the slow build alone): its scripted climb falls while the BOOST
+  card waits for a full flame, the fall line's old trouble. Not played.
