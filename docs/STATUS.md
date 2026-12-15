@@ -11,10 +11,11 @@ it stood until 2026-12-14, with every merge told at length, is
 into `master`: two or three lines under "On master", and the "Open"
 points moved.
 
-As of 2026-12-15, `master` at "Merge gameplay/imp-flask" (after
-"Merge element/hints-complete" and "Merge gameplay/late-climb", merged
-together for Simon to play them at once; before them "Merge
-element/game-center").
+As of 2026-12-15, `master` at "Merge fix/quiet-start-after-story"
+(after "Merge gameplay/boost-quarter" and "Merge gameplay/slow-build",
+merged together at Simon's word, though he saw many faults on the
+phone that are not yet named: the next chat starts by listing them;
+before them "Merge gameplay/imp-flask").
 
 ## The game
 
@@ -22,11 +23,12 @@ Sir Bouncealot, a prince on a pogo stick, climbs Rapunzel's tower by her
 braid: he bounces by himself, the player steers and boosts. Three
 hearts, enemies to stomp or dodge, power-ups in soap bubbles, suns to
 collect. The game is the endless climb, and it is the one mode. It
-starts on the lawn; a stretch of it is a wave (a quiet beginning, a
-peak, a rest with a floor and a gift); its first 1080 m are a journey
+starts on the lawn, quiet up to Rapunzel's first balcony (270 m: nobody,
+no power-up, no lantern, one wall); a stretch of it is a wave (a quiet beginning, a
+peak, a rest with a floor and a gift); above the quiet start 1080 m are a journey
 through twelve woods of 90 m, each with its own light, trees, creatures
 and weather, in three chapters that end at Rapunzel's first three
-balconies, and above them come the birches, the trees' end at 1605 m,
+balconies, and above them come the birches, the trees' end at 1875 m,
 the evening and the night sky; a door in the wall leads into a room,
 one of ten, which ends with a door out (the doors are always open); and
 Rapunzel's balcony comes on the way again and again,
@@ -91,6 +93,22 @@ the sandbox, `docs/plans/game-center.md`),
 One line each; the whole entry is in `docs/STATUS-archive.md` and the
 decision log under its date.
 
+- **The quiet start kept in the app** (2026-12-15,
+  `fix/quiet-start-after-story`): the quiet start's height was one
+  value the opening story's world (told at every start in the app)
+  set to none; each world keeps its own now (`journey.js` useLawn).
+  Never seen with `?story=0`: check the app's path, the story told.
+- **The boost a quarter a landing, empty at the start** (2026-12-15,
+  `gameplay/boost-quarter`): `FLOW.refill` 0.25 to 3000 m, 0.15 at
+  4000 m; `FLOW.startBoost` 0. Good bold median 3123 m, kids 421 m
+  (first life lost at 51 m). And the build's line at the title's foot
+  (`web/src/build.js`, `tools/stamp_build.sh`, called by `ios_run.sh`).
+- **The game builds up slowly** (2026-12-15, `gameplay/slow-build`):
+  nothing up to her first balcony (`JOURNEY.prologue` 270 m), the
+  journey moved up by it, the power-ups one a wood (`POWER_FROM`),
+  her balconies 250, 520, 870, 1310, 1840 m, each witch's game one
+  balcony later; `?prologue=0` as it was. Element checks on the old
+  layout open with `?prologue=0`.
 - **The imp's flask hits only on its way down** (2026-12-15,
   `gameplay/imp-flask`): `IMP.armed` 0.18 to 0.6 s, dull until then,
   glowing after; most hits had been the prince bouncing up into a
@@ -127,46 +145,13 @@ decision log under its date.
   (2026-12-14, `gameplay/three-lives`, A10): `FLOW.top.lives` 3,
   `full`; with a heart missing she fills his hearts and nothing more.
   Good bold at the cap 39 then 28 of 40 runs to 3000 m.
-- **Docs: the way to 1.0, and this page slimmed** (2026-12-14;
-  `docs/launch-readiness`, `docs/slim-handoff`).
-- **The squirrel in the hollow tree, and which spell at which balcony**
-  (2026-12-10, `element/spell-squirrel`): at her second balcony the
-  prince is an acorn, the squirrel is played up its hollow tree, a leap
-  from wall to wall at a tap. A climb: the squirrel at her second
-  balcony, the son at her third, the frog at her fourth, the fairy at
-  her sixth (`SPELLS.at`). `?at=600&reached=1`.
-- **The fairy's game: sleep, and she catches him** (2026-12-10,
-  `element/spell-fairy`): the prince asleep, Lady Sparkalot steered
-  under him with a cushion, he drifts (`catch.drift`).
-  `?at=2900&reached=5`.
-- **The son's flight through the forest** (2026-12-10,
-  `element/son-flight`): Lord Springalot on an endless rocket through
-  boughs, brambles and great webs, only where trees stand.
-  `?at=1040&reached=2`.
-- **The witch's spells: the frog and Rapunzel's kiss** (2026-12-09/10,
-  `element/spell-frog`, `element/spell-son`): her trick does not wear
-  off and somebody else climbs a sub-stage of its own; the frog's
-  tongue as his boost. `?at=240&spell=frog`.
-- **The controls, chosen and tried** (2026-12-09,
-  `element/choose-controls`): a touch screen is asked once, in a scene
-  of its own, how it wants to steer.
-- **One mode: the endless climb is the game** (2026-12-08/09,
-  `gameplay/endless-only`, `cleanup/title-no-endless`): the towers out
-  of the menu, kept in the code (`?stages=1`); the doors always open.
-- **The endless tower's journey** (2026-12-08,
-  `gameplay/endless-forest`): twelve woods of 90 m before the sky.
-  `?wood=mist`, `?journey=0`.
-- **The endless climb as the game** (2026-12-05 to 07, five branches):
-  waves with a rest (`FLOW.wave`), rooms behind the doors
-  (`FLOW.visit`), Rapunzel's balcony on the way again and again
-  (`FLOW.top`), the endless climb as the default, a first climb's
-  hints as cards (`tips.js`).
-- **The endless tower's flow** (2026-12-05, `gameplay/endless-flow`):
-  a cast and a budget, every danger seen first, the pogo from above,
-  chains, an edge that forgives, doors all the way up. `?flow=0`.
-- **The good fairy and the lives** (2026-12-04,
-  `element/fairy-rescue`): three lives in the endless climb too, time
-  standing still until he boosts.
+- 2026-12-10 to 14 (in `docs/STATUS-archive.md`): the way to 1.0
+  planned, the squirrel's hollow tree, the fairy's catch, the son's
+  flight.
+- 2026-12-04 to 10 (in `docs/STATUS-archive.md`): the witch's spells
+  (frog, son), the controls chosen and tried, one mode (the endless
+  climb), the journey's twelve woods, waves, rooms, Rapunzel on the
+  way, the hints as cards, the flow, the good fairy and the lives.
 - Before that, 2026-12-02 to 04 (in `docs/STATUS-archive.md`): the
   music, the first tower's lessons, the splash and how it began, the
   sounds gone through, the ribbons as a safety net, the prince's hobby
@@ -183,6 +168,12 @@ decision log under its date.
 Beyond the plan for 1.0 (above). Each point's whole text is in
 `docs/STATUS-archive.md`, "Open", under the same name.
 
+- **Simon saw many faults on the phone after the three merges of the
+  afternoon** (slow-build, boost-quarter, the fix), not yet named:
+  ask him for the list first. Of the slow build he asked: the game
+  starts with nothing and scales up after each of her balconies (built
+  as a step a wood of 90 m: his to decide whether by balconies).
+  Do not call it "prologue" to him: it is the game's start.
 - **Not played since built**, Simon's to say after playing: the
   scarce boost above 500 m and the chain's "Boost full!" (the bots did
   not turn to heads: is it worth going for?); the fall card's moment
