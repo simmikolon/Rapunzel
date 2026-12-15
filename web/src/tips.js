@@ -21,6 +21,13 @@ import { approach, sign } from './util.js';
 //           still, rings about it, and his press is the boost through it.
 //   pogo    he is coming down on a creature: time stands still for a
 //           moment, rings about it, and a tap lets him land on it.
+//   fall    he is falling with a charge to spend and nothing under him
+//           in the picture to land on: time stands still while he is
+//           still well inside it, and his press is the boost that
+//           saves him (Simon, 2026-12-15: the beginner's bot lost its
+//           lives with two or three charges in hand, and no card said
+//           that a boost saves a fall). Not before BOOST is passed;
+//           a boost of his own in a fall is it.
 //
 // What he does by himself before its hint has come is not asked for any
 // more: the card says so once ("That's it!") and it is done. What is done
@@ -39,13 +46,19 @@ import { approach, sign } from './util.js';
 // deed once time goes on, before it gives up (it comes again, `tries`
 // times in all). `hush`: how dark the tower that stands still is made.
 export const TIPS = {
-  kinds: ['steer', 'boost', 'punch', 'pogo'],
+  kinds: ['steer', 'boost', 'fall', 'punch', 'pogo'],
   wait: 0.5, gap: 2.2, ready: 0.35, cheer: 1.3, after: 0.9, tries: 3, hush: 0.42,
   steer: { hold: false, held: 0.4, reach: 580, clear: 12 },      // s he has steered; px a bounce reaches up; px beside a thing that count as not under it
   boost: { hold: true, landings: 1, top: [-260, 80], above: 760, beside: 130 },      // after so many landings off the lawn; vy at a bounce's top; how far up nobody may be (anywhere across: a crow flies), and nothing to bump his head on within `beside` of him
   punch: { hold: true, from: 0.06, within: 0.26, near: 80 },     // s on the boost's way in which he meets the creature, and px it is beside him at the most (further off, a promise is not sure: it moves, he steers)
   pogo: { hold: true, from: 0.12, within: 0.32, linger: 0.7 },   // s of his fall until he is on it; s before a tap lets go
+  fall: { hold: true, vy: -500, low: 330, wide: 60 },            // px/s he falls at the least; px of the picture under his feet still (he is asked here, while he is well in it); px beside his body a thing to land on still counts as under him (he steers)
   who: { crow: 1, spider: 1, squirrel: 1 },                      // whose meeting is a lesson (the others have rules of their own, and a bat on its way is too quick to promise)
+  // the creatures laid for them in a first climb (level.js layTip): one every `every` px while the card is due, up
+  // to `top` px (Simon, 2026-12-15: a first climb tells all the cards; by a beginner's bot in 40 first climbs, as
+  // the moments came by themselves, BOOST THROUGH ENEMIES was asked in 25 and BOUNCE ON ENEMIES in 12); `crow`: the
+  // pace of the crow laid for the boost through, px/s (130 to 190 on the lawn)
+  lay: { every: 450, top: 30000, crow: 150 },
 };
 const STEP = 0.02;      // s between two looks along his way
 
@@ -67,11 +80,11 @@ export class Tips {
     this.holding = false;       // time stands still for it
     this.dim = 0;               // how far the dusk has come (0 to 1)
     this.t = 0; this.rest = 0; this.steered = 0; this.landings = 0; this.base = null; this.aimT = 0; this.dir = 1;
-    this.boostWas = null; this.asked = { steer: 0, boost: 0, punch: 0, pogo: 0 };
+    this.boostWas = null; this.vyWas = 0; this.asked = { steer: 0, boost: 0, fall: 0, punch: 0, pogo: 0 };
   }
   get left() { if (!this.done) return 0; let n = 0; for (const k of TIPS.kinds) if (!this.done[k]) n++; return n; }
   // What the picture is to say (hud.js drawHint), and whom its rings are about.
-  get hint() { const n = this.now; return !n || n.state !== 'ask' ? null : n.kind === 'steer' ? (n.dir < 0 ? 'left' : 'right') : n.kind === 'pogo' ? 'stomp' : n.kind; }
+  get hint() { const n = this.now; return !n || n.state !== 'ask' ? null : n.kind === 'steer' ? (n.dir < 0 ? 'left' : 'right') : n.kind === 'pogo' ? 'stomp' : n.kind === 'fall' ? 'boost' : n.kind; }
   get target() { const n = this.now; return n && n.state === 'ask' ? n.e : null; }
   // A tap lets go of the one hint that asks for nothing (the card says so then).
   get tapGoes() { const n = this.now; return this.holding && n.kind === 'pogo' && n.t >= TIPS.pogo.linger; }
@@ -121,8 +134,11 @@ export class Tips {
     const pl = w.player, n = this.now, T = TIPS;
     this.dim = approach(this.dim, 0, 5, dt);
     // (what he did by himself: a charge of the boost is gone)
-    if (this.boostWas != null && pl.boost < this.boostWas - 0.004 && !this.done.boost && w.started) this.did('boost', w);
-    this.boostWas = pl.boost;
+    if (this.boostWas != null && pl.boost < this.boostWas - 0.004 && w.started) {
+      if (!this.done.boost) this.did('boost', w);
+      else if (!this.done.fall && this.vyWas < TIPS.fall.vy) this.did('fall', w);      // (a boost in a fall: it saves him)
+    }
+    this.boostWas = pl.boost; this.vyWas = pl.vy;
     if (n && n.state === 'cheer') { n.t += dt; if (n.t >= T.cheer) { this.now = null; this.rest = T.gap; } return; }
     if (n && n.state === 'wait') {
       // (time goes on again: the deed is his; a card whose deed does not come gives up, and comes again another time)
@@ -144,7 +160,10 @@ export class Tips {
       if (this.now) { this.now.t += dt; this.now.dir = this.aim(dt, w); }
       return;
     }
-    if (n || this.rest > 0) return;
+    if (n) return;
+    // (a fall does not wait for the last card's gap: it would be over by then)
+    if (this.done.boost && !this.done.fall && !w.spell && this.falling(w)) return this.ask('fall', w);
+    if (this.rest > 0) return;
     if (!this.done.boost) { if (this.landings >= T.boost.landings && this.free(w)) this.ask('boost', w); return; }
     const e = (!this.done.punch && this.through(w)) || null;
     if (e) return this.ask('punch', w, e);
@@ -174,6 +193,16 @@ export class Tips {
     const top = pl.y + pl.h + B.above;
     for (const e of w.enemies) if (e.alive && !e.dead && e.y > pl.y - 120 && e.y < top) return false;
     for (const p of w.platforms) if (p.solidBelow && p.landable && p.bottom > pl.y && p.bottom < top && pl.x + B.beside > p.left && pl.x - B.beside < p.right) return false;
+    return true;
+  }
+  // Falling with a charge to spend, his feet `low` over the picture's lower edge, and nothing under him in the picture
+  // to land on (within `wide` of his body to either side): without the boost he falls out of it.
+  falling(w) {
+    const pl = w.player, F = TIPS.fall, floor = w.cam.y;
+    if (pl.boost < 1 || pl.boostCooldown > 0 || pl.state !== 'falling' || pl.vy > F.vy || pl.carried || pl.heldBy || pl.hidden) return false;
+    if (pl.y > floor + F.low) return false;
+    for (const p of w.platforms) if (p.landable && p.y <= pl.y && p.y > floor - 24 && p.right > pl.x - F.wide - 20 && p.left < pl.x + F.wide + 20) return false;
+    for (const e of w.enemies) if (e.alive && !e.dead && (e.stompable || (e.pogo && w.pogo)) && e.y <= pl.y && e.y > floor && Math.abs(e.x - pl.x) < F.wide + 40) return false;
     return true;
   }
   fits(e, w) { return e.alive && !e.dead && TIPS.who[e.kind] && e.y > w.cam.y + 80 && e.y < w.cam.top - 60; }

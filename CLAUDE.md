@@ -165,8 +165,10 @@ which only copies the two folders together). The design document
   where the game waits; the pictures that say what to do are `hud.js`
   drawHint); `tips.js` a first climb's hints (the tutorial of the
   endless climb: cards that pop up in the round as it comes, STEER,
-  BOOST, BOOST THROUGH ENEMIES, BOUNCE ON ENEMIES, time standing still
-  for the last three until it is done; `TIPS`; the card is `hud.js`
+  BOOST, FALLING? BOOST!, BOOST THROUGH ENEMIES, BOUNCE ON ENEMIES,
+  time standing still for the last four until it is done, the
+  creatures for the last two laid while they are due, `level.js`
+  layTip; `TIPS`; the card is `hud.js`
   drawTip, what is passed is kept by `main.js` `taught`); `story.js` the
   opening story; `origin.js` how it began (the story behind the game, a
   scene; art in `art/origin.js`); `finale.js` a tower's finale (he reaches Rapunzel's

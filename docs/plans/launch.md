@@ -206,8 +206,11 @@ A branch each, as always:
 4. `gameplay/late-climb`: measured after the two above; harder from
    about 2000 m if a good climb still hardly ends, the four games in
    turn beyond her sixth balcony.
-5. `element/hints-complete`: a first climb that tells all four cards
-   (B4).
+5. ~~`element/hints-complete`: a first climb that tells all four cards
+   (B4).~~ Built on `element/hints-complete` (2026-12-15): the
+   creatures for two of them laid while they are due, all four told in
+   36 to 37 first climbs of 40 by a beginner's bot (21 before), and a
+   fifth card, FALLING? BOOST!
 6. `element/wall-growth`: what grows on the wall counted and shared
    out (A12).
 7. `element/game-center`: a leaderboard and achievements.
@@ -389,7 +392,7 @@ and check, when it is done, and a prompt to start the session with.
   (`gameplay/late-climb`). Show me the numbers first and ask me how
   long a good climb should last."
 
-### 5. `element/hints-complete` (B4)
+### 5. ~~`element/hints-complete` (B4)~~ built, 2026-12-15
 
 - **Goal:** a first climb tells all four cards, and early.
 - **Decided:** the cards stay as they are (words, pictures, time

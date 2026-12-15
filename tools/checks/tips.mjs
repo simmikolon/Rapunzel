@@ -5,7 +5,8 @@
 // top of a bounce: time stands still until he boosts, and his press is the boost. BOOST THROUGH ENEMIES with a
 // creature on the boost's way: time stands still, rings about it, his press takes him through it. BOUNCE ON
 // ENEMIES as he comes down on one: time stands still for a moment, a tap lets go and is no boost, and he lands
-// on it. What he does by himself is not asked for; what is asked for three times in vain is let be. What is
+// on it. FALLING? BOOST! as he falls with nothing under him in the picture: time stands still while he is well in
+// it, and his press is the boost that saves him. What he does by himself is not asked for; what is asked for three times in vain is let be. What is
 // passed is kept on the device, and with the last of them nothing is said any more. Who is told: a device that
 // has not passed them, on a plain start (nothing after the `?`); ?tutorial=1 all of them on a visit, kept
 // nowhere. Not in a visit with a helper, not in the first tower (which has its lessons), not in the simulator.
@@ -206,6 +207,24 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/tips-${name}.png` }
   await page.evaluate(() => { window.game.input.tapQueued++; window.game.input.boostQueued++; window.__go(() => window.__w.tips.done.pogo, null, 0.9); });
   const s9 = await state(page), crow9 = await page.evaluate(() => ({ dead: window.__c.dead, alive: window.__c.alive }));
   check('a tap lets go and is no boost: he lands on it, done', s9.done === 'steer,boost,punch,pogo' && s9.boost >= s8.boost && (crow9.dead || !crow9.alive) && s9.hearts === s8.hearts && s9.vy > 0, { s9, crow9 });
+  // FALLING? BOOST!
+  await page.evaluate(() => {
+    const w = window.__w, pl = window.__pl;
+    window.__go(() => !w.tips.now, null, 2);      // (BOUNCE ON ENEMIES has said that was it)
+    window.__alone = true; window.__c = null;
+    pl.x = 0; pl.y = w.cam.y + 420; pl.vy = -700; pl.state = 'falling'; pl.boost = 3; pl.boostCooldown = 0;
+    w.platforms = w.platforms.filter((p) => !(p.y <= pl.y && p.y > w.cam.y - 40));      // (nothing under him in the picture)
+    window.__go(() => w.held, null, 1);
+  });
+  const sf = await state(page);
+  check('FALLING? BOOST! comes as he falls with nothing under him, while he is still well in the picture, and time stands still', sf.tip === 'fall' && sf.held && sf.hint === 'boost' && sf.vy <= -500 && sf.y - sf.cam > 150 && sf.y - sf.cam <= 330, sf);
+  await page.evaluate(() => window.__go(null, null, 0.5));
+  const vf = await seen(page), sf2 = await state(page);
+  check('its card, a hand on the flame\'s button; nothing of the round moves meanwhile', vf.words.includes('FALLING? BOOST!') && vf.words.includes('tap the flame') && vf.hand.length === 1 && sf2.y === sf.y && sf2.time === sf.time, { words: vf.words.filter((w) => /FALL|flame/.test(w)), hand: vf.hand.length, y: [sf.y, sf2.y] });
+  await shot(page, 'fall');
+  await page.evaluate(() => { window.game.input.boostQueued++; window.__go(() => window.__w.tips.done.fall, null, 0.5); window.__alone = false; });
+  const sf3 = await state(page);
+  check('his press is the boost that saves him: a charge spent, up he goes, done', !sf3.held && sf3.boost === sf2.boost - 1 && sf3.vy > 1000 && sf3.done === 'steer,boost,punch,pogo,fall' && sf3.state === 'cheer', sf3);
   const k9 = await kept(page), g9 = await page.evaluate(() => ({ learned: window.game.learned, tipping: window.game.tipping }));
   check('with the last of them the device has learned, and it is kept', g9.learned && !g9.tipping && k9.learned === 1 && !k9.tips, { g9, learned: k9.learned, tips: k9.tips });
   await page.evaluate(() => window.__go(null, () => window.__aim(), 6));
@@ -241,6 +260,7 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/tips-${name}.png` }
   // a hint whose deed does not come is let be after three times
   const vain = await own.evaluate(() => {
     const w = window.__w, pl = window.__pl; let asked = 0;
+    w.tips.done.fall = 1;      // (a fall of his here is FALLING? BOOST!'s, which is passed: not this one's)
     for (let i = 0; i < 4 && !w.tips.done.pogo; i++) {
       window.__go(null, null, 0.3); window.__crow(false); window.__go(() => w.tips.holding, null, 3);
       if (!w.tips.holding) break;
@@ -266,10 +286,11 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/tips-${name}.png` }
 // --- The good fairy's hold beside it, and the old line ------------------------------------------------------------
 {
   const ctx = await device();
-  const page = await open(ctx, '', { ...TOLD, tips: 'steer,boost' });
+  const page = await open(ctx, '', { ...TOLD, tips: 'steer,boost,fall' });      // (FALLING? BOOST! passed: he is to fall out)
   await start(page);
   const f = await page.evaluate(() => {
     const w = window.__w, pl = window.__pl;
+    window.__alone = true; window.__c = null;      // (nobody: what is laid for the cards still due would ask first)
     window.__go(() => pl.y > 900, () => window.__aim(), 20);
     pl.x = 0; pl.y = w.cam.y - 60; pl.vy = -900; pl.state = 'falling';      // out of the picture's bottom
     window.__go(() => w.held, null, 4); window.__go(() => w.fairyWaits, null, 6);
