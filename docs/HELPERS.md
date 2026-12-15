@@ -250,3 +250,14 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   out of it (`config.js` FALL_LINE; `{"fall":{"lip":48}}` another
   lip). The report counts the landings out of sight: held, by the old
   rule, and how deep; passed through, by the new.
+
+## Which build this is
+
+The title's foot says which build runs (`web/src/build.js`): the
+branch, the commit (`+`: with changes in `web/` not committed), the
+app's build number and when it was built. `tools/stamp_build.sh`
+writes `web/build.json` (not committed); `tools/ios_run.sh`,
+`tools/ios_upload.sh` (with `app`: the build number) and
+`tools/build_site.sh` (into `dist/play/`, the branch and commit from
+Vercel's variables) call it; `tools/serve.py` answers for it from the
+checkout, said to be `local`. Without the file the line is not drawn.

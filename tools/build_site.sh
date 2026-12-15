@@ -14,4 +14,5 @@ mkdir -p dist/play
 cp -R site/. dist/
 cp -R web/. dist/play/
 find dist -name .DS_Store -delete
+sh tools/stamp_build.sh dist/play/build.json      # which build this is, shown on the title (web/src/build.js)
 echo "dist/: landing at /, game at /play/"

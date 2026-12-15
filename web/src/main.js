@@ -25,6 +25,7 @@ import { ROOM } from './rooms.js';
 import { VISITS } from './level.js';
 import { splash } from './splash.js';
 import { TIPS } from './tips.js';
+import { loadBuild } from './build.js';
 
 // Sir Bouncealot - browser port of the SpriteKit prototype (which was called Rapunzel).
 // Logical resolution is fixed at 768 x 1364 (portrait phone); CSS scales the
@@ -126,6 +127,7 @@ class Game {
     }
     this.world.gusts = true;                                                          // a storm's gusts lean on the prince (weather.js)
     this.loadSave();
+    loadBuild();      // which build this is, for the title's foot (build.js; it comes when it comes)
     if (this.dev.tower) this.pick = this.dev.tower;                                   // ?tower=3 for this visit
     if (this.dev.tutorial === '1' && this.dev.stages === '1') this.pick = 1;          // ?stages=1&tutorial=1 for this visit: the first tower, its lessons spoken
     if (PLACES[this.dev.place]) this.round.place = this.dev.place;                    // ?place= for this visit

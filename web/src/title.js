@@ -1,4 +1,5 @@
-import { W, H } from './config.js';
+import { W, H, SAFE } from './config.js';
+import { BUILD } from './build.js';
 import { PAL as C } from './palette.js';
 import { clamp, easeOutBack } from './util.js';
 import { tagButton, ribbonButton, iconButton, speakerIcon, leaderRow, ZONES, SIGNS, SCREEN_BACK, towersLayout, signTravel, signShift, shiftZone } from './hud.js';
@@ -107,6 +108,9 @@ export function drawTitle(g, game, t, o = {}) {
     : steer === 'tilt' && input.tiltEnabled ? `lean the phone to steer, ${rocket ? 'hold to fly' : 'tap to boost'}`
       : steer === 'swipe' ? `slide a finger to steer, ${rocket ? 'hold a second to fly' : 'tap to boost'}` : `hold a side to steer, ${rocket ? 'hold the flame to fly' : 'tap the flame to boost'}`;
   g.text(how, W / 2, Y(S.y + S.h + 30), 13, '#ffffff', 'center', true, { alpha: 0.85 * alpha });
+  // at the screen's foot, small: which build this is (build.js: the branch, the commit, a + for changes not
+  // committed, the app's build number, when it was built), so that what is installed can be told at a glance
+  if (BUILD.text) g.text(BUILD.text, W / 2, H - SAFE.bottom - 14, 11, '#ffffff', 'center', true, { alpha: 0.6 * alpha });
 }
 
 // The screen behind PLAY: a sign as high as the screen and nothing of the

@@ -11440,3 +11440,13 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   under it). `tips.mjs` fails more often again (10 to 18, by chance;
   3 on the slow build alone): its scripted climb falls while the BOOST
   card waits for a full flame, the fall line's old trouble. Not played.
+- **2026-12-15: Which build this is, on the title** (on
+  `gameplay/boost-quarter`). Simon installed the branch on his phone
+  and saw nothing of the prologue: there was no way to tell what was
+  installed. The title's foot now says the branch, the commit (a `+`
+  for changes not committed), the app's build number and when it was
+  built, small (`web/src/build.js`, from `web/build.json`, written by
+  `tools/stamp_build.sh` from `ios_run.sh`, `ios_upload.sh` and
+  `build_site.sh`; `serve.py` answers for it from the checkout). The
+  iOS scripts also touch `web/`, so that Xcode copies the folder
+  reference again. Whether 1.0 keeps the line is for the release.
