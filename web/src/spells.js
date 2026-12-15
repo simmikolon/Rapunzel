@@ -51,8 +51,11 @@ export const SPELLS = {
   // squirrel came into the climb: the squirrel from the second balcony, the frog at the fourth then, the son at
   // the sixth; the son cannot fly up there, where no trees stand, so, asked, Simon left him where he was and gave
   // the fairy the sixth. Until then: the frog at the second and the sixth, the son at the third, the fairy at the fourth.)
+  // Beyond her sixth (3700 m on) the games that are played above the trees take turns, one at every balcony (Simon,
+  // 2026-12-15, with the late climb: what comes late is not the same thing again and again; the son's flight and
+  // the squirrel's tree need trees, `forest`. Until then the frog at every third, at 5600 m first, where no climb got to.)
   at: [null, 'squirrel', 'son', 'frog', null, 'fairy'],
-  every: 3, order: ['frog'],
+  every: 1, order: ['frog', 'fairy'],
   magic: '#c9a0ff',    // the witch's colour (finale.js FINALE.magic)
   son: {
     who: 'lord',       // who climbs (player.js FIGURES)

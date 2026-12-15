@@ -1491,14 +1491,18 @@ export class World {
     const c = this.flow ? FLOW.chain : null;
     if (!c || e.linked) return 0;
     e.linked = true;
-    const n = ++pl.chain;
-    pl.boost = clamp(pl.boost + (punched ? 0 : c.boost) + (n > 1 ? c.more : 0), 0, BOOST_CHARGES);
+    const n = ++pl.chain, was = pl.boost;
+    // (a head pays: `boost`, and from the second link `more`, and the link `fill` fills it; a boost through pays nothing
+    // back: with `heads` false a boost through pays `more` too from the second link, as it was)
+    const pays = !punched || !c.heads;
+    pl.boost = clamp(pl.boost + (punched ? 0 : c.boost) + (n > 1 && pays ? c.more : 0), 0, BOOST_CHARGES);
+    if (c.fill && n >= c.fill && !punched) pl.boost = BOOST_CHARGES;
     if (n > 1) {
       const suns = Math.min(n - 1, c.suns);
       this.suns += suns;
       this.audio.chain(n);
       this.particles.sparkles(pl.x, pl.y + 60, 6 + 2 * suns, '#ffe9a0');
-      this.toast(`Chain x${n}  +${suns}`, '#ffe9a0', 1.1);
+      this.toast(pl.boost >= BOOST_CHARGES && was < BOOST_CHARGES && c.fill ? `Chain x${n}  Boost full!` : `Chain x${n}  +${suns}`, '#ffe9a0', 1.1);
     }
     this.onChain(pl, n);
     return n;
