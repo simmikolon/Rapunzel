@@ -1,26 +1,30 @@
-// The endless tower's legs (web/src/flow.js `legs`, legRow, legOf; journey.js outAt, heightAt, useDetours, `legs`;
-// level.js legAt, enterDetour, leaveDetour, legsAbout, topAbout, legGuess, startLegs, makeRow `inRow`, spellDue;
-// world.js onDoorEnd, atDoorEnd), in the browser.
-// The table: a leg is what lies between two of Rapunzel's balconies; none of the first two has a door, the third
-// has one, then two, two, three, three, and beyond the table one more with every second leg up to five; the rooms
-// 60, 70, 90, 100, 120 m and 10 m more a leg up to 150 m; one of the witch's games from the third leg on.
-// The plan, walked on fixed seeds from the lawn through every door and over every balcony up to her seventh:
+// The endless tower's legs on the table of levels (web/src/flow.js `legs`; journey.js `door`, legRow, legOf, outAt,
+// heightAt, useDetours, `legs`; level.js legAt, enterDetour, leaveDetour, legsAbout, topAbout, legGuess, startLegs,
+// planFrom, makeRow `inRow`, spellDue; world.js onDoorEnd, atDoorEnd), in the browser.
+// The table: a leg is a level, what lies between two of Rapunzel's balconies; none of the first two has a door, the
+// third has one, the fourth to the seventh two each, and above the table one more with every second leg up to
+// five; the rooms 60, 70, 90, 100, 120 m and 10 m more a leg up to 150 m; one of the witch's games at every
+// balcony from her third on.
+// The plan, walked on fixed seeds from the lawn through every door and over every balcony up to her ninth:
 // every leg is made of exactly what its row says, in that order (the witch's game, the stretches outside, a door
 // after those the row names, her balcony over the last one's floor); a door stands over a rest's floor across the
 // width, 270 px over it, nothing above it, no row built beyond it, the picture kept with the floor: no way past
-// it; the room behind it is as long as the row says within a tenth, one of the gentle ones up to the fourth leg,
-// a dark one from the fifth on at the earliest, never the same twice running; out of it he is outside again at
-// the beginning of the next stretch, in another wood, the picture free, and no door stands by chance; what is
-// inside comes on top: the climb outside (journey.js outAt) goes on from where it was after one of the witch's
-// games, the woods are the journey's without the two that are left out, in their order, one a stretch, and the
-// trees end with her fifth balcony; the witch's games take turns (the squirrel, the son, the frog, the fairy, and
-// above the trees the frog and the fairy in turn), each 180 m; her balconies stand about where level.js topAbout
-// says, and the HUD's line says the next one's height within 15 m from the leg's beginning on.
+// it; the room behind it is as long as the row says within a tenth, one of the gentle ones in the third and
+// fourth level, a dark one from the sixth on at the earliest, never the same twice running; out of it he is
+// outside again at the foot of the next stretch, in the table's next row, the picture free, and no door stands
+// by chance; what is inside comes on top: the climb outside (journey.js outAt) goes on from where it was after
+// one of the witch's games, the woods are the table's rows without those that were a game's, in their order,
+// and the trees end with her eighth balcony; the witch's games take turns (the squirrel, the son, the frog, the
+// fairy, the squirrel, and above the trees the frog and the fairy in turn), each 180 m; her balconies stand about
+// where level.js topAbout says, and the HUD's line says the next one's height within 10 m.
+// And what the table says comes in with a stretch comes in with that stretch of the climb outside, however much
+// lay between below it: nothing of `from` and nobody of a row's `debut` under its row.
 // Then the world stepped by hand at the first door: "To the door!" is said once; bouncing on the floor the picture
 // stays; a fall there is a ride back up, no life lost; through the door the room's name is said; out of it the
-// next wood's. And who has other rules: `?legs=0` (the tower as it was: doors by chance, her balconies by
-// `top`, the games by spells.js `at`, every wood), `?rapunzel=0` (no legs without her balconies), a round begun
-// inside, a tower's stage, `?at=` (a start at a height: the legs below it as they lie about). Pictures.
+// wood's. And who has other rules: `?legs=0` (the tower of the table alone: doors by chance, her balconies by the
+// table's `top`, the games by spells.js `at` on the rows marked `game`), `?rapunzel=0` (no legs without her
+// balconies), a round begun inside, a tower's stage, `?at=` (a start at a height: the legs below it as they lie
+// about). Pictures.
 // And twelve climbs of a good bot in the simulator: each made of exactly what the table says, though a flock or a
 // braid cut was being built over a rest now and then (the door or balcony then stands over the next free row).
 import { launch, GAME, OUT, begin } from './lib.mjs';
@@ -44,7 +48,7 @@ const start = async (page) => {
   await page.evaluate(async () => {
     window.game.update = () => {};
     const [flow, journey, level, platforms, spells] = await Promise.all([import('/src/flow.js'), import('/src/journey.js'), import('/src/level.js'), import('/src/platforms.js'), import('/src/spells.js')]);
-    window.M = { ...flow, ...journey, legsAbout: level.legsAbout, topAbout: level.topAbout, Platform: platforms.Platform, SPELLS: spells.SPELLS };
+    window.M = { ...flow, ...journey, legsAbout: level.legsAbout, topAbout: level.topAbout, levelAbout: level.levelAbout, woodAbout: level.woodAbout, wavePacing: level.wavePacing, Platform: platforms.Platform, SPELLS: spells.SPELLS };
     window.pin = (y) => { const w = window.game.world; w.cam.y = y; w.cam.target = y; w.cam.maxY = y; };
   });
 };
@@ -62,17 +66,24 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     const rows = []; for (let n = 0; n < 12; n++) { const r = legRow(n); rows.push([r.out, (r.doors || []).join(''), r.room || 0, !!r.game]); }
     const of = []; for (let s = 0; s < 24; s++) { const L = legOf(s); of.push(`${L.n}.${L.j}`); }
     const A = window.M.legsAbout(7);
-    return { rows, of: of.join(' '), about: A.tops.map((y) => Math.round(y / 100)), legs: !!window.game.world.level.legs, order: FLOW.legs.order };
+    // (a room's pacing at its arc's peak, eased and not: level.js wavePacing)
+    const arc = (ease) => ({ n: 1, cycle: 7500, climb: 6000, intro: 1000, peakAt: 3600, calm: 0.6, hush: 500, ease, mean: 0.7 });
+    const at = (ease) => { const p = window.M.wavePacing(13600, 1, { from: 10000, arc: arc(ease) }); return [+(p.enemy).toFixed(3), p.gap, p.long, p.dry]; };
+    const ease = []; for (let n = 0; n < 8; n++) ease.push(legRow(n).ease || 0);
+    return { rows, of: of.join(' '), about: A.tops.map((y) => Math.round(y / 100)), legs: !!window.game.world.level.legs, order: FLOW.legs.order, ease, plain: at(0), eased: at(1), half: at(0.5) };
   });
-  check('the table: no door in the first two legs, one in the third, then two, two, three, three; rooms of 60, 70, 90, 100, 120 m; a game of the witch\'s from the third on',
-    same(t.rows.slice(0, 7), [[3, '', 0, false], [3, '', 0, false], [4, '1', 6000, true], [3, '12', 7000, true], [3, '12', 9000, true], [4, '123', 10000, true], [4, '123', 12000, true]]) && t.legs, t.rows.slice(0, 7));
-  check('beyond the table a door more with every second leg up to five, one stretch more than doors, the rooms 10 m longer a leg up to 150 m',
-    same(t.rows.slice(7), [[5, '1234', 13000, true], [5, '1234', 14000, true], [6, '12345', 15000, true], [6, '12345', 15000, true], [6, '12345', 15000, true]]), t.rows.slice(7));
-  check('a stretch outside belongs to a leg and is its how-manieth', t.of.startsWith('0.1 0.2 0.3 1.1 1.2 1.3 2.1 2.2 2.3 2.4 3.1 3.2 3.3 4.1 4.2 4.3 5.1 5.2 5.3 5.4 6.1'), t.of);
-  check('her balconies stand at about 256, 526, 1119, 1696, 2312, 3132, 4011 m when every room is as long as its row says', same(t.about, [256, 526, 1119, 1696, 2312, 3132, 4011]), t.about);
+  check('a climb\'s first rooms are gentler: the third level\'s wholly (half as many live in it, it is built like a rest: rows closer, more long ledges, nothing crumbling or short), the fourth level\'s by half, from the fifth a room is a room',
+    same(t.ease, [0, 0, 1, 0.5, 0, 0, 0, 0]) && Math.abs(t.eased[0] - t.plain[0] / 2) < 0.002 && t.eased[1] === 0.85 && t.eased[2] === 1.6 && t.eased[3] === 0 && t.plain[1] === 1 && t.plain[2] === 1 && t.plain[3] > 0
+    && Math.abs(t.half[0] - t.plain[0] * 0.75) < 0.002 && t.half[1] < 1 && t.half[1] > 0.85, { ease: t.ease, plain: t.plain, eased: t.eased, half: t.half });
+  check('the table: a leg is a level (1, 2, 2, 3, 3, 3, 3 stretches); no door in the first two, one in the third, two from the fourth; rooms of 60, 70, 90, 100, 120 m; a game of the witch\'s at every balcony from her third on',
+    same(t.rows.slice(0, 7), [[1, '', 0, false], [2, '', 0, false], [2, '1', 6000, false], [3, '12', 7000, true], [3, '12', 9000, true], [3, '12', 10000, true], [3, '12', 12000, true]]) && t.legs, t.rows.slice(0, 7));
+  check('above the table a door more with every second leg up to five, one stretch more than doors, the rooms 10 m longer a leg up to 150 m',
+    same(t.rows.slice(7), [[4, '123', 13000, true], [4, '123', 14000, true], [5, '1234', 15000, true], [5, '1234', 15000, true], [6, '12345', 15000, true]]), t.rows.slice(7));
+  check('a stretch outside belongs to a leg and is its how-manieth', t.of.startsWith('0.1 1.1 1.2 2.1 2.2 3.1 3.2 3.3 4.1 4.2 4.3 5.1 5.2 5.3 6.1 6.2 6.3 7.1 7.2 7.3 7.4 8.1'), t.of);
+  check('her balconies stand at about 76, 256, 489, 1066, 1682, 2318, 2995 m when every room is as long as its row says', same(t.about, [76, 256, 489, 1066, 1682, 2318, 2995]), t.about);
 
   // --- the plan ---
-  const N = +(process.env.SEEDS || 5), TOPS = 7;
+  const N = +(process.env.SEEDS || 5), TOPS = 9;
   const plan = await page.evaluate(({ N, TOPS }) => {
     const w = window.game.world, L = w.level, pl = w.player, M = window.M, F = M.FLOW, out = [];
     const pin = window.pin;
@@ -80,6 +91,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
       w.reset(seed, 'outside');
       w.started = true;
       L.nextFlockY = L.nextCutY = Infinity; L.vaults = false;
+      L.fromDue = L.fromDue.filter((d) => d[0] !== 'flock' && d[0] !== 'cut');      // (nor do they come with their stretch: nobody is there to fly by, and a flock's plan would stay open over every rest)
       const ev = [], woods = [];
       let head = 2000, tops = 0, guard = 0, lastWood = null, from = 0;      // (`from`: where he came out last; under it the wood he left is read)
       const wood = (y) => { const z = L.zone(y).name; if (z !== lastWood) { woods.push(z); lastWood = z; } };
@@ -95,7 +107,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
             doorUp: M.Platform.layerToWorld(E.door.ly, E.door.layer, w.cam.cap) - E.floorY,
             span: floor.length ? [Math.round(Math.min(...floor.map((q) => q.left))), Math.round(Math.max(...floor.map((q) => q.right)))] : null,
             above: rows.filter((q) => q.y > E.floorY + 600).length, who: w.enemies.filter((e) => e.y > E.floorY - 60 && e.y < E.floorY + 700).map((e) => e.kind),
-            doors: rows.filter((q) => q.kind === 'gate' && !q.gold && q.y > E.floorY - 2000).length, guess: L.topGuess(), woodIn: L.zone(E.floorY - 10).name };
+            doors: rows.filter((q) => q.kind === 'gate' && !q.gold && q.y > E.floorY - 2000).length, guess: L.topGuess(), woodIn: L.zone(E.floorY - 10).wood || L.zone(E.floorY - 10).name };
           pin(w.cam.cap); pl.x = E.door.x; pl.y = E.door.y; pl.prevY = pl.y; pl.maxY = Math.max(pl.maxY, pl.y);
           const gateY = E.door.y;
           w.switchPlace(E.door);
@@ -109,7 +121,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
           r.long = X.door.y - gateY; r.guessIn = L.topGuess();
           pin(X.floorY - 110); pl.x = X.door.x; pl.y = X.door.y; pl.prevY = pl.y; pl.maxY = X.door.y;
           w.switchPlace(X.door);
-          r.after = { place: w.placeName, visit: !!L.visit, cap: w.cam.cap, out: M.outAt(X.door.y), gate: L.nextGateY, wood: L.zone(X.door.y + 10).name, open: L.inDetour, doorIn: !!L.doorIn };
+          r.after = { place: w.placeName, visit: !!L.visit, cap: w.cam.cap, out: M.outAt(X.door.y), gate: L.nextGateY, wood: L.zone(X.door.y + 10).wood || L.zone(X.door.y + 10).name, open: L.inDetour, doorIn: !!L.doorIn };
           ev.push(r);
           head = X.door.y + 500; from = X.door.y + 10; wood(from);
           w.platforms = w.platforms.filter((q) => q.kind === 'ground' || q.y > X.door.y - 1500);
@@ -134,7 +146,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     }
     return out;
   }, { N, TOPS });
-  const rows = [[3], [3], [4, [1], 6000, 1], [3, [1, 2], 7000, 1], [3, [1, 2], 9000, 1], [4, [1, 2, 3], 10000, 1], [4, [1, 2, 3], 12000, 1]];
+  const rows = [[1], [2], [2, [1], 6000], [3, [1, 2], 7000, 1], [3, [1, 2], 9000, 1], [3, [1, 2], 10000, 1], [3, [1, 2], 12000, 1], [4, [1, 2, 3], 13000, 1], [4, [1, 2, 3], 14000, 1]];
   // what a climb is made of, by the table: 'top' at a leg's end, 'game' at its beginning, 'door' after a stretch
   const want = [];
   rows.forEach(([out, doors = [], room, game], n) => { if (game) want.push(`game ${n}`); for (let j = 1; j <= out; j++) { if (j === out) want.push(`top ${n}`); else if (doors.includes(j)) want.push(`door ${n}.${j}`); } });
@@ -147,7 +159,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   const tops = plan.flatMap((t) => t.ev.filter((e) => e.what === 'top').map((e) => ({ ...e, seed: t.seed })));
   const games = plan.flatMap((t) => t.ev.filter((e) => e.what === 'game end').map((e) => ({ ...e, seed: t.seed })));
   check(`${doors.length} doors: each over the floor a stretch's rest begins with (the rest's first row: within 5 m of its beginning), across the width, nobody on it`,
-    doors.length === N * 11 && doors.every((d) => d.phase >= 7500 && d.phase < 8000 && d.span && d.span[0] <= -250 && d.span[1] >= 250 && d.who.length === 0),
+    doors.length === N * 15 && doors.every((d) => d.phase >= 7500 && d.phase < 8000 && d.span && d.span[0] <= -250 && d.span[1] >= 250 && d.who.length === 0),
     doors.filter((d) => !(d.phase >= 7500 && d.phase < 8000 && d.span && d.span[0] <= -250 && d.span[1] >= 250 && d.who.length === 0)).slice(0, 3).map((d) => ({ seed: d.seed, leg: d.leg, j: d.j, phase: d.phase, span: d.span, who: d.who })));
   check('the door stands 270 px over that floor, at one side or the other, nothing above it, no row built beyond it, no other door near, and the picture stays with the floor (110 px above its lower edge): no way past it',
     doors.every((d) => Math.abs(d.doorUp - 270) < 2 && d.above === 0 && d.nextY === Infinity && d.doors === 1 && Math.abs(d.cap - (d.floorY - 110)) < 1) && new Set(doors.map((d) => d.side)).size === 2,
@@ -157,33 +169,30 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     doors.filter((d) => !(d.len >= d.want * 0.9 - 1 && d.len <= d.want * 1.1 + 1 && d.long - d.len >= 270 && d.long - d.len <= 900)).slice(0, 4).map((d) => ({ seed: d.seed, leg: d.leg, len: Math.round(d.len), want: d.want, over: Math.round(d.long - d.len) })));
   const GENTLE = ['greenhouse', 'kitchen', 'hall', 'library'];
   const gentle = await page.evaluate(() => ({ gentle: window.M.FLOW.visit.gentle, themes: window.M.FLOW.visit.themes }));
-  check('up to the fourth leg a room is one of the gentle ones, a dark one comes from the fifth leg on at the earliest, and no room is the same twice running',
-    doors.every((d) => (d.leg > 3 || gentle.gentle.includes(d.key)) && (d.leg >= 4 || !d.dark)) && plan.every((t) => { const k = t.ev.filter((e) => e.what === 'door').map((e) => e.key); return k.every((x, i) => i === 0 || x !== k[i - 1]); }) && new Set(doors.map((d) => d.key)).size >= 8,
+  check('in the third and fourth level a room is one of the gentle ones, a dark one comes from the sixth level on at the earliest, and no room is the same twice running',
+    doors.every((d) => (d.leg > 3 || gentle.gentle.includes(d.key)) && (d.leg >= 5 || !d.dark)) && plan.every((t) => { const k = t.ev.filter((e) => e.what === 'door').map((e) => e.key); return k.every((x, i) => i === 0 || x !== k[i - 1]); }) && new Set(doors.map((d) => d.key)).size >= 8,
     { gentle: gentle.gentle, early: [...new Set(doors.filter((d) => d.leg <= 3).map((d) => d.key))], all: [...new Set(doors.map((d) => d.key))], dark: doors.filter((d) => d.dark).map((d) => d.leg) });
-  check('out of the room he is outside again at the beginning of the next stretch, in another wood, the picture free, and no door stands by chance',
-    doors.every((d) => d.after.place === 'outside' && !d.after.visit && d.after.cap === null && d.after.out === (d.s + 1) * 9000 && d.after.gate === Infinity && !d.after.open && !d.after.doorIn && (d.after.wood !== d.woodIn || d.leg >= 4)),
-    doors.filter((d) => !(d.after.place === 'outside' && d.after.out === (d.s + 1) * 9000 && d.after.gate === Infinity && (d.after.wood !== d.woodIn || d.leg >= 4))).slice(0, 3).map((d) => ({ seed: d.seed, leg: d.leg, s: d.s, ...d.after, woodIn: d.woodIn })));
+  check('out of the room he is outside again at the foot of the next stretch, in the table\'s next row, the picture free, and no door stands by chance',
+    doors.every((d) => d.after.place === 'outside' && !d.after.visit && d.after.cap === null && d.after.out === (d.s + 1) * 9000 && d.after.gate === Infinity && !d.after.open && !d.after.doorIn && (d.after.wood !== d.woodIn || d.leg >= 7)),
+    doors.filter((d) => !(d.after.place === 'outside' && d.after.out === (d.s + 1) * 9000 && d.after.gate === Infinity && (d.after.wood !== d.woodIn || d.leg >= 7))).slice(0, 3).map((d) => ({ seed: d.seed, leg: d.leg, s: d.s, ...d.after, woodIn: d.woodIn })));
   check(`${tops.length} balconies of hers: each over the last floor of its leg, within 4 % of where topAbout says (${tops.filter((t) => t.seed === 1).map((t) => m(t.floorY)).join(', ')} m on seed 1)`,
     tops.length === N * TOPS && tops.every((t) => t.j === t.outOf && t.i === t.leg && Math.abs(t.floorY - t.about) <= t.about * 0.04 + 300),
     tops.filter((t) => !(t.j === t.outOf && t.i === t.leg && Math.abs(t.floorY - t.about) <= t.about * 0.04 + 300)).slice(0, 4).map((t) => ({ seed: t.seed, i: t.i, leg: t.leg, j: t.j, floor: m(t.floorY), about: m(t.about) })));
   const kinds = plan.map((t) => t.ev.filter((e) => e.what === 'game end').map((e) => e.kind).join(' '));
-  check('the witch\'s games take turns: the squirrel, the son, the frog, the fairy, and above the trees the frog and the fairy in turn', kinds.every((k) => k === 'squirrel son frog fairy frog'), kinds[0]);
+  check('the witch\'s games take turns: the squirrel, the son, the frog, the fairy, the squirrel, and where the trees end the frog', kinds.every((k) => k === 'squirrel son frog fairy squirrel frog'), kinds[0]);
   check('a game is 180 m, and what is inside comes on top: after it the climb outside goes on from the floor it began on',
-    games.length === N * 5 && games.every((g) => Math.abs(g.to - g.from - 18000) < 1 && Math.abs(g.floorY - g.to) < 400 && g.after.out - g.out < 20 && !g.after.open)
-    && tops.every((t) => (t.leg + 1 >= 2 ? !!t.after.extra && t.after.open && !!t.after.spell && Math.abs(t.after.spell.len - 18000) < 1 : !t.after.extra)),
+    games.length === N * 6 && games.every((g) => Math.abs(g.to - g.from - 18000) < 1 && Math.abs(g.floorY - g.to) < 400 && g.after.out - g.out < 20 && !g.after.open)
+    && tops.every((t) => (t.leg >= 2 ? !!t.after.extra && t.after.open && !!t.after.spell && Math.abs(t.after.spell.len - 18000) < 1 : !t.after.extra)),
     games.slice(0, 5).map((g) => ({ kind: g.kind, len: g.to - g.from, floor: m(g.floorY), out: m(g.out), after: m(g.after.out) })));
-  const journey = await page.evaluate(() => ({ woods: window.M.JOURNEY.woods.map((x) => [x.key, x.name]), leave: window.M.JOURNEY.legs.leave, quiet: window.M.JOURNEY.quiet.name }));
-  const wantWoods = journey.woods.filter(([k]) => !journey.leave.includes(k)).map(([, n]) => n);
-  check(`the woods are the journey's without the two left out (${journey.leave.join(', ')}), in their order, each once: ${wantWoods.length} of them, then the birches and the sky`,
-    plan.every((t) => { const seen = t.woods.filter((x) => wantWoods.includes(x)); return same(seen, wantWoods) && !t.woods.some((x) => journey.woods.some(([k, n]) => journey.leave.includes(k) && n === x)); }),
-    { seed1: plan[0].woods });
-  const t5 = tops.filter((t) => t.i === 4);
-  check('the trees end with her fifth balcony: 14 m above the floor the witch\'s game there ends on', t5.length === N && t5.every((t) => Math.abs(t.after.treeline - (t.floorY + 18000 + 1400)) < 500 || t.after.treeline > t.floorY + 1e6),
-    t5.map((t) => ({ floor: m(t.floorY), treeline: t.after.treeline > 1e7 ? 'waits' : m(t.after.treeline) })));
-  const g5 = games.filter((g) => g.kind === 'fairy');
-  check('... once her game there is over', g5.length === N && g5.every((g) => Math.abs(g.after.treeline - (g.floorY + 1400)) < 500), g5.map((g) => ({ floor: m(g.floorY), treeline: m(g.after.treeline) })));
-  check('the HUD\'s line: at a leg\'s doors, in its rooms and after its game the next balcony\'s height is said within 8 m (a room\'s length is said by its stretch, not rolled at its door)',
-    plan.every((t) => { let ok = true; const ev = t.ev; for (let i = 0; i < ev.length; i++) { const e = ev[i]; const nextTop = ev.slice(i).find((x) => x.what === 'top'); if (!nextTop) continue; if (e.what === 'door') ok = ok && Math.abs(e.guess - 270 - nextTop.floorY) < 800 && Math.abs(e.guessIn - 270 - nextTop.floorY) < 800; if (e.what === 'game end') ok = ok && Math.abs(e.after.guess - 270 - nextTop.floorY) < 800; } return ok; }),
+  const journey = await page.evaluate(() => ({ woods: window.M.JOURNEY.woods.map((x) => [x.key, x.name, !!x.game]) }));
+  const wantWoods = journey.woods.filter(([, , game]) => !game).map(([, n]) => n).filter((n, i, a) => i === 0 || n !== a[i - 1]);
+  check(`the woods are the table's rows without those that were a game's (${journey.woods.filter(([, , game]) => game).map(([k]) => k).join(', ')}), in their order: ${wantWoods.length} names, then the birches and the sky`,
+    plan.every((t) => same(t.woods.filter((x) => wantWoods.includes(x)), wantWoods)), { seed1: plan[0].woods });
+  const t8 = tops.filter((t) => t.i === 7);
+  check('the trees end with her eighth balcony: within 6 m under its floor (where that stretch\'s rest begins)', t8.length === N && t8.every((t) => t.treeline <= t.floorY && t.treeline >= t.floorY - 600),
+    t8.map((t) => ({ floor: m(t.floorY), treeline: m(t.treeline) })));
+  check('the HUD\'s line: at a leg\'s doors, in its rooms and after its game the next balcony\'s height is said within 10 m (a room\'s length is said by its stretch, not rolled at its door)',
+    plan.every((t) => { let ok = true; const ev = t.ev; for (let i = 0; i < ev.length; i++) { const e = ev[i]; const nextTop = ev.slice(i).find((x) => x.what === 'top'); if (!nextTop) continue; if (e.what === 'door') ok = ok && Math.abs(e.guess - 270 - nextTop.floorY) < 1000 && Math.abs(e.guessIn - 270 - nextTop.floorY) < 1000; if (e.what === 'game end') ok = ok && Math.abs(e.after.guess - 270 - nextTop.floorY) < 1000; } return ok; }),
     { doors: plan.flatMap((t) => t.ev.map((e, i) => ({ e, top: t.ev.slice(i).find((x) => x.what === 'top') })).filter((x) => x.top && x.e.what === 'door').map((x) => [x.e.leg, Math.round(x.e.guess - 270 - x.top.floorY), Math.round(x.e.guessIn - 270 - x.top.floorY)])).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4),
       games: plan.flatMap((t) => t.ev.map((e, i) => ({ e, top: t.ev.slice(i).find((x) => x.what === 'top') })).filter((x) => x.top && x.e.what === 'game end').map((x) => [x.e.kind, Math.round(x.e.after.guess - 270 - x.top.floorY)])).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4) });
   await page.close();
@@ -191,7 +200,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
 
 // --- the world stepped by hand at the first door ---
 {
-  const page = await open('at=786&weather=clear');
+  const page = await open('at=336&weather=clear');
   await start(page);
   const a = await page.evaluate(() => {
     const w = window.game.world, L = w.level, pl = w.player, pin = window.pin;
@@ -218,10 +227,10 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     let given = 0; const onRest = w.onRest.bind(w); w.onRest = (k, g) => { if (Math.abs(g.y - E.floorY) < 40) given++; onRest(k, g); };
     let top = -Infinity, highest = -Infinity;
     for (let i = 0; i < 600; i++) { w.update(1 / 120); w.enemies.length = 0; top = Math.max(top, w.cam.y); highest = Math.max(highest, pl.y); }
-    return { floorM: Math.round(E.floorY / 100), leg: L.legAt(E.floorY - 10).n, cap, camTop: Math.round(top), up: Math.round(highest - E.floorY), early, near, all: said.slice(), atEnd: w.atDoorEnd, alive: pl.alive, gifts: given, wood: L.zone(E.floorY).name };
+    return { floorM: Math.round(E.floorY / 100), leg: L.legAt(E.floorY - 10).n, cap, camTop: Math.round(top), up: Math.round(highest - E.floorY), early, near, all: said.slice(), atEnd: w.atDoorEnd, alive: pl.alive, gifts: given, wood: L.zone(E.floorY - 10).wood };
   });
   await shot(page, '1_door');
-  check('?at=786: the third leg\'s door stands at about 796 m; "To the door!" is said once, from 7 m under its floor on', !a.none && a.leg === 2 && Math.abs(a.floorM - 796) <= 2 && told(a.early).length === 0 && told(a.near).join() === 'To the door!' && a.all.filter((t) => t === 'To the door!').length === 1, { floorM: a.floorM, leg: a.leg, early: told(a.early || []), near: told(a.near || []) });
+  check('?at=336: the third level\'s door stands at about 347 m; "To the door!" is said once, from 7 m under its floor on', !a.none && a.leg === 2 && Math.abs(a.floorM - 347) <= 2 && told(a.early).length === 0 && told(a.near).join() === 'To the door!' && a.all.filter((t) => t === 'To the door!').length === 1, { floorM: a.floorM, leg: a.leg, early: told(a.early || []), near: told(a.near || []) });
   check('bouncing on that floor for five seconds the picture stays with it though he jumps well over the door, and the rest\'s gift lies on it', a.atEnd && Math.abs(a.camTop - a.cap) <= 1 && a.up > 270 && a.gifts === 1 && a.alive, { cap: a.cap, camTop: a.camTop, up: a.up, gifts: a.gifts });
   const b = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, E = window.__s.E, lives0 = w.lives;
@@ -259,23 +268,23 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     let n = 0; while (w.passage && n++ < 600) w.update(1 / 120);
     for (let i = 0; i < 60; i++) { w.update(1 / 120); w.enemies.length = 0; }
     const D = L.detours[L.detours.length - 1];
-    return { place: w.placeName, said: said.slice(), wood: L.zone(pl.y).name, out: D.o1, closed: D.y1 !== Infinity, leg: L.legAt(pl.y).n, j: L.legAt(pl.y).j, goal: w.topGoalM };
+    return { place: w.placeName, said: said.slice(), wood: L.zone(pl.y).wood, name: L.zone(pl.y).name, out: D.o1, closed: D.y1 !== Infinity, leg: L.legAt(pl.y).n, j: L.legAt(pl.y).j, goal: w.topGoalM };
   });
   await shot(page, '3_out');
-  check('out by the room\'s door: outside at the beginning of the leg\'s second stretch, the next wood\'s name said, her balcony at about 1120 m',
-    d.place === 'outside' && d.out === 63000 && d.closed && d.leg === 2 && d.j === 2 && d.wood !== a.wood && told(d.said).some((t) => t.toLowerCase() === d.wood) && Math.abs(d.goal - 1120) <= 15, { ...d, woodIn: a.wood });
+  check('out by the room\'s door: outside at the foot of the level\'s second stretch, the table\'s next row, the wood\'s name said, her balcony at about 489 m',
+    d.place === 'outside' && d.out === 36000 && d.closed && d.leg === 2 && d.j === 2 && a.wood === 'oaks' && d.wood === 'lights' && told(d.said).some((t) => t.toLowerCase() === d.name) && Math.abs(d.goal - 489) <= 15, { ...d, woodIn: a.wood });
   await page.close();
 }
 
 // --- a start at a height: the legs below it as they lie about ---
 {
-  const page = await open('at=1690&weather=clear');
+  const page = await open('at=1050&weather=clear');
   await start(page);
   const r = await page.evaluate(() => {
     const w = window.game.world, L = w.level, pl = w.player, lg = L.legAt(pl.y);
     return { leg: lg.n, j: lg.j, what: lg.what, top: { i: L.top.i }, detours: L.detours.length, games: L.games, last: L.gameLast, due: L.spellDue(), goal: w.topGoalM, wood: L.zone(pl.y).name };
   });
-  check('?at=1690: under her fourth balcony, the fourth leg\'s last stretch; five things lay between below it (two games, three rooms), and the frog is next', r.leg === 3 && r.j === 3 && r.what === 'top' && r.top.i === 3 && r.detours === 5 && r.games === 2 && r.last === 'son' && Math.abs(r.goal - 1699) <= 6, r);
+  check('?at=1050: under her fourth balcony, the fourth level\'s last stretch; four things lay between below it (a game, three rooms), and the son is next', r.leg === 3 && r.j === 3 && r.what === 'top' && r.top.i === 3 && r.detours === 4 && r.games === 1 && r.last === 'squirrel' && r.due === 'son' && Math.abs(r.goal - 1069) <= 6, r);
   await page.close();
 }
 
@@ -288,16 +297,16 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     w.reset(3, 'outside');
     L.nextFlockY = L.nextCutY = Infinity;
     for (let y = 2000; y <= 60000; y += 1000) { window.pin(y - 1500); L.generateUpTo(y); if (L.top && L.top.end) break; }
-    return { legs: !!L.legs, detours: L.detours, gate: L.nextGateY !== Infinity, due: L.top && L.top.due, topDue: topDue(0), about: window.M.topAbout(2), dueTwo: topDue(2), woods: window.M.JOURNEY.woods.length, watch: window.M.woodFrom('watch') };
+    return { legs: !!L.legs, detours: L.detours, gate: L.nextGateY !== Infinity, due: L.top && L.top.due, topDue: topDue(0), about: window.M.topAbout(2), dueTwo: topDue(2), woods: window.M.JOURNEY.woods.length, game: window.M.woodFrom('oaks3'), spell: (await import('/src/spells.js')).spellAt(2) };
   });
-  check('?legs=0: the tower as it was: no legs, doors by chance, her balconies by `top`, every wood of the journey', !r.legs && r.detours === null && r.gate && r.due === r.topDue && r.about === r.dueTwo && r.watch > 0, r);
+  check('?legs=0: the tower of the table alone: no legs, doors by chance, her balconies by the table\'s `top` (her third at 435 m, where the squirrel\'s game is cast), every row of the table', !r.legs && r.detours === null && r.gate && r.due === r.topDue && r.about === r.dueTwo && r.dueTwo === 43500 && r.game === 45000 && r.spell === 'squirrel', r);
   await page.close();
 }
 {
   const page = await open('rapunzel=0&at=20&weather=clear');
   await start(page);
-  const r = await page.evaluate(() => { const L = window.game.world.level; return { legs: !!L.legs, detours: L.detours, gate: L.nextGateY !== Infinity, watch: window.M.woodFrom('watch') }; });
-  check('?rapunzel=0: no legs without her balconies (doors by chance, every wood)', !r.legs && r.detours === null && r.gate && r.watch > 0, r);
+  const r = await page.evaluate(() => { const L = window.game.world.level; return { legs: !!L.legs, detours: L.detours, gate: L.nextGateY !== Infinity, game: window.M.woodFrom('oaks3') }; });
+  check('?rapunzel=0: no legs without her balconies (doors by chance, every row of the table)', !r.legs && r.detours === null && r.gate && r.game === 45000, r);
   await page.close();
 }
 {
@@ -317,7 +326,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
 
 // As the app starts (it tells the opening story at every start, story.js STORY.again): the story's own world is
 // built first and sets its own reading of a height; the round's is its own all the same (journey.js useDetours, as
-// useLawn: prologue.mjs). The story is skipped, PLAY and CLIMB, a few seconds of the round.
+// its scene: levels.mjs). The story is skipped, PLAY and CLIMB, a few seconds of the round.
 {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.on('pageerror', (e) => errors.push(e.message));
@@ -333,11 +342,11 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   await page.waitForTimeout(2500);
   const r = await page.evaluate(async () => {
     const w = window.game.world, L = w.level;
-    const { woodFrom, lawnAt, outAt } = await import('/src/journey.js');
+    const { woodFrom, outAt } = await import('/src/journey.js');
     w.update(1 / 120);      // (the round's own step: its reading is its own again, whatever else was built)
-    return { legs: !!L.legs, detours: L.detours && L.detours.length, lawn: lawnAt(), watch: woodFrom('watch'), mist: woodFrom('mist'), out: outAt(50000), goal: w.topGoalM };
+    return { legs: !!L.legs, detours: L.detours && L.detours.length, game: woodFrom('oaks3'), mist: woodFrom('mist'), out: outAt(50000), goal: w.topGoalM, boost: w.hasBoost };
   });
-  check('as the app starts, the opening story told first: the round is in legs (the two woods left out, her first balcony at about 256 m)', told && r.legs && r.detours === 0 && r.lawn === 27000 && r.watch === -1 && r.mist > 0 && r.out === 50000 && Math.abs(r.goal - 259) <= 4, { told, ...r });
+  check('as the app starts, the opening story told first: the round is in legs (no row of a game\'s in it, the misty wood its eighth, her first balcony at about 78 m, the boost not his yet)', told && r.legs && r.detours === 0 && r.game === -1 && r.mist === 63000 && r.out === 50000 && Math.abs(r.goal - 78) <= 4 && !r.boost, { told, ...r });
   await page.close();
 }
 
@@ -354,8 +363,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   await page.waitForFunction(() => window.__simReady, null, { timeout: 15000 });
   const r = await page.evaluate(async () => {
     const sim = await import('/dev/sim.js');
-    const { legOf, legRow } = await import('/src/flow.js');
-    const { heightAt } = await import('/src/journey.js');
+    const { legOf, legRow, heightAt } = await import('/src/journey.js');
     const out = [];
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 16, 29, 30, 37]) {
       const ev = []; let lastDoor = null, lastTop = null, lastVisit = null;

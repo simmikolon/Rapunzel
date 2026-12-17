@@ -303,8 +303,12 @@ export class HUD {
     const denied = pl.boostDenied > 0;
     const shake = denied ? (Math.floor(pl.boostDenied * 30) % 2 ? 4 : -4) : 0;
     const bx = 28, by = H - 52 - SAFE.bottom;
-    g.text(pl.fig.rocket ? 'rocket' : pl.fig.tongue ? 'tongue' : pl.fig.wand ? 'wand' : pl.fig.runner ? 'leap' : 'boost', bx, by - 64, 14, denied ? '#ff9ab8' : '#cfe8e3');
-    for (let i = 0; i < BOOST_CHARGES; i++) {
+    // (the boost is not his yet, the first level of the tower's journey, world.js hasBoost: nothing of it is
+    // shown; the button only while the good fairy's bubble waits for his press)
+    const has = world.hasBoost;
+    if (!has && !world.held) return;
+    if (has) g.text(pl.fig.rocket ? 'rocket' : pl.fig.tongue ? 'tongue' : pl.fig.wand ? 'wand' : pl.fig.runner ? 'leap' : 'boost', bx, by - 64, 14, denied ? '#ff9ab8' : '#cfe8e3');
+    if (has) for (let i = 0; i < BOOST_CHARGES; i++) {
       const part = pl.boost - i, x = bx + 20 + i * 48;
       if (part >= 0.75) {      // (the prince's charges come in halves; the lord's rocket burns them down by degrees)
         const hop = t - f.lit[i] < 0.14;
@@ -313,7 +317,7 @@ export class HUD {
       else g.blit(A.flameOff, x + shake, by);
     }
     if (!this.game.input.isTouch) return;
-    const z = ZONES.boost, can = pl.fig.rocket ? pl.boost > 0.02 : pl.boost >= 1;
+    const z = ZONES.boost, can = !has ? world.fairyWaits : pl.fig.rocket ? pl.boost > 0.02 : pl.boost >= 1;
     const down = pl.boostCooldown > 0;
     const cx = z.x + z.w / 2 + (can ? 0 : shake), cy = z.y + z.h / 2 + (down ? 4 : 0);
     if (!down) g.blit(A.hoop, cx + 4, cy + 8, { tint: '#000000', alpha: 0.25 });

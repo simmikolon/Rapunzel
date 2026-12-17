@@ -43,24 +43,28 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   `?place=inside&at=50&spawn=vault` puts a golden door to the treasury
   above the start (`vault1` to `vault6` pick the room's first section);
   `?place=inside&at=200&spawn=dark` puts the lights out above the start;
-  `?at=786&visit=kitchen` puts that room behind every door of the endless
+  `?at=336&visit=kitchen` puts that room behind every door of the endless
   tower (`hall|guards|library|belfry|dark|greenhouse|kitchen|parlour|potions|observatory`;
   `level.js` VISITS, `flow.js` `visit`: the first door of a climb, over
-  the floor at about 796 m, leads into it, and it ends with a door out
+  the floor at about 347 m, leads into it, and it ends with a door out
   about 60 m higher; `?at=150&spawn=gate&visit=kitchen` puts a door
-  beside the way there, as the doors stood before the legs);
-  the legs (`flow.js` `legs`, `docs/plans/legs.md`): a start at a height
-  has the legs below it as they lie when every room is as long as its
-  row says (`level.js` legsAbout), so `?at=786` is under leg 2's door,
-  `?at=1375` under leg 3's first, `?at=1950` under leg 4's first;
-  `?legs=0` is the endless tower as it was before them (doors by
-  chance beside the way, her balconies at about 260, 530, 890, 1335,
-  1875 m, the squirrel's game at her third, every wood of the journey:
-  the checks of an element laid out on those heights open with it);
-  `?at=240` starts the endless tower under Rapunzel's first balcony on
-  the way (at about 256 m, the quiet start's end; the next ones at about
-  526, 1119, 1696, 2312, 3132 m: `?at=510`, `?at=1100`, `?at=1680`,
-  `?at=2295`, `?at=3115`), `&reached=3` is a climb in which he has
+  beside the way there, as the doors stand without the legs);
+  the legs (`flow.js` `legs`, the rows' `door` in `journey.js`,
+  `docs/plans/legs.md`): a level is a leg, and a start at a height has
+  the legs below it as they lie when every room is as long as its row
+  says (`level.js` legsAbout), so `?at=336` is under level 3's door,
+  `?at=750` under level 4's first, `?at=1325` under level 5's first;
+  `?legs=0` is the endless tower without them, the table alone (doors
+  by chance beside the way from 720 m, her balconies at about 75, 255,
+  435, 885, 1155, 1425, 1875 m, the witch's games at her third, sixth,
+  ninth and eleventh, on the table's rows marked `game`: the checks of
+  an element laid out on those heights open with it);
+  `?at=60` starts the endless tower under Rapunzel's first balcony on
+  the way (at about 76 m, the first level's end, where she gives the
+  boost; the next ones at about 256, 489, 1066, 1682, 2318, 2995 m, a
+  level's end each, `web/src/journey.js`: `?at=240`, `?at=470`,
+  `?at=1050`, `?at=1665`, `?at=2300`, `?at=2980`), `&reached=3` is a
+  climb in which he has
   reached her three times already (the witch as angry), `&trick=frog`
   her trick (`flow.js` `top`, `finale.js` `again`); `?rapunzel=0` is
   the endless tower without her balconies on the way, and so without
@@ -71,17 +75,21 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   to Rapunzel's kiss), `?at=240&spell=son` the other one (her bubble
   floats away with the prince, Lord Springalot flies after it through
   the trees' boughs; only where trees stand, so at none of her
-  balconies above the trees' end); in a climb the witch's games take
-  turns from leg 2 on (`flow.js` `legs`): the squirrel at her second
-  balcony (`?at=510&reached=1`), the son at her third
-  (`?at=1100&reached=2`), the frog at her fourth
-  (`?at=1680&reached=3`), among the last woods, the fairy at her
-  fifth (`?at=2295&reached=4`), where the trees end, and above the
-  trees the frog and the fairy in turn (`?at=3115&reached=5`: the
-  frog under the night sky);
-  `?prologue=0` is the endless tower without its quiet prologue: the
-  woods from the lawn, her balconies and the games where they were
-  (`web/src/journey.js` `prologue`);
+  balconies above the trees' end, at about 3900 m); in a climb the
+  witch's games take turns from her third balcony on (`flow.js`
+  `legs`, `games` and `order`): the squirrel at her third balcony
+  (`?at=470`), the son at her fourth (`?at=1050`), the frog at her
+  fifth (`?at=1665`), the fairy at her sixth (`?at=2300`), the
+  squirrel again at her seventh (`?at=2980`), and from her eighth,
+  where the trees end (`?at=3890`), the frog and the fairy in turn; a
+  start at a height knows which of her balconies is next and whose
+  turn it is, `&reached=` is only how angry the witch is;
+  `?level=3` starts at the foot of that level of the climb (the
+  stretch above the balcony before it, and above the witch's game
+  where she plays one; `web/src/journey.js`, the rows' `lv`,
+  `level.js` levelAbout: 2 at 90 m, 3 at 270 m, 4 at 683 m, 5 at
+  1260 m, 6 at 1876 m, 7 at 2512 m; with `?legs=0` 4 at 630 m, 5 at
+  900 m, 6 at 1170 m, 7 at 1620 m);
   `?at=240&spell=fairy` casts the third one at every balcony (the
   prince asleep, Lady Sparkalot under him with her cushion);
   `?at=240&spell=squirrel` the fourth (the prince an acorn, the
@@ -95,12 +103,13 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   leaves, the prince carries a lantern; `world.js` WOOD, `art/darkwood.js`).
   The endless tower's journey (`web/src/journey.js`): `?wood=mist` starts
   at that wood's foot
-  (`edge|oaks|deep|mist|glade|lanterns|leaves|keep|balconies|high`;
-  `watch` and `dark` only with `?legs=0`: the legs leave them out;
-  a wood is a stretch of the climb outside, so where it begins is
-  said by the legs below it; `&at=` another height), `?at=1800` among
-  the birches, `?at=2600` above the trees, `?at=3200` under the night
-  sky; `?journey=0` is the endless tower with its scenery by the height,
+  (`foot|edge|ivy|oaks|lights|deep|deep2|mist|glade|lanterns|leaves|watch|dark|keep|balconies|high|high2`,
+  a row of the table each, 90 m of the climb outside, so where it
+  begins is said by the legs below it; `oaks3`, `oaks4`, `keep2` and
+  `keep3`, the rows of the witch's games, only with `?legs=0`; `&at=`
+  another height), `?at=3300` among the birches, `?at=4200` above the
+  trees, `?at=5200` under the night sky (with `?legs=0` at 2000, 2500
+  and 3100 m); `?journey=0` is the endless tower with its scenery by the height,
   as it was (the trees' end at 460 m, night at 700 m), to compare.
   `?weather=rain|storm|snow|blizzard|golden|clear` sets the weather outside for a
   visit (`web/src/weather.js`), `?season=christmas|winter|summer` whether the lawn
@@ -223,6 +232,34 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   `sign|outside|sky|vault|storm|witch|dark|power|over|hollow`) a round in that mood
   wherever he is; MUSIC on the settings' sign is the player's switch.
 
+## The census
+
+`node tools/census.mjs [runs] [skill] [policy] [cap m] [lives|inf] [seedBase]`
+is the measure of the endless climb (the game needs to be served,
+`python3 tools/serve.py`): the bots climb, and it says stretch by
+stretch (90 m, a row of `web/src/journey.js`) which level and wood it
+is, how many runs got there, the seconds, the metres climbed outside
+(not in a room or a witch's game), the creatures to 100 m of those
+(and what the table says), hits, lives lost and free falls; `NEW:`
+who and what is there for the first time; who, what he stands on, what
+he gets, who hit him. Then her balconies (how many runs reached each,
+at what height, after how many seconds), the median height and time,
+where the first life was lost, and what is off against its targets
+(the head of the file has them). `30 kid cautious 2000 3` is a
+beginner, `40 good bold 5000 3` a good player, `12 good bold 2000 inf`
+what is built whoever plays. `TUNE='{"journey":{"from":{"witch":
+108000}},"flow":{"refill":0.25},"fall":{"lip":24}}'` before it tries
+other numbers (`JOURNEY`, its `from`, `FLOW`, `FALL_LINE`).
+
+`node tools/firstclimb.mjs [runs] [skill] [policy] [seconds]` is the
+same for a first climb's hints (`web/src/tips.js`): the simulator's
+bot climbs as a device that has not been taught and presses when a
+card waits. Card by card it says in how many climbs it was asked and
+passed, when and how high, when her first balcony was reached, and
+the longest a card ever waited (a round that stands for good shows
+there). `40 kid cautious 150` is a beginner's first two and a half
+minutes.
+
 ## The simulator's arguments
 
 `node tools/analyze.mjs http://localhost:8000/dev/sim.html 40 good bold`
@@ -243,8 +280,8 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   life lost, as they were; `TUNE='{"flow":{"on":false}}'` is the endless
   tower without its casts and its budget, as it was,
   `TUNE='{"journey":{"on":false}}'` the endless tower with its scenery
-  and its creatures by the height, as it was; `TUNE='{"journey":{"prologue":0}}'` the
-  endless tower without its quiet prologue (the woods from the lawn); `TUNE='{"flow":{"startBoost":null,"refill":[[50000,0.5],[300000,0.3],[400000,0.15]]}}'` the boost as it was before the quarter (full at the start, half a charge a landing to 500 m); `TUNE='{"spells":{"on":false}}'`
+  and its creatures by the height, as it was; `TUNE='{"flow":{"refill":0.25}}'` the boost a quarter of a charge
+  a landing, as it was until a landing gave nothing back (2026-12-15); `TUNE='{"flow":{"startBoost":null,"refill":[[50000,0.5],[300000,0.3],[400000,0.15]]}}'` the boost as it was before the quarter (full at the start, half a charge a landing to 500 m); `TUNE='{"spells":{"on":false}}'`
   the endless tower without the witch's spells, `{"spells":{"force":"frog"}}`
   (or `"son"`, `"fairy"`, `"squirrel"`) one at every balcony, `{"spells":{"at":[null,"son","son"]}}` the son
   at her second and third balcony (the report has a line for them); the bots go through
@@ -266,8 +303,8 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   gave; `TUNE='{"flow":{"wave":null}}'` is the stretch as it was.)
   `TUNE='{"fall":{"on":false}}'` is the fall line as it was: what lay
   under the picture's bottom edge still held him until his head was
-  out of it (`config.js` FALL_LINE; `{"fall":{"lip":48}}` another
-  lip). The report counts the landings out of sight: held, by the old
+  out of it (`config.js` FALL_LINE; `{"fall":{"lip":24}}` the lip
+  under the edge that still held him until 2026-12-15, none now). The report counts the landings out of sight: held, by the old
   rule, and how deep; passed through, by the new.
 
 ## Which build this is

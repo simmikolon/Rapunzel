@@ -160,6 +160,7 @@ export class Controls {
       show.collide();
       if (pl.state === 'bouncing') { pl.bounceVy = hop; show.showoffPending = false; }      // (the lawn's own hop is the title's: lower, and now and then a flip)
       if (pl.boost < charge - 1e-6 && !this.did.boost) { this.did.boost = true; this.lit.boost = this.t; audio.chime(2); }
+      if (pl.state === 'bouncing') pl.boost = BOOST_CHARGES;      // (here every landing fills it, to try it again: in a round a landing gives nothing back, flow.js refill)
     }
     if (this.launched && this.outT == null && pl.state !== 'standing') {
       const d = this.did, sides = (d.right >= T) + (d.left >= T);

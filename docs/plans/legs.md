@@ -11,76 +11,112 @@ time, and play with light inside and with weather and the time of day
 outside when he comes out. The aim: change, although the same things
 come again.
 
-Measured before (40 good bold bots, three lives, to 3000 m): 3.0 rooms
-a run, 13 % of the climb inside. A cautious beginner: 0.3 rooms a run.
-
-Measured after: 6.8 rooms a run, 20 % of the climb inside, as many
-climbs at 3000 m as before (27 of 40, it was 28). To 6000 m a good bold
-bot's median is 3601 m (3123 m before) with 8.1 rooms, 23 % inside. A
-cautious beginner: 0.1 rooms a run, for the first door is at about
-796 m and the median climb 434 m; a quarter of them reach the
-squirrel's game now (3 % reached a game before).
+The legs were first built on `master`. The same day Simon missed what
+the table of levels had brought (`claude/youthful-faraday-7vrbc1`,
+never merged: no boost at the start, a first level nobody loses, the
+wall and the trunks bare at first, one new thing a stretch). His word:
+the beginning and the systematic build-up are what matters, fetch the
+levels. So the table of levels is the base, and the legs are laid on
+it. This page says how they lie now.
 
 ## What is decided
 
+- **A level is a leg.** The table of levels (`web/src/journey.js`
+  `JOURNEY.woods`) is the climb outside, a row a stretch of 90 m, a
+  level one to three rows up to her balcony. Simon counts legs from 0:
+  his leg n is level n + 1.
 - A leg's doors stand **over a rest's floor**, as a room's door out
   does: a floor across the width, the door 270 px over it, the picture
   kept with the floor. No way past it, and nothing new to learn: every
-  room already ends this way.
+  room already ends this way. A row of the table says whether it has
+  one and how long the room is (`door`).
 - **What is inside comes on top.** While he is in a room or in one of
-  the witch's games the journey outside waits; out of a room the next
-  stretch begins (another wood, its weather, its lead), out of a game
-  the climb goes on from the floor it began on. So a door changes the
-  scenery each time, and no wood is lost to a game any more.
-- The table (Simon: "deine Tabelle ist gut"; the witch's game from
-  leg 2 on and taking turns is his):
+  the witch's games the climb outside waits, and with it everything
+  the table counts by it: who comes in when, from which stretch on a
+  thing is there, how many creatures, how hard the rows. Out of a room
+  the table's next row begins (its look, its weather, its lead), out
+  of a game the climb goes on from the floor it began on. So a door
+  changes the scenery each time, and no row of the table is lost to a
+  game: the four rows the table alone gives to the witch's games are
+  left out.
+- The table:
 
-  | Leg (from 0, as Simon counts) | Stretches outside | Doors after | Room | Witch's game | Her balcony at its end, about |
+  | Level (Simon's leg) | Rows outside | Doors after | Room | Witch's game at its foot | Her balcony at its end, about |
   |---|---|---|---|---|---|
-  | 0 (the quiet start) | 3 | none | | | 256 m |
-  | 1 (the edge of the forest) | 3 | none | | | 526 m |
-  | 2 | 4 | the 1st | 60 m | the squirrel | 1119 m |
-  | 3 | 3 | the 1st, 2nd | 70 m | the son | 1696 m |
-  | 4 | 3 | the 1st, 2nd | 90 m | the frog | 2312 m |
-  | 5 | 4 | the 1st to 3rd | 100 m | the fairy | 3132 m |
-  | 6 | 4 | the 1st to 3rd | 120 m | the frog | 4011 m |
-  | beyond | doors + 1 | one more every second leg, five at the most | 10 m more a leg, 150 m at the most | the fairy and the frog in turn | |
+  | 1 (0): the lawn, the steering's | 1 | none | | | 76 m |
+  | 2 (1): the boost, crow and spider | 2 | none | | | 256 m |
+  | 3 (2) | 2 | the 1st, at 347 m | 60 m | | 489 m |
+  | 4 (3) | 3 | the 1st, 2nd | 70 m | the squirrel | 1066 m |
+  | 5 (4) | 3 | the 1st, 2nd | 90 m | the son | 1682 m |
+  | 6 (5) | 3 | the 1st, 2nd | 100 m | the frog | 2318 m |
+  | 7 (6) | 3 | the 1st, 2nd | 120 m | the fairy | 2995 m |
+  | 8 (7): the birches | 4 | the 1st to 3rd | 130 m | the squirrel | 3904 m |
+  | 9 | 4 | the 1st to 3rd | 140 m | the frog | 4844 m |
+  | 10 | 5 | the 1st to 4th | 150 m | the fairy | 6047 m |
+  | beyond | doors + 1 | one more every second leg, five at the most | 150 m | the frog and the fairy in turn | |
 
-- The legs are longer than they were (her third balcony at 1119 m, it
-  was 890 m): Simon takes that ("ich nehme es hin").
-- The first door comes early in its leg (after the first stretch).
+- Two doors a level in the forest, not three: a level of three rows
+  has two rests before her balcony, and the rows (one new creature
+  each) were not stretched to make room for a third door. Three come
+  with the birches.
+- The first door comes early in its level (after its first stretch).
 - The golden door to the treasury stays a choice.
-- The first rooms are gentle ones (up to leg 3) and short; the dark
-  rooms come from leg 4 on.
-- Decided here, Simon's to overrule: with the legs **two woods are left
-  out** ("the watch" and "the dark wood": the squirrel's game has stood
-  on those two in every climb since the game builds up slowly, so
-  nobody has seen them). With ten woods the forest ends at her fourth
-  balcony and the trees at her fifth, evening in leg 5, night from her
-  sixth balcony on: what a height looks like at each balcony is as it
-  was. The other way: leg 3 with five stretches (her fourth balcony
-  180 m higher) and all twelve woods.
-- The witch's games **take turns**: the squirrel, the son, the frog,
-  the fairy, then again from the first that can be played where he is.
-  The squirrel and the son need trees, so above the trees the frog and
-  the fairy take turns. Counted from the lawn the games come earlier
-  than they did: the squirrel's at her second balcony (it was her
-  third), the son's at her third, the frog's at her fourth, among the
-  last woods (it was her fifth, the first above the trees), the
-  fairy's at her fifth, where the trees end, by day (it was her
-  seventh, at night).
+- The first rooms are gentle ones (hall, library, kitchen, greenhouse:
+  levels 3 and 4) and short; any room from level 5, the dark ones from
+  level 6.
+- The witch's games **take turns**, and she plays one at every
+  balcony from her third on: the squirrel, the son, the frog, the
+  fairy, then again from the first that can be played where he is.
+  The squirrel and the son need trees, so from the trees' end on the
+  frog and the fairy take turns. (The table alone has a game at her
+  third, sixth, ninth and eleventh balcony: `?legs=0`.) Her third
+  balcony is the foot of Simon's leg 3; he had asked for leg 2. It
+  is where the game stood on both branches (526 m with the quiet
+  prologue, 435 m in the table of levels), and one balcony earlier
+  (256 m) he has had the boost for 180 m and met two creatures.
+  `FLOW.legs.games: 1` is that, if he wants it.
+- The trees end with her eighth balcony (about 3900 m), one level of
+  birches above the table; the evening sky from about 4380 m, night
+  from about 5090 m.
+
+## Measured
+
+40 climbs, three lives, the doors open; "the table alone" is the same
+code with `{"flow":{"legs":null}}`.
+
+- A cautious beginner (to 3000 m): median 750 m (765 m by the table
+  alone), the first life lost at 226 m (225 m), her first three
+  balconies reached by 100 %, 88 % and 57 % (100 %, 88 %, 73 %), 1.5
+  rooms a climb.
+- A good bold bot, as far as it gets: median 5205 m in 21 minutes
+  (3032 m in 12 by the table alone), nine of her balconies, 10.6
+  rooms and 4.8 games in its first 15 minutes, 30 % of the climb in
+  rooms; first life lost at 1647 m (1472 m). By the metre outside the
+  climb is no easier: the bot ends at about 2300 m of the table's
+  climb, 3032 m without what is inside.
+
+## Open, Simon's to say
+
+- **How long a good climb is.** He chose about 3000 m (2026-12-15).
+  With the rooms and the games on top it is 5200 m and 21 minutes,
+  and the sky begins at 3900 m. To bring it back: a game at every
+  second balcony only, the trees' end with her seventh balcony, or
+  less to stand on late. Not done without his word.
+- The first game at her third balcony or her second (above).
 
 ## Built (`gameplay/legs-and-doors`)
 
-`FLOW.legs` in `web/src/flow.js` (the table, `legRow`, `legOf`),
-`journey.js` (`outAt`, `heightAt`, `useDetours`, `JOURNEY.legs`),
-`level.js` (`legAt`, the door's row `inRow`, `enterDetour`,
-`leaveDetour`, `roomLen`, `legsAbout`, `topAbout`, `legGuess`,
-`startLegs`, `spellDue`, and `legOwed`: a door or a balcony stands
-even where a flock was being built over its rest), `world.js` (`onDoorEnd`, `atDoorEnd`, "To the
-door!"), the title's picture, `?legs=0` (the tower as it was),
-`tools/checks/legs.mjs`. The numbers are in the decision log of
-`docs/DESIGN.md` (2026-12-17).
+`web/src/journey.js` (the rows' `door`, `legRow`, `legOf`, `outAt`,
+`heightAt`, `useDetours`, `since`, `JOURNEY.legs`), `FLOW.legs` in
+`web/src/flow.js`, `level.js` (`legAt`, the door's row `inRow`,
+`enterDetour`, `leaveDetour`, `roomLen`, `legsAbout`, `topAbout`,
+`levelAbout`, `legGuess`, `startLegs`, `spellDue`, `planFrom`, and
+`legOwed`: a door or a balcony stands even where a flock was being
+built over its rest), `world.js` (`onDoorEnd`, `atDoorEnd`, "To the
+door!"), the title's picture, `?legs=0` (the table alone),
+`tools/checks/legs.mjs`, `tools/census.mjs` (stretches by the climb
+outside). The numbers are in the decision log of `docs/DESIGN.md`
+(2026-12-17, two entries).
 
 ## Next, each a branch of its own
 
@@ -97,16 +133,18 @@ door!"), the title's picture, `?legs=0` (the tower as it was),
    (today it comes by a clock). The simulator does not know the wind:
    to switch on first.
 3. **Night among the trees**: put off (Simon, 2026-12-17). The forest's
-   night would need its own light on every wood.
+   night would need its own light on every row.
 
 ## Not tried
 
 Nothing of this was played. Seen in still pictures of a headless
 browser: the door over its floor, a room and its end, the way out into
-the next wood, the four games at their new places, the title's picture.
-What Simon should look at on the phone: whether the door over the floor
-reads at once as the way on (the first time at about 796 m); whether
-60 m is long enough for a first room; whether coming out into another
-wood is felt; the fairy's game by day among the last trees; whether the
-legs feel long from leg 4 on (three and four stretches with two and
-three rooms: 600 to 900 m between her balconies).
+the table's next row, the games at their balconies, the title's
+picture. What Simon should look at on the phone: whether the door over
+the floor reads at once as the way on (the first time at about 347 m);
+whether 60 m is long enough for a first room, and whether a first room
+is too hard for a beginner (the cautious bot is hit more often in it
+than outside); whether coming out into another row of the table is
+felt; a game at every balcony from her third on, too many or right;
+how long a level feels from level 4 on (three stretches, two rooms and
+a game: about 600 m between her balconies).

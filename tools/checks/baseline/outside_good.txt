@@ -1,25 +1,23 @@
 config: {"runs":40,"skill":"good","policy":"bold","cap":1500,"startM":0,"gates":false}
-height: median 1054 m, mean 1135 m, max 1500 m
-reached: 100 m 100%, 200 m 98%, 300 m 98%, 500 m 98%, 800 m 90%
-deaths: {"caught":8,"fell":21,"cap":11}  falls: 72% of deaths, by band {"100":1,"700":2,"800":6,"900":3,"1000":5,"1400":4}
-hits per 100 m: 0.39  by enemy: {"hedgehog":18,"bat":26,"squirrel":36,"apprentice":12,"witch":19,"crow":19,"flask":5,"guard":9,"wisp":12,"scissors":1,"spider":11,"boughR":1,"gargoyle":2,"grabber":6,"pot":1,"boughL":1}
-hits per 100 m by band: {"0":0,"100":0,"200":0.03,"300":0.21,"400":0.33,"500":0.38,"600":0,"700":0.65,"800":1.08,"900":1.03,"1000":1.11,"1100":0.06,"1200":0.31,"1300":0.75,"1400":1.01}
-hits by band and enemy: {"200":{"crow":1},"300":{"crow":3,"squirrel":4,"spider":1},"400":{"bat":8,"squirrel":3,"crow":2},"500":{"bat":11,"apprentice":3,"spider":1},"700":{"witch":6,"squirrel":5,"wisp":9,"spider":1,"crow":2,"apprentice":2},"800":{"hedgehog":15,"squirrel":11,"crow":5,"spider":3,"witch":2},"900":{"bat":3,"apprentice":4,"witch":4,"squirrel":3,"flask":4,"spider":4,"hedgehog":1,"wisp":3,"crow":1},"1000":{"bat":3,"squirrel":7,"crow":4,"witch":4,"apprentice":1,"hedgehog":2,"spider":1},"1100":{"boughR":1},"1200":{"gargoyle":1,"grabber":2,"witch":1,"boughL":1},"1300":{"guard":4,"witch":2,"crow":1,"gargoyle":1,"grabber":2,"flask":1,"bat":1},"1400":{"guard":5,"scissors":1,"apprentice":2,"squirrel":3,"grabber":2,"pot":1}}
-hearts 79, lanterns 694, boosts 1018, stomps 259, boost-punches 528, witch events 163
-scissors events 12, braid cuts 10, falls within 15 m above a cut 0
-power-ups: {"spring":90,"feather":67,"magnet":65,"star":14,"cloak":15} of 324 passed, active 24% of the time; deaths by running power-up {"none":19,"spring":4,"magnet":5,"star":1}
-suns 15278, climb speed 4.44 m/s
-flocks 45: burst through 36 times, turned back 0 times, falls at a flock 0
-chains: two in a row 101 times, three 28 times, the longest 5
-landings an edge forgave: 135
-out of sight (under the picture's bottom edge): 0 landings held him (0 more than 24 px under it, 0 more than half his height), 10 platforms passed through; 3 of them the one he had bounced off last
-hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 18, 18, 39, 62, 34, 6; in the beginning by {"hedgehog":3,"squirrel":4,"wisp":5,"bat":3,"crow":1,"guard":1,"pot":1}, in the rest by {"scissors":1,"apprentice":1,"guard":1,"bat":2,"squirrel":1}
-rests: 197 floors, a heart on 78, a lantern on 119; taken 151
-magpies 268: took 545 suns; caught 59 times (246 suns back), 96 nests, gone with 64
-hedgehogs: pricked 18 times, thrown on their backs 29 times, bounced on 5 times
-gargoyles: woke 24 times, hit 2 times, broken 5
-the witch's apprentice: came 102 times, hit 12 times, sent tumbling 15
-wisps: woke 203 times, burnt him 12 times, put out 41
-imps: threw 64 flasks, 5 of them hit; knocked off their seats 22
-the witch's spells: 55 cast (1.4 a run; the frog 0, the son 16, the squirrel 39: 27 leaps, 65 acorns and 0.0 times in resin each), 55 climbed to their end (100%), 38 s each; in them 0.02 hits per 100 m, 0 lives the good fairy gave back (0.00 a spell), 0 runs ended in one
-Rapunzel reached: 3.7 times a run; runs that reached her each time {"1":"98%","2":"98%","3":"98%","4":"40%","5":"40%"}, at a median of 259, 530, 711, 1068, 1249 m; she gave 0 lives (0.0 a run) and filled hearts 27 times
+height: median 1403 m, mean 1073 m, max 1500 m
+reached: 100 m 100%, 200 m 100%, 300 m 90%, 500 m 73%, 800 m 68%
+deaths: {"fell":21,"cap":18,"caught":1}  falls: 95% of deaths, by band {"200":4,"300":4,"400":2,"700":2,"800":2,"1100":1,"1200":3,"1300":1,"1400":2}
+hits per 100 m: 0.28  by enemy: {"wisp":8,"spider":13,"squirrel":25,"crow":44,"hedgehog":16,"witch":3,"bat":4,"boughR":3,"flask":4,"boughL":1}
+hits per 100 m by band: {"0":0,"100":0,"200":0.21,"300":0.33,"400":0.2,"500":0,"600":0.17,"700":0.42,"800":0.34,"900":0.12,"1000":0.24,"1100":0.73,"1200":0.45,"1300":0.74,"1400":0.96}
+hits by band and enemy: {"200":{"spider":2,"crow":2,"squirrel":4},"300":{"spider":1,"squirrel":8,"crow":2},"400":{"squirrel":1,"crow":4,"spider":1},"600":{"squirrel":2,"crow":1,"bat":2},"700":{"spider":5,"crow":4,"squirrel":3},"800":{"bat":1,"wisp":7,"crow":1},"900":{"boughR":2,"boughL":1},"1000":{"hedgehog":5,"boughR":1},"1100":{"crow":5,"hedgehog":9,"flask":3,"witch":1},"1200":{"wisp":1,"spider":3,"squirrel":3,"bat":1,"hedgehog":1,"flask":1},"1300":{"squirrel":4,"spider":1,"witch":2,"crow":7,"hedgehog":1},"1400":{"crow":18}}
+hearts 60, lanterns 591, boosts 697, stomps 184, boost-punches 285, witch events 70
+scissors events 0, braid cuts 0, falls within 15 m above a cut 0
+power-ups: {"spring":85,"feather":66,"magnet":23,"star":6} of 265 passed, active 18% of the time; deaths by running power-up {"none":19,"spring":3}
+suns 13758, climb speed 4.7 m/s
+flocks 20: burst through 16 times, turned back 1 times, falls at a flock 0
+chains: two in a row 37 times, three 7 times, the longest 4
+landings an edge forgave: 105
+out of sight (under the picture's bottom edge): 0 landings held him (0 more than 0 px under it, 0 more than half his height), 3 platforms passed through; 0 of them the one he had bounced off last
+hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 19, 5, 17, 30, 21, 1; in the beginning by {"spider":1,"flask":2,"squirrel":4,"bat":2,"wisp":3,"hedgehog":6,"crow":1}, in the rest by {"spider":1}
+rests: 174 floors, a heart on 47, a lantern on 127; taken 124
+magpies 211: took 575 suns; caught 54 times (290 suns back), 105 nests, gone with 51
+hedgehogs: pricked 16 times, thrown on their backs 7 times, bounced on 1 times
+wisps: woke 97 times, burnt him 8 times, put out 19
+imps: threw 59 flasks, 4 of them hit; knocked off their seats 26
+the witch's spells: 74 cast (1.9 a run; the frog 20, the son 25, the squirrel 29: 28 leaps, 66 acorns and 0.0 times in resin each), 54 climbed to their end (96%; 18 more were cut short by the run's cap), 35 s each; in them 0.21 hits per 100 m, 0 lives the good fairy gave back (0.00 a spell), 2 runs ended in one
+Rapunzel reached: 5.1 times a run; runs that reached her each time {"1":"100%","2":"90%","3":"73%","4":"73%","5":"63%","6":"63%","7":"50%"}, at a median of 80, 259, 441, 622, 889, 1070, 1339 m; she gave 0 lives (0.0 a run) and filled hearts 31 times
