@@ -31,7 +31,7 @@ const open = async (query, wait = 'title') => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?prologue=0&fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&${query}`);
+  await page.goto(`${GAME}/?prologue=0&legs=0&fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&${query}`);      // (legs=0: the tower as it was laid before its legs, flow.js; what stands where with them is legs.mjs)
   await page.waitForFunction((mode) => window.game && window.game.gfx && window.game.mode === mode, wait, { timeout: 60000 });
   await page.waitForTimeout(400);
   return page;
@@ -623,7 +623,7 @@ const N = 6, TOP = 320000;
 {
   const page = await browser.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${GAME}/dev/sim.html?prologue=0`, { waitUntil: 'load' });
+  await page.goto(`${GAME}/dev/sim.html?prologue=0&legs=0`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate(() => {
     const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 700, seedBase: 1, ...o }); return { tops: r.tops, at: r.topAt, lives: r.topLives, hearts: r.topHearts, only: r.topOnly, suns: r.topSuns, text: (window.formatReport(r).split('\n').find((l) => /^Rapunzel reached/.test(l)) || '').slice(0, 60) }; };

@@ -14,6 +14,13 @@ come again.
 Measured before (40 good bold bots, three lives, to 3000 m): 3.0 rooms
 a run, 13 % of the climb inside. A cautious beginner: 0.3 rooms a run.
 
+Measured after: 6.8 rooms a run, 20 % of the climb inside, as many
+climbs at 3000 m as before (27 of 40, it was 28). To 6000 m a good bold
+bot's median is 3601 m (3123 m before) with 8.1 rooms, 23 % inside. A
+cautious beginner: 0.1 rooms a run, for the first door is at about
+796 m and the median climb 434 m; a quarter of them reach the
+squirrel's game now (3 % reached a game before).
+
 ## What is decided
 
 - A leg's doors stand **over a rest's floor**, as a room's door out
@@ -69,7 +76,8 @@ a run, 13 % of the climb inside. A cautious beginner: 0.3 rooms a run.
 `journey.js` (`outAt`, `heightAt`, `useDetours`, `JOURNEY.legs`),
 `level.js` (`legAt`, the door's row `inRow`, `enterDetour`,
 `leaveDetour`, `roomLen`, `legsAbout`, `topAbout`, `legGuess`,
-`startLegs`, `spellDue`), `world.js` (`onDoorEnd`, `atDoorEnd`, "To the
+`startLegs`, `spellDue`, and `legOwed`: a door or a balcony stands
+even where a flock was being built over its rest), `world.js` (`onDoorEnd`, `atDoorEnd`, "To the
 door!"), the title's picture, `?legs=0` (the tower as it was),
 `tools/checks/legs.mjs`. The numbers are in the decision log of
 `docs/DESIGN.md` (2026-12-17).

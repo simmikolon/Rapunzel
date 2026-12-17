@@ -39,7 +39,7 @@ const open = async (query, wait = 'title') => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?prologue=0&fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&${query}`);
+  await page.goto(`${GAME}/?prologue=0&legs=0&fx=${process.env.FX || 'off'}&story=0&music=0&tutorial=0&${query}`);      // (legs=0: the tower as it was laid before its legs, flow.js; what stands where with them is legs.mjs)
   await page.waitForFunction((mode) => window.game && window.game.gfx && window.game.mode === mode, wait, { timeout: 60000 });
   await page.waitForTimeout(400);
   return page;
@@ -546,7 +546,7 @@ await first.close();
 {
   const page = await browser.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${GAME}/dev/sim.html?prologue=0`, { waitUntil: 'load' });
+  await page.goto(`${GAME}/dev/sim.html?prologue=0&legs=0`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__simReady, null, { timeout: 30000 });
   const sim = await page.evaluate(() => {
     const run = (o) => { const r = window.runSims({ runs: 6, skill: 'good', policy: 'bold', cap: 470, seedBase: 1, startM: 200, lives: 3, tune: { spells: { force: 'squirrel' } }, ...o }); return { spells: r.spells, squirrel: r.spellsSquirrel, done: r.spellsDone, cut: r.cutInSpell, ended: r.endedInSpell, leaps: r.leaps, acorns: r.acorns, stucks: r.stucks, hits: r.spellHits, time: r.spellsDone ? Math.round(r.spellTime / r.spellsDone) : 0, line: window.formatReport(r).split('\n').find((l) => l.startsWith("the witch's spells")) }; };

@@ -68,7 +68,9 @@ const open = async (query) => {
   await page.close();
 }
 {
-  const page = await open('');
+  // (legs=0: her balconies and the witch's games by their tables of old; with the tower's legs, flow.js, what stands
+  // where is the legs' table's, and legs.mjs goes through it)
+  const page = await open('legs=0');
   const t = await page.evaluate(async () => {
     const { lawnAt, woodAt, debutTable, SCENE, nameAt } = await import('/src/journey.js');
     const { topDue } = await import('/src/level.js');
@@ -83,8 +85,8 @@ const open = async (query) => {
     };
   });
   check('the prologue\'s row under the woods, the woods from 270 m, nobody comes in in its three stretches', t.lawn === 27000 && t.woods.join() === 'prologue,prologue,edge,oaks,deep,mist' && t.debut.slice(0, 3).every((d) => d.length === 0) && t.debut[3].includes('crow'), t);
-  check('her balconies: the prologue\'s at 250 m, then those of before moved up by it; the trees end at the one after the forest', t.tops.join() === '250,520,870,1310,1840' && t.treeline === 1875, { tops: t.tops, treeline: t.treeline });
-  check('each of the witch\'s games one balcony later: none at the first two, the squirrel, the son, the frog, the fairy at the seventh', t.spells.join() === ',,squirrel,son,frog,,fairy', t.spells);
+  check('her balconies without the legs: the prologue\'s at 250 m, then those of before moved up by it; the trees end at the one after the forest', t.tops.join() === '250,520,870,1310,1840' && t.treeline === 1875, { tops: t.tops, treeline: t.treeline });
+  check('without the legs each of the witch\'s games one balcony later: none at the first two, the squirrel, the son, the frog, the fairy at the seventh', t.spells.join() === ',,squirrel,son,frog,,fairy', t.spells);
   check('the prologue\'s weather is clear', t.weather.length === 1 && String(t.weather[0]).includes('clear'), t.weather);
   await page.close();
 }

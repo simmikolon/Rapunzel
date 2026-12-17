@@ -11502,3 +11502,88 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   after; `prologue.mjs` has the app's start as a case of its own.
   Lesson: a change to a round is checked on the path the app takes at
   a start (the story told), not only by a helper's URL.
+- **2026-12-17: The legs: a door is no longer a choice, and what is
+  inside comes on top** (`gameplay/legs-and-doors`). Simon: the doors
+  into the tower can be passed, the player jumps by and never sees
+  them, though the inside is the best change the climb has; a leg
+  (what lies between two of Rapunzel's balconies) should have a number
+  of doors that cannot be passed, none in legs 0 and 1, one in leg 2,
+  two in leg 3 and so on, the rooms longer leg by leg, their kinds in
+  turn, and the witch's games in turn too, from leg 2 on. Built as a
+  table, a row a leg (`flow.js` `legs`): its stretches outside, after
+  which of them a door stands, the room's length, a game at the
+  balcony it begins at. Decided on the way, with Simon's free hand:
+  - A leg's door stands over a stretch's rest floor, as a room's door
+    out always did (the floor across the width with its gift, the
+    door 270 px over it, nothing above, the picture kept with the
+    floor, a fall there a ride back up). No new art, no new rule to
+    learn: he knows the place from every room's end. The golden door
+    to the treasury stays a choice.
+  - What is inside comes on top: the journey outside waits while he
+    is in a room or in a game (`journey.js` outAt), so a leg has the
+    same woods whatever its rooms, and out of a room the next stretch
+    begins: another wood, its weather, its lead. This is what makes a
+    door a change of scene twice, going in and coming out. The legs
+    are longer for it (her balconies at about 256, 526, 1119, 1696,
+    2312, 3132, 4011 m; they were due at 250, 520, 870, 1310, 1840,
+    2460 m), which Simon accepted.
+  - Two woods are left out with the legs (the watch, the dark wood:
+    `JOURNEY.legs.leave`), so that the woods end at her fourth balcony
+    and the trees at her fifth, a chapter a balcony as before. The
+    other way, leg 3 with five stretches and all twelve woods, would
+    have made that leg 870 m; the two left out are the ones `?legs=0`
+    still has.
+  - The games in turn: the squirrel, the son, the frog, the fairy,
+    never one twice running, the son and the squirrel only where
+    trees stand; so above the trees the frog and the fairy take
+    turns. Each comes one balcony earlier than before (the squirrel
+    at her second from the lawn), and the fairy's is by day now, at
+    the trees' end. More games for the sky are the next thing to want
+    (`docs/plans/transformations.md`).
+  - A room's length is said by its stretch, not rolled at the door,
+    so the HUD's line knows her balcony's height from the leg's
+    beginning on (rolled at the door, the line moved there by up to
+    a tenth of the room's length).
+  - A stretch's door or balcony is owed from its first row on
+    (`level.js` legOwed): a flock's or a braid cut's plan still open
+    while a rest was built left that rest without a floor, and in 8
+    of 40 climbs of a good bot a door or a balcony was missing (her
+    fourth between 1554 and 2141 m). Now it stands over the next row
+    nothing else has a claim to: in 40 climbs every one stands, 15 to
+    18 m late in 7 of 469 cases, her fourth between 1685 and 1720 m.
+  Measured (40 climbs, three lives, the doors open; before is the
+  same code with `{"flow":{"legs":null}}`): a good bold bot to
+  3000 m: 27 of 40 at the cap (28), 0.61 hits per 100 m (0.61), 6.8
+  rooms a climb (3.0), 20 % of the climb inside (13 %), there 0.71
+  hits per 100 m and 0.59 outside (0.64 and 0.61). To 6000 m: median
+  3601 m (3123 m), 13 climbs still going after 15 minutes (10), 8.1
+  rooms (3.0), 23 % inside (12 %), 0.83 hits per 100 m inside and
+  0.63 outside (0.64 and 0.67); the games 59 frog, 39 son, 32 fairy,
+  40 squirrel. A cautious kid: median 434 m (421 m), a quarter reach
+  the squirrel's game (3 % reached a game before), 4 rooms in 40
+  climbs (the first door is at about 796 m). A good cautious bot to
+  6000 m: median 2126 m (2295 m), 1.12 hits per 100 m (1.21), 4.3
+  rooms (2.7), 1.32 hits per 100 m inside and 1.09 outside (1.11 and
+  1.23). The rooms are harder than the way outside now, by about a
+  third (they were its equal): a room is shorter than it was (92 m
+  on average, it was 127 m), mostly one arc without a rest of its
+  own, and there are more of them late. Left so; to look at with the
+  light inside. The baselines of `identity.sh` (one life, the doors
+  shut) are set anew for the outside, the inside's are the same: a
+  good bold bot's median 1328 to 1054 m, 0.42 to 0.39 hits per 100 m
+  (the squirrel's game lies under leg 2 now, so its four stretches
+  outside are 180 m higher and come in a row, and 16 fall there, 8
+  before); the cautious kid as before (median 51 m); the sky's run
+  begins at 2200 m now, above the trees' new end (1.07 hits per
+  100 m, as from 1650 m before). With three lives and the doors open
+  the first life is lost at a median of 1521 m (1642 m), and the good
+  fairy comes 2.0 times a climb to 3000 m (2.6). `?legs=0` and
+  `{"flow":{"legs":null}}` are the tower as it was. Not played, not
+  heard; seen in still pictures: the door over the floor, a room,
+  its end, the way out into the next wood, each game's beginning at
+  its new place, the CLIMB screen's picture. Put off, each a branch
+  of its own: the light inside as an axis (a room light or dark by
+  the leg), the mood outside changed at the door (weather, time of
+  day), night among the trees. `docs/plans/legs.md`;
+  `tools/checks/legs.mjs`; the checks of what was built before open
+  the tower as it was laid then (`legs=0`).

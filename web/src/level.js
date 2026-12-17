@@ -145,7 +145,7 @@ export const topDue = (i) => (lawnAt() && i > 0 ? lawnAt() + topOld(i - 1) : top
 // rest's floor is the first row of the rest, so far above its beginning.)
 const ROOM_OVER = 180, FLOOR_OVER = 100;
 const NO_DOORS = [];
-export function legsAbout(tops = 12, games = SPELLS.on) {
+export function legsAbout(tops = 12, games = SPELLS.on, doors = true) {
   const L = FLOW.legs, G = FLOW.visit ? FLOW.visit.doorGap : 270, out = { detours: [], tops: [] };
   let y = 0, o = 0, s = 0;
   for (let n = 0; out.tops.length < tops; n++) {
@@ -155,7 +155,7 @@ export function legsAbout(tops = 12, games = SPELLS.on) {
       const rest = s * PACE_CYCLE + PACE_CYCLE - PACE_BREATHER + FLOOR_OVER;
       y += rest - o; o = rest;
       if (j === row.out) out.tops.push(y);
-      else if ((row.doors || []).includes(j)) { const d = { y0: y + G, o0: o + G, y1: y + G + row.room + ROOM_OVER + G, o1: (s + 1) * PACE_CYCLE, n }; out.detours.push(d); y = d.y1; o = d.o1; }
+      else if (doors && (row.doors || []).includes(j)) { const d = { y0: y + G, o0: o + G, y1: y + G + row.room + ROOM_OVER + G, o1: (s + 1) * PACE_CYCLE, n }; out.detours.push(d); y = d.y1; o = d.o1; }
     }
   }
   return out;
@@ -551,7 +551,7 @@ export class Level {
   // far as it would be there, her next balcony the right one and the witch's next game the next in turn. A height
   // that would be in a room or in a game is the height he comes out of it at.
   startLegs(y) {
-    const A = legsAbout(40), order = FLOW.legs.order;
+    const A = legsAbout(40, SPELLS.on, !!this.gates), order = FLOW.legs.order;      // (a tower whose doors are shut has no rooms below)
     this.detours.length = 0; this.games = 0; this.gameLast = null;
     for (const d of A.detours) {
       if (d.y0 >= y) break;
@@ -562,7 +562,9 @@ export class Level {
     while (i < A.tops.length && A.tops[i] < y) i++;
     if (this.top) { this.top.i = i; this.top.n = i + 1; }
     this.doorIn = null;
-    this.legSeen = Math.floor(outAt(y) / PACE_CYCLE) - 1; this.legOwed.length = 0;      // (nothing is owed from below the start)
+    // (nothing is owed from below the start: nor her balcony over this stretch's rest, if it is counted among those below)
+    const s = Math.max(0, Math.floor(outAt(y) / PACE_CYCLE)), below = i > 0 && Math.floor(outAt(A.tops[i - 1]) / PACE_CYCLE) === s;
+    this.legSeen = below ? s : s - 1; this.legOwed.length = 0;
   }
   // Where in its stretch a height is, in sixths as the simulator counts a hit: the climb in five, the rest the sixth.
   sixthAt(y) { const S = this.stretchAt(y), ph = y - S.from; return ph >= S.climb ? 5 : clamp(Math.floor(ph / S.climb * 5), 0, 4); }

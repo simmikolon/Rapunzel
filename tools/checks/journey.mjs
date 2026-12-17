@@ -23,7 +23,7 @@ const open = async (query, wait = 'title') => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?prologue=0&fx=${process.env.FX || 'off'}&music=0&${query}`);
+  await page.goto(`${GAME}/?prologue=0&legs=0&fx=${process.env.FX || 'off'}&music=0&${query}`);      // (legs=0: the journey's whole table, twelve woods at their heights; with the tower's legs two are left out and a height is read by the climb outside: legs.mjs)
   if (wait === 'title') await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
   else await page.waitForFunction(() => window.game && window.game.gfx && window.game.story, null, { timeout: 30000 });
   await page.waitForTimeout(400);

@@ -120,8 +120,8 @@ const high = await visit('season=christmas&at=520', { begin: true });
 check(high.count.swag >= 5, `above the trees the garlands go on (${JSON.stringify(high.count)})`);
 
 // --- the night sky
-// (in the endless tower night falls at about 2250 m since its woods: journey.js)
-const night = await visit('season=christmas&at=2400', { begin: true, time: 12, shot: 'night' });
+// (in the endless tower night falls in its sixth leg, flow.js `legs`: at about 2600 m without the quiet start)
+const night = await visit('season=christmas&at=2700', { begin: true, time: 12, shot: 'night' });
 check(night.count.sleigh === 1, `at night the sleigh is on its way across the moon (${JSON.stringify(night.count)})`);
 check(night.hasJingle && night.bells === 1, `its bells are heard once as the ride begins (${night.bells})`);
 const between = await visit('season=christmas&at=2400', { begin: true, time: 40 });
