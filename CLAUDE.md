@@ -89,7 +89,11 @@ which only copies the two folders together). The design document
   that ends with a door out, Rapunzel's balcony on the way, `FLOW.top`:
   a top again and again, further apart each time, where she fills his
   hearts (a life too if he landed with all three, never more than
-  three lives) and the witch makes the tower higher,
+  three lives) and the witch makes the tower higher, the legs,
+  `FLOW.legs`: what lies between two of her balconies, a table's row
+  each: its stretches outside, the doors that stand over a rest's
+  floor and cannot be passed, how long the rooms are, the witch's game
+  it begins with; what is inside comes on top, `docs/plans/legs.md`,
   the crow's patrol and the window guard's stance, the witch's aim
   and the guard's halberd, the word the guards say in a speech bubble,
   the bat's drop, what can be come
@@ -100,11 +104,14 @@ which only copies the two folders together). The design document
   in every climb: nobody, no power-up, no lantern, no door, no
   weather, one wall; above it every height-rule counts from its end,
   `fromLawn`, and the power-ups come one at a time, `level.js`
-  POWER_FROM; then twelve woods of 90 m before the sky, each a row of a table: its sky
+  POWER_FROM; then woods of 90 m before the sky (twelve; ten with the
+  legs), each a row of a table: its sky
   and light, trees, fog, leaves, lights, who lives in it and who comes
   into the tower with it, its weather, its wall; one goes over into the
   next in a stretch's rest and its name is said; above them the tower of
-  old at a slower pace, the trees' end at 1875 m; `JOURNEY`, `SCENE`,
+  old at a slower pace, the trees' end with her fifth balcony; a wood
+  is a stretch of the climb outside, which waits while he is in a room
+  or in one of the witch's games, `outAt`; `JOURNEY`, `SCENE`,
   which `altitude.js` reads a height through, setScene; a tower's stage
   knows none of it); `player.js` (who is played: the prince with his
   boost, Lord Springalot with his rocket; `FIGURES`), `chimney.js` (a hidden
@@ -116,10 +123,11 @@ which only copies the two folders together). The design document
   updateHeld; what somebody says in a bubble is `speech.js`);
   `spells.js` the witch's spells (at Rapunzel's balcony on the way her
   trick does not wear off and somebody else climbs a sub-stage of its
-  own up to a balcony of hers; which at which balcony is `SPELLS.at`:
-  the squirrel at her second, the son at her third, the frog at her
-  fourth, the fairy at her sixth, counted above the prologue (one
-  balcony later each in a climb: `spellAt`);
+  own up to a balcony of hers; they take turns from leg 2 on, the
+  squirrel at her second balcony from the lawn, the son at her third,
+  the frog at her fourth, the fairy at her fifth, then the frog and
+  the fairy (`FLOW.legs.order`, `level.js` spellDue; with `?legs=0`
+  by `SPELLS.at`);
   `frog`, he stays a frog, whose boost is his tongue, which pulls him
   up to the next row, a sub-stage of 180 m laid for it with lily
   pads, its weather rolled each time (rain, the golden hour, or the
@@ -231,7 +239,9 @@ which only copies the two folders together). The design document
   `?spawn=star`, `?at=150&spawn=gate`); `?place=inside|outside`,
   `?room=kitchen`, `?visit=kitchen`, `?wood=mist`; `?at=240` is under
   Rapunzel's first balcony on the way (`&reached=3`, `&trick=frog`),
-  `?at=850&reached=2` under her third (the squirrel's spell),
+  `?at=510&reached=1` under her second (the squirrel's spell),
+  `?at=786` under a climb's first door; `?legs=0` the endless tower
+  without its legs (doors by chance, as it was),
   `?prologue=0` the endless tower without its prologue,
   `?spell=frog|son|fairy|squirrel|0`, `?rapunzel=0`; `?weather=`,
   `?season=christmas`, `?storm=8`; `?flow=0`, `?journey=0` the endless
@@ -261,8 +271,8 @@ which only copies the two folders together). The design document
   played: `... 40 good bold 3000 1 0 outside on on off prince 3` (three
   lives, the good fairy); the baselines are by one life. `TUNE='{...}'`
   before it tries other numbers or switches a rule off
-  (`{"flow":{"on":false}}`, `{"spells":{"on":false}}`,
-  `{"doors":"all"}`, ...): every argument and switch is in
+  (`{"flow":{"on":false}}`, `{"flow":{"legs":null}}`,
+  `{"spells":{"on":false}}`, ...): every argument and switch is in
   `docs/HELPERS.md`. Target for a good bold run: 0.8 to 1.5 hits per
   100 m in every zone, median height not collapsing, falls not above
   half the deaths (the endless tower begins under that on purpose:

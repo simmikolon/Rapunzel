@@ -1014,6 +1014,40 @@ is a pool to draw from, not a promise.
   set piece of its own yet (a fallen trunk across, a hollow tree, a
   swarm of fireflies to boost through); the sky above 1605 m is as
   it was and wants the same treatment.
+- ✅ The legs (`web/src/flow.js` `legs`, legRow, legOf; `journey.js`
+  outAt, heightAt, useDetours, `legs`; `level.js` legAt, makeRow
+  `inRow`, enterDetour, leaveDetour, roomLen, legsAbout, topAbout,
+  legGuess, startLegs, spellDue; `world.js` onDoorEnd, atDoorEnd;
+  `gameplay/legs-and-doors`, 2026-12-17; the plan is
+  `docs/plans/legs.md`): a leg is what lies between two of
+  Rapunzel's balconies, and a row of a table says what it is made
+  of: its stretches outside, after which of them a door stands, how
+  long the room behind it is, and whether the witch plays one of her
+  games at the balcony it begins at. A door is no longer a choice
+  beside the way: it stands over a stretch's rest floor as a room's
+  door out does (the floor across the width with its gift, the door
+  270 px over it, nothing above, the picture kept with the floor,
+  "To the door!", a fall there a ride back up). Legs 0 and 1 (the
+  quiet start, the edge of the forest) have none, leg 2 one, then
+  two, two, three, three, and beyond the table one more with every
+  second leg up to five; the rooms 60, 70, 90, 100, 120 m and 10 m
+  more a leg up to 150 m, each within a tenth of it (said by its
+  stretch, so the HUD's line knows it beforehand); gentle rooms up
+  to leg 3, the dark ones from leg 4 on. What is inside comes on
+  top: while he is in a room or in one of the witch's games the
+  journey outside waits, and out of a room the next stretch begins
+  (another wood, its weather, its lead), out of a game the climb
+  goes on from the floor it began on. With the legs two woods are
+  left out (the watch, the dark wood), so the woods end at her
+  fourth balcony and the trees at her fifth. The witch's games take
+  turns from leg 2 on (the squirrel, the son, the frog, the fairy;
+  above the trees the frog and the fairy). Her balconies follow from
+  the legs: at about 256, 526, 1119, 1696, 2312, 3132, 4011 m.
+  `?legs=0` is the tower as it was. `tools/checks/legs.mjs`; the
+  numbers in the decision log (2026-12-17).
+  🔜 open: nothing of it was played; the light inside as an axis of
+  its own and the mood outside changed at the door are the next two
+  branches (`docs/plans/legs.md`).
 - ✅ crow, ✅ spider, ✅ witch (dodge; deflected by a boost).
 - ✅ squirrel: sits on a healthy branch nibbling an acorn, patrols it,
   dashes at the prince when he comes within reach (chirp and "!"). Landing

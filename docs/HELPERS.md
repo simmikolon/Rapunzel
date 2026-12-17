@@ -43,28 +43,42 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   `?place=inside&at=50&spawn=vault` puts a golden door to the treasury
   above the start (`vault1` to `vault6` pick the room's first section);
   `?place=inside&at=200&spawn=dark` puts the lights out above the start;
-  `?at=150&visit=kitchen` puts that room behind every door of the endless
+  `?at=786&visit=kitchen` puts that room behind every door of the endless
   tower (`hall|guards|library|belfry|dark|greenhouse|kitchen|parlour|potions|observatory`;
-  `level.js` VISITS, `flow.js` `visit`: the door at about 150 m leads into
-  it, and it ends with a door out 80 to 170 m higher);
+  `level.js` VISITS, `flow.js` `visit`: the first door of a climb, over
+  the floor at about 796 m, leads into it, and it ends with a door out
+  about 60 m higher; `?at=150&spawn=gate&visit=kitchen` puts a door
+  beside the way there, as the doors stood before the legs);
+  the legs (`flow.js` `legs`, `docs/plans/legs.md`): a start at a height
+  has the legs below it as they lie when every room is as long as its
+  row says (`level.js` legsAbout), so `?at=786` is under leg 2's door,
+  `?at=1375` under leg 3's first, `?at=1950` under leg 4's first;
+  `?legs=0` is the endless tower as it was before them (doors by
+  chance beside the way, her balconies at about 260, 530, 890, 1335,
+  1875 m, the squirrel's game at her third, every wood of the journey:
+  the checks of an element laid out on those heights open with it);
   `?at=240` starts the endless tower under Rapunzel's first balcony on
-  the way (at about 260 m, the prologue's end; the next ones at about
-  530, 890, 1335, 1875 m: `?at=510`, `?at=850`, `?at=1290`), `&reached=3` is a climb in which he has
+  the way (at about 256 m, the quiet start's end; the next ones at about
+  526, 1119, 1696, 2312, 3132 m: `?at=510`, `?at=1100`, `?at=1680`,
+  `?at=2295`, `?at=3115`), `&reached=3` is a climb in which he has
   reached her three times already (the witch as angry), `&trick=frog`
   her trick (`flow.js` `top`, `finale.js` `again`); `?rapunzel=0` is
-  the endless tower without her balconies on the way (to compare, and
-  for a check that builds the tower ahead: the plan ends at a balcony);
+  the endless tower without her balconies on the way, and so without
+  legs (to compare, and for a check that builds the tower ahead: the
+  plan ends at a balcony);
   `?at=240&spell=frog` casts the witch's spell at every one of her
   balconies on the way (he stays a frog and climbs with his tongue up
   to Rapunzel's kiss), `?at=240&spell=son` the other one (her bubble
   floats away with the prince, Lord Springalot flies after it through
   the trees' boughs; only where trees stand, so at none of her
-  balconies above 1370 m); in a climb the squirrel comes at her
-  third balcony (`?at=850&reached=2`), the son at her fourth
-  (`?at=1290&reached=3`), among the birches, the frog at her fifth
-  (`?at=1820&reached=4`), the first above the trees, the fairy at
-  her seventh (`?at=3150&reached=6`), under the night sky (since
-  2026-12-15, the prologue: one balcony later each);
+  balconies above the trees' end); in a climb the witch's games take
+  turns from leg 2 on (`flow.js` `legs`): the squirrel at her second
+  balcony (`?at=510&reached=1`), the son at her third
+  (`?at=1100&reached=2`), the frog at her fourth
+  (`?at=1680&reached=3`), among the last woods, the fairy at her
+  fifth (`?at=2295&reached=4`), where the trees end, and above the
+  trees the frog and the fairy in turn (`?at=3115&reached=5`: the
+  frog under the night sky);
   `?prologue=0` is the endless tower without its quiet prologue: the
   woods from the lawn, her balconies and the games where they were
   (`web/src/journey.js` `prologue`);
@@ -81,9 +95,11 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   leaves, the prince carries a lantern; `world.js` WOOD, `art/darkwood.js`).
   The endless tower's journey (`web/src/journey.js`): `?wood=mist` starts
   at that wood's foot
-  (`edge|oaks|deep|mist|glade|lanterns|leaves|watch|dark|keep|balconies|high`,
-  from 0 m in steps of 90 m; `&at=` another height), `?at=1100` among
-  the birches, `?at=1700` above the trees, `?at=2400` under the night
+  (`edge|oaks|deep|mist|glade|lanterns|leaves|keep|balconies|high`;
+  `watch` and `dark` only with `?legs=0`: the legs leave them out;
+  a wood is a stretch of the climb outside, so where it begins is
+  said by the legs below it; `&at=` another height), `?at=1800` among
+  the birches, `?at=2600` above the trees, `?at=3200` under the night
   sky; `?journey=0` is the endless tower with its scenery by the height,
   as it was (the trees' end at 460 m, night at 700 m), to compare.
   `?weather=rain|storm|snow|blizzard|golden|clear` sets the weather outside for a
@@ -233,8 +249,11 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   (or `"son"`, `"fairy"`, `"squirrel"`) one at every balcony, `{"spells":{"at":[null,"son","son"]}}` the son
   at her second and third balcony (the report has a line for them); the bots go through
   a door only when its landing is the better thing to land on, so
-  `TUNE='{"doors":"all"}'` has them take every door, which is how the
-  rooms behind the doors are measured (the report has a line for them),
+  `TUNE='{"doors":"all"}'` has them take every door beside the way, which
+  is how the rooms were measured before the legs (the report has a line
+  for them; a leg's door cannot be passed, so the bots go through each
+  as it is; `TUNE='{"flow":{"legs":null}}'` is the tower as it was before
+  the legs, `?legs=0`),
   and `TUNE='{"doors":"all","flow":{"visit":null}}'` is the same with the
   inside without end, as it was). Target for
   a good bold run: 0.8 to 1.5 hits per 100 m in every zone, median height

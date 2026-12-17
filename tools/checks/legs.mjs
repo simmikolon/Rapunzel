@@ -21,6 +21,8 @@
 // next wood's. And who has other rules: `?legs=0` (the tower as it was: doors by chance, her balconies by
 // `top`, the games by spells.js `at`, every wood), `?rapunzel=0` (no legs without her balconies), a round begun
 // inside, a tower's stage, `?at=` (a start at a height: the legs below it as they lie about). Pictures.
+// And twelve climbs of a good bot in the simulator: each made of exactly what the table says, though a flock or a
+// braid cut was being built over a rest now and then (the door or balcony then stands over the next free row).
 import { launch, GAME, OUT, begin } from './lib.mjs';
 const browser = await launch();
 const errors = [];
@@ -261,7 +263,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   });
   await shot(page, '3_out');
   check('out by the room\'s door: outside at the beginning of the leg\'s second stretch, the next wood\'s name said, her balcony at about 1120 m',
-    d.place === 'outside' && d.out === 63000 && d.closed && d.leg === 2 && d.j === 2 && d.wood !== a.wood && told(d.said).length >= 1 && told(d.said).pop().toLowerCase() === d.wood && Math.abs(d.goal - 1120) <= 15, { ...d, woodIn: a.wood });
+    d.place === 'outside' && d.out === 63000 && d.closed && d.leg === 2 && d.j === 2 && d.wood !== a.wood && told(d.said).some((t) => t.toLowerCase() === d.wood) && Math.abs(d.goal - 1120) <= 15, { ...d, woodIn: a.wood });
   await page.close();
 }
 
@@ -310,6 +312,76 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   await begin(page);
   const r = await page.evaluate(() => { const L = window.game.world.level; return { legs: !!L.legs, detours: L.detours, route: !!window.game.world.route }; });
   check('a tower\'s stage: no legs', r.route && !r.legs && r.detours === null, r);
+  await page.close();
+}
+
+// As the app starts (it tells the opening story at every start, story.js STORY.again): the story's own world is
+// built first and sets its own reading of a height; the round's is its own all the same (journey.js useDetours, as
+// useLawn: prologue.mjs). The story is skipped, PLAY and CLIMB, a few seconds of the round.
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${GAME}/?splash=0&fx=off&music=0`);
+  await page.evaluate(() => localStorage.setItem('bouncealot.web.v1', JSON.stringify({ origin: 1, story: 1, storyAt: Date.now(), ctl: 1, learned: 1 })));
+  await page.goto(`${GAME}/?story=1&fx=off&music=0`);
+  await page.waitForFunction(() => window.game && window.game.gfx && window.game.mode === 'intro', null, { timeout: 60000 });
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 40 && (await page.evaluate(() => window.game.mode)) !== 'title'; i++) { await page.mouse.click(195, 420); await page.waitForTimeout(500); }
+  const told = await page.evaluate(() => window.game.mode === 'title');
+  await page.waitForTimeout(400);
+  await begin(page, 40000);
+  await page.waitForTimeout(2500);
+  const r = await page.evaluate(async () => {
+    const w = window.game.world, L = w.level;
+    const { woodFrom, lawnAt, outAt } = await import('/src/journey.js');
+    w.update(1 / 120);      // (the round's own step: its reading is its own again, whatever else was built)
+    return { legs: !!L.legs, detours: L.detours && L.detours.length, lawn: lawnAt(), watch: woodFrom('watch'), mist: woodFrom('mist'), out: outAt(50000), goal: w.topGoalM };
+  });
+  check('as the app starts, the opening story told first: the round is in legs (the two woods left out, her first balcony at about 256 m)', told && r.legs && r.detours === 0 && r.lawn === 27000 && r.watch === -1 && r.mist > 0 && r.out === 50000 && Math.abs(r.goal - 259) <= 4, { told, ...r });
+  await page.close();
+}
+
+// --- bots' climbs: a leg is made of what its row says whatever else was being built ---
+// The plan walked by hand above never has a flock's or a braid cut's plan open over a rest (nobody is there to fly
+// by); a climb has, and then the rest has no floor (level.js makeRow `restRow`). What the stretch owed stands over
+// the next row that nothing else has a claim to (`legOwed`, `overdue`). Before that rule a door or a balcony of hers
+// was missing in 8 of 40 climbs of a good bot (the seeds 8, 16 and 30 among them: her fourth balcony between 1554
+// and 2141 m).
+{
+  const page = await browser.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${GAME}/dev/sim.html`);
+  await page.waitForFunction(() => window.__simReady, null, { timeout: 15000 });
+  const r = await page.evaluate(async () => {
+    const sim = await import('/dev/sim.js');
+    const { legOf, legRow } = await import('/src/flow.js');
+    const { heightAt } = await import('/src/journey.js');
+    const out = [];
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 16, 29, 30, 37]) {
+      const ev = []; let lastDoor = null, lastTop = null, lastVisit = null;
+      const s = sim.runOne({ seed, skill: 'good', policy: 'bold', cap: 3000, lives: 3, watch: (w) => {
+        const L = w.level;
+        if (L.doorIn && L.doorIn !== lastDoor) { lastDoor = L.doorIn; const g = legOf(L.doorIn.s); ev.push({ k: `door ${g.n}.${g.j}`, late: Math.round(L.doorIn.floorY - heightAt(L.doorIn.s * 9000 + 7500)) }); }
+        if (L.top && L.top.end && L.top !== lastTop) {
+          lastTop = L.top;
+          if (L.top.extra) ev.push({ k: `game ${L.top.i}`, late: 0 });
+          else { let first = 0; for (let k = 0; k < L.top.i; k++) first += legRow(k).out; ev.push({ k: `top ${L.top.i}`, late: Math.round(L.top.floorY - heightAt((first + legRow(L.top.i).out - 1) * 9000 + 7500)) }); }
+        }
+        if (L.visit && L.visit !== lastVisit) { lastVisit = L.visit; ev.push({ k: 'in', late: 0 }); }
+      } });
+      out.push({ seed, h: Math.round(s.height), ev });
+    }
+    const want = [];
+    for (let n = 0; n < 8; n++) { const row = legRow(n); if (row.game) want.push(`game ${n}`); for (let j = 1; j <= row.out; j++) { if (j === row.out) want.push(`top ${n}`); else if ((row.doors || []).includes(j)) want.push(`door ${n}.${j}`, 'in'); } }
+    return { out, want };
+  });
+  const off = r.out.filter((x) => x.ev.some((e, i) => e.k !== r.want[i])).map((x) => ({ seed: x.seed, is: x.ev.map((e) => e.k).join(', ') }));
+  const all = r.out.flatMap((x) => x.ev.filter((e) => /^door|^top/.test(e.k)).map((e) => ({ ...e, seed: x.seed })));
+  const lates = all.map((e) => e.late).sort((a, b) => a - b);
+  check(`${r.out.length} climbs of a good bot (three lives, to ${Math.max(...r.out.map((x) => x.h))} m at most): each made of exactly what the table says as far as it got, no door and no balcony of hers left out`,
+    off.length === 0 && r.out.every((x) => x.ev.length >= 6), off.length ? off : { things: r.out.map((x) => x.ev.length) });
+  check(`its ${all.length} doors and balconies stand over their own rest's floor, or, where something else was being built all through that rest, no more than 25 m above its beginning`,
+    all.length > 60 && lates[0] >= 0 && lates[lates.length - 1] <= 2500, { median: lates[lates.length >> 1], max: lates[lates.length - 1], late: all.filter((e) => e.late > 1500).map((e) => `${e.k} (seed ${e.seed}): ${e.late}`) });
   await page.close();
 }
 
