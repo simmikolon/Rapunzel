@@ -556,7 +556,8 @@ export class Level {
     for (const d of A.detours) {
       if (d.y0 >= y) break;
       this.detours.push({ y0: d.y0, o0: d.o0, y1: Math.min(d.y1, y), o1: d.o1 });
-      if (d.game) { this.gameLast = order[this.games % order.length]; this.games++; }
+      // (the games in turn as spellDue has them: the order's first round, then those that need no trees)
+      if (d.game) { const sky = order.filter((k) => !(SPELLS[k] && SPELLS[k].forest)); this.gameLast = this.games < order.length || !sky.length ? order[this.games % order.length] : sky[(this.games - order.length) % sky.length]; this.games++; }
     }
     let i = 0;
     while (i < A.tops.length && A.tops[i] < y) i++;
