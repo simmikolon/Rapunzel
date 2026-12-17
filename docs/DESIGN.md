@@ -11586,4 +11586,8 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the leg), the mood outside changed at the door (weather, time of
   day), night among the trees. `docs/plans/legs.md`;
   `tools/checks/legs.mjs`; the checks of what was built before open
-  the tower as it was laid then (`legs=0`).
+  the tower as it was laid then (`legs=0`). Every browser check run
+  on this code and on `master` beside it: those that fail fail on
+  both (`chain`, `gargoyle`, `music`, `rapunzel` at its lantern,
+  `spell`, `squirrel`, `tips`, `wisp`), `gates` and `magpie` by
+  chance under load and not alone.
