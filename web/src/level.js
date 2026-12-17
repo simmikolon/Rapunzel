@@ -3,8 +3,8 @@ import { Platform, KIND, CLOUD_SIZE, GALLERY_X, GATE_X, BOUGH_LEN } from './plat
 import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web, Ghost, Cat, Magpie, Hedgehog, Gargoyle, Apprentice, Wisp, Imp, Gingerbread, Snapper, Cuckoo, Broom, StarSprite, GreatWeb, GREAT_WEB } from './enemies.js';
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
-import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha, sceneY } from './altitude.js';
-import { JOURNEY, SCENE, woodAt, debutTable, lawnAt, fromLawn, inPrologue } from './journey.js';
+import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha, sceneY, hash } from './altitude.js';
+import { JOURNEY, SCENE, woodAt, woodFrom, debutTable, lawnAt, fromLawn, inPrologue, outAt, heightAt, useDetours } from './journey.js';
 import { windowsBetween, WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
 import { hatchesBetween, pillarTile, hasDoor, HATCH, PLAIN } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
@@ -13,7 +13,7 @@ import { VAULT } from './vault.js';
 import { stageAt, stagePacing, STAGES } from './stages.js';
 import { layLessons, LESSONS, BOUNCE_REACH } from './lessons.js';
 import { TILE_H } from './art/tiles.js';
-import { FLOW } from './flow.js';
+import { FLOW, legRow, legOf } from './flow.js';
 import { SPELLS, spellAt } from './spells.js';
 import { TIPS } from './tips.js';
 
@@ -137,6 +137,44 @@ export function pacingAt(y) {
 // after it are those of before moved up by the prologue: 250, then 870, 1310, 1840, 2460, 3170, 3970 m.)
 const topOld = (i) => { const F = FLOW.top; return F.first + i * F.gap + F.more * i * (i - 1) / 2; };
 export const topDue = (i) => (lawnAt() && i > 0 ? lawnAt() + topOld(i - 1) : topOld(i));
+// The endless tower's legs (flow.js `legs`) as they lie when every room is as long as its row says, from the lawn up
+// to her balcony number `tops` (from 1): what lies between the climb outside (as the level's `detours`, each with
+// the leg it is in, and `game` where it is one of the witch's) and the floors her balconies stand over, `tops`.
+// For whoever needs a height before the climb has made it: the title's picture, the HUD's line, a start at a height.
+// (`ROOM_OVER`: a room's last floor is the first row from its length on, so far over it on average; `FLOOR_OVER`: and a
+// rest's floor is the first row of the rest, so far above its beginning.)
+const ROOM_OVER = 180, FLOOR_OVER = 100;
+const NO_DOORS = [];
+export function legsAbout(tops = 12, games = SPELLS.on) {
+  const L = FLOW.legs, G = FLOW.visit ? FLOW.visit.doorGap : 270, out = { detours: [], tops: [] };
+  let y = 0, o = 0, s = 0;
+  for (let n = 0; out.tops.length < tops; n++) {
+    const row = legRow(n);
+    if (row.game && games) { out.detours.push({ y0: y, o0: o, y1: y + L.game, o1: o, game: true, n }); y += L.game; }
+    for (let j = 1; j <= row.out; j++, s++) {
+      const rest = s * PACE_CYCLE + PACE_CYCLE - PACE_BREATHER + FLOOR_OVER;
+      y += rest - o; o = rest;
+      if (j === row.out) out.tops.push(y);
+      else if ((row.doors || []).includes(j)) { const d = { y0: y + G, o0: o + G, y1: y + G + row.room + ROOM_OVER + G, o1: (s + 1) * PACE_CYCLE, n }; out.detours.push(d); y = d.y1; o = d.o1; }
+    }
+  }
+  return out;
+}
+// About how high her balcony number i (0 the first) stands in a climb: by the legs, or as `top` has it due.
+const legsOn = () => !!(FLOW.on && FLOW.legs && FLOW.top);
+let about = null, aboutFor = null;
+// (kept: the title draws by it in every frame)
+function legsLaid() { const games = SPELLS.on; if (!about || aboutFor !== FLOW.legs || about.games !== games) { about = legsAbout(24, games); about.games = games; aboutFor = FLOW.legs; } return about; }
+export const topAbout = (i) => (legsOn() ? (i < 24 ? legsLaid().tops[i] : legsAbout(i + 1).tops[i]) : topDue(i));
+// What lies between the climb outside in a climb as it is laid about, for journey.js useDetours (null: no legs): the
+// title's picture reads its heights through it.
+export const detoursAbout = () => (legsOn() ? legsLaid().detours : null);
+// Where a wood of the journey begins in a climb, about (px; -1: no such wood in it): dev.js `?wood=`.
+export function woodAbout(key) {
+  const was = useDetours(detoursAbout()), o = woodFrom(key), y = o < 0 ? -1 : heightAt(o);
+  useDetours(was);
+  return y;
+}
 const waveMean = (V) => { const end = PACE_CYCLE - PACE_BREATHER; return (V.intro * V.calm + (V.peakAt - V.intro) * (V.calm + 1) / 2 + (end - V.peakAt) * (1 + V.tail) / 2) / PACE_CYCLE; };
 export function wavePacing(y, grow = 1, room = null) {
   const V = FLOW.wave, A = room ? room.arc : null, end = A ? A.climb : PACE_CYCLE - PACE_BREATHER;
@@ -384,6 +422,11 @@ export class Level {
     this.rngSpell = rng;         // the witch's spells: the rows of a sub-stage of their own (spells.js)
     this.spell = null;           // the witch's spell whose sub-stage is being built and climbed: { kind, from, to, rows, i }, or null (planSpell)
     this.visit = null;           // the room he is in behind a door of the endless tower (enterVisit), or null
+    this.legged = false;         // this round's tower is built in legs (flow.js `legs`; reset says)
+    this.detours = null;         // ... and what has lain between the climb outside so far: rooms and the witch's games (journey.js outAt); null: no legs
+    this.doorIn = null;          // ... the door of a leg that is due or stands: { s: the stretch whose floor it stands over, floorY, end: { floorY, door } once it stands }
+    this.games = 0;              // ... how many of the witch's games have been played in this climb, and which was the last
+    this.gameLast = null;
     this.forceVisit = null;      // dev: every door leads into this room (a key of VISITS)
     this.top = null;             // Rapunzel's balcony in the endless tower, the next one (flow.js `top`): { n: the how-manieth he reaches in this climb, i: which of the heights, due, floorY, end }; null: the tower has none
     this.vaults = true;          // false: a tower without treasuries (the simulator's baseline)
@@ -460,7 +503,8 @@ export class Level {
   stretchHome(y) {
     const v = this.arcOf();
     if (v) { const S = this.stretchAt(y); return S.from + 0.7 * S.climb; }
-    return Math.max(0, Math.floor(y / PACE_CYCLE)) * PACE_CYCLE + 0.7 * (PACE_CYCLE - PACE_BREATHER);
+    const S = this.stretchAt(y);
+    return (S.k < 0 ? S.from - S.k * PACE_CYCLE : S.from) + 0.7 * (PACE_CYCLE - PACE_BREATHER);
   }
   // The room whose arcs the flow counts by just now (a room behind a door, flow.js `visit.arc`; enterVisit made
   // them), or null: the tower's stretches, by the height.
@@ -469,14 +513,52 @@ export class Level {
   // many came before it by the height: who has come into the tower), where it begins and how long its climb is
   // before the rest. The tower's are of the height, 90 m each. A room behind a door has its own, one or two
   // from its door to its last floor (`room`; `prev`: the one before it in the same room).
+  // (The tower's are counted by the climb outside, journey.js outAt: with the legs, flow.js, a room or a game of the
+  // witch's lies between two of them and is none of them. Without detours that is the height itself.)
   stretchAt(y) {
     const v = this.arcOf();
     if (v) {
       const A = v.arc, a = clamp(Math.floor((y - v.from) / A.cycle), 0, A.n - 1);
       return { id: `v${v.n}:${a}`, prev: a > 0 ? `v${v.n}:${a - 1}` : null, k: Math.floor(v.from / PACE_CYCLE), from: v.from + a * A.cycle, climb: A.climb, room: true, hush: a === 0 ? A.hush : 0 };
     }
-    const k = Math.floor(y / PACE_CYCLE);
-    return { id: k, prev: k - 1, k, from: k * PACE_CYCLE, climb: PACE_CYCLE - PACE_BREATHER, room: false, hush: 0 };
+    const o = outAt(y), k = Math.floor(o / PACE_CYCLE);
+    return { id: k, prev: k - 1, k, from: y - (o - k * PACE_CYCLE), climb: PACE_CYCLE - PACE_BREATHER, room: false, hush: 0 };
+  }
+  // --- the endless tower's legs (flow.js `legs`) ---
+  // Is this round's tower built in legs? One begun outside in the endless tower, with her balconies on the way.
+  get legs() { return this.legged && this.flow && FLOW.legs && FLOW.top ? FLOW.legs : null; }
+  // The stretch outside that a height is in, as the legs have it: `s` its number from the lawn, `n` the leg, `j`
+  // which of the leg's stretches it is (from 1), `row` the leg's row, `what` stands over its rest's floor ('top':
+  // Rapunzel's balcony, 'door': a door into a room, null: the way goes on) and `restY`, the height its rest begins at.
+  legAt(y) {
+    const o = outAt(y), s = Math.max(0, Math.floor(o / PACE_CYCLE)), L = legOf(s);
+    const what = L.j === L.row.out ? 'top' : this.gates && (L.row.doors || NO_DOORS).includes(L.j) ? 'door' : null;
+    return { s, n: L.n, j: L.j, row: L.row, what, restY: y + (s * PACE_CYCLE + PACE_CYCLE - PACE_BREATHER - o) };
+  }
+  // How long the room is behind the door over the floor of the stretch `s` (px to its last floor's due height): what
+  // the leg's row says, within `roll` of it. Said by the stretch and not rolled at the door, so that the HUD's line
+  // can say how high her balcony stands before he has been through the leg's doors (legGuess).
+  roomLen(s, row) { const R = FLOW.legs.roll || 0; return Math.round(row.room * (1 - R + 2 * R * (hash(this.legSalt + s * 7919) / 4294967296))); }
+  // He goes in somewhere at the height y, a room or a game of the witch's: the climb outside waits from here, and
+  // goes on from `o1` when he is out (`leaveDetour`, at the height he comes out at).
+  enterDetour(y, o1 = null) { const o0 = outAt(y); this.detours.push({ y0: y, o0, y1: Infinity, o1: o1 == null ? o0 : Math.max(o0, o1) }); }
+  leaveDetour(y) { const d = this.detours[this.detours.length - 1]; if (d && d.y1 === Infinity) d.y1 = Math.max(y, d.y0); }
+  get inDetour() { const d = this.detours && this.detours[this.detours.length - 1]; return !!d && d.y1 === Infinity; }
+  // A round begun at a height (dev.js startAt): the legs below it as they lie about, so that the climb outside is as
+  // far as it would be there, her next balcony the right one and the witch's next game the next in turn. A height
+  // that would be in a room or in a game is the height he comes out of it at.
+  startLegs(y) {
+    const A = legsAbout(40), order = FLOW.legs.order;
+    this.detours.length = 0; this.games = 0; this.gameLast = null;
+    for (const d of A.detours) {
+      if (d.y0 >= y) break;
+      this.detours.push({ y0: d.y0, o0: d.o0, y1: Math.min(d.y1, y), o1: d.o1 });
+      if (d.game) { this.gameLast = order[this.games % order.length]; this.games++; }
+    }
+    let i = 0;
+    while (i < A.tops.length && A.tops[i] < y) i++;
+    if (this.top) { this.top.i = i; this.top.n = i + 1; }
+    this.doorIn = null;
   }
   // Where in its stretch a height is, in sixths as the simulator counts a hit: the climb in five, the rest the sixth.
   sixthAt(y) { const S = this.stretchAt(y), ph = y - S.from; return ph >= S.climb ? 5 : clamp(Math.floor(ph / S.climb * 5), 0, 4); }
@@ -587,6 +669,8 @@ export class Level {
 
   reset() {
     this.zones = this.place.inside ? ZONES_INSIDE : ZONES;
+    this.legged = !!(FLOW.on && FLOW.legs && FLOW.top && !this.route && this.place.name === 'outside');      // (flow.js `legs`: a round begun outside in the endless tower)
+    this.detours = this.legged ? [] : null; useDetours(this.detours);      // (and nothing has lain between the climb outside yet: journey.js outAt reads this list)
     this.nextY = 300;
     this.lastSafeY = 0;        // the ground
     this.netY = NET;           // the next net's mark (NET): the ground is the first
@@ -613,6 +697,7 @@ export class Level {
     this.darks = [];
     this.nextDarkY = this.place.inside ? DARK_FROM + this.rngDark.range(0, 6000) : Infinity;   // the first dark stretch between 150 and 210 m
     this.nextGateY = this.gates ? P + GATE_FROM + this.rngGates.range(0, 5000) : Infinity;   // the first gate between 120 and 170 m
+    if (this.legged) this.nextGateY = Infinity;      // (in legs no door stands by chance: flow.js `legs`, makeRow `inRow`)
     this.nextVaultY = this.vaults && this.place.inside ? this.rngVault.range(VAULT_FIRST[0], VAULT_FIRST[1]) : Infinity;   // the first golden door between 40 and 70 m
     // (above the prologue one new thing at a time: the magpie in the second wood, the apprentice in the third, PRO_LATER)
     this.nextMagpieY = this.place.magpies ? P + (P ? PRO_LATER.magpie : 0) + this.rngMagpie.range(MAGPIE_FIRST[0], MAGPIE_FIRST[1]) : Infinity;   // the first magpie between 25 and 45 m
@@ -630,6 +715,8 @@ export class Level {
     this.restFloor = -1;         // the stretch whose rest has its floor (flow.js `wave`), and that floor's height
     this.restFloorY = -Infinity;
     this.gifts = [];             // the rests' floors that have not come into the picture: { x, y } (world.js giveRest says what lies on them)
+    this.doorIn = null; this.games = 0; this.gameLast = null;
+    this.legSalt = this.legged ? (this.rngVisit.next() * 0xffffffff) >>> 0 : 0;      // (how long this climb's rooms are: roomLen)
     this.visit = null;           // (flow.js `visit`: no room yet, the bag of rooms full, none was the last)
     this.visitBag = [];
     this.visitLast = null;
@@ -768,7 +855,9 @@ export class Level {
     if (F.arc && V) {
       // a room is a stretch of its own: so long, one arc or two with a rest between, and the wave's shape in each
       // (`mean`: the wave's mean over the room, so that the room has as many as the line says in all)
-      const A = F.arc, len = Math.round(r.range(A.len[0], A.len[1])), n = len >= A.two ? 2 : 1;
+      // (in legs, flow.js: as long as the leg's row says, within its roll; a door of no leg's, a helper's, as it was)
+      const LG = this.legs ? this.legAt(y) : null;
+      const A = F.arc, len = LG && LG.row.room ? this.roomLen(LG.s, LG.row) : Math.round(r.range(A.len[0], A.len[1])), n = len >= A.two ? 2 : 1;
       const cycle = (len + PACE_BREATHER) / n, climb = cycle - PACE_BREATHER, intro = Math.min(A.intro, climb / 4), peakAt = climb * V.peakAt / (PACE_CYCLE - PACE_BREATHER);
       arc = { n, cycle, climb, intro, peakAt, calm: A.calm, hush: A.hush, mean: n * (intro * A.calm + (peakAt - intro) * (A.calm + 1) / 2 + (climb - peakAt) * (1 + V.tail) / 2) / len };
       due = y + len;
@@ -776,6 +865,8 @@ export class Level {
       due = Math.floor(y / PACE_CYCLE) * PACE_CYCLE + PACE_CYCLE - PACE_BREATHER;
       while (due < y + F.min) due += PACE_CYCLE;
     }
+    // (in legs the climb outside waits while he is in here, and goes on with the next stretch: another wood)
+    if (this.legs) { this.enterDetour(y, (Math.floor(outAt(y) / PACE_CYCLE) + 1) * PACE_CYCLE); this.doorIn = null; }
     this.visit = { key, name: T.name, zone: T.zone, floor: T.floor, room: T.room || null, dark: !!T.dark, n: ++this.visitN, from: y, due, floorY: 0, end: null, arc };
     for (const k of [...this.casts.keys()]) if (k.startsWith(this.place.name + ':')) this.casts.delete(k);
     this.restartFrom(y, gap);
@@ -793,15 +884,16 @@ export class Level {
     const v = this.visit;
     this.visit = null; this.endNext = null;
     this.darks = [];
+    if (this.legs) this.leaveDetour(y);      // (the climb outside goes on from here: the next stretch's beginning)
     this.restartFrom(y, gap);
     // (the tower's stretches again, wherever in one this height is: nobody for certain right behind the door, and
     // if it is a rest he comes out into, no second floor with a gift: he had his at the room's end)
     if (v && v.arc) {
-      const k = Math.floor(y / PACE_CYCLE);
+      const k = this.stretchAt(y).k;
       this.flowStretch = k; this.flowMet = false; this.flowFirst = false;
       if (this.pacingAt(y).breather) { this.restFloor = k; this.restFloorY = y; }
     }
-    this.nextGateY = this.gates ? y + this.rngGates.range(GATE_EVERY[0], GATE_EVERY[1]) : Infinity;
+    this.nextGateY = this.gates && !this.legs ? y + this.rngGates.range(GATE_EVERY[0], GATE_EVERY[1]) : Infinity;      // (in legs the next door is the leg's: makeRow `inRow`)
     return v;
   }
   // Which room is behind the door at height y: the next of the bag that may be here (low down only the gentle
@@ -810,7 +902,9 @@ export class Level {
   pickVisit(y) {
     const F = FLOW.visit, r = this.rngVisit;
     if (this.forceVisit && VISITS[this.forceVisit]) return this.forceVisit;
-    const may = (k) => !!VISITS[k] && (fromLawn(y) >= F.gentleTo || F.gentle.includes(k)) && (!VISITS[k].dark || fromLawn(y) >= F.darkFrom);
+    // (in legs, flow.js: by the leg the door is in, not by its height)
+    const LG = this.legs, n = LG ? this.legAt(y).n : 0;
+    const may = (k) => !!VISITS[k] && ((LG ? n > LG.gentleTo : fromLawn(y) >= F.gentleTo) || F.gentle.includes(k)) && (!VISITS[k].dark || (LG ? n >= LG.darkFrom : fromLawn(y) >= F.darkFrom));
     if (!this.visitBag.length) {
       const bag = F.themes.filter((k) => VISITS[k]);
       for (let i = bag.length - 1; i > 0; i--) { const j = r.int(0, i), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
@@ -835,7 +929,7 @@ export class Level {
   // The top that is being built or waited for, outside and in the endless tower's flow; else null.
   topPlan() { const tp = this.top; return tp && FLOW.top && this.flow && !this.stage && !this.place.inside ? tp : null; }
   // A round begun at a height (dev.js startAt): the tops that were due below it are not met on top of the start.
-  skipTops(y) { const tp = this.top; if (tp) while (tp.due < y) tp.due = topDue(++tp.i); }
+  skipTops(y) { const tp = this.top; if (this.legs) return this.startLegs(y); if (tp) while (tp.due < y) tp.due = topDue(++tp.i); }
   // He has been on her balcony and is on the floor under it again (world.js passTop): the witch has made the tower
   // higher, and its rows go on from that floor (it was a rest's: no second one, and no door right above it). The
   // next top is further above this one than this one was above the last.
@@ -843,12 +937,16 @@ export class Level {
   // of Rapunzel's of its own, `extra`, which stands where the sub-stage ends and is no one of the row of hers: the
   // one after it is due where it would have been.)
   passTop(gap) {
-    const tp = this.top, F = FLOW.top, y = tp.floorY, kind = this.spellDue(), i = tp.extra ? tp.i : tp.i + 1;
+    const tp = this.top, F = FLOW.top, y = tp.floorY, kind = this.spellDue(), i = tp.extra ? tp.i : tp.i + 1, legs = this.legs;
     this.endNext = null;
+    // (in legs, flow.js: one of the witch's games lies between the climb outside as a room does; it is over on its
+    // own balcony's floor, and the climb outside goes on from the rest's floor it began on)
+    if (legs && tp.extra) this.leaveDetour(y);
     this.restartFrom(y, gap);
+    if (legs && kind) { this.enterDetour(y); this.games++; this.gameLast = kind; }
     this.spell = kind ? this.planSpell(kind, y) : null;
     this.top = kind ? { n: tp.n + 1, i, extra: kind, due: this.spell.to, floorY: 0, end: null }
-      : { n: tp.n + 1, i, due: Math.max(topDue(i), y + F.gap * 0.6), floorY: 0, end: null };
+      : { n: tp.n + 1, i, due: legs ? Infinity : Math.max(topDue(i), y + F.gap * 0.6), floorY: 0, end: null };      // (in legs her balcony is the leg's last floor's: makeRow `topRow`)
     if (this.gates) this.nextGateY = Math.max(this.nextGateY, y + 2000);
     return this.top;
   }
@@ -862,11 +960,34 @@ export class Level {
     if (tp.extra && !tp.end) return tp.due + F.doorGap;      // (a spell's own balcony: over its sub-stage's last floor)
     const kind = tp.end ? this.spellDue() : null;
     if (kind) return this.spellEnd(tp.floorY, kind) + F.doorGap;      // (a spell is cast at the one that stands: the next is its sub-stage's)
+    if (this.legs) return this.legGuess(after) + F.doorGap;
     const i = tp.extra ? tp.i : tp.i + 1;
     const due = tp.end ? Math.max(topDue(i), tp.floorY + F.gap * 0.6) : tp.due, rest = PACE_CYCLE - PACE_BREATHER;
     let floor = Math.floor(due / PACE_CYCLE) * PACE_CYCLE + rest;
     if (floor + PACE_BREATHER <= due) floor += PACE_CYCLE;
     return Math.max(floor, due) + F.doorGap;
+  }
+  // In legs (flow.js): about how high the floor of the leg's balcony lies, from where he is. What is left of the
+  // climb outside up to the leg's last floor, and each door still to come puts its room in the place of the rest
+  // over its floor. (`after`: of the leg after the top that stands, from its floor.)
+  legGuess(after) {
+    const tp = this.top, vis = this.visit, G = FLOW.visit ? FLOW.visit.doorGap : 270, cycle = PACE_CYCLE, rest = PACE_CYCLE - PACE_BREATHER;
+    if (tp.end && !after) return tp.floorY;      // (the one that stands)
+    // where the climb outside is, and at which height: in a room, where he will come out of it
+    let y, o;
+    if (tp.end) { y = tp.floorY; o = outAt(y); }
+    else if (vis && this.inDetour) { const d = this.detours[this.detours.length - 1]; y = vis.end ? vis.end.door.y : vis.due + ROOM_OVER + G; o = d.o1; }
+    else { const d = this.detours[this.detours.length - 1]; y = Math.max(this.world.player.maxY, d ? d.y1 : 0, 0); o = outAt(y); }
+    // the leg whose balcony is asked for: the one he is climbing (her balcony number `i` ends the leg number i), or
+    // the one after the balcony that stands. Where the climb outside is still on the last leg's last floor (he is
+    // under her balcony, or back on that floor after the witch's game), it is counted from the leg's first stretch.
+    const n = tp.end && !tp.extra ? tp.i + 1 : tp.i;
+    let s = Math.max(0, Math.floor(o / cycle)), L = legOf(s);
+    if (L.n < n) { let first = L.first; for (let k = L.n; k < n; k++) first += legRow(k).out; s = first; L = legOf(s); y += s * cycle - o; o = s * cycle; }
+    const last = L.first + L.row.out - 1;
+    let top = y + Math.max(0, last * cycle + rest + FLOOR_OVER - o);
+    for (const j of L.row.doors || NO_DOORS) { const sd = L.first + j - 1; if (this.gates && (sd > s || (sd === s && o < sd * cycle + rest + G))) top += G + this.roomLen(sd, L.row) + ROOM_OVER + G + FLOOR_OVER - PACE_BREATHER; }
+    return top;
   }
   // What stood of the top is gone (he went through a door under it and the world cleared the rows): it is built
   // again when he is outside once more.
@@ -877,15 +998,30 @@ export class Level {
   // a spell's own sub-stage, and none where Lord Springalot climbs the tower himself.
   // And none of the son's where no trees stand all the way up his flight (`forest`): what is in his way there grows
   // out of them (her balcony's own trick is played then, as at any other).
+  // (In legs, flow.js: a leg whose row says so begins with one, and they take turns: the next of `order` after the
+  // last one played that can be played here, the son's and the squirrel's only among the trees.)
   spellDue() {
-    const tp = this.top, kind = tp && !tp.extra && !this.spell && this.world.who === 'prince' ? spellAt(tp.i) : null;
+    const tp = this.top, legs = this.legs;
+    if (legs) {
+      if (!tp || tp.extra || this.spell || this.world.who !== 'prince' || !SPELLS.on) return null;
+      const y = tp.end ? tp.floorY : this.world.player.maxY, may = (kind) => !!SPELLS[kind] && !!SPELLS[kind].who && (!SPELLS[kind].forest || this.treesUp(y, kind));
+      if (SPELLS.force) return may(SPELLS.force) ? SPELLS.force : null;      // (dev: at every balcony of hers)
+      if (!legRow(tp.i + 1).game) return null;
+      const order = legs.order, from = order.indexOf(this.gameLast);
+      for (let k = 1; k <= order.length; k++) { const kind = order[(from + k) % order.length]; if (may(kind) && (kind !== this.gameLast || order.length === 1)) return kind; }
+      return null;
+    }
+    const kind = tp && !tp.extra && !this.spell && this.world.who === 'prince' ? spellAt(tp.i) : null;
     return kind && SPELLS[kind].forest && !this.treesUp(tp.end ? tp.floorY : tp.due, kind) ? null : kind;
   }
-  treesUp(y, kind) { return !this.place.inside && cloudAmount(this.spellEnd(y, kind) + 1500) <= 0; }
+  // (in legs the journey waits while the game is played: the trees that stand at its floor stand all the way up it)
+  treesUp(y, kind) { return !this.place.inside && cloudAmount((this.legs ? y : this.spellEnd(y, kind)) + 1500) <= 0; }
   // Where the sub-stage of a spell ends that is cast on the floor at y: on the floor a stretch's rest begins with,
   // `min` above y at the least. (So the tower's own rows go on from a rest up there, and its stretches, the woods of
   // its journey and the balconies after it are where they would have been.)
+  // (In legs, flow.js: a game lies between the climb outside and takes nothing from it, so it is as long as `game` says.)
   spellEnd(y, kind) {
+    if (this.legs) return y + this.legs.game;
     let to = Math.floor(y / PACE_CYCLE) * PACE_CYCLE + PACE_CYCLE - PACE_BREATHER;
     while (to < y + SPELLS[kind].min) to += PACE_CYCLE;
     return to;
@@ -1314,12 +1450,13 @@ export class Level {
   }
 
   get difficulty() { return this.tierOf(this.world.player.maxY); }
-  pacingAt(y) { return this.stage ? stagePacing(this.route, this.stage, y) : this.flow && FLOW.wave ? wavePacing(y, this.waveGrow(y), this.arcOf()) : pacingAt(y); }
+  // (the tower's stretches by the climb outside, stretchAt: a room's by its own door)
+  pacingAt(y) { const v = this.stage ? null : this.arcOf(); return this.stage ? stagePacing(this.route, this.stage, y) : this.flow && FLOW.wave ? wavePacing(v ? y : outAt(y), this.waveGrow(y), v) : pacingAt(outAt(y)); }
   // How much higher a stretch's peak is than where the budget's line ends (flow.js `wave`: `more` with every
   // 1000 m above that height, 1 + `moreTop` at the most; the same all through a stretch).
   waveGrow(y) {
     const F = FLOW, V = F.wave, top = (F.most - this.flowBase) / F.per100 * 10000, v = this.arcOf();
-    return 1 + clamp(V.more * (fromLawn(v ? v.from : Math.floor(y / PACE_CYCLE) * PACE_CYCLE) - top) / 100000, 0, V.moreTop);
+    return 1 + clamp(V.more * (fromLawn(v ? v.from : this.stretchAt(y).from) - top) / 100000, 0, V.moreTop);
   }
 
   generateUpTo(yTop) {
@@ -1479,9 +1616,14 @@ export class Level {
     // The endless tower's top (flow.js `top`): Rapunzel's balcony is due (`tp`: its plan, outside), and stands as a
     // tower's does, over a floor across the width (`topRow`, below) with no row above it.
     const tp = !st && !vis ? this.topPlan() : null;
-    const doorRow = st || vis || tp ? this.endNext : null;
+    // The endless tower's legs (flow.js `legs`): the stretch outside this row is in, and what stands over its rest's
+    // floor: her balcony over the leg's last, a door into a room where the leg's row says so (`inRow`, below).
+    const LG = !st && !vis && !this.place.inside && this.legs ? this.legAt(y) : null;
+    const din = LG ? this.doorIn : null;      // (the leg's door that is being built: its floor stands, this row is the door)
+    const doorRow = st || vis || tp || din ? this.endNext : null;
     this.endNext = null;
-    const near = !!tp && !tp.end && y >= tp.due - FLOW.top.late;      // (her balcony is due or nearly: nothing long is begun, and no door stands)
+    const near = (!!tp && !tp.end && (LG ? LG.what === 'top' && y >= LG.restY - FLOW.top.late : y >= tp.due - FLOW.top.late))      // (her balcony is due or nearly: nothing long is begun, and no door stands)
+      || (!!LG && LG.what === 'door' && y >= LG.restY - FLOW.legs.far);                                                      // (and so under a leg's door)
     const due = !!st && !st.end && !doorRow && y >= st.to, late = (!!st && y >= st.to - 1500) || (!!vis && y >= vis.due - FLOW.visit.late) || near;
     // Plan a braid cut: never in a stretch that starts or ends in a breather.
     if (!late && !this.cutPlan && !this.flockPlan && !this.flockNext && y >= this.nextCutY && this.zoneMul(y, 'scissors') > 0 && !this.pacingAt(y).breather && !this.pacingAt(y + CUT_AHEAD + CUT_MARGIN).breather) {
@@ -1518,7 +1660,11 @@ export class Level {
     const outRow = !!vis && !vis.end && !doorRow && y >= vis.due && !flockRow && !this.flockPlan && !this.cutPlan && !gateRow && !vaultRow && (restRow || !(V && V.floor) || y >= vis.due + PACE_BREATHER);
     // The floor under Rapunzel's balcony in the endless tower: the first rest's floor from the height she is due at
     // (without the waves: the first row of a rest that nothing else has a claim to). Her gift is hers to give.
-    const topRow = !!tp && !tp.end && !doorRow && y >= tp.due && (restRow || (!(V && V.floor) && !!P0.breather && !flockRow && !this.flockPlan && !this.cutPlan && !vaultRow));
+    // (in legs: the leg's last rest's floor, whatever the height)
+    const topRow = !!tp && !tp.end && !doorRow && (LG ? restRow && LG.what === 'top' : y >= tp.due && (restRow || (!(V && V.floor) && !!P0.breather && !flockRow && !this.flockPlan && !this.cutPlan && !vaultRow)));
+    // The floor under a leg's door (flow.js `legs`): the rest's floor of a stretch after which the leg's row has a
+    // door. It stands over this floor as a room's door out does, and there is no way on but through it.
+    const inRow = restRow && !!LG && LG.what === 'door' && !doorRow && !this.doorIn;
     const solid = !!flockRow || endRow || restRow || outRow || topRow;      // this row is a floor
     const P = solid || doorRow || gateRow || vaultRow ? { ...P0, dry: 0, short: 0, enemy: 0 }      // a flock's floors, a gate's row, a stage's end: nothing crumbles, nothing small, nobody on them
       : dark ? { ...P0, dry: 0, short: 0, enemy: P0.enemy * 0.7, lantern: P0.lantern * 2.2 }   // in the dark: nothing crumbles, nothing small, fewer creatures, more lanterns
@@ -1653,7 +1799,7 @@ export class Level {
       }
       const py = y + (kinds.length > 1 ? r.int(-16, 16) : 0);
       // (a stage's door is met with the camera resting on the floor under it, not where the climb would have taken it)
-      if (kind === 'ribbon' || kind === 'bow' || kind === 'balcony' || kind === 'gate' || kind === 'bower') opts.ly = Platform.worldToLayer(py, Platform.layerFactor(kind), doorRow ? (st ? st.floorY - this.route.floorShown : vis ? vis.floorY - FLOW.visit.shown : tp.floorY - FLOW.top.shown) : arrivalCam);
+      if (kind === 'ribbon' || kind === 'bow' || kind === 'balcony' || kind === 'gate' || kind === 'bower') opts.ly = Platform.worldToLayer(py, Platform.layerFactor(kind), doorRow ? (st ? st.floorY - this.route.floorShown : vis ? vis.floorY - FLOW.visit.shown : din && doorRow !== 'bower' ? din.floorY - FLOW.visit.shown : tp.floorY - FLOW.top.shown) : arrivalCam);
       const p = new Platform(kind, py, opts);
       platforms.push(p);
       if (p.cloud === 'storm') this.world.enemies.push(new Lightning(p, this.child()));
@@ -1671,9 +1817,10 @@ export class Level {
       // (and the endless tower's top: Rapunzel's balcony, flow.js `top`; the witch makes the tower higher, passTop)
       if (st) { platforms[0].exit = !st.top; st.end = { floorY: st.floorY, door: platforms[0], top: !!st.top }; }
       else if (vis) { platforms[0].leave = true; vis.end = { floorY: vis.floorY, door: platforms[0] }; }
+      else if (din && doorRow !== 'bower') din.end = { floorY: din.floorY, door: platforms[0], said: false };      // (a leg's door, flow.js `legs`: into a room)
       else tp.end = { floorY: tp.floorY, door: platforms[0], said: false };
       this.lastSafeY = y; this.nextY = Infinity; this.rowIndex++;
-      if (st) this.world.onStageEnd(st); else if (vis) this.world.onVisitEnd(vis); else this.world.onTopEnd(tp);
+      if (st) this.world.onStageEnd(st); else if (vis) this.world.onVisitEnd(vis); else if (din && doorRow !== 'bower') this.world.onDoorEnd(din); else this.world.onTopEnd(tp);
       return;
     }
     // A gallery's door covers the pillar where it stands: a pike guard who
@@ -1747,6 +1894,12 @@ export class Level {
       gap = FLOW.visit.doorGap;
       this.nextLayout = null;
       vis.floorY = y;
+      this.endNext = this.rngVisit.chance(0.5) ? 'gateL' : 'gateR';
+    } else if (inRow) {
+      // a leg's door: over this floor, at one side or the other, as a room's door out
+      gap = FLOW.visit.doorGap;
+      this.nextLayout = null;
+      this.doorIn = { s: LG.s, floorY: y, end: null };
       this.endNext = this.rngVisit.chance(0.5) ? 'gateL' : 'gateR';
     } else if (topRow) {
       // the endless tower's top: her balcony over this floor, in the middle, as at a tower's

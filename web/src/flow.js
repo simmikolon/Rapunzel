@@ -217,7 +217,59 @@ export const FLOW = {
   // he is set down on the floor under it and climbs on from the height he had (world.js reachTop, passTop).
   // `shield`: seconds nothing touches him then. null: the tower has no top, as it was
   top: { first: 25000, gap: 35000, more: 9000, shown: 110, doorGap: 270, late: 1500, life: 1, lives: 3, full: true, suns: 10, shield: 2 },
+  // Legs (Simon, 2026-12-17: a door could be jumped past and was, most of them; the inside is the change that keeps
+  // a climb going, so it is no longer left to chance). A leg is what lies between two of Rapunzel's balconies, and
+  // a row of `rows` says what it is made of, from the lawn: `out` stretches outside (90 m each, a wood of the
+  // journey, each ending with its rest's floor); `doors`: after which of them a door stands (1: the leg's first),
+  // over that floor as a room's door out stands over its last, the picture kept with the floor until he has gone
+  // through (`shown`, `doorGap` of `visit`): no way past it; `room`: how long the room behind each is (px from the
+  // door to its last floor, rolled within `roll` of it); `game`: the witch plays one of her games at the balcony
+  // the leg begins at (spells.js: `order` in turn, whichever can be played there, never the one before again).
+  // Her balcony stands over the last stretch's floor. So the heights are no longer said by `top` (`first`, `gap`,
+  // `more`): they follow from the legs, about 256, 526, 1119, 1696, 2312, 3132, 4011 m (level.js legsAbout).
+  // What is inside comes on top: while he is in a room or in one of the witch's games the journey outside waits
+  // (journey.js outAt, the level's `detours`), and when he comes out the next stretch begins, its wood, its
+  // weather, its lead. Beyond the table a leg has one door more with every second leg (`most` at the most) and
+  // one stretch more than doors, and its rooms are longer by `longer` a leg up to `longest`.
+  // `gentleTo`: up to this leg a room is one of `visit.gentle`; `darkFrom`: the dark rooms from this leg on.
+  // `far`: nothing long is begun this far under a door's floor (as `top.late`).
+  // null (`?legs=0`): the tower as it was, doors by chance beside the way (level.js GATE_EVERY), rooms of
+  // `visit.arc.len`, her balconies by `top`, the witch's games by spells.js `at`.
+  legs: {
+    rows: [
+      { out: 3 },                                              // the quiet start, to her first balcony
+      { out: 3 },                                              // the edge of the forest: nobody's game, no door
+      { out: 4, doors: [1], room: 6000, game: true },         // the first door early in the leg, the first of her games
+      { out: 3, doors: [1, 2], room: 7000, game: true },
+      { out: 3, doors: [1, 2], room: 9000, game: true },
+      { out: 4, doors: [1, 2, 3], room: 10000, game: true },
+      { out: 4, doors: [1, 2, 3], room: 12000, game: true },
+    ],
+    most: 5, longer: 1000, longest: 15000, roll: 0.1,
+    game: 18000, order: ['squirrel', 'son', 'frog', 'fairy'],
+    gentleTo: 3, darkFrom: 4, far: 1500,
+  },
 };
+
+// The leg number n (0 from the lawn): its row of the table, and beyond the table by its rule.
+// (The rows beyond the table are kept: the HUD's line asks in every frame, level.js legGuess.)
+let beyond = [], bLast = null, bMost = 0, bLonger = 0, bLongest = 0;
+export function legRow(n) {
+  const L = FLOW.legs, T = L.rows;
+  if (n < T.length) return T[n];
+  const last = T[T.length - 1], more = n - (T.length - 1);
+  if (bLast !== last || bMost !== L.most || bLonger !== L.longer || bLongest !== L.longest) { beyond = []; bLast = last; bMost = L.most; bLonger = L.longer; bLongest = L.longest; }
+  if (beyond[more]) return beyond[more];
+  const doors = Math.min(L.most, (last.doors || []).length + Math.floor((more + ((T.length - 1) % 2 ? 0 : 1)) / 2));
+  return (beyond[more] = { out: doors + 1, doors: Array.from({ length: doors }, (_, k) => k + 1), room: Math.min(L.longest, (last.room || 0) + more * L.longer), game: !!last.game });
+}
+// The leg an outside stretch belongs to (`s`: the stretch's number from the lawn, 0 the first): { n, row, j: which
+// of the leg's stretches it is, from 1, first: the number of the leg's first stretch }.
+export function legOf(s) {
+  let n = 0, first = 0, row = legRow(0);
+  while (s >= first + row.out) { first += row.out; row = legRow(++n); }
+  return { n, row, j: s - first + 1, first };
+}
 
 // What a landing gives back of the boost at height y in the endless tower (`refill`), or null where config.js says.
 export function refillAt(y) {
@@ -233,6 +285,9 @@ if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) 
 // ?rapunzel=0: the endless tower without her balconies on the way (`top`), to compare and for the checks that build
 // the tower ahead (read here for the same reason)
 if (typeof location !== 'undefined' && /[?&]rapunzel=0(&|$)/.test(location.search)) FLOW.top = null;
+// ?legs=0: the endless tower without its legs (`legs`): doors by chance beside the way, her balconies by `top`, the
+// witch's games where spells.js `at` says, as it was (read here for the same reason)
+if (typeof location !== 'undefined' && /[?&]legs=0(&|$)/.test(location.search)) FLOW.legs = null;
 
 // Where a crow turns (px from the middle).
 export const crowTurn = () => W / 2 - FLOW.crow.edge;

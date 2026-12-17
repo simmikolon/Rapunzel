@@ -7,10 +7,10 @@ import { drawSign, paint, drawPlankTag } from './sign.js';
 import { WORD_ADVANCE, drawWord } from './art/logo.js';
 import { skyAt } from './background.js';
 import { nightAlpha0 } from './altitude.js';
-import { JOURNEY, SCENE, woodAt } from './journey.js';
+import { JOURNEY, SCENE, woodAt, useDetours } from './journey.js';
 import { STAGES, TOWERS, towerHeight } from './stages.js';
 import { FLOW } from './flow.js';
-import { topDue } from './level.js';
+import { topAbout, detoursAbout } from './level.js';
 import { WEATHER, SNOW_COLOR } from './weather.js';
 import { SWAG, XMAS_LIGHTS } from './art/xmas.js';
 
@@ -284,6 +284,7 @@ function drawEndless(g, game, t, L, Y, zone) {
 // over the sky and falls through it. A gold mark is at his best height. `K` as the chart's, `y0` its top.
 const WOOD_GREEN = [['#2c5a2a', '#4f8a3c'], ['#1c4a40', '#2f7a5c']];      // the leaves of the endless picture's two trees: an oak wood's, a mossy wood's
 const PICTURE_TOP = 1400;      // (m) how high the picture reaches, unless he has been higher: the prologue and the woods' three chapters, her first four balconies (journey.js)
+const PICTURE_TOP_LEGS = 1800;      // ... and in legs (flow.js `legs`: the rooms and the witch's games come on top, her fourth balcony stands at about 1720 m)
 const STAR_DARK = '#5a4a3c';    // a star he has not got (the chart's too)
 const BALCONY_UP = 10;         // (m) her balcony's floor is about this far above where it is due (the next rest's floor)
 // The height of old that the endless tower is at, at a height (px): on its journey a height is a wood (journey.js).
@@ -293,7 +294,9 @@ function drawEndlessPicture(g, game, t, K, y0) {
   const x0 = K.x, w = K.w, ground = y0 + K.h - 24, sky = ground - y0, cx = x0 + w / 2, half = 68;
   const r = (x, y, ww, hh, c, a = 1, glow = 0) => g.rect(x, y, ww, hh, c, a, glow ? { glow } : undefined);
   const snap = (v) => Math.round(v / 4) * 4;
-  const best = game.best, top = Math.max(PICTURE_TOP, Math.ceil(best * 1.15 / 200) * 200), at = (m) => ground - snap(sky * m / top);
+  // (in legs, flow.js: the heights are read as a climb lies about, every room as long as its row says)
+  const lay = detoursAbout(), legs = !!lay, was = useDetours(lay);
+  const best = game.best, top = Math.max(legs ? PICTURE_TOP_LEGS : PICTURE_TOP, Math.ceil(best * 1.15 / 200) * 200), at = (m) => ground - snap(sky * m / top);
   r(x0 - 8, y0 - 8, w + 16, K.h + 16, '#3b2a1e'); r(x0 - 4, y0 - 4, w + 8, K.h + 8, C.plankDark);
   // the sky in bands from the lawn's to the night's, its stars, a cloud or two, the moon
   const n = 12, bh = sky / n;
@@ -340,7 +343,7 @@ function drawEndlessPicture(g, game, t, K, y0) {
   // Rapunzel's balconies on the way (flow.js `top`), each where it is due: a ledge across the wall and her at its
   // door, and beside it a star as the chart's are, gold for those he has reached in one climb
   if (FLOW.top && FLOW.on) for (let i = 0; i < 12; i++) {
-    const y = at(topDue(i) / 100 + BALCONY_UP);
+    const y = at(topAbout(i) / 100 + (legs ? 3 : BALCONY_UP));
     if (y < y0 + 44) break;
     r(cx - half - 8, y, half * 2 + 16, 4, C.brickLight); r(cx - half - 4, y + 4, half * 2 + 8, 4, C.brickDark);
     r(cx - 44, y - 24, 20, 24, C.lanternGlow); g.blit(S.chartHead, cx - 34, y - 12);
@@ -351,6 +354,7 @@ function drawEndlessPicture(g, game, t, K, y0) {
   // how high: a mark every 200 m at the picture's edge, and his best in gold at the tower
   for (let m = top > 1600 ? 400 : 200; m < top; m += top > 1600 ? 400 : 200) { const y = at(m); r(x0, y, 12, 4, '#f2e6c8', 0.6); g.text(`${m}`, x0 + 18, y + 1, 12, '#f2e6c8', 'left', false, { alpha: 0.7 }); }
   if (best > 0) { const y = at(best); r(cx - half - 28, y - 2, 24, 4, C.gold); r(cx - half - 8, y - 6, 4, 12, C.goldDark); g.text(`${best} m`, cx - half - 34, y + 1, 14, C.gold, 'right', true); }
+  useDetours(was);
 }
 
 // Rapunzel peeks over the sign's top-right corner, holding on. Her braid

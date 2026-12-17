@@ -62,7 +62,21 @@
 // The towers' stages know none of this (a stage is built at its theme's
 // height, stages.js), nor does the tower with `?flow=0`; `?journey=0` is
 // the endless tower with its scenery by the height, as it was.
+// What is inside comes on top (flow.js `legs`; Simon, 2026-12-17). A door is
+// no longer a choice, and a room behind one or a game of the witch's would
+// take its 60 to 180 m out of the woods each time. So the journey waits
+// while he is in one: a wood is a stretch of the climb outside, and the
+// height it is read at is the height climbed outside (`outAt`; the level
+// keeps the list of what lay between, `detours`, and a world sets its own
+// before it steps and draws, as it does the lawn). Out of a room he is at
+// the next stretch's beginning: another wood, its weather, its lead; out of
+// a game he is on the rest's floor it began from. With the legs two woods
+// are left out (`legs.leave`): the witch's first game stood on those two in
+// every climb since the game builds up slowly, so nobody has seen them, and
+// with them left out the woods end at her fourth balcony and the trees at
+// her fifth (`legs.treeline`), as they did.
 import { smoothstep, lerp } from './util.js';
+import { FLOW } from './flow.js';
 
 // Nobody but the crow and the spider is at home in a wood unless it says so.
 const NOBODY = { squirrel: 0, bat: 0, hedgehog: 0, wisp: 0, imp: 0, grabber: 0, gargoyle: 0, balcony: 0, guard: 0, pot: 0, scissors: 0, flock: 0, apprentice: 0 };
@@ -132,6 +146,9 @@ export const JOURNEY = {
       mul: { ...NOBODY, crow: 0.5, spider: 0.4, squirrel: 0.5, bat: 0.5, hedgehog: 0.7, imp: 0.7, wisp: 0.5, grabber: 0.7, gargoyle: 0.5, balcony: 0.3, guard: 0.5, pot: 0.8, apprentice: 0.6, scissors: 1, flock: 1 },
       weather: { golden: 0.5, rain: 0.1 } },
   ],
+  // With the legs (flow.js `legs`): the woods that are left out, and where the trees end, above the lawn as `upper.treeline`
+  // (three stretches of birches above the ten woods: her fifth balcony)
+  legs: { leave: ['watch', 'dark'], treeline: 117000 },
   // Above the woods: the tower as it was from the upper forest on (`at`: the height of old that it begins with,
   // just above where the birches begin), at a pace that has its trees end at `treeline`: Rapunzel's fourth balcony.
   // `names`: what its parts are called, by the height of old they begin at ("above the trees" 16 m over the last
@@ -146,8 +163,21 @@ try { const q = new URLSearchParams(globalThis.location ? globalThis.location.se
 try { const q = new URLSearchParams(globalThis.location ? globalThis.location.search : ''); if (q.get('prologue') === '0') JOURNEY.prologue = 0; } catch (e) { /* no page */ }
 
 const TREELINE_OLD = 46000;      // (altitude.js TREELINE_Y: where the trees ended, and end in a tower's stage)
-const WOODS = JOURNEY.woods, U = JOURNEY.upper, UPPER = { upper: true, at: U.at }, Q = JOURNEY.quiet;
-for (const w of [...WOODS, Q]) w.zone = { name: w.name, mul: w.mul, wood: w.key };
+const ALL = JOURNEY.woods, U = JOURNEY.upper, UPPER = { upper: true, at: U.at }, Q = JOURNEY.quiet;
+for (const w of [...ALL, Q]) w.zone = { name: w.name, mul: w.mul, wood: w.key };
+// The woods of this climb: all of them, or with the legs those that are not left out (`legs.leave`).
+const NONE = [];
+let detours = NONE;
+// (Is this climb one in legs? Whoever reads says so with its detours, `useDetours`: a list, or none.)
+const legged = () => detours !== NONE && !!FLOW.legs && !!JOURNEY.legs;
+let kept = null, keptFor = '';
+function woods() {
+  if (!legged()) return ALL;
+  const key = JOURNEY.legs.leave.join();
+  if (!kept || keptFor !== key) { kept = ALL.filter((w) => !JOURNEY.legs.leave.includes(w.key)); keptFor = key; }
+  return kept;
+}
+const treelineUp = () => (legged() ? JOURNEY.legs.treeline : U.treeline);
 // The prologue of this round (px): JOURNEY.prologue in a round of the journey begun outside (world.js reset), else 0.
 let lawn = 0;
 export function setLawn(on) { lawn = on && JOURNEY.on ? JOURNEY.prologue || 0 : 0; return lawn; }
@@ -158,15 +188,50 @@ export function useLawn(px) { lawn = px || 0; }
 export const lawnAt = () => lawn;
 // The climb from where the woods begin: what grows with the height grows with this (0 in the prologue).
 export const fromLawn = (y) => (lawn ? Math.max(0, y - lawn) : y);
-const upperFrom = () => lawn + WOODS.length * JOURNEY.stretch;
-const pace = () => (TREELINE_OLD - U.at) / (U.treeline + lawn - upperFrom());
 
-// The wood at height y (the prologue's row under the woods), or null above the woods.
-export function woodAt(y) { if (y < lawn) return Q; const k = Math.max(0, Math.floor((y - lawn) / JOURNEY.stretch)); return k < WOODS.length ? WOODS[k] : null; }
+// --- what is inside comes on top (flow.js `legs`) ---
+// The climb's detours, from the lowest: { y0, o0, y1, o1 }. He went in at the height y0, where he had climbed o0
+// outside, and came out at y1, where the climb outside goes on from o1 (a room: the next stretch's beginning; a
+// game of the witch's: o0, the rest's floor it began on); y1 is Infinity while he is in it. A world's own, as the
+// lawn is (useDetours at its every step and frame; the level keeps the list, level.js).
+// (No list: a climb that is not in legs, every wood in it. `useDetours` gives back what was set before, for
+// whoever reads a climb that is not a world's: the title's picture, level.js legsAbout.)
+export function useDetours(list) { const was = detours === NONE ? null : detours; detours = list || NONE; return was; }
+// How far up the climb outside a height is. Under a door out the last of it is read backwards down to the height
+// he went in at, so that what is seen under that door is the way into the wood he comes out into.
+export function outAt(y) {
+  for (let i = detours.length - 1; i >= 0; i--) {
+    const d = detours[i];
+    if (y < d.y0) continue;
+    return y >= d.y1 ? d.o1 + (y - d.y1) : d.y1 === Infinity ? d.o0 : Math.max(d.o0, d.o1 - (d.y1 - y));
+  }
+  return y;
+}
+// ... and the height at which the climb outside is that far. Above a detour he is still in, a height far above
+// it: the journey waits, and nothing of what is further up it is reached.
+const FAR = 1e7;
+export function heightAt(o) {
+  let by = 0, bo = 0;
+  for (let i = 0; i < detours.length; i++) {
+    const d = detours[i];
+    if (o < d.o0) break;
+    if (d.y1 === Infinity) return d.y0 + FAR + (o - d.o0);
+    if (o < d.o1) return d.y1 - (d.o1 - o);
+    by = d.y1; bo = d.o1;
+  }
+  return by + (o - bo);
+}
+
+const upperFrom = () => lawn + woods().length * JOURNEY.stretch;
+const pace = () => (TREELINE_OLD - U.at) / (treelineUp() + lawn - upperFrom());
+
+// The wood at height y (the prologue's row under the woods), or null above the woods. (`woodOut`: by the climb outside.)
+export function woodOut(o) { if (o < lawn) return Q; const W = woods(), k = Math.max(0, Math.floor((o - lawn) / JOURNEY.stretch)); return k < W.length ? W[k] : null; }
+export const woodAt = (y) => woodOut(outAt(y));
 export const inPrologue = (y) => y < lawn;
-export const woodOf = (key) => WOODS.find((w) => w.key === key) || null;
-// Where a wood begins (px), by its key; -1: no such wood.
-export const woodFrom = (key) => { const k = WOODS.findIndex((w) => w.key === key); return k < 0 ? -1 : lawn + k * JOURNEY.stretch; };
+export const woodOf = (key) => ALL.find((w) => w.key === key) || null;
+// Where a wood begins (px of the climb outside), by its key; -1: no such wood in this climb.
+export const woodFrom = (key) => { const k = woods().findIndex((w) => w.key === key); return k < 0 ? -1 : lawn + k * JOURNEY.stretch; };
 // What the place at height y is called: the wood's name, and above the woods the part of the upper tower.
 export function nameAt(y) {
   const w = woodAt(y);
@@ -182,17 +247,18 @@ export function nameAt(y) {
 // `on`, `built`, `witchFrom`, not its woods.)
 let debutRows = null;
 // (The prologue's stretches come first, with nobody.)
-let debutLawn = -1;
+let debutLawn = -1, debutWoods = null;
 export function debutTable() {
-  if (debutRows && debutLawn === lawn) return debutRows;
-  debutLawn = lawn;
+  const W = woods();
+  if (debutRows && debutLawn === lawn && debutWoods === W) return debutRows;
+  debutLawn = lawn; debutWoods = W;
   const quiet = Array.from({ length: Math.round(lawn / JOURNEY.stretch) }, () => []);
-  return (debutRows = [...quiet, ...WOODS.map((w) => w.debut || [])]);
+  return (debutRows = [...quiet, ...W.map((w) => w.debut || [])]);
 }
-// The weather a wood has by itself at height y (weather.js frontAt): 'rain', 'golden' or 'clear', by the roll
-// `r` (0 to 99); null above the woods, where the weather is the upper tower's.
-export function woodWeather(y, r) {
-  const w = woodAt(y);
+// The weather a wood has by itself (weather.js frontAt): 'rain', 'golden' or 'clear', by the roll `r` (0 to 99);
+// null above the woods, where the weather is the upper tower's. `o`: how far up the climb outside.
+export function woodWeather(o, r) {
+  const w = woodOut(o);
   if (!w) return null;
   const W = w.weather || {}, rain = (W.rain || 0) * 100, golden = (W.golden || 0) * 100;
   return r < rain ? 'rain' : r < rain + golden ? 'golden' : 'clear';
@@ -200,17 +266,20 @@ export function woodWeather(y, r) {
 
 // The scene (altitude.js setScene): how the journey reads a height. One record for all, nothing allocated.
 const rec = { a: null, b: null, t: 0, ya: 0, yb: 0 };
-function read(y) {
-  const L = JOURNEY.stretch, N = WOODS.length;
+function read(height) { return readOut(outAt(height)); }
+function readOut(y) {
+  const L = JOURNEY.stretch, W = woods(), N = W.length;
   // (the prologue is one look all the way, and goes over into the first wood in its last rest)
-  if (y < lawn) { const b = WOODS[0], ph = y - (lawn - L); rec.a = Q; rec.b = b; rec.ya = Q.at; rec.yb = b.at; rec.t = ph <= L - JOURNEY.rest ? 0 : smoothstep((ph - (L - JOURNEY.rest)) / JOURNEY.rest); return rec; }
+  if (y < lawn) { const b = W[0], ph = y - (lawn - L); rec.a = Q; rec.b = b; rec.ya = Q.at; rec.yb = b.at; rec.t = ph <= L - JOURNEY.rest ? 0 : smoothstep((ph - (L - JOURNEY.rest)) / JOURNEY.rest); return rec; }
   y -= lawn;
   if (y >= N * L) { rec.a = rec.b = UPPER; rec.t = 0; rec.ya = rec.yb = U.at + (y - N * L) * pace(); return rec; }
-  const k = Math.max(0, Math.floor(y / L)), ph = y - k * L, a = WOODS[k], b = k + 1 < N ? WOODS[k + 1] : UPPER;
+  const k = Math.max(0, Math.floor(y / L)), ph = y - k * L, a = W[k], b = k + 1 < N ? W[k + 1] : UPPER;
   rec.a = a; rec.b = b; rec.ya = a.at; rec.yb = b.at;
   rec.t = ph <= L - JOURNEY.rest ? 0 : smoothstep((ph - (L - JOURNEY.rest)) / JOURNEY.rest);
   return rec;
 }
+// The height of old that the sky is read at, by the climb outside (weather.js frontAt).
+export function sceneOut(o) { const r = readOut(o); return r.t <= 0 ? r.ya : lerp(r.ya, r.yb, r.t); }
 export const SCENE = {
   // the height of old that the sky, the light and whatever no wood says are read at
   y(y) { const r = read(y); return r.t <= 0 ? r.ya : lerp(r.ya, r.yb, r.t); },
@@ -228,10 +297,10 @@ export const SCENE = {
     return { a: r.a.trees, b: r.t <= 0 ? r.a.trees : b ? (b.t < 0.5 ? b.a : b.b) : r.b.trees, t: r.t };
   },
   // the height of old whose rows the rows at y are built as (level.js tierOf: short branches, stubs, crumbling ones)
-  built(y) { const top = upperFrom(); return y >= top ? this.y(y) : Math.max(0, y - lawn) * U.at / (top - lawn); },
+  built(y) { const top = upperFrom(), o = outAt(y); return o >= top ? this.y(y) : Math.max(0, o - lawn) * U.at / (top - lawn); },
   // where the trees end (px), and the height at which the upper tower is at a height of old
-  get treeline() { return U.treeline + lawn; },
-  world(c) { return upperFrom() + (c - U.at) / pace(); },
+  get treeline() { return heightAt(treelineUp() + lawn); },
+  world(c) { return heightAt(upperFrom() + (c - U.at) / pace()); },
   // a wood's own wall at height y (towerwall.js), or null
   wall(y) { const w = woodAt(y); return (w && w.wall) || null; },
   // is the wall bare at height y (the prologue's: nothing hung on it, no landmark)?

@@ -4,7 +4,7 @@ import { Particles } from './particles.js';
 import { Player, TONGUE } from './player.js';
 import { Platform, fallDist, GALLERY_X } from './platforms.js';
 import { cloudAmount, setScene, treeline } from './altitude.js';
-import { JOURNEY, SCENE, nameAt, setLawn, useLawn, lawnAt, inPrologue } from './journey.js';
+import { JOURNEY, SCENE, nameAt, setLawn, useLawn, useDetours, lawnAt, inPrologue, woodFrom, heightAt } from './journey.js';
 import { Updraft } from './updraft.js';
 import { Level, CUT_ROOM, FLOCK_LEAD } from './level.js';
 import { treeStyleIndexAt } from './altitude.js';
@@ -208,7 +208,7 @@ export class World {
     this.woodDepth = WOOD.depth;
     if (WOOD.endless) { const r = new RNG(seed == null ? undefined : hash(seed + 14)), from = r.range(WOOD.from[0], WOOD.from[1]); this.woodSpan = { from, to: from + r.range(WOOD.len[0], WOOD.len[1]) }; }
     // (the journey's dark wood, journey.js: the climb of the stretch that is it, and only as dark as it says)
-    if (this.journey) { const k = JOURNEY.woods.findIndex((w) => w.dark), L = JOURNEY.stretch; if (k >= 0) { this.woodSpan = { from: lawnAt() + k * L + WOOD.span[0], to: lawnAt() + (k + 1) * L - JOURNEY.rest - WOOD.span[1] }; this.woodDepth = JOURNEY.woods[k].dark; } }
+    this.journeyWood();
     this.setWood();
     if (this.journey && this.bg.wood) this.bg.wood.said = true;      // (its name is said as every wood's is)
     // the weather (weather.js): its fronts in the endless tower and its gusts come from the round's seed
@@ -372,6 +372,7 @@ export class World {
   update(dt) {
     setScene(this.scene);      // (this world's reading of a height: another world may have set its own since, altitude.js)
     useLawn(this.lawn);        // (and its prologue, journey.js: the same)
+    useDetours(this.level.detours);      // (and what has lain between its climb outside, flow.js `legs`: the same)
     this.clock += dt;
     if (this.held) { this.updateHeld(dt); return; }      // the good fairy has him: time stands still
     this.time += dt;
@@ -421,7 +422,7 @@ export class World {
 
     // Out of the bottom of the picture: a life lost, except in the treasury, on a stage's last floor and in the
     // first tower's lessons (rescue). (Not in a bubble: it comes up from down there.)
-    if (pl.alive && !pl.carried && pl.headY < this.cam.y - 10) { if (!this.vault && !this.atStageEnd && !this.atVisitEnd && !this.atTopEnd && !this.inLessons) pl.die('fell'); else this.rescue(); }
+    if (pl.alive && !pl.carried && pl.headY < this.cam.y - 10) { if (!this.vault && !this.atStageEnd && !this.atVisitEnd && !this.atDoorEnd && !this.atTopEnd && !this.inLessons) pl.die('fell'); else this.rescue(); }
     if (!pl.alive) {
       this.overT += dt;
       // (with a life left he goes on: the good fairy has him, and sooner than the round's end or a door: retry())
@@ -677,7 +678,7 @@ export class World {
     // out again; the picture, which had stayed with the room's last floor, goes on with him.
     const into = this.flow && !!FLOW.visit && !this.place.inside && !this.place.vault, out = !!gate.leave;
     this.setPlace(this.place.other);
-    if (out) this.cam.cap = null;
+    if (out || into) this.cam.cap = null;      // (and so at a leg's door, flow.js `legs`: the picture had stayed with the floor under it)
     if (!this.route && this.level.top && this.level.top.end) { this.level.clearTopEnd(); this.clearTop(); this.cam.cap = null; }      // (a door under Rapunzel's balcony: what stood of the tower's top is gone with the rows)
     const top = gate.y + 60;
     this.platforms = this.platforms.map((p) => (p === gate || p.kind === 'ground' ? p : p.y > top || !p.landable ? null : this.twin(p))).filter(Boolean);
@@ -687,18 +688,23 @@ export class World {
     this.particles.clear();
     const room = into ? this.level.enterVisit(gate.y, BEAT * 0.9) : null, left = out ? this.level.leaveVisit(gate.y, BEAT * 0.9) : null;
     if (!into && !out) this.level.restartFrom(gate.y, BEAT * 0.9);
+    if (left) this.woodAgain();
     this.level.generateUpTo(this.cam.top + 900);
     this.bg.weather.want(this.weatherKind(), true);      // through a gate: the weather out there is there when the picture opens
     this.nextWitchY = Math.max(this.nextWitchY, pl.maxY + 3000);
     this.floorName = this.level.zone(pl.maxY).name;      // the place is said, not the floor
     if (room) this.toast(room.name[0].toUpperCase() + room.name.slice(1), '#fff2a8', 2.4);      // (a room behind a door: which one it is)
-    else if (this.journey && !this.place.inside) { this.woodName = nameAt(pl.maxY); this.toast(cap(this.woodName), WOOD_SAID, 2.4); }      // (on the journey: the wood he comes out into)
+    else if (this.journey && !this.place.inside) { this.woodName = nameAt(Math.max(pl.maxY, gate.y)); this.toast(cap(this.woodName), WOOD_SAID, 2.4); }      // (on the journey: the wood he comes out into)
     else this.toast((!this.place.inside && cloudAmount(gate.y) >= 0.5 && this.place.arriveHigh) || this.place.arrive, '#fff2a8', 2);      // (above the trees it is the sky he comes out into)
     if (room) this.onVisit(pl, room); else if (left) this.onVisitLeft(pl, left, gate.y - left.from);
     this.onGatePass(pl, gate);
   }
   // The level has built a room's end (flow.js `visit`): the picture stops with its last floor, as at a stage's.
   onVisitEnd(vis) { this.cam.cap = vis.end.floorY - FLOW.visit.shown; }
+  // The level has built a leg's door (flow.js `legs`): the picture stops with the floor under it in the same way,
+  // so that there is no way on but through it. Who drops out of the picture there is carried back up.
+  onDoorEnd(d) { this.cam.cap = d.end.floorY - FLOW.visit.shown; }
+  get atDoorEnd() { const d = this.level.doorIn; return !!d && !!d.end && !this.place.inside && !this.vault && this.player.maxY >= d.end.floorY; }
   // He is on a room's last floor or over it: who drops out of the picture there is carried back up (rescue).
   get atVisitEnd() { const v = this.level.visit; return !!v && !!v.end && this.place.inside && !this.vault && this.player.maxY >= v.end.floorY; }
   // The level has built the endless tower's top (flow.js `top`): the picture stops with the floor under Rapunzel's
@@ -844,6 +850,7 @@ export class World {
     // (the witch's spell, spells.js: `cast`, one begins on this floor; `rescue`, this balcony ends one)
     this.topGrown = { floorY: tp.end.floorY, bower: tp.end.door, next: null, cast: this.level.spellDue(), rescue: tp.extra || null };
     this.topGrown.next = this.level.passTop(BEAT * 0.9);
+    this.woodAgain();
     this.level.generateUpTo(this.cam.top + 900);
     if (pop) this.popIn([...this.platforms, ...this.enemies, ...this.pickups, ...this.fields].filter((o) => !was.has(o)), pop.from, pop.to, pop.color);
   }
@@ -1204,6 +1211,19 @@ export class World {
   // Whoever runs the round says whether its hints are given, for a world that is not set up anew (reset does it too).
   hints(taught) { this.taught = taught; this.tips.reset(taught); }
   onTip(kind, left) {}                      // a hint has been passed, `left` are still to come (the game keeps it: main.js `taught`)
+  // The journey's dark wood (journey.js): the climb of the stretch that is it, and only as dark as it says. (In legs,
+  // flow.js, a wood is a stretch of the climb outside, and the height it lies at is known once he is out of whatever
+  // lies below it: asked again whenever he comes out; and a wood that is left out is no wood of this climb.)
+  journeyWood() {
+    if (!this.journey) return;
+    const w = JOURNEY.woods.find((q) => q.dark);
+    if (!w) return;
+    const o = woodFrom(w.key);
+    this.woodSpan = o < 0 ? null : { from: heightAt(o + WOOD.span[0]), to: heightAt(o + JOURNEY.stretch - JOURNEY.rest - WOOD.span[1]) };
+    this.woodDepth = w.dark;
+  }
+  // (he is out of a room or a game of the witch's, in legs: where the dark wood lies is asked again)
+  woodAgain() { if (!this.level.legs || !this.journey) return; this.journeyWood(); this.setWood(); if (this.bg.wood) this.bg.wood.said = true; }
   // Where the dark wood is now: in stages the middle of a stage whose theme says so, else this round's own stretch.
   setWood(st = this.route && this.level.stage) {
     this.bg.setWood(st ? (st.gloom && st.place === 'outside' ? { from: st.from + WOOD.stage[0], to: st.to - this.route.calmBefore - WOOD.stage[1] } : null) : this.woodSpan);
@@ -1748,6 +1768,9 @@ export class World {
     // (and so does the end of a room behind a door of the endless tower: flow.js `visit`)
     const vis = this.place.inside ? this.level.visit : null;
     if (vis && vis.end && !vis.end.said && pl.maxY > vis.end.floorY - 700) { vis.end.said = true; this.toast('To the door!', '#fff2a8', 2); this.audio.hint(); }
+    // (and so does a leg's door outside: flow.js `legs`)
+    const din = this.place.inside ? null : this.level.doorIn;
+    if (din && din.end && !din.end.said && pl.maxY > din.end.floorY - 700) { din.end.said = true; this.toast('To the door!', '#fff2a8', 2); this.audio.hint(); }
     // Inside the tower a new floor says its name (in stages the stage has said it).
     if (this.place.inside && !this.route) {
       const floor = this.level.zone(pl.maxY).name;
@@ -2238,7 +2261,7 @@ export class World {
   // `g` is the renderer facade (gfx/renderer.js); everything is drawn in
   // screen coordinates, back to front, into the layer named by g.layer().
   draw(g) {
-    setScene(this.scene); useLawn(this.lawn);
+    setScene(this.scene); useLawn(this.lawn); useDetours(this.level.detours);
     const cam = this.cam;
     if (this.hollowed) return this.drawHollow(g);      // (in the squirrel's tree: nothing of the tower is seen)
     g.layer('bg');
