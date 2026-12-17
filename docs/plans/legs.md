@@ -84,21 +84,24 @@ it. This page says how they lie now.
 40 climbs, three lives, the doors open; "the table alone" is the same
 code with `{"flow":{"legs":null}}`.
 
-- A cautious beginner (to 3000 m): median 750 m (765 m by the table
-  alone), the first life lost at 226 m (225 m), her first three
-  balconies reached by 100 %, 88 % and 57 % (100 %, 88 %, 73 %), 1.5
-  rooms a climb.
-- A good bold bot, as far as it gets: median 5205 m in 21 minutes
-  (3032 m in 12 by the table alone), nine of her balconies, 10.6
-  rooms and 4.8 games in its first 15 minutes, 30 % of the climb in
-  rooms; first life lost at 1647 m (1472 m). By the metre outside the
-  climb is no easier: the bot ends at about 2300 m of the table's
-  climb, 3032 m without what is inside.
+- A cautious beginner (`tools/census.mjs 40 kid cautious 2000 3`):
+  median 744 m (765 m by the table alone), the first life lost at
+  226 m (225 m), her first three balconies reached by 100 %, 88 % and
+  58 % (100 %, 88 %, 73 %). The third is 54 m higher and has a room
+  before it: in that first room 4 lives are lost in 33 visits (13
+  before the first rooms were made gentler, `ease`).
+- A good bold bot (`40 good bold 8000 3`): median 4634 m in 19
+  minutes (3032 m in 12 by the table alone), the first life lost at
+  2124 m (1472 m); her seventh balcony, the forest's last, reached by
+  85 %, her eighth by 68 %, her ninth by 33 %; about ten rooms and
+  five games on the way, 30 % of the climb in rooms. By the metre
+  outside the climb is no easier: the bot ends at about 2300 m of the
+  table's climb, 3032 m without what is inside.
 
 ## Open, Simon's to say
 
 - **How long a good climb is.** He chose about 3000 m (2026-12-15).
-  With the rooms and the games on top it is 5200 m and 21 minutes,
+  With the rooms and the games on top it is 4600 m and 19 minutes,
   and the sky begins at 3900 m. To bring it back: a game at every
   second balcony only, the trees' end with her seventh balcony, or
   less to stand on late. Not done without his word.

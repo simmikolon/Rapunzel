@@ -1052,7 +1052,7 @@ is a pool to draw from, not a promise.
   eleventh). `tools/checks/legs.mjs`; the numbers in the decision
   log (2026-12-17, two entries).
   🔜 open: nothing of it was played; a good climb is longer by what
-  is inside (the good bold bot about 5200 m in 21 minutes, 3000 m
+  is inside (the good bold bot about 4600 m in 19 minutes, 3000 m
   in 12 by the table alone: Simon's to say); the light inside as an
   axis of its own and the mood outside changed at the door are the
   next two branches (`docs/plans/legs.md`).
@@ -11765,3 +11765,94 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   both (`chain`, `gargoyle`, `music`, `rapunzel` at its lantern,
   `spell`, `squirrel`, `tips`, `wisp`), `gates` and `magpie` by
   chance under load and not alone.
+- **2026-12-17: The legs laid on the table of levels**
+  (`gameplay/legs-and-doors`; `claude/youthful-faraday-7vrbc1` merged
+  into it). The legs had been built on `master`, and Simon missed
+  what he had made two days before: no boost at the start, a first
+  level that cannot be lost, the wall and the trunks bare at first
+  and everything coming one at a time. That was the table of levels,
+  on a branch never merged. His word: the beginning and the
+  systematic build-up are what matters, fetch the levels. So the
+  table is the base and the legs are laid on it. Decided, with his
+  free hand:
+  - A level is a leg (his "Etappe n" is level n + 1). The table is
+    the climb outside, and a row says whether a door stands over its
+    rest's floor and how long the room behind it is (`door`): none in
+    levels 1 and 2, one in level 3 (60 m, after its first stretch,
+    at about 347 m), two each in levels 4 to 7 (70, 90, 100, 120 m).
+    His table had three doors in the later legs: a level of three
+    rows has two rests before her balcony, and the rows (one new
+    creature each) were not stretched for a third door. Above the
+    table a leg has three, then four, five at the most.
+  - What is inside comes on top, now for everything the table counts
+    by the climb outside: a creature's stretch, a thing's `from`,
+    how many there are, how hard the rows (`journey.js` since,
+    debuted, lineAt, hardAt read `outAt`). A thing planned for its
+    stretch waits until that stretch comes (`level.js` planFrom,
+    stepFrom).
+  - The witch's games lie on no row: with the legs the table's four
+    rows marked `game` are left out (with a game on them nobody saw
+    them), 17 rows outside. She plays one at every balcony from her
+    third on, in turn (Simon, in this chat: from leg 2 on, taking
+    turns): squirrel 489 m, son 1066 m, frog 1682 m, fairy 2318 m,
+    squirrel 2995 m, frog 3904 m, then fairy and frog. Two things
+    here are not as he said them or as the table had them. Her third
+    balcony is the foot of his leg 3, not 2: it is where the game
+    stood on both branches (526 m and 435 m), and one balcony
+    earlier, at 256 m, he has had the boost for 180 m and met two
+    creatures; `FLOW.legs.games: 1` is that. And the table of levels
+    had a game at her third, sixth, ninth and eleventh balcony only
+    (two levels without one between two): his newer word was taken,
+    `?legs=0` is the other.
+  - A climb's first rooms are gentler (a row's `ease`, `FLOW.legs.
+    ease`; `level.js` wavePacing): level 3's room has half as many
+    in it and is built like a rest (rows closer, more long ledges,
+    nothing crumbling or short), level 4's rooms by half. The first
+    of everything is easy, and a room behind a door nobody can pass
+    is no choice any more. Measured on the cautious beginner: in the
+    first room 4 lives lost and 11 hits in 33 visits, 13 and 21
+    without it.
+  - Gentle rooms (hall, library, kitchen, greenhouse) in levels 3
+    and 4, any room from level 5, the dark ones from level 6
+    (`JOURNEY.legs.from`). The trees end with her eighth balcony,
+    one level of birches above the table (`JOURNEY.legs.treeline`).
+  - The HUD's line said her balcony 57 m lower for as long as he
+    bounced over a door he had not gone through (the room was
+    counted as passed by his height): a door that stands is still to
+    come (`level.js` legGuess).
+  Her balconies stand at about 76, 256, 489, 1066, 1682, 2318,
+  2995 m (the table alone: 75, 255, 435, 885, 1155, 1425, 1875 m),
+  the trees end at about 3900 m (2415 m), the evening sky from about
+  4380 m (2660 m), night from about 5090 m (3060 m).
+  Measured (`tools/census.mjs`, which counts stretches by the climb
+  outside now; 40 climbs, three lives, the doors open; in brackets
+  the table alone, the same code with `{"flow":{"legs":null}}`). A
+  cautious beginner: median 744 m (765 m), the first life lost at
+  226 m (225 m), no life lost in level 1, her first three balconies
+  reached by 100 %, 88 % and 58 % (100 %, 88 %, 73 %): her third is
+  54 m higher and has a room before it. A first climb's five cards
+  passed in 34 of 40 (`tools/firstclimb.mjs`), her first balcony
+  after 24 s. A good bold bot: median 4634 m in 19 minutes (3032 m
+  in 12), the first life lost at 2124 m (1472 m), her seventh
+  balcony, the forest's last, reached by 85 %, her eighth by 68 %,
+  about ten rooms and five games on the way. The creatures to 100 m
+  rise stretch by stretch as by the table alone (3.6, 2.8, 4.8, 4.5,
+  4.9, 7.0, 6.8, 7.9, 10.2 from level 3 on; the table alone 3.6,
+  3.6, 4.5, 5.4, 5.1, 6.6, 7.1, 8.5, 9.5). By one life and with the
+  doors shut, the baselines of `identity.sh` set anew for the
+  outside: good 1403 m (1183 m on the levels branch: the squirrel's
+  game lies on no row now), kid 226 m (225 m), the sky from 2800 m
+  on 3053 m.
+  Open, Simon's to say: a good climb was to be about 3000 m (his
+  choice, 2026-12-15) and is 4600 m and 19 minutes with what is
+  inside; by the metre outside it is no easier (the bot ends at
+  about 2300 m of the table's climb). To bring it back: a game at
+  every second balcony only, the trees' end one level earlier, or
+  less to stand on late. Not done without his word.
+  Checks: `legs.mjs` (on the table now, with the gentler rooms and
+  the HUD's line at a door), `levels.mjs` and `identity.sh` pass;
+  every other browser check run once, the same pass and fail as on
+  the levels branch (`tools/checks/README.md`). Not played, not
+  heard; seen in still pictures: the start (bare bricks, no boost),
+  level 2, the first door at 347 m, its room, the room's end, the
+  way out, the CLIMB screen's picture. `docs/plans/legs.md`.

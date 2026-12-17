@@ -64,7 +64,9 @@ const out = await page.evaluate(async ({ runs, skill, policy, cap, lives, seedBa
   const legs = level.legsOn();
   journey.useDetours(legs ? [] : null);
   const rows = B.map((g, b) => { const w = journey.woodAt(b * BAND + 1) || {}; return g && { ...g, m: b * BAND / 100, lv: journey.levelAt(b * BAND + 1), wood: w.key || 'above', n: w.n != null ? w.n : journey.lineAt(b * BAND + 1) }; });
-  return { rows, tops, topAt, topT, heights, firstLoss, times, ends, legs, due: legs ? level.legsAbout(12).tops.map((y) => Math.round(y / 100)) : Array.from({ length: 12 }, (_, i) => Math.round(journey.topAt(i) / 100)) };
+  return { rows, tops, topAt, topT, heights, firstLoss, times, ends, legs, due: legs ? level.legsAbout(12).tops.map((y) => Math.round(y / 100)) : Array.from({ length: 12 }, (_, i) => Math.round(journey.topAt(i) / 100)),
+    // (with the legs, what he comes to in order: a balcony of hers on the way, or the one a game of the witch's ends at)
+    marks: legs ? ((A) => [...A.tops.map((y, i) => ({ y, i: i + 1 })), ...A.detours.filter((d) => d.game).map((d) => ({ y: d.y1, game: true }))].sort((a, b) => a.y - b.y))(level.legsAbout(12)) : null };
 }, { runs: +runsArg, skill, policy, cap: +capArg, lives: livesArg, seedBase: +seedArg, tune: process.env.TUNE ? JSON.parse(process.env.TUNE) : null });
 
 const runs = +runsArg, med = (a) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
@@ -91,11 +93,11 @@ for (const g of out.rows) {
   if (per != null) prev = per;
   if (g.lv === 1 && (biters || g.lost)) verdict.push(`${g.m} m: the first level is not harmless (${biters} creatures, ${g.lost} lives lost in ${n} runs)`);
 }
-console.log(`\nher balconies (${out.legs ? 'about' : 'due'} at ${out.due.join(', ')} m):`);
-for (let i = 0; i < 10; i++) {
-  const got = out.topAt.filter((t) => t.length > i);
+console.log(`\nher balconies (${out.legs ? 'about' : 'due'} at ${out.due.join(', ')} m${out.legs ? '; `game`: the balcony one of the witch\'s games ends at' : ''}):`);
+for (let i = 0; i < 16; i++) {
+  const got = out.topAt.filter((t) => t.length > i), mk = out.marks && out.marks[i];
   if (!got.length) break;
-  console.log(`  ${String(i + 1).padStart(2)}: ${String(Math.round(100 * got.length / runs)).padStart(3)} % of the runs, at ${med(got.map((t) => Math.round(t[i])))} m after ${med(out.topT.filter((t) => t.length > i).map((t) => t[i]))} s`);
+  console.log(`  ${(mk ? (mk.game ? 'game' : String(mk.i)) : String(i + 1)).padStart(4)}: ${String(Math.round(100 * got.length / runs)).padStart(3)} % of the runs, at ${med(got.map((t) => Math.round(t[i])))} m after ${med(out.topT.filter((t) => t.length > i).map((t) => t[i]))} s`);
 }
 const lost = out.firstLoss.filter((x) => x != null);
 console.log(`\nheight: median ${med(out.heights)} m (${Math.min(...out.heights)} to ${Math.max(...out.heights)}); time: median ${med(out.times)} s; first life lost at a median of ${lost.length ? med(lost) + ' m' : 'never'} (${lost.length} of ${runs} runs lost one); ends ${JSON.stringify(out.ends)}`);

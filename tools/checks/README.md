@@ -111,6 +111,18 @@ worktree of `master`, its server on another port, `GAME_URL=`):
   asked at her first balcony, not on the lawn), `visits`, `waves`.
 - `controls` failed once under load (tilt refused) and passes alone.
 
+With the legs laid on the table (2026-12-17, `gameplay/legs-and-doors`)
+every check was run once more, two at a time: the same pass and the
+same fail as listed above, each for what is said there (`catch`,
+`frog`, `rocket` and `spell` stop with an error of their own script at
+a height that is no longer what they expect). `legs.mjs`, `levels.mjs`
+and `identity.sh` pass. `lessons` failed at the ring about the crow
+(known, often). `legs.mjs` failed once in four runs, with two other
+browsers running: at the door's floor the prince was through the door
+within the five seconds he is to bounce there (not understood; with a
+spring, a feather, a star or a magnet in hand the picture stays, tried
+by hand).
+
 Bring one up to date when its element is touched; until then
 `levels.mjs`, `tools/census.mjs` and `tools/firstclimb.mjs` are the
 measure of the climb. Run them two at a time at the most: a headless

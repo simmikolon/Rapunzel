@@ -1011,6 +1011,7 @@ export class Level {
   // In legs (flow.js): about how high the floor of the leg's balcony lies, from where he is. What is left of the
   // climb outside up to the leg's last floor, and each door still to come puts its room in the place of the rest
   // over its floor. (`after`: of the leg after the top that stands, from its floor.)
+  // (A door that stands and has not been gone through is still to come, however high he bounces over its floor.)
   legGuess(after) {
     const tp = this.top, vis = this.visit, G = FLOW.visit ? FLOW.visit.doorGap : 270, cycle = PACE_CYCLE, rest = PACE_CYCLE - PACE_BREATHER;
     if (tp.end && !after) return tp.floorY;      // (the one that stands)
@@ -1027,7 +1028,7 @@ export class Level {
     if (L.n < n) { let first = L.first; for (let k = L.n; k < n; k++) first += legRow(k).out; s = first; L = legOf(s); y += s * cycle - o; o = s * cycle; }
     const last = L.first + L.row.out - 1;
     let top = y + Math.max(0, last * cycle + rest + FLOOR_OVER - o);
-    for (const j of L.row.doors || NO_DOORS) { const sd = L.first + j - 1; if (this.gates && (sd > s || (sd === s && o < sd * cycle + rest + G))) top += G + this.roomLen(sd, L.row) + ROOM_OVER + G + FLOOR_OVER - PACE_BREATHER; }
+    for (const j of L.row.doors || NO_DOORS) { const sd = L.first + j - 1; if (this.gates && (sd > s || (sd === s && (o < sd * cycle + rest + G || (!!this.doorIn && this.doorIn.s === sd))))) top += G + this.roomLen(sd, L.row) + ROOM_OVER + G + FLOOR_OVER - PACE_BREATHER; }
     return top;
   }
   // What stood of the top is gone (he went through a door under it and the world cleared the rows): it is built

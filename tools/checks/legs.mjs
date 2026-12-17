@@ -225,13 +225,14 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     pl.frozen = false; pl.x = E.door.side === 'L' ? 220 : -220; pl.y = E.floorY + 4; pl.prevY = pl.y + 4; pl.maxY = pl.y; pl.vy = -50; pl.vx = 0;
     const cap = w.cam.cap;
     let given = 0; const onRest = w.onRest.bind(w); w.onRest = (k, g) => { if (Math.abs(g.y - E.floorY) < 40) given++; onRest(k, g); };
-    let top = -Infinity, highest = -Infinity;
-    for (let i = 0; i < 600; i++) { w.update(1 / 120); w.enemies.length = 0; top = Math.max(top, w.cam.y); highest = Math.max(highest, pl.y); }
-    return { floorM: Math.round(E.floorY / 100), leg: L.legAt(E.floorY - 10).n, cap, camTop: Math.round(top), up: Math.round(highest - E.floorY), early, near, all: said.slice(), atEnd: w.atDoorEnd, alive: pl.alive, gifts: given, wood: L.zone(E.floorY - 10).wood };
+    let top = -Infinity, highest = -Infinity; const guess0 = L.topGuess(); let gLo = Infinity, gHi = -Infinity;
+    for (let i = 0; i < 600; i++) { w.update(1 / 120); w.enemies.length = 0; top = Math.max(top, w.cam.y); highest = Math.max(highest, pl.y); const g = L.topGuess(); gLo = Math.min(gLo, g); gHi = Math.max(gHi, g); }
+    return { guess: [Math.round(guess0 / 100), Math.round(gLo / 100), Math.round(gHi / 100)], floorM: Math.round(E.floorY / 100), leg: L.legAt(E.floorY - 10).n, cap, camTop: Math.round(top), up: Math.round(highest - E.floorY), early, near, all: said.slice(), atEnd: w.atDoorEnd, alive: pl.alive, gifts: given, wood: L.zone(E.floorY - 10).wood };
   });
   await shot(page, '1_door');
   check('?at=336: the third level\'s door stands at about 347 m; "To the door!" is said once, from 7 m under its floor on', !a.none && a.leg === 2 && Math.abs(a.floorM - 347) <= 2 && told(a.early).length === 0 && told(a.near).join() === 'To the door!' && a.all.filter((t) => t === 'To the door!').length === 1, { floorM: a.floorM, leg: a.leg, early: told(a.early || []), near: told(a.near || []) });
   check('bouncing on that floor for five seconds the picture stays with it though he jumps well over the door, and the rest\'s gift lies on it', a.atEnd && Math.abs(a.camTop - a.cap) <= 1 && a.up > 270 && a.gifts === 1 && a.alive, { cap: a.cap, camTop: a.camTop, up: a.up, gifts: a.gifts });
+  check('the HUD\'s line says her balcony at the same height all the while (about 489 m: the room behind the door is still to come, however high he bounces)', Math.abs(a.guess[0] - 489) <= 10 && a.guess[2] - a.guess[1] <= 1 && Math.abs(a.guess[1] - a.guess[0]) <= 1, a.guess);
   const b = await page.evaluate(() => {
     const w = window.game.world, pl = w.player, E = window.__s.E, lives0 = w.lives;
     let rescued = 0; const onRescue = w.onRescue.bind(w); w.onRescue = (p, to) => { rescued++; onRescue(p, to); };

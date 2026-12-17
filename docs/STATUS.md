@@ -11,9 +11,10 @@ it stood until 2026-12-14, with every merge told at length, is
 into `master`: two or three lines under "On master", and the "Open"
 points moved.
 
-As of 2026-12-15, `master` at "Merge fix/quiet-start-after-story".
-Not merged: `claude/youthful-faraday-7vrbc1`, the climb as one table
-of levels (below): "The game" tells the game as it is on that branch.
+As of 2026-12-17, `master` at "Merge fix/quiet-start-after-story".
+Not merged: `gameplay/legs-and-doors`, which holds the table of levels
+(`claude/youthful-faraday-7vrbc1`) and the legs laid on it (below):
+"The game" tells the game as it is on that branch.
 
 ## The game
 
@@ -31,24 +32,26 @@ creature and one new thing (the crow, the spider, the squirrel, the
 magpie, the bat, a door, the wisp, the hedgehog and the witch, the
 imp, the flock, the window guard, the gargoyle, the guard), the
 wall's materials and the forest's air one at a time: seven levels
-in the forest up to 1875 m, then the birches, the trees' end at
-2415 m, the evening and the night sky. A stretch is a wave (a quiet
-beginning, a peak, a rest with a floor and a gift); a door in the
-wall (from 720 m) leads into a room, one of ten, which ends with a
-door out; at her balcony she fills his hearts and gives a life, the
-witch gets him off it and makes the tower higher, and he climbs on.
-At four of her balconies the witch's trick does not wear off, and a
-sub-stage of its own leads up to a balcony of Rapunzel's: at
-her third (435 m) the witch makes an acorn of him, and a squirrel
-snatches him and carries him up the inside of its hollow tree, a
-leap from wall to wall at a tap, until Rapunzel trades a nut for
-him; at her sixth (1425 m) his son Lord Springalot flies on his
-rocket through the forest's boughs after the bubble that floats
-away with the prince; at her ninth, the first above the trees, the
-prince climbs as a frog, whose boost is his tongue, up to her kiss;
-at her eleventh, under the night sky, he bounces on asleep and the
-player steers the good fairy under him with a cushion, catch after
-catch, until Rapunzel tickles him awake.
+in the forest up to about 3000 m, then the birches, the trees' end at
+about 3900 m, the evening and the night sky. A stretch is a wave (a
+quiet beginning, a peak, a rest with a floor and a gift). A level is
+a leg: from level 3 on a door stands over a rest's floor and cannot
+be passed (one in level 3, at 347 m, two a level from level 4, more
+above the forest); it leads into a room, one of ten, which ends with
+a door out, and what is inside comes on top, the climb outside
+waiting meanwhile. At her balcony she fills his hearts and gives a
+life, the witch gets him off it and makes the tower higher, and he
+climbs on. From her third balcony on (489 m) the witch's trick does
+not wear off, and a sub-stage of its own leads up to a balcony of
+Rapunzel's, four games in turn: she makes an acorn of him, and a
+squirrel snatches him and carries him up the inside of its hollow
+tree, a leap from wall to wall at a tap, until Rapunzel trades a nut
+for him; his son Lord Springalot flies on his rocket through the
+forest's boughs after the bubble that floats away with the prince;
+the prince climbs as a frog, whose boost is his tongue, up to her
+kiss; he bounces on asleep and the player steers the good fairy
+under him with a cushion, catch after catch, until Rapunzel tickles
+him awake.
 Three lives: a fall or a last heart costs one, and the good fairy, Lady
 Sparkalot, brings him back in a bubble, time standing still until he
 boosts. The endless tower has rules of its own for flow (who is met when
@@ -96,48 +99,46 @@ the sandbox, `docs/plans/game-center.md`),
 One line each; the whole entry is in `docs/STATUS-archive.md` and the
 decision log under its date.
 
-- **Not merged: the climb as one table of levels** (2026-12-15,
-  `claude/youthful-faraday-7vrbc1`; the decision log has all of it).
-  `journey.js` `JOURNEY.woods` and `from` say what comes when, for
-  the eye and for the play; the prologue's offset is gone. Level 1
-  cannot be lost and has no boost (`world.js` freeFall, hasBoost);
-  the witch's games at her third, sixth, ninth and eleventh balcony.
-  Then Simon played it, and two rules are his word: a landing gives
-  no boost (`FLOW.refill` 0: a lantern, Rapunzel, the good fairy and
-  a head give it), and nothing out of the picture holds him, not by
-  a pixel (`FALL_LINE.lip` 0). Measured after them (`tools/census.mjs`,
-  new, three lives): the cautious kid 765 m (421 on `master`), no
-  life lost in level 1, 88 % at her second balcony; the good bold
-  bot 3032 m in 12 minutes. `tools/checks/levels.mjs` holds the
-  table; baselines set anew.
+- **Not merged: the table of levels, and the legs on it**
+  (`gameplay/legs-and-doors`, 2026-12-17; it holds
+  `claude/youthful-faraday-7vrbc1`; the decision log has all). `journey.js` `JOURNEY.woods` and `from` say what
+  comes when. Level 1 cannot be lost
+  and has no boost (`world.js` freeFall, hasBoost). Simon's word,
+  played: a landing gives no boost (`FLOW.refill` 0), nothing out of
+  the picture holds him (`FALL_LINE.lip` 0). A level is a leg
+  (`FLOW.legs`, a row's `door`): doors that cannot be passed, rooms
+  and the witch's games (one at every balcony from her third) on
+  top of the table (`outAt`), a climb's first rooms gentler
+  (`ease`); `?legs=0` is the table alone. Measured
+  (`tools/census.mjs`, three lives): the cautious kid 744 m (421 on
+  `master`), no life lost in level 1, 88 % at her second balcony;
+  the good bold bot 4634 m in 19 minutes (3032 m in 12 with
+  `?legs=0`).
+  Checks `levels.mjs`, `legs.mjs`; baselines set anew.
 - **The quiet start kept in the app** (2026-12-15,
   `fix/quiet-start-after-story`): check the app's path, the story
   told (`?story=1`), not only `?story=0`.
 - **The boost a quarter a landing, empty at the start** (2026-12-15,
   `gameplay/boost-quarter`): `FLOW.refill` 0.25, `FLOW.startBoost` 0.
-  And the build's line at the title's foot (`web/src/build.js`,
-  `tools/stamp_build.sh`, called by `ios_run.sh`).
+  And the build's line at the title's foot (`web/src/build.js`).
 - **The game builds up slowly** (2026-12-15, `gameplay/slow-build`):
-  nothing up to her first balcony at 270 m, then everything at once:
-  what the branch above replaces.
+  nothing up to 270 m, then everything: the table replaces it.
 - **The imp's flask hits only on its way down** (2026-12-15,
   `gameplay/imp-flask`): `IMP.armed` 0.18 to 0.6 s, dull until then,
   glowing after.
 - **A first climb tells all its cards, and FALLING? BOOST!**
   (2026-12-15, `element/hints-complete`, B4): a fifth card at the
-  first fall with a charge and nothing under him; a crow and a
-  squirrel laid while BOOST THROUGH and BOUNCE ON are due (`TIPS.lay`,
-  `level.js` layTip). `?tutorial=1`.
+  first fall with a charge; a crow and a squirrel laid while BOOST
+  THROUGH and BOUNCE ON are due (`TIPS.lay`). `?tutorial=1`.
 - **The late climb: chains of heads pay the boost back**
   (2026-12-15, `gameplay/late-climb`): a pogo 0.5, from the second
   link 1 more, the third link fills the boost ("Chain x3 Boost
   full!"), a boost-punch pays nothing back (`FLOW.chain`).
 
 - **Game Center** (2026-12-14, `element/game-center`, B1): two
-  leaderboards and fifteen achievements, worked out from the save and
-  the stats (`gamecenter.js`; the shell `ios/App/GameCenter.swift`),
-  a golden cup on the stats' screen in the app; IDs, names and images
-  in `docs/plans/game-center.md`.
+  leaderboards and fifteen achievements from the save and the stats
+  (`gamecenter.js`; the shell `ios/App/GameCenter.swift`), a golden
+  cup on the stats' screen; `docs/plans/game-center.md`.
 - **What is out of the picture does not hold him** (2026-12-14,
   `gameplay/fall-line`, A11): only a lip of 24 px under the picture's
   edge still holds him (`config.js` FALL_LINE). A bounce in place
@@ -168,14 +169,16 @@ decision log under its date.
 Beyond the plan for 1.0 (above). Each point's whole text is in
 `docs/STATUS-archive.md`, "Open", under the same name.
 
-- **The table of levels is Simon's to play** (not merged): is level
-  1 short enough and is "no boost yet" clear; the scene at her first
-  balcony (three flames, "The boost is yours!"); is one new thing a
-  stretch the right pace or too slow for him; the wall and the trunks
-  bare at first; the games further apart; with no boost from a
-  landing, are there lanterns enough, and should a head still pay
-  (`FLOW.chain`). His other faults of the afternoon are not yet
-  named: ask him. Do not call the start "prologue" to him.
+- **The table of levels and the legs are Simon's to play** (not
+  merged): is level 1 short enough and is "no boost yet" clear; the
+  scene at her first balcony (three flames, "The boost is yours!");
+  is one new thing a stretch the right pace; the wall and the trunks
+  bare at first; with no boost from a landing, are there lanterns
+  enough, and should a head still pay (`FLOW.chain`); does the door
+  over the floor read as the way on (347 m); a game at every balcony
+  from her third, too many? **A good climb is longer by what is
+  inside (4634 m, 19 minutes; he chose about 3000 m): his to say**,
+  `docs/plans/legs.md`. Do not call the start "prologue" to him.
 - **Not played since built**, Simon's to say after playing: the
   chain's "Boost full!" (the bots did not turn to heads: is it worth
   going for?); the fall card's moment
@@ -191,8 +194,8 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
 - **Known and left:** the frog, the son and the fairy have no music
   of their own; the stats count the four spells' games and the most
   in a climb (for Game Center) but do not show them;
-  beyond her sixth balcony only the frog, at every third; the sky
-  above 1605 m short on variety; the son only where trees stand; the
+  above the trees only the frog and the fairy, in turn; the sky
+  above the trees short on variety; the son only where trees stand; the
   weather's sky by day darker than its table means (kept on
   purpose); the gift's row can lie over the roof's flag; the good
   fairy's bubble cut by a few px at the cushion's edge.
@@ -206,11 +209,10 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   measured.
 - **The fall line is Simon's rule** (2026-12-15, played): what is
   out of the picture holds nobody, the thing he just left included;
-  do not soften it again (a mercy for it was built and taken out the
-  same day).
-- **The element checks are of the climb as it was** (heights, the
-  prologue): run once on the branch beside `master`, not brought up
-  to date; `tools/checks/README.md` says which fail for what.
+  do not soften it again.
+- **The element checks are of the climb as it was** (heights):
+  not brought up to date; `tools/checks/README.md` says which fail
+  for what.
 - **Checks that fail without a fault being known:** `wisp.mjs` at its
   count (every run); `lessons.mjs` at the ring about the crow (often);
   `magpie.mjs` by her nest (now and then); `rapunzel.mjs` at a lantern
