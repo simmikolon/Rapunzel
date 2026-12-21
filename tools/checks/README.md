@@ -135,10 +135,14 @@ only on a flock's floor) and the first rooms' easing as it is now
 the rooms by level and says where a level's rooms are not about as
 full as its climb outside. `legs.mjs` and `levels.mjs` pass, the
 baselines of `identity.sh` are set anew (all five: a round begun
-inside has the lanterns' rule too). The other element checks were
-not run again: those that count lanterns or creatures at a height
-(`waves`, `flow`, `cast`, `journey`, `visits`) failed before for the
-heights and will for these numbers too.
+inside has the lanterns' rule too). Run again and passing, two at a
+time: endless, fairy, pogo, edge, rooms, stats, gamecenter, hedgehog,
+bat, guard, witch, snow, treasury_camera, treasury_exit, towers,
+stages, finale, controls, broom, cuckoo, gingerbread, starsprite,
+chimney, story, settings, splash. Not run again: those that failed
+before for the heights (`waves`, `flow`, `cast`, `journey`, `visits`
+and the others listed above); they count lanterns or creatures at a
+height and will fail for these numbers too.
 
 Bring one up to date when its element is touched; until then
 `levels.mjs`, `tools/census.mjs` and `tools/firstclimb.mjs` are the
