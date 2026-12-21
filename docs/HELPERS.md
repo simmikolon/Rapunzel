@@ -242,8 +242,11 @@ is, how many runs got there, the seconds, the metres climbed outside
 (not in a room or a witch's game), the creatures to 100 m of those
 (and what the table says), hits, lives lost and free falls; `NEW:`
 who and what is there for the first time; who, what he stands on, what
-he gets, who hit him. Then her balconies (how many runs reached each,
-at what height, after how many seconds), the median height and time,
+he gets, who hit him. Then the rooms behind the doors by the level
+they are in (per room: seconds, metres, creatures to 100 m of room
+beside the level's own outside, hits, lives lost), her balconies (how
+many runs reached each, at what height, after how many seconds), the
+median height and time,
 where the first life was lost, and what is off against its targets
 (the head of the file has them). `30 kid cautious 2000 3` is a
 beginner, `40 good bold 5000 3` a good player, `12 good bold 2000 inf`
@@ -290,7 +293,10 @@ minutes.
   is how the rooms were measured before the legs (the report has a line
   for them; a leg's door cannot be passed, so the bots go through each
   as it is; `TUNE='{"flow":{"legs":null}}'` is the tower as it was before
-  the legs, `?legs=0`),
+  the legs, `?legs=0`; `TUNE='{"flow":{"lantern":null}}'` has the
+  lanterns by the rows' chance again, as they were until 2026-12-21;
+  where they are scarce the bold bot keeps its last charge for a
+  fall),
   and `TUNE='{"doors":"all","flow":{"visit":null}}'` is the same with the
   inside without end, as it was). Target for
   a good bold run: 0.8 to 1.5 hits per 100 m in every zone, median height

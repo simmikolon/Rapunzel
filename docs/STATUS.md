@@ -11,7 +11,7 @@ it stood until 2026-12-14, with every merge told at length, is
 into `master`: two or three lines under "On master", and the "Open"
 points moved.
 
-As of 2026-12-17, `master` at "Merge fix/quiet-start-after-story".
+As of 2026-12-21, `master` at "Merge fix/quiet-start-after-story".
 Not merged: `gameplay/legs-and-doors`, which holds the table of levels
 (`claude/youthful-faraday-7vrbc1`) and the legs laid on it (below):
 "The game" tells the game as it is on that branch.
@@ -26,8 +26,9 @@ builds up level by level, a level ending at Rapunzel's balcony
 (`web/src/journey.js`, one table): the first, the lawn to 75 m, is
 the steering's (nobody, suns only, bare bricks, bare trunks, no
 boost, and a fall costs no life); on her first balcony she gives
-the boost (a landing gives none back: lanterns fill it, she does,
-the good fairy, and a head pays), and from there every stretch of 90 m brings one new
+the boost (a landing gives none back: a lantern fills it, one to a
+section, on its rest's floor; she does, the good fairy, and a head
+pays), and from there every stretch of 90 m brings one new
 creature and one new thing (the crow, the spider, the squirrel, the
 magpie, the bat, a door, the wisp, the hedgehog and the witch, the
 imp, the flock, the window guard, the gargoyle, the guard), the
@@ -109,20 +110,21 @@ decision log under its date.
   (`FLOW.legs`, a row's `door`): doors that cannot be passed, rooms
   and the witch's games (one at every balcony from her third) on
   top of the table (`outAt`), a climb's first rooms gentler
-  (`ease`); `?legs=0` is the table alone. Measured
-  (`tools/census.mjs`, three lives): the cautious kid 744 m (421 on
-  `master`), no life lost in level 1, 88 % at her second balcony;
-  the good bold bot 4634 m in 19 minutes (3032 m in 12 with
-  `?legs=0`).
+  (`ease`); `?legs=0` is the table alone. Simon played it
+  (2026-12-21) and it was changed: one lantern to a section, on its
+  rest's floor (`FLOW.lantern`); about twice the creatures in levels
+  2 to 4 (`journey.js` `n`); a room as full as its level outside
+  (`FLOW.visit.crowd`). Measured (`tools/census.mjs`, three lives):
+  the cautious kid 483 m, no life lost in level 1, 95 % at her
+  second balcony; the good bold bot 2999 m in 12 minutes.
   Checks `levels.mjs`, `legs.mjs`; baselines set anew.
 - **The quiet start kept in the app** (2026-12-15,
-  `fix/quiet-start-after-story`): check the app's path, the story
-  told (`?story=1`), not only `?story=0`.
-- **The boost a quarter a landing, empty at the start** (2026-12-15,
-  `gameplay/boost-quarter`): `FLOW.refill` 0.25, `FLOW.startBoost` 0.
-  And the build's line at the title's foot (`web/src/build.js`).
-- **The game builds up slowly** (2026-12-15, `gameplay/slow-build`):
-  nothing up to 270 m, then everything: the table replaces it.
+  `fix/quiet-start-after-story`): check the app's path too, the
+  story told (`?story=1`).
+- **The boost a quarter a landing, empty at the start**
+  (`gameplay/boost-quarter`), the build's line on the title; **the
+  game builds up slowly** (`gameplay/slow-build`; both 2026-12-15,
+  both replaced by the table).
 - **The imp's flask hits only on its way down** (2026-12-15,
   `gameplay/imp-flask`): `IMP.armed` 0.18 to 0.6 s, dull until then,
   glowing after.
@@ -173,12 +175,16 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   merged): is level 1 short enough and is "no boost yet" clear; the
   scene at her first balcony (three flames, "The boost is yours!");
   is one new thing a stretch the right pace; the wall and the trunks
-  bare at first; with no boost from a landing, are there lanterns
-  enough, and should a head still pay (`FLOW.chain`); does the door
-  over the floor read as the way on (347 m); a game at every balcony
-  from her third, too many? **A good climb is longer by what is
-  inside (4634 m, 19 minutes; he chose about 3000 m): his to say**,
-  `docs/plans/legs.md`. Do not call the start "prologue" to him.
+  bare at first; does the door over the floor read as the way on
+  (347 m); a game at every balcony from her third, too many? **Built
+  on his word of 2026-12-21, not played:** one lantern to a section
+  (enough?), more creatures from her first balcony on (too many in
+  level 2?), rooms as full as their level. A good climb is about
+  3000 m again by the bots. `docs/plans/legs.md`. Do not call the start "prologue" to him.
+- **`gameplay/endless-progression`** (2026-12-11, not merged, built
+  anew as the levels and the legs): only it has the games harder
+  with the height, great webs in the plain tower, three woods with
+  their weather for certain. His to say whether to take one over.
 - **Not played since built**, Simon's to say after playing: the
   chain's "Boost full!" (the bots did not turn to heads: is it worth
   going for?); the fall card's moment
@@ -199,8 +205,8 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   weather's sky by day darker than its table means (kept on
   purpose); the gift's row can lie over the roof's flag; the good
   fairy's bubble cut by a few px at the cushion's edge.
-- **The towers** (out of the menu, out of 1.0): old rules, tuning put
-  off, the stars' rule and what reaching her gives undecided.
+- **The towers** (out of the menu, out of 1.0): old rules, tuning
+  put off.
 - **The simulator does not know the wind:** storms are not in any
   number; to switch on in `web/dev/sim.js` and measure.
 - **Performance:** the sprites' canvases are 89 MB at the start, the
@@ -215,19 +221,17 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   for what.
 - **Checks that fail without a fault being known:** `wisp.mjs` at its
   count (every run); `lessons.mjs` at the ring about the crow (often);
-  `magpie.mjs` by her nest (now and then); `rapunzel.mjs` at a lantern
-  above her balcony before the tower grows (now and then: a real
-  fault in the picture, A9 of the plan); `stages.mjs`, `tips.mjs`,
-  `gates.mjs`, `catch.mjs` by chance at times, passing alone. The
-  checks that build the tower ahead of a prince who is not there open
-  the game with `?rapunzel=0`.
+  `magpie.mjs` by her nest, `rapunzel.mjs` at a lantern above her
+  balcony (A9 of the plan), `stages.mjs`, `tips.mjs`, `gates.mjs`,
+  `catch.mjs` now and then. A check that builds the tower ahead of a
+  prince who is not there opens the game with `?rapunzel=0`.
 - **Smaller things:** the dark wood too dark for a round; the braid
   plaited (`element/braid`, not merged, Simon liked it less); the
-  stats cannot be set back; the music's and sounds' levels a first
-  setting, heard by Simon in part; Christmas's sprites per frame not
-  read on a phone; Lord Springalot not choosable; the chimney's
-  figure to be somebody else; the landing page's tower without its
-  foot; the worn look not on balconies, windows and gates.
+  stats cannot be set back; the sounds' levels a first setting;
+  Christmas's sprites per frame not read on a phone; Lord Springalot
+  not choosable; the chimney's figure to be somebody else; the
+  landing page's tower without its foot; the worn look not on
+  balconies, windows and gates.
 - **Ideas noted:** a life for every 100 suns; wild geese as a chain's
   staircase in the sky; his best height as a band on the wall; a
   life won back; more games for the witch's spells

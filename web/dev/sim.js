@@ -435,7 +435,9 @@ class Bot {
     }
     if (threat) {
       const e = threat.e;
-      const canPunch = this.policy === 'bold' && !threat.noPunch && p.boost >= 1 && p.vy > -200 && threat.dy > 0 && threat.dy < 300;
+      // (where lanterns are scarce, flow.js `lantern`, he keeps his last charge for a fall and punches with a spare one)
+      const spare = p.world.level.flow && FLOW.lantern && FLOW.lantern.rows === 0 ? 2 : 1;
+      const canPunch = this.policy === 'bold' && !threat.noPunch && p.boost >= spare && p.vy > -200 && threat.dy > 0 && threat.dy < 300;
       const prickly = e.kind === 'hedgehog';
       const bites = e.kind === 'snapper';
       const pecks = e.kind === 'cuckoo';

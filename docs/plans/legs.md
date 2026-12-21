@@ -81,31 +81,52 @@ it. This page says how they lie now.
 
 ## Measured
 
-40 climbs, three lives, the doors open; "the table alone" is the same
-code with `{"flow":{"legs":null}}`.
+40 climbs, three lives, the doors open. As it is since 2026-12-21
+(below: Simon played the first version); in brackets the first
+version of 2026-12-17.
 
 - A cautious beginner (`tools/census.mjs 40 kid cautious 2000 3`):
-  median 744 m (765 m by the table alone), the first life lost at
-  226 m (225 m), her first three balconies reached by 100 %, 88 % and
-  58 % (100 %, 88 %, 73 %). The third is 54 m higher and has a room
-  before it: in that first room 4 lives are lost in 33 visits (13
-  before the first rooms were made gentler, `ease`).
-- A good bold bot (`40 good bold 8000 3`): median 4634 m in 19
-  minutes (3032 m in 12 by the table alone), the first life lost at
-  2124 m (1472 m); her seventh balcony, the forest's last, reached by
-  85 %, her eighth by 68 %, her ninth by 33 %; about ten rooms and
-  five games on the way, 30 % of the climb in rooms. By the metre
-  outside the climb is no easier: the bot ends at about 2300 m of the
-  table's climb, 3032 m without what is inside.
+  median 483 m (744 m), the first life lost at 174 m (226 m), no life
+  lost in level 1, her first three balconies reached by 100 %, 95 %
+  and 40 % (100 %, 88 %, 58 %).
+- A good bold bot (`40 good bold 8000 3`): median 2999 m in 12
+  minutes (4634 m in 19), the first life lost at 902 m (2124 m); her
+  seventh balcony, the forest's last, reached by 48 % (85 %), her
+  eighth by 18 %. A good cautious one: 2708 m in 12 minutes (3592 m
+  in 16).
+- The rooms against their level's climb outside, creatures to 100 m:
+  5.6 (outside 5.7), 7.7 (7.4), 9.5 (9.4), 11.1 (11.0), 12.3 (11.9),
+  13.4 (13.4) from level 3 to 8; in the first version 2.7 (3.2), 4.2
+  (4.7), 5.4 (7.2), 7.3 (9.9), 8.4 (10.9), 10.7 (13.1).
+
+## Played by Simon, 2026-12-21, and what was changed
+
+He played the first version on his phone. Three things, all built
+(the decision log, 2026-12-21):
+
+- Too many lanterns: one to a section at the most. There is one, on
+  the section's rest's floor (`FLOW.lantern`); none on the way.
+- Nearly nobody about from her second balcony on: the table's
+  creatures to 100 m about doubled in levels 2 to 4 and a quarter up
+  at the forest's end (`journey.js` `n`).
+- The rooms another matter than the climb outside: a room has as
+  many creatures to 100 m as its level outside (`FLOW.visit.crowd`,
+  the line of the stretch he comes out into), and the first rooms
+  are gentler in how they are built only.
+
+With these a good climb is about 3000 m again (his choice of
+2026-12-15), without a room or a game taken out: the question below
+is answered by the numbers, and his to confirm by playing.
 
 ## Open, Simon's to say
 
-- **How long a good climb is.** He chose about 3000 m (2026-12-15).
-  With the rooms and the games on top it is 4600 m and 19 minutes,
-  and the sky begins at 3900 m. To bring it back: a game at every
-  second balcony only, the trees' end with her seventh balcony, or
-  less to stand on late. Not done without his word.
+- **How long a good climb is.** About 3000 m and 12 minutes by the
+  bots now. If that is too short or too long after playing: the
+  table's `n`, or a game at every second balcony only.
 - The first game at her third balcony or her second (above).
+- One lantern to a section: enough where a level is three stretches
+  of creatures and two rooms? The boost is earned on heads in
+  between (`FLOW.chain`).
 
 ## Built (`gameplay/legs-and-doors`)
 
@@ -150,4 +171,8 @@ is too hard for a beginner (the cautious bot is hit more often in it
 than outside); whether coming out into another row of the table is
 felt; a game at every balcony from her third on, too many or right;
 how long a level feels from level 4 on (three stretches, two rooms and
-a game: about 600 m between her balconies).
+a game: about 600 m between her balconies). Since 2026-12-21, seen as
+one strip of still pictures only (level 3's first stretch before and
+after): whether one lantern on the floor is found and is enough;
+whether there are enough about from her first balcony on, and not too
+many at once in level 2; whether a room now feels like its level.

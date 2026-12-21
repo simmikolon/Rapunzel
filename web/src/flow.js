@@ -125,6 +125,7 @@ export const FLOW = {
   visit: {
     min: 8000, doorGap: 270, shown: 110, late: 2500, vault: 0.35,
     arc: { len: [8000, 17000], two: 12000, intro: 1000, calm: 0.6, hush: 500 }, base: 3,
+    crowd: [[6, 0.9], [8, 1.25], [11, 1.4]],
     themes: ['hall', 'guards', 'library', 'belfry', 'dark', 'greenhouse', 'kitchen', 'parlour', 'potions', 'observatory'],
     gentle: ['hall', 'library', 'kitchen', 'greenhouse'], gentleTo: 40000,
     darkFrom: 50000, darkMost: 9000, lit: 1200,
@@ -196,6 +197,16 @@ export const FLOW = {
   // lantern fills it, Rapunzel does at her balcony, the good fairy when she brings him back, and a head pays
   // as before, `chain`. [[200000, 0.25], [300000, 0.15]] was the number before.)
   refill: 0,
+  // the lanterns (Simon, 2026-12-21, played: too many lay about, about four to a stretch and each a full boost, and
+  // the boost makes the game unfair in the player's favour; one to a section at the most, a section being what
+  // lies between two doors or balconies). `rows`: how likely a lantern in a row is against its tier's chance (0:
+  // none on the way; 1: as it was, level.js TIERS). `rest`: the one there is stands on the rest's floor, whatever
+  // his hearts, and a heart beside it if he is missing one (false: a heart or else a lantern, as it was); in a
+  // room only on its last floor, under the door out (a long room's floor half way has a heart or nothing). So he
+  // comes through a door with a boost and has to make it last, or earn more on heads (`chain`). `flock`: how many
+  // stand on the floor under a flock of starlings, which only the boost gets through (2 as it was).
+  // null: lanterns by the rows' chance, as they were (the towers' stages keep that).
+  lantern: { rows: 0, rest: true, flock: 1 },
   // the boost's charges a round of the endless tower begins with (Simon, 2026-12-15: none; the boost is earned on
   // the way, a lantern, a head; no longer a landing at a time, `refill`). null: config.js BOOST_CHARGES, full, as it was; the towers'
   // stages keep that, and the good fairy, Rapunzel and the witch's games fill it as before
@@ -250,7 +261,7 @@ export const FLOW = {
   // null (`?legs=0`): the tower of the table alone, its doors by chance beside the way (level.js GATE_EVERY, from
   // journey.js `from.gate`), rooms of `visit.arc.len`, the witch's games by spells.js `at`, each on two rows of
   // the table.
-  legs: { games: 2, most: 5, longer: 1000, longest: 15000, roll: 0.1, game: 18000, order: ['squirrel', 'son', 'frog', 'fairy'], far: 1500, ease: { enemy: 0.5, gap: 0.85, long: 1.6 } },
+  legs: { games: 2, most: 5, longer: 1000, longest: 15000, roll: 0.1, game: 18000, order: ['squirrel', 'son', 'frog', 'fairy'], far: 1500, ease: { enemy: 1, gap: 0.85, long: 1.6 } },
 };
 
 // What a landing gives back of the boost at height y in the endless tower (`refill`), or null where config.js says.

@@ -4,7 +4,7 @@ import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web,
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha, sceneY, hash } from './altitude.js';
-import { JOURNEY, woodAt, woodFrom, levelFrom, debutTable, topAt, lineAt, lineTop, hardAt, since, debuted, supportFrom, outAt, heightAt, useDetours, legRow, legOf } from './journey.js';
+import { JOURNEY, woodAt, woodFrom, levelFrom, debutTable, topAt, lineAt, lineOut, lineTop, hardAt, since, debuted, supportFrom, outAt, heightAt, useDetours, legRow, legOf } from './journey.js';
 import { windowsBetween, WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
 import { hatchesBetween, pillarTile, hasDoor, HATCH, PLAIN } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
@@ -118,6 +118,14 @@ const PACE_CYCLE = 9000;        // 90 m
 const PACE_BREATHER = 1500;     // the last 15 m of each cycle
 // (what `enemy` is on average over a whole cycle, its rest counted: the endless tower's budget goes by it, flow.js)
 const PACE_MEAN = (PACE_CYCLE - PACE_BREATHER) / PACE_CYCLE * 0.975;
+// A room's line against the outside's (flow.js `visit.crowd`: points [line, times], straight between them).
+const roomLine = (n) => {
+  const C = FLOW.visit && FLOW.visit.crowd;
+  if (!C || !C.length) return n;
+  let k = C[0][1];
+  for (let i = 0; i < C.length; i++) { if (n >= C[i][0]) k = i + 1 < C.length ? lerp(C[i][1], C[i + 1][1], clamp(invLerp(C[i][0], C[i + 1][0], n), 0, 1)) : C[i][1]; }
+  return n * k;
+};
 // What costs the endless tower's budget nothing: who takes no heart.
 const FLOW_FREE = new Set(['magpie', 'gingerbread']);
 export function pacingAt(y) {
@@ -648,7 +656,10 @@ export class Level {
   flowAdmit(y, n0, P, storms) {
     const F = FLOW, es = this.world.enemies, r = this.rngFlow;
     // (on the tower's journey the line is its table's, journey.js `n`, outside and in a room behind a door)
-    const J = !!this.world.journey, rate = J ? lineAt(y, F.most) : Math.min(F.most, this.flowBase + F.per100 * y / 10000);
+    // (a room behind a leg's door: as many as the stretch he comes out into has, `visit.out`, times flow.js `visit.crowd`:
+    // a room is as hard as the climb it lies in, and not as the stretch under its door)
+    const J = !!this.world.journey, vo = J && this.visit && this.visit.out != null && this.place.inside ? this.visit.out : null;
+    const rate = vo != null ? roomLine(lineOut(vo, F.most)) : J ? lineAt(y, F.most) : Math.min(F.most, this.flowBase + F.per100 * y / 10000);
     // (a stretch's quiet beginning, flow.js `wave`: one in a row at the most, and the stretch's first is certain)
     // (and until one of them has stood, up to `meetBy` px into the stretch, nobody else does: its lead is met first)
     // (a room behind a door has its own stretches, from its door: nobody in its first `hush` px, then its first for certain)
@@ -906,8 +917,9 @@ export class Level {
       while (due < y + F.min) due += PACE_CYCLE;
     }
     // (in legs the climb outside waits while he is in here, and goes on with the next stretch: another wood)
-    if (this.legs) { this.enterDetour(y, ((this.doorIn ? this.doorIn.s : Math.floor(outAt(y) / PACE_CYCLE)) + 1) * PACE_CYCLE); this.doorIn = null; }
-    this.visit = { key, name: T.name, zone: T.zone, floor: T.floor, room: T.room || null, dark: !!T.dark, n: ++this.visitN, from: y, due, floorY: 0, end: null, arc };
+    let out = null;
+    if (this.legs) { out = ((this.doorIn ? this.doorIn.s : Math.floor(outAt(y) / PACE_CYCLE)) + 1) * PACE_CYCLE; this.enterDetour(y, out); this.doorIn = null; }
+    this.visit = { key, name: T.name, zone: T.zone, floor: T.floor, room: T.room || null, dark: !!T.dark, n: ++this.visitN, from: y, due, floorY: 0, end: null, arc, out };
     for (const k of [...this.casts.keys()]) if (k.startsWith(this.place.name + ':')) this.casts.delete(k);
     this.restartFrom(y, gap);
     this.endNext = null;
@@ -1889,7 +1901,8 @@ export class Level {
     if (restRow) {
       this.restFloor = stretch; this.restFloorY = y;
       for (const p of platforms) p.rest = true;
-      if (!topRow) this.gifts.push({ x: this.rngHearts.sign() * this.rngHearts.range(V.gift[0], V.gift[1]), y });
+      // (`mid`: a room's floor half way, not its last: no lantern on it, flow.js `lantern`)
+      if (!topRow) this.gifts.push({ x: this.rngHearts.sign() * this.rngHearts.range(V.gift[0], V.gift[1]), y, mid: !!vis && !outRow });
     }
     if (topRow) for (const p of platforms) p.under = true;      // (the floor under her balcony: where he is set down again, world.js passTop)
 
@@ -1919,7 +1932,9 @@ export class Level {
       this.flockNext = true;
       this.flockPlan = { from: y, to: y + gap, y: y + FLOCK_BAND, fired: false, span: Math.min(-Math.min(...platforms.map((p) => p.left)), Math.max(...platforms.map((p) => p.right))) };   // how far the floor reaches: its shorter side
       // the boost it takes, for certain: two lanterns that do not drift away
-      for (const lx of [-170, 170]) { const l = new Lantern(lx, y + 96, this.rngFauna); l.vy = 0; this.world.pickups.push(l); }
+      // (in the endless tower one, flow.js `lantern`: on the side a roll says)
+      const LF = this.flow && FLOW.lantern ? FLOW.lantern.flock : 2;
+      for (const lx of LF >= 2 ? [-170, 170] : [this.rngFauna.sign() * 170]) { const l = new Lantern(lx, y + 96, this.rngFauna); l.vy = 0; this.world.pickups.push(l); }
     }
     // Updrafts (sky only): a column under the next row's first lane, from
     // just above this row to just below the next; more in breathers.
@@ -2063,7 +2078,8 @@ export class Level {
     }
     // A lantern likes a long branch: a little likelier there, and it sits on it.
     const longBranch = platforms.find((p) => p.len === 'long' && !p.dry);
-    if (r.chance(T.lantern * P.lantern * (longBranch ? 1.6 : 1)) && (!this.world.journey || since('lantern', y))) {      // (none before the boost is his, journey.js)
+    // (in the endless tower by flow.js `lantern`: none on the way, the section's one stands on its rest's floor)
+    if (r.chance(T.lantern * P.lantern * (longBranch ? 1.6 : 1) * (this.flow && FLOW.lantern ? FLOW.lantern.rows : 1)) && (!this.world.journey || since('lantern', y))) {      // (none before the boost is his, journey.js)
       this.world.pickups.push(new Lantern(longBranch ? longBranch.x + longBranch.def.dir * 60 : r.range(-W / 2 + 100, W / 2 - 100), y + 80, r));
     }
     // Hearts: a chance once one is missing, and a pity timer that guarantees

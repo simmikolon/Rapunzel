@@ -1559,13 +1559,13 @@ export class World {
     while (G.length && G[0].y + 96 < this.cam.top) {
       const g = G.shift(), r = this.level.rngHearts;
       // (before the boost is his nothing is given but a missing heart: no lantern, journey.js)
-      if (this.player.hearts >= MAX_HEARTS && this.journey && !since('lantern', g.y)) continue;
-      const k = this.player.hearts < MAX_HEARTS ? new Heart(g.x, g.y + 96, r) : new Lantern(g.x, g.y + 100, r);
-      if (k.kind === 'lantern') k.vy = 0;
-      else this.level.rowsSinceHeart = 0;
-      k.rest = true;
-      this.pickups.push(k);
-      this.onRest(k, g);
+      const missing = this.player.hearts < MAX_HEARTS, boost = !this.journey || since('lantern', g.y);
+      // (the endless tower's lanterns, flow.js `lantern`: the section's one stands here whatever his hearts, the
+      // heart on the floor's other side; not on a room's floor half way)
+      const both = this.level.flow && FLOW.lantern && FLOW.lantern.rest;
+      const lay = (k) => { if (k.kind === 'lantern') k.vy = 0; else this.level.rowsSinceHeart = 0; k.rest = true; this.pickups.push(k); this.onRest(k, g); };
+      if (missing) lay(new Heart(g.x, g.y + 96, r));
+      if (boost && (both ? !g.mid : !missing)) lay(new Lantern(both && missing ? -g.x : g.x, g.y + 100, r));
     }
   }
   onRest(k, g) {}      // (a rest's floor has its gift)

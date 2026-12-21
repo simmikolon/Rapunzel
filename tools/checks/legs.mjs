@@ -70,11 +70,11 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     const arc = (ease) => ({ n: 1, cycle: 7500, climb: 6000, intro: 1000, peakAt: 3600, calm: 0.6, hush: 500, ease, mean: 0.7 });
     const at = (ease) => { const p = window.M.wavePacing(13600, 1, { from: 10000, arc: arc(ease) }); return [+(p.enemy).toFixed(3), p.gap, p.long, p.dry]; };
     const ease = []; for (let n = 0; n < 8; n++) ease.push(legRow(n).ease || 0);
-    return { rows, of: of.join(' '), about: A.tops.map((y) => Math.round(y / 100)), legs: !!window.game.world.level.legs, order: FLOW.legs.order, ease, plain: at(0), eased: at(1), half: at(0.5) };
+    return { rows, of: of.join(' '), about: A.tops.map((y) => Math.round(y / 100)), legs: !!window.game.world.level.legs, order: FLOW.legs.order, ease, easeEnemy: FLOW.legs.ease.enemy, plain: at(0), eased: at(1), half: at(0.5) };
   });
-  check('a climb\'s first rooms are gentler: the third level\'s wholly (half as many live in it, it is built like a rest: rows closer, more long ledges, nothing crumbling or short), the fourth level\'s by half, from the fifth a room is a room',
-    same(t.ease, [0, 0, 1, 0.5, 0, 0, 0, 0]) && Math.abs(t.eased[0] - t.plain[0] / 2) < 0.002 && t.eased[1] === 0.85 && t.eased[2] === 1.6 && t.eased[3] === 0 && t.plain[1] === 1 && t.plain[2] === 1 && t.plain[3] > 0
-    && Math.abs(t.half[0] - t.plain[0] * 0.75) < 0.002 && t.half[1] < 1 && t.half[1] > 0.85, { ease: t.ease, plain: t.plain, eased: t.eased, half: t.half });
+  check('a climb\'s first rooms are gentler in how they are built: the third level\'s wholly (like a rest: rows closer, more long ledges, nothing crumbling or short), the fourth level\'s by half, from the fifth a room is a room; as many live in them as in any (flow.js `legs.ease.enemy` 1: a room is as hard as its level)',
+    same(t.ease, [0, 0, 1, 0.5, 0, 0, 0, 0]) && Math.abs(t.eased[0] - t.plain[0] * t.easeEnemy) < 0.002 && t.easeEnemy === 1 && t.eased[1] === 0.85 && t.eased[2] === 1.6 && t.eased[3] === 0 && t.plain[1] === 1 && t.plain[2] === 1 && t.plain[3] > 0
+    && Math.abs(t.half[0] - t.plain[0] * (1 + t.easeEnemy) / 2) < 0.002 && t.half[1] < 1 && t.half[1] > 0.85, { ease: t.ease, plain: t.plain, eased: t.eased, half: t.half });
   check('the table: a leg is a level (1, 2, 2, 3, 3, 3, 3 stretches); no door in the first two, one in the third, two from the fourth; rooms of 60, 70, 90, 100, 120 m; a game of the witch\'s at every balcony from her third on',
     same(t.rows.slice(0, 7), [[1, '', 0, false], [2, '', 0, false], [2, '1', 6000, false], [3, '12', 7000, true], [3, '12', 9000, true], [3, '12', 10000, true], [3, '12', 12000, true]]) && t.legs, t.rows.slice(0, 7));
   check('above the table a door more with every second leg up to five, one stretch more than doors, the rooms 10 m longer a leg up to 150 m',
@@ -222,7 +222,13 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     w.update(1 / 120); w.update(1 / 120);
     const near = said.slice();
     // on the floor, bouncing for five seconds: the picture does not climb past it
-    pl.frozen = false; pl.x = E.door.side === 'L' ? 220 : -220; pl.y = E.floorY + 4; pl.prevY = pl.y + 4; pl.maxY = pl.y; pl.vy = -50; pl.vx = 0;
+    // (set down on the floor itself, a hand's breadth over its ledge on the side away from the door: a ledge lies a
+    // few px over the row's height, and a start under it is a fall through the floor; and no power-up lies about,
+    // the stretch's own may be on this floor: a spring's leap is not what is looked at here)
+    pl.frozen = false; pl.x = E.door.side === 'L' ? 220 : -220;
+    const ledge = w.platforms.filter((q) => q.rest && Math.abs(q.y - E.floorY) < 40 && Math.sign(q.x) === Math.sign(pl.x)).reduce((a, q) => Math.max(a, q.y), E.floorY);
+    pl.y = ledge + 4; pl.prevY = pl.y + 4; pl.maxY = pl.y; pl.vy = -50; pl.vx = 0;
+    w.pickups = w.pickups.filter((k) => k.kind !== 'power');
     const cap = w.cam.cap;
     let given = 0; const onRest = w.onRest.bind(w); w.onRest = (k, g) => { if (Math.abs(g.y - E.floorY) < 40) given++; onRest(k, g); };
     let top = -Infinity, highest = -Infinity; const guess0 = L.topGuess(); let gLo = Infinity, gHi = -Infinity;
@@ -274,6 +280,24 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   await shot(page, '3_out');
   check('out by the room\'s door: outside at the foot of the level\'s second stretch, the table\'s next row, the wood\'s name said, her balcony at about 489 m',
     d.place === 'outside' && d.out === 36000 && d.closed && d.leg === 2 && d.j === 2 && a.wood === 'oaks' && d.wood === 'lights' && told(d.said).some((t) => t.toLowerCase() === d.name) && Math.abs(d.goal - 489) <= 15, { ...d, woodIn: a.wood });
+  // The lanterns (flow.js `lantern`): one to a section, on its rest's floor. What a rest's floor gives, said by hand.
+  const g = await page.evaluate(() => {
+    const w = window.game.world, L = w.level, pl = w.player, F = window.M.FLOW;
+    const give = (hearts, mid, rule) => {
+      const keep = F.lantern, n0 = w.pickups.length;
+      if (rule !== undefined) F.lantern = rule;
+      pl.hearts = hearts; L.gifts.length = 0; L.gifts.push({ x: 150, y: w.cam.top - 400, mid });
+      w.giveRest();
+      const got = w.pickups.slice(n0).map((k) => [k.kind, Math.round(k.x), k.vy || 0, !!k.rest]);
+      w.pickups.length = n0; F.lantern = keep; pl.hearts = 3;
+      return got;
+    };
+    return { rule: F.lantern, full: give(3, false), hurt: give(2, false), midFull: give(3, true), midHurt: give(2, true), oldFull: give(3, false, null), oldHurt: give(2, false, null) };
+  });
+  check('the lanterns: none on the way (`rows` 0), the section\'s one stands on its rest\'s floor whatever his hearts, and a heart on the floor\'s other side if he is missing one; a room\'s floor half way has a heart or nothing; without the rule a heart or else a lantern, as it was',
+    g.rule && g.rule.rows === 0 && g.rule.rest === true && g.rule.flock === 1
+    && same(g.full, [['lantern', 150, 0, true]]) && same(g.hurt, [['heart', 150, 0, true], ['lantern', -150, 0, true]]) && same(g.midFull, []) && same(g.midHurt, [['heart', 150, 0, true]])
+    && same(g.oldFull, [['lantern', 150, 0, true]]) && same(g.oldHurt, [['heart', 150, 0, true]]), g);
   await page.close();
 }
 
@@ -364,10 +388,10 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   await page.waitForFunction(() => window.__simReady, null, { timeout: 15000 });
   const r = await page.evaluate(async () => {
     const sim = await import('/dev/sim.js');
-    const { legOf, legRow, heightAt } = await import('/src/journey.js');
-    const out = [];
+    const { legOf, legRow, heightAt, outAt, since } = await import('/src/journey.js');
+    const out = [], lanterns = [];
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 16, 29, 30, 37]) {
-      const ev = []; let lastDoor = null, lastTop = null, lastVisit = null;
+      const ev = []; let lastDoor = null, lastTop = null, lastVisit = null; const seenL = new Set();
       const s = sim.runOne({ seed, skill: 'good', policy: 'bold', cap: 3000, lives: 3, watch: (w) => {
         const L = w.level;
         if (L.doorIn && L.doorIn !== lastDoor) { lastDoor = L.doorIn; const g = legOf(L.doorIn.s); ev.push({ k: `door ${g.n}.${g.j}`, late: Math.round(L.doorIn.floorY - heightAt(L.doorIn.s * 9000 + 7500)) }); }
@@ -377,12 +401,14 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
           else { let first = 0; for (let k = 0; k < L.top.i; k++) first += legRow(k).out; ev.push({ k: `top ${L.top.i}`, late: Math.round(L.top.floorY - heightAt((first + legRow(L.top.i).out - 1) * 9000 + 7500)) }); }
         }
         if (L.visit && L.visit !== lastVisit) { lastVisit = L.visit; ev.push({ k: 'in', late: 0 }); }
+        // (the lanterns of the plain tower, outside and in its rooms: by the section they are in)
+        if (!w.spell && !w.vault) for (const k of w.pickups) if (k.kind === 'lantern' && !seenL.has(k)) { seenL.add(k); lanterns.push({ seed, rest: !!k.rest, still: !k.vy, at: L.visit ? `room ${L.visit.n}` : `stretch ${Math.floor(outAt(k.y) / 9000)}`, flock: since('flock', k.y) }); }
       } });
-      out.push({ seed, h: Math.round(s.height), ev });
+      out.push({ seed, h: Math.round(s.height), ev, rooms: lastVisit ? lastVisit.n : 0, stretches: Math.floor(outAt(s.height * 100) / 9000) });
     }
     const want = [];
     for (let n = 0; n < 8; n++) { const row = legRow(n); if (row.game) want.push(`game ${n}`); for (let j = 1; j <= row.out; j++) { if (j === row.out) want.push(`top ${n}`); else if ((row.doors || []).includes(j)) want.push(`door ${n}.${j}`, 'in'); } }
-    return { out, want };
+    return { out, want, lanterns };
   });
   const off = r.out.filter((x) => x.ev.some((e, i) => e.k !== r.want[i])).map((x) => ({ seed: x.seed, is: x.ev.map((e) => e.k).join(', ') }));
   const all = r.out.flatMap((x) => x.ev.filter((e) => /^door|^top/.test(e.k)).map((e) => ({ ...e, seed: x.seed })));
@@ -391,6 +417,13 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     off.length === 0 && r.out.every((x) => x.ev.length >= 6), off.length ? off : { things: r.out.map((x) => x.ev.length) });
   check(`its ${all.length} doors and balconies stand over their own rest's floor, or, where something else was being built all through that rest, no more than 25 m above its beginning`,
     all.length > 60 && lates[0] >= 0 && lates[lates.length - 1] <= 2500, { median: lates[lates.length >> 1], max: lates[lates.length - 1], late: all.filter((e) => e.late > 1500).map((e) => `${e.k} (seed ${e.seed}): ${e.late}`) });
+  // The lanterns in those climbs: no lantern on the way, one to a section on its rest's floor (a balcony's floor has
+  // none: she fills the boost), and one more only on the floor under a flock of starlings, from where flocks are.
+  const rest = r.lanterns.filter((l) => l.rest), other = r.lanterns.filter((l) => !l.rest), per = {};
+  for (const l of rest) { const k = `${l.seed}:${l.at}`; per[k] = (per[k] || 0) + 1; }
+  const sections = r.out.reduce((a, x) => a + x.rooms + x.stretches, 0);
+  check(`the lanterns in those climbs: ${rest.length} on rests' floors in about ${sections} sections, never two to a section; ${other.length} others, all standing still on a flock's floor`,
+    rest.length > 60 && rest.length <= sections && Object.values(per).every((n) => n === 1) && other.every((l) => l.still && l.flock), { rest: rest.length, sections, twice: Object.entries(per).filter(([, n]) => n > 1).slice(0, 4), others: other.slice(0, 4) });
   await page.close();
 }
 
