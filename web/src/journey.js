@@ -92,7 +92,7 @@ export const JOURNEY = {
   //   fall      under this height a fall costs no life (world.js retry): the first level cannot be lost
   from: {
     fall: 1 * L, boost: 1 * L, lantern: 1 * L, bow: 1 * L, spring: 2 * L, short: 3 * L, magpie: 4 * L, feather: 4 * L,
-    dry: 8 * L, gate: 8 * L, magnet: 9 * L, witch: 10 * L, star: 11 * L, stub: 12 * L, flock: 12 * L,
+    dry: 8 * L, gate: 8 * L, magnet: 9 * L, witch: 4 * L, star: 11 * L, stub: 12 * L, flock: 12 * L,
     apprentice: 13 * L, cloak: 13 * L, rooms: 14 * L, cut: 15 * L, darkRooms: 18 * L, storm: 19 * L,
   },
   woods: [
@@ -104,70 +104,73 @@ export const JOURNEY = {
       n: 2.0, hard: 600, mul: { ...NOBODY, crow: 1 }, debut: ['crow'], weather: {},
       wall: { fixed: { skin: null, growth: 'ivy' }, ...PLAIN } },
     { key: 'ivy', name: 'the edge of the forest', lv: 2, top: true, at: 1500, trees: 0, dress: 0.6, fog: 0, leaves: 0.22, canopy: 0, lights: 0, life: 1,
-      n: 3.8, hard: 2000, mul: { ...NOBODY, crow: 0.8, spider: 1 }, debut: ['spider'], weather: {},
+      n: 4.5, hard: 2000, mul: { ...NOBODY, crow: 0.8, spider: 1 }, debut: ['spider'], weather: {},
       wall: { fixed: { skin: null, growth: 'ivy' }, ...PLAIN, bare: false, hung: { gap: [3, 6], w: { lanterns: 1 } }, course: false, edge: false, marks: false } },
     // --- Level 3: the old oaks. The squirrel, short branches, then the magpie; old stone in the wall, the canopy's
-    // first shade, the strings of lights. At its balcony the witch's first game: the squirrel's hollow tree.
+    // first shade, the strings of lights, and in its second stretch the witch on her broom. (The table's `n` from
+    // here on is half as much again as it was, Simon, 2026-12-21, having played to 1000 m: too few, and dull for
+    // it.) At its balcony the witch's first game: the squirrel's hollow tree.
     { key: 'oaks', door: 6000, ease: 1, name: 'the old oaks', lv: 3, at: 5000, trees: 0, dress: 1, fog: 0, leaves: 0.4, canopy: 0.25, lights: 0,
-      n: 5.0, hard: 3400, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9 }, debut: ['squirrel'], weather: { golden: 0.18 },
+      n: 6.0, hard: 3400, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9 }, debut: ['squirrel'], weather: { golden: 0.18 },
       wall: { skin: { plain: 5, stone: 3 }, growth: { none: 2, ivy: 5 }, hung: { gap: [3, 6], w: { lanterns: 1 } }, course: false, edge: false, marks: false } },
     { key: 'lights', name: 'the old oaks', lv: 3, top: true, at: 6500, trees: 0, dress: 1, fog: 0, leaves: 0.5, canopy: 0.4, lights: 0.8,
-      n: 5.8, hard: 4800, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9, magpie: 1.2 }, weather: { golden: 0.25 },
+      n: 8.0, hard: 4800, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9, magpie: 1.2 }, weather: { golden: 0.25 },
       wall: { skin: { plain: 5, stone: 3 }, growth: { none: 2, ivy: 4, wisteria: 4 }, hung: { gap: [3, 6], w: { lanterns: 3, banners: 1 } }, course: false, edge: false, marks: false } },
     { key: 'oaks3', name: 'the old oaks', lv: 3, game: true, at: 8000, trees: 0, dress: 1, fog: 0, leaves: 0.6, canopy: 0.55, lights: 0.6,
-      n: 6.2, hard: 6000, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9, magpie: 1 }, weather: { golden: 0.25 },
+      n: 9.0, hard: 6000, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9, magpie: 1 }, weather: { golden: 0.25 },
       wall: { skin: { plain: 5, stone: 3 }, growth: { none: 2, ivy: 4, wisteria: 4 }, hung: { gap: [3, 6], w: { lanterns: 3, banners: 1 } }, course: false, edge: false, marks: false } },
     { key: 'oaks4', name: 'the old oaks', lv: 3, game: true, at: 10000, trees: 0, dress: 1, fog: 0, leaves: 0.8, canopy: 0.75, lights: 0.4,
-      n: 6.6, hard: 7000, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9, magpie: 1 }, weather: { golden: 0.2, rain: 0.1 },
+      n: 9.5, hard: 7000, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9, magpie: 1 }, weather: { golden: 0.2, rain: 0.1 },
       wall: { skin: { plain: 5, stone: 3 }, growth: { none: 2, ivy: 4, wisteria: 3, moss: 2 }, hung: { gap: [3, 6], w: { lanterns: 2, torches: 2 } }, course: false, edge: false, marks: false } },
     // --- Level 4: the deep forest. Mossy giants, moss in the wall, torches; the bat, crumbling branches, the first
     // door into a room, the witch's apprentice, and in its last stretch the mist with its will-o'-the-wisps.
     { key: 'deep', door: 7000, ease: 0.5, name: 'the deep forest', lv: 4, at: 15000, trees: 1, fog: 0, leaves: 1, canopy: 1, lights: 0.4,
-      n: 7.0, hard: 8000, mul: { ...NOBODY, crow: 0.45, spider: 0.5, squirrel: 0.6, bat: 0.9, magpie: 1 }, debut: ['bat'], weather: { rain: 0.22, golden: 0.08 },
+      n: 10.5, hard: 8000, mul: { ...NOBODY, crow: 0.45, spider: 0.5, squirrel: 0.6, bat: 0.9, magpie: 1 }, debut: ['bat'], weather: { rain: 0.22, golden: 0.08 },
       wall: { skin: { plain: 4, stone: 3 }, growth: { none: 1, ivy: 3, moss: 5 }, hung: { gap: [4, 7], w: { torches: 3, lanterns: 1 } }, course: false, edge: false, marks: false } },
     { key: 'deep2', door: 7000, ease: 0.5, name: 'the deep forest', lv: 4, at: 15000, trees: 1, fog: 0.15, leaves: 0.8, canopy: 1, lights: 0.5,
-      n: 7.6, hard: 9500, mul: { ...NOBODY, crow: 0.45, spider: 0.5, squirrel: 0.6, bat: 0.9, magpie: 1 }, weather: { rain: 0.25, golden: 0.08 },
+      n: 11.5, hard: 9500, mul: { ...NOBODY, crow: 0.45, spider: 0.5, squirrel: 0.6, bat: 0.9, magpie: 1 }, weather: { rain: 0.25, golden: 0.08 },
       wall: { skin: { plain: 4, stone: 3, worn: 3 }, growth: { none: 1, ivy: 3, moss: 5 }, hung: { gap: [4, 7], w: { torches: 3, lanterns: 1 } }, course: false, edge: false, marks: false } },
     { key: 'mist', name: 'the misty wood', lv: 4, top: true, at: 15000, trees: 1, fog: 1, leaves: 0.15, canopy: 0.85, lights: 1,
-      n: 8.2, hard: 11000, mul: { ...NOBODY, crow: 0.3, spider: 0.4, squirrel: 0.3, bat: 0.7, wisp: 1.2, apprentice: 0.6, magpie: 1 }, debut: ['wisp'], weather: { rain: 0.25 },
+      n: 12.5, hard: 11000, mul: { ...NOBODY, crow: 0.3, spider: 0.4, squirrel: 0.3, bat: 0.7, wisp: 1.2, apprentice: 0.6, magpie: 1 }, debut: ['wisp'], weather: { rain: 0.25 },
       wall: { skin: { plain: 3, worn: 4, stone: 2 }, growth: { none: 1, moss: 5, ivy: 2 }, hung: { gap: [2, 5], w: { lanterns: 4, niches: 1 } }, course: false, edge: false, marks: false } },
-    // --- Level 5: the witch herself. A light wood and two of lights and leaves: the hedgehog, the imp, stubs, the
+    // --- Level 5: a light wood (the witch herself, who came with this level, dives from level 3's second stretch
+    // on since 2026-12-21: Simon had played to 1000 m without seeing her once). A light wood and two of lights and leaves: the hedgehog, the imp, stubs, the
     // flock of starlings; timber and roses on the wall, banners, the first string courses, the clock.
     { key: 'glade', door: 9000, name: 'the sunny glade', lv: 5, at: 23500, trees: 0, fog: 0, leaves: 0.3, canopy: 0, lights: 0, shafts: 1.3, life: 1,
-      n: 8.6, hard: 14000, mul: { ...NOBODY, crow: 0.6, spider: 0.3, squirrel: 0.8, hedgehog: 0.9, apprentice: 0.8, magpie: 1.3, feather: 1.3, long: 1.5 }, debut: ['hedgehog'], weather: { golden: 0.5, rain: 0.05 },
+      n: 13.0, hard: 14000, mul: { ...NOBODY, crow: 0.6, spider: 0.3, squirrel: 0.8, hedgehog: 0.9, apprentice: 0.8, magpie: 1.3, feather: 1.3, long: 1.5 }, debut: ['hedgehog'], weather: { golden: 0.5, rain: 0.05 },
       wall: { skin: { plain: 5, timber: 4 }, growth: { none: 1, briar: 5, wisteria: 4 }, hung: { gap: [3, 6], w: { banners: 4, niches: 1 } }, course: { gap: [3, 6], w: { tiles: 3, checker: 2 } }, edge: false } },
     { key: 'lanterns', door: 9000, name: 'the lantern wood', lv: 5, at: 13500, trees: 1, fog: 0.25, leaves: 0.5, canopy: 1, lights: 1.5,
-      n: 9.2, hard: 17000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.5, bat: 0.6, hedgehog: 0.5, wisp: 0.4, imp: 0.8, apprentice: 0.6, magpie: 1, stub: 0.5 }, debut: ['imp'], weather: { rain: 0.3 },
+      n: 13.3, hard: 17000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.5, bat: 0.6, hedgehog: 0.5, wisp: 0.4, imp: 0.8, apprentice: 0.6, magpie: 1, stub: 0.5 }, debut: ['imp'], weather: { rain: 0.3 },
       wall: { skin: { plain: 3, slate: 4, stone: 2 }, growth: { none: 3, ivy: 3, moss: 2 }, hung: { gap: [1, 3], w: { lanterns: 6, torches: 1 } }, course: false, edge: false } },
     { key: 'leaves', name: 'the falling leaves', lv: 5, top: true, at: 6000, trees: 0, fog: 0, leaves: 1.8, canopy: 0.45, lights: 0.3,
-      n: 9.8, hard: 20000, mul: { ...NOBODY, crow: 0.6, spider: 0.3, squirrel: 0.8, bat: 0.3, hedgehog: 0.8, imp: 0.5, apprentice: 0.7, flock: 1.5, magpie: 1.2, stub: 0.6 }, weather: { golden: 0.45, rain: 0.15 },
+      n: 13.6, hard: 20000, mul: { ...NOBODY, crow: 0.6, spider: 0.3, squirrel: 0.8, bat: 0.3, hedgehog: 0.8, imp: 0.5, apprentice: 0.7, flock: 1.5, magpie: 1.2, stub: 0.6 }, weather: { golden: 0.45, rain: 0.15 },
       wall: { skin: { plain: 4, timber: 5, mended: 1 }, growth: { none: 2, ivy: 5, briar: 2 }, hung: { gap: [3, 6], w: { banners: 3, lanterns: 2 } }, course: { gap: [3, 6], w: { tiles: 3, checker: 2 } }, edge: false } },
     // --- Level 6: the witch's forest. The tower's own come out of its wall: the window guard, the witch with her
     // scissors, the dark wood, the old keep with its gargoyles. At its balcony her second game: the son's flight.
     { key: 'watch', door: 10000, name: 'the watchful wall', lv: 6, at: 9500, trees: 0, fog: 0.15, leaves: 0.3, canopy: 0.5, lights: 0.4,
-      n: 10.4, hard: 24000, mul: { ...NOBODY, crow: 0.4, spider: 0.3, squirrel: 0.4, bat: 0.4, hedgehog: 0.5, imp: 0.6, wisp: 0.3, grabber: 0.9, apprentice: 0.5, scissors: 1, flock: 1, magpie: 1, stub: 0.8, cloak: 1.4 }, debut: ['grabber'], weather: { rain: 0.2, golden: 0.15 },
+      n: 14.0, hard: 24000, mul: { ...NOBODY, crow: 0.4, spider: 0.3, squirrel: 0.4, bat: 0.4, hedgehog: 0.5, imp: 0.6, wisp: 0.3, grabber: 0.9, apprentice: 0.5, scissors: 1, flock: 1, magpie: 1, stub: 0.8, cloak: 1.4 }, debut: ['grabber'], weather: { rain: 0.2, golden: 0.15 },
       wall: { skin: { plain: 2, mended: 4, stone: 3 }, growth: { none: 5, ivy: 2 }, hung: { gap: [2, 4], w: { banners: 4, torches: 3 } }, course: { gap: [2, 5], w: { arches: 3, dentils: 2 } }, edge: false } },
     { key: 'dark', door: 10000, name: 'the dark wood', lv: 6, at: 17000, trees: 1, fog: 0.45, leaves: 0.2, canopy: 1, lights: 0, dark: 0.5,
-      n: 11.0, hard: 28000, mul: { ...NOBODY, crow: 0.2, spider: 0.5, squirrel: 0.2, bat: 0.8, hedgehog: 0.3, imp: 0.5, wisp: 1.3, grabber: 0.4, apprentice: 0.4, scissors: 1, magpie: 1, cloak: 1.2, long: 1.4, stub: 0.5 }, weather: {},
+      n: 14.3, hard: 28000, mul: { ...NOBODY, crow: 0.2, spider: 0.5, squirrel: 0.2, bat: 0.8, hedgehog: 0.3, imp: 0.5, wisp: 1.3, grabber: 0.4, apprentice: 0.4, scissors: 1, magpie: 1, cloak: 1.2, long: 1.4, stub: 0.5 }, weather: {},
       wall: { skin: { plain: 2, worn: 5, stone: 2 }, growth: { none: 1, moss: 5, ivy: 2 }, hung: { gap: [3, 6], w: { torches: 3, niches: 3 } }, course: false, edge: false } },
     { key: 'keep', name: 'the old keep', lv: 6, top: true, at: 16000, trees: 1, fog: 0.7, leaves: 0.5, canopy: 0.9, lights: 0.3,
-      n: 11.6, hard: 32000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.3, bat: 0.6, hedgehog: 0.5, imp: 0.7, wisp: 0.4, grabber: 0.7, gargoyle: 0.7, apprentice: 0.5, scissors: 1, flock: 1, magpie: 1, stub: 1 }, debut: ['gargoyle'], weather: { rain: 0.6 },
+      n: 14.6, hard: 32000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.3, bat: 0.6, hedgehog: 0.5, imp: 0.7, wisp: 0.4, grabber: 0.7, gargoyle: 0.7, apprentice: 0.5, scissors: 1, flock: 1, magpie: 1, stub: 1 }, debut: ['gargoyle'], weather: { rain: 0.6 },
       wall: { skin: { plain: 1, worn: 5, stone: 4 }, growth: { none: 2, moss: 4, ivy: 2 }, edge: { gap: [1, 3], w: { gargoyles: 1 } }, course: { gap: [2, 5], w: { dentils: 3, arches: 2 } }, hung: { gap: [4, 7], w: { torches: 2, niches: 2 } } } },
     { key: 'keep2', name: 'the old keep', lv: 6, game: true, at: 16500, trees: 1, fog: 0.5, leaves: 0.6, canopy: 0.9, lights: 0.5,
-      n: 11.9, hard: 35000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.3, bat: 0.6, hedgehog: 0.5, imp: 0.7, wisp: 0.4, grabber: 0.7, gargoyle: 0.7, apprentice: 0.5, scissors: 1, flock: 1, magpie: 1, stub: 1 }, weather: { rain: 0.4 },
+      n: 14.8, hard: 35000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.3, bat: 0.6, hedgehog: 0.5, imp: 0.7, wisp: 0.4, grabber: 0.7, gargoyle: 0.7, apprentice: 0.5, scissors: 1, flock: 1, magpie: 1, stub: 1 }, weather: { rain: 0.4 },
       wall: { skin: { plain: 1, worn: 5, stone: 4 }, growth: { none: 2, moss: 4, ivy: 2 }, edge: { gap: [1, 3], w: { gargoyles: 1 } }, course: { gap: [2, 5], w: { dentils: 3, arches: 2 } }, hung: { gap: [4, 7], w: { torches: 2, niches: 2 } } } },
     { key: 'keep3', name: 'the old keep', lv: 6, game: true, at: 17500, trees: 1, fog: 0.5, leaves: 0.7, canopy: 1, lights: 0.8,
-      n: 12.2, hard: 38000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.3, bat: 0.6, hedgehog: 0.5, imp: 0.7, wisp: 0.4, grabber: 0.7, gargoyle: 0.7, apprentice: 0.5, scissors: 1, flock: 1, magpie: 1, stub: 1 }, weather: { rain: 0.3 },
+      n: 15.0, hard: 38000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.3, bat: 0.6, hedgehog: 0.5, imp: 0.7, wisp: 0.4, grabber: 0.7, gargoyle: 0.7, apprentice: 0.5, scissors: 1, flock: 1, magpie: 1, stub: 1 }, weather: { rain: 0.3 },
       wall: { skin: { plain: 2, slate: 4, worn: 3 }, growth: { none: 2, briar: 4, ivy: 2 }, hung: { gap: [2, 5], w: { banners: 3, torches: 3 } }, edge: { gap: [3, 6], w: { gargoyles: 1 } } } },
     // --- Level 7: the witch's balconies among the trees, with the guards and the flowerpots, and the high wood,
     // where the light comes back. All who live in the forest have come in by here.
     { key: 'balconies', door: 12000, name: "the witch's balconies", lv: 7, at: 18000, trees: 1, fog: 0.5, leaves: 0.8, canopy: 1, lights: 1,
-      n: 12.6, hard: 42000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.3, bat: 0.5, hedgehog: 0.6, imp: 1.0, wisp: 0.7, grabber: 0.5, gargoyle: 0.4, balcony: 0.6, guard: 0.6, pot: 0.8, apprentice: 1.0, scissors: 1, flock: 1, magpie: 1, stub: 1, cloak: 1.4 }, debut: ['guard', 'pot'], weather: { rain: 0.25 },
+      n: 15.2, hard: 42000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.3, bat: 0.5, hedgehog: 0.6, imp: 1.0, wisp: 0.7, grabber: 0.5, gargoyle: 0.4, balcony: 0.6, guard: 0.6, pot: 0.8, apprentice: 1.0, scissors: 1, flock: 1, magpie: 1, stub: 1, cloak: 1.4 }, debut: ['guard', 'pot'], weather: { rain: 0.25 },
       wall: { skin: { plain: 2, slate: 5, worn: 2 }, growth: { none: 2, briar: 5, ivy: 2 }, hung: { gap: [2, 5], w: { banners: 3, torches: 3, lanterns: 1 } }, edge: { gap: [3, 6], w: { gargoyles: 1 } } } },
     { key: 'high', door: 12000, name: 'the high wood', lv: 7, at: 23500, trees: 0, fog: 0.3, leaves: 0.7, canopy: 0.5, lights: 0.6, shafts: 1.3,
-      n: 13.2, hard: 47000, mul: { ...NOBODY, crow: 0.5, spider: 0.4, squirrel: 0.5, bat: 0.5, hedgehog: 0.7, imp: 0.7, wisp: 0.5, grabber: 0.7, gargoyle: 0.5, balcony: 0.3, guard: 0.5, pot: 0.8, apprentice: 0.6, scissors: 1, flock: 1, magpie: 1, stub: 1 }, weather: { golden: 0.5, rain: 0.1 } },
+      n: 15.6, hard: 47000, mul: { ...NOBODY, crow: 0.5, spider: 0.4, squirrel: 0.5, bat: 0.5, hedgehog: 0.7, imp: 0.7, wisp: 0.5, grabber: 0.7, gargoyle: 0.5, balcony: 0.3, guard: 0.5, pot: 0.8, apprentice: 0.6, scissors: 1, flock: 1, magpie: 1, stub: 1 }, weather: { golden: 0.5, rain: 0.1 } },
     { key: 'high2', name: 'the high wood', lv: 7, top: true, at: 25000, trees: 0, fog: 0.1, leaves: 0.5, canopy: 0.3, lights: 0.4, shafts: 1.3,
-      n: 13.8, hard: 52000, mul: { ...NOBODY, crow: 0.5, spider: 0.4, squirrel: 0.5, bat: 0.5, hedgehog: 0.7, imp: 0.7, wisp: 0.5, grabber: 0.7, gargoyle: 0.5, balcony: 0.3, guard: 0.5, pot: 0.8, apprentice: 0.6, scissors: 1, flock: 1, magpie: 1, stub: 1 }, weather: { golden: 0.5, rain: 0.1 } },
+      n: 16.0, hard: 52000, mul: { ...NOBODY, crow: 0.5, spider: 0.4, squirrel: 0.5, bat: 0.5, hedgehog: 0.7, imp: 0.7, wisp: 0.5, grabber: 0.7, gargoyle: 0.5, balcony: 0.3, guard: 0.5, pot: 0.8, apprentice: 0.6, scissors: 1, flock: 1, magpie: 1, stub: 1 }, weather: { golden: 0.5, rain: 0.1 } },
   ],
   // With the legs (flow.js `legs`), where it is not as the table has it for a tower without them: `from`, by a
   // row's key (any room from the fifth level on, three gentle ones before it, and the dark rooms with the dark

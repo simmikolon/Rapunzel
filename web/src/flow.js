@@ -66,7 +66,7 @@ export const FLOW = {
   on: true,
   // the budget: creatures to 100 m of climb. At the foot (the lawn outside, the hall inside: each as gentle as it
   // was), more with every 100 m, and the most there are.
-  base: { outside: 3, inside: 1.5 }, per100: 1.15, most: 16,
+  base: { outside: 3, inside: 1.5 }, per100: 1.15, most: 17,
   // a stretch as an arc (level.js wavePacing, flowAdmit, makeRow; world.js giveRest). Its first `intro` px are the
   // quiet beginning: the budget is `calm` of the peak's, only the stretch's lead stands, one in a row at the most,
   // and the first of them for certain (the witch and her apprentice keep away; where the lead is one who stands
@@ -139,7 +139,7 @@ export const FLOW = {
     inside: [['bat', 'web'], ['guard', 'grabber'], ['ghost', 'cat']],
   },
   witchFrom: 18000,           // the witch's first dive is due from here (px): the second stretch has the squirrel and the bat to itself
-  witchCalm: 1,               // she sets out only while no more creatures than this are in the picture
+  witchCalm: 3,               // she sets out only while no more creatures than this are in the picture (1 until the rows were as full as they are since 2026-12-21: she would hardly have set out)
   crow: { edge: 78, most: 270 },        // where it turns, px inside the picture's edge; px/s at the most
   grabber: { windup: 0.75, level: 0.55 },      // seconds his pike is levelled before the thrust, and how far down it comes meanwhile (0 to 1)
   // the witch on her broom (enemies.js Witch): until she dives she keeps `keep` px above his feet (she follows

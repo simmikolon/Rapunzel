@@ -12076,3 +12076,49 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the table null), `levels.mjs`; `identity.sh` set anew (a good
   run by one life meets the son's flight at 0.25 and the frog at
   0.5). Not played, not heard.
+- **2026-12-21: Half as many creatures again, and the witch from
+  370 m** (`gameplay/legs-and-doors`, not merged; `web/src/
+  journey.js` the rows' `n`, `from.witch`; `flow.js` `most`,
+  `witchCalm`). Simon played the branch to 1000 m: he had not seen
+  the witch once, and too few creatures were about, "and dull for
+  it". Found: her dive was due from the table's eleventh stretch
+  (`from.witch` 10 stretches), which with the rooms and the
+  squirrel's game on top is at about 1500 m; and she sets out only
+  while few creatures are in the picture (`witchCalm` 1). Changed:
+  she dives from level 3's second stretch on (`from.witch` 4, about
+  370 m; that stretch had no creature of its own to bring), and
+  with up to three in the picture (`witchCalm` 3): the bots meet
+  her once in every stretch from there. The table's creatures to
+  100 m (in brackets what they were since the morning): the edge
+  2.0, the ivy 4.5 (3.8) | the oaks 6.0 (5.0), the lights 8.0
+  (5.8) | the deep forest 10.5 and 11.5 (7.0, 7.6), the mist 12.5
+  (8.2) | 13.0, 13.3, 13.6 (8.6, 9.2, 9.8) | 14.0, 14.3, 14.6
+  (10.4, 11.0, 11.6) | 15.2, 15.6, 16.0 (12.6, 13.2, 13.8); above
+  the table up to 17 (`FLOW.most`, 16). The first stretch with
+  anybody in it is as it was (the beginner bot is hit 0.9 times in
+  it), and the squirrel's stretch is raised least: with 7.0 there
+  the beginner lost 1.12 lives in it, with 6.0 it is 0.82. The
+  rooms follow by themselves (`FLOW.visit.crowd`). Measured
+  (`tools/census.mjs`, 40 climbs, three lives; before in brackets):
+  creatures to 100 m of climb outside, stretch by stretch, 2.5,
+  4.8 | 7.3, 8.3 | 12.1, 11.9, 12.0 | 12.0 and on at 12 to 15 (2.5,
+  4.2 | 6.1, 5.2 | 7.8, 7.3, 7.2 | 9.7); a screen is 13.6 m, so
+  from her third balcony on about one and a half creatures stand in
+  every picture where there was one. The good bold bot a median of
+  2321 m in 9 minutes (2687 to 3007 m in 11 to 12), the first
+  life lost at 872 m (902 m), her fourth balcony reached by 90 %
+  (98 %), her seventh by 30 % (30 to 48 %); the good cautious bot
+  1939 m (2753 m); the cautious beginner 465 m (483 m), her second
+  balcony reached by 85 % (95 %), her third by 25 % (40 %); a
+  first climb's cards all passed in 34 of 40 (30). So a good climb
+  is about 2200 m and no longer the 3000 m of 2026-12-15: his to
+  say after playing which of the two matters more. The census
+  still names two steps (to 12 at the deep forest, to 15.5 in the
+  high wood). One fault came out with the fuller rows: a window
+  guard took a window up to 4 m over his row, and so one stood over
+  a door's floor in one climb of twelve (`legs.mjs`); in the
+  endless tower's flow a guard outside takes no window from 1.5 m
+  under a rest's floor on (`level.js` spawnGrabber). Checks:
+  `levels.mjs`, `legs.mjs` (35 points); `identity.sh` set anew, all
+  five. Not played; one stretch seen as a strip of still pictures,
+  before and after.

@@ -140,6 +140,13 @@ touched. The bots take no hit in the squirrel's tree at any
 hardness: only play says whether its second run is too fast.
 `?at=470&hard=1` is that tree at once.
 
+Played again that evening, to 1000 m: the witch not seen once, too
+few creatures, dull. Changed (the decision log, 2026-12-21, the last
+entry): the witch dives from about 370 m (level 3's second stretch),
+and the table has half as many creatures again from level 3 on (12
+to 100 m by 700 m, where there were 7 to 8). By the bots a good
+climb is about 2200 m in 9 minutes now, a beginner's 465 m.
+
 ## Open, Simon's to say
 
 - **How long a good climb is.** About 3000 m and 12 minutes by the

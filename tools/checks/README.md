@@ -162,3 +162,9 @@ by `?spell=`, which is every game as first met: the rule does not
 reach them, and they were not run again (they stop at a height of
 old, as said above). `tools/census.mjs` counts the witch's games one
 by one.
+
+On 2026-12-21, in the evening (half as many creatures again, the
+witch from 370 m): `legs.mjs` failed one point once, a window guard
+over a door's floor, which was the game's fault and is mended
+(`level.js` spawnGrabber); it and `levels.mjs` pass. All five
+baselines of `identity.sh` set anew.

@@ -1656,7 +1656,11 @@ export class Level {
     const lyRow = inside ? y : Platform.worldToLayer(y, PARALLAX_TOWER, arrivalCam);
     const taken = this.world.enemies.filter((e) => e.kind === 'grabber');
     const cover = this.world.platforms.filter((p) => (inside ? hasDoor(p) : p.kind === 'balcony' || p.kind === 'gate'));
-    const free = (inside ? hatchesBetween(lyRow - 60, lyRow + 420, cover) : windowsBetween(lyRow - 60, lyRow + 420, cover)).filter((w) => !taken.some((e) => e.win.i === w.i && e.win.side === w.side));
+    // (in the endless tower's flow, outside: no window over a rest's floor, where a door or her balcony may stand
+    // and he waits; with the table's fuller rows a guard stood over a door's floor in one climb of twelve)
+    const up = this.flow && !inside ? Math.min(420, PACE_CYCLE - PACE_BREATHER - 150 - ((this.legs ? outAt(y) : y) % PACE_CYCLE)) : 420;
+    if (up < 0) return null;
+    const free = (inside ? hatchesBetween(lyRow - 60, lyRow + 420, cover) : windowsBetween(lyRow - 60, lyRow + up, cover)).filter((w) => !taken.some((e) => e.win.i === w.i && e.win.side === w.side));
     if (!free.length) return null;
     const T = this.tierOf(y);
     const gr = new Grabber(rt.pick(free), this.child(rt), (inside ? 165 : 130) + 30 * clamp((T.index - 2.5) / 2.5, 0, 1), this.world.cam.y);
