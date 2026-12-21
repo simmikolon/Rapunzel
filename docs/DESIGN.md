@@ -12122,3 +12122,31 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   `levels.mjs`, `legs.mjs` (35 points); `identity.sh` set anew, all
   five. Not played; one stretch seen as a strip of still pictures,
   before and after.
+- **2026-12-21: Denser once more** (`gameplay/legs-and-doors`, not
+  merged; `web/src/journey.js` the rows' `n`; `flow.js` `most`).
+  Shown the numbers of the entry above and one stretch before and
+  after, Simon chose "denser still". The table's creatures to
+  100 m (in brackets the entry above): the edge 2.0, the ivy 5.5
+  (4.5) | the oaks 8.0 and 10.5 (6.0, 8.0) | the deep forest 13.5
+  and 14.5, the mist 15.5 (10.5, 11.5, 12.5) | 15.5, 15.8, 16.0
+  (13.0, 13.3, 13.6) | 16.3, 16.6, 17.0 (14.0, 14.3, 14.6) | 17.6,
+  17.8, 18.0 (15.2, 15.6, 16.0); above the table up to 19
+  (`FLOW.most`). Measured (`tools/census.mjs`, 40 climbs, three
+  lives): outside 2.5, 5.3 | 9.4, 10.5 | 14.4, 14.3, 13.5 | 13.2,
+  12.5, 12.2 | 14.5 and on (2.5, 4.8 | 7.3, 8.3 | 12.1, 11.9, 12.0
+  | 12.0). So up to her fourth balcony (1070 m), which is as far as
+  he had played, a fifth to a quarter more stand; from level 5 on
+  the table no longer says how many: 12 to 15 stand whatever it
+  asks for (16 to 20 were tried and gave 13), since what a row
+  rolls are candidates and the budget only takes from them. More
+  up there is a change to the rolls (`level.js` tiers), not to this
+  table, and was not made. The good bold bot 2340 m in 9 minutes
+  (2321 m), but its first life is lost at 483 m (872 m); her
+  fourth balcony reached by 93 %, her seventh by 20 % (30 %). The
+  good cautious bot 1566 m (1939 m), her fifth balcony reached by
+  33 %. The cautious beginner 464 m (465 m), her second balcony by
+  93 %, her third by 28 %; a first climb's cards all passed in 33
+  of 40. The census names the steps at the oaks (5.3 to 9.4) and
+  the deep forest (10.5 to 14.4). Checks: `legs.mjs` (35 points),
+  `levels.mjs`; `identity.sh` set anew, all five. Not played; the
+  same stretch seen as a strip again, 9 creatures and then 12.

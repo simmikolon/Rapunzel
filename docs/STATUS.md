@@ -113,12 +113,12 @@ decision log under its date.
   (`ease`); `?legs=0` is the table alone. Simon played it
   (2026-12-21) and it was changed: one lantern to a section, on its
   rest's floor (`FLOW.lantern`); creatures to 100 m (`journey.js` `n`)
-  raised twice, 12 by 700 m now, the witch from 370 m; a room as full as its level outside
+  raised three times, 14 by 700 m now, the witch from 370 m; a room as full as its level outside
   (`FLOW.visit.crowd`); and, his choice, the witch's games a quarter
   harder each in a climb (`SPELLS.harder`, `?hard=1`). Measured
-  (`tools/census.mjs`, three lives): the cautious kid 465 m, no life
-  lost in level 1, 85 % at her second balcony; the good bold bot
-  about 2200 m in 9 minutes.
+  (`tools/census.mjs`, three lives): the cautious kid 464 m, no life
+  lost in level 1, 93 % at her second balcony; the good bold bot
+  about 2300 m in 9 minutes.
 - **The quiet start kept in the app** (2026-12-15,
   `fix/quiet-start-after-story`): check the app's path too
   (`?story=1`).
@@ -179,9 +179,10 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   (347 m); a game at every balcony from her third, too many? **Built
   on his word of 2026-12-21, not played:** one lantern to a section
   (enough?), more creatures (after his second round to 1000 m,
-  "too few, dull": half as many again; enough now, too many?), rooms as full as their level, the games harder (the
+  "too few, dull": raised twice more; enough now, too many?
+From level 5 on the rolls, not the table, cap them at 12 to 15), rooms as full as their level, the games harder (the
   squirrel's second tree too fast?). A good climb is about
-  2200 m by the bots, not 3000 m: the table's `n` is the number.
+  2300 m by the bots, not 3000 m: the table's `n` is the number.
   `docs/plans/legs.md`. Do not call the start "prologue" to him.
 - **`gameplay/endless-progression`** (2026-12-11, not merged, built
   anew as the levels and the legs; its harder games taken over):

@@ -168,3 +168,5 @@ witch from 370 m): `legs.mjs` failed one point once, a window guard
 over a door's floor, which was the game's fault and is mended
 (`level.js` spawnGrabber); it and `levels.mjs` pass. All five
 baselines of `identity.sh` set anew.
+Denser once more that evening: `legs.mjs` and `levels.mjs` pass, all
+five baselines set anew again.

@@ -146,6 +146,9 @@ entry): the witch dives from about 370 m (level 3's second stretch),
 and the table has half as many creatures again from level 3 on (12
 to 100 m by 700 m, where there were 7 to 8). By the bots a good
 climb is about 2200 m in 9 minutes now, a beginner's 465 m.
+Asked, he chose denser still: 9 to 10 to 100 m in level 3 and 14 in
+level 4 now (the decision log's last entry); from level 5 on 12 to
+15 stand whatever the table asks, which is the rows' rolls' doing.
 
 ## Open, Simon's to say
 
