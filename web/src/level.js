@@ -14,7 +14,7 @@ import { stageAt, stagePacing, STAGES } from './stages.js';
 import { layLessons, LESSONS, BOUNCE_REACH } from './lessons.js';
 import { TILE_H } from './art/tiles.js';
 import { FLOW } from './flow.js';
-import { SPELLS, spellAt } from './spells.js';
+import { SPELLS, spellAt, spellHarden } from './spells.js';
 import { TIPS } from './tips.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
@@ -446,6 +446,7 @@ export class Level {
     this.detours = null;         // ... and what has lain between the climb outside so far: rooms and the witch's games (journey.js outAt); null: no legs
     this.doorIn = null;          // ... the door of a leg that is due or stands: { s: the stretch whose floor it stands over, floorY, end: { floorY, door } once it stands }
     this.games = 0;              // ... how many of the witch's games have been played in this climb, and which was the last
+    this.spellHard = 0;          // ... and how hard the one that was cast last is (spells.js `harder`)
     this.gameLast = null;
     this.legSeen = -1;           // ... the last stretch outside whose own door or balcony was put on the list of what is owed
     this.legOwed = [];           // ... and that list, the lowest first: { s: the stretch, what: 'door' | 'top' } (makeRow)
@@ -996,6 +997,9 @@ export class Level {
     // own balcony's floor, and the climb outside goes on from the rest's floor it began on)
     if (legs && tp.extra) this.leaveDetour(y);
     this.restartFrom(y, gap);
+    // (harder the higher it is cast, spells.js `harder`: in legs each game a step harder than the one before it in
+    // the climb, the first as it is first met; by the table, and at a visit's wish, every game as first met)
+    if (kind) { const H = SPELLS.harder; this.spellHard = spellHarden(kind, SPELLS.hard != null ? SPELLS.hard : legs && H && !SPELLS.force ? H.step * this.games : 0); }
     if (legs && kind) { this.enterDetour(y); this.games++; this.gameLast = kind; }
     this.spell = kind ? this.planSpell(kind, y) : null;
     this.top = kind ? { n: tp.n + 1, i, extra: kind, due: this.spell.to, floorY: 0, end: null }

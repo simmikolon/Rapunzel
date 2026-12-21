@@ -33,8 +33,8 @@ await page.goto((process.env.GAME_URL || 'http://localhost:8000') + '/dev/sim.ht
 await page.waitForFunction(() => window.__simReady, null, { timeout: 15000 });
 const out = await page.evaluate(async ({ runs, skill, policy, cap, lives, seedBase, tune }) => {
   const sim = await import('/dev/sim.js');
-  const flow = await import('/src/flow.js'), journey = await import('/src/journey.js'), config = await import('/src/config.js'), level = await import('/src/level.js');
-  if (tune) { if (tune.flow) Object.assign(flow.FLOW, tune.flow); if (tune.fall) Object.assign(config.FALL_LINE, tune.fall); if (tune.journey) { const { from, ...rest } = tune.journey; Object.assign(journey.JOURNEY, rest); if (from) Object.assign(journey.JOURNEY.from, from); } }
+  const flow = await import('/src/flow.js'), spells = await import('/src/spells.js'), journey = await import('/src/journey.js'), config = await import('/src/config.js'), level = await import('/src/level.js');
+  if (tune) { if (tune.flow) Object.assign(flow.FLOW, tune.flow); if (tune.spells) Object.assign(spells.SPELLS, tune.spells); if (tune.fall) Object.assign(config.FALL_LINE, tune.fall); if (tune.journey) { const { from, ...rest } = tune.journey; Object.assign(journey.JOURNEY, rest); if (from) Object.assign(journey.JOURNEY.from, from); } }
   const BAND = journey.JOURNEY.stretch;
   const B = [];      // by stretch
   // (by the climb outside: the world leaves its round's detours set, journey.js useDetours)
@@ -42,20 +42,27 @@ const out = await page.evaluate(async ({ runs, skill, policy, cap, lives, seedBa
   const inc = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
   // (and the rooms behind the doors, by the level they are in: what stands in them is counted by itself)
   const R = [], room = (y) => { const lv = journey.levelAt(y); return R[lv] || (R[lv] = { lv, rooms: 0, m: 0, secs: 0, e: {}, k: {}, hits: {}, lost: 0 }); };
+  // (and the witch's games, in the order they are played in a climb: which, how hard, and what it cost)
+  const G = [], game = (n) => G[n] || (G[n] = { n, kinds: {}, by: {}, hard: 0, began: 0, done: 0, secs: 0, hits: 0, lost: 0 });
   const tops = [], heights = [], firstLoss = [], times = [], ends = {}, topAt = [], topT = [];
   for (let i = 0; i < runs; i++) {
     const seenE = new Set(), seenP = new Set(), seenK = new Set(), reached = new Set();
-    let step = 0, lastFairy = 0, lastFree = 0, lastT = 0, lastMax = 0, nTops = 0, lastVisit = null, lastIn = 0; const lastHits = {}, tt = [];
+    let step = 0, lastFairy = 0, lastFree = 0, lastT = 0, lastMax = 0, nTops = 0, lastVisit = null, lastIn = 0, lastGame = 0; const lastHits = {}, tt = [];
     const s = sim.runOne({ seed: seedBase + i, skill, policy, cap, lives: lives === 'inf' ? Infinity : +lives, maxTime: 3600, watch: (w, st, t) => {
       const pl = w.player, V = w.level.visit, outside = !V && !w.spell && !w.vault, here = get(pl.y), b = Math.floor(Math.max(0, journey.outAt(pl.maxY)) / BAND);
       const inside = !!V && !w.spell && !w.vault, rm = inside ? room(V.from) : null;
+      const gm = w.spell ? game(w.level.games) : null;
+      if (gm && lastGame !== gm.n) { gm.began++; inc(gm.kinds, w.spell.kind); gm.hard = w.level.spellHard || 0; }
+      if (!gm && lastGame && !w.over) game(lastGame).done++;
+      lastGame = gm ? gm.n : 0;
+      if (gm) gm.secs += t - lastT;
       if (outside) { here.secs += t - lastT; if (pl.maxY > lastMax) get(lastMax).out += pl.maxY - lastMax; }
       if (inside) { if (V !== lastVisit) { lastVisit = V; lastIn = V.from; rm.rooms++; } rm.secs += t - lastT; if (pl.maxY > lastIn) { rm.m += Math.min(pl.maxY, V.due) - Math.min(lastIn, V.due); lastIn = pl.maxY; } }
       lastT = t; lastMax = Math.max(lastMax, pl.maxY);
       if (!reached.has(b)) { reached.add(b); get(pl.maxY).reached++; }
-      for (const k in st.hits) if (st.hits[k] > (lastHits[k] || 0)) { inc(here.hits, k, st.hits[k] - (lastHits[k] || 0)); if (rm) inc(rm.hits, k, st.hits[k] - (lastHits[k] || 0)); lastHits[k] = st.hits[k]; }
+      for (const k in st.hits) if (st.hits[k] > (lastHits[k] || 0)) { inc(here.hits, k, st.hits[k] - (lastHits[k] || 0)); if (rm) inc(rm.hits, k, st.hits[k] - (lastHits[k] || 0)); if (gm) { gm.hits += st.hits[k] - (lastHits[k] || 0); inc(gm.by, k, st.hits[k] - (lastHits[k] || 0)); } lastHits[k] = st.hits[k]; }
       // (a life by how far he had come: a fall from a level's first rows ends under them)
-      if (st.fairy > lastFairy) { get(pl.maxY).lost += st.fairy - lastFairy; if (rm) rm.lost += st.fairy - lastFairy; lastFairy = st.fairy; }
+      if (st.fairy > lastFairy) { get(pl.maxY).lost += st.fairy - lastFairy; if (rm) rm.lost += st.fairy - lastFairy; if (gm) gm.lost += st.fairy - lastFairy; lastFairy = st.fairy; }
       if ((st.freeFalls || 0) > lastFree) { get(pl.maxY).free += st.freeFalls - lastFree; lastFree = st.freeFalls; }
       if (st.tops.length > nTops) { nTops = st.tops.length; tt.push(Math.round(t)); }
       if (step++ % 20) return;
@@ -76,7 +83,7 @@ const out = await page.evaluate(async ({ runs, skill, policy, cap, lives, seedBa
   const legs = level.legsOn();
   journey.useDetours(legs ? [] : null);
   const rows = B.map((g, b) => { const w = journey.woodAt(b * BAND + 1) || {}; return g && { ...g, m: b * BAND / 100, lv: journey.levelAt(b * BAND + 1), wood: w.key || 'above', n: w.n != null ? w.n : journey.lineAt(b * BAND + 1) }; });
-  return { rows, rooms: R.filter(Boolean), tops, topAt, topT, heights, firstLoss, times, ends, legs, due: legs ? level.legsAbout(12).tops.map((y) => Math.round(y / 100)) : Array.from({ length: 12 }, (_, i) => Math.round(journey.topAt(i) / 100)),
+  return { rows, rooms: R.filter(Boolean), games: G.filter(Boolean), tops, topAt, topT, heights, firstLoss, times, ends, legs, due: legs ? level.legsAbout(12).tops.map((y) => Math.round(y / 100)) : Array.from({ length: 12 }, (_, i) => Math.round(journey.topAt(i) / 100)),
     // (with the legs, what he comes to in order: a balcony of hers on the way, or the one a game of the witch's ends at)
     marks: legs ? ((A) => [...A.tops.map((y, i) => ({ y, i: i + 1 })), ...A.detours.filter((d) => d.game).map((d) => ({ y: d.y1, game: true }))].sort((a, b) => a.y - b.y))(level.legsAbout(12)) : null };
 }, { runs: +runsArg, skill, policy, cap: +capArg, lives: livesArg, seedBase: +seedArg, tune: process.env.TUNE ? JSON.parse(process.env.TUNE) : null });
@@ -126,6 +133,15 @@ for (let i = 0; i < 16; i++) {
   const got = out.topAt.filter((t) => t.length > i), mk = out.marks && out.marks[i];
   if (!got.length) break;
   console.log(`  ${(mk ? (mk.game ? 'game' : String(mk.i)) : String(i + 1)).padStart(4)}: ${String(Math.round(100 * got.length / runs)).padStart(3)} % of the runs, at ${med(got.map((t) => Math.round(t[i])))} m after ${med(out.topT.filter((t) => t.length > i).map((t) => t[i]))} s`);
+}
+// The witch's games, in the order a climb plays them: how hard each was cast (spells.js `harder`) and what it cost.
+if (out.games.length) {
+  console.log(`\nthe witch's games, in the order they are played (per game begun; \`came through\`: of those that began it):`);
+  for (const g of out.games) {
+    const n = g.began; if (!n) continue;
+    console.log(`  ${String(g.n).padStart(2)}  ${fmt(g.kinds, n, 2).padEnd(26)} hardness ${g.hard.toFixed(2)}  ${String(n).padStart(3)} begun  ${(g.secs / n).toFixed(0).padStart(3)} s  hits ${(g.hits / n).toFixed(2)}  lives lost ${(g.lost / n).toFixed(2)}  came through ${String(Math.round(100 * g.done / n)).padStart(3)} %${g.hits ? '  hit by: ' + fmt(g.by, n, 2) : ''}`);
+    if (n >= runs / 4 && g.lost / n > 1) verdict.push(`the witch's game number ${g.n} (${Object.keys(g.kinds).join(', ')}, hardness ${g.hard.toFixed(2)}) costs ${(g.lost / n).toFixed(2)} lives`);
+  }
 }
 const lost = out.firstLoss.filter((x) => x != null);
 console.log(`\nheight: median ${med(out.heights)} m (${Math.min(...out.heights)} to ${Math.max(...out.heights)}); time: median ${med(out.times)} s; first life lost at a median of ${lost.length ? med(lost) + ' m' : 'never'} (${lost.length} of ${runs} runs lost one); ends ${JSON.stringify(out.ends)}`);

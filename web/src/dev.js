@@ -80,6 +80,8 @@
 //                    stays a frog and climbs with his tongue up to her kiss, ?at=240&spell=frog; ?spell=son: her bubble floats
 //                    away with the prince and Lord Springalot climbs after it; ?spell=0: the endless tower without her
 //                    spells. Such a visit counts nothing in the stats
+//   ?hard=1          every one of her games cast at this hardness (spells.js `harder`: 0 as first met, 1 its table's, 1.5 the
+//                    most; in a climb each game is a quarter harder than the one before it): ?at=470&hard=1
 //   ?season=christmas  as at Christmas: the lawn and the title snowed in, and Christmas put up (art/xmas.js);
 //                    winter: the snow without the decorations; summer: neither, whatever the settings say
 //   ?tutorial=1      a first climb's hints pop up in the endless tower on this visit, all of them, whatever the device

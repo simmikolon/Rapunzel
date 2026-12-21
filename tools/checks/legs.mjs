@@ -389,7 +389,8 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   const r = await page.evaluate(async () => {
     const sim = await import('/dev/sim.js');
     const { legOf, legRow, heightAt, outAt, since } = await import('/src/journey.js');
-    const out = [], lanterns = [];
+    const { SPELLS, spellHarden } = await import('/src/spells.js');
+    const out = [], lanterns = [], games = [];
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 16, 29, 30, 37]) {
       const ev = []; let lastDoor = null, lastTop = null, lastVisit = null; const seenL = new Set();
       const s = sim.runOne({ seed, skill: 'good', policy: 'bold', cap: 3000, lives: 3, watch: (w) => {
@@ -397,7 +398,7 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
         if (L.doorIn && L.doorIn !== lastDoor) { lastDoor = L.doorIn; const g = legOf(L.doorIn.s); ev.push({ k: `door ${g.n}.${g.j}`, late: Math.round(L.doorIn.floorY - heightAt(L.doorIn.s * 9000 + 7500)) }); }
         if (L.top && L.top.end && L.top !== lastTop) {
           lastTop = L.top;
-          if (L.top.extra) ev.push({ k: `game ${L.top.i}`, late: 0 });
+          if (L.top.extra) { ev.push({ k: `game ${L.top.i}`, late: 0 }); games.push({ seed, n: L.games, kind: L.top.extra, hard: L.spellHard, speed: SPELLS.squirrel.hollow.speed[0], drift: SPELLS.fairy.catch.drift, frog: SPELLS.frog.crow }); }
           else { let first = 0; for (let k = 0; k < L.top.i; k++) first += legRow(k).out; ev.push({ k: `top ${L.top.i}`, late: Math.round(L.top.floorY - heightAt((first + legRow(L.top.i).out - 1) * 9000 + 7500)) }); }
         }
         if (L.visit && L.visit !== lastVisit) { lastVisit = L.visit; ev.push({ k: 'in', late: 0 }); }
@@ -408,7 +409,14 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
     }
     const want = [];
     for (let n = 0; n < 8; n++) { const row = legRow(n); if (row.game) want.push(`game ${n}`); for (let j = 1; j <= row.out; j++) { if (j === row.out) want.push(`top ${n}`); else if ((row.doors || []).includes(j)) want.push(`door ${n}.${j}`, 'in'); } }
-    return { out, want, lanterns };
+    // (and the games' numbers at a hardness, set by hand: spells.js spellHarden)
+    const KINDS = ['squirrel', 'son', 'frog', 'fairy'];
+    const read = () => ({ speed: SPELLS.squirrel.hollow.speed.slice(), gap: SPELLS.squirrel.hollow.gap.slice(), easy: SPELLS.squirrel.hollow.easy, sonGap: SPELLS.son.flight.gap.slice(), sonEasy: SPELLS.son.flight.easy,
+      web: SPELLS.son.flight.forms.web, frog: SPELLS.frog.crow, frogFrom: SPELLS.frog.crowFrom, drift: SPELLS.fairy.catch.drift, cloud: SPELLS.fairy.catch.cloud });
+    const at = (h) => { const got = KINDS.map((k) => spellHarden(k, h)); return { got, ...read() }; };
+    const H = SPELLS.harder, hand = { h0: at(0), half: at(0.5), h1: at(1), far: at(9), back: at(0) };
+    SPELLS.harder = null; spellHarden('squirrel', 1); hand.h1b = (SPELLS.harder = H, at(1)); SPELLS.harder = null; hand.off = at(1); SPELLS.harder = H;
+    return { out, want, lanterns, games, hand, harder: H };
   });
   const off = r.out.filter((x) => x.ev.some((e, i) => e.k !== r.want[i])).map((x) => ({ seed: x.seed, is: x.ev.map((e) => e.k).join(', ') }));
   const all = r.out.flatMap((x) => x.ev.filter((e) => /^door|^top/.test(e.k)).map((e) => ({ ...e, seed: x.seed })));
@@ -424,6 +432,21 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   const sections = r.out.reduce((a, x) => a + x.rooms + x.stretches, 0);
   check(`the lanterns in those climbs: ${rest.length} on rests' floors in about ${sections} sections, never two to a section; ${other.length} others, all standing still on a flock's floor`,
     rest.length > 60 && rest.length <= sections && Object.values(per).every((n) => n === 1) && other.every((l) => l.still && l.flock), { rest: rest.length, sections, twice: Object.entries(per).filter(([, n]) => n > 1).slice(0, 4), others: other.slice(0, 4) });
+  // The witch's games in those climbs, harder the higher they are cast (spells.js `harder`): each a step harder
+  // than the one before it in the climb, the first as it is first met, and the numbers are the table's.
+  const HD = r.harder, near = (a, b) => Math.abs(a - b) < 1e-6, G = r.games;
+  check(`the witch's games in those climbs: ${G.length} cast, the first as it is first met and each a quarter harder than the one before it (the squirrel 0, the son 0.25, the frog 0.5, the fairy 0.75), its numbers set as it is cast`,
+    G.length > 30 && G.every((g) => near(g.hard, Math.min(HD.most, HD.step * (g.n - 1))) && g.kind === ['squirrel', 'son', 'frog', 'fairy'][(g.n - 1) % 4]) && G.some((g) => g.n >= 4)
+      && G.filter((g) => g.kind === 'squirrel').every((g) => near(g.speed, Math.round(390 + 50 * g.hard))) && G.filter((g) => g.kind === 'fairy').every((g) => near(g.drift, Math.round(130 + 50 * g.hard))) && G.filter((g) => g.kind === 'frog').every((g) => near(g.frog, 0.2 + 0.2 * g.hard)),
+    { games: G.length, hardest: Math.max(...G.map((g) => g.hard)), off: G.filter((g) => !near(g.hard, Math.min(HD.most, HD.step * (g.n - 1)))).slice(0, 4) });
+  const hd = r.hand, same = (a, b) => JSON.stringify({ ...a, got: 0 }) === JSON.stringify({ ...b, got: 0 });
+  check('a game\'s numbers at a hardness, by hand: 0 is the game as it is, 1 the table\'s, half way between at 0.5 (whole numbers rounded), no further than `most`, back at 0 as they were, and as they were where the table is null',
+    hd.h0.speed[0] === 390 && hd.h0.easy === 4 && hd.h0.frogFrom === 5 && hd.h0.drift === 130 && near(hd.h0.web, 2.5)
+      && hd.h1.speed[0] === 440 && hd.h1.speed[1] === 520 && hd.h1.gap[0] === 370 && hd.h1.easy === 2 && hd.h1.sonGap[0] === 256 && hd.h1.sonEasy === 2 && near(hd.h1.web, 4) && near(hd.h1.frog, 0.4) && hd.h1.frogFrom === 3 && hd.h1.drift === 180 && near(hd.h1.cloud, 0.12)
+      && hd.half.speed[0] === 415 && hd.half.easy === 3 && hd.half.frogFrom === 4 && hd.half.drift === 155
+      && hd.far.got.every((h) => h === HD.most) && hd.far.speed[0] === 390 + 50 * HD.most && hd.far.easy === 1
+      && same(hd.back, hd.h0) && same(hd.h1b, hd.h1) && same(hd.off, hd.h0) && hd.off.got.every((h) => h === 0),
+    { h0: hd.h0, half: hd.half, h1: hd.h1, far: hd.far });
   await page.close();
 }
 

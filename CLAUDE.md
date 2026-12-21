@@ -136,7 +136,9 @@ which only copies the two folders together). The design document
   plays one at every balcony, and they take turns: the squirrel, the
   son, the frog, the fairy, the squirrel, and above the trees the frog
   and the fairy (`FLOW.legs.games`, `order`, `level.js` spellDue; with
-  `?legs=0` by `SPELLS.at`, on the table's rows marked `game`);
+  `?legs=0` by `SPELLS.at`, on the table's rows marked `game`), each
+  a quarter harder than the one before it in the climb
+  (`SPELLS.harder`, spellHarden);
   `frog`, he stays a frog, whose boost is his tongue, which pulls him
   up to the next row, a sub-stage of 180 m laid for it with lily
   pads, its weather rolled each time (rain, the golden hour, or the
@@ -252,7 +254,8 @@ which only copies the two folders together). The design document
   door, `?at=470` under her third balcony (the squirrel's spell);
   `?legs=0` the endless tower without its legs (the table alone, doors
   by chance beside the way),
-  `?spell=frog|son|fairy|squirrel|0`, `?rapunzel=0`; `?weather=`,
+  `?spell=frog|son|fairy|squirrel|0`, `?hard=1` (her games at a
+  hardness), `?rapunzel=0`; `?weather=`,
   `?season=christmas`, `?storm=8`; `?flow=0`, `?journey=0` the endless
   tower as it was; `?lives=1|5|inf`; `?who=lord`; `?dev=1` altitude,
   zone and the wall's recipe, `?wall=stone+ivy+...`; `?stages=1`,

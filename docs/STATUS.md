@@ -102,9 +102,9 @@ decision log under its date.
 
 - **Not merged: the table of levels, and the legs on it**
   (`gameplay/legs-and-doors`, 2026-12-17; it holds
-  `claude/youthful-faraday-7vrbc1`; the decision log has all). `journey.js` `JOURNEY.woods` and `from` say what
-  comes when. Level 1 cannot be lost
-  and has no boost (`world.js` freeFall, hasBoost). Simon's word,
+  `claude/youthful-faraday-7vrbc1`; the decision log has all).
+  `journey.js` `JOURNEY.woods` and `from` say what comes when.
+  Level 1 cannot be lost and has no boost (`world.js` freeFall, hasBoost). Simon's word,
   played: a landing gives no boost (`FLOW.refill` 0), nothing out of
   the picture holds him (`FALL_LINE.lip` 0). A level is a leg
   (`FLOW.legs`, a row's `door`): doors that cannot be passed, rooms
@@ -114,17 +114,18 @@ decision log under its date.
   (2026-12-21) and it was changed: one lantern to a section, on its
   rest's floor (`FLOW.lantern`); about twice the creatures in levels
   2 to 4 (`journey.js` `n`); a room as full as its level outside
-  (`FLOW.visit.crowd`). Measured (`tools/census.mjs`, three lives):
-  the cautious kid 483 m, no life lost in level 1, 95 % at her
-  second balcony; the good bold bot 2999 m in 12 minutes.
+  (`FLOW.visit.crowd`); and, his choice, the witch's games a quarter
+  harder each in a climb (`SPELLS.harder`, `?hard=1`). Measured
+  (`tools/census.mjs`, three lives): the cautious kid 483 m, no life
+  lost in level 1, 95 % at her second balcony; the good bold bot
+  about 2850 m in 12 minutes.
   Checks `levels.mjs`, `legs.mjs`; baselines set anew.
 - **The quiet start kept in the app** (2026-12-15,
-  `fix/quiet-start-after-story`): check the app's path too, the
-  story told (`?story=1`).
-- **The boost a quarter a landing, empty at the start**
-  (`gameplay/boost-quarter`), the build's line on the title; **the
-  game builds up slowly** (`gameplay/slow-build`; both 2026-12-15,
-  both replaced by the table).
+  `fix/quiet-start-after-story`): check the app's path too
+  (`?story=1`).
+- **The boost a quarter a landing** (`gameplay/boost-quarter`), the
+  build's line on the title; **the slow build**
+  (`gameplay/slow-build`; 2026-12-15, both replaced by the table).
 - **The imp's flask hits only on its way down** (2026-12-15,
   `gameplay/imp-flask`): `IMP.armed` 0.18 to 0.6 s, dull until then,
   glowing after.
@@ -179,11 +180,13 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   (347 m); a game at every balcony from her third, too many? **Built
   on his word of 2026-12-21, not played:** one lantern to a section
   (enough?), more creatures from her first balcony on (too many in
-  level 2?), rooms as full as their level. A good climb is about
-  3000 m again by the bots. `docs/plans/legs.md`. Do not call the start "prologue" to him.
+  level 2?), rooms as full as their level, the games harder (the
+  squirrel's second tree: too fast?). A good climb is a little
+  under 3000 m by the bots.
+  `docs/plans/legs.md`. Do not call the start "prologue" to him.
 - **`gameplay/endless-progression`** (2026-12-11, not merged, built
-  anew as the levels and the legs): only it has the games harder
-  with the height, great webs in the plain tower, three woods with
+  anew as the levels and the legs; its harder games taken over):
+  only it has great webs in the plain tower and three woods with
   their weather for certain. His to say whether to take one over.
 - **Not played since built**, Simon's to say after playing: the
   chain's "Boost full!" (the bots did not turn to heads: is it worth

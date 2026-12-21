@@ -60,6 +60,22 @@ export const SPELLS = {
   at: [null, null, 'squirrel', null, null, 'son', null, null, 'frog', null, 'fairy'],
   every: 1, order: ['frog', 'fairy'],
   magic: '#c9a0ff',    // the witch's colour (finale.js FINALE.magic)
+  // Harder the higher it is cast (Simon, 2026-12-11: within the mini-games the difficulty rises too, the further
+  // up one gets; built then on a branch that was never merged, and taken over on his word of 2026-12-21). What
+  // each has at hardness 1, its numbers below being hardness 0; in between and beyond, up to `most`, along the
+  // line through the two (spellHarden; level.js passTop asks). In legs (flow.js) a game is `step` harder than
+  // the one before it in the climb: the squirrel at her third balcony as it is first met, the son's flight a
+  // quarter, the frog a half, the fairy three quarters, the squirrel's second tree at 1, and above the trees up
+  // to `most`. A climb by the table (`at`) and a visit's wish (`?spell=`) are each game as it is first met;
+  // `hard`: a visit at a hardness of its own (dev, `?hard=1`). null: no game gets harder.
+  harder: {
+    step: 0.25, most: 1.5,
+    frog: { crow: 0.4, crowSpeed: [110, 160], crowFrom: 3 },
+    son: { crow: 0.4, 'flight.gap': [256, 208], 'flight.thorny': [0.45, 0.9], 'flight.easy': 2, 'flight.forms.web': 4 },
+    fairy: { crow: 0.4, 'catch.drift': 180, 'catch.cloud': 0.12 },      // (crows 0.5 at first, as on that branch: the bots took twice the hits at three quarters, all of them a crow's)
+    squirrel: { 'hollow.speed': [440, 520], 'hollow.gap': [370, 280], 'hollow.easy': 2 },
+  },
+  hard: null,
   son: {
     who: 'lord',       // who climbs (player.js FIGURES)
     trick: 'bubble',   // the trick of hers it follows from (finale.js TRICKS)
@@ -294,6 +310,8 @@ if (typeof location !== 'undefined') {      // (read here, as flow.js reads its 
   const m = /[?&]spell=([^&]*)/.exec(location.search);
   if (m && m[1] === '0') SPELLS.on = false;
   else if (m && SPELLS[m[1]] && SPELLS[m[1]].who) SPELLS.force = m[1];
+  const h = /[?&]hard=([0-9.]+)/.exec(location.search);
+  if (h) SPELLS.hard = +h[1];
 }
 
 // The spell that is cast at Rapunzel's balcony number `i` on the way (from 0), or null.
@@ -552,4 +570,22 @@ export function drawBubbled(g, art, x, y, t, k = 1) {
   g.blit(V.bubbleFill, x, y, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.2, tint: SPELLS.magic });
   g.blit(V.bubble, x, y, { sx: (1 + wob) * sc, sy: (1 - wob) * sc, alpha: 0.95, tint: '#e6d2ff', glow: 0.2 });
   if (knock && beat) g.blit(art.sign.sparkle, x + (left ? -1 : 1) * 118, y - 20, { alpha: 0.9, glow: 0.6 });
+}
+
+// A spell's numbers at a hardness (SPELLS.harder): set in SPELLS itself, from what they were when the game
+// started, so that whoever reads them (the plan, the player, the world, the simulator's bots) has the same.
+// 0 is the game as first met, and so is every game where the table is null. What it was set to comes back.
+const BASE = {};
+const walk = (o, path) => { const ks = path.split('.'), last = ks.pop(); for (const k of ks) o = o[k]; return [o, last]; };
+export function spellHarden(kind, h) {
+  const H = SPELLS.harder, T = H && H[kind], base = BASE[kind] || (BASE[kind] = {});
+  h = T ? Math.max(0, Math.min(H.most, h || 0)) : 0;
+  for (const path of Object.keys(T || base)) {
+    const [o, k] = walk(SPELLS[kind], path);
+    if (!(path in base)) base[path] = Array.isArray(o[k]) ? o[k].slice() : o[k];
+    const a = base[path], b = T ? T[path] : a, whole = Number.isInteger(a) && Number.isInteger(b);
+    const at = (x, y) => { const v = x + (y - x) * h; return whole ? Math.max(1, Math.round(v)) : v; };
+    o[k] = Array.isArray(a) ? a.map((x, i) => at(x, b[i])) : at(a, b);
+  }
+  return h;
 }

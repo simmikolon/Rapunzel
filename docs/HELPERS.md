@@ -95,7 +95,11 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   `?at=240&spell=squirrel` the fourth (the prince an acorn, the
   squirrel up its hollow tree; only where trees stand);
   `?spell=0` is the endless tower without her spells
-  (`web/src/spells.js`);
+  (`web/src/spells.js`); `?hard=1` casts every game at that
+  hardness (`SPELLS.harder`: 0 as first met, 1 the table's, up to
+  1.5; in a climb a game is a quarter harder than the one before
+  it): `?at=470&hard=1` is the squirrel's tree at 1,
+  `?at=240&spell=fairy&hard=1.5` the fairy's game at its hardest;
   `?room=greenhouse|kitchen|parlour|potions|observatory` makes every height inside
   that room (`web/src/rooms.js`; in the endless tower they come from 550 m
   on, in stages a theme names its room);
@@ -244,7 +248,9 @@ is, how many runs got there, the seconds, the metres climbed outside
 who and what is there for the first time; who, what he stands on, what
 he gets, who hit him. Then the rooms behind the doors by the level
 they are in (per room: seconds, metres, creatures to 100 m of room
-beside the level's own outside, hits, lives lost), her balconies (how
+beside the level's own outside, hits, lives lost), the witch's games
+in the order a climb plays them (which, how hard it was cast, seconds,
+hits and by whom, lives lost, how many came through), her balconies (how
 many runs reached each, at what height, after how many seconds), the
 median height and time,
 where the first life was lost, and what is off against its targets
@@ -252,7 +258,8 @@ where the first life was lost, and what is off against its targets
 beginner, `40 good bold 5000 3` a good player, `12 good bold 2000 inf`
 what is built whoever plays. `TUNE='{"journey":{"from":{"witch":
 108000}},"flow":{"refill":0.25},"fall":{"lip":24}}'` before it tries
-other numbers (`JOURNEY`, its `from`, `FLOW`, `FALL_LINE`).
+other numbers (`JOURNEY`, its `from`, `FLOW`, `FALL_LINE`, `SPELLS`:
+`{"spells":{"harder":null}}` is every game as first met).
 
 `node tools/firstclimb.mjs [runs] [skill] [policy] [seconds]` is the
 same for a first climb's hints (`web/src/tips.js`): the simulator's

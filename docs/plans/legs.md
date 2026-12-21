@@ -83,7 +83,9 @@ it. This page says how they lie now.
 
 40 climbs, three lives, the doors open. As it is since 2026-12-21
 (below: Simon played the first version); in brackets the first
-version of 2026-12-17.
+version of 2026-12-17. The good bots' numbers are of before the
+witch's games got harder: with that rule they are in the section
+below.
 
 - A cautious beginner (`tools/census.mjs 40 kid cautious 2000 3`):
   median 483 m (744 m), the first life lost at 174 m (226 m), no life
@@ -118,12 +120,35 @@ With these a good climb is about 3000 m again (his choice of
 2026-12-15), without a room or a game taken out: the question below
 is answered by the numbers, and his to confirm by playing.
 
+Asked the same day what to take over from `gameplay/
+endless-progression`, he chose the games that get harder (his rule
+of 2026-12-11). Built: a game is a quarter harder than the one
+before it in the climb (`spells.js` `SPELLS.harder`): the squirrel
+at her third balcony as first met, the son's flight 0.25, the frog
+0.5, the fairy 0.75, the squirrel's second tree 1, above the trees
+the frog 1.25 and the fairy 1.5, where it stays. What a game has at
+1: the frog more and faster crows, the son narrower gaps, more
+brambles and webs, the fairy more of his drift, fewer clouds and
+more crows, the squirrel faster with less room between the things
+in its way. By the bots (40 climbs, two sets of seeds): the good
+bold one 2687 and 3007 m (2999 and 3277 m without the rule), her
+seventh balcony reached by 30 % and 48 % (48 % and 50 %); the
+frog's and the fairy's games cost about half as many hits again, a
+life in one game in ten at the most, 96 % and more come through
+each; the beginner, who gets to the first game only, is not
+touched. The bots take no hit in the squirrel's tree at any
+hardness: only play says whether its second run is too fast.
+`?at=470&hard=1` is that tree at once.
+
 ## Open, Simon's to say
 
 - **How long a good climb is.** About 3000 m and 12 minutes by the
   bots now. If that is too short or too long after playing: the
   table's `n`, or a game at every second balcony only.
 - The first game at her third balcony or her second (above).
+- The games harder each time: is the step felt, and is the
+  squirrel's second tree (2995 m, 440 to 520 px/s) still fair?
+  `SPELLS.harder.step` 0.25 is the one number, `most` 1.5 the end.
 - One lantern to a section: enough where a level is three stretches
   of creatures and two rooms? The boost is earned on heads in
   between (`FLOW.chain`).
