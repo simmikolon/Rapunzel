@@ -54,7 +54,8 @@ machine has it (`lib.mjs`). Pictures go to `check-out/` (ignored by git;
 | `squirrel.mjs` | The witch's fourth spell, an acorn, and the squirrel in its hollow tree (`web/src/spells.js` SPELLS.squirrel; `hollow.js` Hollow; `level.js` planHollow, makeSpellRow; `player.js` FIGURES.squirrel, updateRunner, leapTo; `world.js` beginSpell, drawHollow, fairySpot, `walls`; `finale.js` ACORN, ACORN_LINES, acornTop, acornBack, squirrelRescue; `art/hollow.js`; `hud.js`; `web/dev/sim.js` leapUp), in the browser. The table: the squirrel at her second balcony (the son at her third, the frog at her fourth, the fairy at her sixth); forced (`?spell=squirrel`), it is cast where trees stand and at no balcony above them. The numbers: the squirrel is a runner, 96 px high, the shaft 384 px wide. The art: the squirrel on a wall, in a leap, on its haunches, the acorn he is (small and big), the nut. The plan built ahead on six seeds with the spell forced: cast at her first balcony, a balcony of its own after it; the tree 130 m at the least; what sits on its walls from the lowest: stag beetles first (four that sit still), a woodpecker not in the first eighth, resin not in the first quarter, never two woodpeckers or two patches of resin running; from a thing's top to the next one's underside 280 px at the least; three owls at the top, the first awake, one asleep; every thing has a wall to pass it on; rows of three acorns across the middle, one that is due in the window in which that leap is safe; two hearts at the most; nothing of the tower's in there. Then stepped by hand: the scene in which it is cast (her word, the acorn on the rail, the squirrel out of the trees, "Mine!", it has him, off the rail, down on the floor, the run for its tree) and the round after it: the squirrel at the foot of a wall, the picture lower, the HUD's word "leap", the card LEAP, the music's mood its own (`hollow`) and the tower's again after it; it runs up by itself and steering moves nothing; a press is the leap to the other wall, in 0.3 s, and it climbs on in it; a press at the leap's end is the next leap, one earlier is none; a side newly held is a leap, held on it is none; it cannot fall; a beetle costs a heart and throws it across, and nothing more for a moment; passed on the other wall it costs none; the woodpecker's hole is harmless, it knocks when the squirrel is near, then the beak is through and costs a heart; resin holds it, three presses tear it free, and left alone the woodpecker's beak comes; a leap through a row of acorns takes all three, a sun each; where a heart is missing the middle one of a heart's row is one; an owl awake hoots and makes for the wall the squirrel is on, the other wall the way past; an owl asleep stays where it is, and woken it stays too; the last heart: the good fairy's bubble waits in the shaft, the boost a leap out of it; at the top the picture goes over into light. The rescue: the squirrel over the rail with the acorn, Rapunzel sees the crown, holds out a nut, the trade, the prince, the squirrel off with its nut; the witch's trick there one of her five. Then the prince climbs again: all his hearts, no life, the picture as ever. A tap skips both scenes. `?spell=0`: none. A climb as it comes: a plain `?at=240` casts none at her first balcony, and `?at=600&reached=1` casts the squirrel's at her second, about 620 m, with the tree's own music. The simulator: the bots leap up the tree, the report names the squirrel, and as the game is they meet it at her second balcony (climbs from 560 m: the squirrel's and no frog's, every tree climbed). Pictures (`squirrel-*.png`). |
 | `waves.mjs` | The endless tower's waves (`web/src/flow.js` `wave`, `heap`; `level.js` wavePacing, waveGrow, flowAdmit, makeRow; `world.js` giveRest; `enemies.js` Witch). The plan built ahead to 2610 m on ten seeds, outside and inside, against the old rule (`wave` null) and against `more` 0: a stretch is an arc (few in its first 15 m, most between 45 m and 67 m, fewer at its end, nobody in its rest, as many in all as before); in a beginning only the stretch's lead stands, never two in a row, and the lead opens four stretches of five; above the line's end the peaks are higher and the beginnings are not; no ten metres with more than five (`heap`); the tower's first stretch has as few as it had; every rest has one floor across the width (two long branches, three clouds, two long ledges; the widest gap 100 px), in the rest's first row or the next where a gate stands, and a gift noted for it; no heart by chance in the rows while one is missing (with `hearts` true and by the old rule there are; the certain one at his last comes). The world stepped by hand: the gift is said as the floor comes into the picture and not before, a heart if he is missing one (taken, it heals), a lantern if not (it stays where it is; taken, it fills the boost); the floor above the trees and inside. The witch: she does not set out in a beginning, past the peak or in a rest and does on the rise; crossing or taking aim when he comes into a rest or a beginning she flies on without a dive (by the old rule she dives). A tower's stage and `?flow=0` have none of it. Pictures `waves_floor_heart.png`, `waves_floor_lantern.png`, `waves_floor_sky.png`, `waves_floor_inside.png`. |
 | `journey.mjs` | The endless tower's journey (`web/src/journey.js` JOURNEY, SCENE; `altitude.js` setScene; `level.js` zone, tierOf, debut; `world.js` journey, scene; `weather.js` frontAt; `towerwall.js`). The table: twelve woods of 90 m, a key and a name each, three chapters that end at Rapunzel's first three balconies (the last wood ends at her third) and the trees' end at her fourth; everybody who comes into the endless tower comes in with one wood, lives in none before it and does live in that one. The scene: a few leaves from the start, the deep forest with leaves and no fog, the misty wood with fog, the glade open; nothing jumps on the way up, and within a wood's climb nothing changes; above the woods the tower of old at a slower pace (birches from 1080 m, the trees' end at 1605 m, night at 2250 m); with no scene a height is what it was. The world: the journey in a round of the endless tower, none with `?journey=0`, `?flow=0`, in a tower's stage and in the opening story's tower. The plan built ahead on eight seeds to 1700 m: nobody below the wood he comes in with and nobody in a wood that does not name him, everybody met in his wood, no wood empty; balconies among the trees only in the two woods that say so; no cloud below 1480 m. A wood's own weather (600 seeds) and its own wall (80 seeds). The name said as he climbs into a wood, not at the round's start. The dark wood's span and depth. A picture of every wood (`NOSHOTS=1` leaves them out). About three minutes. |
-| `prologue.mjs` | The endless tower's prologue (`web/src/journey.js` `prologue`, `fromLawn`; `level.js` POWER_FROM, topDue; `spells.js` spellAt), the game builds up slowly: built ahead on 12 seeds (`?rapunzel=0`), below 270 m nobody, no power-up, no lantern, no door, only suns (and hearts); above it the first wood with the crow and the spider, lanterns, a power-up; the power-ups one at a time, none before its wood; the magpie a wood later, the apprentice two; the prologue's wall one recipe, nothing on it, no landmark. The table: the prologue's row under the woods, the woods from 270 m, nobody comes in in its three stretches; her balconies at 250, 520, 870, 1310, 1840 m, the trees' end at 1875 m; each of the witch's games one balcony later; the prologue's weather clear; `?prologue=0` all as it was. As the app starts, the opening story told first (the app tells it at every start): the round keeps its quiet start all the same (it did not until 2026-12-15, `journey.js` useLawn). Pictures in the prologue and the first wood. (Since it came, the checks of an element on the layout of before open with `?prologue=0`, and their simulator with `sim.html?prologue=0`: `journey`, `rapunzel`, `cast`, `waves`, `catch`, `frog`, `squirrel`, `spell`, `apprentice`, `christmas`, `gates`, `imp`, `magpie`, `pogo`, `visits`.) |
+| `levels.mjs` | The endless climb's table of levels (`web/src/journey.js` JOURNEY.woods, `from`; `level.js` tierOf, flowAdmit, pickPower, layTip; `world.js` hasBoost, freeFall, retry, giveTop; `towerwall.js` `without`). Built ahead on 12 seeds (`?rapunzel=0`): in the first level nobody, nothing to take but suns and hearts, no short, dry or stub branch; every creature not before the stretch it comes in at, no stretch with more than two never met before; every thing of `from` (lantern, the five power-ups, short and dry branches, stubs, the door, the magpie, the apprentice, the flock, the scissors) not under its height. The wall of a round: bare bricks in the first level, every skin, growth and fixture first where a row names it. A round begun plainly: the boost is not his and a landing fills none; a fall in the first level takes no life (the good fairy, "Try again!"); on her first balcony Rapunzel gives the boost. As the app starts (the opening story told first): the same. Pictures of the first three levels. How it plays is measured by `tools/census.mjs` (not a check: the bots, stretch by stretch, against its targets). About two minutes. |
+| `legs.mjs` | The endless tower's legs on the table of levels (`web/src/journey.js` the rows' `door`, legRow, legOf, outAt, heightAt, useDetours, `since`; `flow.js` `legs`; `level.js` legAt, makeRow `inRow`, legsAbout, topAbout, levelAbout, legGuess, startLegs, spellDue, planFrom; `world.js` onDoorEnd, atDoorEnd). The table (a level is a leg: no door in levels 1 and 2, one in level 3, two each in levels 4 to 7, above the table one more with every second leg up to five; rooms 60 to 150 m; a game of the witch's at every balcony from her third on) and where her balconies stand by it (76, 256, 489, 1066, 1682, 2318, 2995 m). The plan walked on five seeds through every door and over every balcony up to her ninth: each leg made of exactly what its row says, in order; a door over a rest's floor across the width, 270 px over it, nothing above, no row beyond, the picture kept with the floor; the room as long as its row says within a tenth, gentle in levels 3 and 4, dark from level 6 at the earliest, never the same twice running; out of it the next stretch's beginning, the table's next row, no door by chance; the climb outside going on from where it was after a game; the rows the table's without those marked `game`; the trees' end with her eighth balcony; the games in turn (squirrel, son, frog, fairy, squirrel, frog); her balconies within 4 % of topAbout; the HUD's line within 10 m. The world stepped by hand at the first door (`?at=336`): "To the door!" once, the picture staying, a fall a ride back up, the room's name, the next row's on the way out. A start at a height (`?at=1050`), `?legs=0` (the table alone: every row, her balconies by its `top`, the games by `SPELLS.at`), `?rapunzel=0`, a round begun inside, a tower's stage, and the app's start with the story told first (in legs, the boost not his yet). Twelve climbs of a good bot in the simulator: each made of exactly what the table says, no door and no balcony left out, none more than 25 m over its rest's beginning (a flock or a braid cut being built over a rest leaves it without a floor: `legOwed`). Pictures `legs_*.png`. About four minutes. The lanterns (`FLOW.lantern`): what a rest's floor gives, by hand, and in the twelve climbs none on the way and never two to a section. The witch's games harder the higher (`SPELLS.harder`): in the twelve climbs each game a quarter harder than the one before it and its numbers set as it is cast; by hand a game's numbers at 0, 0.5, 1, beyond `most`, back at 0, and with the table null. |
 | `imp.mjs` | The imp and his flasks (`web/src/enemies.js` Imp, Flask, `?spawn=imp`), the world stepped by hand: he sits at the trunk's end of a healthy branch, facing the room, and throws at nobody he does not see; under the cloak he sees nobody; the prince in his sight, he winds up and it is said what he does; after 0.55 s the flask leaves his hand, goes up over them both and comes down where the prince was within a second, and one who stayed is hit; he needs some seconds for the next; one who has moved is not hit, it bursts where he was, and there is only ever one in the air; on its way up it is harmless (one who bounces up through it is not hit), on its way down it hits; the boost's shield bursts a flask for nothing; touching him is a pinch; a pogo on his cap knocks him off his seat and so does the boost (three suns); above the trees he sits on the outer end of a sound balcony's rail and throws from there; and the rule: none on the forest floor, some in the deep forest, more at the windows, some above the trees, none inside, each alone on a sound seat. Pictures. |
 | `gingerbread.mjs` | The kitchen's gingerbread man (`web/src/enemies.js` Gingerbread, `?place=inside&room=kitchen&spawn=gingerbread`), the world stepped by hand: he stands on a healthy ledge and waves; the prince coming down toward his ledge, he takes fright and it is said what he is for, then runs for the ledge's free end and leaps off it, gone, and touching him is nothing; a pogo on his head makes crumbs of him and five suns that fly to the prince, and so does the boost (with the punch's three); under the cloak he sees nobody; and the rule: only in the kitchen, alone on a healthy ledge with room to run. It saves pictures. |
 | `snapper.mjs` | The greenhouse's snapping plant (`web/src/enemies.js` Snapper, `?place=inside&room=greenhouse&spawn=snapper`), the world stepped by hand: it stands in its pot on a healthy ledge; it keeps a beat (shut 1.7 s, it stirs 0.4 s, open 1.2 s) and it is said what it is; shut and stirring, coming down on it is a spring, higher than a pogo and no pogo counted, the first burped a sun and the next not; open, it bites whoever comes down on it; under the cloak nobody is bitten; the boost into an open one knocks it silly (three suns), shut and a spring for four seconds; and the rule: only in the greenhouse, alone on a healthy ledge, in the pillar's half of one that is not long. It saves pictures. |
@@ -74,3 +75,98 @@ see `CLAUDE.md`). A seed replays exactly, so two builds are compared on
 the same seeds; where a change sends runs down other paths (a door in the
 hall, say), one set of 120 runs is not enough and three sets (seed bases
 1, 1001 and 2001) are.
+
+## As of the table of levels (2026-12-15)
+
+The endless climb is built from one table of levels now
+(`web/src/journey.js`), and most element checks were written against
+the climb as it was: its heights, who stood where, the prologue. They
+were not brought up to date. Every check was run once on the branch
+and, where one failed, on `master` beside it (the same check from a
+worktree of `master`, its server on another port, `GAME_URL=`):
+
+- **Pass** (30): `atlas`, `bat`, `broom`, `chimney`, `cuckoo`, `edge`,
+  `endless`, `fairy`, `finale`, `gamecenter`, `gingerbread`, `guard`,
+  `hedgehog`, `lessons`, `origin`, `pogo`, `rooms`, `settings`, `snow`,
+  `sounds`, `splash`, `stages`, `starsprite`, `stats`, `story`,
+  `towers`, the three `treasury_*`, `witch`; and `levels` and
+  `identity.sh`, which are of the table.
+- **Fail on `master` just the same** (not of the table): `chain` (four
+  points, the chain's charges since the late climb), `gargoyle`,
+  `wisp` (its count), `music` (the scissors' mood), and parts of
+  `tips`, `spell`, `rocket` and `waves`.
+- **Fail for a rule changed on purpose:** `flow` (a death in the first
+  90 m ends no round any more: level 1 cannot be lost). `fallline`
+  failed for a rule that is gone again (what he bounced off last held
+  him, `FALL_LINE.last`); since then the lip under the edge is 0 and a
+  landing gives no boost (Simon, the same day), which the checks that
+  count a landing's charge or land at the very edge do not know yet:
+  not run again.
+- **Fail for the heights alone** (a creature's stretch, a balcony's
+  height, which spell at which balcony, where the trees end and night
+  falls): `apprentice`, `cast`, `catch`, `christmas` (night at
+  2400 m), `frog`, `gates`, `imp`, `journey`, `magpie`, `rapunzel`,
+  `rocket` (`?at=60` is under her first balcony now), `snapper` (5.4 to
+  100 m of its room, 5 allowed), `spell`, `squirrel`, `tips` (BOOST is
+  asked at her first balcony, not on the lawn), `visits`, `waves`.
+- `controls` failed once under load (tilt refused) and passes alone.
+
+With the legs laid on the table (2026-12-17, `gameplay/legs-and-doors`)
+every check was run once more, two at a time: the same pass and the
+same fail as listed above, each for what is said there (`catch`,
+`frog`, `rocket` and `spell` stop with an error of their own script at
+a height that is no longer what they expect). `legs.mjs`, `levels.mjs`
+and `identity.sh` pass. `lessons` failed at the ring about the crow
+(known, often). `legs.mjs` failed once in four runs then: at the
+door's floor the prince was through the door within the five seconds
+he is to bounce there. Explained on 2026-12-21: the check set him down
+at the row's height, which is 2 to 8 px under the floor's ledge, so he
+fell through the floor, and what he met below (a spring, a lantern)
+was chance. He is set down on the ledge now, and no power-up lies
+about.
+
+On 2026-12-21 (one lantern to a section, more creatures, rooms as
+full as their level): `legs.mjs` holds the lanterns' rule (by hand: a
+rest's floor gives a lantern whatever his hearts and a heart beside it
+if one is missing, a room's floor half way no lantern; in twelve
+climbs of a bot: none on the way, never two to a section, one more
+only on a flock's floor) and the first rooms' easing as it is now
+(built gentler, as many in them as in any). `tools/census.mjs` counts
+the rooms by level and says where a level's rooms are not about as
+full as its climb outside. `legs.mjs` and `levels.mjs` pass, the
+baselines of `identity.sh` are set anew (all five: a round begun
+inside has the lanterns' rule too). Run again and passing, two at a
+time: endless, fairy, pogo, edge, rooms, stats, gamecenter, hedgehog,
+bat, guard, witch, snow, treasury_camera, treasury_exit, towers,
+stages, finale, controls, broom, cuckoo, gingerbread, starsprite,
+chimney, story, settings, splash. Not run again: those that failed
+before for the heights (`waves`, `flow`, `cast`, `journey`, `visits`
+and the others listed above); they count lanterns or creatures at a
+height and will fail for these numbers too.
+
+Bring one up to date when its element is touched; until then
+`levels.mjs`, `tools/census.mjs` and `tools/firstclimb.mjs` are the
+measure of the climb. Run them two at a time at the most: a headless
+browser with software WebGL takes two cores, and fifty at once time
+out at the page's load.
+
+On 2026-12-21, later (the witch's games harder the higher they are
+cast, `SPELLS.harder`): `legs.mjs` (35 points) and `levels.mjs` pass.
+Two baselines of `identity.sh` are set anew, `outside_good` and
+`outside_sky`: a good run by one life meets the son's flight at 0.25
+and the frog at 0.5, and a climb begun at 2800 m has the games below
+it counted (`level.js` startLegs), so the fairy's up there is cast at
+1.5; the other three are as they were. The games' own checks
+(`squirrel`, `catch`, `frog`, `spell`, `rocket`) ask for their game
+by `?spell=`, which is every game as first met: the rule does not
+reach them, and they were not run again (they stop at a height of
+old, as said above). `tools/census.mjs` counts the witch's games one
+by one.
+
+On 2026-12-21, in the evening (half as many creatures again, the
+witch from 370 m): `legs.mjs` failed one point once, a window guard
+over a door's floor, which was the game's fault and is mended
+(`level.js` spawnGrabber); it and `levels.mjs` pass. All five
+baselines of `identity.sh` set anew.
+Denser once more that evening: `legs.mjs` and `levels.mjs` pass, all
+five baselines set anew again.

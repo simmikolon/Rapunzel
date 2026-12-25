@@ -11,11 +11,9 @@ it stood until 2026-12-14, with every merge told at length, is
 into `master`: two or three lines under "On master", and the "Open"
 points moved.
 
-As of 2026-12-15, `master` at "Merge fix/quiet-start-after-story"
-(after "Merge gameplay/boost-quarter" and "Merge gameplay/slow-build",
-merged together at Simon's word, though he saw many faults on the
-phone that are not yet named: the next chat starts by listing them;
-before them "Merge gameplay/imp-flask").
+As of 2026-12-25, `master` at "Merge gameplay/legs-and-doors": the
+table of levels (`claude/youthful-faraday-7vrbc1`) and the legs laid
+on it are live.
 
 ## The game
 
@@ -23,29 +21,37 @@ Sir Bouncealot, a prince on a pogo stick, climbs Rapunzel's tower by her
 braid: he bounces by himself, the player steers and boosts. Three
 hearts, enemies to stomp or dodge, power-ups in soap bubbles, suns to
 collect. The game is the endless climb, and it is the one mode. It
-starts on the lawn, quiet up to Rapunzel's first balcony (270 m: nobody,
-no power-up, no lantern, one wall); a stretch of it is a wave (a quiet beginning, a
-peak, a rest with a floor and a gift); above the quiet start 1080 m are a journey
-through twelve woods of 90 m, each with its own light, trees, creatures
-and weather, in three chapters that end at Rapunzel's first three
-balconies, and above them come the birches, the trees' end at 1875 m,
-the evening and the night sky; a door in the wall leads into a room,
-one of ten, which ends with a door out (the doors are always open); and
-Rapunzel's balcony comes on the way again and again,
-further apart each time: she fills his hearts and gives a life, the
-witch gets him off it and makes the tower higher, and he climbs on.
-At four of the first six her trick does not wear off, and a
-sub-stage of its own leads up to a balcony of Rapunzel's: at
-her second the witch makes an acorn of him, and a squirrel snatches
-him and carries him up the inside of its hollow tree, a leap from
-wall to wall at a tap, until Rapunzel trades a nut for him; at her
-third, the last among the trees, his son Lord Springalot flies on
-his rocket through the forest's boughs after the bubble that floats
-away with the prince; at her fourth, the first above the trees, the
-prince climbs as a frog, whose boost is his tongue, up to her kiss;
-at her sixth, under the night sky, he bounces on asleep and the
-player steers the good fairy under him with a cushion, catch after
-catch, until Rapunzel tickles him awake.
+builds up level by level, a level ending at Rapunzel's balcony
+(`web/src/journey.js`, one table): the first, the lawn to 75 m, is
+the steering's (nobody, suns only, bare bricks, bare trunks, no
+boost, and a fall costs no life); on her first balcony she gives
+the boost (a landing gives none back: a lantern fills it, one to a
+section, on its rest's floor; she does, the good fairy, and a head
+pays), and from there every stretch of 90 m brings one new
+creature and one new thing (the crow, the spider, the squirrel, the
+magpie and the witch, the bat, a door, the wisp, the hedgehog, the
+imp, the flock, the window guard, the gargoyle, the guard), the
+wall's materials and the forest's air one at a time: seven levels
+in the forest up to about 3000 m, then the birches, the trees' end at
+about 3900 m, the evening and the night sky. A stretch is a wave (a
+quiet beginning, a peak, a rest with a floor and a gift). A level is
+a leg: from level 3 on a door stands over a rest's floor and cannot
+be passed (one in level 3, at 347 m, two a level from level 4, more
+above the forest); it leads into a room, one of ten, which ends with
+a door out, and what is inside comes on top, the climb outside
+waiting meanwhile. At her balcony she fills his hearts and gives a
+life, the witch gets him off it and makes the tower higher, and he
+climbs on. From her third balcony on (489 m) the witch's trick does
+not wear off, and a sub-stage of its own leads up to a balcony of
+Rapunzel's, four games in turn: she makes an acorn of him, and a
+squirrel snatches him and carries him up the inside of its hollow
+tree, a leap from wall to wall at a tap, until Rapunzel trades a nut
+for him; his son Lord Springalot flies on his rocket through the
+forest's boughs after the bubble that floats away with the prince;
+the prince climbs as a frog, whose boost is his tongue, up to her
+kiss; he bounces on asleep and the player steers the good fairy
+under him with a cushion, catch after catch, until Rapunzel tickles
+him awake.
 Three lives: a fall or a last heart costs one, and the good fairy, Lady
 Sparkalot, brings him back in a bubble, time standing still until he
 boosts. The endless tower has rules of its own for flow (who is met when
@@ -93,58 +99,54 @@ the sandbox, `docs/plans/game-center.md`),
 One line each; the whole entry is in `docs/STATUS-archive.md` and the
 decision log under its date.
 
+- **The table of levels, and the legs on it** (merged 2026-12-25,
+  `gameplay/legs-and-doors`, built 2026-12-17; it holds
+  `claude/youthful-faraday-7vrbc1`; all in the decision log).
+  `journey.js` `JOURNEY.woods` and `from` say what comes when.
+  Level 1 cannot be lost and has no boost (`world.js` freeFall, hasBoost). Simon's word,
+  played: a landing gives no boost (`FLOW.refill` 0), nothing out of
+  the picture holds him (`FALL_LINE.lip` 0). A level is a leg
+  (`FLOW.legs`, a row's `door`): doors that cannot be passed, rooms
+  and the witch's games (one at every balcony from her third) on
+  top of the table (`outAt`), a climb's first rooms gentler
+  (`ease`); `?legs=0` is the table alone. Simon played it
+  (2026-12-21) and it was changed: one lantern to a section, on its
+  rest's floor (`FLOW.lantern`); creatures to 100 m (`journey.js` `n`)
+  raised three times, 14 by 700 m now, the witch from 370 m; a room as full as its level outside
+  (`FLOW.visit.crowd`); and, his choice, the witch's games a quarter
+  harder each in a climb (`SPELLS.harder`, `?hard=1`). Measured
+  (`tools/census.mjs`, three lives): the cautious kid 464 m, no life
+  lost in level 1, 93 % at her second balcony; the good bold bot
+  about 2300 m in 9 minutes.
 - **The quiet start kept in the app** (2026-12-15,
-  `fix/quiet-start-after-story`): the quiet start's height was one
-  value the opening story's world (told at every start in the app)
-  set to none; each world keeps its own now (`journey.js` useLawn).
-  Never seen with `?story=0`: check the app's path, the story told.
-- **The boost a quarter a landing, empty at the start** (2026-12-15,
-  `gameplay/boost-quarter`): `FLOW.refill` 0.25 to 3000 m, 0.15 at
-  4000 m; `FLOW.startBoost` 0. Good bold median 3123 m, kids 421 m
-  (first life lost at 51 m). And the build's line at the title's foot
-  (`web/src/build.js`, `tools/stamp_build.sh`, called by `ios_run.sh`).
-- **The game builds up slowly** (2026-12-15, `gameplay/slow-build`):
-  nothing up to her first balcony (`JOURNEY.prologue` 270 m), the
-  journey moved up by it, the power-ups one a wood (`POWER_FROM`),
-  her balconies 250, 520, 870, 1310, 1840 m, each witch's game one
-  balcony later; `?prologue=0` as it was. Element checks on the old
-  layout open with `?prologue=0`.
+  `fix/quiet-start-after-story`): check the app's path too
+  (`?story=1`).
+- **The boost a quarter a landing** (`gameplay/boost-quarter`), **the
+  slow build** (`gameplay/slow-build`; 2026-12-15, both replaced by
+  the table).
 - **The imp's flask hits only on its way down** (2026-12-15,
   `gameplay/imp-flask`): `IMP.armed` 0.18 to 0.6 s, dull until then,
-  glowing after; most hits had been the prince bouncing up into a
-  flask passing over him. Good bold bots 30 % to 18 % of flasks hit.
+  glowing after.
 - **A first climb tells all its cards, and FALLING? BOOST!**
   (2026-12-15, `element/hints-complete`, B4): a fifth card at the
-  first fall with a charge and nothing under him; a crow and a
-  squirrel laid while BOOST THROUGH and BOUNCE ON are due (`TIPS.lay`,
-  `level.js` layTip). All four told in 36 to 37 of 40 first climbs of
-  the beginner's bot (21 before). `?tutorial=1`.
-- **The late climb: the boost scarce, chains of heads pay it back**
-  (2026-12-15, `gameplay/late-climb`): a landing's charge 0.5 to
-  500 m, 0.3 at 3000 m, 0.15 at 4000 m (`FLOW.refill`); a pogo 0.5,
-  from the second link 1 more, the third link fills the boost ("Chain
-  x3 Boost full!"), a boost-punch pays nothing back (`FLOW.chain`);
-  beyond her sixth balcony a game at each, the frog's and the fairy's
-  in turn (`SPELLS`). Good bold median 3402 to about 2950 m, the kids
-  as before.
+  first fall with a charge; a crow and a squirrel laid while BOOST
+  THROUGH and BOUNCE ON are due (`TIPS.lay`). `?tutorial=1`.
+- **The late climb: chains of heads pay the boost back**
+  (2026-12-15, `gameplay/late-climb`): a pogo 0.5, from the second
+  link 1 more, the third link fills the boost ("Chain x3 Boost
+  full!"), a boost-punch pays nothing back (`FLOW.chain`).
 
 - **Game Center** (2026-12-14, `element/game-center`, B1): two
-  leaderboards and fifteen achievements, worked out from the save and
-  the stats (`gamecenter.js`; the shell `ios/App/GameCenter.swift`;
-  bridge `gc.score`, `gc.achieve`, `gc.open`), a golden cup on the
-  stats' screen in the app; the IDs, names and images
-  (`docs/gamecenter/achievements/`, `tools/achievements.mjs`) in
-  `docs/plans/game-center.md`. A browser unchanged (`identity.sh`).
+  leaderboards and fifteen achievements from the save and the stats
+  (`gamecenter.js`; the shell `ios/App/GameCenter.swift`), a golden
+  cup on the stats' screen; `docs/plans/game-center.md`.
 - **What is out of the picture does not hold him** (2026-12-14,
   `gameplay/fall-line`, A11): only a lip of 24 px under the picture's
-  edge still holds him (`config.js` FALL_LINE); the baselines set anew
-  (outside good 1403 to 1323 m median). Open: a bounce in place now
-  takes what he left out of the picture, so coming back down on it is
-  a fall (Simon's to decide; `spell.mjs` and `tips.mjs` fail for it).
+  edge still holds him (`config.js` FALL_LINE). A bounce in place
+  takes what he left out of the picture: see "Open".
 - **At most three lives, a life from Rapunzel only for full hearts**
   (2026-12-14, `gameplay/three-lives`, A10): `FLOW.top.lives` 3,
   `full`; with a heart missing she fills his hearts and nothing more.
-  Good bold at the cap 39 then 28 of 40 runs to 3000 m.
 - 2026-12-10 to 14 (in `docs/STATUS-archive.md`): the way to 1.0
   planned, the squirrel's hollow tree, the fairy's catch, the son's
   flight.
@@ -168,15 +170,27 @@ decision log under its date.
 Beyond the plan for 1.0 (above). Each point's whole text is in
 `docs/STATUS-archive.md`, "Open", under the same name.
 
-- **Simon saw many faults on the phone after the three merges of the
-  afternoon** (slow-build, boost-quarter, the fix), not yet named:
-  ask him for the list first. Of the slow build he asked: the game
-  starts with nothing and scales up after each of her balconies (built
-  as a step a wood of 90 m: his to decide whether by balconies).
-  Do not call it "prologue" to him: it is the game's start.
+- **The table of levels and the legs are Simon's to play**: is
+  level 1 short enough and is "no boost yet" clear; the
+  scene at her first balcony (three flames, "The boost is yours!");
+  is one new thing a stretch the right pace; the wall and the trunks
+  bare at first; does the door over the floor read as the way on
+  (347 m); a game at every balcony from her third, too many? **Built
+  on his word of 2026-12-21, not played:** one lantern to a section
+  (enough?), more creatures (after his second round to 1000 m,
+  "too few, dull": raised twice more; enough now, too many?
+  From level 5 on the rolls, not the table, cap them at 12 to 15),
+  rooms as full as their level, the games harder (the squirrel's
+  second tree too fast?). A good climb is about
+  2300 m by the bots, not 3000 m: the table's `n` is the number.
+  `docs/plans/legs.md`. Do not call the start "prologue" to him.
+- **`gameplay/endless-progression`** (2026-12-11, not merged, built
+  anew as the levels and the legs; its harder games taken over):
+  only it has great webs in the plain tower and three woods with
+  their weather for certain. His to say whether to take one over.
 - **Not played since built**, Simon's to say after playing: the
-  scarce boost above 500 m and the chain's "Boost full!" (the bots did
-  not turn to heads: is it worth going for?); the fall card's moment
+  chain's "Boost full!" (the bots did not turn to heads: is it worth
+  going for?); the fall card's moment
   and the laid crow and squirrel (pushed on him?); the flask's glow as
   it turns, and bouncing up through it unhurt; the
   squirrel's faster pace and its music; the fairy's game with the
@@ -184,46 +198,43 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   scene's words and place; the hints (time standing still three
   times, the cards' words); the rooms (inhabited enough, length);
   Rapunzel on the way (a life only for full hearts now: is it clear
-  on the phone why there was none?); the fall line (beginners fall
-  much more: the cautious kid 575 to 393 m); the waves (a heart at every rest).
+  on the phone why there was none?); the waves (a heart at every
+  rest).
 - **Known and left:** the frog, the son and the fairy have no music
   of their own; the stats count the four spells' games and the most
   in a climb (for Game Center) but do not show them;
-  beyond her sixth balcony only the frog, at every third; the sky
-  above 1605 m short on variety; the son only where trees stand; the
+  above the trees only the frog and the fairy, in turn; the sky
+  above the trees short on variety; the son only where trees stand; the
   weather's sky by day darker than its table means (kept on
   purpose); the gift's row can lie over the roof's flag; the good
   fairy's bubble cut by a few px at the cushion's edge.
-- **The towers** (out of the menu, out of 1.0): old rules, tuning put
-  off, the stars' rule and what reaching her gives undecided.
+- **The towers** (out of the menu, out of 1.0): old rules, tuning
+  put off.
 - **The simulator does not know the wind:** storms are not in any
   number; to switch on in `web/dev/sim.js` and measure.
 - **Performance:** the sprites' canvases are 89 MB at the start, the
   budget raised to 100 MB on purpose (`atlas.mjs`); to slim (draw at
   art size from the start); only the iPhone Air was played and
   measured.
-- **The fall line's bounce in place** (`gameplay/fall-line`, open):
-  a bounce (648 px) lifts the picture past what he bounced off
-  (`CAMERA_PLAYER_OFFSET` 520 px), so coming back down on it is a
-  fall now; the son waiting on his floor for the bubble falls through
-  it (`spell.mjs`), and `tips.mjs` fails at BOOST. Simon's to decide.
-- **`tips.mjs` "asked for three times in vain"** fails since the fall
-  line (on `master` before these merges too, with two more).
+- **The fall line is Simon's rule** (2026-12-15, played): what is
+  out of the picture holds nobody, the thing he just left included;
+  do not soften it again.
+- **The element checks are of the climb as it was** (heights):
+  not brought up to date; `tools/checks/README.md` says which fail
+  for what.
 - **Checks that fail without a fault being known:** `wisp.mjs` at its
   count (every run); `lessons.mjs` at the ring about the crow (often);
-  `magpie.mjs` by her nest (now and then); `rapunzel.mjs` at a lantern
-  above her balcony before the tower grows (now and then: a real
-  fault in the picture, A9 of the plan); `stages.mjs`, `tips.mjs`,
-  `gates.mjs`, `catch.mjs` by chance at times, passing alone. The
-  checks that build the tower ahead of a prince who is not there open
-  the game with `?rapunzel=0`.
+  `magpie.mjs` by her nest, `rapunzel.mjs` at a lantern above her
+  balcony (A9 of the plan), `stages.mjs`, `tips.mjs`, `gates.mjs`,
+  `catch.mjs` now and then. A check that builds the tower ahead of a
+  prince who is not there opens the game with `?rapunzel=0`.
 - **Smaller things:** the dark wood too dark for a round; the braid
   plaited (`element/braid`, not merged, Simon liked it less); the
-  stats cannot be set back; the music's and sounds' levels a first
-  setting, heard by Simon in part; Christmas's sprites per frame not
-  read on a phone; Lord Springalot not choosable; the chimney's
-  figure to be somebody else; the landing page's tower without its
-  foot; the worn look not on balconies, windows and gates.
+  stats cannot be set back; the sounds' levels a first setting;
+  Christmas's sprites per frame not read on a phone; Lord Springalot
+  not choosable; the chimney's figure to be somebody else; the
+  landing page's tower without its foot; the worn look not on
+  balconies, windows and gates.
 - **Ideas noted:** a life for every 100 suns; wild geese as a chain's
   staircase in the sky; his best height as a band on the wall; a
   life won back; more games for the witch's spells

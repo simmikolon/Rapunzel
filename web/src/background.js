@@ -10,7 +10,7 @@ import { TOWER_AREAS, ROSES, COURSE, FOOT } from './art/tower.js';
 import { TowerPlan, stageWall, stageRecipe, forcedWall } from './towerwall.js';
 import { RNG, invLerp, smoothstep, lerp, mixHex, TAU, approach, clamp } from './util.js';
 import { PAL as C } from './palette.js';
-import { forestAlpha, cloudAlpha, nightAlpha, deepForestAmount, hash, treeStyleAt, TREELINE_Y, treeline, sceneY, worldY, cloudAmount, lanternAmount } from './altitude.js';
+import { forestAlpha, cloudAlpha, nightAlpha, deepForestAmount, hash, treeStyleAt, dressAmount, TREELINE_Y, treeline, sceneY, worldY, cloudAmount, lanternAmount } from './altitude.js';
 import { TRUNK_W } from './art/tiles.js';
 import { TREE_FOOT } from './art/trees.js';
 import { Atmosphere } from './atmosphere.js';
@@ -833,13 +833,15 @@ export class Background {
   // Hashed overlays per tile and side: moss, cracks, holes, fungus shelves,
   // lichen, burls on the inner edge; the mix and count come from the style.
   drawTrunkOverlays(g, cam, k, styleIndex, sy) {
-    const style = this.art.trees.styles[styleIndex], O = this.art.trees.overlays;
+    const style = this.art.trees.styles[styleIndex], O = this.art.trees.overlays, dress = dressAmount(k * TILE_H);
+    if (dress <= 0) return;
     const total = style.overlays.reduce((a, o) => a + o[1], 0);
     for (const side of ['L', 'R']) {
       const seed = hash(k * 29 + (side === 'L' ? 3 : 4));
       const n = style.perTile[0] + (seed % (style.perTile[1] - style.perTile[0] + 1));
       for (let i = 0; i < n; i++) {
         const h = hash(seed + i * 101);
+        if (dress < 1 && (hash(h + 17) % 100) >= dress * 100) continue;      // (a wood whose trunks are barer, altitude.js dressAmount)
         let pick = h % total, kind = style.overlays[0][0];
         for (const [name, wgt] of style.overlays) { if (pick < wgt) { kind = name; break; } pick -= wgt; }
         const inset = 14 + (hash(h + 7) % 64);                      // px from the screen edge, inside the trunk
@@ -866,7 +868,7 @@ export class Background {
         const seed = hash(j * 37 + (side === 'L' ? 11 : 12));
         const startY = j * slotTiles * TILE_H + (seed % 300);
         const style = this.art.trees.styles[treeStyleAt(startY).a];
-        if (!style.vines.length || (seed % 100) >= style.vineChance * 100) continue;
+        if (!style.vines.length || (seed % 100) >= style.vineChance * 100 * dressAmount(startY)) continue;
         const len = TILE_H * (3 + (hash(seed + 1) % 5));
         const endY = Math.min(startY + len, treeline() - TILE_H);
         if (endY <= startY) continue;
@@ -908,7 +910,7 @@ export class Background {
       if (style.lianas <= 0) continue;
       for (const side of ['L', 'R']) {
         const seed = hash(k * 41 + (side === 'L' ? 5 : 6));
-        if ((seed % 100) >= style.lianas * 100) continue;
+        if ((seed % 100) >= style.lianas * 100 * dressAmount(k * TILE_H)) continue;
         const moss = style.name === 'giant' && (hash(seed + 9) % 2 === 0);
         const x0 = (side === 'L' ? TRUNK_W - 4 - (seed % 10) : W - TRUNK_W + 4 + (seed % 10)) + cam.ox;
         const y0 = k * TILE_H + (hash(seed + 2) % TILE_H);

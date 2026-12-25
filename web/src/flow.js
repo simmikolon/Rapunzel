@@ -66,7 +66,7 @@ export const FLOW = {
   on: true,
   // the budget: creatures to 100 m of climb. At the foot (the lawn outside, the hall inside: each as gentle as it
   // was), more with every 100 m, and the most there are.
-  base: { outside: 3, inside: 1.5 }, per100: 1.15, most: 16,
+  base: { outside: 3, inside: 1.5 }, per100: 1.15, most: 19,
   // a stretch as an arc (level.js wavePacing, flowAdmit, makeRow; world.js giveRest). Its first `intro` px are the
   // quiet beginning: the budget is `calm` of the peak's, only the stretch's lead stands, one in a row at the most,
   // and the first of them for certain (the witch and her apprentice keep away; where the lead is one who stands
@@ -93,7 +93,9 @@ export const FLOW = {
   // `heap`: with so many standing in the last ten metres nobody more does (a room's own neither): a peak high
   // up has two in a row, and not three such rows running (below the line's end no ten metres have more than
   // four anyway; 0: no guard).
-  hold: [1.25, 2.2], holdTop: 60000, heap: 5,
+  // (On the tower's journey, journey.js, the line is its table's, a number to a stretch, and what can be saved up
+  // goes by the line: the least where it is at `holdLine`'s first or under it, the most at its second.)
+  hold: [1.25, 2.2], holdTop: 60000, holdLine: [3, 10], heap: 5,
   // rooms behind the doors (level.js enterVisit, pickVisit, makeRow; world.js switchPlace, onVisitEnd). Whoever
   // comes in by a door from outside is in a room: one of `themes` (level.js VISITS says what each is), drawn from
   // a shuffled bag, so that none comes again before all have been (below `gentleTo` px only the `gentle` ones;
@@ -123,6 +125,7 @@ export const FLOW = {
   visit: {
     min: 8000, doorGap: 270, shown: 110, late: 2500, vault: 0.35,
     arc: { len: [8000, 17000], two: 12000, intro: 1000, calm: 0.6, hush: 500 }, base: 3,
+    crowd: [[6, 0.9], [8, 1.25], [11, 1.4]],
     themes: ['hall', 'guards', 'library', 'belfry', 'dark', 'greenhouse', 'kitchen', 'parlour', 'potions', 'observatory'],
     gentle: ['hall', 'library', 'kitchen', 'greenhouse'], gentleTo: 40000,
     darkFrom: 50000, darkMost: 9000, lit: 1200,
@@ -136,7 +139,7 @@ export const FLOW = {
     inside: [['bat', 'web'], ['guard', 'grabber'], ['ghost', 'cat']],
   },
   witchFrom: 18000,           // the witch's first dive is due from here (px): the second stretch has the squirrel and the bat to itself
-  witchCalm: 1,               // she sets out only while no more creatures than this are in the picture
+  witchCalm: 3,               // she sets out only while no more creatures than this are in the picture (1 until the rows were as full as they are since 2026-12-21: she would hardly have set out)
   crow: { edge: 78, most: 270 },        // where it turns, px inside the picture's edge; px/s at the most
   grabber: { windup: 0.75, level: 0.55 },      // seconds his pike is levelled before the thrust, and how far down it comes meanwhile (0 to 1)
   // the witch on her broom (enemies.js Witch): until she dives she keeps `keep` px above his feet (she follows
@@ -185,9 +188,27 @@ export const FLOW = {
   // it, as it was), less and less from there; past the last point its charge
   // (Then Simon, 2026-12-15, before playing it: a quarter of a charge from the start, `refill` 0.25 up to 3000 m and
   // as it was beyond, down to 0.15 at 4000 m; and a round begins with the boost empty, `startBoost`.)
-  refill: [[300000, 0.25], [400000, 0.15]],
+  // (And with the climb as a table of levels, journey.js, 2026-12-15: scarce a thousand metres sooner, 0.25 up
+  // to 2000 m, where the forest's levels end, and 0.15 from 3000 m. The levels below cost a good climb next to
+  // nothing, so it came 700 m further, 3100 to 3850 m; with this the bold good bot's median is back near 3500 m.
+  // On the tower's journey the boost is not his in the first level at all: world.js hasBoost.)
+  // (And Simon, 2026-12-15, having played that: a landing gives back nothing at all. With a quarter at every
+  // landing the boost was there all the time, and that made the climb easy. The boost is what is collected: a
+  // lantern fills it, Rapunzel does at her balcony, the good fairy when she brings him back, and a head pays
+  // as before, `chain`. [[200000, 0.25], [300000, 0.15]] was the number before.)
+  refill: 0,
+  // the lanterns (Simon, 2026-12-21, played: too many lay about, about four to a stretch and each a full boost, and
+  // the boost makes the game unfair in the player's favour; one to a section at the most, a section being what
+  // lies between two doors or balconies). `rows`: how likely a lantern in a row is against its tier's chance (0:
+  // none on the way; 1: as it was, level.js TIERS). `rest`: the one there is stands on the rest's floor, whatever
+  // his hearts, and a heart beside it if he is missing one (false: a heart or else a lantern, as it was); in a
+  // room only on its last floor, under the door out (a long room's floor half way has a heart or nothing). So he
+  // comes through a door with a boost and has to make it last, or earn more on heads (`chain`). `flock`: how many
+  // stand on the floor under a flock of starlings, which only the boost gets through (2 as it was).
+  // null: lanterns by the rows' chance, as they were (the towers' stages keep that).
+  lantern: { rows: 0, rest: true, flock: 1 },
   // the boost's charges a round of the endless tower begins with (Simon, 2026-12-15: none; the boost is earned on
-  // the way, a landing at a time, a head, a lantern). null: config.js BOOST_CHARGES, full, as it was; the towers'
+  // the way, a lantern, a head; no longer a landing at a time, `refill`). null: config.js BOOST_CHARGES, full, as it was; the towers'
   // stages keep that, and the good fairy, Rapunzel and the witch's games fill it as before
   startBoost: 0,
   // an edge that forgives (world.js collide): coming down past the end of something to land on by no more than
@@ -217,6 +238,30 @@ export const FLOW = {
   // he is set down on the floor under it and climbs on from the height he had (world.js reachTop, passTop).
   // `shield`: seconds nothing touches him then. null: the tower has no top, as it was
   top: { first: 25000, gap: 35000, more: 9000, shown: 110, doorGap: 270, late: 1500, life: 1, lives: 3, full: true, suns: 10, shield: 2 },
+  // Legs (Simon, 2026-12-17: a door could be jumped past and was, most of them; the inside is the change that keeps
+  // a climb going, so it is no longer left to chance). A leg is what lies between two of Rapunzel's balconies: a
+  // level of the climb's table (journey.js, which says how many stretches each has and after which of them a door
+  // stands, `door`: none in the first two levels, one in the third, two from the fourth). A door stands over a
+  // stretch's rest's floor as a room's door out stands over its last, the picture kept with the floor until he has
+  // gone through (`shown`, `doorGap` of `visit`): no way past it. The room behind it is as long as its row says,
+  // rolled within `roll` of it. Her balcony stands over the level's last floor.
+  // `games`: from the balcony with this number on (0 her first) the witch plays one of her games at every one
+  // (spells.js: `order` in turn, whichever can be played there, never the one before again), `game`: how long
+  // its sub-stage is (px).
+  // What is inside comes on top: while he is in a room or in one of the witch's games the climb outside waits
+  // (journey.js outAt, the level's `detours`), and when he comes out of a room the next stretch begins, its wood,
+  // its weather, its lead. So her balconies stand at about 76, 256, 489, 1066, 1682, 2318, 2995 m (level.js
+  // legsAbout), not where the table's rows alone would have them. Above the table a leg has one door more with
+  // every second leg (`most` at the most) and one stretch more than doors, and its rooms are longer by `longer`
+  // a leg up to `longest` (journey.js legRow).
+  // `far`: nothing long is begun this far under a door's floor (as `top.late`).
+  // `ease`: a climb's first rooms are gentler (journey.js, a row's `ease`: 1 the third level's room, 0.5 the
+  // fourth's): at 1 `enemy` of those who would live in it, its rows as close and its ledges as long as a rest's
+  // (`gap`, `long`), nothing crumbling or short; in between by the share (level.js wavePacing).
+  // null (`?legs=0`): the tower of the table alone, its doors by chance beside the way (level.js GATE_EVERY, from
+  // journey.js `from.gate`), rooms of `visit.arc.len`, the witch's games by spells.js `at`, each on two rows of
+  // the table.
+  legs: { games: 2, most: 5, longer: 1000, longest: 15000, roll: 0.1, game: 18000, order: ['squirrel', 'son', 'frog', 'fairy'], far: 1500, ease: { enemy: 1, gap: 0.85, long: 1.6 } },
 };
 
 // What a landing gives back of the boost at height y in the endless tower (`refill`), or null where config.js says.
@@ -233,6 +278,10 @@ if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) 
 // ?rapunzel=0: the endless tower without her balconies on the way (`top`), to compare and for the checks that build
 // the tower ahead (read here for the same reason)
 if (typeof location !== 'undefined' && /[?&]rapunzel=0(&|$)/.test(location.search)) FLOW.top = null;
+// ?legs=0: the endless tower without its legs (`legs`), the table alone: doors by chance beside the way, her
+// balconies over the rows the table marks `top`, the witch's games where spells.js `at` says (read here for the
+// same reason)
+if (typeof location !== 'undefined' && /[?&]legs=0(&|$)/.test(location.search)) FLOW.legs = null;
 
 // Where a crow turns (px from the middle).
 export const crowTurn = () => W / 2 - FLOW.crow.edge;

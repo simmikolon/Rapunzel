@@ -435,7 +435,9 @@ class Bot {
     }
     if (threat) {
       const e = threat.e;
-      const canPunch = this.policy === 'bold' && !threat.noPunch && p.boost >= 1 && p.vy > -200 && threat.dy > 0 && threat.dy < 300;
+      // (where lanterns are scarce, flow.js `lantern`, he keeps his last charge for a fall and punches with a spare one)
+      const spare = p.world.level.flow && FLOW.lantern && FLOW.lantern.rows === 0 ? 2 : 1;
+      const canPunch = this.policy === 'bold' && !threat.noPunch && p.boost >= spare && p.vy > -200 && threat.dy > 0 && threat.dy < 300;
       const prickly = e.kind === 'hedgehog';
       const bites = e.kind === 'snapper';
       const pecks = e.kind === 'cuckoo';
@@ -519,7 +521,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   const stats = { seed, startM, height: 0, climb: 0, cause: null, time: 0, hits: {}, hitsByBand: {}, hitsByBandKind: {}, hearts: 0, lanterns: 0, boosts: 0, stomps: 0, punches: 0, chains: 0, chains3: 0, chainMost: 0, edges: 0, unseenHeld: 0, unseenLip: 0, unseenDeep: 0, unseenPassed: 0, unseenSame: 0, hitsByPhase: [0, 0, 0, 0, 0, 0], hitsIntro: {}, hitsRest: {}, restHearts: 0, restLanterns: 0, restTaken: 0, rooms: 0, roomsLeft: 0, roomLen: 0, roomMin: Infinity, roomMax: 0, roomM: 0, roomHits: 0, roomKinds: {}, witches: 0, scissors: 0, cuts: 0, cutAt: [], fellAfterCut: 0, powers: {}, powerSpawns: 0, powerTime: 0, suns: 0, deathPower: null, flocks: 0, flockPass: 0, flockTurn: 0, fellAtFlock: 0, webCatch: 0, webFree: 0, webBite: 0, webPunch: 0, gates: 0, darks: 0, vaultDoors: 0, vaults: 0, vaultSuns: 0, vaultSunsOf: 0, vaultHearts: 0, vaultTime: 0, vaultMaxTime: 0, chests: 0, rescues: 0, magpies: 0, magpieTook: 0, magpieCaught: 0, magpieBack: 0, magpieNests: 0, magpieLost: 0, hogFlips: 0, hogSprings: 0, gargWakes: 0, gargBroken: 0, apprentices: 0, apprenticeDown: 0, wispWakes: 0, wispOut: 0, flasks: 0, impDown: 0, gingerFright: 0, gingerCaught: 0, snapSprings: 0, cuckooSprings: 0, broomShoves: 0, broomDowns: 0, fellAfterBroom: 0, lastBroom: -9, starDusts: 0 };
   const band = () => Math.floor(world.climbM / 100) * 100;      // (by what he has climbed: in stages that is not the height he is at)
   const origHurt = world.onPlayerHurt.bind(world);
-  world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; { const ph = world.level.arcOf() ? world.level.sixthAt(pl.y) : Math.min(5, Math.floor((((pl.y % 9000) + 9000) % 9000) / 1500));      // (a room behind a door has its own stretches)
+  world.onPlayerHurt = (pl, src) => { const k = src.kind || 'unknown'; stats.hits[k] = (stats.hits[k] || 0) + 1; const b = band(); stats.hitsByBand[b] = (stats.hitsByBand[b] || 0) + 1; const bk = stats.hitsByBandKind[b] || (stats.hitsByBandKind[b] = {}); bk[k] = (bk[k] || 0) + 1; if (!(world.level.legs && world.level.spell)) { const ph = world.level.sixthAt(pl.y);      // (a room behind a door has its own stretches; in legs, flow.js, a game of the witch's is no stretch's: not counted here)
     stats.hitsByPhase[ph]++; if (ph === 0 || ph === 5) { const o = ph ? stats.hitsRest : stats.hitsIntro; o[k] = (o[k] || 0) + 1; } } if (world.level.visit) stats.roomHits++; origHurt(pl, src); };
   const origCollect = world.collect.bind(world);
   world.collect = (k) => { if (k.kind === 'heart') stats.hearts++; if (k.kind === 'lantern') stats.lanterns++; if (k.rest) stats.restTaken++; origCollect(k); };
@@ -601,7 +603,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   // waited; and how often a life she had brought was lost again within 3 s of the bubble's bursting
   stats.fairy = 0; stats.fairyCauses = {}; stats.fairyAt = []; stats.fairyOn = {}; stats.fairyAgain = 0;
   let letGoAt = -9;
-  world.onFairy = (pl, to, cause) => { bot.home = to; stats.fairy++; stats.fairyCauses[cause] = (stats.fairyCauses[cause] || 0) + 1; stats.fairyAt.push(world.climbM); stats.fairyOn[to.kind] = (stats.fairyOn[to.kind] || 0) + 1; };
+  world.onFairy = (pl, to, cause, free) => { bot.home = to; if (free) { stats.freeFalls = (stats.freeFalls || 0) + 1; return; } stats.fairy++; stats.fairyCauses[cause] = (stats.fairyCauses[cause] || 0) + 1; stats.fairyAt.push(world.climbM); stats.fairyOn[to.kind] = (stats.fairyOn[to.kind] || 0) + 1; };
   { const end = world.onCarryEnd.bind(world); world.onCarryEnd = (pl) => { if (world.fairy.busy) letGoAt = t; end(pl); }; }
   { const land = world.onPlayerLand.bind(world); world.onPlayerLand = (pl, q) => { bot.home = null; land(pl, q); }; }      // (down again after her bubble: it plays on)
   { const die = world.onPlayerDie.bind(world); world.onPlayerDie = (pl, cause) => { if (t - letGoAt < 3) stats.fairyAgain++; die(pl, cause); }; }
@@ -624,7 +626,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onMiss = () => { stats.misses++; };
   world.onSpellEnd = () => { stats.spellsDone++; stats.spellTime += t - spellT0; };
   { const hurt = world.onPlayerHurt; world.onPlayerHurt = (pl, src) => { if (world.spell) stats.spellHits++; hurt(pl, src); }; }
-  { const fairy = world.onFairy; world.onFairy = (pl, to, cause) => { if (world.spell) stats.spellFairy++; fairy(pl, to, cause); }; }
+  { const fairy = world.onFairy; world.onFairy = (pl, to, cause, free) => { if (world.spell) stats.spellFairy++; fairy(pl, to, cause, free); }; }
   while (!world.over && t < maxTime && world.climbM < cap) {
     bot.step(STEP);
     input.tick(STEP, world.player);

@@ -991,29 +991,118 @@ is a pool to draw from, not a promise.
   with its scenery by the height, as it was, `?wood=mist` a start
   at a wood's foot. `tools/checks/journey.mjs`; the numbers in the
   decision log (2026-12-08).
-  Since 2026-12-15 (`gameplay/slow-build`) the woods begin 270 m up,
-  over a quiet prologue (every height above moved up by it: her
-  balconies at the forest's chapters' ends at about 528, 887 and
-  1335 m, the trees' end at 1875 m; `tools/checks/prologue.mjs`):
-- ✅ The prologue (`web/src/journey.js` `prologue`, `quiet`,
-  `fromLawn`; `gameplay/slow-build`, 2026-12-15): from the lawn to
-  Rapunzel's first balcony (270 m, three stretches), in every climb,
-  nobody at all, no power-up, no lantern, no door, no storm and no
-  weather, one look (the edge of the forest's light, a few leaves)
-  and one wall that is not rolled (plain with ivy, nothing hung on
-  it, no landmark); suns, the ribbons, the rests' floors and a
-  missing heart on them; the cards STEER, BOOST, FALLING? BOOST!.
-  Above it all that grows with the height grows as it did from the
-  lawn, and the power-ups come in one at a time (spring, feather,
-  magnet, star, cloak: `level.js` POWER_FROM), the magpie a wood and
-  the witch's apprentice two later. `?prologue=0` is the tower
-  without it.
-  🔜 open: nothing of it was played (seen in still pictures only);
-  the woods' order is fixed (the chapters' middle woods could be
-  shuffled from climb to climb); snow has no wood; a wood has no
-  set piece of its own yet (a fallen trunk across, a hollow tree, a
-  swarm of fireflies to boost through); the sky above 1605 m is as
-  it was and wants the same treatment.
+  Since 2026-12-15 the journey is one table of levels (the next
+  entry): the quiet prologue of `gameplay/slow-build` (270 m with
+  nobody, then everything at once) went with it, and the twelve
+  woods are rows of that table.
+- ✅ The table of levels (`web/src/journey.js` JOURNEY.woods, `from`;
+  `level.js` tierOf, flowAdmit, pickPower; `world.js` hasBoost,
+  freeFall, giveTop; `towerwall.js` `without`; built 2026-12-15 on
+  `claude/youthful-faraday-7vrbc1`, brought into
+  `gameplay/legs-and-doors` on 2026-12-17): the climb builds up from
+  one table. A row is a stretch of 90 m of the climb outside, a level
+  is one to three rows and ends at Rapunzel's balcony, seven levels
+  in the forest. A row says its sky and light, its trees and how
+  much grows on them, the air (fog, leaves, lights), how many
+  creatures there are to 100 m, how hard its rows are built, who
+  lives in it, the ONE creature that comes into the tower with it,
+  its weather and its wall (skins, growths, what hangs on it);
+  `from` says from which stretch on a thing is there at all (the
+  boost, each power-up, short and crumbling branches, the magpie,
+  the witch, a storm). Level 1, the lawn to her first balcony at
+  75 m, is the steering's: nobody, bare bricks, bare trunks, no
+  boost, and a fall costs no life; on her first balcony she gives
+  the boost. A landing gives no boost and nothing out of the picture
+  holds him (Simon, having played it). Above the table the tower of
+  old at a slower pace. Since 2026-12-21 (Simon, played: nearly
+  nobody about from her second balcony on) the rows have more
+  creatures to 100 m: 2.0 and 3.8 in level 2, 5.0 and 5.8 in level
+  3, 7.0 to 8.2 in level 4, 8.6 to 9.8 in level 5, 10.4 to 11.6 in
+  level 6, 12.6 to 13.8 in level 7 (they were 1.0, 2.2, 2.8, 3.3,
+  4.3 to 5.5, 5.6 to 7.4, 8.6 to 10.0, 11.2 to 12.8); still one new
+  kind to a stretch. `?level=3`; `tools/checks/levels.mjs`,
+  `tools/census.mjs`, `tools/firstclimb.mjs`; the decision log
+  (2026-12-15, 2026-12-21).
+  🔜 open: Simon's to play (is level 1 short enough, is "no boost
+  yet" clear, is one new thing a stretch the right pace, and are
+  there enough about now).
+- ✅ The lanterns, one to a section (`web/src/flow.js` `lantern`;
+  `level.js` makeRow; `world.js` giveRest; 2026-12-21, Simon, played:
+  too many lay about, and the boost makes the game unfair in the
+  player's favour). In the endless tower no lantern hangs on the way
+  any more (there were about four to a stretch, each a full boost):
+  the one a section has stands on its rest's floor, whatever his
+  hearts, and a heart on the floor's other side if he is missing
+  one. A section is what lies between two doors or balconies: a
+  stretch outside (the floor under a door, or half way up level 2),
+  a room (its last floor, under the door out; a long room's floor
+  half way has a heart or nothing). Under her balcony there is
+  none, she fills the boost. One more only on the floor under a
+  flock of starlings, which nothing but the boost gets through (one
+  there, it was two). In between the boost is earned on heads
+  (`FLOW.chain`). The towers' stages keep their lanterns by chance.
+  `tools/checks/legs.mjs`.
+  🔜 open: not played (is one enough where a level is three
+  stretches of creatures; does he see that the lantern is the
+  floor's).
+- ✅ The legs (`web/src/journey.js` the rows' `door`, legRow, legOf,
+  outAt, heightAt, useDetours, `since`, `legs`; `flow.js` `legs`;
+  `level.js` legAt, makeRow `inRow`, enterDetour, leaveDetour,
+  roomLen, legsAbout, topAbout, levelAbout, legGuess, startLegs,
+  spellDue, planFrom; `world.js` onDoorEnd, atDoorEnd;
+  `gameplay/legs-and-doors`, 2026-12-17; the plan is
+  `docs/plans/legs.md`): a leg is what lies between two of
+  Rapunzel's balconies, and that is a level of the table. A door is
+  no longer a choice beside the way: a row of the table with a
+  `door` has one over its rest's floor, as a room's door out stands
+  (the floor across the width with its gift, the door 270 px over
+  it, nothing above, the picture kept with the floor, "To the
+  door!", a fall there a ride back up). Levels 1 and 2 have none,
+  level 3 one, levels 4 to 7 two each, and above the table one more
+  with every second leg up to five; the rooms 60, 70, 90, 100,
+  120 m and 10 m more a leg up to 150 m, each within a tenth of it
+  (said by its stretch, so the HUD's line knows it beforehand);
+  gentle rooms in levels 3 and 4, any from level 5, the dark ones
+  from level 6. What is inside comes on top: while he is in a room
+  or in one of the witch's games the climb outside waits, and with
+  it everything the table counts by it (who comes when, `from`, how
+  many, how hard); out of a room the table's next row begins (its
+  look, its weather, its lead), out of a game the climb goes on
+  from the floor it began on. From her third balcony on the witch
+  plays a game at every one, in turn (the squirrel, the son, the
+  frog, the fairy; above the trees the frog and the fairy), on no
+  row of the table. Her balconies follow: at about 76, 256, 489,
+  1066, 1682, 2318, 2995 m, the trees' end with her eighth at about
+  3900 m. `?legs=0` is the table alone (doors by chance beside the
+  way, the games on its `game` rows at her third, sixth, ninth and
+  eleventh). `tools/checks/legs.mjs`; the numbers in the decision
+  log (2026-12-17, two entries).
+  A room is as hard as the level it lies in (2026-12-21, Simon,
+  played: the rooms were another game than the climb outside): its
+  budget is the line of the stretch he comes out into, times
+  `FLOW.visit.crowd` (a room's rows hold fewer of those the budget
+  lets stand, the more the higher the line), so that its creatures
+  to 100 m are those of its level outside within a tenth, from
+  level 3 to level 12 (they were three quarters of it from level 5
+  on); a climb's first rooms are gentler in how they are built
+  only, no longer in how many live in them (`legs.ease.enemy` 1).
+  `tools/census.mjs` counts the rooms by level.
+  The witch's games get harder the higher they are cast
+  (`spells.js` `SPELLS.harder`, spellHarden; Simon's rule of
+  2026-12-11 from `gameplay/endless-progression`, taken over on
+  his word on 2026-12-21): each game has its numbers for hardness
+  1, its own being 0, and a game is a quarter harder than the one
+  before it in the climb, up to 1.5: the squirrel at her third
+  balcony as first met, the son's flight 0.25, the frog 0.5, the
+  fairy 0.75, the squirrel's second tree 1, above the trees the
+  frog 1.25 and the fairy 1.5. `?hard=1` is a visit at a hardness;
+  `tools/census.mjs` counts the games one by one.
+  🔜 open: Simon played the first version (2026-12-21) and asked for
+  fewer lanterns, more creatures and rooms as hard as their level:
+  built, not played. With that a good climb is about 3000 m in 12
+  minutes again (the good bold bot; 4600 m in 19 before). The light
+  inside as an axis of its own and the mood outside changed at the
+  door are the next two branches (`docs/plans/legs.md`).
 - ✅ crow, ✅ spider, ✅ witch (dodge; deflected by a boost).
 - ✅ squirrel: sits on a healthy branch nibbling an acorn, patrols it,
   dashes at the prince when he comes within reach (chirp and "!"). Landing
@@ -3100,7 +3189,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | Stages (trial) | themes and the towers they make in `src/stages.js` (`STAGES.towers`: seven towers of 1, 1, 3, 5, 7, 9 and 11 stages, 60, 150, 279, 460, 680, 889 and 1100 m; a tower's last stage ends at Rapunzel's balcony, 170 to 380 px over its last floor, where the wall's last tile ends; `gentle` 1 and 0.8 for the first two; all hearts and lives again with every tower; `?tower=3`); a stage's end is the first row from its length on that no flock or braid cut has a claim to, and neither begins in its last 15 m; the door 270 px above the last floor; the camera stops with that floor 110 px above the picture's lower edge; calm 5 m behind a door and 12 m before the next; a golden door (themes with `vault`) from 6 m into a stage up to where its treasury (41 m) lets him out 18 m below the stage's end; a dark stage is dark from 3 m in to 12 m before its end; a braid cut in 50 % and a flock in 35 % of the stages whose zone has them; 3 lives (`?lives=5`, `?lives=inf`; `?stage=3` starts there, `?stages=0\|1` picks the mode) |
 | The tower's wall | 440 px (110 art px) on the tower layer; one sees 72° round it to each side, the light stands 36° to the left; bricks 14 art px facing us, 6 high; five planes at 0.93, 0.74, 0.44 and 0.14 of facing the light; a string course 24 px high under every storey's sill (440 layer px apart); a veil of `#14242b` at 30 % over the wall (`?veil=` tries another strength); sections (`src/towerwall.js`): plain wall for 5–11 tiles (a tile is 192 px on the tower's layer, about 2.1 m of climb), the first section from tile 10 at the lowest, then a section of one or two areas, each its two end tiles and its loop once or more (ivy 6 tiles, 1–2 times; crumbling 4, 2–3 times; old stone and moss 3, 2–4 times; the masons' site 4, 1–2 times; briar 5, 1–2 times; slates 2, 3–6 times; timber 3, 2–4 times; wisteria 4, 1–3 times), what grows beginning 2 tiles under to 3 above the masonry's first tile; the weights of a recipe by height in `RECIPES` and `PAIRS`; 24 sections and 55 % of the wall in the first 1000 m; in a stage each part in stretches with 2–4 plain tiles between; what goes by storeys (`STOREYS`): runs of 3–7 storeys from storey 4 at the lowest, bare storeys before a run 5–10 on the forest floor down to 2–5 above the trees (lanterns, banners) and 6–12 down to 3–6 (gargoyles, a pair at every second storey of a run); a lantern's plate 96 px and a banner's rod 150 px above the storey's sill; a lantern comes on at a darkness between 0.15 and 0.65 (its own), over 0.12; its halo 76 px at 24 %, its pool 150 px at 20 %; a torch's plate 92 px above the sill, its flame 9 frames a second, its halo 58 px at 10 % by day and 28 % in the dark, its pool 170 px at 24 % (a quarter of that by day), 2 sparks rising 84 px; a niche's sill 52 px above the storey's, the clock's middle 156 px (25 art px across); friezes (`STOREYS.course`): runs of 4–9 storeys, 5–10 bare storeys before one below 250 m and 2–6 above, hanging from the course's foot (the arcade 12 art px high, teeth 4, the chequer 6, tiles 7); doves on 16 % of the storeys below the treeline and 34 % above (from storey 4 up), they fly when somebody is within 420 px under their course in the picture (not if he is more than 160 px past them already), at 150–210 px/s sideways and 210–260 up, seen for 2.6 s; a stair turret 3–5 storeys (3 in a stage), 30 art px wide, no storey of it where a balcony or a gate sits on its side at that storey or the one above (it ends under them with a cone and begins again above); a spout is 7 drops falling 300 px in 0.62 s; landmarks (`LANDMARKS`): one every 5–9 storeys above 460 m (gallery 2, oriel 3), a gallery every 9–16 below; a gallery is 128 x 30 art px and hangs from the string course's top, an oriel 30 x 67 with 10 art px of its body over the wall, its lower band on the course; its window comes on at a darkness between 0.2 and 0.6; what hangs on the wall keeps 8 px from a window's frame and 32 px below its sill (clear of the string course), and gets there by whole courses of 24 px; petals: 2 to a tile of briar or wisteria, each falling 300 px in 6–10 s; `?wall=stone+ivy` (or one of `stone|worn|mended|slate|timber`, one of `ivy|moss|briar|wisteria`, or `plain`) shows one recipe all the way up (the briar in each of its colours in turn) |
 | The forest behind | two layers at 0.42 and 0.62 of the prince's speed, tiles 384 px high; strips 96 px wide from 80 px in from the picture's edge; the far roof in the middle of the picture when he is at 475 m, the near one at 465 m, four tiles of leaves under each; the air between the layers 34 % on the forest floor, 25 % in the deep forest, none above |
-| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`); a hit gives a hop of 900 px/s at the least, leaves him all he had of the way up and throws him aside at 220 px/s (`hurt`: `hop`, `keep` 1, `side`; `keep` 0 and `side` 380 are the throw as it was); whoever bites can be come down on (`pogo` true; false is the five as they were: the witch, her scissors, a window guard's pike, a flowerpot, a flask); the witch keeps 640 px above his feet until she dives (`witch.keep`; she follows his climb at 8 a second crossing and 20 taking aim, `follow`, `followAim`), hovers 0.55 s at the far edge before the dive (`windup`), leads him sideways by 0.25 s of his way and not upward (`lead`), dives at 620 px/s at 180 m rising to 860 px/s at 800 m (`dive`, `diveTop`) and is never with him in under 0.8 s (`least`); `witch` null is her as she was (the dive at once, 860 px/s everywhere, no keeping above); a guard on a balcony or a gallery sees him from 420 px under his floor (`guard.below`; 100 as it was), thrusts 0.7 s after the "!" at the soonest (`windup`; 0.35 s, whether he was there or not), stands down after 1.2 s out of sight (`lose`), steps 24 px back and forward (`step`: the thrust reaches 64 px past his body, 90 as it was), and needs 2.5 s once his halberd has been come down on (`parried`); `guard` null is him as he was (his body costs a heart); a bat, woken, drops clear of its roost for 0.3 s, 90 px down and 70 px aside, before its pass (`bat`: `drop`, `fall`, `back`; null is the bat as it was, biting from the moment it lets go); a landing gives back half a charge of the boost up to 500 m and less from there, 0.3 at 3000 m and 0.15 at 4000 m (`refill`, [px, charge] points; null: config.js BOOST_REFILL_PER_LANDING, as it was and as the towers keep it); a pogo on a creature gives back 0.5 of a charge (`chain.boost`), a chain's second link and every further one come down on 1 more (`more`), and its third link come down on fills the boost (`fill`); a link boosted through pays nothing back (`heads`; false: it pays `more` too, as it was) and a sun for every link after the first, 3 at the most (`suns`), and the pogo throws him up at 1500, 1650 and 1800 px/s off the first, second and every further link (`vy`); a creature is a link once; `chain` null is a pogo as it was (1500 px/s, no boost back); he lands on the end of what he comes down past by no more than 16 px (`edge.reach`; 0 or `edge` null: only where his body is over it); a guard and a window guard say a word in a speech bubble as they level their weapon (`say.guard`, `say.grabber` the words, another one each time; it pops up in 0.16 s, `pop`, and fades in 0.22 s after the thrust, `fade`; `say` null: the "!" as it was); a stretch is an arc (`wave`): a quiet beginning of 15 m (`intro`) at 0.2 of the peak's budget (`calm`) where only the lead stands, the peak 60 m in (`peakAt`), 0.3 of it where the rest begins (`tail`), in all as many as the line says (`level` 1; the peak is 2.3 times the line then) and 0.85 of that in the tower's first stretch (`first`); a balcony or a gallery 4 times as likely until a lead who stands on one has stood (`seat`), and nobody but the lead until one has, up to 30 m in (`meetBy`); above the line's end the peak 0.6 higher with every 1000 m, 1.5 at the most (`more`, `moreTop`); crumbling and short branches 0.8 to 1.2 of the tier's chance up to the peak (`dry`); the rest's first row a floor across the width (`floor`) with its gift 120 to 200 px beside the middle (`gift`), a heart if he is missing one, else a lantern; no hearts by chance beside it (`hearts` false); `wave` null is a stretch as it was (a rise from 0.92 to 1.48 of the line, no floor, hearts by chance); no more than 5 creatures in ten metres (`heap`); a door from outside leads into a room (`visit`; null: the inside without end and doors both ways, as it was): one of ten from a shuffled bag (`themes`), below 400 m one of the gentle four (`gentle`, `gentleTo`), the dark rooms from 500 m (`darkFrom`) with the lights out from 3 m inside for 90 m at the most (`darkMost`) and on again 12 m before the end (`lit`); a room is a stretch of its own (`arc`: `len` 80 to 170 m rolled, one arc up to `two` 120 m and two beyond with a rest between, nobody of the cast in its first `hush` 5 m, the lead alone for `intro` 10 m, its beginning at `calm` 0.6 of its peak; null: on the height's stretches, ending with the first rest's floor `min` 80 m or more above the way in, as the rooms were at first) and its line begins at the outside's 3 (`base`; null: the inside's 1.5); it ends with a floor where its last arc does, the door out 270 px over it (`doorGap`), the picture kept with the floor 110 px above its lower edge (`shown`); nothing long is begun in its last 25 m (`late`); a golden door in 0.35 of the rooms (`vault`), from 15 m inside to where the treasury (41 m as planned) lets him out 6 m under the end; outside again the next door 100 to 160 m above (`GATE_EVERY`); Rapunzel's balcony on the way (`top`; null: none, as it was): due from 250 m (`first`), the next 350 m on (`gap`) and each one 90 m further than the last (`more`: 600, 1040, 1570, 2190, 2900, 3700 m), over the first rest's floor outside from there, an easy jump above it (`doorGap` 270 px, laid on the wall's courses: 180 to 360), the picture kept with the floor (`shown`), no door and nothing long from 15 m under it (`late`); she fills his hearts and the boost and gives a life (`life`) up to three (`lives`), only to who lands with all his hearts (`full`; false: a life each time, as it was), ten suns to who has three and all his hearts or climbs with one (`suns`), his hearts alone to who lands with one missing, and nothing touches him for 2 s after the scene (`shield`); the scene's own numbers are `AGAIN` in `src/finale.js` (its times, how long after the tower stands he is the round's own by trick, the witch's anger in five steps: `tint`, `glow`, `shake`, `steam`, `marks`; the tower's next rows pop up from 0.55 to 1.85 s after it begins to grow, `pop`) and what is said `AGAIN_LINES`; how a thing pops up is `POP` in `src/world.js` (in 0.26 s, `time`, a little too big on the way, `over`; no two nearer in time than 0.035 s, `step`; what is collected by a thing 0.07 s after it and whoever stands on it twice that, `after`; 4 sparks, `sparks`) |
+| The endless tower's flow | `FLOW` in `src/flow.js` (`on` false, `?flow=0` or `TUNE='{"flow":{"on":false}}'`: the tower as it was): the budget 3 creatures to 100 m at the lawn and 1.5 in the hall (`base`), 1.15 more with every 100 m (`per100`), 16 at the most (`most`, reached at 1130 m); what can be saved up 1.25 at the lawn to 2.2 from 600 m (`hold`, `holdTop`: under 2 no row has two); a cast is its lead and 1 other in stretches 0 to 2, 2 others from stretch 3 on (`support`, `supportFrom`); the lead's rolls 2.6 times likelier and 0.5 a row at the least, the others' 1.6 times and 0.15 (`lead`, `leadAtLeast`, `with`, `withAtLeast`); who comes in with which stretch (`debut`, the first named its lead); the witch's first dive from 180 m (`witchFrom`) and only while at most 1 creature is in the picture (`witchCalm`); a crow turns 78 px inside the picture's edge and flies 270 px/s at the most (`crow`); a window guard levels his pike for 0.75 s, 0.55 of the way down (`grabber`); a hit gives a hop of 900 px/s at the least, leaves him all he had of the way up and throws him aside at 220 px/s (`hurt`: `hop`, `keep` 1, `side`; `keep` 0 and `side` 380 are the throw as it was); whoever bites can be come down on (`pogo` true; false is the five as they were: the witch, her scissors, a window guard's pike, a flowerpot, a flask); the witch keeps 640 px above his feet until she dives (`witch.keep`; she follows his climb at 8 a second crossing and 20 taking aim, `follow`, `followAim`), hovers 0.55 s at the far edge before the dive (`windup`), leads him sideways by 0.25 s of his way and not upward (`lead`), dives at 620 px/s at 180 m rising to 860 px/s at 800 m (`dive`, `diveTop`) and is never with him in under 0.8 s (`least`); `witch` null is her as she was (the dive at once, 860 px/s everywhere, no keeping above); a guard on a balcony or a gallery sees him from 420 px under his floor (`guard.below`; 100 as it was), thrusts 0.7 s after the "!" at the soonest (`windup`; 0.35 s, whether he was there or not), stands down after 1.2 s out of sight (`lose`), steps 24 px back and forward (`step`: the thrust reaches 64 px past his body, 90 as it was), and needs 2.5 s once his halberd has been come down on (`parried`); `guard` null is him as he was (his body costs a heart); a bat, woken, drops clear of its roost for 0.3 s, 90 px down and 70 px aside, before its pass (`bat`: `drop`, `fall`, `back`; null is the bat as it was, biting from the moment it lets go); a landing gives back half a charge of the boost up to 500 m and less from there, 0.3 at 3000 m and 0.15 at 4000 m (`refill`, [px, charge] points; null: config.js BOOST_REFILL_PER_LANDING, as it was and as the towers keep it); a pogo on a creature gives back 0.5 of a charge (`chain.boost`), a chain's second link and every further one come down on 1 more (`more`), and its third link come down on fills the boost (`fill`); a link boosted through pays nothing back (`heads`; false: it pays `more` too, as it was) and a sun for every link after the first, 3 at the most (`suns`), and the pogo throws him up at 1500, 1650 and 1800 px/s off the first, second and every further link (`vy`); a creature is a link once; `chain` null is a pogo as it was (1500 px/s, no boost back); he lands on the end of what he comes down past by no more than 16 px (`edge.reach`; 0 or `edge` null: only where his body is over it); a guard and a window guard say a word in a speech bubble as they level their weapon (`say.guard`, `say.grabber` the words, another one each time; it pops up in 0.16 s, `pop`, and fades in 0.22 s after the thrust, `fade`; `say` null: the "!" as it was); a stretch is an arc (`wave`): a quiet beginning of 15 m (`intro`) at 0.2 of the peak's budget (`calm`) where only the lead stands, the peak 60 m in (`peakAt`), 0.3 of it where the rest begins (`tail`), in all as many as the line says (`level` 1; the peak is 2.3 times the line then) and 0.85 of that in the tower's first stretch (`first`); a balcony or a gallery 4 times as likely until a lead who stands on one has stood (`seat`), and nobody but the lead until one has, up to 30 m in (`meetBy`); above the line's end the peak 0.6 higher with every 1000 m, 1.5 at the most (`more`, `moreTop`); crumbling and short branches 0.8 to 1.2 of the tier's chance up to the peak (`dry`); the rest's first row a floor across the width (`floor`) with its gift 120 to 200 px beside the middle (`gift`), a heart if he is missing one, else a lantern; no hearts by chance beside it (`hearts` false); `wave` null is a stretch as it was (a rise from 0.92 to 1.48 of the line, no floor, hearts by chance); no more than 5 creatures in ten metres (`heap`); a door from outside leads into a room (`visit`; null: the inside without end and doors both ways, as it was): one of ten from a shuffled bag (`themes`), below 400 m one of the gentle four (`gentle`, `gentleTo`), the dark rooms from 500 m (`darkFrom`) with the lights out from 3 m inside for 90 m at the most (`darkMost`) and on again 12 m before the end (`lit`); a room is a stretch of its own (`arc`: `len` 80 to 170 m rolled, one arc up to `two` 120 m and two beyond with a rest between, nobody of the cast in its first `hush` 5 m, the lead alone for `intro` 10 m, its beginning at `calm` 0.6 of its peak; null: on the height's stretches, ending with the first rest's floor `min` 80 m or more above the way in, as the rooms were at first) and its line begins at the outside's 3 (`base`; null: the inside's 1.5); it ends with a floor where its last arc does, the door out 270 px over it (`doorGap`), the picture kept with the floor 110 px above its lower edge (`shown`); nothing long is begun in its last 25 m (`late`); a golden door in 0.35 of the rooms (`vault`), from 15 m inside to where the treasury (41 m as planned) lets him out 6 m under the end; outside again the next door 100 to 160 m above (`GATE_EVERY`); Rapunzel's balcony on the way (`top`; null: none, as it was): due from 250 m (`first`), the next 350 m on (`gap`) and each one 90 m further than the last (`more`: 600, 1040, 1570, 2190, 2900, 3700 m), over the first rest's floor outside from there, an easy jump above it (`doorGap` 270 px, laid on the wall's courses: 180 to 360), the picture kept with the floor (`shown`), no door and nothing long from 15 m under it (`late`); she fills his hearts and the boost and gives a life (`life`) up to three (`lives`), only to who lands with all his hearts (`full`; false: a life each time, as it was), ten suns to who has three and all his hearts or climbs with one (`suns`), his hearts alone to who lands with one missing, and nothing touches him for 2 s after the scene (`shield`); the scene's own numbers are `AGAIN` in `src/finale.js` (its times, how long after the tower stands he is the round's own by trick, the witch's anger in five steps: `tint`, `glow`, `shake`, `steam`, `marks`; the tower's next rows pop up from 0.55 to 1.85 s after it begins to grow, `pop`) and what is said `AGAIN_LINES`; how a thing pops up is `POP` in `src/world.js` (in 0.26 s, `time`, a little too big on the way, `over`; no two nearer in time than 0.035 s, `step`; what is collected by a thing 0.07 s after it and whoever stands on it twice that, `after`; 4 sparks, `sparks`). The lanterns (`lantern`, 2026-12-21; null: by the rows' chance as they were, `TUNE='{"flow":{"lantern":null}}'`): none on the way (`rows` 0: the tier's chance times this), the section's one on its rest's floor whatever his hearts and a heart beside it if one is missing (`rest`), none on a room's floor half way, one on the floor under a flock (`flock` 1; 2 as it was). A room behind a leg's door: the line of the stretch he comes out into, times `visit.crowd` ([[6, 0.9], [8, 1.25], [11, 1.4]]: at a line of 6 and under 0.9 times, 1.25 at 8, 1.4 from 11, straight between), over `most` if it comes to that; a climb's first rooms built gentler, as many in them as in any (`legs.ease`: `enemy` 1, `gap` 0.85, `long` 1.6). The table's creatures to 100 m are `journey.js` `n` |
 | The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); she comes in the towers too (`towers`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); time stands still from then until his boost; the bubble waits with his feet 260 px under the top of the lowest thing that holds (`under`: a boost from rest rises 536 px, so he clears it by 276 px), itself at least 590 px above the picture's bottom edge (`min`) and inside the picture; a boost counts 0.35 s after the bubble is there (`ready`) and is free; nothing touches him in the bubble nor for 2 s after it (`grace`); the tower behind is dimmed by 0.36 (`hush`, 0 is not at all); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), looks after him for 0.8 s (`stay`) and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | A first climb's hints | `TIPS` in `src/tips.js`: the first card 0.5 s after GO (`wait`), 2.2 s between a hint's end and the next (`gap`), a press counts 0.35 s after time has stopped (`ready`), the card says "That's it!" for 1.3 s (`cheer`), a hint whose deed does not come within 0.9 s (`after`) comes again, three times in all (`tries`), the tower dimmed by 0.42 while time stands still (`hush`). STEER: done after 0.4 s of steering and a landing off the lawn (`held`); it points at the nearest thing within 580 px above where he last landed (`reach`). BOOST: after one landing off the lawn, at a bounce's top (vy -260 to 80), nobody within 760 px above him across the width (`above`). BOOST THROUGH ENEMIES: a crow, a spider or a squirrel (`who`) over his middle, no more than 80 px beside him (`near`), met 0.06 to 0.26 s along the boost's way, 14 px over it sideways at the least. BOUNCE ON ENEMIES: one of them first touched 0.12 to 0.32 s along his fall, his feet over it; a tap lets go after 0.7 s (`linger`). Each has `hold` (false: said in passing, time going on). The card: `TIP` in `src/hud.js` (272 px under the top, 108 px high, as wide as its words) |
@@ -3109,6 +3198,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | The witch's spell, the frog and Rapunzel's kiss | `SPELLS.at` in `src/spells.js` (the table of who is cast at which of her balconies, the row above; `?spell=frog` or `TUNE='{"spells":{"force":"frog"}}'`: the frog at every balcony); `SPELLS.frog`: 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m, two stretches, 30 rows; 6000 is one stretch and 88 m, as it was at first); rows 600 px apart at the most (`row`; 580 to 608 as the sub-stage's length falls: his leap is 436 px), every third a floor (`floors`), the others a long perch at a side (`perch` 1.04); 4 suns from row to row, from 250 px over a row to 20 px under the next (`suns`, `sunsAt`); a landing gives back one charge (`refill` 1: what the tongue cost); a crow between two rows from the fifth on with a chance of 0.2, 80 to 120 px/s (`crowFrom`, `crow`, `crowSpeed`; about five in a sub-stage; 0.25 in the long one and 0.4 in the short one were measured as too many); lily pads on its rows (`pond`); its weather a roll as the spell is cast, rain with a chance of 0.4, the golden hour with 0.25, else the tower's own, never the same twice running in a climb (`weather`; `world.js` spellWeather); no bubble ahead (`bubble` null), no life at its end (`life` false); the card 1.7 s in, until the tongue has pulled him, or after 8 s (`card`). The frog: `FIGURES.frog` in `src/player.js` (his leap 0.82 of the pogo's speed, `jump`; he sits 0.24 s on a landing, `crouch`; 136 x 112 px in the picture) and `TONGUE` (it reaches 380 px from his mouth, `reach`, to what is 110 px or more over his feet, `min`, and no more than 170 px to a side of him, `side`; it sticks 50 px in from an end at the least, `end`; flies at 3000 px/s and pulls at 1700 px/s, `out`, `pull`; sets him down 8 px over the thing, `over`; a flick at the air is back after 0.28 s, `miss`; a shield about him for 0.25 s while it pulls, `shield`; it takes suns within 34 px of it, `lick`). The scenes: `FROG` in `src/finale.js` (the cast: he is the round's own 1.1 s after the tower stands, `back`, and says so from 0.15 to 1.1 s; the rescue: he sits on the rail for 0.95 s, `sit`, leaps into her arms in 0.32 s, `up`, the kiss lasts 0.8 s, `kiss`, the prince is down 0.3 s after it, `drop`; she holds him 4 px beside where she stands and 26 px over the floor, `at`; all that follows is 2.1 s later than in `AGAIN`, `wait`) and `FROG_LINES` (three lines each for the witch's word, Rapunzel's call, his "Ribbit?!", her "Oh!", her word for the prince and the witch's "WHO kissed him?!") |
 | The witch's spell, sleep, and the good fairy who catches him | `SPELLS.fairy` in `src/spells.js` (`?spell=fairy` or `TUNE='{"spells":{"force":"fairy"}}'`: at every balcony; in the table at her sixth, `SPELLS.at`): 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m); `catch`: the cushion 208 px wide (`w`; `KIND.cushion` in `src/platforms.js`), the picture follows the sleeper 620 px over its lower edge (`offset`; 520 else) and the cushion keeps 400 px over it (`at`), so he comes down 220 px short of a throw's top and a catch is some 430 px higher than the last; the cushion begins 290 px over the floor the spell is cast on (`start`), goes up no faster than 1400 px/s and never nearer under his feet than 80 px (`rise`, `clear`), its middle no further than 292 px from the picture's (`lim`), steered as the prince is (`MOVE_SPEED` 560 px/s, tilt 820); the fairy's feet 250 px under its top (`under`); he drifts on in his sleep, 130 px/s of his own way in every throw (`drift`: the way he was going, and come down slower to the side than 40 px/s, `still`, toward the picture's middle; 161 px in a throw's 1.24 s, where the cushion's end is 104 px out), and a landing off the cushion's middle adds to it, 340 px/s at its end, which no throw exceeds (`aim`): straight up 40 px out on the side he comes from, back beyond that; a miss when his feet are 320 px under it (`miss`); her sparkle where he will come down from 0.5 s before (`mark`); her word at every seventh catch (`every`, `lines`; `oops` after a miss, `off` at the last); the suns' lane no further than 210 px from the middle, 70 to 170 px to the side from row to row, turning with a chance of 0.3 (`lane`, `sway`, `turn`); a small cloud in a row's lane with a chance of 0.22 in the sky, none in the first three rows (`cloud`, `cloudFrom`); a heart 0.34 and 0.67 of the way up if he is missing one (`hearts`); a z from him every 0.9 s (`z`). Rows 520 px apart at the most (`row`), 5 suns to a row (`suns`), a crow between two rows from the fourth on with a chance of 0.3, 70 to 120 px/s (`crowFrom`, `crow`, `crowSpeed`); a catch gives back 0.34 of a charge (`refill`); no life at its end (`life` false); the card 0.5 s in, until two catches, or after 9 s (`card`). The sleeper: `FIGURES.sleeper` in `src/player.js` (the prince's jump; `adrift`: turned back 64 px before the picture's edge with 0.85 of his way, 130 px/s at the least; `wand`). The scenes: `SLEEP` in `src/finale.js` (the cast: he nods off 0.45 s after her word and hops off the balcony 1.0 s after it, `nod`, `off`; the fairy comes into the picture from 0.5 s before the tower stands and is under him 0.55 s after, `come`, and says so from 0.45 to 1.3 s, `got`; he is the round's own 1.3 s after the tower stands, `back`, on a throw of 900 px/s from her cushion, `toss`; the rescue: he snores for 1.0 s, `snore`, her "Oh!" from 0.15 to 1.15 s, the tickle 0.9 s, `tickle`, a breath of 0.3 s before the sneeze, `choo`, "A-CHOO!" for 0.9 s, `sneeze`; the fairy glides to 290 px beside the balcony and 150 px under its floor in 0.7 s, `spot`, `glide`, says goodbye from 0.9 to 2.0 s after the witch has come and is off at 1.7 s, `bye`, `go`; all that follows is 2.4 s later than in `AGAIN`, `wait`) and `SLEEP_LINES` (three lines each for the witch's word, Rapunzel's call, the fairy's "I've got you!", Rapunzel's "Is he ASLEEP?!", her word for him awake, the witch's scolding and the fairy's goodbye). The bots: `CATCHER` in `dev/sim.js` (how far off the sparkle a kid's and a good bot's cushion may be, 38 and 12 px; a crow seen 900 px above, dodged within 200 px) |
 | The witch's spell, an acorn, and the squirrel in its hollow tree | `SPELLS.squirrel` in `src/spells.js` (`?spell=squirrel` or `TUNE='{"spells":{"force":"squirrel"}}'`: at every balcony among the trees; in the table at her second, `SPELLS.at`): cast only where trees stand all the way up it (`forest`), 130 m long at the least and up to where a stretch's rest begins (`min` 13000: about 178 m); none of its rows is built (`floors` 0, no suns, no crows). `hollow`: the shaft 192 px from its middle to a wall (`half`; `CHIMNEY.half`), the squirrel's middle 162 px from the shaft's on a wall (`at`), 96 px high (`tall`; `FIGURES.squirrel` in `src/player.js`, a `runner`); it runs up at 390 px/s at the hollow's foot and 460 px/s at its top (`speed`; 300 and 370 until Simon had played it), up to pace in 0.9 s (`start`); a leap takes 0.3 s and keeps 0.9 of its pace up (`leap`, `air`), 44 px over its line in the middle (`arc`); a press in a leap's last 0.14 s is the next leap (`buffer`); a side held further than 0.45 is a press (`steer`); the picture has its feet 300 px over its lower edge (`offset`; 520 else); it begins 70 px over the floor and nothing is in its way for 1000 px (`foot`, `clear`); from the top of one thing to the foot of the next 430 px at the foot and 320 px at the top, ± 40 (`gap`, `jitter`); the next thing on the same wall with a chance of 0.3 (`same`); the first 4 are beetles that sit still (`easy`); beetle, woodpecker, resin by weights of 5, 4, 3, never the same twice running but a beetle (`forms`), no woodpecker before 0.12 of the way up and no resin before 0.25 (`since`); a beetle walks 80 to 220 px up from its place and back at 50 to 90 px/s, and hurts 44 px from the wall, 60 px high (`beetle`); a woodpecker knocks when the squirrel is 800 px under it, its beak is through 0.85 s later, 96 px into the shaft and 40 px high, for 1.5 s, and back for 0.6 s (`pecker`); resin stands 36 px out and is 100 px high, 3 taps tear it, held 1.8 s the beak comes (`resin`); 3 owls 680 px apart, the last 620 px under the way out, one of them asleep; awake one sees the squirrel 1000 px under it, makes for its wall 600 px under it, across in 0.4 s, and hurts 84 px from the wall, 92 px over its stub (`owl`); acorns in rows of 3, 84 px apart, where a leap is due, and with a chance of 0.4 between two things on the same wall with 150 px of room, taken within 58 px, a sun each; a heart 0.36 and 0.68 of the way up if he is missing one (`acorns`); the way out 320 px under the sub-stage's last floor, the trunk's broken top 560 px over it (`top`, `rise`); the picture goes over into the day in 0.3 s (`out`); the hollow's back goes by at 0.86 of the pace (`depth`); its word at every ninth leap (`every`, `lines`; `ouch` when hit); no life at its end (`life` false); the card 0.6 s in, until two leaps, or after 9 s (`card`). The scenes: `ACORN` in `src/finale.js` (the cast: the witch speaks to the tower 0.6 s later than in `AGAIN`, `more`; he is an acorn 0.3 s after her word and on the rail 0.7 s after it, `turn`, `up`; the squirrel leaps in from 0.85 to 1.35 s, `come`, says "Mine!" from 1.4 to 2.4 s, `mine`, has him at 1.75 s and is off the rail at 2.3 s, `grab`, `off`; when the tower stands it sits for 0.95 s, `back`, runs for its tree in 0.75 s, `run`, and the picture goes dark over the last 0.4 s, `dusk`; the rescue: out of the light in 0.45 s, `dawn`; Rapunzel's "Oh!" from 0.15 to 1.25 s, her offer from 1.3 to 2.3 s, "Deal!" from 2.35 to 3.15 s, the trade at 2.55 s, the nut and the acorn 0.35 s in the air, the prince down 0.25 s later, `oh`, `swap`, `deal`, `trade`, `fly`, `drop`; the squirrel's goodbye from 0.3 to 1.3 s after the witch has come, off at 1.0 s, `bye`, `go`; all that follows is 2.9 s later than in `AGAIN`, `wait`) and `ACORN_LINES` (three lines each for the witch's word, the squirrel's "Mine!", Rapunzel's call, her "Oh!", her offer, "Deal!", her word for the prince, the witch's scolding and the squirrel's goodbye). The bots: `LEAPER` in `dev/sim.js` (a kid leaps 200 px under what is on its wall and a good bot 240 px, the thumb up to 90 and 30 px off, `near`, `slip`; a cautious one 50 px sooner; away from an owl on its wall within 330 px) |
+| The witch's games, harder the higher | `SPELLS.harder` in `src/spells.js` (null, or `TUNE='{"spells":{"harder":null}}'`: every game as first met; `hard`, `?hard=1`: a visit at a hardness of its own): what each game has at hardness 1, its own numbers being 0, followed along the line through the two up to `most` 1.5; in legs a game is `step` 0.25 harder than the one before it in the climb (`level.js` passTop: `step` times the games played). The frog: a crow over a row with 0.2 to 0.4, at 80 to 120 px/s to 110 to 160, from row 5 to row 3. The son: the gap between two boughs 296 to 240 px becomes 256 to 208, a bramble under a bough 0.25 to 0.75 becomes 0.45 to 0.9, two easy boughs for four, a great web's weight 2.5 to 4, crows 0.25 to 0.4. The fairy: his drift 130 to 180 px/s, a cloud in a row 0.22 to 0.12, crows 0.3 to 0.4 (0.5 on the branch it comes from: at 0.75 the bots took twice the hits, all of them a crow's). The squirrel: 390 to 460 px/s becomes 440 to 520, from one thing to the next 430 to 320 px becomes 370 to 280, two beetles that sit still for four. Whole numbers stay whole. By the table (`?legs=0`) and at a visit's wish (`?spell=`) every game is as first met. |
 | Zone bands | forest floor 0 m, deep forest 120 m, windows 250 m, above the trees 400 m |
 | The endless tower's journey | `JOURNEY` in `src/journey.js` (`on` false, `?journey=0` or `TUNE='{"journey":{"on":false}}'`: the scenery by the height, as it was): twelve woods of 9000 px (`stretch`), one going over into the next in its last 1500 px (`rest`); a wood's row says its sky's height of old (`at`), trees, air, who lives in it (`mul`), who comes in with it (`debut`), weather and wall; the witch herself from 270 m (`witchFrom`); above the woods the tower of old from 265 m on (`upper.at`) at a pace that ends the trees at 1605 m (`upper.treeline`): 0.37 of a metre of old to a metre; what the rows are built of goes with the journey (`built`); under the woods the prologue, 27000 px (`prologue`, its row `quiet`; 0, `?prologue=0` or `TUNE='{"journey":{"prologue":0}}'`: the woods from the lawn, as it was), above which every height-rule of the endless tower counts from its end (`fromLawn`), her balconies after its own are those of before moved up by it (`level.js` topDue) and the witch's games one balcony later (`spells.js` spellAt) |
 | The towers in the menu | `TOWERS.menu` in `src/stages.js` (false since 2026-12-08: the endless climb is the one mode, the screen behind PLAY has no switch, and a kept choice of the towers is not read; true: the switch ENDLESS / TOWERS is back and kept). `PICTURE_TOP` in `src/title.js` (1200 m: how high the endless climb's picture reaches until he has been higher) |
@@ -11468,3 +11558,595 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   after; `prologue.mjs` has the app's start as a case of its own.
   Lesson: a change to a round is checked on the path the app takes at
   a start (the story told), not only by a helper's URL.
+- **2026-12-15: The climb as one table of levels** (on
+  `claude/youthful-faraday-7vrbc1`, not merged). Simon, having played
+  the slow build: the first level is done and suddenly a hundred
+  enemies come, every texture, everything; the balance is off from
+  front to back. He wants the game to build up slowly and not only in
+  how hard it is: a harmless, short start (nobody, no boost, no
+  power-up) that is soon at Rapunzel's balcony, the forest built up
+  for the eye and then varied so that it lasts, not every texture of
+  the wall at once, not all the material in the level after her
+  second balcony. A free hand, the markdown files not binding, the
+  old checks not the measure: "set your own".
+  *Measured first* (a new tool, `tools/census.mjs`: the bots climb and
+  it says stretch by stretch who is new, how many creatures there are
+  to 100 m of climb outside, hits, lives lost, her balconies). The
+  game as it was: nothing at all for 270 m and a minute; then within
+  three stretches the crow, the spider, the squirrel, the bat, the
+  magpie, a door, three power-ups, lanterns and the wall's whole
+  wardrobe (0, 0, 0, then 3.3, 4.3, 5.4, 6.4, 8.0 creatures to
+  100 m); behind her second balcony the witch, her apprentice, the
+  wisp, the hedgehog, the imp and the flock within 180 m. And the
+  quiet start was where a beginner lost most: the cautious kid's bot
+  lost 1.8 of its 3 lives in those 270 m, by falling, with no boost
+  to catch it; 70 % of its climbs got to her first balcony; its
+  first life went at 45 to 51 m, its median was 421 m.
+  *Built:* `web/src/journey.js` is one table, `JOURNEY.woods`, that
+  everything which builds up reads; the prologue's offset (`lawn`,
+  `fromLawn`, `POWER_FROM`, `?prologue=0`) is gone. A row is a stretch
+  of 90 m; a LEVEL is one to three rows and ends at Rapunzel's
+  balcony (75, 255, 435, 885, 1155, 1425, 1875 m; above the table
+  further apart, 2145, 2505, 3135, 3855 m). A row says its level,
+  sky, trees and how much grows on them (`dress`, new:
+  `altitude.js` dressAmount; `background.js` trunk overlays, vines,
+  lianas), fog, leaves, lights, the budget's creatures to 100 m
+  (`n`: `flow.js` flowAdmit reads the table's line, not a slope by the
+  height), how hard its rows are built (`hard`, a height of old for
+  `level.js` TIERS), who lives in it, the ONE creature that comes
+  into the tower with it, its weather, and its wall (`fixed` or the
+  weights of its skins and growths, and what hangs on it, runs under
+  its courses, stands out at its edges, its landmarks, each a band or
+  `false`: `towerwall.js` `without`). `JOURNEY.from` says from which
+  stretch on a thing is there at all. As built: level 1 (the lawn to
+  75 m) nobody, suns only, bare bricks, bare trunks; level 2 the crow
+  with the boost, lanterns and ivy, then the spider with the spring;
+  level 3 the squirrel with short branches and stone, then the magpie
+  with the feather, wisteria, banners and strings of lights; at her
+  third balcony the squirrel's game; level 4 the bat among mossy
+  giants, then the first door and crumbling branches, then the wisp
+  in the mist with the magnet; level 5 the hedgehog and the witch's
+  dive, the imp with the star, the flock with stubs; level 6 the
+  window guard and the apprentice, the dark wood, the gargoyle and
+  the scissors, and the son's flight at its balcony; level 7 the
+  guard and the pot on balconies, storms; the trees' end at 2415 m
+  (was 1875 m), the frog at her ninth balcony, the fairy at her
+  eleventh (`SPELLS.at`: two levels without a game between two
+  games; they were at her second, third, fourth and sixth, three
+  games within 800 m).
+  *The first level cannot be lost, and the boost is a gift:* under
+  90 m a fall costs no life (`world.js` freeFall, retry: the good
+  fairy brings him back, "Try again!"); the boost is not his there
+  (`hasBoost`: a landing fills none, the HUD shows none, only the
+  button while her bubble waits), and on her first balcony Rapunzel
+  gives it (`giveTop`, `topGift.boost`: three flames beside the hearts
+  in the scene, "The boost is yours!"). The cards follow: STEER in
+  level 1, BOOST and FALLING? BOOST! with the first charge, BOOST
+  THROUGH with the crow, BOUNCE ON where the squirrels live (the
+  squirrel laid for it not before their stretch, `level.js` layTip).
+  *What he bounced off last holds him again* (`config.js`
+  FALL_LINE.last 170 px, `world.js` gone): a bounce in place lifts
+  the picture 128 px past what he bounced off, and coming straight
+  back down on it was a fall; 51 of the 80 platforms a beginner's bot
+  passed through in 40 climbs were that one. This was the open point
+  of `gameplay/fall-line`; everything else under the edge is gone as
+  before. By itself it is worth little to a good bot (4080 to 4289 m
+  at one setting, 30 runs: within the noise); it is the beginner's.
+  *Found on the way:* behind a room's door the apprentice's and the
+  magpie's next turn were counted from nothing (`restartFrom`), so
+  she came 300 m before her stretch; rows of the table without a
+  `course` took the height's default and showed arches two levels
+  early.
+  *Measured after* (40 runs each, three lives): the creatures to
+  100 m by stretch 0, 1.3, 2.0, 3.6, 3.6, (game), 4.5, 5.4, 5.1,
+  6.6, 7.1, 8.4, 9.3, 9.8, 9.8, (game), 8.4, 10.7, 11.3, then 12 to
+  16 above 1900 m; no stretch with more than two creatures never met
+  before (the witch's dive and the hedgehog share one). The cautious
+  kid: no life lost in level 1 (one free fall a climb), her first
+  balcony in 100 % of climbs after 23 s, her second in 93 %, her
+  third in 85 %, median 862 m (421 m), first life lost at 215 m
+  (51 m); the bold kid 793 m. The good cautious bot 2844 m (2295 m).
+  The good bold bot's median 3683 m in 13.8 minutes (about 3100 m),
+  its first life lost at 2028 m (1650 m): the levels up to 1900 m
+  cost a good climb next to nothing. To hold that against Simon's
+  "a good climb about 3000 m" the boost is scarce a thousand metres
+  sooner (`FLOW.refill` 0.25 to 2000 m, 0.15 from 3000 m; without it
+  3850 m), her balconies above the forest are further apart, and the
+  rows' hardness comes to the top tier at 2400 m. More creatures or
+  harder rows in levels 5 to 7 did not move a good bot at all (3934,
+  4448, 3741 m at three settings): what ends a good climb is the
+  boost. Whether 3700 m is too far is Simon's to say; one number.
+  *Checks:* `tools/checks/levels.mjs` (new, in `prologue.mjs`'s
+  place) holds the table to what it promises, the wall included, and
+  begins once as the app does (the story told first); the five
+  baselines set anew (`outside_sky` now from 2450 m).
+  *A first climb's cards* (`tools/firstclimb.mjs`, new: the
+  simulator's beginner as a device that has not been taught, 40
+  climbs of 150 s; `master` in brackets): STEER at once; BOOST asked
+  in all 40 as he leaves her first balcony, at 83 m and 23 s (at
+  28 m and 6 s, with nobody to use it on for another 240 m); BOOST
+  THROUGH ENEMIES at about 100 m, with the crow (271 m); FALLING?
+  BOOST! at about 115 m (73 m); BOUNCE ON ENEMIES at about 273 m,
+  with the squirrel (303 m). The four passed in 36 of 40 cautious
+  and 39 of 40 bold first climbs (32 of 40), her first balcony
+  reached in all 40 at 23 s (33 of 40 at 66 s); no card ever waited
+  longer than the bot's own half second.
+  *The element checks of the climb as it was* were run once on the
+  branch and, where one failed, on `master` beside it (README, "As
+  of the table of levels"): 30 pass; `chain`, `gargoyle`, `wisp` and
+  `music` fail on `master` just the same; `flow` and `fallline` fail
+  for the two rules changed on purpose (level 1 cannot be lost, what
+  he bounced off last holds him); seventeen fail for the heights
+  alone and were not brought up to date. No fault of the branch's
+  was found among them.
+  Seen in still pictures only; the scene at her first balcony too.
+  Not played, not heard.
+- **2026-12-15: No boost from a landing, and nothing out of the
+  picture holds him** (on `claude/youthful-faraday-7vrbc1`; Simon,
+  having played the table of levels on his phone, and made as he
+  said it, not tuned with the simulator). *The boost:* a landing gave
+  back a quarter of a charge and lanterns filled it besides, so it
+  was there all the time and the climb was easy. A landing gives
+  nothing back now (`FLOW.refill` 0). The boost is what is
+  collected: a lantern fills all three charges (one row in ten or
+  so, more in a rest), Rapunzel fills it at her balcony, the good
+  fairy when she brings him back, and a head pays as before
+  (`FLOW.chain`: half a charge, more from the second link, full at
+  the third). The chain's pay was kept on purpose: it is earned on
+  a creature, not by bouncing; one number if it is to go. The
+  witch's games keep their own rules (`SPELLS`), the towers' stages
+  theirs, and the controls' scene fills the boost at every landing
+  on its lawn, to try it again. *The fall line:* in the afternoon's
+  work on this branch what he had bounced off last still held him
+  up to 170 px under the picture's edge (`FALL_LINE.last`: a bounce
+  in place lifts the picture past what he left, and most of a
+  beginner's falls were that one). Simon was caught by it out of
+  the picture and wants none of it: "as soon as a platform is out
+  of the picture it cannot be landed on, even with only his foot
+  out of it: that is the game". The rule is gone, and the lip of
+  24 px under the edge that `master` had (the tip of his pogo
+  stick) is 0 (`FALL_LINE.lip`): a thing holds him while its top is
+  in the picture, and not a pixel longer. A bounce in place climbs
+  the picture a little every time, and at about the fifth the
+  branch is under the edge and he falls through it. Seen once in a
+  begun round at 150 m, stepped by hand; not played here.
+  *For the record*, measured after the push and not tuned by
+  (40 runs, three lives; before the two changes in brackets): the
+  cautious kid's median 765 m (862 m), no life lost in level 1 (1.45
+  free falls a climb), her first balcony in 100 %, her second in
+  88 % (93 %), her third in 73 % (85 %), first life lost at 225 m;
+  the good bold bot 3032 m in 11.7 minutes (3683 m in 13.8), its
+  first life lost at 1472 m (2028 m); a first climb's four cards
+  passed in 35 of 40 (36). By one life, the baselines set anew:
+  outside good 1183 m (1500 m, the cap), outside kid 225 m (215 m),
+  the sky 2848 m (2933 m), inside good 1309 m, inside kid 143 m
+  (188 m). The good climb is back at the 3000 m Simon chose.
+- **2026-12-17: The legs: a door is no longer a choice, and what is
+  inside comes on top** (`gameplay/legs-and-doors`; built on `master`,
+  before the table of levels was brought in: its legs, heights and
+  numbers are of the climb with the quiet prologue, and the entry
+  after this one says what they are now). Simon: the doors
+  into the tower can be passed, the player jumps by and never sees
+  them, though the inside is the best change the climb has; a leg
+  (what lies between two of Rapunzel's balconies) should have a number
+  of doors that cannot be passed, none in legs 0 and 1, one in leg 2,
+  two in leg 3 and so on, the rooms longer leg by leg, their kinds in
+  turn, and the witch's games in turn too, from leg 2 on. Built as a
+  table, a row a leg (`flow.js` `legs`): its stretches outside, after
+  which of them a door stands, the room's length, a game at the
+  balcony it begins at. Decided on the way, with Simon's free hand:
+  - A leg's door stands over a stretch's rest floor, as a room's door
+    out always did (the floor across the width with its gift, the
+    door 270 px over it, nothing above, the picture kept with the
+    floor, a fall there a ride back up). No new art, no new rule to
+    learn: he knows the place from every room's end. The golden door
+    to the treasury stays a choice.
+  - What is inside comes on top: the journey outside waits while he
+    is in a room or in a game (`journey.js` outAt), so a leg has the
+    same woods whatever its rooms, and out of a room the next stretch
+    begins: another wood, its weather, its lead. This is what makes a
+    door a change of scene twice, going in and coming out. The legs
+    are longer for it (her balconies at about 256, 526, 1119, 1696,
+    2312, 3132, 4011 m; they were due at 250, 520, 870, 1310, 1840,
+    2460 m), which Simon accepted.
+  - Two woods are left out with the legs (the watch, the dark wood:
+    `JOURNEY.legs.leave`), so that the woods end at her fourth balcony
+    and the trees at her fifth, a chapter a balcony as before. The
+    other way, leg 3 with five stretches and all twelve woods, would
+    have made that leg 870 m; the two left out are the ones `?legs=0`
+    still has.
+  - The games in turn: the squirrel, the son, the frog, the fairy,
+    never one twice running, the son and the squirrel only where
+    trees stand; so above the trees the frog and the fairy take
+    turns. Each comes one balcony earlier than before (the squirrel
+    at her second from the lawn), and the fairy's is by day now, at
+    the trees' end. More games for the sky are the next thing to want
+    (`docs/plans/transformations.md`).
+  - A room's length is said by its stretch, not rolled at the door,
+    so the HUD's line knows her balcony's height from the leg's
+    beginning on (rolled at the door, the line moved there by up to
+    a tenth of the room's length).
+  - A stretch's door or balcony is owed from its first row on
+    (`level.js` legOwed): a flock's or a braid cut's plan still open
+    while a rest was built left that rest without a floor, and in 8
+    of 40 climbs of a good bot a door or a balcony was missing (her
+    fourth between 1554 and 2141 m). Now it stands over the next row
+    nothing else has a claim to: in 40 climbs every one stands, 15 to
+    18 m late in 7 of 469 cases, her fourth between 1685 and 1720 m.
+  Measured (40 climbs, three lives, the doors open; before is the
+  same code with `{"flow":{"legs":null}}`): a good bold bot to
+  3000 m: 27 of 40 at the cap (28), 0.61 hits per 100 m (0.61), 6.8
+  rooms a climb (3.0), 20 % of the climb inside (13 %), there 0.71
+  hits per 100 m and 0.59 outside (0.64 and 0.61). To 6000 m: median
+  3601 m (3123 m), 13 climbs still going after 15 minutes (10), 8.1
+  rooms (3.0), 23 % inside (12 %), 0.83 hits per 100 m inside and
+  0.63 outside (0.64 and 0.67); the games 59 frog, 39 son, 32 fairy,
+  40 squirrel. A cautious kid: median 434 m (421 m), a quarter reach
+  the squirrel's game (3 % reached a game before), 4 rooms in 40
+  climbs (the first door is at about 796 m). A good cautious bot to
+  6000 m: median 2126 m (2295 m), 1.12 hits per 100 m (1.21), 4.3
+  rooms (2.7), 1.32 hits per 100 m inside and 1.09 outside (1.11 and
+  1.23). The rooms are harder than the way outside now, by about a
+  third (they were its equal): a room is shorter than it was (92 m
+  on average, it was 127 m), mostly one arc without a rest of its
+  own, and there are more of them late. Left so; to look at with the
+  light inside. The baselines of `identity.sh` (one life, the doors
+  shut) are set anew for the outside, the inside's are the same: a
+  good bold bot's median 1328 to 1054 m, 0.42 to 0.39 hits per 100 m
+  (the squirrel's game lies under leg 2 now, so its four stretches
+  outside are 180 m higher and come in a row, and 16 fall there, 8
+  before); the cautious kid as before (median 51 m); the sky's run
+  begins at 2200 m now, above the trees' new end (1.07 hits per
+  100 m, as from 1650 m before). With three lives and the doors open
+  the first life is lost at a median of 1521 m (1642 m), and the good
+  fairy comes 2.0 times a climb to 3000 m (2.6). `?legs=0` and
+  `{"flow":{"legs":null}}` are the tower as it was. Not played, not
+  heard; seen in still pictures: the door over the floor, a room,
+  its end, the way out into the next wood, each game's beginning at
+  its new place, the CLIMB screen's picture. Put off, each a branch
+  of its own: the light inside as an axis (a room light or dark by
+  the leg), the mood outside changed at the door (weather, time of
+  day), night among the trees. `docs/plans/legs.md`;
+  `tools/checks/legs.mjs`; the checks of what was built before open
+  the tower as it was laid then (`legs=0`). Every browser check run
+  on this code and on `master` beside it: those that fail fail on
+  both (`chain`, `gargoyle`, `music`, `rapunzel` at its lantern,
+  `spell`, `squirrel`, `tips`, `wisp`), `gates` and `magpie` by
+  chance under load and not alone.
+- **2026-12-17: The legs laid on the table of levels**
+  (`gameplay/legs-and-doors`; `claude/youthful-faraday-7vrbc1` merged
+  into it). The legs had been built on `master`, and Simon missed
+  what he had made two days before: no boost at the start, a first
+  level that cannot be lost, the wall and the trunks bare at first
+  and everything coming one at a time. That was the table of levels,
+  on a branch never merged. His word: the beginning and the
+  systematic build-up are what matters, fetch the levels. So the
+  table is the base and the legs are laid on it. Decided, with his
+  free hand:
+  - A level is a leg (his "Etappe n" is level n + 1). The table is
+    the climb outside, and a row says whether a door stands over its
+    rest's floor and how long the room behind it is (`door`): none in
+    levels 1 and 2, one in level 3 (60 m, after its first stretch,
+    at about 347 m), two each in levels 4 to 7 (70, 90, 100, 120 m).
+    His table had three doors in the later legs: a level of three
+    rows has two rests before her balcony, and the rows (one new
+    creature each) were not stretched for a third door. Above the
+    table a leg has three, then four, five at the most.
+  - What is inside comes on top, now for everything the table counts
+    by the climb outside: a creature's stretch, a thing's `from`,
+    how many there are, how hard the rows (`journey.js` since,
+    debuted, lineAt, hardAt read `outAt`). A thing planned for its
+    stretch waits until that stretch comes (`level.js` planFrom,
+    stepFrom).
+  - The witch's games lie on no row: with the legs the table's four
+    rows marked `game` are left out (with a game on them nobody saw
+    them), 17 rows outside. She plays one at every balcony from her
+    third on, in turn (Simon, in this chat: from leg 2 on, taking
+    turns): squirrel 489 m, son 1066 m, frog 1682 m, fairy 2318 m,
+    squirrel 2995 m, frog 3904 m, then fairy and frog. Two things
+    here are not as he said them or as the table had them. Her third
+    balcony is the foot of his leg 3, not 2: it is where the game
+    stood on both branches (526 m and 435 m), and one balcony
+    earlier, at 256 m, he has had the boost for 180 m and met two
+    creatures; `FLOW.legs.games: 1` is that. And the table of levels
+    had a game at her third, sixth, ninth and eleventh balcony only
+    (two levels without one between two): his newer word was taken,
+    `?legs=0` is the other.
+  - A climb's first rooms are gentler (a row's `ease`, `FLOW.legs.
+    ease`; `level.js` wavePacing): level 3's room has half as many
+    in it and is built like a rest (rows closer, more long ledges,
+    nothing crumbling or short), level 4's rooms by half. The first
+    of everything is easy, and a room behind a door nobody can pass
+    is no choice any more. Measured on the cautious beginner: in the
+    first room 4 lives lost and 11 hits in 33 visits, 13 and 21
+    without it.
+  - Gentle rooms (hall, library, kitchen, greenhouse) in levels 3
+    and 4, any room from level 5, the dark ones from level 6
+    (`JOURNEY.legs.from`). The trees end with her eighth balcony,
+    one level of birches above the table (`JOURNEY.legs.treeline`).
+  - The HUD's line said her balcony 57 m lower for as long as he
+    bounced over a door he had not gone through (the room was
+    counted as passed by his height): a door that stands is still to
+    come (`level.js` legGuess).
+  Her balconies stand at about 76, 256, 489, 1066, 1682, 2318,
+  2995 m (the table alone: 75, 255, 435, 885, 1155, 1425, 1875 m),
+  the trees end at about 3900 m (2415 m), the evening sky from about
+  4380 m (2660 m), night from about 5090 m (3060 m).
+  Measured (`tools/census.mjs`, which counts stretches by the climb
+  outside now; 40 climbs, three lives, the doors open; in brackets
+  the table alone, the same code with `{"flow":{"legs":null}}`). A
+  cautious beginner: median 744 m (765 m), the first life lost at
+  226 m (225 m), no life lost in level 1, her first three balconies
+  reached by 100 %, 88 % and 58 % (100 %, 88 %, 73 %): her third is
+  54 m higher and has a room before it. A first climb's five cards
+  passed in 34 of 40 (`tools/firstclimb.mjs`), her first balcony
+  after 24 s. A good bold bot: median 4634 m in 19 minutes (3032 m
+  in 12), the first life lost at 2124 m (1472 m), her seventh
+  balcony, the forest's last, reached by 85 %, her eighth by 68 %,
+  about ten rooms and five games on the way. The creatures to 100 m
+  rise stretch by stretch as by the table alone (3.6, 2.8, 4.8, 4.5,
+  4.9, 7.0, 6.8, 7.9, 10.2 from level 3 on; the table alone 3.6,
+  3.6, 4.5, 5.4, 5.1, 6.6, 7.1, 8.5, 9.5). By one life and with the
+  doors shut, the baselines of `identity.sh` set anew for the
+  outside: good 1403 m (1183 m on the levels branch: the squirrel's
+  game lies on no row now), kid 226 m (225 m), the sky from 2800 m
+  on 3053 m.
+  Open, Simon's to say: a good climb was to be about 3000 m (his
+  choice, 2026-12-15) and is 4600 m and 19 minutes with what is
+  inside; by the metre outside it is no easier (the bot ends at
+  about 2300 m of the table's climb). To bring it back: a game at
+  every second balcony only, the trees' end one level earlier, or
+  less to stand on late. Not done without his word.
+  Checks: `legs.mjs` (on the table now, with the gentler rooms and
+  the HUD's line at a door), `levels.mjs` and `identity.sh` pass;
+  every other browser check run once, the same pass and fail as on
+  the levels branch (`tools/checks/README.md`). Not played, not
+  heard; seen in still pictures: the start (bare bricks, no boost),
+  level 2, the first door at 347 m, its room, the room's end, the
+  way out, the CLIMB screen's picture. `docs/plans/legs.md`.
+- **2026-12-21: Fewer lanterns, more creatures, rooms as hard as
+  their level** (`gameplay/legs-and-doors`, not merged). Simon played
+  the legs on the table of levels on his phone and said three things.
+  Too much boost lies about, and he thinks of one to a section at the
+  most (a section: what follows a door, a change from inside to
+  outside or back), "since the boost makes the game unfair for the
+  player". From her second balcony on there is still nearly nobody
+  about, which makes the game thin: more creatures, and more spread
+  over the climb. And the rooms are altogether another matter than
+  the climb outside in who stands where: they should follow the
+  level's difficulty too. Before that he asked which branches are
+  not merged and what is in them (below).
+  *Measured first* (`tools/census.mjs`, which counts the rooms by
+  the level they are in now: creatures to 100 m of room against the
+  level's own outside; the good bold bot, 40 climbs, three lives).
+  Lanterns: 4.5, 3.9, 4.5, 3.9, 3.8 to a stretch from level 2 on,
+  each a full boost, and a fifth on a rest's floor when his hearts
+  were full. Creatures to 100 m outside: 1.3 and 2.0 in level 2,
+  3.6 and 2.8 in level 3, 4.5 to 4.9 in level 4: one in two or
+  three screens. The rooms: 2.7 to 100 m in level 3 (3.2 outside:
+  the first room halved on purpose on 2026-12-17), then 4.2 (4.7),
+  5.4 (7.2), 7.3 (9.9), 8.4 (10.9), 10.7 (13.1), 12.1 (14.7): three
+  quarters of their level from level 5 on. A room had the line of
+  the stretch under its door, which is the level's lowest, and its
+  rows hold fewer of those the budget lets stand.
+  *Built:*
+  - The lanterns (`FLOW.lantern`: `rows` 0, `rest` true, `flock` 1).
+    None on the way; the section's one stands on its rest's floor
+    whatever his hearts, the heart on the floor's other side if he
+    is missing one (it was a heart or else a lantern). So he comes
+    through a door, or out of one, with a full boost and has to make
+    it last, or earn more on heads (`FLOW.chain`, which was hardly
+    worth going for while lanterns lay about). A room's floor half
+    way has no lantern; her balcony's floor has none, she fills the
+    boost; the floor under a flock has one where it had two (only
+    the boost gets through a flock: that one is a way out, not a
+    gift). His "one to a section" taken as he said it. Not taken:
+    one by chance somewhere on the way; on the floor nobody misses
+    it, and where it is, is known.
+  - The table's creatures to 100 m (`journey.js` `n`): 2.0, 3.8 |
+    5.0, 5.8 | 7.0, 7.6, 8.2 | 8.6, 9.2, 9.8 | 10.4, 11.0, 11.6 |
+    12.6, 13.2, 13.8 (1.0, 2.2 | 2.8, 3.3 | 4.3, 4.9, 5.5 | 5.6, 6.5,
+    7.4 | 8.6, 9.3, 10.0 | 11.2, 12.0, 12.8). About twice as many in
+    levels 2 to 4, a quarter more at the forest's end; one new kind
+    to a stretch as before (the count is up, not the variety, which
+    was what overwhelmed on 2026-12-15). The first stretch with
+    anybody (the crow, right after the boost is his) is 2.0: with
+    2.4 the beginner's bot was hit 1.27 times in it.
+  - The rooms (`level.js` flowAdmit, roomLine; `FLOW.visit.crowd`
+    [[6, 0.9], [8, 1.25], [11, 1.4]]: the line, times so much, straight
+    between the points). A room behind a leg's door has the line of
+    the stretch he comes out into (`visit.out`), times `crowd`, and
+    that may be over `FLOW.most`. And a climb's first rooms are
+    gentler in how they are built only (`FLOW.legs.ease.enemy` 1, it
+    was 0.5: half as many lived in level 3's room).
+  - The simulator's bold bot keeps its last charge for a fall where
+    lanterns are scarce and punches with a spare one (`web/dev/sim.js`;
+    with the old habit it spent every lantern on the next creature
+    and lost its first life at 481 m by falling).
+  *Measured after* (40 climbs, three lives, the doors open; before
+  in brackets). Lanterns: 1.0 to a stretch that ends at a door or
+  half way up level 2, none in one that ends at her balcony.
+  Creatures to 100 m outside: 2.5, 4.2 | 6.1, 5.2 | 7.8, 7.3, 7.2 |
+  9.7, 9.4, 9.2 | 11.6, 10.5, 10.7 | 10.6, 13.1, 12.2. The rooms
+  against their level outside: 5.6 (5.7), 7.7 (7.4), 9.5 (9.4), 11.1
+  (11.0), 12.3 (11.9), 13.4 (13.4) from level 3 to 8, and within a
+  tenth up to level 12 with endless lives. The good bold bot: median
+  2999 m in 12 minutes (4634 m in 19), the first life lost at 902 m
+  (2124 m), her seventh balcony reached by 48 % (85 %). A good
+  cautious one: 2708 m in 12 minutes (3592 m in 16). So a good climb
+  is at about 3000 m again, Simon's choice of 2026-12-15, without
+  taking a game or a room out. The cautious beginner: median 483 m
+  (744 m), the first life lost at 174 m (226 m), no life lost in
+  level 1, her first three balconies reached by 100 %, 95 % and 40 %
+  (100 %, 88 %, 58 %); a first climb's five cards passed in 30 of 40
+  (34). By one life and with the doors shut (`identity.sh`, all five
+  set anew): good 842 m (1403 m), kid 174 m (226 m), the sky from
+  2800 m on 2970 m (3053 m); a round begun inside by a helper has
+  the lanterns' rule too: 565 m (1309 m) and 123 m (143 m).
+  *The branches not merged* (looked at first, with the whole
+  history fetched: the checkout is a shallow one, and without it
+  every old branch reads as not merged). Besides this one and
+  `claude/youthful-faraday-7vrbc1`, which is in it: `gameplay/
+  endless-progression` (2026-12-11, seven commits, three rounds
+  Simon played that day: the climb a tower at a time in 25 woods, a
+  curve for how many creatures, weather by the wood, the witch's
+  games rolled from a bag and harder the higher, great webs in the
+  plain tower, power-ups further apart early, then doors that have
+  to be gone through and a wall that comes in a chapter at a time);
+  `tools/upload-check` (one commit: `ios_upload.sh` refuses a
+  checkout that is not `origin/master`); `element/braid` (the
+  plaited braid, known, he liked it less); `docs/porting` (its text
+  is on `master`); `AltScene` (2016, the Swift prototype). The
+  progression branch's core was built anew on 2026-12-15 as the
+  table of levels and on 2026-12-17 as the legs, on another table,
+  so it does not merge; only it has: the games harder with the
+  height (`SPELLS.harder`), great webs in the plain tower
+  (`GREATWEB`), three woods with their weather for certain, the
+  games from a shuffled bag (Simon chose a fixed turn since). Not
+  taken over without his word.
+  Checks: `legs.mjs` (the lanterns' rule by hand and in twelve
+  climbs: none on the way, never two to a section; the first rooms'
+  easing as it is now) and `levels.mjs` pass, `identity.sh` set
+  anew. The check's one failure in four of 2026-12-17 is explained:
+  its prince was set down 2 to 8 px under the ledge of the door's
+  floor and fell through it, and what he then met below was chance;
+  he stands on the ledge now. Not played, not heard; seen in still
+  pictures: level 3's first stretch as a strip, before and after.
+- **2026-12-21: The witch's games, harder the higher they are cast**
+  (`gameplay/legs-and-doors`, not merged; `web/src/spells.js`
+  `SPELLS.harder`, spellHarden; `level.js` passTop;
+  `tools/census.mjs`; `tools/checks/legs.mjs`). Asked what to take
+  over from `gameplay/endless-progression` (the entry above), Simon
+  chose this: his rule of 2026-12-11, "within the mini-games the
+  difficulty rises too, the further up one gets", which had stayed
+  on that branch. Taken over: the table (what each game has at
+  hardness 1, its own numbers being hardness 0, followed along the
+  line through the two up to 1.5) and the function that sets a
+  game's numbers as it is cast, in `SPELLS` itself, so that the
+  plan, the player, the world and the bots read the same; it sets
+  them back to what they were for a game cast at 0, and where the
+  table is null. Changed, because that branch rolled its games
+  from a bag and counted balconies: with the legs the games take
+  turns and one is cast at every balcony from her third, so a game
+  is a quarter harder than the one before it in the climb (`step`
+  times the games played so far): the squirrel at 489 m as it is
+  first met, the son's flight at 1066 m at 0.25, the frog at
+  1682 m at 0.5, the fairy at 2318 m at 0.75, the squirrel's second
+  tree at 2995 m at 1, and above the trees the frog at 1.25 and the
+  fairy at 1.5, where it stays. The fairy's own count (`again`) is
+  gone with the bag. A climb by the table alone (`?legs=0`) and a
+  visit's wish (`?spell=frog`) have every game as first met;
+  `?hard=1` is a visit at a hardness (`?at=470&hard=1`: the
+  squirrel's tree at 1). What gets harder: the frog has more and
+  faster crows, sooner; the son narrower gaps between the boughs,
+  more brambles, more great webs, more crows, two easy boughs for
+  four; the fairy more of his drift to keep up with, fewer clouds
+  that catch him by themselves, more crows; the squirrel runs
+  faster, what is in its way is closer together, two beetles that
+  sit still for four. One number is not that branch's: the fairy's
+  crows are 0.4 a row at hardness 1 and not 0.5, since at three
+  quarters, where a climb meets her first, the good cautious bot
+  took 2.48 hits a game for 1.25 and came through in 86 % of them,
+  every hit a crow's; with 0.4 it is 1.79 hits and 97 %.
+  Measured (`tools/census.mjs`, which counts the games one by one
+  now: which, how hard, seconds, hits and by whom, lives lost, how
+  many came through; 40 climbs, three lives, with the rule and, by
+  `TUNE='{"spells":{"harder":null}}'`, without): the good bold bot,
+  seeds 1 to 40 and 101 to 140, a median of 2687 m and 3007 m (2999
+  and 3277 m without), her seventh balcony reached by 30 % and
+  48 % (48 % and 50 %); the good cautious bot 2753 m (2708 m), her
+  seventh by 25 % (33 %); the cautious beginner as before, 483 m,
+  who gets to the first game only, and that one is as first met.
+  By the game, the bold bot's hits per game, with and without: the
+  son at 0.25 0.05 (0.05), the frog at 0.5 1.75 and 1.42 (1.20
+  and 0.92), the fairy at 0.75 1.42 and 1.20 (1.03 and 0.97), the
+  frog at 1.25 2.75 in 8 games (1.33 in 6); lives lost in a game
+  0.11 at the most (the frog) and 0.21 for the cautious bot in the
+  fairy's, 96 % and more came through every game. The squirrel's
+  tree says nothing by the bots: they are hit by nothing in it at
+  0 nor at 1, and are up it in 38 s for 43 s; whether a person can
+  keep up with 440 to 520 px/s is for play. A game's rows are
+  rolled from the round's one seed, so everything above a harder
+  game is another climb than before: the medians move by chance
+  too, and forty climbs say no more than that a good climb is
+  shorter by about a tenth.
+  Checks: `legs.mjs` (35 points: the games in twelve climbs each a
+  quarter harder than the one before, their numbers set as cast;
+  the numbers by hand at 0, 0.5, 1, beyond `most`, back, and with
+  the table null), `levels.mjs`; `identity.sh` set anew (a good
+  run by one life meets the son's flight at 0.25 and the frog at
+  0.5). Not played, not heard.
+- **2026-12-21: Half as many creatures again, and the witch from
+  370 m** (`gameplay/legs-and-doors`, not merged; `web/src/
+  journey.js` the rows' `n`, `from.witch`; `flow.js` `most`,
+  `witchCalm`). Simon played the branch to 1000 m: he had not seen
+  the witch once, and too few creatures were about, "and dull for
+  it". Found: her dive was due from the table's eleventh stretch
+  (`from.witch` 10 stretches), which with the rooms and the
+  squirrel's game on top is at about 1500 m; and she sets out only
+  while few creatures are in the picture (`witchCalm` 1). Changed:
+  she dives from level 3's second stretch on (`from.witch` 4, about
+  370 m; that stretch had no creature of its own to bring), and
+  with up to three in the picture (`witchCalm` 3): the bots meet
+  her once in every stretch from there. The table's creatures to
+  100 m (in brackets what they were since the morning): the edge
+  2.0, the ivy 4.5 (3.8) | the oaks 6.0 (5.0), the lights 8.0
+  (5.8) | the deep forest 10.5 and 11.5 (7.0, 7.6), the mist 12.5
+  (8.2) | 13.0, 13.3, 13.6 (8.6, 9.2, 9.8) | 14.0, 14.3, 14.6
+  (10.4, 11.0, 11.6) | 15.2, 15.6, 16.0 (12.6, 13.2, 13.8); above
+  the table up to 17 (`FLOW.most`, 16). The first stretch with
+  anybody in it is as it was (the beginner bot is hit 0.9 times in
+  it), and the squirrel's stretch is raised least: with 7.0 there
+  the beginner lost 1.12 lives in it, with 6.0 it is 0.82. The
+  rooms follow by themselves (`FLOW.visit.crowd`). Measured
+  (`tools/census.mjs`, 40 climbs, three lives; before in brackets):
+  creatures to 100 m of climb outside, stretch by stretch, 2.5,
+  4.8 | 7.3, 8.3 | 12.1, 11.9, 12.0 | 12.0 and on at 12 to 15 (2.5,
+  4.2 | 6.1, 5.2 | 7.8, 7.3, 7.2 | 9.7); a screen is 13.6 m, so
+  from her third balcony on about one and a half creatures stand in
+  every picture where there was one. The good bold bot a median of
+  2321 m in 9 minutes (2687 to 3007 m in 11 to 12), the first
+  life lost at 872 m (902 m), her fourth balcony reached by 90 %
+  (98 %), her seventh by 30 % (30 to 48 %); the good cautious bot
+  1939 m (2753 m); the cautious beginner 465 m (483 m), her second
+  balcony reached by 85 % (95 %), her third by 25 % (40 %); a
+  first climb's cards all passed in 34 of 40 (30). So a good climb
+  is about 2200 m and no longer the 3000 m of 2026-12-15: his to
+  say after playing which of the two matters more. The census
+  still names two steps (to 12 at the deep forest, to 15.5 in the
+  high wood). One fault came out with the fuller rows: a window
+  guard took a window up to 4 m over his row, and so one stood over
+  a door's floor in one climb of twelve (`legs.mjs`); in the
+  endless tower's flow a guard outside takes no window from 1.5 m
+  under a rest's floor on (`level.js` spawnGrabber). Checks:
+  `levels.mjs`, `legs.mjs` (35 points); `identity.sh` set anew, all
+  five. Not played; one stretch seen as a strip of still pictures,
+  before and after.
+- **2026-12-21: Denser once more** (`gameplay/legs-and-doors`, not
+  merged; `web/src/journey.js` the rows' `n`; `flow.js` `most`).
+  Shown the numbers of the entry above and one stretch before and
+  after, Simon chose "denser still". The table's creatures to
+  100 m (in brackets the entry above): the edge 2.0, the ivy 5.5
+  (4.5) | the oaks 8.0 and 10.5 (6.0, 8.0) | the deep forest 13.5
+  and 14.5, the mist 15.5 (10.5, 11.5, 12.5) | 15.5, 15.8, 16.0
+  (13.0, 13.3, 13.6) | 16.3, 16.6, 17.0 (14.0, 14.3, 14.6) | 17.6,
+  17.8, 18.0 (15.2, 15.6, 16.0); above the table up to 19
+  (`FLOW.most`). Measured (`tools/census.mjs`, 40 climbs, three
+  lives): outside 2.5, 5.3 | 9.4, 10.5 | 14.4, 14.3, 13.5 | 13.2,
+  12.5, 12.2 | 14.5 and on (2.5, 4.8 | 7.3, 8.3 | 12.1, 11.9, 12.0
+  | 12.0). So up to her fourth balcony (1070 m), which is as far as
+  he had played, a fifth to a quarter more stand; from level 5 on
+  the table no longer says how many: 12 to 15 stand whatever it
+  asks for (16 to 20 were tried and gave 13), since what a row
+  rolls are candidates and the budget only takes from them. More
+  up there is a change to the rolls (`level.js` tiers), not to this
+  table, and was not made. The good bold bot 2340 m in 9 minutes
+  (2321 m), but its first life is lost at 483 m (872 m); her
+  fourth balcony reached by 93 %, her seventh by 20 % (30 %). The
+  good cautious bot 1566 m (1939 m), her fifth balcony reached by
+  33 %. The cautious beginner 464 m (465 m), her second balcony by
+  93 %, her third by 28 %; a first climb's cards all passed in 33
+  of 40. The census names the steps at the oaks (5.3 to 9.4) and
+  the deep forest (10.5 to 14.4). Checks: `legs.mjs` (35 points),
+  `levels.mjs`; `identity.sh` set anew, all five. Not played; the
+  same stretch seen as a strip again, 9 creatures and then 12.

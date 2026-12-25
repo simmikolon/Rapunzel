@@ -120,7 +120,7 @@ const PAIRS = {
 const bandOf = (table, y, scene) => table.find((z) => (scene ? scene.y(y) : y) < z.below);
 function roll(r, y, last, keep = {}, full = false, scene = null) {
   const own = scene && scene.wall(y), band = bandOf(RECIPES, y, scene), table = [];
-  // (a wall that is not rolled, the journey's prologue: the same recipe all the way, whatever came before it)
+  // (a wall that is not rolled, the journey's first levels: the same recipe all the way, whatever came before it)
   if (own && own.fixed) return { skin: keep.skin !== undefined ? keep.skin : own.fixed.skin, growth: keep.growth !== undefined ? keep.growth : own.fixed.growth };
   const Z = own && (own.skin || own.growth) ? { ...band, pairs: null, ...own } : band;
   let sum = 0;
@@ -154,13 +154,18 @@ function lay(track, kind, from, tiles, n) {
   return from + tiles.length;
 }
 
+// A wood's own wall at a storey (journey.js, the endless tower's levels): nothing of a part on a wall that is `bare`,
+// and none of a part its table says `false` for ('hung', 'course', 'edge', 'marks'). The tower's wall is built up
+// with the climb: bricks first, then what grows on it, then what hangs on it, and what stands out from it last.
+const without = (scene, i, part) => { const own = scene && scene.wall(storeyY(i)); return !!own && (!!own.bare || own[part] === false); };
+
 // One part that goes by storeys (`spec`: STOREYS.hung or .edge), rolled by the stream `r`: its cell at a storey, or null.
 class Runs {
   constructor(r, spec, scene = null, part = null) { this.r = r; this.spec = spec; this.scene = scene; this.part = part; this.cells = []; this.planned = 0; this.count = {}; this.last = null; }
   // the band a storey is in: { gap, w } (a wood's own for this part, where the journey's wood has one)
   band(i) { const y = storeyY(i), own = this.scene && this.scene.wall(y); return (own && own[this.part]) || bandOf(this.spec.by, y, this.scene); }
   at(i) {
-    if (i < 0 || (this.scene && this.scene.bare && this.scene.bare(storeyY(i)))) return null;      // (a bare wall: nothing on it)
+    if (i < 0 || without(this.scene, i, this.part)) return null;      // (a bare wall: nothing on it)
     while (this.planned <= i) {
       const r = this.r, from = Math.max(FIRST_STOREY, this.planned + r.int(...this.band(this.planned).gap));
       const w = this.band(from).w, table = Object.entries(w).filter(([kind]) => kind !== this.last || Object.keys(w).length < 2);
@@ -177,7 +182,7 @@ class Runs {
 class Landmarks {
   constructor(r, scene = null) { this.r = r; this.scene = scene; this.cells = []; this.planned = FIRST_STOREY; }
   at(i) {
-    if (i < 0 || (this.scene && this.scene.bare && this.scene.bare(storeyY(i)))) return null;      // (a bare wall: no landmark)
+    if (i < 0 || without(this.scene, i, 'marks')) return null;      // (a bare wall: no landmark)
     while (this.planned <= i) {
       const r = this.r, from = this.planned + r.int(...bandOf(LANDMARKS, storeyY(this.planned), this.scene).gap);
       const kind = r.weighted(Object.entries(bandOf(LANDMARKS, storeyY(from), this.scene).w)), side = r.chance(0.5) ? 'L' : 'R';
