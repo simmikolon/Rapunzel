@@ -11,9 +11,9 @@ it stood until 2026-12-14, with every merge told at length, is
 into `master`: two or three lines under "On master", and the "Open"
 points moved.
 
-As of 2026-12-25, `master` at "Merge gameplay/legs-and-doors": the
-table of levels (`claude/youthful-faraday-7vrbc1`) and the legs laid
-on it are live.
+As of 2026-12-25, `master` at "Merge gameplay/upper-density": the
+table of levels, the legs laid on it and the denser upper levels are
+live.
 
 ## The game
 
@@ -99,6 +99,9 @@ the sandbox, `docs/plans/game-center.md`),
 One line each; the whole entry is in `docs/STATUS-archive.md` and the
 decision log under its date.
 
+- **The upper levels denser** (2026-12-25, `gameplay/upper-density`):
+  from level 5 on the cast is rolled oftener (`FLOW.rolls`), 14 to
+  19 creatures to 100 m there; a good bot about 2000 m. Not played.
 - **The table of levels, and the legs on it** (merged 2026-12-25,
   `gameplay/legs-and-doors`, built 2026-12-17; it holds
   `claude/youthful-faraday-7vrbc1`; all in the decision log).
@@ -182,7 +185,7 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   From level 5 on the rolls, not the table, cap them at 12 to 15),
   rooms as full as their level, the games harder (the squirrel's
   second tree too fast?). A good climb is about
-  2300 m by the bots, not 3000 m: the table's `n` is the number.
+  2000 m by the bots, not 3000 m: the table's `n` is the number.
   `docs/plans/legs.md`. Do not call the start "prologue" to him.
 - **`gameplay/endless-progression`** (2026-12-11, not merged, built
   anew as the levels and the legs; its harder games taken over):
