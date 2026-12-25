@@ -1,7 +1,7 @@
-import { W, H, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, FALL_LINE, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES, MAX_HEARTS, SAFE } from './config.js';
+import { W, H, PX, PX_PER_METER, PLAYER_H, PUNCH_SUNS, PARALLAX_TOWER, HOP_VY, SHOWOFF_VY, COUNT_MIN_T, GRAVITY, FALL_LINE, MAGNET_RADIUS, MAGNET_SPEED, MAGNET_ACCEL, CAMERA_START_Y, BOOST_CHARGES, MAX_HEARTS, SAFE } from './config.js';
 import { Camera } from './camera.js';
 import { Particles } from './particles.js';
-import { Player, TONGUE } from './player.js';
+import { Player, TONGUE, middleOf } from './player.js';
 import { Platform, fallDist, GALLERY_X } from './platforms.js';
 import { cloudAmount, setScene, treeline } from './altitude.js';
 import { JOURNEY, SCENE, nameAt, since, useDetours, woodFrom, heightAt } from './journey.js';
@@ -21,7 +21,7 @@ import { GLOW } from './art/darkwood.js';
 import { frontAt, isWinter, isChristmas, stormSpan, STORM_CLOCK, SEASON } from './weather.js';
 import { nightAlpha } from './altitude.js';
 import { CAMERA_PLAYER_OFFSET } from './config.js';
-import { POWERS, RAINBOW } from './powerups.js';
+import { POWERS, RAINBOW, SWING_FX } from './powerups.js';
 import { placeOf, TREASURY, CHIMNEY } from './places.js';
 import { stageAt, STAGES } from './stages.js';
 import { furnishVault, CHEST_SUNS } from './vault.js';
@@ -63,6 +63,7 @@ const WOOD = { endless: false, from: [14500, 17500], len: [4500, 5500], stage: [
 const GATE_OPEN = 0.28, GATE_IRIS = 0.3;
 // The treasury's ceiling, for a head that meets it.
 const CEILING = { hitFromBelow() {} };
+const MIDDLE_GLOW = { glow: 0.35 };      // (the golden line on a middle, drawMiddles)
 // A prince who dropped out of the treasury's picture is carried back up to
 // the lowest thing he can stand on that is at least this far above its bottom edge.
 const RESCUE_MIN = 100;
@@ -229,6 +230,7 @@ export class World {
     this.floorName = 'the hall';    // the floor he is on inside the tower (events() says so when it changes)
     this.webHints = 0;            // how often this round has said how to get out of a web
     this.magpieSaid = false;      // this round has said what a magpie is after
+    this.swingSaid = 0;           // this round has said what the middle is for (1), and that he has all of it (2)
     this.hogSaid = 0;             // what this round has said about the hedgehog (1: not to land on him, 2: his belly)
     this.gargSaid = false;        // this round has said that a gargoyle wakes
     this.apprenticeSaid = false;  // this round has said who the little witch is
@@ -263,6 +265,9 @@ export class World {
   // (the witch on her broom, with her scissors or without, a window guard's pike, a flowerpot, a flask in the air)
   // says by `pogo` when a pogo from above beats it, and by `pogoed` what happens to it then.
   get pogo() { return this.flow && FLOW.pogo; }
+  // His momentum (flow.js `momentum`), the rule or null where there is none: the towers' stages, the lawn, a treasury,
+  // a room with walls, the witch's games.
+  get momentum() { return this.flow && this.started && !this.plain && !this.spell && !this.vault && !this.walls ? FLOW.momentum : null; }
   // How many creatures that can take a heart are in the picture.
   creaturesInView() {
     let n = 0;
@@ -1539,6 +1544,19 @@ export class World {
     return n;
   }
   onChain(pl, n) {}
+  // A landing higher than the last one, by flow.js `momentum` (player.js swing): in the middle of `p` or not, and how
+  // many steps he had before.
+  onMomentum(pl, p, mid, was) {
+    if (!mid) return;
+    const n = pl.momentum, full = pl.fullSwing;
+    if (n === was) { this.particles.sparkles(pl.x, pl.y + 6, 4, SWING_FX.line); return; }      // (he had all of it)
+    this.audio.swing(n, full);
+    this.particles.sparkles(pl.x, pl.y + 6, 4 + 2 * n, SWING_FX.line);
+    if (full) this.particles.powerBurst(pl.x, pl.y + 20, SWING_FX.ghost, 14);
+    if (p.kind === 'gate') return;      // (a door says where it leads)
+    if (n === 1 && this.swingSaid < 1) { this.swingSaid = 1; this.toast('Right in the middle! Higher!', '#ffe9a0', 1.8); }
+    else if (full && this.swingSaid < 2) { this.swingSaid = 2; this.toast('Full swing!', '#cfe6ff', 1.6); }
+  }
   onEdge(pl, p, gap) {}      // (an edge has forgiven: collide)
   // What is out of the picture does not hold him (config.js FALL_LINE): a height more than the lip under the picture's
   // bottom edge, where he no longer lands, comes down on nobody and no updraft lifts him. The camera never comes down,
@@ -1958,6 +1976,24 @@ export class World {
 
   // (a thing that is popping up, popIn; drawn since g.mark()) As small as it is yet, out of the point it grows from.
   drawPop(g, o, k) { g.scaleSince(this.cam.sx(this.popX(o)), this.cam.sy(o.y), Math.max(0.02, easeOutBack(k, POP.over))); }
+  // The middle of what he can come down on next (flow.js `momentum`): a golden line on it, as wide as what counts, that
+  // shines more the more momentum he has, with a glint running along it. Only on what the bounce he is in gets him
+  // over (player.js apexY): how high that is changes with his momentum, and what has a line can be reached.
+  drawMiddles(g, visible, pops) {
+    const M = this.momentum, pl = this.player, cam = this.cam;
+    if (!M || !pl.alive) return;
+    const a = 0.65 + 0.35 * pl.momentum / M.steps, top = pl.apexY - M.sure;
+    for (const p of visible) {
+      if (!p.landable || p.y > top || p.y <= pl.swungY + M.rise || p.def.bounce > M.upTo || p.kind === 'bower' || (pops && this.popOf(p) < 1)) continue;
+      const m = middleOf(p, M), x = cam.sx(p.x), y = cam.sy(p.y);
+      const braid = p.def.onBraid, line = braid ? SWING_FX.braid : SWING_FX.line;
+      if (braid) g.rect(x - m, y + PX, 2 * m, PX, SWING_FX.braidShade, a);
+      g.rect(x - m, y, 2 * m, PX, line, a, MIDDLE_GLOW);
+      g.rect(x - m, y - PX, PX, PX, line, a); g.rect(x + m - PX, y - PX, PX, PX, line, a);      // (turned up at its ends: from here to there)
+      const u = (this.time * 0.9 + p.id * 0.37) % 2;
+      if (u < 1) g.rect(x - m + Math.floor(u * (2 * m / PX - 1)) * PX, y, 2 * PX, PX, SWING_FX.lineHi, a);
+    }
+  }
   // A bough: its tree's own, out of the trunk's inner edge (the right tree's drawing, mirrored for the left one's);
   // a bramble laid over its underside if it has thorns. It gives a little under him and shakes when he bumps it.
   drawBough(g, p) {
@@ -2286,6 +2322,7 @@ export class World {
     if (this.bg.wood && !this.place.inside) for (const p of visible) this.branchGlow(g, p, false);
     for (const p of visible) if (p.pond) this.drawPond(g, p);
     if (!this.place.inside) this.bg.weather.drawCaps(g, cam, pops ? visible.filter((p) => this.popOf(p) >= 1) : visible, this.time);      // rain splashes and snow lies on what one stands on
+    this.drawMiddles(g, visible, pops);
     for (const [x, y, a, sc] of this.sparkles) g.blit(this.art.sign.sparkle, x, y, { alpha: a, sx: sc, sy: sc, glow: 0.5 });   // the golden doors' glints, over everything one stands on
     for (const k of this.pickups) if (k.y > cam.y - 100 && k.y < cam.top + 100) { const q = pops ? this.popOf(k) : 1; if (q <= 0) continue; if (q < 1) g.mark(); k.draw(g, cam, this.art); if (q < 1) this.drawPop(g, k, q); }
     for (const e of this.enemies) { const k = pops ? this.popOf(e) : 1; if (k <= 0) continue; if (k < 1) g.mark(); e.draw(g, cam, this.art); if (k < 1) this.drawPop(g, e, k); }

@@ -7,7 +7,7 @@ import {
   FEATHER_GRAVITY, FEATHER_MAX_FALL, CARRY_ABOVE, CARRY_VY, CARRY_VX,
 } from './config.js';
 import { approach, clamp, lerp, moveToward, sign, easeInOutCubic, TAU } from './util.js';
-import { rainbow, POWER_FX } from './powerups.js';
+import { rainbow, POWER_FX, SWING_FX } from './powerups.js';
 import { FLOW, refillAt } from './flow.js';
 
 
@@ -78,6 +78,7 @@ export class Player {
   // Who he is from now on (FIGURES): the world says so at a room's door.
   be(who) {
     this.who = who; this.fig = FIGURES[who]; this.h = this.fig.h; this.bodyW = this.fig.bodyW; this.tongue = null; this.thrusting = false;
+    this.endSwing();      // (whoever climbs from here begins without momentum, one of the witch's games behind him or before him)
     // (one who runs up a wall: which wall, its leap across { x0, x1, to, t, dur, arc, hurt }, the resin that holds it,
     // how far over its line it is in a leap, whether a press is waiting for its landing, whether a side is held)
     this.run = this.fig.runner ? { side: 1, leap: null, stuck: null, lift: 0, queued: false, held: true, t: 0 } : null;
@@ -98,6 +99,8 @@ export class Player {
     this.boostDenied = 0;          // a tap with no boost to give: the HUD shakes what is empty for this long
     this.combo = 0;
     this.chain = 0;                // creatures come down on or boosted through since the last landing (flow.js `chain`; World.chained)
+    this.momentum = 0;             // how much swing he has, in steps (flow.js `momentum`; swing)
+    this.swungOn = null; this.swungY = -Infinity;      // what he landed on last, and how high that was
     this.sx = 1; this.sy = 1;      // squash / stretch
     this.spin = 0;
     this.landedOn = null;
@@ -212,7 +215,7 @@ export class Player {
           this.vy = this.jumpVy(this.bounceVy);
           this.setState('jumping');
           this.sx = 0.78; this.sy = 1.28;
-          if (this.power === 'spring') this.startSalto(SALTO_TIME);
+          if (this.power === 'spring' || this.fullSwing) this.startSalto(SALTO_TIME);
           this.world.onPlayerJump(this, this.landedOn);
           this.landedOn = null;
         }
@@ -463,8 +466,30 @@ export class Player {
     if (kind === 'star' || kind === 'cloak') this.invuln = Math.max(this.invuln, POWER_GRACE);
     this.world.onPowerEnd(this, kind);
   }
-  // The golden spring makes every push-off stronger (a bow spring only up to SUPER_MAX_VY).
-  jumpVy(v) { v *= this.fig.jump; return this.power === 'spring' ? Math.max(v, Math.min(v * SUPER_JUMP_MUL, SUPER_MAX_VY)) : v; }
+  // The golden spring makes every push-off stronger (a bow spring only up to SUPER_MAX_VY), and so does his momentum
+  // every bounce (flow.js `momentum`; a spring's throw is as it is): whichever of the two gives more.
+  jumpVy(v) {
+    v *= this.fig.jump;
+    const M = this.momentum ? this.world.momentum : null, up = M && v <= M.upTo ? v * (1 + M.gain * this.momentum) : v;
+    return this.power === 'spring' ? Math.max(up, Math.min(v * SUPER_JUMP_MUL, SUPER_MAX_VY)) : up;
+  }
+  // How high his feet get by the bounce he is in (from what he sits on: by the one that comes).
+  get apexY() { const v = this.state === 'bouncing' ? this.jumpVy(this.bounceVy) : Math.max(0, this.vy); return this.y + v * v / (2 * GRAVITY); }
+  get fullSwing() { const M = this.momentum ? this.world.momentum : null; return !!M && this.momentum >= M.steps; }
+  // A landing, by the endless tower's rule (flow.js `momentum`): in the middle of something higher than the last thing
+  // a step more, beside its middle a step less; on the same thing again none are left.
+  swing(p) {
+    const M = this.world.momentum;
+    if (!M) return;
+    const again = this.swungOn === p || p.kind === 'ground', up = p.y > this.swungY + M.rise;
+    this.swungOn = p; this.swungY = p.y;
+    if (again) { this.momentum = 0; return; }
+    if (!up) return;
+    const was = this.momentum, mid = Math.abs(this.x - p.x) <= middleOf(p, M);
+    this.momentum = clamp(was + (mid ? 1 : -M.miss), 0, M.steps);
+    this.world.onMomentum(this, p, mid, was);
+  }
+  endSwing() { this.momentum = 0; this.swungOn = null; this.swungY = -Infinity; }
   startSalto(dur) { this.salto = { t: 0, dur, dir: this.facing < 0 ? -1 : 1 }; }
 
   // What the power leaves in the air around him (looks only, so Math.random is fine).
@@ -472,9 +497,15 @@ export class Player {
     const ps = this.world.particles;
     for (const gh of this.ghosts) gh.life -= dt;
     if (this.ghosts.length && this.ghosts[0].life <= 0) this.ghosts.shift();
-    if (!this.power || this.state === 'dead') return;
+    if (this.state === 'dead' || (!this.power && !this.momentum)) return;
     this.fxT += dt;
     const every = (period) => { const n = Math.floor(this.fxT / period) - Math.floor((this.fxT - dt) / period); return n > 0; };
+    // his momentum: the wind of it on the way up, more with every step, and with all of them he leaves himself behind
+    if (this.momentum && this.vy > 350 && this.power !== 'spring' && this.world.momentum) {
+      if (every(0.1 / this.momentum)) ps.wind(this.x + (Math.random() - 0.5) * 130, this.y + 30 + Math.random() * 190, this.momentum);
+      if (this.fullSwing && (this.ghostT -= dt) <= 0) { this.ghostT = 0.06; this.ghosts.push({ x: this.x, y: this.y, flip: this.flip, left: this.facing < 0, pose: this.pose(), life: 0.28, tint: SWING_FX.ghost }); }
+    }
+    if (!this.power) return;
     const bx = this.x + (Math.random() - 0.5) * 70, by = this.y + 20 + Math.random() * 190;
     if (this.power === 'star') { if (every(0.03)) ps.rainbowSpark(bx, by, rainbow(this.idleT * 1.2 + Math.random() * 0.3)); }
     else if (this.power === 'cloak') { if (every(0.09)) ps.glint(bx, by, POWER_FX.cloakTint); }
@@ -617,6 +648,7 @@ export class Player {
     this.tongue = null;
     platform.prevX = platform.x;
     this.bounceVy = platform.bounceVy;
+    this.swing(platform);
     this.setState('bouncing');
     this.sx = 1.3; this.sy = 0.7;
     this.combo = platform.kind === 'ground' ? 0 : this.combo + 1;
@@ -695,7 +727,7 @@ export class Player {
     const soft = this.world.flow ? FLOW.hurt : null;
     this.vy = soft ? Math.max(soft.hop, this.vy * soft.keep) : HURT_VY;
     this.vx = (this.x < source.x ? -1 : 1) * (soft ? soft.side : 380);
-    this.combo = 0; this.chain = 0;
+    this.combo = 0; this.chain = 0; this.endSwing();
     if (this.salto) { this.salto = null; this.flip = 0; }
     this.setState('hurt');
     this.sx = 1.25; this.sy = 0.8;
@@ -712,7 +744,7 @@ export class Player {
     this.hearts -= 1;
     this.heldBy = null; this.wriggle = 0;
     this.invuln = INVULNERABLE_TIME;
-    this.combo = 0; this.chain = 0;
+    this.combo = 0; this.chain = 0; this.endSwing();
     this.world.onPlayerHurt(this, source);
     if (this.hearts <= 0) this.die('caught');
     return true;
@@ -749,7 +781,7 @@ export class Player {
     this.state = 'falling'; this.stateT = 0; this.tongue = null;
     if (this.run) { this.run.leap = null; this.run.stuck = null; this.run.lift = 0; this.run.queued = false; }
     this.hearts = MAX_HEARTS; this.boost = BOOST_CHARGES; this.boostCooldown = 0;
-    this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.chain = 0; this.shoved = 0;
+    this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.chain = 0; this.shoved = 0; this.endSwing();
     this.sx = 1; this.sy = 1;
   }
 
@@ -803,7 +835,7 @@ export class Player {
     // the golden spring's after-images, behind him
     for (const gh of this.ghosts) {
       const k = clamp(gh.life / 0.28, 0, 1), [gx, gy] = this.flipOffset(gh.flip);
-      g.blit((gh.left && A.left ? A.left : A.right)[gh.pose], cam.sx(gh.x) + gx, cam.sy(gh.y) + gy, { rot: gh.flip, alpha: 0.4 * k, tint: POWER_FX.ghost, flip: gh.left && !A.left });
+      g.blit((gh.left && A.left ? A.left : A.right)[gh.pose], cam.sx(gh.x) + gx, cam.sy(gh.y) + gy, { rot: gh.flip, alpha: 0.4 * k, tint: gh.tint || POWER_FX.ghost, flip: gh.left && !A.left });
     }
     if (this.shield > 0 && this.state !== 'dead') {
       // boost shield: a warm aura around him that fades with the timer (the rocket's: there while it burns)
@@ -863,6 +895,10 @@ export class Player {
     else if (this.x > W / 2 - F.w) body(-W);
   }
 }
+
+// How far to either side of the middle of something a landing is in its middle (px; flow.js `momentum`), on the art's
+// grid: the golden line drawn there (world.js drawMiddles) is as wide.
+export const middleOf = (p, M) => Math.round(clamp(p.w / 2 * M.mid, M.least, M.most) / PX) * PX;
 
 // The frog's tongue as it is drawn out (the pink of his open mouth, art/frog.js).
 const TONGUE_LOOK = { pink: '#ff8fa8', shade: '#d8607e', hi: '#ffc6d2' };

@@ -223,6 +223,20 @@ export const FLOW = {
   // (0: none, the hit stops him in the air, as it did; 1: all of it), and how fast it throws him aside (px/s; 380
   // as it was)
   hurt: { hop: 900, keep: 1, side: 220 },
+  // Momentum (player.js swing, jumpVy; world.js `momentum`, onMomentum, drawMiddles; Simon, 2026-12-25: more flow, and
+  // not by more of what there is). Measured before: 86 % of the landings outside are branches and every bounce off
+  // one is the same 6.5 m, whoever plays; from level 4 on, where the rows stand further apart, a bounce takes one of
+  // them where it took two, so that the climb gets slower the higher he is (4.6 m/s in level 3, 3.6 in level 6). Now
+  // a landing can be a good one: in the middle of what he lands on (`mid`: that share of its half width to either
+  // side, `least` px at the least and `most` at the most; a golden line on it shows where, on whatever the bounce he
+  // is in gets him over by `sure` px) he has a step more, `steps` at the most, and every step makes what pushes him up
+  // off a landing or a head stronger by `gain` (none to four: 6.5, 7.3, 8.1, 9.0, 10 m; the golden spring's bounce is
+  // 10 m too, and the two do not add up). Beside the middle he has `miss` steps fewer. A hit ends it, and so does a
+  // bounce in place, and a new life begins without. Only what is higher than the thing before
+  // (by `rise` px) counts: a floor in two halves gives nothing for going to and fro on it. A bow, a bell and the
+  // boost throw him as ever (`upTo`: what is stronger than this is no bounce, px/s). It waits while he is in a
+  // treasury; in the witch's games there is none. null (`?momentum=0`): every bounce the same, as it was
+  momentum: { steps: 4, gain: 0.06, mid: 0.45, least: 28, most: 52, miss: 1, rise: 60, sure: 16, upTo: 2000 },
   // whoever bites can be come down on (world.js `pogo`): the witch, her scissors, a window guard's pike, a
   // flowerpot, a flask. Not the hedgehog (the boost turns him over) nor the snapping plant's open mouth (it shuts
   // on its beat).
@@ -282,6 +296,8 @@ if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) 
 // ?rapunzel=0: the endless tower without her balconies on the way (`top`), to compare and for the checks that build
 // the tower ahead (read here for the same reason)
 if (typeof location !== 'undefined' && /[?&]rapunzel=0(&|$)/.test(location.search)) FLOW.top = null;
+// ?momentum=0: the endless tower without his momentum (`momentum`), every bounce the same
+if (typeof location !== 'undefined' && /[?&]momentum=0(&|$)/.test(location.search)) FLOW.momentum = null;
 // ?legs=0: the endless tower without its legs (`legs`), the table alone: doors by chance beside the way, her
 // balconies over the rows the table marks `top`, the witch's games where spells.js `at` says (read here for the
 // same reason)

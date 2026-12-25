@@ -54,6 +54,9 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   the legs below it as they lie when every room is as long as its row
   says (`level.js` legsAbout), so `?at=336` is under level 3's door,
   `?at=750` under level 4's first, `?at=1325` under level 5's first;
+  `?momentum=0` is the endless tower without his momentum, every bounce
+  the same (`flow.js` `momentum`; for the bots
+  `TUNE='{"flow":{"momentum":null}}'`), to compare;
   `?legs=0` is the endless tower without them, the table alone (doors
   by chance beside the way from 720 m, her balconies at about 75, 255,
   435, 885, 1155, 1425, 1875 m, the witch's games at her third, sixth,

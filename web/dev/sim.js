@@ -285,14 +285,18 @@ class Bot {
     if (above) above = widest(above);
     if (below) below = widest(below);
     const apexLeft = p.vy > 0 ? (p.vy * p.vy) / (2 * GRAVITY) : 0;
-    let target = p.vy > 0 ? (above && above.y - p.y < apexLeft + 60 ? above : (below || above)) : (below || above);
+    // (how much over the top of his bounce something may be that he still aims for: with a bounce that is always the
+    // same it hardly matters; with his momentum, flow.js `momentum`, it changes, and he goes by the golden lines, which
+    // are only on what he gets over)
+    const sure = w.momentum ? -w.momentum.sure : 60;
+    let target = p.vy > 0 ? (above && above.y - p.y < apexLeft + sure ? above : (below || above)) : (below || above);
     if (target && target.kind === 'swing' && target.y > p.y) target = { x: p.x < 0 ? -195 : 195, y: target.y, kind: 'side' };
     // The rest's floor (the endless tower's wave, flow.js `wave`): what lies on it is what a player goes for, a
     // heart he is missing or a lantern when a charge is gone. While the floor is the next thing under him or over
     // him, the bot comes down on it where its gift is, and goes on once it has it.
     // (And so on a floor of the witch's spell's sub-stage, spells.js: `pad`, the lantern that fills the rocket's tank.)
     const gifted = (q) => q.rest || q.pad;
-    const floor = (below && gifted(below) && below) || (above && gifted(above) && above.y - p.y < apexLeft + 60 && above) || null;
+    const floor = (below && gifted(below) && below) || (above && gifted(above) && above.y - p.y < apexLeft + sure && above) || null;
     if (floor) {
       const gift = w.pickups.find((k) => k.alive && gifted(k) && Math.abs(k.y - floor.y - 98) < 40);
       if (gift && (gift.kind === 'heart' ? p.hearts < MAX_HEARTS : p.boost < BOOST_CHARGES - 0.5)) target = { x: gift.x, y: floor.y, kind: 'gift', w: 60 };
@@ -531,6 +535,8 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   const origStomp = world.onPlayerStomp.bind(world);
   world.onPlayerStomp = (pl, e) => { stats.stomps++; origStomp(pl, e); };
   world.onChain = (pl, n) => { if (n === 2) stats.chains++; else if (n === 3) stats.chains3++; if (n > stats.chainMost) stats.chainMost = n; };      // (the endless tower's chains, flow.js: two in a row with no landing between, three, the longest)
+  stats.swing = [0, 0, 0, 0, 0]; stats.swingMid = 0; stats.swingOf = 0;      // (his momentum, flow.js `momentum`: landings by the steps he had after them, those in a middle, all that counted)
+  world.onMomentum = (pl, p, mid) => { stats.swing[pl.momentum]++; stats.swingOf++; if (mid) stats.swingMid++; };
   world.onEdge = () => { stats.edges++; };      // (a landing an edge forgave, flow.js `edge`)
   // landings out of sight (config.js FALL_LINE): with the rule off, held under the picture's bottom edge (by how much); with it on, passed through
   let lastOn = null; const origLand = world.onPlayerLand.bind(world); world.onPlayerLand = (pl, p) => { lastOn = p; origLand(pl, p); };
@@ -733,6 +739,7 @@ function summarize(all, cfg) {
     starDusts: total('starDusts'),
     vaultTime: total('vaults') ? +(total('vaultTime') / total('vaults')).toFixed(1) : 0, vaultMaxTime: +Math.max(0, ...all.map((s) => s.vaultMaxTime)).toFixed(1), endedInVault: total('endedInVault'),
     webCatch: total('webCatch'), webFree: total('webFree'), webBite: total('webBite'), webPunch: total('webPunch'),
+    swing: all.reduce((a, s) => a.map((v, i) => v + s.swing[i]), [0, 0, 0, 0, 0]), swingMid: total('swingMid'), swingOf: total('swingOf'),
     edges: total('edges'), unseenHeld: total('unseenHeld'), unseenLip: total('unseenLip'), unseenDeep: total('unseenDeep'), unseenPassed: total('unseenPassed'), unseenSame: total('unseenSame'),
     hitsByPhase: [0, 1, 2, 3, 4, 5].map((i) => all.reduce((a, q) => a + q.hitsByPhase[i], 0)), wave: !!(FLOW.on && FLOW.wave && !cfg.stages),
     hitsIntro: all.reduce((o, q) => { for (const k of Object.keys(q.hitsIntro)) o[k] = (o[k] || 0) + q.hitsIntro[k]; return o; }, {}), hitsRest: all.reduce((o, q) => { for (const k of Object.keys(q.hitsRest)) o[k] = (o[k] || 0) + q.hitsRest[k]; return o; }, {}),
@@ -804,6 +811,7 @@ export function formatReport(r) {
   lines.push(`suns ${r.suns}, climb speed ${r.speed} m/s`);
   lines.push(`flocks ${r.flocks}: burst through ${r.flockPass} times, turned back ${r.flockTurn} times, falls at a flock ${r.fellAtFlock}`);
   if (r.chains) lines.push(`chains: two in a row ${r.chains} times, three ${r.chains3} times, the longest ${r.chainMost}`);
+  if (r.swingOf) lines.push(`momentum: ${Math.round(100 * r.swingMid / r.swingOf)} % of the landings in the middle; with 0 to 4 steps after them ${r.swing.map((v) => `${Math.round(100 * v / r.swingOf)} %`).join(', ')}`);
   if (r.edges) lines.push(`landings an edge forgave: ${r.edges}`);
   if (r.unseenHeld || r.unseenPassed) lines.push(`out of sight (under the picture's bottom edge): ${r.unseenHeld} landings held him (${r.unseenLip} more than ${FALL_LINE.lip} px under it, ${r.unseenDeep} more than half his height), ${r.unseenPassed} platforms passed through; ${r.unseenSame} of them the one he had bounced off last`);
   if (r.wave) lines.push(`hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): ${r.hitsByPhase.join(', ')}; in the beginning by ${JSON.stringify(r.hitsIntro)}, in the rest by ${JSON.stringify(r.hitsRest)}`);

@@ -465,6 +465,13 @@ class Synth {
     this.tone({ type: 'square', freq: 260, to: 90, dur: 0.14, vol: 0.14 });
     this.noise({ dur: 0.12, vol: 0.15, filter: 'bandpass', freq: 500, q: 2 });
   }
+  // his momentum (flow.js `momentum`): a landing in the middle, one soft plucked note, a step higher with every one;
+  // the last (`full`) with its octave
+  swing(n = 1, full = false) {
+    const k = SUN_RUN[Math.min(Math.max(n, 1) - 1, SUN_RUN.length - 1)];
+    this.tone({ type: 'triangle', freq: 587 * k, dur: 0.13, vol: 0.13 });
+    if (full) { platform.haptic('spring'); this.tone({ type: 'sine', freq: 1174 * k, dur: 0.24, vol: 0.09, delay: 0.06 }); }
+  }
   // a chain's link, the second and on (flow.js `chain`): two bright notes, a step higher with every link
   chain(n = 2) {
     platform.haptic('bounce', 1);

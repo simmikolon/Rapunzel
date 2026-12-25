@@ -34,3 +34,8 @@ export const POWER_FX = {
   cloakGlow: '#8fb0ff',      // the shimmer over it
   ghost: '#ffe27a',          // the spring's after-images
 };
+
+// His momentum (flow.js `momentum`): the wind of it, what he leaves behind with all of it, and the line on the
+// middle of what he can land on (world.js drawMiddles; on a ribbon white over a dark edge: gold on the golden braid was
+// not to be seen).
+export const SWING_FX = { wind: ['#cfe6ee', '#ffffff'], ghost: '#a9d8ff', line: '#ffd45e', lineHi: '#fff6c8', braid: '#ffffff', braidShade: '#7a2646' };

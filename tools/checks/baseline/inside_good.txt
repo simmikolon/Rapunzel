@@ -1,25 +1,26 @@
 config: {"runs":120,"skill":"good","policy":"bold","cap":1500,"startM":0,"place":"inside","gates":false,"vaults":false}
-height: median 459 m, mean 531 m, max 1500 m
-reached: 100 m 90%, 200 m 68%, 300 m 57%, 500 m 46%, 800 m 23%
-deaths: {"fell":85,"caught":27,"cap":8}  falls: 76% of deaths, by band {"0":12,"100":27,"200":11,"300":5,"400":6,"500":5,"600":4,"700":4,"800":3,"900":2,"1000":2,"1100":2,"1200":1,"1400":1}
-hits per 100 m: 0.63  by enemy: {"ghost":44,"cat":86,"snapper":37,"guard":127,"bat":43,"grabber":22,"wisp":29,"cuckoo":8,"starsprite":2}
-hits per 100 m by band: {"0":0.28,"100":0.4,"200":0.27,"300":0.46,"400":0.7,"500":1.2,"600":0.9,"700":1.07,"800":1.08,"900":1.54,"1000":0.68,"1100":0.8,"1200":1.02,"1300":0.86,"1400":0.37}
-hits by band and enemy: {"0":{"guard":34},"100":{"guard":25,"grabber":3,"wisp":9},"200":{"ghost":8,"cat":7,"guard":2,"wisp":3},"300":{"guard":13,"grabber":3,"cat":8,"bat":3,"wisp":1,"ghost":2},"400":{"ghost":10,"cat":9,"bat":9,"wisp":7,"guard":6,"grabber":1},"500":{"cat":12,"grabber":5,"bat":11,"guard":8,"snapper":21,"ghost":5},"600":{"snapper":16,"cat":7,"guard":8,"bat":2,"wisp":1,"grabber":1},"700":{"cat":16,"guard":7,"ghost":4,"bat":6,"wisp":1,"grabber":1},"800":{"cat":13,"guard":7,"ghost":2,"wisp":3,"cuckoo":2},"900":{"cat":11,"guard":7,"bat":2,"grabber":4,"cuckoo":6,"ghost":2},"1000":{"cat":2,"guard":1,"bat":4,"ghost":3,"wisp":1},"1100":{"wisp":2,"guard":4,"grabber":2,"ghost":2,"bat":1},"1200":{"wisp":1,"bat":3,"starsprite":2,"ghost":1,"guard":2,"grabber":1,"cat":1},"1300":{"guard":2,"ghost":4,"grabber":1,"bat":1},"1400":{"ghost":1,"bat":1,"guard":1}}
-hearts 220, lanterns 340, boosts 821, stomps 462, boost-punches 387, witch events 0
+height: median 589 m, mean 635 m, max 1500 m
+reached: 100 m 97%, 200 m 80%, 300 m 69%, 500 m 58%, 800 m 30%
+deaths: {"fell":63,"cap":11,"caught":46}  falls: 58% of deaths, by band {"0":4,"100":20,"200":12,"300":3,"400":5,"500":3,"600":1,"700":4,"800":1,"900":2,"1000":3,"1100":2,"1200":2,"1400":1}
+hits per 100 m: 0.66  by enemy: {"guard":134,"grabber":49,"wisp":44,"ghost":53,"bat":61,"cat":96,"snapper":53,"starsprite":6,"cuckoo":8}
+hits per 100 m by band: {"0":0.18,"100":0.4,"200":0.23,"300":0.65,"400":0.78,"500":0.96,"600":1.13,"700":1.18,"800":1.2,"900":1.21,"1000":0.79,"1100":0.8,"1200":0.74,"1300":0.96,"1400":1.04}
+hits by band and enemy: {"0":{"guard":21},"100":{"guard":20,"grabber":3,"wisp":15,"bat":1,"ghost":3},"200":{"cat":10,"wisp":5,"ghost":3,"guard":2},"300":{"guard":16,"grabber":6,"cat":13,"bat":12,"wisp":1,"ghost":3},"400":{"wisp":8,"ghost":10,"bat":14,"guard":12,"grabber":5,"cat":8},"500":{"snapper":20,"cat":11,"guard":11,"bat":8,"ghost":3,"grabber":7,"wisp":1},"600":{"snapper":33,"bat":3,"guard":8,"ghost":1,"cat":4,"grabber":9,"wisp":4},"700":{"guard":19,"ghost":3,"cat":16,"wisp":2,"bat":6,"grabber":8},"800":{"grabber":6,"guard":6,"bat":4,"cat":12,"ghost":4,"wisp":5,"cuckoo":2},"900":{"guard":5,"cat":12,"ghost":5,"grabber":2,"bat":2,"cuckoo":6},"1000":{"wisp":1,"ghost":7,"guard":2,"bat":5,"cat":1},"1100":{"ghost":3,"starsprite":1,"guard":6,"wisp":1,"grabber":1,"cat":2},"1200":{"starsprite":2,"cat":4,"bat":1,"guard":1,"ghost":2,"grabber":1},"1300":{"bat":1,"guard":4,"ghost":4,"cat":1,"grabber":1,"wisp":1},"1400":{"cat":2,"ghost":2,"starsprite":3,"bat":4,"guard":1}}
+hearts 248, lanterns 373, boosts 809, stomps 474, boost-punches 403, witch events 0
 scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"feather":132,"spring":173,"magnet":27,"star":6,"cloak":5} of 486 passed, active 22% of the time; deaths by running power-up {"none":95,"spring":12,"feather":4,"magnet":1}
-suns 16478, climb speed 4.51 m/s
-flocks 19: burst through 19 times, turned back 0 times, falls at a flock 0
-chains: two in a row 69 times, three 11 times, the longest 5
-landings an edge forgave: 333
-out of sight (under the picture's bottom edge): 0 landings held him (0 more than 0 px under it, 0 more than half his height), 43 platforms passed through; 25 of them the one he had bounced off last
-hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 67, 44, 80, 118, 79, 10; in the beginning by {"snapper":4,"bat":3,"cat":10,"guard":38,"wisp":8,"cuckoo":2,"starsprite":1,"ghost":1}, in the rest by {"cat":1,"wisp":4,"guard":5}
-rests: 793 floors, a heart on 253, a lantern on 540; taken 515
-wisps: woke 559 times, burnt him 29 times, put out 56
-gingerbread men: took fright 196 times, caught 37
-snappers: bit him 37 times, bounced on 73 times
-dark stretches entered: 247
-cuckoos: pecked him 8 times, a springboard 3 times
-brooms: swept him aside 43 times (1 runs ended in a fall within 3 s of it), knocked over 38 times
-star sprites: stung him 2 times, burst into stardust 6 times
-webs: caught 102 times (torn free 102, bitten 0), boosted through 49
+power-ups: {"spring":200,"feather":171,"magnet":36,"star":13,"cloak":6} of 612 passed, active 25% of the time; deaths by running power-up {"none":82,"feather":6,"spring":19,"magnet":2}
+suns 17897, climb speed 5.12 m/s
+flocks 24: burst through 16 times, turned back 6 times, falls at a flock 1
+chains: two in a row 71 times, three 11 times, the longest 4
+momentum: 55 % of the landings in the middle; with 0 to 4 steps after them 21 %, 22 %, 19 %, 18 %, 20 %
+landings an edge forgave: 338
+out of sight (under the picture's bottom edge): 0 landings held him (0 more than 0 px under it, 0 more than half his height), 34 platforms passed through; 5 of them the one he had bounced off last
+hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 83, 73, 91, 146, 94, 17; in the beginning by {"guard":32,"wisp":16,"cat":16,"starsprite":1,"grabber":4,"ghost":4,"snapper":7,"bat":2,"cuckoo":1}, in the rest by {"guard":4,"wisp":7,"grabber":3,"cat":1,"snapper":1,"bat":1}
+rests: 1004 floors, a heart on 326, a lantern on 678; taken 553
+wisps: woke 674 times, burnt him 44 times, put out 76
+gingerbread men: took fright 253 times, caught 30
+snappers: bit him 53 times, bounced on 93 times
+dark stretches entered: 309
+cuckoos: pecked him 8 times, a springboard 1 times
+brooms: swept him aside 38 times (1 runs ended in a fall within 3 s of it), knocked over 36 times
+star sprites: stung him 6 times, burst into stardust 5 times
+webs: caught 108 times (torn free 107, bitten 0), boosted through 64

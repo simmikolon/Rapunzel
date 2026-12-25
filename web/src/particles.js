@@ -1,6 +1,7 @@
-import { GRAVITY } from './config.js';
+import { GRAVITY, PX } from './config.js';
 import { PAL as C } from './palette.js';
 import { TAU } from './util.js';
+import { SWING_FX } from './powerups.js';
 
 // Lightweight pooled particle system drawn as squares (pixel-art friendly).
 // Each particle: x, y (world), vx, vy, life, maxLife, size, color, gravity
@@ -56,6 +57,8 @@ export class Particles {
       } else if (p.shape === 'spark') {
         g.rect(Math.round(sx - s / 2), Math.round(sy - 1), Math.round(s), 2, p.color, a, o);
         g.rect(Math.round(sx - 1), Math.round(sy - s / 2), 2, Math.round(s), p.color, a, o);
+      } else if (p.shape === 'streak') {
+        g.rect(Math.round(sx / PX) * PX, Math.round(sy), PX, Math.round(s / PX) * PX, p.color, a * 0.8, o);
       } else {
         // leaf / feather: rotated rectangle
         g.box(sx, sy, s * 2, (s * 2) / 3, p.color, a, p.glow ? { rot: p.angle, glow: p.glow } : { rot: p.angle });
@@ -207,6 +210,10 @@ export class Particles {
   }
   glint(x, y, color) {
     this.spawn({ x, y, vx: (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 40, life: 0.3 + Math.random() * 0.25, size: 6 + Math.random() * 6, color: Math.random() < 0.35 ? C.white : color, g: 0, drag: 2, shape: 'spark', glow: 0.5 });
+  }
+  // his momentum: a streak of wind that stays behind him, longer with every step of it
+  wind(x, y, step = 1) {
+    this.spawn({ x, y, vy: -120, life: 0.22 + 0.04 * step, size: 20 + 12 * step, color: SWING_FX.wind[Math.random() < 0.4 ? 1 : 0], g: 0, drag: 0, shape: 'streak', shrink: false });
   }
   featherDrift(x, y) {
     this.spawn({ x, y, vx: (Math.random() - 0.5) * 120, vy: 40 + Math.random() * 80, life: 1 + Math.random() * 0.6, size: 5, color: Math.random() < 0.7 ? C.storkHi : C.storkShade, g: 0.04, drag: 2, spin: (Math.random() - 0.5) * 10, angle: Math.random() * TAU, shape: 'feather', shrink: false });

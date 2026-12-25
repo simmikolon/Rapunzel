@@ -74,6 +74,7 @@
 //   ?storm=8         the endless tower's first storm draws up after so many seconds of the round (weather.js STORM_CLOCK)
 //   ?flow=0          the endless tower as it was before its casts and its budget (flow.js, which reads it itself: the world's
 //                    first rows are built before these are read); such a visit counts nothing in the stats
+//   ?momentum=0      the endless tower without his momentum, every bounce the same (flow.js `momentum`, which reads it itself)
 //   ?rapunzel=0      the endless tower without Rapunzel's balconies on the way (flow.js `top`, which reads it itself); such
 //                    a visit counts nothing in the stats. ?at=240&reached=3: a climb in which he has reached her three times
 //   ?spell=frog      the witch's spell at every one of Rapunzel's balconies on the way (spells.js, which reads it itself): he

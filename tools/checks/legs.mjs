@@ -433,10 +433,11 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
   check(`the lanterns in those climbs: ${rest.length} on rests' floors in about ${sections} sections, never two to a section; ${other.length} others, all standing still on a flock's floor`,
     rest.length > 60 && rest.length <= sections && Object.values(per).every((n) => n === 1) && other.every((l) => l.still && l.flock), { rest: rest.length, sections, twice: Object.entries(per).filter(([, n]) => n > 1).slice(0, 4), others: other.slice(0, 4) });
   // The witch's games in those climbs, harder the higher they are cast (spells.js `harder`): each a step harder
-  // than the one before it in the climb, the first as it is first met, and the numbers are the table's.
+  // than the one before it in the climb, the first as it is first met, and the numbers are the table's. (How many there
+  // are is up to how far the twelve climbs get: two to a climb are enough to tell; 31 before his momentum, 28 with it.)
   const HD = r.harder, near = (a, b) => Math.abs(a - b) < 1e-6, G = r.games;
   check(`the witch's games in those climbs: ${G.length} cast, the first as it is first met and each a quarter harder than the one before it (the squirrel 0, the son 0.25, the frog 0.5, the fairy 0.75), its numbers set as it is cast`,
-    G.length > 30 && G.every((g) => near(g.hard, Math.min(HD.most, HD.step * (g.n - 1))) && g.kind === ['squirrel', 'son', 'frog', 'fairy'][(g.n - 1) % 4]) && G.some((g) => g.n >= 4)
+    G.length > 24 && G.every((g) => near(g.hard, Math.min(HD.most, HD.step * (g.n - 1))) && g.kind === ['squirrel', 'son', 'frog', 'fairy'][(g.n - 1) % 4]) && G.some((g) => g.n >= 4)
       && G.filter((g) => g.kind === 'squirrel').every((g) => near(g.speed, Math.round(390 + 50 * g.hard))) && G.filter((g) => g.kind === 'fairy').every((g) => near(g.drift, Math.round(130 + 50 * g.hard))) && G.filter((g) => g.kind === 'frog').every((g) => near(g.frog, 0.2 + 0.2 * g.hard)),
     { games: G.length, hardest: Math.max(...G.map((g) => g.hard)), off: G.filter((g) => !near(g.hard, Math.min(HD.most, HD.step * (g.n - 1)))).slice(0, 4) });
   const hd = r.hand, same = (a, b) => JSON.stringify({ ...a, got: 0 }) === JSON.stringify({ ...b, got: 0 });
