@@ -644,7 +644,10 @@ export class Level {
     // (a cast is at home in all of its stretch, where it is at home in most of it: the zones' borders are not the stretches')
     const p = base * Math.max(this.zoneMul(y, kind), this.zoneMul(this.stretchHome(y), kind));
     if (!(p > 0)) return 0;
-    return rank === 2 ? Math.max(p * FLOW.lead, FLOW.leadAtLeast) : Math.max(p * FLOW.with, FLOW.withAtLeast);
+    // (where the journey's line asks for more than the rows roll, flow.js `rolls`: the cast is rolled oftener, so
+    // that the budget has somebody to let stand)
+    const R = FLOW.rolls, more = R && this.world.journey && !this.place.inside ? 1 + (R.more - 1) * clamp(invLerp(R.line[0], R.line[1], lineAt(y, FLOW.most)), 0, 1) : 1;
+    return (rank === 2 ? Math.max(p * FLOW.lead, FLOW.leadAtLeast) : Math.max(p * FLOW.with, FLOW.withAtLeast)) * more;
   }
   // The budget. What the row at y rolled (the creatures from index `n0` of the world's on) are candidates, and
   // the budget says who stands: it has grown by the line's rate over the climb since the last row, with the

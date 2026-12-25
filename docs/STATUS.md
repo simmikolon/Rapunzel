@@ -184,6 +184,9 @@ Beyond the plan for 1.0 (above). Each point's whole text is in
   second tree too fast?). A good climb is about
   2300 m by the bots, not 3000 m: the table's `n` is the number.
   `docs/plans/legs.md`. Do not call the start "prologue" to him.
+- **`gameplay/upper-density`** (2026-12-25, not merged): from level
+  5 on the cast is rolled oftener (`FLOW.rolls`), 14 to 19 to 100 m
+  there for 12 to 15; a good bot about 2000 m. Simon's to play.
 - **`gameplay/endless-progression`** (2026-12-11, not merged, built
   anew as the levels and the legs; its harder games taken over):
   only it has great webs in the plain tower and three woods with

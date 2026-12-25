@@ -133,6 +133,10 @@ export const FLOW = {
   // a stretch's cast: so many beside the lead (in the first stretches, and from stretch `supportFrom` on); how much
   // likelier the lead's rolls are, and the others', and what their chance in a row is at the least
   support: [1, 2], supportFrom: 3, lead: 2.6, with: 1.6, leadAtLeast: 0.5, withAtLeast: 0.15,
+  // `rolls`: on the journey outside a stretch's cast is rolled oftener the more its line asks for, from 1 at
+  // `line`'s first number to `more` times at its second (creatures to 100 m). Without it 12 to 15 stood from
+  // level 5 on whatever the table said: the budget only takes from what a row has rolled. null: as it was.
+  rolls: { line: [14, 18], more: 2 },
   // who comes into the tower in which stretch (the first named is that stretch's lead)
   debut: {
     outside: [['crow', 'spider'], ['squirrel', 'bat'], ['hedgehog', 'wisp'], ['grabber', 'imp'], ['gargoyle'], ['guard', 'pot']],

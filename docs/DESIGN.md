@@ -12150,3 +12150,23 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the deep forest (10.5 to 14.4). Checks: `legs.mjs` (35 points),
   `levels.mjs`; `identity.sh` set anew, all five. Not played; the
   same stretch seen as a strip again, 9 creatures and then 12.
+- **2026-12-25: The upper levels denser too** (`gameplay/
+  upper-density`, not merged; `web/src/flow.js` `rolls`;
+  `level.js` chanceOf). Simon's word after the merge of the legs:
+  "denser up there too". From level 5 on 12 to 15 creatures stood
+  to 100 m whatever the table asked for, since the budget only
+  takes from what a row has rolled. Now a stretch's cast is rolled
+  oftener the more its line asks for, on the journey outside: as
+  it was up to a line of 14, twice as often from 18 (`FLOW.rolls`;
+  null: as it was). The table is as it was. Measured
+  (`tools/census.mjs`, 40 climbs, three lives; before in brackets):
+  level 5 15.8, 14.8, 14.3 (13.2, 12.5, 12.2), level 6 18.6, 18.3,
+  14.0 (about 14.5), level 7 13.2, 16.0, 18.6 (12 to 15); the old
+  keep and the witch's balconies still fall short of their line.
+  Levels 1 to 4 are untouched. The good bold bot 1959 m in 7
+  minutes (2340 m in 9), her fourth balcony reached by 85 % (93 %),
+  her seventh by 8 % (20 %); the good cautious bot 1414 m (1566 m).
+  A good climb is about 2000 m by the bots. Checks: `legs.mjs` (35
+  points), `levels.mjs`; `identity.sh`'s `outside_good` and
+  `outside_sky` set anew. Not played; a stretch at 1890 m seen as
+  a strip of still pictures, before and after.
