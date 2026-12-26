@@ -12407,3 +12407,16 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   3000 m Simon wanted of a good climb (2026-12-15). The number for that
   is the creatures' in the table (`n`), left as it is until he has
   played.
+  Checks: `liana.mjs` new, `figures.mjs` with the eighth figure;
+  `identity.sh` with `?liana=0` the same in all five, so the tower
+  without them is as it was; with them one report is set anew, the
+  good bold bot by one life, 780 m by the median (789). All 57 checks
+  and these two were run: what failed before fails at the same things.
+  `finale.mjs` failed once of these and once more in two tries: nobody
+  steers in the second tower's first two seconds there, and in 47 of
+  60 rolls he falls, the same 47 without lianas. `spell.mjs` stops at
+  one of two places by the roll, without lianas too. Not played on a
+  phone and not heard: the pictures are stills of a headless browser,
+  the four sounds are measured only. To look at: the gold flower where
+  it hangs in front of the braid (all of the liana lights up with it
+  for that).
