@@ -12336,6 +12336,11 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   game without figures: it counts a row's creatures at the row's
   height, and a figure is one row of many metres; by their heights a
   tower has no more heaps with figures than without (seven in ten
-  metres in two climbs of 40 and in one). Not played on a phone and
-  not heard: the pictures are stills of a headless browser, the
-  toadstool's and the prize's sounds are measured only.
+  metres in two climbs of 40 and in one). All 57 checks were run on
+  the final state: 34 pass, the rest fail at what they failed at
+  before. Two fail now and then by the tower they roll, without
+  figures too: `rapunzel.mjs` at its plain round (5 of 13 without, 2
+  of 13 with), `treasury_exit.mjs` where he misses the door (1 of 43
+  on `master`, 3 of 43 here; there are no figures inside). Not played
+  on a phone and not heard: the pictures are stills of a headless
+  browser, the toadstool's and the prize's sounds are measured only.
