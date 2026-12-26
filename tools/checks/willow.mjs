@@ -75,7 +75,7 @@ check('left alone he comes down on the golden line of the one at the other tree,
 check('its golden line gives a step of momentum; by the trunk his momentum counts as on a branch', H.gold.steps === 1 && H.full.top > tops[0] + 150, { steps: H.gold.steps, full: H.full.top });
 check('nobody touches him while it has him', H.foe.hearts === 3 && H.foe.kicked, { hearts: H.foe.hearts, kicked: H.foe.kicked });
 check('a boost takes him off it, and it swings itself still', H.tap.boost < H.gold.boost && H.tap.t < 0.2 && !H.tap.rider && H.tap.still && H.gold.still, { t: H.tap.t, boost: [H.gold.boost, H.tap.boost] });
-check('whoever lands by the trunk is told once that further out is higher', H.places[0][1].said.includes('Further out it throws higher!') && !H.gold.said.includes('Further out it throws higher!'), H.places[0][1].said.slice(-1));
+check('whoever lands by the trunk is told once that further out is higher, and nobody on its golden line that this is the middle', H.places[0][1].said.includes('Further out it throws higher!') && !H.gold.said.includes('Further out it throws higher!') && !H.gold.said.some((t) => /middle/.test(t)), { trunk: H.places[0][1].said, gold: H.gold.said });
 
 // in the game: on it, thrown, and on the next
 const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) }); listen(page);

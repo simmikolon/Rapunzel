@@ -12447,9 +12447,9 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the four sounds are measured only. To look at: the gold flower where
   it hangs in front of the braid (all of the liana lights up with it
   for that).
-- 2026-12-26, the willow rods (`element/whip-branch`; Simon, shown the
-  five ideas for more flow and after the liana: go on with the whip
-  branch, "Schnellast": it bends under him and flings him slantwise to
+- **2026-12-26: Willow rods, and a ninth figure**
+  (`element/whip-branch`, not merged, built on `element/liana`; Simon,
+  after the liana: go on with the whip branch, "Schnellast": it bends under him and flings him slantwise to
   the other trunk). Built on the momentum, the figures and the liana,
   none of them merged or played by him yet.
   It has to be seen as another thing than a branch, or the throw comes
@@ -12468,7 +12468,9 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   His momentum would have thrown him higher from the middle of the rod
   than its golden line does without; so the higher of the two counts
   and not their sum. The golden line was not to be seen on the red
-  wood: here it is white, as on the braid. While it bends he is not to
+  wood: here it is white, as on the braid. "Right in the middle!", a
+  round's first word on the momentum, is not said there, for it is not
+  the middle: it waits for the next branch. While it bends he is not to
   be hit, for he cannot get out of the way.
   In the figure the nets under the way were tried wide, for beginners:
   no help to them (31 of 48 lost a life, 32 with the usual ones), so

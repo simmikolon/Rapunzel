@@ -1562,8 +1562,8 @@ export class World {
     this.audio.swing(n, full);
     this.particles.sparkles(pl.x, pl.y + 6, 4 + 2 * n, SWING_FX.line);
     if (full) this.particles.powerBurst(pl.x, pl.y + 20, SWING_FX.ghost, 14);
-    if (p.kind === 'gate') return;      // (a door says where it leads)
-    if (n === 1 && this.swingSaid < 1) { this.swingSaid = 1; this.toast('Right in the middle! Higher!', '#ffe9a0', 1.8); }
+    if (p.kind === 'gate') return;      // (a door says where it leads; and on a willow rod the good place is not the middle: said on the next branch)
+    if (n === 1 && this.swingSaid < 1 && !p.def.willow) { this.swingSaid = 1; this.toast('Right in the middle! Higher!', '#ffe9a0', 1.8); }
     else if (full && this.swingSaid < 2) { this.swingSaid = 2; this.toast('Full swing!', '#cfe6ff', 1.6); }
   }
   onEdge(pl, p, gap) {}      // (an edge has forgiven: collide)
