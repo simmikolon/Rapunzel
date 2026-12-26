@@ -92,6 +92,7 @@ export class Player {
     this.stateT = 0;
     this.invuln = 0;
     this.shoved = 0;               // swept aside: no steering for this long (shove)
+    this.tossed = false;           // thrown across (a toadstool, toss): what he flies sideways he keeps until he steers or comes down
     this.shield = 0;               // boost shield time left
     this.hearts = MAX_HEARTS;
     this.boost = BOOST_CHARGES;
@@ -183,8 +184,8 @@ export class Player {
     } else if (this.state === 'dead') {
       this.vx = approach(this.vx, 0, 1.5, dt);
     } else if (axis !== 0) {
-      this.vx = moveToward(this.vx, targetVx, MOVE_ACCEL * dt);
-    } else if (!adrift) {
+      this.vx = moveToward(this.vx, targetVx, MOVE_ACCEL * dt); this.tossed = false;
+    } else if (!adrift && !this.tossed) {
       this.vx = moveToward(this.vx, 0, MOVE_DECEL * dt);
     }
     if (Math.abs(this.vx) > 40) this.facing = sign(this.vx);
@@ -643,6 +644,7 @@ export class Player {
     if (!platform.jumpedOn()) return;
     this.y = platform.y;
     this.vy = 0;
+    this.tossed = false;
     this.landedOn = platform;
     if (this.salto) { this.salto = null; this.flip = 0; }
     this.tongue = null;
@@ -686,6 +688,8 @@ export class Player {
   }
 
   // Off something soft that is no enemy beaten (a hedgehog on his back): up as off a spring, and no pogo counted.
+  // A toadstool on a trunk (figures.js TOSS): up, and across to the other tree at `vx`; for `hold` nobody steers.
+  toss(vx, hold) { this.vx = vx; this.shoved = hold; this.tossed = true; }
   spring(top, vy) {
     this.vy = this.jumpVy(vy);
     this.y = Math.max(this.y, top - 4);
@@ -699,7 +703,7 @@ export class Player {
     if (this.state === 'dead') return false;
     this.heldBy = null; this.wriggle = 0;
     this.vx = dir * speed; this.vy = Math.max(this.vy, hop);
-    this.shoved = hold;
+    this.shoved = hold; this.tossed = false;
     if (this.salto) { this.salto = null; this.flip = 0; }
     this.landedOn = null;
     this.setState(this.vy > 0 ? 'jumping' : 'falling');
@@ -708,6 +712,7 @@ export class Player {
   }
 
   stomp(enemy, top = enemy.top) {      // (`top`: where he comes off it, if that is not its top: a guard's halberd)
+    this.tossed = false;
     const link = this.world.chained(this, enemy, false);      // (the endless tower's chains, flow.js: which link this is, 0 where there are none)
     this.vy = this.jumpVy(link ? FLOW.chain.vy[Math.min(link, FLOW.chain.vy.length) - 1] : STOMP_VY);
     this.y = Math.max(this.y, top - 4);
@@ -719,7 +724,7 @@ export class Player {
 
   hit(source) {
     if (this.invuln > 0 || this.shielded || this.state === 'dead') return false;
-    this.hearts -= 1;
+    this.hearts -= 1; this.tossed = false;
     this.heldBy = null; this.wriggle = 0;      // knocked out of a web, if he hung in one
     this.invuln = INVULNERABLE_TIME;
     // In the endless tower (flow.js) a hit costs a heart and not the jump as well: what he had of the way up he
@@ -741,7 +746,7 @@ export class Player {
   // False: it cost none.
   prick(source) {
     if (this.invuln > 0 || this.power === 'star' || this.state === 'dead') return false;
-    this.hearts -= 1;
+    this.hearts -= 1; this.tossed = false;
     this.heldBy = null; this.wriggle = 0;
     this.invuln = INVULNERABLE_TIME;
     this.combo = 0; this.chain = 0; this.endSwing();
@@ -781,7 +786,7 @@ export class Player {
     this.state = 'falling'; this.stateT = 0; this.tongue = null;
     if (this.run) { this.run.leap = null; this.run.stuck = null; this.run.lift = 0; this.run.queued = false; }
     this.hearts = MAX_HEARTS; this.boost = BOOST_CHARGES; this.boostCooldown = 0;
-    this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.chain = 0; this.shoved = 0; this.endSwing();
+    this.vx = 0; this.vy = 0; this.spin = 0; this.flip = 0; this.combo = 0; this.chain = 0; this.shoved = 0; this.tossed = false; this.endSwing();
     this.sx = 1; this.sy = 1;
   }
 

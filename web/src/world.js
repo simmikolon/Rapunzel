@@ -22,6 +22,7 @@ import { frontAt, isWinter, isChristmas, stormSpan, STORM_CLOCK, SEASON } from '
 import { nightAlpha } from './altitude.js';
 import { CAMERA_PLAYER_OFFSET } from './config.js';
 import { POWERS, RAINBOW, SWING_FX } from './powerups.js';
+import { TOSS } from './figures.js';
 import { placeOf, TREASURY, CHIMNEY } from './places.js';
 import { stageAt, STAGES } from './stages.js';
 import { furnishVault, CHEST_SUNS } from './vault.js';
@@ -166,6 +167,7 @@ export class World {
     this.level.rngFlow = new RNG(seed == null ? undefined : hash(seed + 26));
     this.level.rngVisit = new RNG(seed == null ? undefined : hash(seed + 27));
     this.level.rngSpell = new RNG(seed == null ? undefined : hash(seed + 28));
+    this.level.rngFigure = new RNG(seed == null ? undefined : hash(seed + 29));
     this.spell = null;            // the witch's spell he climbs under, as somebody else (spells.js: the chase, beginSpell), or null
     this.spellSky = null;         // the weather his last sub-stage with a weather of its own had in this climb (spellWeather)
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
@@ -1558,6 +1560,34 @@ export class World {
     else if (full && this.swingSaid < 2) { this.swingSaid = 2; this.toast('Full swing!', '#cfe6ff', 1.6); }
   }
   onEdge(pl, p, gap) {}      // (an edge has forgiven: collide)
+  // A passage laid by hand (figures.js): he has touched something of it, the thing he landed on, the crow he came down
+  // on, the whirl he got into. Whoever takes the whole of its way in one go, off nothing of its net and with no hit,
+  // has it when he comes down at its end: its name and some suns.
+  figureTouch(o) {
+    const f = o.fig;
+    if (f.over) return;
+    if (o.figNet && f.done.size) f.broken = true;      // (before he is on its way he may have come down anywhere)
+    if (o.figWay != null) f.done.add(o.figWay);
+  }
+  // (its end is its last floor, or what he comes down on over it: a bow or a whirl can throw him past it)
+  figureLanding(p) {
+    if (p.fig) this.figureTouch(p);
+    for (const f of this.level.figs) {
+      if (f.over || p.y < f.to - 40) continue;
+      f.over = true;
+      f.clean = !f.broken && f.done.size >= f.ways - f.skip;
+      if (f.clean) {
+        const pl = this.player, n = FLOW.figures ? FLOW.figures.prize : 0;
+        this.suns += n;
+        this.audio.figure();
+        this.particles.fountain(pl.x, pl.y + 10, VAULT_LOOK.chestSuns, 16);
+        this.toast(`${f.name}!  +${n}`, '#ffe9a0', 1.8);
+      }
+      this.onFigure(f);
+    }
+  }
+  onFigureLaid(f) {}      // (a figure stands, and one is behind him: for the simulator and the checks)
+  onFigure(f) {}
   // What is out of the picture does not hold him (config.js FALL_LINE): a height more than the lip under the picture's
   // bottom edge, where he no longer lands, comes down on nobody and no updraft lifts him. The camera never comes down,
   // so what he falls to there is gone for good: the fall out of the picture (update) follows.
@@ -1568,7 +1598,7 @@ export class World {
   quietAt(y) { const P = this.level.pacingAt(y); return !!(P.breather || P.intro); }
   // Whether the witch may set out for a prince at this height: not into a rest, and in the endless tower's wave
   // neither into a stretch's beginning nor past its peak (her dive would come down in the rest).
-  witchMay(y) { const P = this.level.pacingAt(y); return !P.breather && !P.intro && !P.late; }
+  witchMay(y) { const P = this.level.pacingAt(y); return !P.breather && !P.intro && !P.late && !this.level.figureAt(y + 300) && !this.level.figureAt(y); }
   // The rest's floor (the endless tower's wave, flow.js `wave`; level.js makeRow): what lies on it is said when it
   // comes into the picture, so that it is what he needs then: a heart if he is missing one, else a lantern that
   // stays where it is.
@@ -1821,12 +1851,12 @@ export class World {
   onCutAborted() { this.toast('Saved the braid!', '#c8ff7a', 1.4); this.level.cutDone(); }
 
   // An updraft column under a lane, from just above a row to just below the next.
-  spawnUpdraft(x, bottom, top) {
-    const u = new Updraft(x, bottom, top);
+  spawnUpdraft(x, bottom, top, steady = false) {
+    const u = new Updraft(x, bottom, top, steady);
     this.fields.push(u);
     return u;
   }
-  onUpdraftEnter(pl, u) { this.audio.whoosh(); this.audio.spring(); this.particles.cloudPuff(pl.x, pl.y + 40, 60, 6); this.particles.petals(pl.x, pl.y + 60, 6); }
+  onUpdraftEnter(pl, u) { if (u.fig) this.figureTouch(u); this.audio.whoosh(); this.audio.spring(); this.particles.cloudPuff(pl.x, pl.y + 40, 60, 6); this.particles.petals(pl.x, pl.y + 60, 6); }
 
   // Storks depend on where the prince is, so like the witch they roll on the
   // events stream and leave the tower's geometry untouched.
@@ -1845,6 +1875,7 @@ export class World {
     if (this.hinting) this.tips.landed(p, this);
     if (p.kind === 'gate' && !p.used && this.started && !this.passage) this.enterGate(p);
     if (p.kind === 'bower' && this.started && !this.topReached) this.reachTop(p);
+    if (p.fig || this.level.figs.length) this.figureLanding(p);
     if (p.def.cushion) { if (this.spell && this.spell.caught) this.spell.caught(pl, this); return; }      // (the good fairy's: where on it says which way it throws him, spells.js)
     if (p.kind === 'chest') {
       // the first landing opens it: its suns at once, in a fountain
@@ -1881,6 +1912,7 @@ export class World {
       return;
     }
     else if (p.kind === 'cloud') { this.audio.poof(p.dry); this.particles.cloudPuff(pl.x, pl.y, 70, p.dry ? 6 : 9); return; }
+    else if (p.def.toad) { this.audio.toad(); this.particles.cloudPuff(pl.x, pl.y, 60, 5); this.particles.sparkles(pl.x, pl.y, 7, '#ffd9c8'); return; }
     else if (p.kind === 'skyLantern') { this.audio.paper(); this.particles.sparkles(pl.x, pl.y + 10, 7, '#ffd04a'); return; }
     else if (p.kind === 'stork') {
       // riding a stork is the timing reward: suns and a squawk
@@ -1930,6 +1962,7 @@ export class World {
   }
 
   onPlayerJump(pl, p) {
+    if (p && p.def.toad) pl.toss(p.def.toad * TOSS.vx, TOSS.hold);      // (a toadstool: up and across, to the other tree)
     if (p && p.def.cushion && this.spell && this.spell.thrown) this.spell.thrown(pl);      // (the good fairy's cushion throws him: spells.js Catch)
     if (this.showoffPending) {
       // a show-off hop: a full flip over the flight, sparkles on the way up
@@ -1945,7 +1978,7 @@ export class World {
   }
   onPlayerBoost(pl) { this.audio.boost(); this.particles.sparkles(pl.x, pl.y, 8, '#ffd04a'); if (this.spell && this.spell.boosted) this.spell.boosted(pl, this); }      // (asleep, it is the good fairy's wand that throws him: spells.js Catch)
   onPlayerBonk(pl, p) { this.audio.bonk(); this.particles.stars(pl.x, pl.headY); this.cam.shake(5, 0.2); }
-  onPlayerStomp(pl, e) { this.audio.stomp(); if (KO[e.kind]) this.audio[KO[e.kind]](); this.stomps++; this.cam.shake(3, 0.15); }
+  onPlayerStomp(pl, e) { if (e.fig) this.figureTouch(e); this.audio.stomp(); if (KO[e.kind]) this.audio[KO[e.kind]](); this.stomps++; this.cam.shake(3, 0.15); }
   onBoostPunch(pl, e) {
     this.audio.stomp(); if (KO[e.kind]) this.audio[KO[e.kind]](); this.stomps++;
     this.particles.sparkles(e.x, e.y, 14, '#ffd04a');
@@ -1955,6 +1988,7 @@ export class World {
   // (the mount under him whinnies; down to his last heart, it is heard beating)
   onPlayerHurt(pl, src) {
     this.tally.hurts++;
+    const f = this.level.figureAt(pl.y); if (f) f.broken = true;
     this.audio.hurt(); this.audio.whinny(pl.fig.neigh); if (pl.hearts === 1) this.audio.lowHeart();
     this.particles.hurtPuff(pl.x, pl.y + 100); this.cam.shake(10, 0.35);
   }
@@ -2049,6 +2083,7 @@ export class World {
       case 'swing': s = A.plank; break;
       case 'balcony': s = this.art.balconies[p.side][p.dry ? 4 : p.variant]; break;
       case 'cloud': s = this.art.clouds[p.cloud === 'storm' ? 'storm' : p.dry ? 'wispy' : 'thick'][p.size][p.variant]; break;
+      case 'toadL': case 'toadR': s = A.toad[p.variant][p.squash > 0.45 ? 1 : 0]; if (p.kind === 'toadL') opts.flip = true; break;
       case 'skyLantern': s = this.art.lanterns.big[p.variant]; break;
       case 'stork': s = (p.vx > 0 ? this.art.creatures.storkR : this.art.creatures.storkL)[Math.floor(this.time * 7 + p.phase) % 2]; break;
       default: return;
@@ -2310,7 +2345,7 @@ export class World {
     g.layer('bg');
     this.bg.drawBack(g, cam, this.time, this);
     g.layer('world');
-    const order = { swing: 0, step: 0, gate: 1, balcony: 1, gallery: 1, ribbon: 1, bow: 1, chandelier: 1, bell: 1, tome: 1, branchL: 2, branchR: 2, cloud: 2, skyLantern: 2, stork: 3, chest: 3 };
+    const order = { swing: 0, step: 0, gate: 1, balcony: 1, gallery: 1, ribbon: 1, bow: 1, chandelier: 1, bell: 1, tome: 1, branchL: 2, branchR: 2, cloud: 2, skyLantern: 2, toadL: 1, toadR: 1, stork: 3, chest: 3 };
     this.sparkles.length = 0;
     const loose = this.braidCut.loose ? this.braidCut.ly : null;      // the opening story: the braid is still coming down, and nothing hangs on it below its end
     // (what is popping into the picture, popIn: not drawn before its time, then drawn as ever and set as small as it is yet)

@@ -122,7 +122,12 @@ which only copies the two folders together). The design document
   with her eighth balcony; `SCENE`, which `altitude.js` reads a
   height through, setScene; a tower's stage knows none of it. A
   change to what comes when is a change to this table, measured with
-  `tools/census.mjs`); `player.js` (who is played: the prince with his
+  `tools/census.mjs`); `figures.js` the passages laid by hand (one to
+  a stretch outside while trees stand, each one idea: strides, bows,
+  toadstools, crows, a slalom, lanterns, a whirl; what each is made
+  of, its way and its net; the table's `figure` says where one comes
+  in, `level.js` layFigure lays it, `FLOW.figures`);
+  `player.js` (who is played: the prince with his
   boost, Lord Springalot with his rocket; `FIGURES`), `chimney.js` (a hidden
   room), `enemies.js`,
   `platforms.js`, `pickups.js`, `powerups.js`; `fairy.js` the good fairy

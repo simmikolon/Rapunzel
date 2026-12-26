@@ -5,15 +5,17 @@ import { GRAVITY } from './config.js';
 // inside the column the prince is accelerated hard up to a launch speed
 // close to the bow spring's, so he flies past the next rows. Wind curls,
 // feathers, leaves and petals ride up with him.
-const LIFT = 9000, TOP_SPEED = 2300, WIDTH = 150;
+const LIFT = 9000, WIDTH = 150;
+export const TOP_SPEED = 2300;
 
 let nextId = 1;
 
 export class Updraft {
-  constructor(x, bottom, top) {
+  // (`steady`: no gust makes it stronger, figures.js: how far it throws him is part of what is laid there)
+  constructor(x, bottom, top, steady = false) {
     this.id = nextId++;
     this.x = x; this.bottom = bottom; this.top = top;
-    this.w = WIDTH;
+    this.w = WIDTH; this.steady = steady;
     this.alive = true;
     this.t = Math.random() * 10;
     this.inside = false;     // the prince was inside last frame (for the whoosh)
@@ -27,7 +29,7 @@ export class Updraft {
   update(dt, world) {
     this.t += dt;
     const pl = world.player;
-    const gust = 1 + 0.35 * (world.bg.atmo.gustEnv ? world.bg.atmo.gustEnv() : 0);
+    const gust = 1 + 0.35 * (!this.steady && world.bg.atmo.gustEnv ? world.bg.atmo.gustEnv() : 0);
     if (this.rest > 0) this.rest -= dt;
     const inside = this.rest <= 0 && pl.alive && pl.state !== 'standing' && pl.state !== 'bouncing' && this.contains(pl) && !(pl.vy < 0 && world.unseen(pl.y));      // (not with his feet out of the picture on the way down: world.js unseen)
     if (inside) {

@@ -71,6 +71,7 @@ export class Crow extends Enemy {
     this.flap = 0;
     this.alert = 0;
     this.called = false;          // it has been heard (once, as it comes into the picture)
+    this.keep = null;             // (figures.js: { x, span }: it keeps its place, and only swings a little to and fro)
   }
   update(dt, world) {
     this.t += dt;
@@ -84,6 +85,7 @@ export class Crow extends Enemy {
     }
     const p = world.player;
     if (this.hover) return this.keepOver(dt, world);
+    if (this.keep) return this.keepPlace(dt, world);
     if (world.flow) return this.patrol(dt, world);
     let dx = p.x - this.x; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
     const near = this.track > 0 && p.seen && Math.abs(dx) < 360 && Math.abs(p.y + 100 - this.y) < 700;
@@ -110,6 +112,16 @@ export class Crow extends Enemy {
     this.x += this.dir * Math.min(this.speed, FLOW.crow.most) * dt;
     if (this.x > turn) { this.x = turn; this.dir = -1; } else if (this.x < -turn) { this.x = -turn; this.dir = 1; }
     this.y = this.baseY + Math.sin(this.t * 4 + this.phase) * 16;
+    this.flap = Math.floor(this.t * 9) % 2;
+    if (!this.called && world.started && this.y > world.cam.y + 80 && this.y < world.cam.top - 80) { this.called = true; world.audio.caw(); }
+  }
+  // One of the crow stairs (figures.js): a step to come down on, so it stays where it was laid, and looks to the
+  // middle, where he comes from.
+  keepPlace(dt, world) {
+    const K = this.keep;
+    this.x = K.x + K.span * Math.sin(this.t * 1.5 + this.phase);
+    this.y = this.baseY + Math.sin(this.t * 3 + this.phase) * 8;
+    this.dir = K.x > 0 ? -1 : 1;
     this.flap = Math.floor(this.t * 9) % 2;
     if (!this.called && world.started && this.y > world.cam.y + 80 && this.y < world.cam.top - 80) { this.called = true; world.audio.caw(); }
   }
@@ -154,6 +166,7 @@ export class Spider extends Enemy {
     this.frame = 0;
     this.extra = 0;               // extra thread length during a lunge
     this.lungeT = -1;             // <0 idle, else time since the lunge began
+    this.from = null;             // the ribbon it hangs from, if it is no branch (figures.js)
     this.cooldown = 0;
   }
   get len() { const m = (this.minLen + this.maxLen) / 2, a = (this.maxLen - this.minLen) / 2; return m + a * Math.sin(this.t * this.speed + this.phase) + this.extra; }
@@ -165,6 +178,7 @@ export class Spider extends Enemy {
       return;
     }
     const p = world.player;
+    if (this.from) { this.x = this.from.x; this.anchorY = this.from.y - 34; if (!this.from.alive) { this.alive = false; return; } }      // (it hangs from a ribbon on the braid and sways with it, figures.js)
     if (this.cooldown > 0) this.cooldown -= dt;
     if (this.lungeT < 0 && this.lunge > 0 && this.cooldown <= 0 && p.seen) {
       const below = this.y - this.h / 2 - p.headY;

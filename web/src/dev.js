@@ -74,6 +74,9 @@
 //   ?storm=8         the endless tower's first storm draws up after so many seconds of the round (weather.js STORM_CLOCK)
 //   ?flow=0          the endless tower as it was before its casts and its budget (flow.js, which reads it itself: the world's
 //                    first rows are built before these are read); such a visit counts nothing in the stats
+//   ?figures=0       the endless tower without the passages laid by hand (flow.js `figures`, which reads it itself);
+//                    ?at=300&figure=crows: every one is that one, the first right over the start (figures.js FIGURES:
+//                    strides, springs, crows, toads, slalom, lanterns, whirl); such a visit counts nothing in the stats
 //   ?momentum=0      the endless tower without his momentum, every bounce the same (flow.js `momentum`, which reads it itself)
 //   ?rapunzel=0      the endless tower without Rapunzel's balconies on the way (flow.js `top`, which reads it itself); such
 //                    a visit counts nothing in the stats. ?at=240&reached=3: a climb in which he has reached her three times
@@ -112,7 +115,7 @@ export function devParams() {
   // (in legs, flow.js, about where it begins when every room below it is as long as its row says)
   const lv = +q.get('level') > 1 ? levelAbout(Math.floor(+q.get('level'))) : -1, wood = lv >= 0 ? lv : woodAbout(q.get('wood') || '');
   return { plain: [...q.keys()].length === 0, controls: q.get('controls') || '', at: +q.get('at') || (wood >= 0 ? wood / 100 + 4 : 0), spawn: q.get('spawn') || '', dev: q.get('dev') === '1', flow: q.get('flow') === '0' ? 'off' : '', len: q.get('len') || '', place: q.get('place') || '', veil: q.get('veil'), wall: q.get('wall') || '',
-    stages: q.get('stages') || '', reached: Math.max(0, Math.floor(+q.get('reached') || 0)), room: q.get('room') || '', visit: q.get('visit') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', trick: q.get('trick') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', origin: q.get('origin') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '', tutorial: q.get('tutorial') || '', music: q.get('music') || '' };
+    stages: q.get('stages') || '', reached: Math.max(0, Math.floor(+q.get('reached') || 0)), room: q.get('room') || '', visit: q.get('visit') || '', figure: q.get('figure') || '', stage: Math.max(0, Math.floor(+q.get('stage') || 0)), scene: q.get('scene') || '', trick: q.get('trick') || '', tower: Math.max(0, Math.floor(+q.get('tower') || 0)), top: Math.max(0, +q.get('top') || 0), lives: q.get('lives') || '', story: q.get('story') || '', origin: q.get('origin') || '', perf: q.get('perf') || '', res: q.get('res') || '', letters: q.get('letters') || '', px: q.get('px') || '', weather: q.get('weather') || '', season: q.get('season') || '', storm: q.get('storm'), who: q.get('who') || '', tutorial: q.get('tutorial') || '', music: q.get('music') || '' };
 }
 
 // Teleport a fresh round to an altitude (in metres) before it starts.
@@ -142,6 +145,7 @@ export function startAt(world, metres, spawn = '', overBranch = false) {
   world.level.modelCam = world.cam.y;
   world.level.flowY = y - 200; world.level.bank = 0;      // (the endless tower's budget, flow.js: counted from the start)
   world.level.skipTops(y - 200);                           // (and Rapunzel's balcony: not where it was due below the start)
+  if (world.level.forceFigure) world.level.nextY = y + 320;      // (?figure=: that passage begins a bounce above the start)
   world.nextWitchY = Math.max(world.nextWitchY, y + 3000);
   world.nextStorkY = Math.max(world.nextStorkY, y + 400);
   world.level.nextPowerY = y + world.level.rngPower.range(600, 2500);   // one within the first 25 m of the start

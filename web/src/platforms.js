@@ -38,6 +38,10 @@ export const KIND = {
   // the good fairy's cushion (the witch's spell `fairy`, spells.js Catch, which moves it and draws it): she flies under the
   // sleeping prince with it, and he comes down on it as on anything else
   cushion: { w: 208, cx: 0, surface: 0, bounce: JUMP_VY, cushion: true },
+  // A toadstool on a trunk (figures.js): as high as a bounce and a half, and it throws him across to the other tree
+  // (world.js onPlayerJump, TOSS). Nothing of a branch's (no `root`): its box is its cap's.
+  toadL:   { w: 148, cx: -210, surface: 0, bounce: 2050, toad: 1 },
+  toadR:   { w: 148, cx: 210, surface: 0, bounce: 2050, toad: -1 },
   // Sky lanterns (sunset and night): hover with a slow bob and sway around
   // the row's height; the surface is the top of the paper. Never fragile.
   skyLantern: { w: 136, cx: 0, surface: 0, bounce: JUMP_VY, lantern: true },
@@ -127,6 +131,7 @@ export class Platform {
     this.size = opts.size || 'normal';    // clouds: size class (CLOUD_SIZE)
     this.cloud = opts.cloud || null;      // clouds: behaviour (thick | wispy | drift | storm)
     this.drift = opts.drift || null;      // drifting clouds: { amp, omega, phase } patrol around baseX
+    this.bob = opts.bob || null;          // lanterns: { x, y }: how far one swings to and fro and up and down (figures.js; null: a sky lantern's little)
     this.vx = opts.vx || 0;               // sideways speed (storks fly, drifting clouds patrol)
     this.phase = opts.phase || 0;         // clouds: breathing phase
     this.reach = opts.reach || 0;         // boughs: which length (BOUGH_LEN)
@@ -190,8 +195,10 @@ export class Platform {
       if (Math.abs(this.x) > W / 2 + 220) this.alive = false;
     }
     if (this.def.lantern) {
-      this.y = this.baseY + 20 * Math.sin(time * 1.05 + this.phase);
-      this.x = this.baseX + 12 * Math.sin(time * 0.7 + this.phase);
+      const B = this.bob;
+      this.y = this.baseY + (B ? B.y : 20) * Math.sin(time * 1.05 + this.phase);
+      this.x = this.baseX + (B ? B.x : 12) * Math.sin(time * 0.7 + this.phase);
+      if (B) this.vx = B.x * 0.7 * Math.cos(time * 0.7 + this.phase);
     }
     if (this.drift && this.state !== 'breaking') {
       // a drifting cloud patrols its lane: slow, smooth, always fully on screen

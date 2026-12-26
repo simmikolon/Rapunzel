@@ -237,6 +237,40 @@ class Bot {
     }
     return true;
   }
+  // A passage laid by hand (figures.js): where he goes for the next thing of its way, which the suns lead to, or null
+  // (then he climbs it as he climbs everything). A good player takes the way in all of them but the crow stairs,
+  // which is for a bold one; a child takes what comes next, and the way with it where that is the way. What is alive
+  // in it he sees where it is: on the way up he keeps beside it until his feet are over it.
+  figureAim(w, p, apexLeft, sure, below) {
+    const f = w.level.figureAt(p.y);
+    if (!f || f.over || this.skill === 'kid' || (f.key === 'crows' && (this.policy !== 'bold' || f.quit))) return null;
+    const beside = (h) => (Math.abs(p.x - h.x) > 96 ? p.x : clamp(h.x - Math.sign(h.x || 1) * 112, -230, 230));
+    for (const u of w.fields) {
+      if (u.fig !== f || p.y > u.top) continue;
+      if (Math.abs(p.x - u.x) < 75 && p.y > u.bottom - 20) return { x: u.x, y: u.top, kind: 'side', w: 20 };      // (in it: he lets it carry him)
+      if (!f.done.has(u.figWay) && u.bottom - p.y < apexLeft + 100) return { x: u.x, y: u.bottom, kind: 'side', w: 60 };
+    }
+    // (the next of its way: the highest one under him, or else the lowest one over him; never back to one he has passed)
+    let best = null;
+    const all = f.key === 'crows' ? w.enemies : w.platforms, last = f.done.size ? Math.max(...f.done) : -1, feet = p.y - (f.key === 'crows' ? 24 : 0), rises = p.vy > 0;
+    for (const q of all) {
+      if (q.fig !== f || q.figWay == null || q.figWay <= last || q.y < w.cam.y + 20 || !q.alive || q.dead) continue;
+      const under = q.y < feet, b = best && best.y < feet;
+      if (!best || (rises && q.def && under !== b ? !under && q.y - p.y < apexLeft + sure : under !== b ? under : Math.abs(q.y - best.y) < 60 ? Math.abs(q.x - p.x) < Math.abs(best.x - p.x) : under ? q.y > best.y : q.y < best.y)) best = q;
+    }
+    if (!best) return null;
+    const over = p.y > best.y + (best.def ? 0 : 24);
+    if (!best.def && !over && p.vy <= 0 && best.y - p.y < 900 && below && below.left < -20 && below.right > 20) return { x: 0, y: below.y, kind: 'side', w: 40, brave: true };      // (and he lands under the middle for it)
+    if (!over && !(p.vy > 0 && best.y - p.y < apexLeft + (best.def ? sure : -50))) return null;
+    if (!best.def) return { x: over ? best.x : 0, y: best.y, kind: 'side', w: 40, brave: true };      // (up the middle, between the two sides' crows)
+    for (const h of w.enemies) {
+      if (h.fig !== f || h.figWay != null || !h.alive || h.dead || p.y > h.y + 24 || (p.x - h.x) * (best.x - h.x) > 0) continue;
+      // (it hangs between him and there, and he is not over it: across under it if he is past before his head is up there, else he waits beside it)
+      const room = h.y - 40 - (p.y + 232), up = room <= 0 ? 0 : p.vy > 0 && apexLeft > room ? (p.vy - Math.sqrt(p.vy * p.vy - 2 * GRAVITY * room)) / GRAVITY : 9;
+      if ((Math.abs(p.x - h.x) + 80) / 520 + this.s.reaction > up) return { x: beside(h), y: best.y, kind: 'side', w: 40, brave: true };
+    }
+    return { x: best.x, y: best.y, vx: best.vx, kind: best.kind, w: best.w, brave: true };
+  }
   step(dt) {
     this.timer -= dt;
     if (this.timer > 0) return;
@@ -301,6 +335,8 @@ class Bot {
       const gift = w.pickups.find((k) => k.alive && gifted(k) && Math.abs(k.y - floor.y - 98) < 40);
       if (gift && (gift.kind === 'heart' ? p.hearts < MAX_HEARTS : p.boost < BOOST_CHARGES - 0.5)) target = { x: gift.x, y: floor.y, kind: 'gift', w: 60 };
     }
+    const figure = FLOW.figures && w.flow && !(target && target.kind === 'gift') ? this.figureAim(w, p, apexLeft, sure, below) : null;
+    if (figure) target = figure;
     // The witch's spell (spells.js: the son's chase): the next row is a rocket's hop above and often at a side. On
     // the row below a pilot first gets under it, as far as that row reaches (`lineUp`: how far he is off), and
     // flies then.
@@ -331,6 +367,7 @@ class Bot {
         aimX = target.x + target.vx * tl;
       }
       let dx = aimX - p.x; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
+      if (figure) dx -= Math.sign(p.vx) * p.vx * p.vx / 7600 + p.vx * 0.05;      // (he lets go in time to stop over it)
       if (Math.abs(dx) > 16) axis = dx > 0 ? 1 : -1;
     }
     // Under a plank swing (solid from below) on the way down or crouched:
@@ -345,7 +382,7 @@ class Bot {
     }
     // A power-up within reach on the way up: worth leaving the line for, as
     // long as there is time to get under it before its height is passed.
-    if (p.vy > 200) {
+    if (p.vy > 200 && !figure) {
       for (const k of w.pickups) {
         if (!k.alive || k.kind !== 'power') continue;
         const dy = k.y - (p.y + 110);
@@ -367,7 +404,7 @@ class Bot {
     let threat = null;
     const fearless = p.power === 'star', unseen = p.hidden;
     for (const e of w.enemies) {
-      if (!e.alive || e.dead || fearless) continue;
+      if (!e.alive || e.dead || fearless || (figure && figure.brave && e.fig)) continue;
       if (unseen && e.kind !== 'lightning') continue;
       if (e.kind === 'web') {
         // A web his head will pass through on the way up: a bold player with
@@ -537,6 +574,14 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onChain = (pl, n) => { if (n === 2) stats.chains++; else if (n === 3) stats.chains3++; if (n > stats.chainMost) stats.chainMost = n; };      // (the endless tower's chains, flow.js: two in a row with no landing between, three, the longest)
   stats.swing = [0, 0, 0, 0, 0]; stats.swingMid = 0; stats.swingOf = 0;      // (his momentum, flow.js `momentum`: landings by the steps he had after them, those in a middle, all that counted)
   world.onMomentum = (pl, p, mid) => { stats.swing[pl.momentum]++; stats.swingOf++; if (mid) stats.swingMid++; };
+  // the passages laid by hand (figures.js): how often one was come to, got through, and taken in one go, the seconds and
+  // hits in it, and lives lost in it
+  stats.figs = {};
+  const figAt = () => (world.level.figs.length ? world.level.figureAt(world.player.y) : null), figOf = (f) => stats.figs[f.key] || (stats.figs[f.key] = { met: 0, over: 0, clean: 0, t: 0, hits: 0, lost: 0 });
+  { const land = world.onPlayerLand.bind(world); world.onPlayerLand = (pl, q) => { if (q.figNet && q.fig.key === 'crows') q.fig.quit = true; land(pl, q); }; }      // (off the crows: he goes on by the ribbons)
+  world.onFigure = (f) => { const o = figOf(f); o.over++; if (f.clean) o.clean++; };
+  { const hurt = world.onPlayerHurt; world.onPlayerHurt = (pl, src) => { const f = figAt(); if (f) figOf(f).hits++; hurt(pl, src); }; }
+  { const die = world.onPlayerDie.bind(world); world.onPlayerDie = (pl, cause) => { const f = world.level.figs.find((q) => pl.maxY >= q.from && !q.over && pl.maxY <= q.to + 700); if (f && !world.level.place.inside) figOf(f).lost++; die(pl, cause); }; }
   world.onEdge = () => { stats.edges++; };      // (a landing an edge forgave, flow.js `edge`)
   // landings out of sight (config.js FALL_LINE): with the rule off, held under the picture's bottom edge (by how much); with it on, passed through
   let lastOn = null; const origLand = world.onPlayerLand.bind(world); world.onPlayerLand = (pl, p) => { lastOn = p; origLand(pl, p); };
@@ -638,6 +683,7 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
     input.tick(STEP, world.player);
     world.update(STEP);
     t += STEP;
+    if (world.level.figs.length) { const f = figAt(); if (f && !f.over) { const o = figOf(f); if (!f.met) { f.met = true; o.met++; } o.t += STEP; } }
     if (watch) watch(world, stats, t);
     if (topDue) { topDue = false; if (world.route) { stats.towers++; world.nextTower(); world.start(); } else world.passTop(); }
     if (world.player.power) stats.powerTime += STEP;
@@ -740,6 +786,7 @@ function summarize(all, cfg) {
     vaultTime: total('vaults') ? +(total('vaultTime') / total('vaults')).toFixed(1) : 0, vaultMaxTime: +Math.max(0, ...all.map((s) => s.vaultMaxTime)).toFixed(1), endedInVault: total('endedInVault'),
     webCatch: total('webCatch'), webFree: total('webFree'), webBite: total('webBite'), webPunch: total('webPunch'),
     swing: all.reduce((a, s) => a.map((v, i) => v + s.swing[i]), [0, 0, 0, 0, 0]), swingMid: total('swingMid'), swingOf: total('swingOf'),
+    figs: all.reduce((o, s) => { for (const k of Object.keys(s.figs)) { const q = o[k] || (o[k] = { met: 0, over: 0, clean: 0, t: 0, hits: 0, lost: 0 }); for (const n of Object.keys(q)) q[n] += s.figs[k][n]; } return o; }, {}),
     edges: total('edges'), unseenHeld: total('unseenHeld'), unseenLip: total('unseenLip'), unseenDeep: total('unseenDeep'), unseenPassed: total('unseenPassed'), unseenSame: total('unseenSame'),
     hitsByPhase: [0, 1, 2, 3, 4, 5].map((i) => all.reduce((a, q) => a + q.hitsByPhase[i], 0)), wave: !!(FLOW.on && FLOW.wave && !cfg.stages),
     hitsIntro: all.reduce((o, q) => { for (const k of Object.keys(q.hitsIntro)) o[k] = (o[k] || 0) + q.hitsIntro[k]; return o; }, {}), hitsRest: all.reduce((o, q) => { for (const k of Object.keys(q.hitsRest)) o[k] = (o[k] || 0) + q.hitsRest[k]; return o; }, {}),
@@ -811,6 +858,7 @@ export function formatReport(r) {
   lines.push(`suns ${r.suns}, climb speed ${r.speed} m/s`);
   lines.push(`flocks ${r.flocks}: burst through ${r.flockPass} times, turned back ${r.flockTurn} times, falls at a flock ${r.fellAtFlock}`);
   if (r.chains) lines.push(`chains: two in a row ${r.chains} times, three ${r.chains3} times, the longest ${r.chainMost}`);
+  if (Object.keys(r.figs).length) lines.push('figures (met, got through, in one go, seconds, hits, lives lost): ' + Object.entries(r.figs).sort().map(([k, v]) => `${k} ${v.met}, ${v.over}, ${v.clean}, ${(v.t / Math.max(1, v.met)).toFixed(1)} s, ${v.hits}, ${v.lost}`).join('; '));
   if (r.swingOf) lines.push(`momentum: ${Math.round(100 * r.swingMid / r.swingOf)} % of the landings in the middle; with 0 to 4 steps after them ${r.swing.map((v) => `${Math.round(100 * v / r.swingOf)} %`).join(', ')}`);
   if (r.edges) lines.push(`landings an edge forgave: ${r.edges}`);
   if (r.unseenHeld || r.unseenPassed) lines.push(`out of sight (under the picture's bottom edge): ${r.unseenHeld} landings held him (${r.unseenLip} more than ${FALL_LINE.lip} px under it, ${r.unseenDeep} more than half his height), ${r.unseenPassed} platforms passed through; ${r.unseenSame} of them the one he had bounced off last`);

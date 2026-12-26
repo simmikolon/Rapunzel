@@ -23,6 +23,7 @@ import { Perf, RES } from './perf.js';
 import { CLIMBERS } from './player.js';
 import { ROOM } from './rooms.js';
 import { VISITS } from './level.js';
+import { FIGURES } from './figures.js';
 import { splash } from './splash.js';
 import { TIPS } from './tips.js';
 import { loadBuild } from './build.js';
@@ -132,6 +133,7 @@ class Game {
     if (this.dev.tutorial === '1' && this.dev.stages === '1') this.pick = 1;          // ?stages=1&tutorial=1 for this visit: the first tower, its lessons spoken
     if (PLACES[this.dev.place]) this.round.place = this.dev.place;                    // ?place= for this visit
     if (ROOM[this.dev.room]) { this.world.level.forceRoom = this.dev.room; this.round.place = 'inside'; }      // ?room= for this visit: inside, and every height is that room
+    if (FIGURES[this.dev.figure]) this.world.level.forceFigure = this.dev.figure;      // ?figure=crows for this visit: every passage laid by hand is that one (figures.js), with ?at= the first at once
     if (VISITS[this.dev.visit]) this.world.level.forceVisit = this.dev.visit;         // ?visit=library for this visit: that room is behind every door of the endless tower (flow.js `visit`)
     if (CLIMBERS.includes(this.dev.who)) this.round.who = this.dev.who;               // ?who= for this visit
     // What is climbed is the endless tower. ?stages=1 asks for the towers on this visit (they are out of the menu,

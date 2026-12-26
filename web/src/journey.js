@@ -32,6 +32,8 @@
 //   `mul`     who lives in it (level.js: a zone's multipliers; what is not named counts as 1, so nobody is at
 //             home who is not wanted)
 //   `debut`   who comes into the tower in it, as its lead (flow.js): one new creature to a stretch at the most
+//   `figure`  the passage laid by hand that comes in with it (figures.js), one new one to a stretch at the most; where
+//             a row from the first of them on names none, its figure is one of those that have come in below
 //   `weather` how likely rain and the golden hour are in it (weather.js)
 //   `wall`    what the tower's wall is like there (towerwall.js: `fixed` one recipe that is not rolled, or the
 //             weights of its skins and growths; `hung`, `course`, `edge`, `marks`: what hangs on it, runs under
@@ -103,17 +105,17 @@ export const JOURNEY = {
     { key: 'edge', name: 'the edge of the forest', lv: 2, at: 0, trees: 0, dress: 0.3, fog: 0, leaves: 0.12, canopy: 0, lights: 0, shafts: 0.8, life: 0.7,
       n: 2.0, hard: 600, mul: { ...NOBODY, crow: 1 }, debut: ['crow'], weather: {},
       wall: { fixed: { skin: null, growth: 'ivy' }, ...PLAIN } },
-    { key: 'ivy', name: 'the edge of the forest', lv: 2, top: true, at: 1500, trees: 0, dress: 0.6, fog: 0, leaves: 0.22, canopy: 0, lights: 0, life: 1,
+    { key: 'ivy', figure: 'strides', name: 'the edge of the forest', lv: 2, top: true, at: 1500, trees: 0, dress: 0.6, fog: 0, leaves: 0.22, canopy: 0, lights: 0, life: 1,
       n: 5.5, hard: 2000, mul: { ...NOBODY, crow: 0.8, spider: 1 }, debut: ['spider'], weather: {},
       wall: { fixed: { skin: null, growth: 'ivy' }, ...PLAIN, bare: false, hung: { gap: [3, 6], w: { lanterns: 1 } }, course: false, edge: false, marks: false } },
     // --- Level 3: the old oaks. The squirrel, short branches, then the magpie; old stone in the wall, the canopy's
     // first shade, the strings of lights, and in its second stretch the witch on her broom. (The table's `n` from
     // here on is half as much again as it was, Simon, 2026-12-21, having played to 1000 m: too few, and dull for
     // it.) At its balcony the witch's first game: the squirrel's hollow tree.
-    { key: 'oaks', door: 6000, ease: 1, name: 'the old oaks', lv: 3, at: 5000, trees: 0, dress: 1, fog: 0, leaves: 0.4, canopy: 0.25, lights: 0,
+    { key: 'oaks', figure: 'springs', door: 6000, ease: 1, name: 'the old oaks', lv: 3, at: 5000, trees: 0, dress: 1, fog: 0, leaves: 0.4, canopy: 0.25, lights: 0,
       n: 8.0, hard: 3400, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9 }, debut: ['squirrel'], weather: { golden: 0.18 },
       wall: { skin: { plain: 5, stone: 3 }, growth: { none: 2, ivy: 5 }, hung: { gap: [3, 6], w: { lanterns: 1 } }, course: false, edge: false, marks: false } },
-    { key: 'lights', name: 'the old oaks', lv: 3, top: true, at: 6500, trees: 0, dress: 1, fog: 0, leaves: 0.5, canopy: 0.4, lights: 0.8,
+    { key: 'lights', figure: 'toads', name: 'the old oaks', lv: 3, top: true, at: 6500, trees: 0, dress: 1, fog: 0, leaves: 0.5, canopy: 0.4, lights: 0.8,
       n: 10.5, hard: 4800, mul: { ...NOBODY, crow: 0.6, spider: 0.7, squirrel: 0.9, magpie: 1.2 }, weather: { golden: 0.25 },
       wall: { skin: { plain: 5, stone: 3 }, growth: { none: 2, ivy: 4, wisteria: 4 }, hung: { gap: [3, 6], w: { lanterns: 3, banners: 1 } }, course: false, edge: false, marks: false } },
     { key: 'oaks3', name: 'the old oaks', lv: 3, game: true, at: 8000, trees: 0, dress: 1, fog: 0, leaves: 0.6, canopy: 0.55, lights: 0.6,
@@ -124,10 +126,10 @@ export const JOURNEY = {
       wall: { skin: { plain: 5, stone: 3 }, growth: { none: 2, ivy: 4, wisteria: 3, moss: 2 }, hung: { gap: [3, 6], w: { lanterns: 2, torches: 2 } }, course: false, edge: false, marks: false } },
     // --- Level 4: the deep forest. Mossy giants, moss in the wall, torches; the bat, crumbling branches, the first
     // door into a room, the witch's apprentice, and in its last stretch the mist with its will-o'-the-wisps.
-    { key: 'deep', door: 7000, ease: 0.5, name: 'the deep forest', lv: 4, at: 15000, trees: 1, fog: 0, leaves: 1, canopy: 1, lights: 0.4,
+    { key: 'deep', figure: 'crows', door: 7000, ease: 0.5, name: 'the deep forest', lv: 4, at: 15000, trees: 1, fog: 0, leaves: 1, canopy: 1, lights: 0.4,
       n: 13.5, hard: 8000, mul: { ...NOBODY, crow: 0.45, spider: 0.5, squirrel: 0.6, bat: 0.9, magpie: 1 }, debut: ['bat'], weather: { rain: 0.22, golden: 0.08 },
       wall: { skin: { plain: 4, stone: 3 }, growth: { none: 1, ivy: 3, moss: 5 }, hung: { gap: [4, 7], w: { torches: 3, lanterns: 1 } }, course: false, edge: false, marks: false } },
-    { key: 'deep2', door: 7000, ease: 0.5, name: 'the deep forest', lv: 4, at: 15000, trees: 1, fog: 0.15, leaves: 0.8, canopy: 1, lights: 0.5,
+    { key: 'deep2', figure: 'slalom', door: 7000, ease: 0.5, name: 'the deep forest', lv: 4, at: 15000, trees: 1, fog: 0.15, leaves: 0.8, canopy: 1, lights: 0.5,
       n: 14.5, hard: 9500, mul: { ...NOBODY, crow: 0.45, spider: 0.5, squirrel: 0.6, bat: 0.9, magpie: 1 }, weather: { rain: 0.25, golden: 0.08 },
       wall: { skin: { plain: 4, stone: 3, worn: 3 }, growth: { none: 1, ivy: 3, moss: 5 }, hung: { gap: [4, 7], w: { torches: 3, lanterns: 1 } }, course: false, edge: false, marks: false } },
     { key: 'mist', name: 'the misty wood', lv: 4, top: true, at: 15000, trees: 1, fog: 1, leaves: 0.15, canopy: 0.85, lights: 1,
@@ -139,10 +141,10 @@ export const JOURNEY = {
     { key: 'glade', door: 9000, name: 'the sunny glade', lv: 5, at: 23500, trees: 0, fog: 0, leaves: 0.3, canopy: 0, lights: 0, shafts: 1.3, life: 1,
       n: 15.5, hard: 14000, mul: { ...NOBODY, crow: 0.6, spider: 0.3, squirrel: 0.8, hedgehog: 0.9, apprentice: 0.8, magpie: 1.3, feather: 1.3, long: 1.5 }, debut: ['hedgehog'], weather: { golden: 0.5, rain: 0.05 },
       wall: { skin: { plain: 5, timber: 4 }, growth: { none: 1, briar: 5, wisteria: 4 }, hung: { gap: [3, 6], w: { banners: 4, niches: 1 } }, course: { gap: [3, 6], w: { tiles: 3, checker: 2 } }, edge: false } },
-    { key: 'lanterns', door: 9000, name: 'the lantern wood', lv: 5, at: 13500, trees: 1, fog: 0.25, leaves: 0.5, canopy: 1, lights: 1.5,
+    { key: 'lanterns', figure: 'lanterns', door: 9000, name: 'the lantern wood', lv: 5, at: 13500, trees: 1, fog: 0.25, leaves: 0.5, canopy: 1, lights: 1.5,
       n: 15.8, hard: 17000, mul: { ...NOBODY, crow: 0.4, spider: 0.4, squirrel: 0.5, bat: 0.6, hedgehog: 0.5, wisp: 0.4, imp: 0.8, apprentice: 0.6, magpie: 1, stub: 0.5 }, debut: ['imp'], weather: { rain: 0.3 },
       wall: { skin: { plain: 3, slate: 4, stone: 2 }, growth: { none: 3, ivy: 3, moss: 2 }, hung: { gap: [1, 3], w: { lanterns: 6, torches: 1 } }, course: false, edge: false } },
-    { key: 'leaves', name: 'the falling leaves', lv: 5, top: true, at: 6000, trees: 0, fog: 0, leaves: 1.8, canopy: 0.45, lights: 0.3,
+    { key: 'leaves', figure: 'whirl', name: 'the falling leaves', lv: 5, top: true, at: 6000, trees: 0, fog: 0, leaves: 1.8, canopy: 0.45, lights: 0.3,
       n: 16.0, hard: 20000, mul: { ...NOBODY, crow: 0.6, spider: 0.3, squirrel: 0.8, bat: 0.3, hedgehog: 0.8, imp: 0.5, apprentice: 0.7, flock: 1.5, magpie: 1.2, stub: 0.6 }, weather: { golden: 0.45, rain: 0.15 },
       wall: { skin: { plain: 4, timber: 5, mended: 1 }, growth: { none: 2, ivy: 5, briar: 2 }, hung: { gap: [3, 6], w: { banners: 3, lanterns: 2 } }, course: { gap: [3, 6], w: { tiles: 3, checker: 2 } }, edge: false } },
     // --- Level 6: the witch's forest. The tower's own come out of its wall: the window guard, the witch with her
@@ -367,6 +369,13 @@ export function nameAt(y) {
 // Who comes into the tower in which stretch (flow.js `debut`, by the stretch's number): the table's own. All have
 // come in by its last row.
 export const debutTable = () => V().debuts;
+// The figures laid by hand (figures.js) at height y: the one its stretch brings (`own`, or null), and those that have
+// come in in the stretches below.
+export function figuresAt(y) {
+  const v = V(), k = Math.max(0, Math.floor(outAt(y) / L)), known = [];
+  for (let i = 0; i < Math.min(k, v.N); i++) if (v.rows[i].figure) known.push(v.rows[i].figure);
+  return { own: (k < v.N && v.rows[k].figure) || null, known, t: Math.min(1, k / v.N) };
+}
 // The weather a wood has by itself (weather.js frontAt): 'rain', 'golden' or 'clear', by the roll `r` (0 to 99);
 // null above the woods, where the weather is the upper tower's. `o`: how far up the climb outside.
 export function woodWeather(o, r) {

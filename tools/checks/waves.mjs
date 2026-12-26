@@ -23,7 +23,8 @@ const open = async (query) => {
   const page = await browser.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: +(process.env.DSF || 1) });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${GAME}/?prologue=0&fx=${process.env.FX || 'off'}&story=0&music=0&rapunzel=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
+  // (figures=0: the wave by itself; a passage laid by hand is one row of many metres, whose creatures would all count at its foot: figures.mjs has them)
+  await page.goto(`${GAME}/?prologue=0&figures=0&fx=${process.env.FX || 'off'}&story=0&music=0&rapunzel=0&${query}`);      // (rapunzel=0: the tower without her balconies on the way, which end the plan built ahead; rapunzel.mjs has those)
   await page.waitForFunction(() => window.game && window.game.mode === 'title', null, { timeout: 30000 });
   await page.waitForTimeout(400);
   return page;

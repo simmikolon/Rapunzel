@@ -237,6 +237,13 @@ export const FLOW = {
   // boost throw him as ever (`upTo`: what is stronger than this is no bounce, px/s). It waits while he is in a
   // treasury; in the witch's games there is none. null (`?momentum=0`): every bounce the same, as it was
   momentum: { steps: 4, gain: 0.06, mid: 0.45, least: 28, most: 52, miss: 1, rise: 60, sure: 16, upTo: 2000 },
+  // Figures: passages laid by hand (figures.js says what each is; level.js figureDue, layFigure; world.js
+  // figureTouch). One to a stretch of the climb outside, begun `from` px into it (rolled; not before the stretch's
+  // lead has been met, or `wave.meetBy`) and over by `to`; `prize`: the suns for whoever takes it in one go;
+  // `above`: how far over its last floor the rows go on; `crowd`: how many times as many creatures the budget pays for
+  // in the rest of its stretch, so that there it is as full as the table says (measured: a figure takes the middle of
+  // the stretch's wave, where most would stand). null (`?figures=0`): none, the tower as it was
+  figures: { from: [2200, 3600], to: 7000, prize: 5, above: [300, 380], crowd: 1.7 },
   // whoever bites can be come down on (world.js `pogo`): the witch, her scissors, a window guard's pike, a
   // flowerpot, a flask. Not the hedgehog (the boost turns him over) nor the snapping plant's open mouth (it shuts
   // on its beat).
@@ -298,6 +305,8 @@ if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) 
 if (typeof location !== 'undefined' && /[?&]rapunzel=0(&|$)/.test(location.search)) FLOW.top = null;
 // ?momentum=0: the endless tower without his momentum (`momentum`), every bounce the same
 if (typeof location !== 'undefined' && /[?&]momentum=0(&|$)/.test(location.search)) FLOW.momentum = null;
+// ?figures=0: the endless tower without the passages laid by hand (`figures`)
+if (typeof location !== 'undefined' && /[?&]figures=0(&|$)/.test(location.search)) FLOW.figures = null;
 // ?legs=0: the endless tower without its legs (`legs`), the table alone: doors by chance beside the way, her
 // balconies over the rows the table marks `top`, the witch's games where spells.js `at` says (read here for the
 // same reason)

@@ -355,6 +355,18 @@ class Synth {
     this.tone({ type: 'triangle', freq: 240, to: 380, dur: 0.14, vol: 0.18 });
     this.noise({ dur: 0.25, vol: 0.12, filter: 'bandpass', freq: 1800, to: 600, q: 0.7 });
   }
+  // a toadstool on a trunk: a soft thump, and a wobble that slides up
+  toad() {
+    platform.haptic('spring');
+    this.tone({ type: 'sine', freq: 150, to: 90, dur: 0.12, vol: 0.3 });
+    this.tone({ type: 'triangle', freq: 210, to: 780, dur: 0.3, vol: 0.22, delay: 0.05 });
+    this.tone({ type: 'sine', freq: 420, to: 1250, dur: 0.26, vol: 0.1, delay: 0.09 });
+  }
+  // a figure taken in one go (figures.js): four quick steps up, and the top one rings on
+  figure() {
+    [523, 659, 784, 1047].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: i === 3 ? 0.42 : 0.12, vol: 0.2, delay: i * 0.075 }));
+    this.tone({ type: 'sine', freq: 2093, dur: 0.5, vol: 0.07, delay: 0.24 });
+  }
   spring() {
     platform.haptic('spring');
     this.tone({ type: 'square', freq: 320, to: 1100, dur: 0.28, vol: 0.12 });

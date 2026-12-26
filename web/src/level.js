@@ -4,7 +4,7 @@ import { Crow, Spider, Squirrel, Lightning, Guard, Flowerpot, Grabber, Bat, Web,
 import { Sun, Lantern, Heart, PowerUp } from './pickups.js';
 import { lerp, invLerp, clamp, RNG } from './util.js';
 import { treeStyleIndexAt, cloudAmount, lanternAmount, nightAlpha, sceneY, hash } from './altitude.js';
-import { JOURNEY, woodAt, woodFrom, levelFrom, debutTable, topAt, lineAt, lineOut, lineTop, hardAt, since, debuted, supportFrom, outAt, heightAt, useDetours, legRow, legOf } from './journey.js';
+import { JOURNEY, woodAt, woodFrom, levelFrom, debutTable, topAt, lineAt, lineOut, lineTop, hardAt, since, debuted, supportFrom, outAt, heightAt, useDetours, legRow, legOf, figuresAt } from './journey.js';
 import { windowsBetween, WINDOW_FIRST, WINDOW_STOREY } from './windows.js';
 import { hatchesBetween, pillarTile, hasDoor, HATCH, PLAIN } from './pillars.js';
 import { STONE_STYLE, STAIR } from './art/interior.js';
@@ -16,6 +16,8 @@ import { TILE_H } from './art/tiles.js';
 import { FLOW } from './flow.js';
 import { SPELLS, spellAt, spellHarden } from './spells.js';
 import { TIPS } from './tips.js';
+import { FIGURES } from './figures.js';
+import { TOP_SPEED } from './updraft.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
 // one or two platforms picked from fixed slots: a branch on the left tree,
@@ -440,6 +442,9 @@ export class Level {
     this.rngFlow = rng;          // the endless tower's casts and who of a row's candidates stands (flow.js)
     this.rngVisit = rng;         // which room is behind a door of the endless tower, where its door out is, whether it has a treasury (flow.js `visit`)
     this.rngSpell = rng;         // the witch's spells: the rows of a sub-stage of their own (spells.js)
+    this.rngFigure = rng;        // the passages laid by hand: where in its stretch one begins, and which (figures.js)
+    this.figs = [];              // ... those that stand, the lowest first (layFigure)
+    this.forceFigure = null;     // dev: every figure is this one (a key of FIGURES), the first at once
     this.spell = null;           // the witch's spell whose sub-stage is being built and climbed: { kind, from, to, rows, i }, or null (planSpell)
     this.visit = null;           // the room he is in behind a door of the endless tower (enterVisit), or null
     this.legged = false;         // this round's tower is built in legs (flow.js `legs`; reset says)
@@ -668,12 +673,14 @@ export class Level {
     // (and until one of them has stood, up to `meetBy` px into the stretch, nobody else does: its lead is met first)
     // (a room behind a door has its own stretches, from its door: nobody in its first `hush` px, then its first for certain)
     const S = this.stretchAt(y), stretch = S.id;
+    // (a stretch with a passage laid by hand, figures.js: that takes the middle of its wave, where most stand, so the rows before and after it have more, `figures.crowd`)
+    const crowd = F.figures && J && vo == null && !this.place.inside && this.figureHere(y) ? F.figures.crowd : 1;
     if (F.wave && stretch !== this.flowStretch) { this.flowStretch = stretch; this.flowMet = false; this.flowFirst = S.room || S.k > 0; }
     if (this.flowFirst && y >= S.from + S.hush) { this.flowFirst = false; this.bank = Math.max(this.bank, 1); }
     // (in a room nobody waits for the lead past its beginning: its arcs are too short for 30 m of that)
     const quiet = !!F.wave && (!!P.intro || (!this.flowMet && !P.breather && !S.room && y - S.from < F.wave.meetBy));
     const hold = quiet ? F.hold[0] : lerp(F.hold[0], F.hold[1], J ? clamp(invLerp(F.holdLine[0], F.holdLine[1], rate), 0, 1) : clamp(y / F.holdTop, 0, 1));
-    this.bank = Math.min(hold, this.bank + rate * Math.max(0, y - this.flowY) / 10000 * P.enemy / PACE_MEAN);
+    this.bank = Math.min(hold, this.bank + rate * crowd * Math.max(0, y - this.flowY) / 10000 * P.enemy / PACE_MEAN);
     this.flowY = y;
     const full = this.bank >= hold - 0.02;
     this.bank -= storms;
@@ -761,6 +768,8 @@ export class Level {
     this.flowMet = false;        // whether that stretch's lead has stood yet (until then nobody else does)
     this.flowFirst = false;      // whether that stretch's first is still to come for certain
     this.flowNear = [];          // the heights of who stood in the last ten metres (no heap: flow.js `heap`)
+    this.figs = [];              // the passages laid by hand (figures.js) so far, the stretch that had the last one, where in this one it begins, and the bag
+    this.figStretch = null; this.figFrom = { id: null, at: 0 }; this.figBag = []; this.figLast = null;
     this.restFloor = -1;         // the stretch whose rest has its floor (flow.js `wave`), and that floor's height
     this.restFloorY = -Infinity;
     this.gifts = [];             // the rests' floors that have not come into the picture: { x, y } (world.js giveRest says what lies on them)
@@ -865,6 +874,7 @@ export class Level {
     this.flowY = y; this.bank = Math.min(this.bank, 0.5);      // (the endless tower's budget: counted on from here, and nobody right behind a door)
     this.gifts = this.gifts.filter((g) => g.y <= y);            // (the rows above are others now: a rest's floor that stood there is gone)
     this.flowNear = this.flowNear.filter((v) => v <= y);
+    this.figs = this.figs.filter((f) => f.from <= y);           // (and a passage laid by hand that stood there)
     if (this.restFloorY > y) this.restFloor = -1;
     this.lastLayout = null; this.nextLayout = null;
     this.lastStubRow = -9; this.lastBalconyRow = this.rowIndex; this.updraftLane = null;
@@ -1611,6 +1621,84 @@ export class Level {
     return 'normal';
   }
 
+  // --- figures (figures.js; flow.js `figures`) ------------------------------------
+  // The passage laid by hand that begins in the row at y: its key, or null. One to a stretch of the climb outside, as
+  // far up it as was rolled for it, once the stretch's lead has been met, where nothing else is planned across these
+  // rows and trees stand all the way up it. The stretch's own (journey.js `figure`), else the next of the bag.
+  figureDue(y) {
+    const F = FLOW.figures, J = this.world.journey && this.flow && !this.place.inside;
+    if (!F || !J || this.stage || this.cutPlan || this.flockPlan || this.flockNext || y >= this.nextGateY || cloudAmount(y + 3000) > 0) return null;
+    const S = this.stretchAt(y), ph = y - S.from, fits = (key) => !!FIGURES[key] && ph + FIGURES[key].len <= F.to;
+    if (this.forceFigure && !this.figs.length) return this.forceFigure;
+    if (this.figStretch === S.id) return null;
+    if (this.figFrom.id !== S.id) { this.figFrom.id = S.id; this.figFrom.at = this.rngFigure.range(F.from[0], F.from[1]); }
+    if (ph < this.figFrom.at || (FLOW.wave && ph < FLOW.wave.meetBy && !(this.flowStretch === S.id && this.flowMet))) return null;
+    if (this.forceFigure) return fits(this.forceFigure) ? this.forceFigure : null;
+    const G = figuresAt(y);
+    if (G.own) return fits(G.own) ? G.own : null;
+    if (!G.known.length) return null;
+    // (none again before all he knows have been; the last one not twice running)
+    if (!this.figBag.length) {
+      const bag = [...G.known], r = this.rngFigure;
+      for (let i = bag.length - 1; i > 0; i--) { const j = r.int(0, i), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+      this.figBag = bag;
+    }
+    let i = this.figBag.findIndex((k) => fits(k) && k !== this.figLast);
+    if (i < 0) i = this.figBag.findIndex(fits);
+    return i < 0 ? null : this.figBag.splice(i, 1)[0];
+  }
+  // Lay it: everything in it at once, from the row at y up. What hangs on the braid is on the tower's slower layer
+  // and is set by where the picture will be when he comes to it (makeRow's `modelCam`): from the way's last thing.
+  layFigure(key, y) {
+    const w = this.world, r = this.rngFigure, D = FIGURES[key], F = FLOW.figures, t = figuresAt(y).t, things = D.lay(r.sign(), t);
+    const apex = (v) => v * v / (2 * GRAVITY), style = (yy) => treeStyleIndexAt(yy);
+    const f = { key, name: D.name, from: y, to: y + D.len, ways: 0, skip: D.skip || 0, done: new Set(), broken: false, over: false };
+    let cam = Math.max(this.modelCam, this.prevRowY + this.prevRowApex - CAMERA_PLAYER_OFFSET), hung = null, crows = 0;
+    const tag = (o, q) => { o.fig = f; o.figWay = q.way != null ? q.way : null; o.figNet = !!q.net; if (q.way != null) f.ways = Math.max(f.ways, q.way + 1); return o; };
+    const put = (kind, q, opts, vy = 0) => {
+      const yy = y + q.y, lf = Platform.layerFactor(kind);
+      if (lf < 1) opts.ly = Platform.worldToLayer(yy, lf, cam);
+      const p = tag(new Platform(kind, yy, opts), q);
+      w.platforms.push(p);
+      if (vy) cam = Math.max(cam, yy + apex(vy) - CAMERA_PLAYER_OFFSET);
+      return p;
+    };
+    const wood = (len, scale) => ({ len, lenScale: scale, variant: r.int(0, len === 'stub' ? 1 : 5), tint: r.pick([null, null, '#f2ece4', '#e4ddd2', '#d8d4cc', '#e8e0d0']) });
+    for (const q of things) {
+      const yy = y + q.y;
+      if (q.k === 'branch') put(q.side < 0 ? 'branchL' : 'branchR', q, { ...wood(q.len, q.len === 'long' ? 1.04 : r.range(0.98, 1.08)), style: style(yy) }, q.net ? 0 : JUMP_VY);
+      else if (q.k === 'floor') for (const kind of ['branchL', 'branchR']) put(kind, { ...q, y: q.y + r.int(-8, 8) }, { ...wood('long', 1.08), style: style(yy) }, q.net ? 0 : JUMP_VY);
+      else if (q.k === 'ribbon') hung = put('ribbon', q, {});
+      else if (q.k === 'bow') put('bow', q, {}, SPRING_VY);
+      else if (q.k === 'toad') put(q.side < 0 ? 'toadL' : 'toadR', q, { variant: r.int(0, 1) }, KIND.toadL.bounce);
+      else if (q.k === 'lantern') put('skyLantern', q, { x: q.x, phase: r.range(0, 6.28), variant: r.chance(0.65) ? 0 : 1, bob: { x: q.sway, y: q.bob } }, JUMP_VY);
+      else if (q.k === 'crow') {
+        const c = tag(new Crow(q.x, yy, 1, 0, 0, this.child(r)), q), V = FLOW.chain ? FLOW.chain.vy : [1500];
+        c.keep = { x: q.x, span: q.span }; w.enemies.push(c);
+        cam = Math.max(cam, yy + 20 + apex(V[Math.min(crows++, V.length - 1)]) - CAMERA_PLAYER_OFFSET);
+      } else if (q.k === 'spider') { const e = tag(new Spider(hung.x, yy, q.long, q.long + q.more, q.pace, 0, this.child(r)), q); e.from = hung; w.enemies.push(e); }
+      else if (q.k === 'whirl') { tag(w.spawnUpdraft(q.x, yy, y + q.top, true), q); cam = Math.max(cam, y + q.top - 60 + apex(TOP_SPEED) - CAMERA_PLAYER_OFFSET); }
+      else if (q.k === 'sun') w.pickups.push(new Sun(q.x, yy, r));
+    }
+    this.figs.push(f); this.figStretch = this.stretchAt(y).id; this.figLast = key;
+    // the tower's rows go on over its last floor (a net of its own, as every floor is), and nothing is saved up for them on the way
+    const head = y + D.len;
+    this.modelCam = cam; this.prevRowY = head; this.prevRowApex = apex(JUMP_VY);
+    this.lastSafeY = head; this.netY = head + NET; this.nextY = head + Math.round(r.range(F.above[0], F.above[1]));
+    this.lastLayout = null; this.nextLayout = null; this.updraftLane = null; this.flowY = head; this.rowIndex++;
+    w.onFigureLaid(f);
+  }
+  // Does the stretch at y have a figure, or can it still get one?
+  figureHere(y) {
+    const S = this.stretchAt(y);
+    if (this.figStretch === S.id) return true;
+    if (y - S.from > FLOW.figures.to - 1880 || cloudAmount(y + 3000) > 0) return false;      // (too late in it for any)
+    const G = figuresAt(y);
+    return !!G.own || G.known.length > 0;
+  }
+  // The figure a height is in (from its first row to its last floor), or null.
+  figureAt(y) { for (const f of this.figs) if (y >= f.from - 40 && y <= f.to) return f; return null; }
+
   // A first climb's hints (tips.js `lay`): while BOOST THROUGH ENEMIES is due (BOOST passed), a slow crow flies to
   // and fro over a row now and then, which comes over him at the top of a bounce; while BOUNCE ON ENEMIES is due
   // (BOOST THROUGH ENEMIES passed or asked), a squirrel runs on one, which he comes down on. Outside, below `top`;
@@ -1702,6 +1790,9 @@ export class Level {
     const near = (!!tp && !tp.end && (LG ? !!owe && owe.what === 'top' && (overdue || y >= LG.restY - FLOW.top.late) : y >= tp.due - FLOW.top.late))      // (her balcony is due or nearly: nothing long is begun, and no door stands)
       || (!!owe && owe.what === 'door' && (overdue || y >= LG.restY - FLOW.legs.far));                                                                  // (and so under a leg's door)
     const due = !!st && !st.end && !doorRow && y >= st.to, late = (!!st && y >= st.to - 1500) || (!!vis && y >= vis.due - FLOW.visit.late) || near;
+    // A passage laid by hand (figures.js): it takes this row's place and the next twenty metres'.
+    const figure = !st && !vis && !doorRow && !near ? this.figureDue(y) : null;
+    if (figure) return this.layFigure(figure, y);
     // Plan a braid cut: never in a stretch that starts or ends in a breather.
     if (!late && !this.cutPlan && !this.flockPlan && !this.flockNext && y >= this.nextCutY && this.zoneMul(y, 'scissors') > 0 && !this.pacingAt(y).breather && !this.pacingAt(y + CUT_AHEAD + CUT_MARGIN).breather) {
       this.cutPlan = { from: y, yc: y + CUT_AHEAD, until: y + CUT_AHEAD + CUT_MARGIN, fired: false };
