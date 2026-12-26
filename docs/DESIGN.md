@@ -12447,3 +12447,61 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   the four sounds are measured only. To look at: the gold flower where
   it hangs in front of the braid (all of the liana lights up with it
   for that).
+- 2026-12-26, the willow rods (`element/whip-branch`; Simon, shown the
+  five ideas for more flow and after the liana: go on with the whip
+  branch, "Schnellast": it bends under him and flings him slantwise to
+  the other trunk). Built on the momentum, the figures and the liana,
+  none of them merged or played by him yet.
+  It has to be seen as another thing than a branch, or the throw comes
+  as a fright: so no brown bough with leaves, but a thin red willow
+  shoot with silver catkins, and a robin at its end. The catkins hung
+  down at first and looked like teeth; now they stand on it.
+  A toadstool throws him up wherever he comes down on it, and a liana
+  is about the moment. Here it is the place: everywhere else the middle
+  is the good one, and here it is near the tip, with nothing beside it.
+  By the trunk it is a branch like any other, so nobody has to dare,
+  and whoever lands there reads once that further out it throws higher.
+  He lands, goes down with it and is thrown without a press; what he
+  can do meanwhile is lean, and by that say how far across he goes.
+  Left alone he comes down ten metres up on the other side, on the very
+  spot where the next rod has its golden line: that is the figure.
+  His momentum would have thrown him higher from the middle of the rod
+  than its golden line does without; so the higher of the two counts
+  and not their sum. The golden line was not to be seen on the red
+  wood: here it is white, as on the braid. While it bends he is not to
+  be hit, for he cannot get out of the way.
+  In the figure the nets under the way were tried wide, for beginners:
+  no help to them (31 of 48 lost a life, 32 with the usual ones), so
+  they are as in the other figures.
+  Measured (`tools/analyze.mjs`, 3 x 40 climbs a bot, three lives, up
+  to 3500 m, seeds 1, 101 and 201; without the rods in brackets): the
+  good bold bot 3322, 2902 and 3328 m by the median (3329, 3500, 2986),
+  the good cautious one 2124, 2652 and 2545 m (2294, 2194, 1998), the
+  cautious beginner 480, 695 and 432 m (the same). Hits to 100 m as
+  before within 0.05. So they make the climb neither easier nor
+  harder that could be told from chance, and it is a change in what one
+  does, not in how far one gets. About 22 single ones stand in the
+  forest up to 4000 m outside; the good bots are thrown by 6 to 8 a
+  climb, nine in ten from far out, the beginner by one in every second
+  climb. Outside a branch is 65 % of what the good bold bot comes off
+  (69), a liana 6 %, a rod 4 %; its pace there is the same, 5.06 m/s.
+  After a throw a life is lost as rarely as after other jumps (6 in 60
+  climbs, too few to say more). The figure at 560 m alone, 48 tries:
+  the good bots lose a life in one, the beginner in 32, as many as on
+  as many metres without a figure. `tools/census.mjs`: the good bold
+  bot at her fifth balcony in 98 % of the climbs (88), at her seventh
+  in 53 % (58); the beginner at her second in 90 %, her third in 40 %,
+  as before.
+  Checks: `willow.mjs` new, `figures.mjs` with the ninth figure (its
+  bot now climbs to 612 m: the last throw ended 8 m over the old end).
+  `legs.mjs` counted two lanterns to a section in one climb: a late
+  door's floor lay just under a stretch's end and its lantern a metre
+  over it, so a rest's lantern is counted by its floor now.
+  `identity.sh` with `?willow=0` the same in all five; with them one
+  report is set anew, the good bold bot by one life, 793 m by the
+  median (780). All 60 checks were run: what failed before fails at the
+  same things, as a rule; `rapunzel.mjs`, `tips.mjs` and `frog.mjs`
+  failed at more of them once, and side by side with the state without
+  rods they fail equally often. Not played on a phone and not heard:
+  the pictures are stills of a headless browser, the two sounds are
+  measured only.

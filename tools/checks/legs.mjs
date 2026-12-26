@@ -402,8 +402,8 @@ const told = (list) => list.filter((t) => !/^\d+ m$|magpie|Boost to|lives left|L
           else { let first = 0; for (let k = 0; k < L.top.i; k++) first += legRow(k).out; ev.push({ k: `top ${L.top.i}`, late: Math.round(L.top.floorY - heightAt((first + legRow(L.top.i).out - 1) * 9000 + 7500)) }); }
         }
         if (L.visit && L.visit !== lastVisit) { lastVisit = L.visit; ev.push({ k: 'in', late: 0 }); }
-        // (the lanterns of the plain tower, outside and in its rooms: by the section they are in)
-        if (!w.spell && !w.vault) for (const k of w.pickups) if (k.kind === 'lantern' && !seenL.has(k)) { seenL.add(k); lanterns.push({ seed, rest: !!k.rest, still: !k.vy, at: L.visit ? `room ${L.visit.n}` : `stretch ${Math.floor(outAt(k.y) / 9000)}`, flock: since('flock', k.y) }); }
+        // (the lanterns of the plain tower, outside and in its rooms: by the section they are in, a rest's by where its floor is, a metre under it: a late door's may stand just under the next stretch)
+        if (!w.spell && !w.vault) for (const k of w.pickups) if (k.kind === 'lantern' && !seenL.has(k)) { seenL.add(k); lanterns.push({ seed, rest: !!k.rest, still: !k.vy, at: L.visit ? `room ${L.visit.n}` : `stretch ${Math.floor(outAt(k.y - (k.rest ? 110 : 0)) / 9000)}`, flock: since('flock', k.y) }); }
       } });
       out.push({ seed, h: Math.round(s.height), ev, rooms: lastVisit ? lastVisit.n : 0, stretches: Math.floor(outAt(s.height * 100) / 9000) });
     }
