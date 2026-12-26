@@ -15,6 +15,7 @@
 //         floor (two long branches that meet), ribbon, bow, toad (`side`: a toadstool on a trunk, which throws him
 //         across to the other tree), lantern (`x`: a paper lantern that swings to and fro), crow (`x`: it keeps its
 //         place), spider (it hangs from the ribbon laid before it), whirl (`x`, `top`: a wind that carries him up),
+//         willow (`side`: a willow rod, which whips him up and across to the other tree),
 //         sun (`x`); a branch with `liana` has one hung from it (`to`: which side a good throw takes him to, `way`)
 //   way   the way that is the figure's idea: its things counted from 0 (one of two at the same count will do)
 //   skip  (of a figure) how many of its way he may pass by: thrown past them by his momentum, he has it all the same
@@ -125,6 +126,20 @@ export const FIGURES = {
         branch(1350, s, 'normal', net), hung(1800, -s, 1, 105 * s), ...suns(3, 150 * s, 1540, 110 * s, 2030),
         branch(2250, -s, 'normal', net), hung(2700, s, 2, -60 * s), ...suns(3, -150 * s, 2440, -90 * s, 2840),
         floor(2880),
+      ];
+    },
+  },
+  // Tree to tree: three willow rods, each of which whips him to the other tree's, ten metres up. Two branches under
+  // each but the first, one of them across from it, for whoever comes off.
+  willows: {
+    name: 'Tree to tree', len: 3240,
+    lay: (s) => {
+      const rod = (y, side, way) => ({ k: 'willow', y, side, way }), from = -150 * s, to = 150 * s;
+      return [
+        floor(0), rod(440, -s, 0), branch(900, -s, 'normal', net), ...suns(4, mix(from, to, 0.2), 900, mix(from, to, 0.75), 1640),
+        branch(1240, -s, 'normal', net), rod(1420, s, 1), branch(1880, s, 'normal', net), ...suns(4, mix(to, from, 0.2), 1880, mix(to, from, 0.75), 2620),
+        branch(2220, s, 'normal', net), rod(2400, -s, 2), branch(2820, -s, 'normal', net), ...suns(3, mix(from, to, 0.2), 2860, mix(from, to, 0.6), 3400),
+        floor(3240),
       ];
     },
   },

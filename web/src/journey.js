@@ -90,12 +90,13 @@ export const JOURNEY = {
   //   magpie, gate, apprentice, witch, flock, cut, storm
   //             the magpie; the first door into a room; the witch's apprentice; the witch's dive; the flock of
   //             starlings; the witch's scissors at the braid; the storms' clock (world.js stepStorm)
+  //   willow    a branch that is a willow rod, which bends and whips him up (willow.js)
   //   liana     a bindweed's shoot he swings on (liana.js)
   //   rooms     behind a door: any room from here on (below it the gentle ones), and `darkRooms` the dark ones
   //   fall      under this height a fall costs no life (world.js retry): the first level cannot be lost
   from: {
     fall: 1 * L, boost: 1 * L, lantern: 1 * L, bow: 1 * L, spring: 2 * L, short: 3 * L, magpie: 4 * L, feather: 4 * L,
-    liana: 7 * L, dry: 8 * L, gate: 8 * L, magnet: 9 * L, witch: 4 * L, star: 11 * L, stub: 12 * L, flock: 12 * L,
+    willow: 5 * L, liana: 7 * L, dry: 8 * L, gate: 8 * L, magnet: 9 * L, witch: 4 * L, star: 11 * L, stub: 12 * L, flock: 12 * L,
     apprentice: 13 * L, cloak: 13 * L, rooms: 14 * L, cut: 15 * L, darkRooms: 18 * L, storm: 19 * L,
   },
   woods: [
@@ -139,7 +140,7 @@ export const JOURNEY = {
     // --- Level 5: a light wood (the witch herself, who came with this level, dives from level 3's second stretch
     // on since 2026-12-21: Simon had played to 1000 m without seeing her once). A light wood and two of lights and leaves: the hedgehog, the imp, stubs, the
     // flock of starlings; timber and roses on the wall, banners, the first string courses, the clock.
-    { key: 'glade', door: 9000, name: 'the sunny glade', lv: 5, at: 23500, trees: 0, fog: 0, leaves: 0.3, canopy: 0, lights: 0, shafts: 1.3, life: 1,
+    { key: 'glade', figure: 'willows', door: 9000, name: 'the sunny glade', lv: 5, at: 23500, trees: 0, fog: 0, leaves: 0.3, canopy: 0, lights: 0, shafts: 1.3, life: 1,
       n: 15.5, hard: 14000, mul: { ...NOBODY, crow: 0.6, spider: 0.3, squirrel: 0.8, hedgehog: 0.9, apprentice: 0.8, magpie: 1.3, feather: 1.3, long: 1.5 }, debut: ['hedgehog'], weather: { golden: 0.5, rain: 0.05 },
       wall: { skin: { plain: 5, timber: 4 }, growth: { none: 1, briar: 5, wisteria: 4 }, hung: { gap: [3, 6], w: { banners: 4, niches: 1 } }, course: { gap: [3, 6], w: { tiles: 3, checker: 2 } }, edge: false } },
     { key: 'lanterns', figure: 'lanterns', door: 9000, name: 'the lantern wood', lv: 5, at: 13500, trees: 1, fog: 0.25, leaves: 0.5, canopy: 1, lights: 1.5,

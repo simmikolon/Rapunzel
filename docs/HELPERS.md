@@ -61,7 +61,12 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   (`figures.js`; for the bots `TUNE='{"flow":{"figures":null}}'`), and
   `?at=460&figure=toads` puts one a bounce over the start and makes
   every other one the same (`strides`, `springs`, `toads`, `crows`,
-  `slalom`, `lianas`, `lanterns`, `whirl`; such a visit counts nothing);
+  `slalom`, `lianas`, `willows`, `lanterns`, `whirl`; such a visit counts
+  nothing);
+  `?spawn=willow` with `?at=` makes the first branch above the start that
+  will do a willow rod (`willow.js`), at any height, `?willow=0` is the
+  endless tower without them and without their passage (for the bots
+  `TUNE='{"flow":{"willow":null}}'`);
   `?spawn=liana` with `?at=` hangs a liana (`liana.js`) from the first
   branch above the start that will do, at any height, `?liana=0` is the
   endless tower without them and without their passage (for the bots

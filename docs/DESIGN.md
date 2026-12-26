@@ -1065,7 +1065,7 @@ is a pool to draw from, not a promise.
   🔜 open: Simon's to play (does he see the line in time, does a higher
   bounce feel like more flow or like less control, is losing one step
   enough of a price), and whether passages laid by hand for it come
-  next (his figures, the liana, the snow branch: put to him, not
+  next (his figures, the liana, the whip branch: put to him, not
   decided).
 - ✅ Figures (`web/src/figures.js`; `level.js` figureDue, layFigure;
   `world.js` figureTouch, figureLanding; `flow.js` `figures`;
@@ -1097,8 +1097,8 @@ is a pool to draw from, not a promise.
   🔜 open: Simon's to play (is the way seen in time; which are fun and
   which are in the way; the crow stairs, which the bots hardly ever
   take whole; one to a stretch: too many?); above the trees there are
-  none yet; the snow branch and the knothole of the same five ideas
-  (the liana of them is the next entry).
+  none yet; the knothole of the same five ideas (the liana and the
+  whip branch of them are the next two entries).
 - ✅ Lianas (`web/src/liana.js`; `level.js` hangLiana; `player.js` hang,
   letGo; `world.js` onLianaHold, onLianaLet; `flow.js` `liana`;
   `journey.js` `from.liana`; `art/liana.js`; `element/liana`,
@@ -1124,6 +1124,32 @@ is a pool to draw from, not a promise.
   🔜 open: Simon's to play (does he take hold where one means to fly
   by; is the gold seen in time; is a swing too long a stop; early
   enough: a beginner's bot meets one in every second or third climb).
+- ✅ Willow rods (`web/src/willow.js`; `level.js` bendWillow;
+  `player.js` updateBend, pushVy, fling; `world.js` onWillow;
+  `platforms.js` `willow`; `flow.js` `willow`; `journey.js`
+  `from.willow`; `art/willow.js`; `element/whip-branch`, 2026-12-26,
+  Simon: go on with the whip branch). A red willow shoot with silver
+  catkins out of an old trunk. It is a branch to come down on, but it
+  gives: it bends deep under him, he goes down with it for a third of
+  a second, and it whips him up and across to the other tree. How high
+  is where on it he lands: by the trunk it is stiff and he gets a
+  branch's 6.5 m, toward its tip 13 m, with a somersault. So its
+  golden line lies near the tip, where a step to the side is a fall,
+  and not on the middle as everywhere else. While it has him he can
+  lean: further across, or straighter up; nobody touches him then. A
+  robin sits at its end, holds on with big eyes, and is thrown up too.
+  They come in with level 4 (the deep forest, 450 m of the climb
+  outside, after the squirrel's tree), a branch of a row in its place
+  every 26 to 56 m or more, the row as it was; none in the rooms, in
+  the witch's games, above the trees and in the towers. A ninth figure
+  comes with the sunny glade: **Tree to tree**, three of them, each
+  throwing him to the next.
+  `tools/checks/willow.mjs`; `?at=560&figure=willows`,
+  `?at=700&spawn=willow`, `?willow=0`.
+  🔜 open: Simon's to play (is it seen that further out is higher; is
+  a third of a second a pleasure or a stop; does the throw to the side
+  get in the way of where one wants to go; toadstool, liana and willow
+  rod all throw him: different enough?).
 - ✅ The legs (`web/src/journey.js` the rows' `door`, legRow, legOf,
   outAt, heightAt, useDetours, `since`, `legs`; `flow.js` `legs`;
   `level.js` legAt, makeRow `inRow`, enterDetour, leaveDetour,
@@ -3272,6 +3298,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
 | His momentum | `FLOW.momentum` in `src/flow.js` (null, `?momentum=0` or `TUNE='{"flow":{"momentum":null}}'`: every bounce the same, as it was): four steps (`steps`), each 0.06 more of the push off a landing or a head (`gain`: 6.5, 7.3, 8.1, 9.0, 10 m); the middle is 0.45 of the half width to either side (`mid`), 28 px at the least and 52 at the most (`least`, `most`); beside it one step fewer (`miss`); what is no more than 60 px higher than the last thing does not count (`rise`); the golden line lies on what his bounce gets him over by 16 px (`sure`); a push of more than 2000 px/s is a throw and stays as it is (`upTo`); its colours `SWING_FX` in `src/powerups.js` |
 | Figures | `FLOW.figures` in `src/flow.js` (null, `?figures=0` or `TUNE='{"flow":{"figures":null}}'`: none): one to a stretch, begun 22 to 36 m into it (`from`, rolled; not before its lead has been met) and over by 70 m (`to`); five suns for one in one go (`prize`); the rows go on 3 to 3.8 m over its last floor (`above`); 1.7 times as many creatures in the rest of its stretch (`crowd`: measured, so that there it is as full as without figures). What each is made of: `FIGURES` in `src/figures.js` (`len`; `skip`: how many of its way his momentum may take him past: a crow, a toadstool, three of six rows of lanterns; `len`: its last floor no more than about 3 to 4 m under where the way's last thing throws him with all his momentum, or it is out of the picture when he comes down). A toadstool throws him up at 2050 px/s (10 m; `KIND.toadL`, `src/platforms.js`) and across at 282, which nobody steers against for 0.25 s (`TOSS`); a figure's lanterns swing 26 to 64 px to either side and its crows 8 to 24, by how high up the forest it is |
 | Lianas | `FLOW.liana` in `src/flow.js` (null, `?liana=0` or `TUNE='{"flow":{"liana":null}}'`: none, their figure included): never two within 35 to 70 m (`every`, rolled; then at the first branch that will do, which makes it one to 90 to 160 m), its end 5 to 6.4 m over the row he comes from (`low`), 230 to 440 px long (`len`), nothing one stands on within 34 px of where it hangs (`free`); from which stretch on: `from.liana` in `src/journey.js`. How it swings: `LIANA` in `src/liana.js`: there and back in 1.9 s (`period`), 40 degrees out at the most and never further than 345 px from the middle (`angle`, `side`); he takes hold of it with his hand (240 px over his feet) up to 58 px beside it, 60 px under its end and 210 px over it (`reach`); gold from 0.18 to 0.55 s of each half swing of 0.95 s (`ripe`, as a phase), a tap up to 0.1 s sooner waits for it (`early`), one in the first 0.07 s counts for nothing (`deaf`); it throws him at 2050 px/s, else at 1600 (`throw`), up to 110 px on to the side (`aside`); it lets him go after two swings (`swings`) and leaves him alone for 0.7 s (`rest`) |
+| Willow rods | `FLOW.willow` in `src/flow.js` (null, `?willow=0` or `TUNE='{"flow":{"willow":null}}'`: none, their figure included): never two within 26 to 56 m (`every`, rolled; then the first normal branch that holds, with nobody within 150 px of it, `near`), which makes it one to 60 to 110 m; from which stretch on: `from.willow` in `src/journey.js`. What it does: `WILLOW` in `src/willow.js`: it has him for 0.34 s (`bend`), its tip 128 px down at the most (`deep`), and throws him at 1650 px/s up to a fifth of the way out, at 2330 from 0.62 of it on (`throw`, `from`), to the side at 172 px/s, 130 more or less as he leans (`across`, `lean`), which nobody steers against for 0.1 s (`hold`); the golden line's middle at 0.76 of its length (`gold`); his momentum counts on it only where a bounce with it is higher than its throw |
 | The good fairy | `FAIRY` in `src/fairy.js`: 3 lives in an endless climb (`lives`; a tower's are `STAGES.lives`); she comes in the towers too (`towers`); the bubble has him 200 px under the picture's bottom edge after a fall and 0.75 s after a last heart (`catch`; a door waits 1.3 s); time stands still from then until his boost; the bubble waits with his feet 260 px under the top of the lowest thing that holds (`under`: a boost from rest rises 536 px, so he clears it by 276 px), itself at least 590 px above the picture's bottom edge (`min`) and inside the picture; a boost counts 0.35 s after the bubble is there (`ready`) and is free; nothing touches him in the bubble nor for 2 s after it (`grace`); the tower behind is dimmed by 0.36 (`hush`, 0 is not at all); she keeps 176 px beside his middle and 26 px above it (`beside`, `over`; 170 px higher where the edge leaves her no room), at least 210 px above the bottom edge (`low`), looks after him for 0.8 s (`stay`) and leaves at 2600 px/s² |
 | The first tower's lessons | `LESSONS` in `src/lessons.js`: the right branch 300 px over the lawn, the left one 480 px over it (`zig`; a bounce is 648 px), the first floor 270 px over that (`rise`), a ribbon and a bow 270 px apart over it, the second floor 900 px over the bow (`flight`; a bow throws 1672 px), the third 820 px over the second (`reach`; a bounce and a boost 1183 px), the crow 930 px over the third (`perch`; his body's top comes to 864 px in a bounce) keeping over him at 520 px/s (`keeps`; he steers at 560), the fourth floor 1000 px over the third (`through`); the top at 43.1 m. A section's floor is kept 110 px over the picture's lower edge (`shown`); a landing 30 px under a mark counts (`slack`). No creature for 500 px over the top (`calmAfter`, as behind a door), and the stage's last 12 m are its breather: the first tower has none that bites |
 | A first climb's hints | `TIPS` in `src/tips.js`: the first card 0.5 s after GO (`wait`), 2.2 s between a hint's end and the next (`gap`), a press counts 0.35 s after time has stopped (`ready`), the card says "That's it!" for 1.3 s (`cheer`), a hint whose deed does not come within 0.9 s (`after`) comes again, three times in all (`tries`), the tower dimmed by 0.42 while time stands still (`hush`). STEER: done after 0.4 s of steering and a landing off the lawn (`held`); it points at the nearest thing within 580 px above where he last landed (`reach`). BOOST: after one landing off the lawn, at a bounce's top (vy -260 to 80), nobody within 760 px above him across the width (`above`). BOOST THROUGH ENEMIES: a crow, a spider or a squirrel (`who`) over his middle, no more than 80 px beside him (`near`), met 0.06 to 0.26 s along the boost's way, 14 px over it sideways at the least. BOUNCE ON ENEMIES: one of them first touched 0.12 to 0.32 s along his fall, his feet over it; a tap lets go after 0.7 s (`linger`). Each has `hold` (false: said in passing, time going on). The card: `TIP` in `src/hud.js` (272 px under the top, 108 px high, as wide as its words) |
@@ -12261,7 +12288,7 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   bounce takes one where it took two, and the climb gets slower the
   higher he is (4.6 m/s in levels 2 and 3, 3.6 in level 6). So nothing
   a player does well makes the next moment better. Of five ideas put
-  to him (momentum; passages laid by hand; a liana, a snow branch and
+  to him (momentum; passages laid by hand; a liana, a whip branch and
   a knothole; a garden in the clouds; a thorn hedge growing from
   below) this was the first, and he said yes to it. The rule: the
   catalogue's entry. Two things came out while it was built. The first

@@ -1,3 +1,4 @@
+import { WILLOW, swingWillow } from './willow.js';
 import { W, JUMP_VY, WEAK_JUMP_VY, SPRING_VY, CAMERA_START_Y, PARALLAX_TOWER } from './config.js';
 
 // Platform kinds. Collision rects are relative to the platform center.
@@ -42,6 +43,10 @@ export const KIND = {
   // (world.js onPlayerJump, TOSS). Nothing of a branch's (no `root`): its box is its cap's.
   toadL:   { w: 148, cx: -210, surface: 0, bounce: 2050, toad: 1 },
   toadR:   { w: 148, cx: 210, surface: 0, bounce: 2050, toad: -1 },
+  // A willow rod (willow.js): a branch's box, and it gives: it bends under him and whips him up and across, the
+  // further out he lands the higher (`bounce` is what it gives at the least, by the trunk).
+  willowL: { w: 178, cx: -195, root: -284, dir: 1, surface: 0, bounce: JUMP_VY, trunk: 'L', willow: true },
+  willowR: { w: 178, cx: 195, root: 284, dir: -1, surface: 0, bounce: JUMP_VY, trunk: 'R', willow: true },
   // Sky lanterns (sunset and night): hover with a slow bob and sway around
   // the row's height; the surface is the top of the paper. Never fragile.
   skyLantern: { w: 136, cx: 0, surface: 0, bounce: JUMP_VY, lantern: true },
@@ -160,7 +165,14 @@ export class Platform {
     this.opened = false;              // a chest: landed on once, its suns are out
     this.openedAt = -10;              // and when (world time)
     this.prevX = this.x;
+    this.bend = 0; this.bendV = 0;    // a willow rod: how far down its tip is (px) and how fast it goes (willow.js)
+    this.rider = null;                // ... who is on it,
+    this.flungAt = -10;               // and when it last threw somebody, and its robin (world time)
   }
+  // A branch that is a willow rod from now on (level.js bendWillow): the same box at the same height.
+  toWillow() { this.kind = this.kind === 'branchL' ? 'willowL' : 'willowR'; this.def = KIND[this.kind]; return this; }
+  // Where on it the golden line's middle lies (flow.js `momentum`): on its own, but on a willow rod near the tip.
+  get sweet() { return this.def.willow ? this.def.root + this.def.dir * WILLOW.gold * this.boxW : this.x; }
 
   // Height in the prince's plane of a point at layer height `ly` on a layer
   // with parallax factor `f` while the view bottom is at `camY`.
@@ -206,6 +218,7 @@ export class Platform {
       this.x = this.baseX + amp * Math.sin(time * omega + phase);
       this.vx = amp * omega * Math.cos(time * omega + phase);
     }
+    if (this.def.willow) swingWillow(this, dt);
     if (this.state === 'jumpedOn') {
       this.squash = Math.max(0, 1 - this.t / 0.18);
       if (this.t > 0.18) { this.state = this.used && this.dry ? 'breaking' : 'normal'; this.t = 0; }

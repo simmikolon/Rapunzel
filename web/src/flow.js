@@ -251,6 +251,10 @@ export const FLOW = {
   // mid-flight), `len`: how long one may be for that; `free`: nothing that one stands on in the row between so near
   // to it to either side. null (`?liana=0`): none
   liana: { every: [3500, 7000], low: [500, 640], len: [230, 440], free: 34 },
+  // Willow rods (willow.js says what one is and how it throws him; level.js bendWillow): from journey.js `from.willow`
+  // on, while trees stand, a branch of a row is one now and then: a normal one that holds, with nobody on it or near
+  // it (`near`, px). `every`: so far apart (px, rolled; then the first branch that will do). null (`?willow=0`): none
+  willow: { every: [2600, 5600], near: 150 },
   // whoever bites can be come down on (world.js `pogo`): the witch, her scissors, a window guard's pike, a
   // flowerpot, a flask. Not the hedgehog (the boost turns him over) nor the snapping plant's open mouth (it shuts
   // on its beat).
@@ -312,6 +316,8 @@ if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) 
 if (typeof location !== 'undefined' && /[?&]rapunzel=0(&|$)/.test(location.search)) FLOW.top = null;
 // ?momentum=0: the endless tower without his momentum (`momentum`), every bounce the same
 if (typeof location !== 'undefined' && /[?&]momentum=0(&|$)/.test(location.search)) FLOW.momentum = null;
+// ?willow=0: the endless tower without its willow rods (`willow`), their passage laid by hand (figures.js) included
+if (typeof location !== 'undefined' && /[?&]willow=0(&|$)/.test(location.search)) FLOW.willow = null;
 // ?liana=0: the endless tower without its lianas (`liana`), their passage laid by hand (figures.js) included
 if (typeof location !== 'undefined' && /[?&]liana=0(&|$)/.test(location.search)) FLOW.liana = null;
 // ?figures=0: the endless tower without the passages laid by hand (`figures`)

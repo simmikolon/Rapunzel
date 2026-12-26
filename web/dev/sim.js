@@ -290,7 +290,7 @@ class Bot {
       const room = h.y - 40 - (p.y + 232), up = room <= 0 ? 0 : p.vy > 0 && apexLeft > room ? (p.vy - Math.sqrt(p.vy * p.vy - 2 * GRAVITY * room)) / GRAVITY : 9;
       if ((Math.abs(p.x - h.x) + 80) / 520 + this.s.reaction > up) return { x: beside(h), y: best.y, kind: 'side', w: 40, brave: true };
     }
-    return { x: best.x, y: best.y, vx: best.vx, kind: best.kind, w: best.w, brave: true };
+    return { x: best.sweet != null ? best.sweet : best.x, y: best.y, vx: best.vx, kind: best.kind, w: best.w, brave: true };
   }
   step(dt) {
     this.timer -= dt;
@@ -387,7 +387,7 @@ class Bot {
     let axis = 0;
     if (target) {
       // a drifting cloud: aim where it will be when we come down on it
-      let aimX = target.x;
+      let aimX = target.def && target.def.willow && this.skill !== 'kid' ? target.sweet : target.x;      // (a willow rod, willow.js: far out on it)
       if (target.vx) {
         const dy = target.y - p.y, disc = p.vy * p.vy - 2 * GRAVITY * dy;
         const tl = disc >= 0 ? (p.vy + Math.sqrt(disc)) / GRAVITY : 0.6;
@@ -601,6 +601,9 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onChain = (pl, n) => { if (n === 2) stats.chains++; else if (n === 3) stats.chains3++; if (n > stats.chainMost) stats.chainMost = n; };      // (the endless tower's chains, flow.js: two in a row with no landing between, three, the longest)
   stats.swing = [0, 0, 0, 0, 0]; stats.swingMid = 0; stats.swingOf = 0;      // (his momentum, flow.js `momentum`: landings by the steps he had after them, those in a middle, all that counted)
   world.onMomentum = (pl, p, mid) => { stats.swing[pl.momentum]++; stats.swingOf++; if (mid) stats.swingMid++; };
+  // the willow rods (willow.js): how often one threw him, and how often with all it has
+  stats.willow = { n: 0, far: 0 };
+  { const on = world.onWillow.bind(world); world.onWillow = (pl, p) => { stats.willow.n++; on(pl, p); if (pl.vy > 2100) stats.willow.far++; }; }
   // the lianas (liana.js): how often he took hold of one, was thrown by it, and the seconds on them
   stats.liana = { held: 0, thrown: 0, t: 0 };
   { const hold = world.onLianaHold.bind(world), go = world.onLianaLet.bind(world); world.onLianaHold = (pl, l) => { stats.liana.held++; hold(pl, l); }; world.onLianaLet = (pl, l, good) => { if (good) stats.liana.thrown++; stats.liana.t += l.t; go(pl, l, good); }; }
@@ -816,6 +819,7 @@ function summarize(all, cfg) {
     vaultTime: total('vaults') ? +(total('vaultTime') / total('vaults')).toFixed(1) : 0, vaultMaxTime: +Math.max(0, ...all.map((s) => s.vaultMaxTime)).toFixed(1), endedInVault: total('endedInVault'),
     webCatch: total('webCatch'), webFree: total('webFree'), webBite: total('webBite'), webPunch: total('webPunch'),
     swing: all.reduce((a, s) => a.map((v, i) => v + s.swing[i]), [0, 0, 0, 0, 0]), swingMid: total('swingMid'), swingOf: total('swingOf'),
+    willow: all.reduce((o, s) => ({ n: o.n + s.willow.n, far: o.far + s.willow.far }), { n: 0, far: 0 }),
     liana: all.reduce((o, s) => ({ held: o.held + s.liana.held, thrown: o.thrown + s.liana.thrown, t: o.t + s.liana.t }), { held: 0, thrown: 0, t: 0 }),
     figs: all.reduce((o, s) => { for (const k of Object.keys(s.figs)) { const q = o[k] || (o[k] = { met: 0, over: 0, clean: 0, t: 0, hits: 0, lost: 0 }); for (const n of Object.keys(q)) q[n] += s.figs[k][n]; } return o; }, {}),
     edges: total('edges'), unseenHeld: total('unseenHeld'), unseenLip: total('unseenLip'), unseenDeep: total('unseenDeep'), unseenPassed: total('unseenPassed'), unseenSame: total('unseenSame'),
@@ -889,6 +893,7 @@ export function formatReport(r) {
   lines.push(`suns ${r.suns}, climb speed ${r.speed} m/s`);
   lines.push(`flocks ${r.flocks}: burst through ${r.flockPass} times, turned back ${r.flockTurn} times, falls at a flock ${r.fellAtFlock}`);
   if (r.chains) lines.push(`chains: two in a row ${r.chains} times, three ${r.chains3} times, the longest ${r.chainMost}`);
+  if (r.willow.n) lines.push(`willow rods: ${r.willow.n} throws (${(r.willow.n / r.runs).toFixed(1)} a climb), ${Math.round(100 * r.willow.far / r.willow.n)} % of them from far out`);
   if (r.liana.held) lines.push(`lianas: held ${r.liana.held} (${(r.liana.held / r.runs).toFixed(1)} a climb), thrown by ${Math.round(100 * r.liana.thrown / r.liana.held)} %, ${(r.liana.t / r.liana.held).toFixed(2)} s on one`);
   if (Object.keys(r.figs).length) lines.push('figures (met, got through, in one go, seconds, hits, lives lost): ' + Object.entries(r.figs).sort().map(([k, v]) => `${k} ${v.met}, ${v.over}, ${v.clean}, ${(v.t / Math.max(1, v.met)).toFixed(1)} s, ${v.hits}, ${v.lost}`).join('; '));
   if (r.swingOf) lines.push(`momentum: ${Math.round(100 * r.swingMid / r.swingOf)} % of the landings in the middle; with 0 to 4 steps after them ${r.swing.map((v) => `${Math.round(100 * v / r.swingOf)} %`).join(', ')}`);

@@ -18,6 +18,7 @@ import { SPELLS, spellAt, spellHarden } from './spells.js';
 import { TIPS } from './tips.js';
 import { FIGURES } from './figures.js';
 import { LIANA } from './liana.js';
+import { WILLOW } from './willow.js';
 import { TOP_SPEED } from './updraft.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
@@ -446,6 +447,8 @@ export class Level {
     this.rngFlow = rng;          // the endless tower's casts and who of a row's candidates stands (flow.js)
     this.rngVisit = rng;         // which room is behind a door of the endless tower, where its door out is, whether it has a treasury (flow.js `visit`)
     this.rngSpell = rng;         // the witch's spells: the rows of a sub-stage of their own (spells.js)
+    this.rngWillow = rng;        // the willow rods (willow.js)
+    this.forceWillow = false;    // dev: the next one stands below the height they begin at too
     this.rngLiana = rng;         // the lianas (liana.js)
     this.forceLiana = false;     // dev: the next one hangs below the height they begin at too
     this.rngFigure = rng;        // the passages laid by hand: where in its stretch one begins, and which (figures.js)
@@ -774,6 +777,7 @@ export class Level {
     this.flowMet = false;        // whether that stretch's lead has stood yet (until then nobody else does)
     this.flowFirst = false;      // whether that stretch's first is still to come for certain
     this.flowNear = [];          // the heights of who stood in the last ten metres (no heap: flow.js `heap`)
+    this.nextWillowY = 0;        // from here on the first branch that will do is a willow rod (bendWillow)
     this.nextLianaY = 0;         // from here on the next liana hangs from the first branch that will do (hangLiana)
     this.figs = [];              // the passages laid by hand (figures.js) so far, the stretch that had the last one, where in this one it begins, and the bag
     this.figStretch = null; this.figFrom = { id: null, at: 0 }; this.figBag = []; this.figLast = null;
@@ -1628,6 +1632,19 @@ export class Level {
     return 'normal';
   }
 
+  // --- willow rods (willow.js; flow.js `willow`) ------------------------------------
+  // One of the row's branches is a willow rod, if one is due and will do: a normal one that holds, nobody on it or
+  // about it. The box is the branch's, so the row can be climbed as before. On its own stream, after the row's own.
+  bendWillow(y, platforms) {
+    const F = FLOW.willow, w = this.world, r = this.rngWillow;
+    if (!F || !this.flow || !w.journey || this.place.inside || this.stage || this.cutPlan || this.flockPlan || this.flockNext || y < this.nextWillowY || (!since('willow', y) && !this.forceWillow) || cloudAmount(y) > 0) return;
+    if (this.pacingAt(y).breather || this.figureAt(y)) return;
+    const free = (p) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && p.len === 'normal' && p.nest == null && !w.enemies.some((e) => e.platform === p || (Math.abs(e.y - p.y) < F.near && Math.abs(e.x - p.x) < p.w / 2 + F.near));
+    const all = platforms.filter(free);
+    if (!all.length) return;
+    r.pick(all).toWillow();
+    this.nextWillowY = y + r.range(F.every[0], F.every[1]); this.forceWillow = false;
+  }
   // --- lianas (liana.js; flow.js `liana`) -----------------------------------------
   // One from a branch of the row at y, if one is due and will do: a healthy branch, a normal or a long one, nobody
   // hanging under it, over a row he comes from that is as far below as it takes, with nothing between them that it
@@ -1658,7 +1675,7 @@ export class Level {
   figureDue(y) {
     const F = FLOW.figures, J = this.world.journey && this.flow && !this.place.inside;
     if (!F || !J || this.stage || this.cutPlan || this.flockPlan || this.flockNext || y >= this.nextGateY || cloudAmount(y + 3000) > 0) return null;
-    const S = this.stretchAt(y), ph = y - S.from, there = (key) => key !== 'lianas' || !!FLOW.liana, fits = (key) => !!FIGURES[key] && ph + FIGURES[key].len <= F.to;
+    const S = this.stretchAt(y), ph = y - S.from, there = (key) => (key !== 'lianas' || !!FLOW.liana) && (key !== 'willows' || !!FLOW.willow), fits = (key) => !!FIGURES[key] && ph + FIGURES[key].len <= F.to;
     if (this.forceFigure && !this.figs.length) return this.forceFigure;
     if (this.figStretch === S.id) return null;
     if (this.figFrom.id !== S.id) { this.figFrom.id = S.id; this.figFrom.at = this.rngFigure.range(F.from[0], F.from[1]); }
@@ -1705,6 +1722,7 @@ export class Level {
       else if (q.k === 'ribbon') hung = put('ribbon', q, {});
       else if (q.k === 'bow') put('bow', q, {}, SPRING_VY);
       else if (q.k === 'toad') put(q.side < 0 ? 'toadL' : 'toadR', q, { variant: r.int(0, 1) }, KIND.toadL.bounce);
+      else if (q.k === 'willow') put(q.side < 0 ? 'willowL' : 'willowR', q, {}, WILLOW.throw[1]);
       else if (q.k === 'lantern') put('skyLantern', q, { x: q.x, phase: r.range(0, 6.28), variant: r.chance(0.65) ? 0 : 1, bob: { x: q.sway, y: q.bob } }, JUMP_VY);
       else if (q.k === 'crow') {
         const c = tag(new Crow(q.x, yy, 1, 0, 0, this.child(r)), q), V = FLOW.chain ? FLOW.chain.vy : [1500];
@@ -2187,7 +2205,7 @@ export class Level {
       for (let i = 0; i < own; i++) this.flowNear.push(y);
       this.bank = Math.max(-1, this.bank - own);
     }
-    if (!solid && !gateRow) this.hangLiana(y, platforms);
+    if (!solid && !gateRow) { this.bendWillow(y, platforms); this.hangLiana(y, platforms); }
 
     // --- pickups -----------------------------------------------------------
     // A stub is worth aiming for: most carry a small arc of suns.

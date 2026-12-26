@@ -1,3 +1,4 @@
+import { WILLOW, outOn, throwAt, dipAt, tipDown, acrossAt } from './willow.js';
 import {
   W, GRAVITY, JUMP_VY, BOOST_VY, MAX_FALL_SPEED, BONK_VY, HURT_VY,
   MOVE_SPEED, MOVE_ACCEL, MOVE_DECEL, TILT_SPEED,
@@ -123,6 +124,7 @@ export class Player {
     this.carried = null;           // { platform, t }: in the bubble that carries him back up (the treasury, World.rescue)
     this.heldBy = null;            // the spider's web he hangs in (enemies.js Web)
     this.wriggle = 0;              // 1 right after a tug, fading
+    this.leans = 0;                // on a willow rod: the way he leans (updateBend)
     this.thrusting = false;        // the rocket burns (a figure with one, updateRocket)
     this.burn = 0;                 // seconds of burn a tap has asked for
     this.wasHeld = false;          // the boost was held in the step before
@@ -139,7 +141,9 @@ export class Player {
   get alive() { return this.state !== 'dead'; }
   // Knocks away what he touches: for a moment after a boost, and all through the star.
   // (And while he swings on a liana, liana.js.)
-  get shielded() { return (this.shield > 0 || this.power === 'star' || this.hanging) && this.state !== 'dead'; }
+  // (Nor does anybody touch him while a willow rod has him, willow.js: he cannot get out of the way.)
+  get shielded() { return (this.shield > 0 || this.power === 'star' || this.hanging || this.bending) && this.state !== 'dead'; }
+  get bending() { return this.state === 'bouncing' && !!this.landedOn && !!this.landedOn.def.willow; }
   get hanging() { return !!this.heldBy && !!this.heldBy.swings; }
   // Under the cloak nothing with eyes notices him, and he passes through it.
   get hidden() { return this.power === 'cloak' && this.state !== 'dead'; }
@@ -213,9 +217,10 @@ export class Player {
           this.y = this.landedOn.y;
           this.x += this.landedOn.x - this.landedOn.prevX;
           this.landedOn.prevX = this.landedOn.x;
+          if (this.bending) this.updateBend(input);
         }
-        if (this.stateT >= (this.fig.crouch || 0.075)) {
-          this.vy = this.jumpVy(this.bounceVy);
+        if (this.stateT >= (this.bending ? WILLOW.bend : this.fig.crouch || 0.075)) {
+          this.vy = this.pushVy;
           this.setState('jumping');
           this.sx = 0.78; this.sy = 1.28;
           if (this.power === 'spring' || this.fullSwing) this.startSalto(SALTO_TIME);
@@ -466,6 +471,23 @@ export class Player {
     this.salto = { t: 0, dur: good ? SALTO_TIME * 1.15 : 0.22, dir: good ? (this.flip > 0 ? -1 : 1) : 0, from: this.flip };
     this.sx = 0.78; this.sy = 1.28;
   }
+  // --- The willow rod (willow.js) ------------------------------------------------------
+  // It bends under him: he goes down with it and leans as it does; which way he steers says where it throws him.
+  updateBend(input) {
+    const p = this.landedOn, u = outOn(p, this.x);
+    p.rider = this; p.bend = tipDown(u, this.stateT); p.bendV = 0;
+    this.vx = 0; this.leans = input.axis; this.facing = Math.abs(this.leans) > 0.3 ? sign(this.leans) : p.def.dir;
+    this.y = p.y - dipAt(u, p.bend);
+    this.flip = p.def.dir * 0.3 * Math.atan(p.bend * WILLOW.curve * Math.pow(u, WILLOW.curve - 1) / p.w);
+    this.sx = 1 + 0.16 * p.bend / WILLOW.deep; this.sy = 1 - 0.18 * p.bend / WILLOW.deep;
+  }
+  // ... and whips him up (world.js onPlayerJump): with a somersault if he came down where it bends most.
+  fling(p, far) {
+    p.rider = null; p.bend = 0; p.bendV = far ? 900 : 380;
+    this.toss(acrossAt(p, this.x, this.leans), WILLOW.hold);
+    this.salto = { t: 0, dur: far ? SALTO_TIME * 1.2 : 0.2, dir: far ? p.def.dir : 0, from: this.flip };
+    if (far) { this.sx = 0.72; this.sy = 1.34; }
+  }
   // Out of the web: tossed straight up.
   release(vy) {
     this.heldBy = null;
@@ -505,8 +527,10 @@ export class Player {
     const M = this.momentum ? this.world.momentum : null, up = M && v <= M.upTo ? v * (1 + M.gain * this.momentum) : v;
     return this.power === 'spring' ? Math.max(up, Math.min(v * SUPER_JUMP_MUL, SUPER_MAX_VY)) : up;
   }
+  // What the thing he sits on gives him: a willow rod its throw, or his bounce with all his momentum, whichever is more.
+  get pushVy() { return this.bending ? Math.max(this.jumpVy(this.landedOn.bounceVy), this.bounceVy * this.fig.jump) : this.jumpVy(this.bounceVy); }
   // How high his feet get by the bounce he is in (from what he sits on: by the one that comes).
-  get apexY() { const v = this.state === 'bouncing' ? this.jumpVy(this.bounceVy) : Math.max(0, this.vy); return this.y + v * v / (2 * GRAVITY); }
+  get apexY() { const v = this.state === 'bouncing' ? this.pushVy : Math.max(0, this.vy); return this.y + v * v / (2 * GRAVITY); }
   get fullSwing() { const M = this.momentum ? this.world.momentum : null; return !!M && this.momentum >= M.steps; }
   // A landing, by the endless tower's rule (flow.js `momentum`): in the middle of something higher than the last thing
   // a step more, beside its middle a step less; on the same thing again none are left.
@@ -517,7 +541,7 @@ export class Player {
     this.swungOn = p; this.swungY = p.y;
     if (again) { this.momentum = 0; return; }
     if (!up) return;
-    const was = this.momentum, mid = Math.abs(this.x - p.x) <= middleOf(p, M);
+    const was = this.momentum, mid = Math.abs(this.x - p.sweet) <= middleOf(p, M);
     this.momentum = clamp(was + (mid ? 1 : -M.miss), 0, M.steps);
     this.world.onMomentum(this, p, mid, was);
   }
@@ -680,7 +704,7 @@ export class Player {
     if (this.salto) { this.salto = null; this.flip = 0; }
     this.tongue = null;
     platform.prevX = platform.x;
-    this.bounceVy = platform.bounceVy;
+    this.bounceVy = platform.def.willow ? throwAt(platform, this.x) : platform.bounceVy;
     this.swing(platform);
     this.setState('bouncing');
     this.sx = 1.3; this.sy = 0.7;

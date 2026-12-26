@@ -9,6 +9,7 @@ import { buildClouds } from './clouds.js';
 import { buildLanterns } from './lanterns.js';
 import { buildWind } from './wind.js';
 import { buildLiana } from './liana.js';
+import { buildWillow } from './willow.js';
 import { buildBalconies } from './balconies.js';
 import { buildWindows } from './windows.js';
 import { buildLogo } from './logo.js';
@@ -66,6 +67,7 @@ export function buildAllArt() {
     lanterns: buildLanterns(),
     wind: buildWind(),
     liana: buildLiana(),
+    willow: buildWillow(),
     balconies: buildBalconies(),
     windows: buildWindows(),
     logo: buildLogo(),

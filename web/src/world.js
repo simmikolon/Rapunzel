@@ -15,7 +15,7 @@ import { BROOM_LOOK } from './art/broom.js';
 import { STARSPRITE_LOOK } from './art/starsprite.js';
 import { audio } from './audio.js';
 import { PAL as C } from './palette.js';
-import { RNG, overlaps, clamp, TAU, easeOutBack } from './util.js';
+import { RNG, overlaps, clamp, lerp, TAU, easeOutBack } from './util.js';
 import { hash } from './altitude.js';
 import { GLOW } from './art/darkwood.js';
 import { frontAt, isWinter, isChristmas, stormSpan, STORM_CLOCK, SEASON } from './weather.js';
@@ -24,6 +24,7 @@ import { CAMERA_PLAYER_OFFSET } from './config.js';
 import { POWERS, RAINBOW, SWING_FX } from './powerups.js';
 import { TOSS } from './figures.js';
 import { Liana } from './liana.js';
+import { drawWillow, throwAt, WILLOW } from './willow.js';
 import { placeOf, TREASURY, CHIMNEY } from './places.js';
 import { stageAt, STAGES } from './stages.js';
 import { furnishVault, CHEST_SUNS } from './vault.js';
@@ -170,6 +171,7 @@ export class World {
     this.level.rngSpell = new RNG(seed == null ? undefined : hash(seed + 28));
     this.level.rngFigure = new RNG(seed == null ? undefined : hash(seed + 29));
     this.level.rngLiana = new RNG(seed == null ? undefined : hash(seed + 30));
+    this.level.rngWillow = new RNG(seed == null ? undefined : hash(seed + 31));
     this.spell = null;            // the witch's spell he climbs under, as somebody else (spells.js: the chase, beginSpell), or null
     this.spellSky = null;         // the weather his last sub-stage with a weather of its own had in this climb (spellWeather)
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
@@ -234,6 +236,7 @@ export class World {
     this.floorName = 'the hall';    // the floor he is on inside the tower (events() says so when it changes)
     this.webHints = 0;            // how often this round has said how to get out of a web
     this.magpieSaid = false;      // this round has said what a magpie is after
+    this.willowSaid = false;      // this round has said where on a willow rod to land
     this.lianaSaid = 0;           // ... and on a liana, that a tap lets go (1), and when (2)
     this.swingSaid = 0;           // this round has said what the middle is for (1), and that he has all of it (2)
     this.hogSaid = 0;             // what this round has said about the hedgehog (1: not to land on him, 2: his belly)
@@ -655,6 +658,7 @@ export class World {
     const cloud = (wide) => new Platform('cloud', p.y, { x: clamp(p.x, -190, 190), cloud: 'thick', size: wide ? 'wide' : 'normal', phase: p.id % 6, variant: p.id % 2 });
     switch (p.kind) {
       case 'branchL': case 'branchR': if (sky) return cloud(p.len === 'long'); p.style = style; return p;
+      case 'willowL': case 'willowR': return inside ? new Platform(p.kind === 'willowL' ? 'branchL' : 'branchR', p.y, { style, lenScale: p.lenScale, variant: p.variant }) : p;
       case 'swing': return p;
       case 'ribbon': return inside ? new Platform('chandelier', p.y) : null;
       case 'bow': return inside ? new Platform('bell', p.y) : null;
@@ -978,7 +982,7 @@ export class World {
   // How far a thing has popped up: 0 it is not there yet, 1 it is there (as is whatever does not pop up).
   popOf(o) { const q = this.pops; return !q || o.popAt == null ? 1 : clamp((q.t - o.popAt) / POP.time, 0, 1); }
   // The point it grows out of (world x): a branch out of its tree, a ledge out of its pillar, anything else out of its middle.
-  popX(o) { return o.kind === 'branchL' ? o.left : o.kind === 'branchR' ? o.right : o.def && o.def.bough ? o.def.root : o.x; }
+  popX(o) { return o.kind === 'branchL' ? o.left : o.kind === 'branchR' ? o.right : o.def && (o.def.bough || o.def.willow) ? o.def.root : o.x; }
   // He says something, in a speech bubble that goes with him for `life` seconds (his answer to Rapunzel as he
   // climbs on: finale.js rejoin). For the eye only.
   say(text, life = 1.5) { this.said = { text, t: 0, life }; }
@@ -1938,6 +1942,7 @@ export class World {
     }
     else if (p.kind === 'cloud') { this.audio.poof(p.dry); this.particles.cloudPuff(pl.x, pl.y, 70, p.dry ? 6 : 9); return; }
     else if (p.def.toad) { this.audio.toad(); this.particles.cloudPuff(pl.x, pl.y, 60, 5); this.particles.sparkles(pl.x, pl.y, 7, '#ffd9c8'); return; }
+    else if (p.def.willow) { this.audio.willowBend(); this.audio.surface('leaf'); this.particles.leaves(pl.x, pl.y, 3); return; }
     else if (p.kind === 'skyLantern') { this.audio.paper(); this.particles.sparkles(pl.x, pl.y + 10, 7, '#ffd04a'); return; }
     else if (p.kind === 'stork') {
       // riding a stork is the timing reward: suns and a squawk
@@ -1988,6 +1993,7 @@ export class World {
 
   onPlayerJump(pl, p) {
     if (p && p.def.toad) pl.toss(p.def.toad * TOSS.vx, TOSS.hold);      // (a toadstool: up and across, to the other tree)
+    if (p && p.def.willow) this.onWillow(pl, p);
     if (p && p.def.cushion && this.spell && this.spell.thrown) this.spell.thrown(pl);      // (the good fairy's cushion throws him: spells.js Catch)
     if (this.showoffPending) {
       // a show-off hop: a full flip over the flight, sparkles on the way up
@@ -2000,6 +2006,16 @@ export class World {
       if (p.kind === 'cloud') { this.audio.dissolve(); this.particles.cloudPuff(p.x, p.y, p.w, 16); }
       else { this.audio.crumble(); this.particles.crumble(p.x, p.y, p.w, true, p.style === STONE_STYLE ? INSIDE.rubble : null); }
     }
+  }
+  // A willow rod whips him up (willow.js): far out on it with all it has.
+  onWillow(pl, p) {
+    const far = throwAt(p, pl.x) > lerp(WILLOW.throw[0], WILLOW.throw[1], 0.75);
+    p.flungAt = this.time;
+    pl.fling(p, far);
+    this.audio.willowSnap(far);
+    this.particles.leaves(pl.x, pl.y, far ? 9 : 4);
+    if (far) { this.particles.cloudPuff(pl.x, pl.y, 60, 5); this.particles.powerBurst(pl.x, pl.y + 60, '#fff3e6', 10); }
+    else if (!this.willowSaid) { this.willowSaid = true; this.toast('Further out it throws higher!', '#ffd2b0', 2); }
   }
   onPlayerBoost(pl) { this.audio.boost(); this.particles.sparkles(pl.x, pl.y, 8, '#ffd04a'); if (this.spell && this.spell.boosted) this.spell.boosted(pl, this); }      // (asleep, it is the good fairy's wand that throws him: spells.js Catch)
   onPlayerBonk(pl, p) { this.audio.bonk(); this.particles.stars(pl.x, pl.headY); this.cam.shake(5, 0.2); }
@@ -2044,8 +2060,9 @@ export class World {
     const a = 0.65 + 0.35 * pl.momentum / M.steps, top = pl.apexY - M.sure;
     for (const p of visible) {
       if (!p.landable || p.y > top || p.y <= pl.swungY + M.rise || p.def.bounce > M.upTo || p.kind === 'bower' || (pops && this.popOf(p) < 1)) continue;
-      const m = middleOf(p, M), x = cam.sx(p.x), y = cam.sy(p.y);
-      const braid = p.def.onBraid, line = braid ? SWING_FX.braid : SWING_FX.line;
+      const m = middleOf(p, M), x = cam.sx(p.sweet), y = cam.sy(p.y);
+      const braid = p.def.onBraid || p.def.willow, line = braid ?      // (on gold hair and on red wood a white one)
+         SWING_FX.braid : SWING_FX.line;
       if (braid) g.rect(x - m, y + PX, 2 * m, PX, SWING_FX.braidShade, a);
       g.rect(x - m, y, 2 * m, PX, line, a, MIDDLE_GLOW);
       g.rect(x - m, y - PX, PX, PX, line, a); g.rect(x + m - PX, y - PX, PX, PX, line, a);      // (turned up at its ends: from here to there)
@@ -2064,6 +2081,7 @@ export class World {
   drawPlatform(g, p) {
     if (p.kind === 'bower') return;      // (Rapunzel's balcony is the tower's top's own, background.js)
     if (p.def.bough) return this.drawBough(g, p);
+    if (p.def.willow) return drawWillow(g, this.cam, p, this.time, this.art);
     if (p.def.cushion) return;           // (the good fairy's cushion is drawn with her: spells.js Catch)
     const A = this.art.platforms;
     let s;
@@ -2382,7 +2400,7 @@ export class World {
     g.layer('bg');
     this.bg.drawBack(g, cam, this.time, this);
     g.layer('world');
-    const order = { swing: 0, step: 0, gate: 1, balcony: 1, gallery: 1, ribbon: 1, bow: 1, chandelier: 1, bell: 1, tome: 1, branchL: 2, branchR: 2, cloud: 2, skyLantern: 2, toadL: 1, toadR: 1, stork: 3, chest: 3 };
+    const order = { swing: 0, step: 0, gate: 1, balcony: 1, gallery: 1, ribbon: 1, bow: 1, chandelier: 1, bell: 1, tome: 1, branchL: 2, branchR: 2, willowL: 2, willowR: 2, cloud: 2, skyLantern: 2, toadL: 1, toadR: 1, stork: 3, chest: 3 };
     this.sparkles.length = 0;
     const loose = this.braidCut.loose ? this.braidCut.ly : null;      // the opening story: the braid is still coming down, and nothing hangs on it below its end
     // (what is popping into the picture, popIn: not drawn before its time, then drawn as ever and set as small as it is yet)

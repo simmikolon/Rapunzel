@@ -372,6 +372,20 @@ class Synth {
     this.tone({ type: 'triangle', freq: 330, to: 990, dur: 0.3, vol: 0.2 });
     [784, 988, 1319].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: 0.14, vol: 0.13, delay: 0.08 + i * 0.06 }));
   }
+  // a willow rod (willow.js): it bends under him, a long low creak that goes down with him; and it whips him up, a swish
+  // that rises, with a twang of the wood, far out on it a longer one with the robin's startled chirp in it
+  willowBend() {
+    platform.haptic('bounce', 1);
+    this.tone({ type: 'triangle', freq: 230, to: 96, dur: 0.24, vol: 0.2 });
+    this.noise({ dur: 0.2, vol: 0.07, filter: 'bandpass', freq: 700, to: 320, q: 3 });
+  }
+  willowSnap(far) {
+    this.noise({ dur: far ? 0.3 : 0.16, vol: far ? 0.2 : 0.12, filter: 'bandpass', freq: 700, to: far ? 4200 : 2400, q: 0.9 });
+    this.tone({ type: 'triangle', freq: 130, to: far ? 780 : 420, dur: far ? 0.26 : 0.16, vol: 0.2 });
+    if (!far) return;
+    platform.haptic('spring');
+    [2350, 2790, 2490].forEach((f, i) => this.tone({ type: 'sine', freq: f, to: f * 1.12, dur: 0.06, vol: 0.05, delay: 0.1 + i * 0.075 }));
+  }
   // a toadstool on a trunk: a soft thump, and a wobble that slides up
   toad() {
     platform.haptic('spring');

@@ -16,7 +16,7 @@ const sim = await browser.newPage(); listen(sim);
 await sim.goto(`${GAME}/dev/sim.html?rapunzel=0`);
 const recipes = await sim.evaluate(async () => {
   const { FIGURES, FIGURE_STEP } = await import('/src/figures.js'), out = {};
-  const LANDS = new Set(['branch', 'floor', 'ribbon', 'bow', 'toad', 'lantern']);
+  const LANDS = new Set(['branch', 'floor', 'ribbon', 'bow', 'toad', 'willow', 'lantern']);
   for (const [key, D] of Object.entries(FIGURES)) for (const t of [0, 1]) {
     const L = D.lay(1, t), M = D.lay(-1, t), ways = [...new Set(L.map((q) => (q.liana ? q.liana.way : q.way)).filter((v) => v != null))].sort((a, b) => a - b), ys = [...new Set(L.filter((q) => LANDS.has(q.k)).map((q) => q.y))].sort((a, b) => a - b);
     const gap = Math.max(...ys.slice(1).map((y, i) => y - ys[i]));
@@ -60,12 +60,12 @@ check('one to a stretch, over before its rest, nobody else in it, nothing laid a
 // (by their heights; flow.js `heap`, 5, counts rows: without figures the tower has six in ten metres in 25 of 40 climbs, seven in one)
 check('no heap in or about one: never more than six in ten metres, and six in few climbs', Math.max(...Object.keys(laid.heaps)) <= 6 && (laid.heaps[6] || 0) <= 4, { climbsByTheMost: laid.heaps });
 check('none in the first two stretches', laid.lowest === 2, { lowest: laid.lowest });
-const ORDER = ['strides', 'springs', 'toads', 'crows', 'slalom', 'lianas', 'lanterns', 'whirl'], low = ORDER.map((k) => laid.first[k] && laid.first[k][0]);
+const ORDER = ['strides', 'springs', 'toads', 'crows', 'slalom', 'lianas', 'willows', 'lanterns', 'whirl'], low = ORDER.map((k) => laid.first[k] && laid.first[k][0]);
 check('each comes in with its own stretch, one after another, in (nearly) every climb', low.every((v, i) => v != null && (!i || v > low[i - 1])) && ORDER.every((k) => laid.first[k][2] >= laid.N * 0.7), laid.first);
 check('most stretches have one', laid.figures / laid.N > 14, { figures: +(laid.figures / laid.N).toFixed(1), stretches: laid.rate, seen: laid.seen });
 check('none with the rule off', laid.none === 0, { none: laid.none });
 
-// a bot, each figure alone, right over the start
+// a bot, each figure alone, right over the start (up to 612 m: the longest is 32 m, and its last throw ends 8 m over that)
 const sim2 = await browser.newPage(); listen(sim2);
 await sim2.goto(`${GAME}/dev/sim.html?rapunzel=0`);
 const taken = await sim2.evaluate(async () => {
@@ -74,7 +74,7 @@ const taken = await sim2.evaluate(async () => {
     World.prototype.reset = function (...a) { const v = reset.apply(this, a), L = this.level, k = L.skipTops.bind(L); L.skipTops = (y) => { L.figs = []; L.forceFigure = key; k(y); }; return v; };
     const o = out[key] = { over: 0, clean: 0, lost: 0, suns: 0 };
     for (let i = 0; i < 24; i++) { let f = null, was = 0, done = false;
-      runOne({ seed: 100 + i, skill: 'good', policy: 'bold', cap: 604, maxTime: 30, startM: 560, lives: 3, watch: (w) => { if (!f && w.level.figs.length) { f = w.level.figs[0]; const d = w.onPlayerDie; w.onPlayerDie = (p, c) => { if (!f.over && p.maxY > f.from + 330) o.lost++; d(p, c); }; const t = w.onFigure; w.onFigure = (g) => { if (g === f && f.clean) o.suns = w.suns - was; t(g); }; } if (f && !f.over) was = w.suns; else if (f && !done) { done = true; o.over++; if (f.clean) o.clean++; } } });
+      runOne({ seed: 100 + i, skill: 'good', policy: 'bold', cap: 612, maxTime: 30, startM: 560, lives: 3, watch: (w) => { if (!f && w.level.figs.length) { f = w.level.figs[0]; const d = w.onPlayerDie; w.onPlayerDie = (p, c) => { if (!f.over && p.maxY > f.from + 330) o.lost++; d(p, c); }; const t = w.onFigure; w.onFigure = (g) => { if (g === f && f.clean) o.suns = w.suns - was; t(g); }; } if (f && !f.over) was = w.suns; else if (f && !done) { done = true; o.over++; if (f.clean) o.clean++; } } });
     }
   }
   World.prototype.reset = reset; return { out, prize: FLOW.figures.prize };
