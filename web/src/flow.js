@@ -244,6 +244,13 @@ export const FLOW = {
   // in the rest of its stretch, so that there it is as full as the table says (measured: a figure takes the middle of
   // the stretch's wave, where most would stand). null (`?figures=0`): none, the tower as it was
   figures: { from: [2200, 3600], to: 7000, prize: 5, above: [300, 380], crowd: 1.7 },
+  // Lianas (liana.js says what one is and how it swings; level.js hangLiana): from journey.js `from.liana` on, while
+  // trees stand, one hangs now and then from a branch two rows over what he bounces on, beside the rows and in
+  // nobody's way. `every`: so far apart (px, rolled; the first as soon as a branch will do); `low`: its end hangs so
+  // far over the row it is reached from (his feet are then `low` less liana.js `hand` over it, so he has hold of it in
+  // mid-flight), `len`: how long one may be for that; `free`: nothing that one stands on in the row between so near
+  // to it to either side. null (`?liana=0`): none
+  liana: { every: [3500, 7000], low: [500, 640], len: [230, 440], free: 34 },
   // whoever bites can be come down on (world.js `pogo`): the witch, her scissors, a window guard's pike, a
   // flowerpot, a flask. Not the hedgehog (the boost turns him over) nor the snapping plant's open mouth (it shuts
   // on its beat).
@@ -305,6 +312,8 @@ if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) 
 if (typeof location !== 'undefined' && /[?&]rapunzel=0(&|$)/.test(location.search)) FLOW.top = null;
 // ?momentum=0: the endless tower without his momentum (`momentum`), every bounce the same
 if (typeof location !== 'undefined' && /[?&]momentum=0(&|$)/.test(location.search)) FLOW.momentum = null;
+// ?liana=0: the endless tower without its lianas (`liana`), their passage laid by hand (figures.js) included
+if (typeof location !== 'undefined' && /[?&]liana=0(&|$)/.test(location.search)) FLOW.liana = null;
 // ?figures=0: the endless tower without the passages laid by hand (`figures`)
 if (typeof location !== 'undefined' && /[?&]figures=0(&|$)/.test(location.search)) FLOW.figures = null;
 // ?legs=0: the endless tower without its legs (`legs`), the table alone: doors by chance beside the way, her

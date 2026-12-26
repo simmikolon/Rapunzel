@@ -90,11 +90,12 @@ export const JOURNEY = {
   //   magpie, gate, apprentice, witch, flock, cut, storm
   //             the magpie; the first door into a room; the witch's apprentice; the witch's dive; the flock of
   //             starlings; the witch's scissors at the braid; the storms' clock (world.js stepStorm)
+  //   liana     a bindweed's shoot he swings on (liana.js)
   //   rooms     behind a door: any room from here on (below it the gentle ones), and `darkRooms` the dark ones
   //   fall      under this height a fall costs no life (world.js retry): the first level cannot be lost
   from: {
     fall: 1 * L, boost: 1 * L, lantern: 1 * L, bow: 1 * L, spring: 2 * L, short: 3 * L, magpie: 4 * L, feather: 4 * L,
-    dry: 8 * L, gate: 8 * L, magnet: 9 * L, witch: 4 * L, star: 11 * L, stub: 12 * L, flock: 12 * L,
+    liana: 7 * L, dry: 8 * L, gate: 8 * L, magnet: 9 * L, witch: 4 * L, star: 11 * L, stub: 12 * L, flock: 12 * L,
     apprentice: 13 * L, cloak: 13 * L, rooms: 14 * L, cut: 15 * L, darkRooms: 18 * L, storm: 19 * L,
   },
   woods: [
@@ -132,7 +133,7 @@ export const JOURNEY = {
     { key: 'deep2', figure: 'slalom', door: 7000, ease: 0.5, name: 'the deep forest', lv: 4, at: 15000, trees: 1, fog: 0.15, leaves: 0.8, canopy: 1, lights: 0.5,
       n: 14.5, hard: 9500, mul: { ...NOBODY, crow: 0.45, spider: 0.5, squirrel: 0.6, bat: 0.9, magpie: 1 }, weather: { rain: 0.25, golden: 0.08 },
       wall: { skin: { plain: 4, stone: 3, worn: 3 }, growth: { none: 1, ivy: 3, moss: 5 }, hung: { gap: [4, 7], w: { torches: 3, lanterns: 1 } }, course: false, edge: false, marks: false } },
-    { key: 'mist', name: 'the misty wood', lv: 4, top: true, at: 15000, trees: 1, fog: 1, leaves: 0.15, canopy: 0.85, lights: 1,
+    { key: 'mist', figure: 'lianas', name: 'the misty wood', lv: 4, top: true, at: 15000, trees: 1, fog: 1, leaves: 0.15, canopy: 0.85, lights: 1,
       n: 15.5, hard: 11000, mul: { ...NOBODY, crow: 0.3, spider: 0.4, squirrel: 0.3, bat: 0.7, wisp: 1.2, apprentice: 0.6, magpie: 1 }, debut: ['wisp'], weather: { rain: 0.25 },
       wall: { skin: { plain: 3, worn: 4, stone: 2 }, growth: { none: 1, moss: 5, ivy: 2 }, hung: { gap: [2, 5], w: { lanterns: 4, niches: 1 } }, course: false, edge: false, marks: false } },
     // --- Level 5: a light wood (the witch herself, who came with this level, dives from level 3's second stretch

@@ -23,6 +23,7 @@ import { nightAlpha } from './altitude.js';
 import { CAMERA_PLAYER_OFFSET } from './config.js';
 import { POWERS, RAINBOW, SWING_FX } from './powerups.js';
 import { TOSS } from './figures.js';
+import { Liana } from './liana.js';
 import { placeOf, TREASURY, CHIMNEY } from './places.js';
 import { stageAt, STAGES } from './stages.js';
 import { furnishVault, CHEST_SUNS } from './vault.js';
@@ -168,6 +169,7 @@ export class World {
     this.level.rngVisit = new RNG(seed == null ? undefined : hash(seed + 27));
     this.level.rngSpell = new RNG(seed == null ? undefined : hash(seed + 28));
     this.level.rngFigure = new RNG(seed == null ? undefined : hash(seed + 29));
+    this.level.rngLiana = new RNG(seed == null ? undefined : hash(seed + 30));
     this.spell = null;            // the witch's spell he climbs under, as somebody else (spells.js: the chase, beginSpell), or null
     this.spellSky = null;         // the weather his last sub-stage with a weather of its own had in this climb (spellWeather)
     this.passage = null;          // { gate, t, switched }: going through a gate (enterGate), or back to the last door (`retry`)
@@ -232,6 +234,7 @@ export class World {
     this.floorName = 'the hall';    // the floor he is on inside the tower (events() says so when it changes)
     this.webHints = 0;            // how often this round has said how to get out of a web
     this.magpieSaid = false;      // this round has said what a magpie is after
+    this.lianaSaid = 0;           // ... and on a liana, that a tap lets go (1), and when (2)
     this.swingSaid = 0;           // this round has said what the middle is for (1), and that he has all of it (2)
     this.hogSaid = 0;             // what this round has said about the hedgehog (1: not to land on him, 2: his belly)
     this.gargSaid = false;        // this round has said that a gargoyle wakes
@@ -1856,6 +1859,28 @@ export class World {
     this.fields.push(u);
     return u;
   }
+  // A liana (liana.js) from `branch`, at `x`, `len` px long.
+  hangLiana(branch, x, len, opts) {
+    const l = new Liana(branch, x, len, opts);
+    this.fields.push(l);
+    return l;
+  }
+  onLianaHold(pl, l) {
+    if (l.fig) this.figureTouch(l);
+    this.audio.lianaHold(); this.audio.surface('leaf');
+    this.particles.leaves(l.endX, l.endY, 5);
+    if (this.lianaSaid < 1) { this.lianaSaid = 1; this.toast('Tap to let go!', '#d8ffb0', 1.8); }
+  }
+  onLianaTurn(pl, l) { this.audio.lianaTurn(); this.particles.leaves(l.ax, l.ay, 1); }
+  onLianaRipe(pl, l) { this.audio.lianaRipe(); this.particles.sparkles(l.endX, l.endY - 10, 5, '#ffd45e'); }
+  onLianaLet(pl, l, good) {
+    this.audio.lianaLet(good);
+    this.particles.petals(l.endX, l.endY, good ? 9 : 3);
+    if (!good) { if (this.lianaSaid === 1) { this.lianaSaid = 2; this.toast('Let go when the flower is gold!', '#ffe9a0', 2.2); } return; }
+    this.lianaSaid = 3;
+    this.particles.powerBurst(pl.x, pl.y + 100, '#ffd45e', 12);
+    this.particles.cloudPuff(pl.x, pl.y + 20, 60, 5);
+  }
   onUpdraftEnter(pl, u) { if (u.fig) this.figureTouch(u); this.audio.whoosh(); this.audio.spring(); this.particles.cloudPuff(pl.x, pl.y + 40, 60, 6); this.particles.petals(pl.x, pl.y + 60, 6); }
 
   // Storks depend on where the prince is, so like the witch they roll on the
@@ -2336,6 +2361,18 @@ export class World {
     sp.drawOver(g);
   }
 
+  // The winds, or the lianas.
+  drawFields(g, lianas, pops) {
+    for (const f of this.fields) {
+      if ((f.kind === 'liana') !== lianas) continue;
+      const k = pops ? this.popOf(f) : 1;
+      if (k <= 0) continue;
+      if (k < 1) g.mark();
+      f.draw(g, this.cam, this.time, this.art);
+      if (k < 1) this.drawPop(g, f, k);
+    }
+  }
+
   // `g` is the renderer facade (gfx/renderer.js); everything is drawn in
   // screen coordinates, back to front, into the layer named by g.layer().
   draw(g) {
@@ -2352,12 +2389,13 @@ export class World {
     const pops = this.pops;
     const visible = this.platforms.filter((p) => p.kind !== 'ground' && p.y > cam.y - (p.flight ? 360 : 120) && p.y < cam.top + (p.flight ? 220 : 120) && !(loose != null && p.def.onBraid && p.ly < loose) && !(pops && this.popOf(p) <= 0));   // a flight of stairs reaches well above and below its lowest tread
     visible.sort((a, b) => (order[a.kind] || 0) - (order[b.kind] || 0));
-    for (const f of this.fields) { const k = pops ? this.popOf(f) : 1; if (k <= 0) continue; if (k < 1) g.mark(); f.draw(g, cam, this.time, this.art); if (k < 1) this.drawPop(g, f, k); }
+    this.drawFields(g, false, pops);
     for (const p of visible) { const k = pops ? this.popOf(p) : 1; if (k < 1) g.mark(); this.drawPlatform(g, p); if (k < 1) this.drawPop(g, p, k); }
     if (this.bg.wood && !this.place.inside) for (const p of visible) this.branchGlow(g, p, false);
     for (const p of visible) if (p.pond) this.drawPond(g, p);
     if (!this.place.inside) this.bg.weather.drawCaps(g, cam, pops ? visible.filter((p) => this.popOf(p) >= 1) : visible, this.time);      // rain splashes and snow lies on what one stands on
     this.drawMiddles(g, visible, pops);
+    this.drawFields(g, true, pops);      // (the lianas: in front of the branch they swing past)
     for (const [x, y, a, sc] of this.sparkles) g.blit(this.art.sign.sparkle, x, y, { alpha: a, sx: sc, sy: sc, glow: 0.5 });   // the golden doors' glints, over everything one stands on
     for (const k of this.pickups) if (k.y > cam.y - 100 && k.y < cam.top + 100) { const q = pops ? this.popOf(k) : 1; if (q <= 0) continue; if (q < 1) g.mark(); k.draw(g, cam, this.art); if (q < 1) this.drawPop(g, k, q); }
     for (const e of this.enemies) { const k = pops ? this.popOf(e) : 1; if (k <= 0) continue; if (k < 1) g.mark(); e.draw(g, cam, this.art); if (k < 1) this.drawPop(g, e, k); }

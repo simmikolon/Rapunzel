@@ -61,7 +61,11 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   (`figures.js`; for the bots `TUNE='{"flow":{"figures":null}}'`), and
   `?at=460&figure=toads` puts one a bounce over the start and makes
   every other one the same (`strides`, `springs`, `toads`, `crows`,
-  `slalom`, `lanterns`, `whirl`; such a visit counts nothing);
+  `slalom`, `lianas`, `lanterns`, `whirl`; such a visit counts nothing);
+  `?spawn=liana` with `?at=` hangs a liana (`liana.js`) from the first
+  branch above the start that will do, at any height, `?liana=0` is the
+  endless tower without them and without their passage (for the bots
+  `TUNE='{"flow":{"liana":null}}'`);
   `?legs=0` is the endless tower without them, the table alone (doors
   by chance beside the way from 720 m, her balconies at about 75, 255,
   435, 885, 1155, 1425, 1875 m, the witch's games at her third, sixth,

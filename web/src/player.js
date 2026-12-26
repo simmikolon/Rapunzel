@@ -138,7 +138,9 @@ export class Player {
   get rect() { return { x: this.bodyLeft, y: this.y + 8, w: this.bodyW, h: this.h - 24 }; }
   get alive() { return this.state !== 'dead'; }
   // Knocks away what he touches: for a moment after a boost, and all through the star.
-  get shielded() { return (this.shield > 0 || this.power === 'star') && this.state !== 'dead'; }
+  // (And while he swings on a liana, liana.js.)
+  get shielded() { return (this.shield > 0 || this.power === 'star' || this.hanging) && this.state !== 'dead'; }
+  get hanging() { return !!this.heldBy && !!this.heldBy.swings; }
   // Under the cloak nothing with eyes notices him, and he passes through it.
   get hidden() { return this.power === 'cloak' && this.state !== 'dead'; }
   get seen() { return this.state !== 'dead' && this.power !== 'cloak'; }
@@ -278,7 +280,7 @@ export class Player {
       const s = this.salto;
       s.t += dt;
       const k = clamp(s.t / s.dur, 0, 1);
-      this.flip = easeInOutCubic(k) * TAU * s.dir;
+      this.flip = easeInOutCubic(k) * TAU * s.dir + (s.from ? s.from * (1 - k) : 0);      // (`from`: turned already, off a liana)
       if (k >= 1) { this.salto = null; this.flip = 0; }
     } else if (this.power === 'feather' && this.state === 'falling') {
       this.sway = true; this.flip = Math.sin(this.idleT * 4) * 0.09;
@@ -425,6 +427,13 @@ export class Player {
   // A tap is a tug at the threads (no boost is spent on it); the web says when it gives.
   updateHeld(dt, input) {
     const web = this.heldBy;
+    if (web.swings) {      // (a liana: it moves him, and says when it lets go)
+      this.sx = approach(this.sx, 1, 14, dt); this.sy = approach(this.sy, 1, 14, dt);
+      this.updatePowerFx(dt);
+      web.ride(dt, this, input, this.world);
+      if (this.y > this.maxY) this.maxY = this.y;
+      return;
+    }
     this.vx = 0; this.vy = 0;
     this.x = approach(this.x, web.holdX, 12, dt);
     this.y = approach(this.y, web.holdY, 12, dt);
@@ -434,6 +443,28 @@ export class Player {
     this.sy = approach(this.sy, 1, 14, dt);
     this.updatePowerFx(dt);
     if (input.consumeBoost()) { this.wriggle = 1; this.sx = 1.18; this.sy = 0.86; web.tug(this.world); }
+  }
+  // --- The liana (liana.js) ----------------------------------------------------------
+  // He has taken hold of it: it swings with him.
+  hang(liana) {
+    this.heldBy = liana;
+    this.vx = 0; this.vy = 0;
+    this.landedOn = null; this.tossed = false; this.shoved = 0;
+    this.salto = null; this.sway = false;
+    this.setState('held');
+    this.sx = 0.86; this.sy = 1.16;
+  }
+  // ... and lets go: up at `vy`, to the side at `vx` until he steers, turned as he was: with a somersault if it was the
+  // moment for it (`good`, and a step more of his momentum), else he only comes upright again.
+  letGo(vy, vx, good) {
+    const M = good ? this.world.momentum : null;
+    if (M) this.momentum = Math.min(M.steps, this.momentum + 1);
+    this.heldBy = null;
+    this.vy = vy; this.vx = vx; this.tossed = true;
+    if (this.state === 'dead') return;
+    this.setState('jumping');
+    this.salto = { t: 0, dur: good ? SALTO_TIME * 1.15 : 0.22, dir: good ? (this.flip > 0 ? -1 : 1) : 0, from: this.flip };
+    this.sx = 0.78; this.sy = 1.28;
   }
   // Out of the web: tossed straight up.
   release(vy) {
@@ -804,7 +835,7 @@ export class Player {
       case 'falling': return this.vy < -250 || this.fig.tongue ? 'falling' : 'standing';
       case 'boosting': return 'boosting';
       case 'bonk': return this.gentle ? 'falling' : 'hurt';
-      case 'held': return 'falling';
+      case 'held': return this.hanging ? 'jumpUp' : 'falling';
       case 'hurt': case 'dead': return 'hurt';
       default: return 'standing';
     }

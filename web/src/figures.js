@@ -15,7 +15,7 @@
 //         floor (two long branches that meet), ribbon, bow, toad (`side`: a toadstool on a trunk, which throws him
 //         across to the other tree), lantern (`x`: a paper lantern that swings to and fro), crow (`x`: it keeps its
 //         place), spider (it hangs from the ribbon laid before it), whirl (`x`, `top`: a wind that carries him up),
-//         sun (`x`)
+//         sun (`x`); a branch with `liana` has one hung from it (`to`: which side a good throw takes him to, `way`)
 //   way   the way that is the figure's idea: its things counted from 0 (one of two at the same count will do)
 //   skip  (of a figure) how many of its way he may pass by: thrown past them by his momentum, he has it all the same
 //   net   what is there for whoever comes off it: with it alone, step by step, anybody gets up (never more than
@@ -112,6 +112,20 @@ export const FIGURES = {
     lay: (s, t) => {
       const sway = mix(26, 64, t), row = (k) => { const a = k % 2 ? -s : s, y = 320 * k; return [{ k: 'lantern', y, x: 205 * a, sway, bob: 20, way: k - 1 }, { k: 'lantern', y: y + 24, x: -75 * a, sway, bob: 20, way: k - 1 }, ...(k % 2 ? [{ k: 'sun', x: 65 * a, y: y + 170 }] : [])]; };
       return [floor(0), ...row(1), ...row(2), ...row(3), ...row(4), ...row(5), ...row(6), ribbon(2060), floor(2500)];
+    },
+  },
+  // Liana to liana: three of them, each hung from a branch, and a good throw off one ends where the next one hangs. A
+  // branch between them on the other side, out of the way of the swing, for whoever comes off.
+  lianas: {
+    name: 'Liana to liana', len: 2880,
+    lay: (s) => {
+      const hung = (y, side, way, to) => branch(y, side, 'normal', { liana: { len: 330, way, to } });
+      return [
+        floor(0), branch(450, -s, 'normal', net), hung(900, s, 0, -105 * s), ...suns(3, -150 * s, 640, -110 * s, 1130),
+        branch(1350, s, 'normal', net), hung(1800, -s, 1, 105 * s), ...suns(3, 150 * s, 1540, 110 * s, 2030),
+        branch(2250, -s, 'normal', net), hung(2700, s, 2, -60 * s), ...suns(3, -150 * s, 2440, -90 * s, 2840),
+        floor(2880),
+      ];
     },
   },
   // Leaf whirl: a wind that has got in among the trees and carries him up without a landing, out of the top of one

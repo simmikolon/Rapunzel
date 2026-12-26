@@ -17,6 +17,7 @@ import { FLOW } from './flow.js';
 import { SPELLS, spellAt, spellHarden } from './spells.js';
 import { TIPS } from './tips.js';
 import { FIGURES } from './figures.js';
+import { LIANA } from './liana.js';
 import { TOP_SPEED } from './updraft.js';
 
 // Procedural level built from "rows" (the original's beats). Each row holds
@@ -415,6 +416,9 @@ const BROOM_SHARE = 1, BROOM_ROWS = 3;
 // if the last one was STAR_ROWS rows ago at the least. Rolled on a stream of its own.
 const STAR_SHARE = 0.3, STAR_ROWS = 3;
 
+// Where a liana hangs from a branch: near its tip (px from the middle).
+const tipOf = (b) => (b.kind === 'branchL' ? b.right - 16 : b.left + 16);
+
 export class Level {
   constructor(world, rng) {
     this.world = world;
@@ -442,6 +446,8 @@ export class Level {
     this.rngFlow = rng;          // the endless tower's casts and who of a row's candidates stands (flow.js)
     this.rngVisit = rng;         // which room is behind a door of the endless tower, where its door out is, whether it has a treasury (flow.js `visit`)
     this.rngSpell = rng;         // the witch's spells: the rows of a sub-stage of their own (spells.js)
+    this.rngLiana = rng;         // the lianas (liana.js)
+    this.forceLiana = false;     // dev: the next one hangs below the height they begin at too
     this.rngFigure = rng;        // the passages laid by hand: where in its stretch one begins, and which (figures.js)
     this.figs = [];              // ... those that stand, the lowest first (layFigure)
     this.forceFigure = null;     // dev: every figure is this one (a key of FIGURES), the first at once
@@ -768,6 +774,7 @@ export class Level {
     this.flowMet = false;        // whether that stretch's lead has stood yet (until then nobody else does)
     this.flowFirst = false;      // whether that stretch's first is still to come for certain
     this.flowNear = [];          // the heights of who stood in the last ten metres (no heap: flow.js `heap`)
+    this.nextLianaY = 0;         // from here on the next liana hangs from the first branch that will do (hangLiana)
     this.figs = [];              // the passages laid by hand (figures.js) so far, the stretch that had the last one, where in this one it begins, and the bag
     this.figStretch = null; this.figFrom = { id: null, at: 0 }; this.figBag = []; this.figLast = null;
     this.restFloor = -1;         // the stretch whose rest has its floor (flow.js `wave`), and that floor's height
@@ -1621,6 +1628,29 @@ export class Level {
     return 'normal';
   }
 
+  // --- lianas (liana.js; flow.js `liana`) -----------------------------------------
+  // One from a branch of the row at y, if one is due and will do: a healthy branch, a normal or a long one, nobody
+  // hanging under it, over a row he comes from that is as far below as it takes, with nothing between them that it
+  // would hang in. On its own stream, and last of all the row's: everything else is as it is without.
+  hangLiana(y, platforms) {
+    const F = FLOW.liana, w = this.world, r = this.rngLiana;
+    if (!F || !this.flow || !w.journey || this.place.inside || this.stage || this.cutPlan || this.flockPlan || this.flockNext || y < this.nextLianaY || (!since('liana', y) && !this.forceLiana) || cloudAmount(y) > 0) return;
+    if (this.pacingAt(y).breather || this.figureAt(y - 500) || this.figureAt(y - 1000)) return;
+    const boughs = platforms.filter((p) => (p.kind === 'branchL' || p.kind === 'branchR') && !p.dry && (p.len === 'normal' || p.len === 'long'));
+    if (!boughs.length) return;
+    const b = r.pick(boughs), x = tipOf(b), near = w.platforms.filter((p) => p.y > y - 1300 && p.y < y - 60 && p.landable);
+    // (the row he takes hold of it from: the highest that is far enough below its end)
+    let from = -Infinity;
+    for (const p of near) if (p.y > from && b.y - LIANA.knot - (p.y + F.low[0]) >= F.len[0]) from = p.y;
+    if (from === -Infinity) return;
+    const len = b.y - LIANA.knot - from - F.low[0];
+    if (len > F.len[1] + F.low[1] - F.low[0]) return;
+    const l = Math.min(len, F.len[1]), end = b.y - LIANA.knot - l;
+    if (near.some((p) => p.y > end - 40 && p.left < x + F.free && p.right > x - F.free)) return;
+    if (w.enemies.some((e) => (e.kind === 'spider' || e.kind === 'bat' || e.kind === 'magpie') && e.y > end - 100 && e.y < y + 40 && Math.abs(e.x - x) < 110)) return;
+    w.hangLiana(b, x, l, { phase: r.range(0, 6.28), look: r.int(0, 1) });
+    this.nextLianaY = y + r.range(F.every[0], F.every[1]); this.forceLiana = false;
+  }
   // --- figures (figures.js; flow.js `figures`) ------------------------------------
   // The passage laid by hand that begins in the row at y: its key, or null. One to a stretch of the climb outside, as
   // far up it as was rolled for it, once the stretch's lead has been met, where nothing else is planned across these
@@ -1628,18 +1658,19 @@ export class Level {
   figureDue(y) {
     const F = FLOW.figures, J = this.world.journey && this.flow && !this.place.inside;
     if (!F || !J || this.stage || this.cutPlan || this.flockPlan || this.flockNext || y >= this.nextGateY || cloudAmount(y + 3000) > 0) return null;
-    const S = this.stretchAt(y), ph = y - S.from, fits = (key) => !!FIGURES[key] && ph + FIGURES[key].len <= F.to;
+    const S = this.stretchAt(y), ph = y - S.from, there = (key) => key !== 'lianas' || !!FLOW.liana, fits = (key) => !!FIGURES[key] && ph + FIGURES[key].len <= F.to;
     if (this.forceFigure && !this.figs.length) return this.forceFigure;
     if (this.figStretch === S.id) return null;
     if (this.figFrom.id !== S.id) { this.figFrom.id = S.id; this.figFrom.at = this.rngFigure.range(F.from[0], F.from[1]); }
     if (ph < this.figFrom.at || (FLOW.wave && ph < FLOW.wave.meetBy && !(this.flowStretch === S.id && this.flowMet))) return null;
     if (this.forceFigure) return fits(this.forceFigure) ? this.forceFigure : null;
     const G = figuresAt(y);
-    if (G.own) return fits(G.own) ? G.own : null;
-    if (!G.known.length) return null;
+    if (G.own && there(G.own)) return fits(G.own) ? G.own : null;
+    const known = G.known.filter(there);
+    if (!known.length) return null;
     // (none again before all he knows have been; the last one not twice running)
     if (!this.figBag.length) {
-      const bag = [...G.known], r = this.rngFigure;
+      const bag = [...known], r = this.rngFigure;
       for (let i = bag.length - 1; i > 0; i--) { const j = r.int(0, i), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
       this.figBag = bag;
     }
@@ -1666,7 +1697,10 @@ export class Level {
     const wood = (len, scale) => ({ len, lenScale: scale, variant: r.int(0, len === 'stub' ? 1 : 5), tint: r.pick([null, null, '#f2ece4', '#e4ddd2', '#d8d4cc', '#e8e0d0']) });
     for (const q of things) {
       const yy = y + q.y;
-      if (q.k === 'branch') put(q.side < 0 ? 'branchL' : 'branchR', q, { ...wood(q.len, q.len === 'long' ? 1.04 : r.range(0.98, 1.08)), style: style(yy) }, q.net ? 0 : JUMP_VY);
+      if (q.k === 'branch') {
+        const b = put(q.side < 0 ? 'branchL' : 'branchR', q, { ...wood(q.len, q.len === 'long' ? 1.04 : r.range(0.98, 1.08)), style: style(yy) }, q.net ? 0 : JUMP_VY), h = q.liana;
+        if (h) { tag(w.hangLiana(b, tipOf(b), h.len, { to: h.to, phase: r.range(0, 6.28), look: r.int(0, 1) }), h); cam = Math.max(cam, yy - 400 + apex(LIANA.throw[1]) - CAMERA_PLAYER_OFFSET); }
+      }
       else if (q.k === 'floor') for (const kind of ['branchL', 'branchR']) put(kind, { ...q, y: q.y + r.int(-8, 8) }, { ...wood('long', 1.08), style: style(yy) }, q.net ? 0 : JUMP_VY);
       else if (q.k === 'ribbon') hung = put('ribbon', q, {});
       else if (q.k === 'bow') put('bow', q, {}, SPRING_VY);
@@ -2153,6 +2187,7 @@ export class Level {
       for (let i = 0; i < own; i++) this.flowNear.push(y);
       this.bank = Math.max(-1, this.bank - own);
     }
+    if (!solid && !gateRow) this.hangLiana(y, platforms);
 
     // --- pickups -----------------------------------------------------------
     // A stub is worth aiming for: most carry a small arc of suns.

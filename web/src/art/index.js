@@ -8,6 +8,7 @@ import { buildTrees } from './trees.js';
 import { buildClouds } from './clouds.js';
 import { buildLanterns } from './lanterns.js';
 import { buildWind } from './wind.js';
+import { buildLiana } from './liana.js';
 import { buildBalconies } from './balconies.js';
 import { buildWindows } from './windows.js';
 import { buildLogo } from './logo.js';
@@ -64,6 +65,7 @@ export function buildAllArt() {
     clouds: buildClouds(),
     lanterns: buildLanterns(),
     wind: buildWind(),
+    liana: buildLiana(),
     balconies: buildBalconies(),
     windows: buildWindows(),
     logo: buildLogo(),

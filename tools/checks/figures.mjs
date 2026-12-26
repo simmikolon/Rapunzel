@@ -18,7 +18,7 @@ const recipes = await sim.evaluate(async () => {
   const { FIGURES, FIGURE_STEP } = await import('/src/figures.js'), out = {};
   const LANDS = new Set(['branch', 'floor', 'ribbon', 'bow', 'toad', 'lantern']);
   for (const [key, D] of Object.entries(FIGURES)) for (const t of [0, 1]) {
-    const L = D.lay(1, t), M = D.lay(-1, t), ways = [...new Set(L.filter((q) => q.way != null).map((q) => q.way))].sort((a, b) => a - b), ys = [...new Set(L.filter((q) => LANDS.has(q.k)).map((q) => q.y))].sort((a, b) => a - b);
+    const L = D.lay(1, t), M = D.lay(-1, t), ways = [...new Set(L.map((q) => (q.liana ? q.liana.way : q.way)).filter((v) => v != null))].sort((a, b) => a - b), ys = [...new Set(L.filter((q) => LANDS.has(q.k)).map((q) => q.y))].sort((a, b) => a - b);
     const gap = Math.max(...ys.slice(1).map((y, i) => y - ys[i]));
     out[key + t] = { ways: ways.length, whole: ways.every((w, i) => w === i), gap, fits: gap <= FIGURE_STEP, foot: ys[0], top: ys[ys.length - 1], len: D.len, mirrored: M.length === L.length && M.every((q, i) => q.y === L[i].y && (q.x == null || Math.abs(q.x + L[i].x) < 1)) };
   }
@@ -60,7 +60,7 @@ check('one to a stretch, over before its rest, nobody else in it, nothing laid a
 // (by their heights; flow.js `heap`, 5, counts rows: without figures the tower has six in ten metres in 25 of 40 climbs, seven in one)
 check('no heap in or about one: never more than six in ten metres, and six in few climbs', Math.max(...Object.keys(laid.heaps)) <= 6 && (laid.heaps[6] || 0) <= 4, { climbsByTheMost: laid.heaps });
 check('none in the first two stretches', laid.lowest === 2, { lowest: laid.lowest });
-const ORDER = ['strides', 'springs', 'toads', 'crows', 'slalom', 'lanterns', 'whirl'], low = ORDER.map((k) => laid.first[k] && laid.first[k][0]);
+const ORDER = ['strides', 'springs', 'toads', 'crows', 'slalom', 'lianas', 'lanterns', 'whirl'], low = ORDER.map((k) => laid.first[k] && laid.first[k][0]);
 check('each comes in with its own stretch, one after another, in (nearly) every climb', low.every((v, i) => v != null && (!i || v > low[i - 1])) && ORDER.every((k) => laid.first[k][2] >= laid.N * 0.7), laid.first);
 check('most stretches have one', laid.figures / laid.N > 14, { figures: +(laid.figures / laid.N).toFixed(1), stretches: laid.rate, seen: laid.seen });
 check('none with the rule off', laid.none === 0, { none: laid.none });

@@ -10,6 +10,7 @@ import { startAt } from '../src/dev.js';
 import { STAGES } from '../src/stages.js';
 import { FAIRY } from '../src/fairy.js';
 import { FLOW } from '../src/flow.js';
+import { LIANA } from '../src/liana.js';
 import { JOURNEY } from '../src/journey.js';
 import { SPELLS, headed } from '../src/spells.js';
 
@@ -45,8 +46,13 @@ const CATCHER = { air: 1.24, see: 900, dodge: 200, kid: 38, good: 12, end: 14 };
 // sooner a cautious one leaps, and how near an owl that has come to its wall it leaps away from it.
 const LEAPER = { kid: { near: 200, slip: 90 }, good: { near: 240, slip: 30 }, cautious: 50, owl: 330 };
 
+// The bot on a liana (liana.js): how likely it lets go in the first swing out, how far off the flower's gold its thumb
+// is at the most (s, both ways: two rolls), and how far to the side it goes for one it sees on the way up (px; 0: it
+// takes the ones it comes by).
+const HANGER = { kid: { first: 0.45, slip: 0.34, goes: 0 }, good: { first: 0.9, slip: 0.16, goes: 210 } };
+
 class BotInput {
-  constructor() { this.axis = 0; this.usingTilt = false; this.boostQueued = 0; this.boostHeld = false; this.rocket = false; this.holdT = 0; this.catchX = null; this.catchBand = 12; this.leapAt = null; }
+  constructor() { this.axis = 0; this.usingTilt = false; this.boostQueued = 0; this.boostHeld = false; this.rocket = false; this.holdT = 0; this.catchX = null; this.catchBand = 12; this.leapAt = null; this.letAt = null; }
   consumeBoost() { const v = this.boostQueued > 0; this.boostQueued = 0; return v; }
   // Lord Springalot's rocket burns while the boost is held. Where the bot
   // means "boost now" it holds instead: for as long as it takes to be on
@@ -66,6 +72,11 @@ class BotInput {
       const R = p.run, sp = p.world.spell;
       if (!R || !sp || !sp.inside || p.world.held) this.leapAt = null;
       else if (!R.leap && !R.stuck && p.y >= this.leapAt) { this.boostQueued = 1; this.leapAt = null; }
+    }
+    // (a liana, Bot.hangOn: let go at the moment the bot chose)
+    if (this.letAt != null) {
+      if (!p.hanging) this.letAt = null;
+      else if (p.heldBy.t >= this.letAt) { this.boostQueued = 1; this.letAt = null; }
     }
     if (!this.rocket || p.heldBy || p.world.held) return;      // (nor in the good fairy's bubble: the boost she waits for is a tap)
     if (this.boostQueued > 0) { this.boostQueued = 0; this.holdT = Math.max(this.holdT, Math.min(1.4, Math.max(0.35, (1300 - p.vy) / 2100))); }
@@ -237,6 +248,16 @@ class Bot {
     }
     return true;
   }
+  // On a liana (liana.js): it waits for the flower to turn gold, in the first swing out or a later one, and its thumb is
+  // off by as much as whose it is. (Once chosen, chosen.)
+  hangOn(p) {
+    const l = p.heldBy, K = this.skill === 'kid' ? HANGER.kid : HANGER.good, half = LIANA.period / 2, rad = LIANA.period / (2 * Math.PI);
+    this.input.axis = 0; this.input.boostQueued = 0;
+    if (this.hungOn === l && this.hungNth === l.holds) return;
+    this.hungOn = l; this.hungNth = l.holds;
+    const k = this.rng.next() < K.first ? 0 : this.rng.next() < 0.6 ? 1 : 2, mid = (LIANA.ripe[0] + LIANA.ripe[1]) / 2 * rad;
+    this.input.letAt = Math.max(0.05, k * half + mid + (this.rng.next() + this.rng.next() - 1) * K.slip * 1.5);
+  }
   // A passage laid by hand (figures.js): where he goes for the next thing of its way, which the suns lead to, or null
   // (then he climbs it as he climbs everything). A good player takes the way in all of them but the crow stairs,
   // which is for a bold one; a child takes what comes next, and the way with it where that is the way. What is alive
@@ -294,6 +315,7 @@ class Bot {
     }
     if (!p.alive) { this.input.axis = 0; return; }
     // In a spider's web: tap to tear free, as fast as this player taps.
+    if (p.hanging) return this.hangOn(p);
     if (p.heldBy) { this.input.axis = 0; this.input.boostQueued++; return; }
     // The witch's spell, the son's flight (spells.js `flight`): no rows to land on, boughs and great webs in his way.
     if (w.spell && w.spell.S.flight && p.fig.rocket && this.fly(w, p)) return;
@@ -337,6 +359,11 @@ class Bot {
     }
     const figure = FLOW.figures && w.flow && !(target && target.kind === 'gift') ? this.figureAim(w, p, apexLeft, sure, below) : null;
     if (figure) target = figure;
+    // A liana he comes by on the way up (liana.js): a good player goes for one that is not far to the side.
+    if (!figure && p.vy > 300 && this.skill !== 'kid' && !(target && target.kind === 'gift')) {
+      const l = w.fields.find((u) => u.kind === 'liana' && u.alive && !u.fig && u.rest <= 0 && !u.rider && p.y < u.top - 30 && u.bottom + 40 - p.y < apexLeft && Math.abs(u.x - p.x) < HANGER.good.goes);
+      if (l) target = { x: l.x, y: l.top, kind: 'side', w: 40 };
+    }
     // The witch's spell (spells.js: the son's chase): the next row is a rocket's hop above and often at a side. On
     // the row below a pilot first gets under it, as far as that row reaches (`lineUp`: how far he is off), and
     // flies then.
@@ -574,6 +601,9 @@ export function runOne({ seed = 1, skill = 'good', policy = 'bold', cap = 1500, 
   world.onChain = (pl, n) => { if (n === 2) stats.chains++; else if (n === 3) stats.chains3++; if (n > stats.chainMost) stats.chainMost = n; };      // (the endless tower's chains, flow.js: two in a row with no landing between, three, the longest)
   stats.swing = [0, 0, 0, 0, 0]; stats.swingMid = 0; stats.swingOf = 0;      // (his momentum, flow.js `momentum`: landings by the steps he had after them, those in a middle, all that counted)
   world.onMomentum = (pl, p, mid) => { stats.swing[pl.momentum]++; stats.swingOf++; if (mid) stats.swingMid++; };
+  // the lianas (liana.js): how often he took hold of one, was thrown by it, and the seconds on them
+  stats.liana = { held: 0, thrown: 0, t: 0 };
+  { const hold = world.onLianaHold.bind(world), go = world.onLianaLet.bind(world); world.onLianaHold = (pl, l) => { stats.liana.held++; hold(pl, l); }; world.onLianaLet = (pl, l, good) => { if (good) stats.liana.thrown++; stats.liana.t += l.t; go(pl, l, good); }; }
   // the passages laid by hand (figures.js): how often one was come to, got through, and taken in one go, the seconds and
   // hits in it, and lives lost in it
   stats.figs = {};
@@ -786,6 +816,7 @@ function summarize(all, cfg) {
     vaultTime: total('vaults') ? +(total('vaultTime') / total('vaults')).toFixed(1) : 0, vaultMaxTime: +Math.max(0, ...all.map((s) => s.vaultMaxTime)).toFixed(1), endedInVault: total('endedInVault'),
     webCatch: total('webCatch'), webFree: total('webFree'), webBite: total('webBite'), webPunch: total('webPunch'),
     swing: all.reduce((a, s) => a.map((v, i) => v + s.swing[i]), [0, 0, 0, 0, 0]), swingMid: total('swingMid'), swingOf: total('swingOf'),
+    liana: all.reduce((o, s) => ({ held: o.held + s.liana.held, thrown: o.thrown + s.liana.thrown, t: o.t + s.liana.t }), { held: 0, thrown: 0, t: 0 }),
     figs: all.reduce((o, s) => { for (const k of Object.keys(s.figs)) { const q = o[k] || (o[k] = { met: 0, over: 0, clean: 0, t: 0, hits: 0, lost: 0 }); for (const n of Object.keys(q)) q[n] += s.figs[k][n]; } return o; }, {}),
     edges: total('edges'), unseenHeld: total('unseenHeld'), unseenLip: total('unseenLip'), unseenDeep: total('unseenDeep'), unseenPassed: total('unseenPassed'), unseenSame: total('unseenSame'),
     hitsByPhase: [0, 1, 2, 3, 4, 5].map((i) => all.reduce((a, q) => a + q.hitsByPhase[i], 0)), wave: !!(FLOW.on && FLOW.wave && !cfg.stages),
@@ -858,6 +889,7 @@ export function formatReport(r) {
   lines.push(`suns ${r.suns}, climb speed ${r.speed} m/s`);
   lines.push(`flocks ${r.flocks}: burst through ${r.flockPass} times, turned back ${r.flockTurn} times, falls at a flock ${r.fellAtFlock}`);
   if (r.chains) lines.push(`chains: two in a row ${r.chains} times, three ${r.chains3} times, the longest ${r.chainMost}`);
+  if (r.liana.held) lines.push(`lianas: held ${r.liana.held} (${(r.liana.held / r.runs).toFixed(1)} a climb), thrown by ${Math.round(100 * r.liana.thrown / r.liana.held)} %, ${(r.liana.t / r.liana.held).toFixed(2)} s on one`);
   if (Object.keys(r.figs).length) lines.push('figures (met, got through, in one go, seconds, hits, lives lost): ' + Object.entries(r.figs).sort().map(([k, v]) => `${k} ${v.met}, ${v.over}, ${v.clean}, ${(v.t / Math.max(1, v.met)).toFixed(1)} s, ${v.hits}, ${v.lost}`).join('; '));
   if (r.swingOf) lines.push(`momentum: ${Math.round(100 * r.swingMid / r.swingOf)} % of the landings in the middle; with 0 to 4 steps after them ${r.swing.map((v) => `${Math.round(100 * v / r.swingOf)} %`).join(', ')}`);
   if (r.edges) lines.push(`landings an edge forgave: ${r.edges}`);

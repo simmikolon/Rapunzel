@@ -355,6 +355,23 @@ class Synth {
     this.tone({ type: 'triangle', freq: 240, to: 380, dur: 0.14, vol: 0.18 });
     this.noise({ dur: 0.25, vol: 0.12, filter: 'bandpass', freq: 1800, to: 600, q: 0.7 });
   }
+  // a liana (liana.js): he takes hold of it, a rustle and a creak; the creak at each end of a swing; the flower turns
+  // gold, one small bright note (it says when: in time with it a tap is right); and it lets him go, with the wind of a
+  // throw at the right moment, with a rustle at any other
+  lianaHold() {
+    platform.haptic('bounce', 1);
+    this.noise({ dur: 0.16, vol: 0.14, filter: 'bandpass', freq: 2600, q: 0.8 });
+    this.tone({ type: 'triangle', freq: 190, to: 300, dur: 0.16, vol: 0.16, delay: 0.02 });
+  }
+  lianaTurn() { this.tone({ type: 'triangle', freq: 250, to: 205, dur: 0.14, vol: 0.07 }); }
+  lianaRipe() { this.tone({ type: 'sine', freq: 1319, dur: 0.16, vol: 0.1 }); this.tone({ type: 'sine', freq: 1976, dur: 0.12, vol: 0.05, delay: 0.03 }); }
+  lianaLet(good) {
+    if (!good) { this.noise({ dur: 0.12, vol: 0.1, filter: 'bandpass', freq: 2200, q: 0.8 }); this.tone({ type: 'sine', freq: 260, to: 420, dur: 0.14, vol: 0.14 }); return; }
+    platform.haptic('spring');
+    this.noise({ dur: 0.42, vol: 0.2, filter: 'bandpass', freq: 900, to: 3200, q: 0.9 });
+    this.tone({ type: 'triangle', freq: 330, to: 990, dur: 0.3, vol: 0.2 });
+    [784, 988, 1319].forEach((f, i) => this.tone({ type: 'triangle', freq: f, dur: 0.14, vol: 0.13, delay: 0.08 + i * 0.06 }));
+  }
   // a toadstool on a trunk: a soft thump, and a wobble that slides up
   toad() {
     platform.haptic('spring');

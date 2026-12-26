@@ -124,9 +124,13 @@ which only copies the two folders together). The design document
   change to what comes when is a change to this table, measured with
   `tools/census.mjs`); `figures.js` the passages laid by hand (one to
   a stretch outside while trees stand, each one idea: strides, bows,
-  toadstools, crows, a slalom, lanterns, a whirl; what each is made
+  toadstools, crows, a slalom, lianas, lanterns, a whirl; what each is made
   of, its way and its net; the table's `figure` says where one comes
-  in, `level.js` layFigure lays it, `FLOW.figures`);
+  in, `level.js` layFigure lays it, `FLOW.figures`); `liana.js` a
+  liana he swings on (one hangs now and then from a branch two rows
+  up: he takes hold of it by himself, a tap lets go, in the swing
+  out, its flower gold, it throws him 10 m; `level.js` hangLiana,
+  `player.js` hang, `FLOW.liana`; `art/liana.js`);
   `player.js` (who is played: the prince with his
   boost, Lord Springalot with his rocket; `FIGURES`), `chimney.js` (a hidden
   room), `enemies.js`,

@@ -74,6 +74,8 @@
 //   ?storm=8         the endless tower's first storm draws up after so many seconds of the round (weather.js STORM_CLOCK)
 //   ?flow=0          the endless tower as it was before its casts and its budget (flow.js, which reads it itself: the world's
 //                    first rows are built before these are read); such a visit counts nothing in the stats
+//   ?spawn=liana     with ?at: a liana from the first branch above the start that will do, at any height (liana.js);
+//                    ?at=560&figure=lianas: three of them in a row; ?liana=0: none
 //   ?figures=0       the endless tower without the passages laid by hand (flow.js `figures`, which reads it itself);
 //                    ?at=300&figure=crows: every one is that one, the first right over the start (figures.js FIGURES:
 //                    strides, springs, crows, toads, slalom, lanterns, whirl); such a visit counts nothing in the stats
@@ -124,6 +126,7 @@ export function devParams() {
 export function startAt(world, metres, spawn = '', overBranch = false) {
   const y = Math.max(0, metres) * PX_PER_METER;
   if (!y) return;
+  if (spawn === 'liana') world.level.forceLiana = true;
   if (spawn === 'scissors') world.level.nextCutY = y - 400;
   if (spawn === 'dark' && !world.place.inside) world.bg.setWood({ from: y + 500, to: y + 5500 });   // outside: the dark wood begins five metres above the start
   if (spawn === 'dark' && world.place.inside) world.level.nextDarkY = y + 500;          // the lights go out five metres above the start
