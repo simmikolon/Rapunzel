@@ -35,7 +35,7 @@ export const POWER_FX = {
   ghost: '#ffe27a',          // the spring's after-images
 };
 
-// His momentum (flow.js `momentum`): the wind of it, what he leaves behind with all of it, and the line on the
-// middle of what he can land on (world.js drawMiddles; on a ribbon white over a dark edge: gold on the golden braid was
-// not to be seen).
-export const SWING_FX = { wind: ['#cfe6ee', '#ffffff'], ghost: '#a9d8ff', line: '#ffd45e', lineHi: '#fff6c8', braid: '#ffffff', braidShade: '#7a2646' };
+// His momentum (flow.js `momentum`): the wind of it, what he leaves behind of himself (`behind`: how plain with all of
+// it), and the bar on the middle of what he can land on (world.js drawMiddles: its top, the row under that, its dark
+// edge; on a ribbon white, for gold on the golden braid was not to be seen).
+export const SWING_FX = { wind: ['#cfe6ee', '#f0fbff'], ghost: '#a9d8ff', behind: 0.85, line: '#ffe27a', lineHi: '#ffffff', lineLow: '#f0a92e', lineShade: '#5a2c14', braid: '#ffffff', braidLow: '#f3cfe0', braidShade: '#7a2646' };

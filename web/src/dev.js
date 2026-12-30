@@ -82,6 +82,7 @@
 //                    ?at=300&figure=crows: every one is that one, the first right over the start (figures.js FIGURES:
 //                    strides, springs, crows, toads, slalom, lanterns, whirl); such a visit counts nothing in the stats
 //   ?momentum=0      the endless tower without his momentum, every bounce the same (flow.js `momentum`, which reads it itself)
+//   ?thin=0          the endless tower with as many branches as it had (flow.js `thin`, which reads it itself)
 //   ?rapunzel=0      the endless tower without Rapunzel's balconies on the way (flow.js `top`, which reads it itself); such
 //                    a visit counts nothing in the stats. ?at=240&reached=3: a climb in which he has reached her three times
 //   ?spell=frog      the witch's spell at every one of Rapunzel's balconies on the way (spells.js, which reads it itself): he

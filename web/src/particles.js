@@ -25,7 +25,7 @@ export class Particles {
       spin: o.spin || 0, angle: o.angle || 0,
       shape: o.shape || 'square', shrink: o.shrink == null ? true : o.shrink,
       fade: o.fade == null ? true : o.fade,
-      glow: o.glow || 0,
+      glow: o.glow || 0, wide: !!o.wide,
     });
   }
 
@@ -58,7 +58,9 @@ export class Particles {
         g.rect(Math.round(sx - s / 2), Math.round(sy - 1), Math.round(s), 2, p.color, a, o);
         g.rect(Math.round(sx - 1), Math.round(sy - s / 2), 2, Math.round(s), p.color, a, o);
       } else if (p.shape === 'streak') {
-        g.rect(Math.round(sx / PX) * PX, Math.round(sy), PX, Math.round(s / PX) * PX, p.color, a * 0.8, o);
+        const x = Math.round(sx / PX) * PX, y = Math.round(sy), h = Math.round(s / PX) * PX;
+        g.rect(x, y, PX, h, p.color, a * 0.8, o);
+        if (p.wide) g.rect(x + PX, y + PX, PX, Math.round(h * 0.45 / PX) * PX, p.color, a * 0.8, o);      // (thick where it begins, thin at its tail)
       } else {
         // leaf / feather: rotated rectangle
         g.box(sx, sy, s * 2, (s * 2) / 3, p.color, a, p.glow ? { rot: p.angle, glow: p.glow } : { rot: p.angle });
@@ -213,7 +215,8 @@ export class Particles {
   }
   // his momentum: a streak of wind that stays behind him, longer with every step of it
   wind(x, y, step = 1) {
-    this.spawn({ x, y, vy: -120, life: 0.22 + 0.04 * step, size: 20 + 12 * step, color: SWING_FX.wind[Math.random() < 0.4 ? 1 : 0], g: 0, drag: 0, shape: 'streak', shrink: false });
+    const bright = Math.random() < 0.5;
+    this.spawn({ x, y, vy: -120, life: 0.26 + 0.05 * step, size: 28 + 14 * step, color: SWING_FX.wind[bright ? 1 : 0], g: 0, drag: 0, shape: 'streak', shrink: false, wide: bright && step > 1, glow: bright ? 0.35 : 0 });
   }
   featherDrift(x, y) {
     this.spawn({ x, y, vx: (Math.random() - 0.5) * 120, vy: 40 + Math.random() * 80, life: 1 + Math.random() * 0.6, size: 5, color: Math.random() < 0.7 ? C.storkHi : C.storkShade, g: 0.04, drag: 2, spin: (Math.random() - 0.5) * 10, angle: Math.random() * TAU, shape: 'feather', shrink: false });

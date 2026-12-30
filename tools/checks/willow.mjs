@@ -27,7 +27,7 @@ const [laid, H] = await Promise.all([sim.evaluate(async () => {
     all.forEach((p, i) => {
       if (!J.since('willow', p.y)) bad.early++;
       if (A.cloudAmount(p.y) > 0) bad.sky++;
-      if (i && p.y - all[i - 1].y < FLOW.willow.every[0] - 100) bad.close++;
+      if (i && p.y - all[i - 1].y < FLOW.willow.every[0] * (FLOW.thin ? FLOW.thin.willow : 1) - 100) bad.close++;
       if (w.level.figs.some((f) => p.y > f.from && p.y < f.to)) bad.figure++;
       if (p.len !== 'normal' || p.w < 150 || p.w > 205 || Math.abs(Math.abs(p.def.root) - 284) > 0) bad.box++;
       if (p.dry || p.nest != null) bad.weak++;
@@ -64,7 +64,8 @@ const [laid, H] = await Promise.all([sim.evaluate(async () => {
   };
   return { places: [0.05, 0.25, 0.4, 0.55, 0.76, 0.98].map((u) => [u, drop({ u })]), gold: drop(), right: drop({ side: 1 }), lean: drop({ axis: 1 }), back: drop({ axis: -1 }), full: drop({ u: 0.05, mom: 5 }), foe: drop({ foe: true }), tap: drop({ tap: 0.15 }), next: [drop({ second: true }), drop({ second: true, side: 1 })], bend: WILLOW.bend };
 })]);
-check('some stand in every climb, the first where the table brings them', laid.n > 10 && laid.first[0] >= 450 && laid.first[1] - laid.first[0] < 60, { aClimb: laid.n, first: laid.first, per500m: laid.per });
+check('some stand in every climb, the first where the table brings them', laid.n > 15 && laid.first[0] >= 450 && laid.first[1] - laid.first[0] < 110,      // (with fewer branches, flow.js `thin`, now and then only in the next stretch)
+  { aClimb: laid.n, first: laid.first, per500m: laid.per });
 check('each a normal branch\'s box, none before their stretch, in the sky, close together, in a figure, crumbling or with somebody on it', Object.values(laid.bad).every((v) => v === 0), laid.bad);
 check('none with the rule off', laid.none === 0, { none: laid.none });
 const tops = H.places.map(([, o]) => o.top), lows = H.places.map(([, o]) => o.low);

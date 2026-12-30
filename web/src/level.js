@@ -659,9 +659,9 @@ export class Level {
     const p = base * Math.max(this.zoneMul(y, kind), this.zoneMul(this.stretchHome(y), kind));
     if (!(p > 0)) return 0;
     // (where the journey's line asks for more than the rows roll, flow.js `rolls`: the cast is rolled oftener, so
-    // that the budget has somebody to let stand)
-    const R = FLOW.rolls, more = R && this.world.journey && !this.place.inside ? 1 + (R.more - 1) * clamp(invLerp(R.line[0], R.line[1], lineAt(y, FLOW.most)), 0, 1) : 1;
-    return (rank === 2 ? Math.max(p * FLOW.lead, FLOW.leadAtLeast) : Math.max(p * FLOW.with, FLOW.withAtLeast)) * more;
+    // that the budget has somebody to let stand; and where there are fewer rows, `thin.rolls`)
+    const R = FLOW.rolls, more = R && this.world.journey && !this.place.inside ? 1 + (R.more - 1) * clamp(invLerp(R.line[0], R.line[1], lineAt(y, FLOW.most)), 0, 1) : 1, T = this.thinAt(y);
+    return (rank === 2 ? Math.max(p * FLOW.lead, FLOW.leadAtLeast) : Math.max(p * FLOW.with, FLOW.withAtLeast)) * more * (T ? T.rolls : 1);
   }
   // The budget. What the row at y rolled (the creatures from index `n0` of the world's on) are candidates, and
   // the budget says who stands: it has grown by the line's rate over the climb since the last row, with the
@@ -748,6 +748,7 @@ export class Level {
     this.rowsSinceHeart = 0;
     this.prevRowY = 0;           // the ground
     this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
+    this.prevRowCap = LAYER_GAP_CAP;      // how far over it a ribbon alone may be (makeRow)
     this.modelCam = CAMERA_START_Y; // highest view bottom the climb so far implies (never descends)
     this.nextLayout = null;      // layout already chosen for the next row
     this.lastStubRow = -9;       // row index of the last stub branch
@@ -889,7 +890,7 @@ export class Level {
     if (this.restFloorY > y) this.restFloor = -1;
     this.lastLayout = null; this.nextLayout = null;
     this.lastStubRow = -9; this.lastBalconyRow = this.rowIndex; this.updraftLane = null;
-    this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
+    this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY); this.prevRowCap = LAYER_GAP_CAP;
     this.cutPlan = null; this.nextCutY = Math.max(this.nextCutY, y + 4000);
     this.flockPlan = null; this.flockNext = false; this.nextFlockY = Math.max(this.nextFlockY, y + 4000);
     this.nextPowerY = Math.max(this.nextPowerY, y + 600);
@@ -1282,7 +1283,7 @@ export class Level {
       this.world.platforms.push(p);
     }
     if (!row.floor && platforms.length) row.x = platforms[0].x;
-    this.lastSafeY = y; this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY);
+    this.lastSafeY = y; this.prevRowY = y; this.prevRowApex = JUMP_VY * JUMP_VY / (2 * GRAVITY); this.prevRowCap = LAYER_GAP_CAP;
     this.netY = y + NET;
     sp.i++; this.rowIndex++;
     if (!next) {
@@ -1604,6 +1605,8 @@ export class Level {
     return layout;
   }
 
+  // Fewer branches in the row at y (flow.js `thin`): the rule, or null where there are as many as ever.
+  thinAt(y) { return FLOW.thin && this.flow && this.world.journey && !this.place.inside && !this.stage && since('thin', y) && cloudAmount(y) === 0 ? FLOW.thin : null; }
   // The net's row: what was rolled for it, with a ribbon in the middle (inside a chandelier).
   // One thing at the side stays (a centre cloud makes way, a flight of stairs is a ledge
   // on its side). A bow or a bell is a net already.
@@ -1643,7 +1646,7 @@ export class Level {
     const all = platforms.filter(free);
     if (!all.length) return;
     r.pick(all).toWillow();
-    this.nextWillowY = y + r.range(F.every[0], F.every[1]); this.forceWillow = false;
+    this.nextWillowY = y + r.range(F.every[0], F.every[1]) * (this.thinAt(y) ? FLOW.thin.willow : 1); this.forceWillow = false;      // (sooner where there are fewer branches to be one)
   }
   // --- lianas (liana.js; flow.js `liana`) -----------------------------------------
   // One from a branch of the row at y, if one is due and will do: a healthy branch, a normal or a long one, nobody
@@ -1735,7 +1738,7 @@ export class Level {
     this.figs.push(f); this.figStretch = this.stretchAt(y).id; this.figLast = key;
     // the tower's rows go on over its last floor (a net of its own, as every floor is), and nothing is saved up for them on the way
     const head = y + D.len;
-    this.modelCam = cam; this.prevRowY = head; this.prevRowApex = apex(JUMP_VY);
+    this.modelCam = cam; this.prevRowY = head; this.prevRowApex = apex(JUMP_VY); this.prevRowCap = LAYER_GAP_CAP;
     this.lastSafeY = head; this.netY = head + NET; this.nextY = head + Math.round(r.range(F.above[0], F.above[1]));
     this.lastLayout = null; this.nextLayout = null; this.updraftLane = null; this.flowY = head; this.rowIndex++;
     w.onFigureLaid(f);
@@ -1907,7 +1910,9 @@ export class Level {
     // the net: the row on its mark has a ribbon in the middle (a floor is a net of its own)
     if (solid) this.netY = y + NET;
     else if (!doorRow && !gateRow && !vaultRow && y >= this.netY - 1) {
-      layout = this.netLayout(layout); this.netY = y + NET;
+      // (where there are fewer branches, thinAt, it is the ribbon alone, if a bounce off the row below gets him over it)
+      layout = this.thinAt(y) && since('alone', y) && !this.inCut(y) && y - this.prevRowY <= this.prevRowCap && !layout.split('+').some((k) => MIDDLE.includes(k)) ? 'ribbon' : this.netLayout(layout);
+      this.netY = y + NET;
     }
     this.nextLayout = null;
     const kinds = layout.split('+');
@@ -2062,6 +2067,8 @@ export class Level {
 
     // --- enemies -----------------------------------------------------------
     let gapMin = T.gap[0] * BEAT * P.gap, gapMax = T.gap[1] * BEAT * P.gap;
+    const thin = !P.breather && this.thinAt(y);      // (fewer branches: the rows further apart)
+    if (thin) { gapMin = Math.max(gapMin, Math.min(gapMin * thin.gap, thin.lo)); gapMax = Math.max(gapMax, Math.min(gapMax * thin.gap, thin.hi)); }
     if (!safe) gapMax = Math.min(gapMax, SAFE_GAP - (y - this.lastSafeY));
     // Decide the next row's layout now: from a front-plane row up to a row
     // that only has tower-layer platforms the effective gap grows while the
@@ -2139,6 +2146,7 @@ export class Level {
     }
     const bounceVy = kinds.includes('bow') || kinds.includes('bell') ? SPRING_VY : platforms.every((p) => p.dry) ? WEAK_JUMP_VY : JUMP_VY;
     this.prevRowY = y; this.prevRowApex = bounceVy * bounceVy / (2 * GRAVITY);
+    this.prevRowCap = platforms.some((p) => p.dry) ? LAYER_GAP_CAP_DRY : LAYER_GAP_CAP;
 
     const n0 = this.world.enemies.length;      // (from here on: this row's creatures, the endless tower's candidates)
     if (y > 2200 && r.chance(this.chanceOf(y, 'crow', T.crow * P.enemy))) {

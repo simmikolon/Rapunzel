@@ -231,12 +231,24 @@ export const FLOW = {
   // side, `least` px at the least and `most` at the most; a golden line on it shows where, on whatever the bounce he
   // is in gets him over by `sure` px) he has a step more, `steps` at the most, and every step makes what pushes him up
   // off a landing or a head stronger by `gain` (none to four: 6.5, 7.3, 8.1, 9.0, 10 m; the golden spring's bounce is
-  // 10 m too, and the two do not add up). Beside the middle he has `miss` steps fewer. A hit ends it, and so does a
-  // bounce in place, and a new life begins without. Only what is higher than the thing before
+  // 10 m too, and the two do not add up). Beside the middle he has `miss` steps fewer: none since 2026-12-30 (1 until
+  // then), so what he has he keeps until something takes it. A hit takes all of it, and so does a bounce in place, and
+  // a new life begins without. Only what is higher than the thing before
   // (by `rise` px) counts: a floor in two halves gives nothing for going to and fro on it. A bow, a bell and the
   // boost throw him as ever (`upTo`: what is stronger than this is no bounce, px/s). It waits while he is in a
   // treasury; in the witch's games there is none. null (`?momentum=0`): every bounce the same, as it was
-  momentum: { steps: 4, gain: 0.06, mid: 0.45, least: 28, most: 52, miss: 1, rise: 60, sure: 16, upTo: 2000 },
+  momentum: { steps: 4, gain: 0.06, mid: 0.45, least: 28, most: 52, miss: 0, rise: 60, sure: 16, upTo: 2000 },
+  // Fewer branches (level.js thinAt, makeRow; Simon, 2026-12-30: many more of them than he needs). Measured before: a
+  // good bot touched one in four of them, and had four or five in the picture at once. From journey.js `from.thin` on
+  // (level 3) the rows between two of the net's marks stand further apart, `gap` times as far, no nearer than `lo` and
+  // no further than `hi` px by that; from `from.alone` on (level 4) the row on the mark is the braid's ribbon alone,
+  // without the branch beside it, where a bounce off the row below gets him over it (config.js LAYER_GAP_CAP). Not in a
+  // stretch's rest, in a planned cut, in a figure, inside, above the trees or in the towers; levels 1 and 2 keep all of
+  // theirs. Level 3 is thinned with care: both at once and further apart cost a beginner's bot half as many lives again
+  // there (0.8 to 100 m, 0.57 before; as it is 0.59). `rolls`: a row rolls its cast so much oftener where it is so, for
+  // there are fewer rows to stand on and there are to be as many creatures; and a willow rod is due again after so much
+  // of its way (`willow`), for there are fewer branches that can be one. null (`?thin=0`): as many branches as ever
+  thin: { gap: 1.2, lo: 310, hi: 400, rolls: 1.5, willow: 0.4 },
   // Figures: passages laid by hand (figures.js says what each is; level.js figureDue, layFigure; world.js
   // figureTouch). One to a stretch of the climb outside, begun `from` px into it (rolled; not before the stretch's
   // lead has been met, or `wave.meetBy`) and over by `to`; `prize`: the suns for whoever takes it in one go;
@@ -316,6 +328,8 @@ if (typeof location !== 'undefined' && /[?&]flow=0(&|$)/.test(location.search)) 
 if (typeof location !== 'undefined' && /[?&]rapunzel=0(&|$)/.test(location.search)) FLOW.top = null;
 // ?momentum=0: the endless tower without his momentum (`momentum`), every bounce the same
 if (typeof location !== 'undefined' && /[?&]momentum=0(&|$)/.test(location.search)) FLOW.momentum = null;
+// ?thin=0: the endless tower with as many branches as it had (`thin`)
+if (typeof location !== 'undefined' && /[?&]thin=0(&|$)/.test(location.search)) FLOW.thin = null;
 // ?willow=0: the endless tower without its willow rods (`willow`), their passage laid by hand (figures.js) included
 if (typeof location !== 'undefined' && /[?&]willow=0(&|$)/.test(location.search)) FLOW.willow = null;
 // ?liana=0: the endless tower without its lianas (`liana`), their passage laid by hand (figures.js) included

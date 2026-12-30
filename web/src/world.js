@@ -66,7 +66,8 @@ const WOOD = { endless: false, from: [14500, 17500], len: [4500, 5500], stage: [
 const GATE_OPEN = 0.28, GATE_IRIS = 0.3;
 // The treasury's ceiling, for a head that meets it.
 const CEILING = { hitFromBelow() {} };
-const MIDDLE_GLOW = { glow: 0.35 };      // (the golden line on a middle, drawMiddles)
+const ENDS = [-1, 1];
+const MIDDLE_GLOW = { glow: 0.7 };      // (the golden line on a middle, drawMiddles)
 // A prince who dropped out of the treasury's picture is carried back up to
 // the lowest thing he can stand on that is at least this far above its bottom edge.
 const RESCUE_MIN = 100;
@@ -2051,23 +2052,24 @@ export class World {
 
   // (a thing that is popping up, popIn; drawn since g.mark()) As small as it is yet, out of the point it grows from.
   drawPop(g, o, k) { g.scaleSince(this.cam.sx(this.popX(o)), this.cam.sy(o.y), Math.max(0.02, easeOutBack(k, POP.over))); }
-  // The middle of what he can come down on next (flow.js `momentum`): a golden line on it, as wide as what counts, that
-  // shines more the more momentum he has, with a glint running along it. Only on what the bounce he is in gets him
+  // The middle of what he can come down on next (flow.js `momentum`): a golden bar on it, as wide as what counts, bright
+  // along its top and on a dark edge, for gold alone was lost on a branch (Simon, 2026-12-30: he had not taken the
+  // middle for what gives the momentum), its ends turned up, with a glint running along it. Only on what the bounce he is in gets him
   // over (player.js apexY): how high that is changes with his momentum, and what has a line can be reached.
   drawMiddles(g, visible, pops) {
     const M = this.momentum, pl = this.player, cam = this.cam;
     if (!M || !pl.alive) return;
-    const a = 0.65 + 0.35 * pl.momentum / M.steps, top = pl.apexY - M.sure;
+    const top = pl.apexY - M.sure;
     for (const p of visible) {
       if (!p.landable || p.y > top || p.y <= pl.swungY + M.rise || p.def.bounce > M.upTo || p.kind === 'bower' || (pops && this.popOf(p) < 1)) continue;
       const m = middleOf(p, M), x = cam.sx(p.sweet), y = cam.sy(p.y);
-      const braid = p.def.onBraid || p.def.willow, line = braid ?      // (on gold hair and on red wood a white one)
-         SWING_FX.braid : SWING_FX.line;
-      if (braid) g.rect(x - m, y + PX, 2 * m, PX, SWING_FX.braidShade, a);
-      g.rect(x - m, y, 2 * m, PX, line, a, MIDDLE_GLOW);
-      g.rect(x - m, y - PX, PX, PX, line, a); g.rect(x + m - PX, y - PX, PX, PX, line, a);      // (turned up at its ends: from here to there)
-      const u = (this.time * 0.9 + p.id * 0.37) % 2;
-      if (u < 1) g.rect(x - m + Math.floor(u * (2 * m / PX - 1)) * PX, y, 2 * PX, PX, SWING_FX.lineHi, a);
+      const braid = p.def.onBraid || p.def.willow;      // (on gold hair and on red wood a white one)
+      const line = braid ? SWING_FX.braid : SWING_FX.line, low = braid ? SWING_FX.braidLow : SWING_FX.lineLow, edge = braid ? SWING_FX.braidShade : SWING_FX.lineShade;
+      g.rect(x - m, y + PX, 2 * m, PX, edge, 1);
+      g.rect(x - m, y - PX, 2 * m, PX, line, 1, MIDDLE_GLOW); g.rect(x - m, y, 2 * m, PX, low, 1);
+      for (const e of ENDS) { const ex = e < 0 ? x - m - PX : x + m; g.rect(ex, y - 3 * PX, PX, 3 * PX, line, 1, MIDDLE_GLOW); g.rect(ex, y, PX, 2 * PX, edge, 1); }      // (its ends: from here to there)
+      const u = (this.time * 0.9 + p.id * 0.37) % 1.4;
+      if (u < 1) g.rect(x - m + Math.floor(u * (2 * m / PX - 2)) * PX, y - PX, 3 * PX, PX, SWING_FX.lineHi, 1);
     }
   }
   // A bough: its tree's own, out of the trunk's inner edge (the right tree's drawing, mirrored for the left one's);

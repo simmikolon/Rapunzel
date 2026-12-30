@@ -1,7 +1,7 @@
 // His momentum in the endless tower (web/src/flow.js `momentum`; player.js swing, jumpVy, apexY; world.js onMomentum,
 // drawMiddles), in the browser, the world stepped by hand with one branch at a time put under the prince. A landing in
 // the middle of something higher than the last thing gives him a step (four at the most), and each makes his next
-// bounce higher: 6.5 to 10 m. Beside the middle one step is gone, a bounce in place or a hit takes all of them. What is
+// bounce higher: 6.5 to 10 m. Beside the middle he keeps what he has, a bounce in place or a hit takes all of it. What is
 // no higher counts for nothing, a head throws him with it, a bow and the boost as ever, the golden spring does not add
 // to it. None in a tower's stage, in the witch's games, by `?momentum=0` or with FLOW.momentum null: 1650 px/s then.
 import { launch, GAME, OUT } from './lib.mjs';
@@ -56,7 +56,7 @@ const stage = async (page) => {
   check('in the middle, or as far beside it as the line reaches: a step each, up to four, and each bounce higher', up.l.map((l) => l[0]).join() === '1,2,3,4,4' && up.l.every((l) => near(l[1], vy(l[0]))), up.l);
   check('a note for each step, the last with its octave; two words in a round; a somersault with all four', up.notes.join() === '1,2,3,4!' && up.toasts.length === 2 && up.l.map((l) => l[2]).join() === 'false,false,false,true,true', up);
   const miss = await page.evaluate(() => { __begin(); __land(); __land(); __land(); return [1.3, 1.3, 0].map((o) => __o(__land(o))); });
-  check('beside the middle a step less each time, in it again one more', miss.map((l) => l[0]).join() === '2,1,2' && miss.every((l) => near(l[1], vy(l[0]))), miss);
+  check('beside the middle he keeps what he has, in it again one more', miss.map((l) => l[0]).join() === '3,3,4' && miss.every((l) => near(l[1], vy(l[0]))), miss);
   const place = await page.evaluate(() => { __begin(); __land(); const l = __land(); const again = __land(0, 0, '', l.p); __land(); __land(); const flat = __land(0, 10, 'branchR'), low = __land(0, -200, 'branchR'); return [l, again, flat, low].map(__o); });
   check('a bounce in place takes all of it; what is no higher than the last thing gives and takes nothing', place.map((l) => l[0]).join() === '2,0,2,2' && near(place[1][1], 1650), place);
   const kinds = await page.evaluate(() => { const o = {}; for (const [k, d] of [['ribbon'], ['bow'], ['balcony'], ['cloud']]) { __begin(); __land(); __land(); o[k] = __o(__land(0, 300, k)); } return o; });

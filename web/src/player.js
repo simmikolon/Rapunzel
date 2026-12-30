@@ -117,7 +117,7 @@ export class Player {
     this.powerMax = 0;
     this.salto = null;             // { t, dur, dir } while a golden-spring somersault turns
     this.sway = false;             // the feather rocks him as he comes down
-    this.ghosts = [];              // the golden spring's after-images
+    this.ghosts = [];              // the golden spring's after-images, and his momentum's (`a`: how plain)
     this.ghostT = 0;
     this.fxT = 0;                  // paces the power's particles
     this.frozen = false;           // going through a gate: he waits where he is (World.enterGate)
@@ -556,10 +556,12 @@ export class Player {
     if (this.state === 'dead' || (!this.power && !this.momentum)) return;
     this.fxT += dt;
     const every = (period) => { const n = Math.floor(this.fxT / period) - Math.floor((this.fxT - dt) / period); return n > 0; };
-    // his momentum: the wind of it on the way up, more with every step, and with all of them he leaves himself behind
+    // his momentum: the wind of it to both sides of him on the way up, more with every step, and from the second on he
+    // leaves himself behind, plainer with each
     if (this.momentum && this.vy > 350 && this.power !== 'spring' && this.world.momentum) {
-      if (every(0.1 / this.momentum)) ps.wind(this.x + (Math.random() - 0.5) * 130, this.y + 30 + Math.random() * 190, this.momentum);
-      if (this.fullSwing && (this.ghostT -= dt) <= 0) { this.ghostT = 0.06; this.ghosts.push({ x: this.x, y: this.y, flip: this.flip, left: this.facing < 0, pose: this.pose(), life: 0.28, tint: SWING_FX.ghost }); }
+      const n = this.momentum;
+      if (every(0.07 / n)) ps.wind(this.x + (Math.random() < 0.5 ? -1 : 1) * (36 + Math.random() * 54), this.y + Math.random() * 200, n);
+      if (n > 1 && (this.ghostT -= dt) <= 0) { this.ghostT = 0.06; this.ghosts.push({ x: this.x, y: this.y, flip: this.flip, left: this.facing < 0, pose: this.pose(), life: 0.28, tint: SWING_FX.ghost, a: SWING_FX.behind * (n - 1) / (this.world.momentum.steps - 1) }); }
     }
     if (!this.power) return;
     const bx = this.x + (Math.random() - 0.5) * 70, by = this.y + 20 + Math.random() * 190;
@@ -892,10 +894,10 @@ export class Player {
     const power = this.state === 'dead' ? null : this.power;
     const fx = power && (this.powerT > POWER_WARN || Math.floor(this.powerT * 9) % 2 === 0) ? power : null;
 
-    // the golden spring's after-images, behind him
+    // the golden spring's after-images, or his momentum's, behind him
     for (const gh of this.ghosts) {
       const k = clamp(gh.life / 0.28, 0, 1), [gx, gy] = this.flipOffset(gh.flip);
-      g.blit((gh.left && A.left ? A.left : A.right)[gh.pose], cam.sx(gh.x) + gx, cam.sy(gh.y) + gy, { rot: gh.flip, alpha: 0.4 * k, tint: gh.tint || POWER_FX.ghost, flip: gh.left && !A.left });
+      g.blit((gh.left && A.left ? A.left : A.right)[gh.pose], cam.sx(gh.x) + gx, cam.sy(gh.y) + gy, { rot: gh.flip, alpha: (gh.a || 0.4) * k, tint: gh.tint || POWER_FX.ghost, flip: gh.left && !A.left });
     }
     if (this.shield > 0 && this.state !== 'dead') {
       // boost shield: a warm aura around him that fades with the timer (the rocket's: there while it burns)

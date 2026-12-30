@@ -57,6 +57,8 @@ needed; `CLAUDE.md` keeps the ones used most and points here.
   `?momentum=0` is the endless tower without his momentum, every bounce
   the same (`flow.js` `momentum`; for the bots
   `TUNE='{"flow":{"momentum":null}}'`), to compare;
+  `?thin=0` is the endless tower with as many branches as it had until
+  2026-12-30 (`flow.js` `thin`; for the bots `TUNE='{"flow":{"thin":null}}'`);
   `?figures=0` is the endless tower without the passages laid by hand
   (`figures.js`; for the bots `TUNE='{"flow":{"figures":null}}'`), and
   `?at=460&figure=toads` puts one a bounce over the start and makes

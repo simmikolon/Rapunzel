@@ -92,10 +92,12 @@ export const JOURNEY = {
   //             starlings; the witch's scissors at the braid; the storms' clock (world.js stepStorm)
   //   willow    a branch that is a willow rod, which bends and whips him up (willow.js)
   //   liana     a bindweed's shoot he swings on (liana.js)
+  //   thin, alone   fewer branches (flow.js `thin`): the rows further apart, and a ribbon on the net's mark alone,
+  //             without a branch beside it
   //   rooms     behind a door: any room from here on (below it the gentle ones), and `darkRooms` the dark ones
   //   fall      under this height a fall costs no life (world.js retry): the first level cannot be lost
   from: {
-    fall: 1 * L, boost: 1 * L, lantern: 1 * L, bow: 1 * L, spring: 2 * L, short: 3 * L, magpie: 4 * L, feather: 4 * L,
+    fall: 1 * L, boost: 1 * L, lantern: 1 * L, bow: 1 * L, spring: 2 * L, short: 3 * L, thin: 3 * L, alone: 5 * L, magpie: 4 * L, feather: 4 * L,
     willow: 5 * L, liana: 7 * L, dry: 8 * L, gate: 8 * L, magnet: 9 * L, witch: 4 * L, star: 11 * L, stub: 12 * L, flock: 12 * L,
     apprentice: 13 * L, cloak: 13 * L, rooms: 14 * L, cut: 15 * L, darkRooms: 18 * L, storm: 19 * L,
   },
