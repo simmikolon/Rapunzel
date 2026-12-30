@@ -246,9 +246,10 @@ export const FLOW = {
   // stretch's rest, in a planned cut, in a figure, inside, above the trees or in the towers; levels 1 and 2 keep all of
   // theirs. Level 3 is thinned with care: both at once and further apart cost a beginner's bot half as many lives again
   // there (0.8 to 100 m, 0.57 before; as it is 0.59). `rolls`: a row rolls its cast so much oftener where it is so, for
-  // there are fewer rows to stand on and there are to be as many creatures; and a willow rod is due again after so much
-  // of its way (`willow`), for there are fewer branches that can be one. null (`?thin=0`): as many branches as ever
-  thin: { gap: 1.2, lo: 310, hi: 400, rolls: 1.5, willow: 0.4 },
+  // there are fewer rows to stand on (1.5 has as many creatures as before, but on fewer branches they cost a good bot half
+  // as many lives again in level 4, 0.28 to 100 m, 0.18 before; with 1.2 it is 0.22, and they are 7 in 100 fewer); and a willow rod and a liana are due again after so
+  // much of their way (`willow`, `liana`), for there are fewer branches that can be one or hold one. null (`?thin=0`): as many branches as ever
+  thin: { gap: 1.2, lo: 310, hi: 400, rolls: 1.2, willow: 0.4, liana: 0.5 },
   // Figures: passages laid by hand (figures.js says what each is; level.js figureDue, layFigure; world.js
   // figureTouch). One to a stretch of the climb outside, begun `from` px into it (rolled; not before the stretch's
   // lead has been met, or `wave.meetBy`) and over by `to`; `prize`: the suns for whoever takes it in one go;

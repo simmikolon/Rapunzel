@@ -84,8 +84,10 @@ which only copies the two folders together). The design document
   built where (tiers, pacing, `ZONES`); `flow.js` who is met when in the
   endless tower (a stretch's cast, the budget that says how many stand,
   a stretch as an arc, quiet beginning, peak, a rest's floor with its
-  gift, `FLOW.wave`, the lanterns, one to a section and on that
-  floor, `FLOW.lantern`, the rooms behind its doors, `FLOW.visit`: a door
+  gift, `FLOW.wave`, his momentum, `FLOW.momentum`: a landing in the
+  middle makes the next bounces higher, only a hit takes it, fewer
+  branches from level 3 on, `FLOW.thin`, the lanterns, one to a
+  section and on that floor, `FLOW.lantern`, the rooms behind its doors, `FLOW.visit`: a door
   from outside leads into one of ten rooms, each a stretch of its own
   that ends with a door out, Rapunzel's balcony on the way, `FLOW.top`:
   a top again and again, further apart each time, where she fills his

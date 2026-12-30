@@ -1669,7 +1669,7 @@ export class Level {
     if (near.some((p) => p.y > end - 40 && p.left < x + F.free && p.right > x - F.free)) return;
     if (w.enemies.some((e) => (e.kind === 'spider' || e.kind === 'bat' || e.kind === 'magpie') && e.y > end - 100 && e.y < y + 40 && Math.abs(e.x - x) < 110)) return;
     w.hangLiana(b, x, l, { phase: r.range(0, 6.28), look: r.int(0, 1) });
-    this.nextLianaY = y + r.range(F.every[0], F.every[1]); this.forceLiana = false;
+    this.nextLianaY = y + r.range(F.every[0], F.every[1]) * (this.thinAt(y) ? FLOW.thin.liana : 1); this.forceLiana = false;
   }
   // --- figures (figures.js; flow.js `figures`) ------------------------------------
   // The passage laid by hand that begins in the row at y: its key, or null. One to a stretch of the climb outside, as

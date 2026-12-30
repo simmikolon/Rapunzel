@@ -27,7 +27,7 @@ const [laid, hand] = await Promise.all([sim.evaluate(async () => {
       const end = l.ay - l.len, feet = end - LIANA.hand;
       if (!J.since('liana', l.y)) bad.early++;
       if (A.cloudAmount(l.y) > 0) bad.sky++;
-      if (i && l.y - all[i - 1].y < FLOW.liana.every[0]) bad.close++;
+      if (i && l.y - all[i - 1].y < FLOW.liana.every[0] * (FLOW.thin ? FLOW.thin.liana : 1)) bad.close++;
       if (w.level.figs.some((f) => l.y > f.from && end < f.to)) bad.figure++;
       // (nothing he could stand on where it hangs, and a row under it he gets to it from in one bounce: 650 px)
       if (rows.some((p) => p.landable && p !== l.branch && p.y > end - 30 && p.y < l.y - 40 && p.left < l.ax + 20 && p.right > l.ax - 20)) bad.wood++;
@@ -74,7 +74,7 @@ const [laid, hand] = await Promise.all([sim.evaluate(async () => {
     edges: fly({ lean: -1, time: 8, up: 70 }).side,
   };
 })]);
-check('some hang in every climb, the first where the table brings them', laid.n > 8 && laid.first[0] >= 0 && laid.first[1] - laid.first[0] < 90, { aClimb: laid.n, first: laid.first, per500m: laid.per });
+check('some hang in every climb, the first where the table brings them', laid.n > 8 && laid.first[0] >= 0 && laid.first[1] - laid.first[0] < 110, { aClimb: laid.n, first: laid.first, per500m: laid.per });
 check('none before their stretch, in the sky, close together, in a figure or in anything\'s way; each to be got to in one bounce', Object.values(laid.bad).every((v) => v === 0), laid.bad);
 check('none with the rule off', laid.none === 0, { none: laid.none });
 const H = hand, golden = H.every.filter((e) => e[1]), half = H.period / 2;

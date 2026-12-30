@@ -1,23 +1,24 @@
 config: {"runs":40,"skill":"kid","policy":"cautious","cap":1500,"startM":0,"gates":false}
-height: median 232 m, mean 248 m, max 691 m
+height: median 232 m, mean 253 m, max 746 m
 reached: 100 m 95%, 200 m 57%, 300 m 30%, 500 m 5%, 800 m 0%
-deaths: {"caught":7,"fell":33}  falls: 82% of deaths, by band {"0":2,"100":15,"200":8,"300":5,"400":1,"600":2}
-hits per 100 m: 0.83  by enemy: {"crow":40,"spider":26,"squirrel":16}
-hits per 100 m by band: {"0":0.38,"100":0.7,"200":1.4,"300":2.53,"400":1.4,"500":0,"600":1.55}
-hits by band and enemy: {"0":{"crow":15},"100":{"crow":14,"spider":7},"200":{"crow":6,"squirrel":6,"spider":12},"300":{"squirrel":8,"spider":5,"crow":4},"400":{"squirrel":1,"spider":2},"600":{"crow":1,"squirrel":1}}
-hearts 16, lanterns 15, boosts 137, stomps 19, boost-punches 8, witch events 6
+deaths: {"caught":8,"fell":32}  falls: 80% of deaths, by band {"0":2,"100":15,"200":8,"300":5,"400":1,"600":1}
+hits per 100 m: 0.85  by enemy: {"crow":47,"spider":25,"squirrel":13,"pecker":1}
+hits per 100 m by band: {"0":0.38,"100":0.7,"200":1.34,"300":2.16,"400":2.36,"500":0.5,"600":0.67,"700":4.35}
+hits by band and enemy: {"0":{"crow":15},"100":{"crow":14,"spider":7},"200":{"crow":7,"spider":12,"squirrel":4},"300":{"squirrel":6,"crow":8,"spider":2},"400":{"squirrel":3,"crow":2,"spider":2},"500":{"pecker":1},"600":{"crow":1},"700":{"spider":2}}
+hearts 19, lanterns 15, boosts 143, stomps 22, boost-punches 9, witch events 8
 scissors events 0, braid cuts 0, falls within 15 m above a cut 0
-power-ups: {"spring":15,"feather":5} of 32 passed, active 7% of the time; deaths by running power-up {"spring":4,"none":34,"feather":2}
-suns 2666, climb speed 4.24 m/s
+power-ups: {"spring":15,"feather":4} of 31 passed, active 6% of the time; deaths by running power-up {"spring":4,"none":35,"feather":1}
+suns 2713, climb speed 4.23 m/s
 flocks 0: burst through 0 times, turned back 0 times, falls at a flock 0
 chains: two in a row 1 times, three 0 times, the longest 2
-willow rods: 2 throws (0.1 a climb), 0 % of them from far out
-figures (met, got through, in one go, seconds, hits, lives lost): crows 1, 1, 0, 4.1 s, 1, 0; springs 11, 8, 1, 5.2 s, 0, 3; strides 22, 17, 2, 5.3 s, 1, 5; toads 3, 2, 0, 6.9 s, 1, 1
-momentum: 39 % of the landings in the middle; with 0 to 4 steps after them 11 %, 24 %, 18 %, 12 %, 35 %
-landings an edge forgave: 115
-out of sight (under the picture's bottom edge): 0 landings held him (0 more than 0 px under it, 0 more than half his height), 35 platforms passed through; 13 of them the one he had bounced off last
-hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 25, 13, 2, 23, 15, 4; in the beginning by {"crow":18,"spider":6,"squirrel":1}, in the rest by {"spider":4}
-rests: 57 floors, a heart on 21, a lantern on 36; taken 24
-magpies 6: took 24 suns; caught 0 times (0 suns back), 3 nests, gone with 0
-the witch's spells: 2 cast (0.1 a run; the frog 0, the son 0, the squirrel 2: 22 leaps, 41 acorns and 0.0 times in resin each), 2 climbed to their end (100%), 43 s each; in them 0.00 hits per 100 m, 0 lives the good fairy gave back (0.00 a spell), 0 runs ended in one
-Rapunzel reached: 1.5 times a run; runs that reached her each time {"1":"100%","2":"38%","3":"5%","4":"5%"}, at a median of 80, 259, 441, 620 m; she gave 0 lives (0.0 a run) and filled hearts 10 times
+willow rods: 1 throws (0.0 a climb), 100 % of them from far out
+lianas: held 1 (0.0 a climb), thrown by 0 %, 0.74 s on one
+figures (met, got through, in one go, seconds, hits, lives lost): crows 1, 1, 0, 3.7 s, 1, 0; springs 11, 8, 0, 6.0 s, 0, 3; strides 22, 17, 2, 5.3 s, 1, 5; toads 6, 5, 0, 5.3 s, 1, 1
+momentum: 38 % of the landings in the middle; with 0 to 4 steps after them 11 %, 24 %, 18 %, 11 %, 35 %
+landings an edge forgave: 116
+out of sight (under the picture's bottom edge): 0 landings held him (0 more than 0 px under it, 0 more than half his height), 33 platforms passed through; 12 of them the one he had bounced off last
+hits by where in a stretch (15 m each: the beginning, the rise, the rise, the peak, the tail, the rest): 27, 13, 1, 20, 20, 4; in the beginning by {"crow":20,"spider":5,"squirrel":2}, in the rest by {"spider":3,"crow":1}
+rests: 59 floors, a heart on 22, a lantern on 37; taken 25
+magpies 9: took 29 suns; caught 1 times (6 suns back), 6 nests, gone with 3
+the witch's spells: 2 cast (0.1 a run; the frog 0, the son 0, the squirrel 2: 21 leaps, 39 acorns and 0.0 times in resin each), 2 climbed to their end (100%), 43 s each; in them 0.28 hits per 100 m, 0 lives the good fairy gave back (0.00 a spell), 0 runs ended in one
+Rapunzel reached: 1.5 times a run; runs that reached her each time {"1":"100%","2":"38%","3":"5%","4":"5%"}, at a median of 80, 259, 441, 620 m; she gave 0 lives (0.0 a run) and filled hearts 11 times
