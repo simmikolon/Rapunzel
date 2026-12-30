@@ -1061,9 +1061,9 @@ is a pool to draw from, not a promise.
   golden spring does not add up with it. Wind to both sides of him says
   how much he has, from the second step on he leaves a pale blue shadow,
   plainer with each, with all four he somersaults; a note for each
-  step. No button and no number on the screen;
-  two short words a round say it. None in the towers, in a treasury
-  (it waits) and in the witch's games. `tools/checks/momentum.mjs`.
+  step. No button and no number on the screen; two short words a round
+  say it. None in the towers, in a treasury (it waits) and in the
+  witch's games. `tools/checks/momentum.mjs`.
   🔜 open: Simon's to play (does he see the bar in time, does a higher
   bounce feel like more flow or like less control, is it had too
   easily now that a miss costs nothing).
@@ -1075,8 +1075,9 @@ is a pool to draw from, not a promise.
   4 on the ribbon hangs alone, without the branch that lay beside every
   one. So there are 35 branches to 100 m in level 3 (40) and 23 to 25
   from level 4 on (27 to 30), and a ribbon is something to aim for.
-  The ribbons are as many as ever, the creatures 5 to 7 in 100 fewer. Levels 1
-  and 2 keep all of their branches: there a beginner lives by them.
+  The ribbons are as many as ever, the creatures 5 to 7 in 100 fewer.
+  Levels 1 and 2 keep all of their branches: there a beginner lives by
+  them.
   `tools/checks/fewer_branches.mjs`, `?thin=0`.
   🔜 open: Simon's to play (few enough? level 3 could be thinned
   further, for a price in a beginner's lives).
@@ -12558,4 +12559,23 @@ From `web/src/config.js` and `web/src/level.js` as of Phase 1.
   branches are denser. So `rolls` is 1.2: 0.22, and 12.5 creatures to
   100 m of level 4 (13.5), 7.4 of level 3 (7.8). Willow rods and lianas come from the branches and were a third
   and a fifth fewer; they are due sooner there and as many as they were.
-@@MEASURED@@
+  Measured (`tools/analyze.mjs`'s bots, three lives, seeds 1, 101 and
+  201; the whip branch in brackets): the cautious beginner, 3 x 40
+  climbs, 485, 731 and 486 m by the median (480, 695, 432) at 3.8 m/s
+  (3.6), 0.58 lives to 100 m of level 3 (0.57); the good bold bot, 3 x
+  16 climbs up to 3500 m, 3474, 3462 and 3450 m (3500 in all three, the
+  end of the measure) at 5.1 m/s (4.9); the good cautious one 2303, 2567
+  and 2686 m (2124, 2736, 2550) at 4.6 (4.5). Hits to 100 m 1.37, 0.87
+  and 1.34 (1.44, 0.78, 1.27). So it is quicker and no easier, and a good
+  climb is still a little over the 3000 m Simon wanted. The good bots
+  have 2.9 and 2.7 steps after a landing (2.0, 1.8).
+  Checks: `fewer_branches.mjs` new; `momentum.mjs`, `willow.mjs` and
+  `liana.mjs` go by the new rules (the first rod and the first liana
+  stand now and then a stretch later). `identity.sh` with both rules as
+  they were the same in all five; with them all are set anew: one life of
+  the good bold bot 837 m by the median (793), of a beginner 232 m (164).
+  All 61 checks were run on the final state, and what failed once more on
+  the state before, side by side: 43 pass, the others fail there too, at
+  the same things but for `frog.mjs` and `spell.mjs`, which fail at more
+  or fewer of them from run to run on both. Not played on a phone and not
+  heard: the pictures are stills of a headless browser.

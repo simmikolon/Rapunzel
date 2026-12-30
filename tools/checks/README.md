@@ -191,3 +191,12 @@ and no longer for 31 (28 were cast; how many is up to how far the
 climbs get). With the rule off (`TUNE='{"flow":{"momentum":null}}'`)
 all five baselines of `identity.sh` were as before; with it they are
 set anew.
+
+On 2026-12-30 (`FLOW.thin`, the momentum without a price for a miss):
+all 61 checks run, three at a time, and those that failed once more on
+`element/whip-branch` beside it: 43 pass, `catch`, `apprentice`, `cast`,
+`christmas`, `controls` (tilt, on a busy machine only), `frog`,
+`gargoyle`, `imp`, `magpie`, `journey`, `rocket`, `rapunzel`, `music`,
+`spell`, `squirrel`, `wisp`, `tips` and `waves` fail there too. All five
+baselines of `identity.sh` set anew; with `thin` null and `miss` 1 they
+are as before.
